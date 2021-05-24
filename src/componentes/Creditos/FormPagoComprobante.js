@@ -1,7 +1,7 @@
 import React from "react";
 import moment from "moment";
 import {CREDITO} from "../../Global";
-import Noty from "noty";
+import {isNumber, showErrorMsg} from "../../helpers/validators";
 
 export default class FormPagoComprobante extends React.Component {
 
@@ -11,6 +11,7 @@ export default class FormPagoComprobante extends React.Component {
             isLoading: false,
             payload: {},
             tiposPago: ['efectivo', 'tarjeta'],
+            totalDeuda: props.deuda.saldo,
             pagos: [...props.deuda.pagos]
         }
         this.onChangeFields = this.onChangeFields.bind(this);
@@ -27,9 +28,28 @@ export default class FormPagoComprobante extends React.Component {
         this.setState({pagos: pagos})
     }
 
-    onProcesarHanler(e, p) {
-        console.log(p);
+    async onProcesarHanler(e, p) {
+        if (isNumber(p.TotalPagado) && p.TotalPagado > 0) {
+            await this.procesarPago(p);
+        } else
+            showErrorMsg("El total pagado tiene que ser un número mayor que 0.")
     }
+
+    async procesarPago(p) {
+        let pagos = [...this.state.pagos];
+        let pago = pagos.find(p => p.IdPago === p.IdPago);
+        pago.Estado = await this.updatePago(p.IdPago);
+        this.setState({pagos: pagos});
+    }
+
+    async updatePago(idPago) {
+        this.setState({isLoading: true})
+        let res = await fetch(`/api/creditos/procesar-pago?idPago=${idPago}`, {method: "POST",})
+        let json = await res.json();
+        this.setState({isLoading: false})
+        return json.estado;
+    }
+
 
     async onAddPagosHandler() {
         let pago = await this.addPago();
@@ -71,6 +91,10 @@ export default class FormPagoComprobante extends React.Component {
             }
         });
         this.setState({isLoading: false})
+    }
+
+    getDeuda() {
+        let totalPagado = this.state.pagos.map()
     }
 
     render() {

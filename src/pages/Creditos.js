@@ -90,6 +90,10 @@ export default class Creditos extends Component {
         this.fetchDeudas();
     }
 
+    onProcesarPago() {
+
+    }
+
     render() {
         return (
             <div style={{"marginLeft": "50px", "marginRight": "50px"}}>
