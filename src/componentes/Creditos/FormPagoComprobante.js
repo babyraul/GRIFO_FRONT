@@ -1,6 +1,6 @@
 import React from "react";
 import moment from "moment";
-import {CREDITO} from "../../Global";
+import {CREDITO, decimalAdjust} from "../../Global";
 import {isNumber, showErrorMsg} from "../../helpers/validators";
 
 export default class FormPagoComprobante extends React.Component {
@@ -11,7 +11,6 @@ export default class FormPagoComprobante extends React.Component {
             isLoading: false,
             payload: {},
             tiposPago: ['efectivo', 'tarjeta'],
-            totalDeuda: props.deuda.saldo,
             pagos: [...props.deuda.pagos]
         }
         this.onChangeFields = this.onChangeFields.bind(this);
@@ -37,14 +36,25 @@ export default class FormPagoComprobante extends React.Component {
 
     async procesarPago(p) {
         let pagos = [...this.state.pagos];
-        let pago = pagos.find(p => p.IdPago === p.IdPago);
-        pago.Estado = await this.updatePago(p.IdPago);
+        const i = pagos.indexOf(p);
+        pagos[i].Estado = await this.updatePago(p);
         this.setState({pagos: pagos});
     }
 
-    async updatePago(idPago) {
+    async updatePago(p) {
         this.setState({isLoading: true})
-        let res = await fetch(`/api/creditos/procesar-pago?idPago=${idPago}`, {method: "POST",})
+        let res = await fetch(`/api/creditos/procesar-pago?idPago=${p.IdPago}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            body: JSON.stringify({
+                totalPagado: p.TotalPagado,
+                metodoPago: p.TipoPago,
+                numMovimiento: p.NumeroMovimiento
+            })
+        })
         let json = await res.json();
         this.setState({isLoading: false})
         return json.estado;
@@ -66,7 +76,7 @@ export default class FormPagoComprobante extends React.Component {
             body: JSON.stringify({
                 idVenta: this.props.deuda.IdRegistroVenta,
                 idTipoPago: CREDITO,
-                monto: this.state.pagos[0].Monto
+                monto: this.getDeuda()
             })
         })
         let json = await res.json()
@@ -94,11 +104,14 @@ export default class FormPagoComprobante extends React.Component {
     }
 
     getDeuda() {
-        let totalPagado = this.state.pagos.map()
+        let totalPagado = this.state.pagos
+            .filter(p => p.Estado === 'PAGADO').map(p => Number(p.TotalPagado)).reduce((a, b) => a + b, 0);
+        return Number(this.props.deuda.Total) - Number(totalPagado);
     }
 
     render() {
         const {tiposPago, pagos} = this.state;
+        const totalRestante = this.getDeuda();
 
         if (this.state.isLoading)
             return (
@@ -111,13 +124,15 @@ export default class FormPagoComprobante extends React.Component {
             <div>
                 <div className="row mt-1">
                     <div className="col-sm-auto">
-                        Total restante:
+                        Total restante: {decimalAdjust('floor', totalRestante, -2)}
                     </div>
                     <div className="col-sm ml-2">
-                        <button
-                            onClick={this.onAddPagosHandler}
-                            className="btn btn-outline-primary">Agregar
-                        </button>
+                        {Number(decimalAdjust('floor', totalRestante, -2)) > 0 ? (
+                            <button
+                                onClick={this.onAddPagosHandler}
+                                className="btn btn-outline-primary">Agregar
+                            </button>
+                        ) : null}
                     </div>
                 </div>
                 <div className="row">
@@ -145,7 +160,7 @@ export default class FormPagoComprobante extends React.Component {
                                             </td>
                                             <td>{i + 1}</td>
                                             <td>
-                                                {p.Monto}
+                                                {decimalAdjust('floor', p.Monto, -2)}
                                             </td>
                                             <td>
                                                 <input name="TotalPagado"
@@ -166,7 +181,7 @@ export default class FormPagoComprobante extends React.Component {
                                                        onChange={(e) => this.onChangeFields(e, p)}/>
                                             </td>
                                             <td>
-                                                {p.capital}
+                                                {decimalAdjust('floor', p.capital, -2)}
                                             </td>
                                             <td>
                                                 <button className="btn btn-link" disabled={this.state.isLoading}
@@ -185,11 +200,11 @@ export default class FormPagoComprobante extends React.Component {
                                     <tr key={`pago-${p.IdPago}`}>
                                         <td>{moment(p.FechaPago).format('DD/MM/YYYY')}</td>
                                         <td>{i + 1}</td>
-                                        <td>{p.Monto}</td>
+                                        <td>{decimalAdjust('floor', p.Monto, -2)}</td>
                                         <td>{p.TotalPagado}</td>
-                                        <td>{tiposPago.find(i => i.IdTipoPago === p.IdTipoPago).Nombre}</td>
+                                        <td>{p.TipoPago}</td>
                                         <td>{p.NumeroMovimiento || ""}</td>
-                                        <td>{p.capital}</td>
+                                        <td>{decimalAdjust('floor', p.capital, -2)}</td>
                                         <td>-</td>
                                     </tr>
                                 )

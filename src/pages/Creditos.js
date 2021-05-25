@@ -6,6 +6,7 @@ import ReactTable from "react-table";
 import matchSorter from "match-sorter";
 import Modal from "../componentes/Modal";
 import FormPagoComprobante from "../componentes/Creditos/FormPagoComprobante";
+import {decimalAdjust} from "../Global";
 
 export default class Creditos extends Component {
 
@@ -169,9 +170,9 @@ export default class Creditos extends Component {
                                             Header: "Importe total",
                                             id: "Total",
                                             width: "150",
-                                            accessor: d => d.Total,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["Total"]}),
-                                            filterable: true
+                                            filterable: true,
+                                            Cell: (d) => decimalAdjust('floor', d.original.Total, -2)
+
                                         },
                                         {
                                             Header: "Cant. Cuotas",
@@ -185,9 +186,8 @@ export default class Creditos extends Component {
                                             Header: "Saldo",
                                             id: "saldo",
                                             width: "100",
-                                            accessor: d => d.saldo,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["saldo"]}),
-                                            filterable: true
+                                            filterable: true,
+                                            Cell: d => decimalAdjust('floor', d.original.saldo, -2)
                                         },
                                         {
                                             Header: "Estado",
