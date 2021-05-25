@@ -12,7 +12,8 @@ export default class FormPagoComprobante extends React.Component {
             isLoading: false,
             payload: {},
             tiposPago: ['efectivo', 'tarjeta'],
-            pagos: [...props.deuda.pagos]
+            pagos: [...props.deuda.pagos],
+            restante: props.deuda.saldo,
         }
         this.onChangeFields = this.onChangeFields.bind(this);
         this.onProcesarHanler = this.onProcesarHanler.bind(this);
@@ -40,7 +41,7 @@ export default class FormPagoComprobante extends React.Component {
         let pagos = [...this.state.pagos];
         const i = pagos.indexOf(p);
         pagos[i].Estado = await this.updatePago(p);
-        this.setState({pagos: pagos});
+        this.setState({pagos: pagos, restante: this.state.restante - pagos[i].TotalPagado});
     }
 
     async updatePago(p) {
@@ -78,7 +79,7 @@ export default class FormPagoComprobante extends React.Component {
             body: JSON.stringify({
                 idVenta: this.props.deuda.IdRegistroVenta,
                 idTipoPago: CREDITO,
-                monto: this.getDeuda()
+                monto: this.state.restante
             })
         })
         let json = await res.json()
@@ -105,15 +106,8 @@ export default class FormPagoComprobante extends React.Component {
         this.setState({isLoading: false})
     }
 
-    getDeuda() {
-        let totalPagado = this.state.pagos
-            .filter(p => p.Estado === 'PAGADO').map(p => Number(p.TotalPagado)).reduce((a, b) => a + b, 0);
-        return Number(this.props.deuda.Total) - Number(totalPagado);
-    }
-
     render() {
-        const {tiposPago, pagos} = this.state;
-        const totalRestante = this.getDeuda();
+        const {tiposPago, pagos, restante} = this.state;
 
         if (this.state.isLoading)
             return (
@@ -126,10 +120,10 @@ export default class FormPagoComprobante extends React.Component {
             <div>
                 <div className="row mt-1">
                     <div className="col-sm-auto">
-                        Total restante: {decimalAdjust('floor', totalRestante, -2)}
+                        Total restante: {decimalAdjust('floor', restante, -2)}
                     </div>
                     <div className="col-sm ml-2">
-                        {Number(decimalAdjust('floor', totalRestante, -2)) > 0 ? (
+                        {Number(decimalAdjust('floor', restante, -2)) > 0 ? (
                             <button
                                 onClick={this.onAddPagosHandler}
                                 className="btn btn-outline-primary">Agregar
@@ -140,7 +134,7 @@ export default class FormPagoComprobante extends React.Component {
                 <div className="row">
                     <div className="col-sm-12">
                         <TablaPagosComponent pagos={pagos} onProcesar={this.onProcesarHanler}
-                                             readOnly={true}
+                                             readOnly={false}
                                              onChangeFields={this.onChangeFields}
                                              isLoading={this.state.isLoading}
                                              tiposPago={tiposPago}

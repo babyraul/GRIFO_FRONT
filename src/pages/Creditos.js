@@ -205,7 +205,7 @@ export default class Creditos extends Component {
                                             width: "300",
                                             filterable: false,
                                             Cell: (d) => {
-                                                if (d.original.estado === "Anulado")
+                                                if (d.original.estado === "Anulado" || d.original.estado === "Pagado")
                                                     return (
                                                         <div>
                                                             <button className="btn btn-outline-info"

@@ -17,7 +17,7 @@ export default class DetalleDeudaComponent extends React.Component {
 
     render() {
         const totalRestante = this.getDeuda();
-        const {pagos, notasCredito} = this.props.deuda;
+        const {pagos, notasCredito, notasCreditoAnuladas} = this.props.deuda;
 
         return (
             <div>
@@ -41,12 +41,11 @@ export default class DetalleDeudaComponent extends React.Component {
                         <div className="tab-content" id="pills-tabContent">
                             <div className="tab-pane fade show active" id="pills-home" role="tabpanel"
                                  aria-labelledby="pills-home-tab">
-
                                 <TablaPagosComponent pagos={pagos} readOnly={true}/>
                             </div>
                             <div className="tab-pane fade" id="pills-profile" role="tabpanel"
                                  aria-labelledby="pills-profile-tab">
-                                <TablaNotasCreditoComponent notasCredito={notasCredito}/>
+                                <TablaNotasCreditoComponent notasCredito={notasCredito.concat(notasCreditoAnuladas)}/>
                             </div>
                         </div>
 

@@ -19,6 +19,8 @@ export default class TablaNotasCreditoComponent extends React.Component {
                     <th scope="col">Serie</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Descuento</th>
+                    <th scope="col">Motivo</th>
+                    <th scope="col">Descripcion</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -39,6 +41,12 @@ export default class TablaNotasCreditoComponent extends React.Component {
                             </td>
                             <td>
                                 {nc.Descuento}
+                            </td>
+                            <td>
+                                {nc.motivo}
+                            </td>
+                            <td>
+                                {nc.Descripcion}
                             </td>
                         </tr>
                     )
