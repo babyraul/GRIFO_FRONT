@@ -2,6 +2,7 @@ import React from "react";
 import moment from "moment";
 import {CREDITO, decimalAdjust} from "../../Global";
 import {isNumber, showErrorMsg} from "../../helpers/validators";
+import TablaPagosComponent from "./TablaPagosComponent";
 
 export default class FormPagoComprobante extends React.Component {
 
@@ -17,6 +18,7 @@ export default class FormPagoComprobante extends React.Component {
         this.onProcesarHanler = this.onProcesarHanler.bind(this);
         this.onAddPagosHandler = this.onAddPagosHandler.bind(this);
         this.onEliminarPagoHandler = this.onEliminarPagoHandler.bind(this);
+        this.procesarPago = this.procesarPago.bind(this);
     }
 
     onChangeFields(e, pagoItem) {
@@ -137,80 +139,12 @@ export default class FormPagoComprobante extends React.Component {
                 </div>
                 <div className="row">
                     <div className="col-sm-12">
-                        <table className="table table-hover" id="TablaPagos">
-                            <thead>
-                            <tr>
-                                <th scope="col">Fecha</th>
-                                <th scope="col">Cuota</th>
-                                <th scope="col">Monto cuota</th>
-                                <th scope="col">Total pagado</th>
-                                <th scope="col">Método de pago</th>
-                                <th scope="col">Núm. Movimiento</th>
-                                <th scope="col">Total pendiente</th>
-                                <th scope="col">Opciones</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {pagos.map((p, i) => {
-                                if (p.Estado === "PENDIENTE")
-                                    return (
-                                        <tr key={`pago-${p.IdPago}`}>
-                                            <td>
-                                                {moment(p.FechaPago).format('DD-MM-YYYY')}
-                                            </td>
-                                            <td>{i + 1}</td>
-                                            <td>
-                                                {decimalAdjust('floor', p.Monto, -2)}
-                                            </td>
-                                            <td>
-                                                <input name="TotalPagado"
-                                                       min={0}
-                                                       onChange={(e) => this.onChangeFields(e, p)}
-                                                       type="number"
-                                                       value={p.TotalPagado}/>
-                                            </td>
-                                            <td>
-                                                <select name="TipoPago"
-                                                        onChange={(e) => this.onChangeFields(e, p)}>
-                                                    {tiposPago.map((t, i) => <option key={`opt-pago-${i}`}
-                                                                                     value={t}>{t}</option>)}
-                                                </select>
-                                            </td>
-                                            <td>
-                                                <input name="NumeroMovimiento" type="text"
-                                                       onChange={(e) => this.onChangeFields(e, p)}/>
-                                            </td>
-                                            <td>
-                                                {decimalAdjust('floor', p.capital, -2)}
-                                            </td>
-                                            <td>
-                                                <button className="btn btn-link" disabled={this.state.isLoading}
-                                                        onClick={(e) => this.onProcesarHanler(e, p)}>
-                                                    Procesar
-                                                </button>
-                                                {i === 0 ? null : (
-                                                    <button className="btn btn-link" disabled={this.state.isLoading}
-                                                            onClick={(e) => this.onEliminarPagoHandler(e, p)}>
-                                                        Eliminar
-                                                    </button>)}
-                                            </td>
-                                        </tr>
-                                    );
-                                return (
-                                    <tr key={`pago-${p.IdPago}`}>
-                                        <td>{moment(p.FechaPago).format('DD/MM/YYYY')}</td>
-                                        <td>{i + 1}</td>
-                                        <td>{decimalAdjust('floor', p.Monto, -2)}</td>
-                                        <td>{p.TotalPagado}</td>
-                                        <td>{p.TipoPago}</td>
-                                        <td>{p.NumeroMovimiento || ""}</td>
-                                        <td>{decimalAdjust('floor', p.capital, -2)}</td>
-                                        <td>-</td>
-                                    </tr>
-                                )
-                            })}
-                            </tbody>
-                        </table>
+                        <TablaPagosComponent pagos={pagos} onProcesar={this.onProcesarHanler}
+                                             readOnly={true}
+                                             onChangeFields={this.onChangeFields}
+                                             isLoading={this.state.isLoading}
+                                             tiposPago={tiposPago}
+                                             onEliminar={this.onEliminarPagoHandler}/>
                     </div>
                 </div>
 

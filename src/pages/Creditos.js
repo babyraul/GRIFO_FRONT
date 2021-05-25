@@ -7,6 +7,7 @@ import matchSorter from "match-sorter";
 import Modal from "../componentes/Modal";
 import FormPagoComprobante from "../componentes/Creditos/FormPagoComprobante";
 import {decimalAdjust} from "../Global";
+import DetalleDeudaComponent from "../componentes/Creditos/DetalleDeudaComponent";
 
 export default class Creditos extends Component {
 
@@ -19,7 +20,8 @@ export default class Creditos extends Component {
             isLoading: false,
             deudas: [],
             isOpenPagoModal: false,
-            selectedDeuda: null
+            selectedDeuda: null,
+            isOpenDetalleModal: false,
         }
         this.searchClients = this.searchClients.bind(this);
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -36,7 +38,7 @@ export default class Creditos extends Component {
                 .then(clientes => {
                     const mappedClientes = clientes.map(c => {
                         return {
-                            label: `${c.PrimerNombre} ${c.SegundoNombre} - ${c.RazonSocial} ${c.NroTipoDocumento}`,
+                            label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
                             value: c.IdCliente
                         }
                     });
@@ -87,12 +89,12 @@ export default class Creditos extends Component {
     }
 
     onCloseModal() {
-        this.setState({isOpenPagoModal: false})
+        this.setState({isOpenPagoModal: false, isOpenDetalleModal: false})
         this.fetchDeudas();
     }
 
-    onProcesarPago() {
-
+    onDetallePagosHandler(deuda) {
+        this.setState({isOpenDetalleModal: true, selectedDeuda: deuda})
     }
 
     render() {
@@ -129,7 +131,8 @@ export default class Creditos extends Component {
                     </div>
                     <div className="col-sm">
                         <button disabled={this.state.isLoading} onClick={this.buscarDeudas}
-                                className="btn btn-outline-primary">Buscar
+                                className="btn btn-outline-primary">
+                            Buscar
                         </button>
                     </div>
                 </div>
@@ -203,7 +206,15 @@ export default class Creditos extends Component {
                                             filterable: false,
                                             Cell: (d) => {
                                                 if (d.original.estado === "Anulado")
-                                                    return "Sin opciones"
+                                                    return (
+                                                        <div>
+                                                            <button className="btn btn-outline-info"
+                                                                    onClick={() => this.onDetallePagosHandler(d.original)}
+                                                                    disabled={this.state.isLoading}>
+                                                                Pagos y NC
+                                                            </button>
+                                                        </div>
+                                                    )
                                                 return (
                                                     <div>
                                                         <button onClick={() => this.onRealizarPagoHandler(d.original)}
@@ -212,12 +223,9 @@ export default class Creditos extends Component {
                                                             Realizar pago
                                                         </button>
                                                         <button className="btn btn-outline-info"
+                                                                onClick={() => this.onDetallePagosHandler(d.original)}
                                                                 disabled={this.state.isLoading}>
-                                                            Detalles
-                                                        </button>
-                                                        <button className="btn btn-outline-success"
-                                                                disabled={this.state.isLoading}>
-                                                            Notas de crédito
+                                                            Pagos y NC
                                                         </button>
                                                     </div>
                                                 )
@@ -230,9 +238,15 @@ export default class Creditos extends Component {
                     </div>
                 </div>
 
-                <Modal isOpen={this.state.isOpenPagoModal} onClose={this.onCloseModal}>
+                <Modal title="Realizar pagos" isOpen={this.state.isOpenPagoModal} onClose={this.onCloseModal}>
                     <FormPagoComprobante deuda={this.state.selectedDeuda}/>
                 </Modal>
+
+                <Modal title="Detalles de pagos y créditos" isOpen={this.state.isOpenDetalleModal}
+                       onClose={this.onCloseModal}>
+                    <DetalleDeudaComponent deuda={this.state.selectedDeuda}/>
+                </Modal>
+
             </div>
         );
     }
