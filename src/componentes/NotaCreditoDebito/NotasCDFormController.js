@@ -29,14 +29,16 @@ class NotasCDFormController extends React.Component {
 
                 modalListRVIsOpen: false,
                 accion: "",
-                descuento: 0
-
+                descuento: 0,
+                items: []
             },
             dataTipoNCDFilter: [],
 
         }
         this.onChangeDescuento = this.onChangeDescuento.bind(this);
         this.onCheckDescuento = this.onCheckDescuento.bind(this);
+        this.onChangeItems = this.onChangeItems.bind(this);
+        this.onRemoveItem = this.onRemoveItem.bind(this);
     }
 
     async componentDidMount() {
@@ -243,6 +245,31 @@ class NotasCDFormController extends React.Component {
         })
     }
 
+    onChangeItems(item) {
+        let tmpItems = [...this.state.form.items];
+        let finded = tmpItems.find(i => i.value === item.value)
+        if (!finded)
+            tmpItems.push(item);
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
+
+    onRemoveItem(item) {
+        let tmpItems = [...this.state.form.items];
+        const i = tmpItems.indexOf(item);
+        tmpItems.splice(i, 1);
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
+
     onCheckDescuento(e) {
         this.setState({
             form: {
@@ -265,6 +292,8 @@ class NotasCDFormController extends React.Component {
                 onChangeDescripcion={this.onChangeDescripcion}
                 onChangeInput={this.onChangeInput}
                 onChangeDescuento={this.onChangeDescuento}
+                onChangeItems={this.onChangeItems}
+                onRemoveItem={this.onRemoveItem}
                 form={this.state.form}
                 onCheckDescuento={this.onCheckDescuento}
                 handleClickBuscarRV={this.handleClickBuscarRV}
