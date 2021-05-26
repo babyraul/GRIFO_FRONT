@@ -3,12 +3,12 @@ import NotasCDForm from "./NotasCDForm"
 import PageLoading from '../PageLoading'
 import swal from "sweetalert"
 import {formatDate} from "../../Global"
-import moment from 'moment';
+import _ from 'lodash';
 
 class NotasCDFormController extends React.Component {
 
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             loading: true,
             error: null,
@@ -29,12 +29,16 @@ class NotasCDFormController extends React.Component {
 
                 modalListRVIsOpen: false,
                 accion: "",
-
+                descuento: 0,
+                items: []
             },
             dataTipoNCDFilter: [],
 
-
         }
+        this.onChangeDescuento = this.onChangeDescuento.bind(this);
+        this.onCheckDescuento = this.onCheckDescuento.bind(this);
+        this.onChangeItems = this.onChangeItems.bind(this);
+        this.onRemoveItem = this.onRemoveItem.bind(this);
     }
 
     async componentDidMount() {
@@ -155,29 +159,14 @@ class NotasCDFormController extends React.Component {
     }
 
     handleSubmit = async (e) => {
-
-
-        if (this.state.form.SerieCE != '' && this.state.form.NumeroCE != '' && this.state.form.IdRegistroVenta != null) {
-            //verificando si está en el plazo previsto de 6 días para poder la NOTA DE CREDITO ANULACION
-            const ff = moment(new Date());
-            const fi = moment(this.state.form.FechaEmisionCE, 'DD-MM-YYYY')
-            const diferencia = ff.diff(fi, 'days')
-            // if(diferencia >= 100){
-            //     swal({
-            //       title:`Emisión de Nota de Crédito`,
-            //       text: `El Comprobante Electrónico ${this.state.form.SerieCE}-${this.state.form.NumeroCE}, tiene Fecha de Emisión ${this.state.form.FechaEmisionCE} y supera el período de envío dentro de los (6) días.`,
-            //       icon:'info'
-            //     })
-            // }else{
+        if (this.state.form.SerieCE !== '' && this.state.form.NumeroCE !== ''
+            && this.state.form.IdRegistroVenta != null && _.isNumber(Number(this.state.form.descuento))) {
             await this.crearNotaCD();
-            // }
-
         } else {
-            // 3. alerta de información incompleta
-            const r = this.props.accion == 'Nuevo' ? "Crear" : "Actualizar";
+            const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";
             swal({
                 title: 'Atención.!',
-                text: `No se puede ${r} la Nota de Crédito, información incompleta...`,
+                text: `No se puede ${r} la Nota de Crédito, información incompleta o inválida...`,
                 icon: 'error'
             })
         }
@@ -185,8 +174,6 @@ class NotasCDFormController extends React.Component {
 
     crearNotaCD = async () => {
         try {
-
-            //verificamos turno
             const res = await fetch(`/api/cajas/verificar/Turno`);
             const dataTurno = await res.json();
             this.setState({
@@ -195,7 +182,6 @@ class NotasCDFormController extends React.Component {
                     IdTurnoCaja: dataTurno.Turno ? dataTurno.Turno[0][0].IdTurnoCaja : null,
                 }
             })
-            // crear registro nc
 
             const config = {
                 method: 'POST',
@@ -215,13 +201,14 @@ class NotasCDFormController extends React.Component {
                     IdTipoNCD: parseInt(this.state.form.IdTipoNCD),
                     IdSucursal: parseInt(this.state.form.IdSucursal),
                     Descripcion: this.state.form.Descripcion,
+                    descuento: this.state.form.descuento
                 })
             };
 
             const response = await fetch(`/api/notascd/add/`, config);
             const rpta = await response.json();
 
-            if (rpta.respuesta != -1) {
+            if (rpta.respuesta !== -1) {
 
                 await this.props.onClose()
                 swal({
@@ -250,31 +237,48 @@ class NotasCDFormController extends React.Component {
         }
     };
 
-    // async sendxml(IdRegistroVentas) {
-    //
-    //     try {
-    //       // console.log("Before1");
+    onChangeDescuento(e) {
+        this.setState({
+            form: {
+                ...this.state.form,
+                descuento: e.target.value
+            }
+        })
+    }
 
-    //       const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
-    //       const rpta = await response.json();
-    //       if(!rpta.success){
-    //         swal({
-    //           title: 'Error de Envío ',
-    //           text: `El Comprobante Electrónico no fué enviado al Operador`,
-    //           icon:'warning'
-    //         })
-    //       }else{
-    //         swal({
-    //           title: 'Envío Satisfactorio...! ',
-    //           text: `El Comprobante NC fué enviado al Operador verifique el Código de Respuesta`,
-    //           icon:'success'
-    //         })
-    //       }
+    onChangeItems(item) {
+        let tmpItems = [...this.state.form.items];
+        let finded = tmpItems.find(i => i.value === item.value)
+        if (!finded)
+            tmpItems.push(item);
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
 
-    //     } catch (error) {
-    //       this.setState({ error, isLoading: false });
-    //     }
-    //   }
+    onRemoveItem(item) {
+        let tmpItems = [...this.state.form.items];
+        const i = tmpItems.indexOf(item);
+        tmpItems.splice(i, 1);
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
+
+    onCheckDescuento(e) {
+        this.setState({
+            form: {
+                ...this.state.form,
+                descuento: e.target.checked ? this.state.form.descuento : 0
+            }
+        })
+    }
 
     render() {
 
@@ -288,8 +292,11 @@ class NotasCDFormController extends React.Component {
                 onChangeTipoNCDdetalle={this.onChangeTipoNCDdetalle}
                 onChangeDescripcion={this.onChangeDescripcion}
                 onChangeInput={this.onChangeInput}
+                onChangeDescuento={this.onChangeDescuento}
+                onChangeItems={this.onChangeItems}
+                onRemoveItem={this.onRemoveItem}
                 form={this.state.form}
-
+                onCheckDescuento={this.onCheckDescuento}
                 handleClickBuscarRV={this.handleClickBuscarRV}
                 handleClickSeleccionarRV={this.handleClickSeleccionarRV}
                 handleCloseModalRV={this.handleCloseModalRV}

@@ -199,7 +199,7 @@ class MovimientoAlmacenLista extends React.Component {
 
             newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
             newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
-            
+
             let tmpTotal = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
             let base = tmpTotal / 1.18;
             let igv = base * 0.18;
@@ -702,16 +702,6 @@ class MovimientoAlmacenLista extends React.Component {
                                                         title="Editar"
                                                     />
 
-                                                    {/* <BotonProcesarPequeno
-                                                                id={f.value}
-                                                                value={f.original.RazonSocial}
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleClickProcesarOC(f.original)
-                                                                    }
-                                                                }
-                                                                title="Procesar Orden de Compra"
-                                                            />             */}
                                                     <BotonPDFpequeno
                                                         className="mr-2"
                                                         onClick={

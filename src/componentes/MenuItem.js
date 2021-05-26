@@ -195,7 +195,7 @@ function MenuItem({ children, Ruta, Nombre }) {
                     <div className="menu__nombreIcon collapsed"href="#subMenuVentas"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5><i class="fas fa-file-invoice"></i> <Link to={Ruta}>Ventas</Link> </h5>
+                        <h5><i className="fas fa-file-invoice"></i> <Link to={Ruta}>Ventas</Link> </h5>
                     </div>
                 </div>
                 <div id="subMenuVentas" className="collapse subMenus__container">
@@ -229,7 +229,7 @@ function MenuItem({ children, Ruta, Nombre }) {
                      data-toggle="collapse"
                      aria-expanded="false"
                 >
-                    <h5><i class="fas fa-cash-register"></i> <Link to={Ruta}>Vender</Link> </h5>
+                    <h5><i className="fas fa-cash-register"></i> <Link to={Ruta}>Vender</Link> </h5>
                 </div>
             </>
         );

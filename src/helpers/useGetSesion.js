@@ -1,5 +1,5 @@
-import { useSelector, useDispatch } from "react-redux";
-import { guardar_sesion } from "../redux/actions"
+import {useSelector, useDispatch} from "react-redux";
+import {guardar_sesion} from "../redux/actions"
 
 const useGetSesion = async () => {
 
@@ -13,13 +13,12 @@ const useGetSesion = async () => {
         return sesion
 
     // Avisar que se está cargando la sesión
-    dispatch( guardar_sesion( {loading: true} ) );
+    dispatch(guardar_sesion({loading: true}));
 
     // Obtener sesión
     const respuesta = await fetch("/api/auth/sesion");
-    
+
     let sesionReceived = await respuesta.json();
-    console.log(sesionReceived)
     // Comprobar si la sesión está logueada
     const isLoggedIn = (sesionReceived.error === undefined);
     if (!isLoggedIn)
@@ -27,7 +26,7 @@ const useGetSesion = async () => {
 
     // Guardar sesión en Redux
     const newSesion = {...sesionReceived, isLoggedIn, loading: false}
-    dispatch( guardar_sesion(newSesion) );
+    dispatch(guardar_sesion(newSesion));
 
     return newSesion;
 
