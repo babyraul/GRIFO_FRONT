@@ -4,22 +4,12 @@ import "react-moment";
 import EmpresasAddFormDatosSunat from "./empresasComponentes/EmpresasAddFormDatosSunat.js"
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
 import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFormDatosLogoFirmas.js"
-//Header
-import Header from "../componentes/Header";
-import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
-//Firebase
-// import firebase from "firebase";
-//ApiFetch para manejar estados
-import swal from "sweetalert";
-import {Link} from 'react-router-dom';
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
-import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
+import { notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
 import apiFetch from '../helpers/apiFetch.js';
 import { BotonGuardarLetras, BotonCancelar } from "./Plantillas/Botones";
-import DatePicker from "react-datepicker";
 import "react-moment";
 import moment from "moment";
 import "react-datepicker/dist/react-datepicker.css";

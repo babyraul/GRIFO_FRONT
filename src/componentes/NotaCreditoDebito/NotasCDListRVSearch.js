@@ -7,8 +7,8 @@ import { BotonAddPequeño } from '../Plantillas/Botones';
 
 class NotasCDListRVSearch extends React.Component {
 
-    constructor(){
-        super()
+    constructor(props){
+        super(props)
         this.state={
             loading: true,
             error: null,

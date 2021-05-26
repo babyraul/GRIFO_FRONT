@@ -1,100 +1,165 @@
-import React, { Component } from "react";
+import React, {Component} from "react";
 import ValesUI from "./ValesUI";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
+import moment from "moment";
 
 class Vales extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      vales: [],
-      IdVale: null
-    };
+    constructor(props) {
+        super(props);
+        this.state = {
+            vales: [],
+            IdVale: null,
+            fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
+            fechaFin: moment(new Date()).format("YYYY-MM-DD"),
+        };
 
-    this.getVales = this.getVales.bind(this);
-    this.handleVerVale = this.handleVerVale.bind(this);
-    this.handleSavePDF = this.handleSavePDF.bind(this);
-  }
-  
-  componentDidMount() {
-    this.getVales(this.state.FechaVales);
-  }
+        this.getVales = this.getVales.bind(this);
+        this.handleVerVale = this.handleVerVale.bind(this);
+        this.handleSavePDF = this.handleSavePDF.bind(this);
+        this.anularValeHandler = this.anularValeHandler.bind(this);
+        this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
+        this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
+    }
 
-  getVales() {
+    componentDidMount() {
+        this.getVales(this.state.fechaInicio, this.state.fechaFin);
+    }
 
-    fetch(`/api/vales/pendientes`)
-      .then(response => response.json())
-      .then(vales =>{
-        this.setState({
-          vales: vales.respuesta,
-          isLoading: false
-        })
-        console.log(vales.respuesta)
-      }
-      )
-      .catch(error => this.setState({ error, isLoading: false }));
-  }
+    async anularValeHandler(idVale) {
+        this.setState({isLoading: true});
+        let res = await fetch(`/api/vales/anular-vale/${idVale}`)
+        let json = await res.json();
+        this.getVales(this.state.fechaInicio, this.state.fechaFin);
+    }
 
-  handleVerVale(IdVale) {
-    return () => {
-       this.props.history.push(`/vales/get/${IdVale}`)
-      }
-  }
 
-  handleSavePDF() {
-    let doc = new jsPDF({
-    });
-    var pageHeight =
-      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-    var pageWidth =
-      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-    doc.setFontSize(14);
-    doc.text("REPORTE DE VALES", 85, 10);
-    doc.autoTable({
-      body: this.state.vales,
-      theme: "grid",
-      columnStyles: {
-        Total: {
-          columnWidth: "wrap",
-          overflow: "linebreak",
-          halign: "right",
-          valign: "middle"
+    getVales(fechaInicio, fechaFin) {
+        this.setState({isLoading: true})
+        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`)
+            .then(response => response.json())
+            .then(vales => {
+                    this.setState({
+                        vales: vales.respuesta,
+                        isLoading: false
+                    })
+                }
+            )
+            .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    handleVerVale(IdVale) {
+        return () => {
+            this.props.history.push(`/vales/get/${IdVale}`)
         }
-      },
-      columns:[
-        {header: 'Fecha', dataKey: 'FechaEmision'},
-        {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
-        {header: 'Serie', dataKey: 'Serie'},
-        {header: 'Numero', dataKey: 'NumeroComprobante'},
-        {header: 'Moneda', dataKey: 'Abreviatura'},
-        {header: 'Total', dataKey: 'Total'}
-      ]
-    });
-    doc.setFontSize(10);
-    doc.setFontType("italic");
-    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    }
 
-    doc.save("reporte_vales.pdf");
-  }
-  render() {
-    return (
-      <>
-        {/* <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Vales"
-          child="Gestión"
-        /> */}
-        <ValesUI 
-        {...this.state}        
-        handleVerVale={this.handleVerVale}
-        pdfViewer={this.handleSavePDF}
-        />
-      </>
-    );
-  }
+    handleSavePDF() {
+        let doc = new jsPDF({});
+        var pageHeight =
+            doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+            doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(14);
+        doc.text("REPORTE DE VALES", 85, 10);
+        doc.autoTable({
+            body: this.state.vales,
+            theme: "grid",
+            columnStyles: {
+                Total: {
+                    columnWidth: "wrap",
+                    overflow: "linebreak",
+                    halign: "right",
+                    valign: "middle"
+                }
+            },
+            columns: [
+                {header: 'Fecha', dataKey: 'FechaEmision'},
+                {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
+                {header: 'Serie', dataKey: 'Serie'},
+                {header: 'Numero', dataKey: 'NumeroComprobante'},
+                {header: 'Moneda', dataKey: 'Abreviatura'},
+                {header: 'Total', dataKey: 'Total'}
+            ]
+        });
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+        doc.save("reporte_vales.pdf");
+    }
+
+    onChangeFechaInicioHandler(e) {
+        this.setState({fechaInicio: e.target.value});
+        this.getVales(e.target.value, this.state.fechaFin);
+    }
+
+    onChangeFechaFinHandler(e) {
+        this.setState({fechaFin: e.target.value});
+        this.getVales(this.state.fechaInicio, e.target.value);
+    }
+
+    render() {
+        const styleCalendar = {
+            border: "0.5px solid #acacac",
+            borderRadius: "25px",
+            outline: "none",
+            flexBasis: "50%",
+            alignSelf: "center"
+        };
+
+        return (
+            <div>
+                <div className="container mt-3">
+                    <div className="row">
+
+                        <div className="col-sm-auto">
+                            <span className="align-self-center">Inicio: </span>
+                        </div>
+
+                        <div className="col-sm">
+                            <input
+                                type="date"
+                                onChange={this.onChangeFechaInicioHandler}
+                                value={this.state.fechaInicio}
+                                className="input__linea mr-1 mt-3 mb-3"
+                                style={styleCalendar}
+                            />
+                        </div>
+
+                        <div className="col-sm-auto">
+                            <span className="align-self-center">Fin: </span>
+                        </div>
+
+                        <div className="col-sm">
+                            <input
+                                type="date"
+                                onChange={this.onChangeFechaFinHandler}
+                                value={this.state.fechaFin}
+                                className="input__linea mr-1 mt-3 mb-3"
+                                style={styleCalendar}
+                            />
+                        </div>
+
+                    </div>
+                </div>
+                {this.state.isLoading ? (
+                    <div className="d-flex justify-content-center">
+                        <div className="spinner-border" role="status">
+                        </div>
+                    </div>
+                ) : <ValesUI
+                    {...this.state}
+                    handleVerVale={this.handleVerVale}
+                    handleAnularVale={this.anularValeHandler}
+                    pdfViewer={this.handleSavePDF}
+                />}
+
+            </div>
+        );
+    }
 }
 
 export default Vales;

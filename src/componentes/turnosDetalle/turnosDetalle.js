@@ -486,6 +486,17 @@ class turnosDetalle extends React.Component {
                             </div>
                         </div>
 
+                        <div className="alert alert-info mt-3">
+                            Las anulaciones de ventas que contuvo los siguientes modos de pago
+                            <ul>
+                                <li>Master</li>
+                                <li>Visa</li>
+                                <li>American</li>
+                            </ul>
+                            En caja se descuentan del <strong>efectivo</strong>.
+                            Si hay una diferencia debe sumar las anulaciones y restárselas al efectivo en esta vista.
+                        </div>
+
                         {
                             Object.keys(this.state.datosReporte).length ? (
                                 <div>

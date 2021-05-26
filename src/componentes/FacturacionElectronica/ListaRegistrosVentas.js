@@ -61,7 +61,6 @@ class RegistrosVentas extends Component {
         try {
             const response = await fetch(`/api/ventas/traerFecha/Base`);
             const fechaBusqueda = await response.json();
-
             this.setState({
                 fechaBusqueda: fechaBusqueda.respuesta[0].fechaBusqueda
             })
@@ -106,7 +105,6 @@ class RegistrosVentas extends Component {
 
             await this.ValidarRol()
         } catch (error) {
-
         }
     }
 
@@ -211,7 +209,6 @@ class RegistrosVentas extends Component {
             const YEAR = this.state.Year;
             let MES = (this.state.Mes + 1).toString();
             MES = MES.padStart(2, "0");
-
             const DIA = "00";
             const IDLIBRO = "140100";
             const CODOPORTUNIDAD = "00";
@@ -246,7 +243,6 @@ class RegistrosVentas extends Component {
     handlefechaBusquedaChange = async (e) => {
 
         let fechaBusqueda = e.target.value
-
         this.setState({
             fechaBusqueda: fechaBusqueda,
             ventas: [],
@@ -304,7 +300,6 @@ class RegistrosVentas extends Component {
             await this.getVenta(data.IdRegistroVenta);
             await this.getDetalleVenta(data.IdRegistroVenta);
             var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta);
-
 
             let rpta = await enviaremail(data, docpdf);
 
@@ -497,7 +492,6 @@ class RegistrosVentas extends Component {
             body: vEntas,
             theme: "plain",
             styles: {lineWidth: 0.5},
-
 
             columns: [
                 {header: 'Codigo Unico Operacion', dataKey: 'CodigoUnicoOperacion'},

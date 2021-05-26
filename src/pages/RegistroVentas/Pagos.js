@@ -429,7 +429,6 @@ class Pagos extends Component {
     async handlePagar() {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa);
         let tipoDoc = this.state.TipoComprobante;
-
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
                 title: "Alerta de venta",
