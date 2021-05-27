@@ -478,7 +478,7 @@ const RegistrosVentasUI = props => {
                                                         className="btn btn-outline-info fas fa-file-archive ml-1"
                                                         target="blank"
                                                         href={resAnulacionSunat.xmlFirmado}
-                                                        title="XML Resumen"
+                                                        title="XML Baja"
                                                     >
                                                     </a>) : null
                                                 }

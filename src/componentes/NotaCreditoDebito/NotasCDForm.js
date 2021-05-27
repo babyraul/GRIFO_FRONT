@@ -12,13 +12,7 @@ class NotasCDForm extends React.Component {
             showDescuento: false,
             item: {}
         }
-        this.showHideDescuento = this.showHideDescuento.bind(this);
         this.onChangeItem = this.onChangeItem.bind(this);
-    }
-
-    showHideDescuento(e) {
-        this.setState({showDescuento: !this.state.showDescuento})
-        this.props.onCheckDescuento(e);
     }
 
     searchItems(query) {
@@ -135,22 +129,16 @@ class NotasCDForm extends React.Component {
                                         onChange={props.onChangeDescripcion}
                                     />
                                 </div>
-
-                                <div className="form-group form-check">
-                                    <input type="checkbox" className="form-check-input"
-                                           onClick={this.showHideDescuento}/>
-                                    <label className="form-check-label">¿Tiene descuento? (solo para cuando es descuento
-                                        de item o global)</label>
+                                
+                                <div className="form-group">
+                                    <label>
+                                        Descuento (solo para cuando es descuento
+                                        de item o global)
+                                    </label>
+                                    <input type="number" min="1" className="form-control"
+                                           onChange={props.onChangeDescuento}
+                                           value={props.form.descuento}/>
                                 </div>
-
-                                {this.state.showDescuento ? (
-                                    <div className="form-group">
-                                        <label>Descuento</label>
-                                        <input type="number" min="1" className="form-control"
-                                               onChange={props.onChangeDescuento}
-                                               value={props.form.descuento}/>
-                                    </div>
-                                ) : null}
 
                                 <div className="form-group">
                                     <label>Seleccione items</label>

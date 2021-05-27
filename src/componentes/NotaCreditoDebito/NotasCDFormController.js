@@ -36,7 +36,6 @@ class NotasCDFormController extends React.Component {
 
         }
         this.onChangeDescuento = this.onChangeDescuento.bind(this);
-        this.onCheckDescuento = this.onCheckDescuento.bind(this);
         this.onChangeItems = this.onChangeItems.bind(this);
         this.onRemoveItem = this.onRemoveItem.bind(this);
     }
@@ -139,7 +138,7 @@ class NotasCDFormController extends React.Component {
     }
 
     handleClickSeleccionarRV = () => {
-        // console.log('ingreso')
+        // console.log('ingreso')sendREs
         this.setState({
             form: {
                 ...this.state.form,
@@ -197,11 +196,12 @@ class NotasCDFormController extends React.Component {
                     NumeroCE: this.state.form.NumeroCE,
                     SerieCE: this.state.form.SerieCE,
                     Estado: 'PENDIENTE',
-                    Tipo: 'NC',
+                    Tipo: String(this.state.form.TipoNCD) === "1" ? 'NC' : 'ND',
                     IdTipoNCD: parseInt(this.state.form.IdTipoNCD),
                     IdSucursal: parseInt(this.state.form.IdSucursal),
                     Descripcion: this.state.form.Descripcion,
-                    descuento: this.state.form.descuento
+                    descuento: this.state.form.descuento,
+                    idsItems: this.state.form.items.map(l => l.value).join(',')
                 })
             };
 
@@ -216,7 +216,7 @@ class NotasCDFormController extends React.Component {
                     text: `Nota de Crédito Creada`,
                     icon: 'success'
                 })
-                await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta))
+                await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta), rpta.respuesta)
 
             } else {
                 this.props.onClose()
@@ -271,14 +271,6 @@ class NotasCDFormController extends React.Component {
         })
     }
 
-    onCheckDescuento(e) {
-        this.setState({
-            form: {
-                ...this.state.form,
-                descuento: e.target.checked ? this.state.form.descuento : 0
-            }
-        })
-    }
 
     render() {
 
@@ -296,7 +288,6 @@ class NotasCDFormController extends React.Component {
                 onChangeItems={this.onChangeItems}
                 onRemoveItem={this.onRemoveItem}
                 form={this.state.form}
-                onCheckDescuento={this.onCheckDescuento}
                 handleClickBuscarRV={this.handleClickBuscarRV}
                 handleClickSeleccionarRV={this.handleClickSeleccionarRV}
                 handleCloseModalRV={this.handleCloseModalRV}
