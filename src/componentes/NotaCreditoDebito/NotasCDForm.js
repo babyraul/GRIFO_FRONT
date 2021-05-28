@@ -43,7 +43,7 @@ class NotasCDForm extends React.Component {
 
     getItems() {
         return this.state.items.map(i => {
-            return {label: i.nombre, value: i.IdPresentacion}
+            return {label: i.nombre, value: i.idDetVenta}
         })
     }
 

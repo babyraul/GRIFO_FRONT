@@ -734,7 +734,6 @@ class Pagos extends Component {
     }
 
     async getVale(IdVale) {
-
         try {
             const response = await fetch(`/api/vales/get/${IdVale}`);
             const Venta = await response.json();
@@ -775,6 +774,7 @@ class Pagos extends Component {
                 pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
                 pago.Referencia,
                 pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD"),
+                true
             ];
         });
         if (this.state.TipoComprobante !== VALE) {

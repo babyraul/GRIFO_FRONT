@@ -309,7 +309,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Crédito"
-                                    tabindex="1"
+                                    tabIndex="1"
                                 />
                             </div>
                         </div>
