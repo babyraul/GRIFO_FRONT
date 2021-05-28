@@ -1,7 +1,8 @@
 import React from "react"
 import ModalNCD from "../clientes/ClienteModal";
 import ListaRVSearch from "./NotasCDListRVSearch"
-import AsyncSelect from "react-select/async";
+import Select from "react-select";
+import _ from 'lodash';
 
 
 class NotasCDForm extends React.Component {
@@ -10,27 +11,40 @@ class NotasCDForm extends React.Component {
         super(props);
         this.state = {
             showDescuento: false,
-            item: {}
+            item: {},
+            items: [],
+            idVenta: props.form.IdRegistroVenta,
         }
         this.onChangeItem = this.onChangeItem.bind(this);
     }
 
-    searchItems(query) {
-        return new Promise((resolve, reject) => {
-            fetch(`/api/preVentas/search-items?query=${query}`)
-                .then(r => r.json())
-                .then(items => {
-                    const mappedItems = items.map(i => {
-                        return {label: i.nombre, value: i.IdPresentacion}
-                    })
-                    resolve(mappedItems)
-                }).catch(reject)
-        })
+    componentDidMount() {
+        this.fetchItems(this.props.form.IdRegistroVenta);
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (prevProps.form.IdRegistroVenta !== this.state.idVenta) {
+            this.setState({idVenta: prevProps.form.IdRegistroVenta})
+            this.fetchItems(prevProps.form.IdRegistroVenta)
+        }
+    }
+
+    fetchItems(idVenta) {
+        fetch(`/api/preVentas/get-items?idVenta=${idVenta}`)
+            .then(res => res.json())
+            .then(items => this.setState({items: items}))
+            .catch(err => console.log(err))
     }
 
     onChangeItem(item) {
         this.setState({item: item})
         this.props.onChangeItems(item);
+    }
+
+    getItems() {
+        return this.state.items.map(i => {
+            return {label: i.nombre, value: i.IdPresentacion}
+        })
     }
 
     render() {
@@ -129,7 +143,7 @@ class NotasCDForm extends React.Component {
                                         onChange={props.onChangeDescripcion}
                                     />
                                 </div>
-                                
+
                                 <div className="form-group">
                                     <label>
                                         Descuento (solo para cuando es descuento
@@ -142,9 +156,7 @@ class NotasCDForm extends React.Component {
 
                                 <div className="form-group">
                                     <label>Seleccione items</label>
-                                    <AsyncSelect defaultOptions={true} onChange={this.onChangeItem}
-                                                 loadOptions={this.searchItems}
-                                                 value={this.state.item}/>
+                                    <Select onChange={this.onChangeItem} isSearchable={true} options={this.getItems()}/>
                                 </div>
 
                                 <div className="mt-3">

@@ -139,8 +139,6 @@ class NotasCDList extends React.Component {
     }
 
     getConfigForExcel(dataSet) {
-        console.log("dataSet ", dataSet);
-
         return [
             {
                 columns: [

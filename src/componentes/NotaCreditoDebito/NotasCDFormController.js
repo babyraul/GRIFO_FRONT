@@ -138,7 +138,6 @@ class NotasCDFormController extends React.Component {
     }
 
     handleClickSeleccionarRV = () => {
-        // console.log('ingreso')sendREs
         this.setState({
             form: {
                 ...this.state.form,
