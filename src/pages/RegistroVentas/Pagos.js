@@ -14,7 +14,7 @@ import {
     TIPO_STOCK,
     ESTADO_PREVENTA,
     RUC,
-    VALE,
+    VALE, calcularTotales, decimalAdjust as cDeficalAdjust,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -22,7 +22,7 @@ import printTicket from "./Ticket";
 import swal from "sweetalert";
 import "react-moment";
 import moment from "moment";
-import calcularVenta from "../../helpers/calcularVenta";
+import calcularVenta, {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import {enviaremail} from "../../helpers/funcionesGlobales";
 import printA4, {crearDocPDF} from "../../helpers/A4";
@@ -212,22 +212,20 @@ class Pagos extends Component {
     }
 
     async getTotales(Descuento) {
-        const ventaCalculada = await this.calcularVenta(Descuento);
+
+        const totales = calcularTotales([...this.state.detallePreventa]);
 
         this.setState({
-            Total: round(ventaCalculada.Total, 2),
-            TotalInafectas: ventaCalculada.Inafectas,
-            TotalExoneradas: ventaCalculada.Exoneradas,
-            TotalGravadas: ventaCalculada.Gravadas,
-            TotalIGV: ventaCalculada.IGV,
-            TotalICBPER: ventaCalculada.ICBPER,
-            ISC: ventaCalculada.ISC,
-            IVAP: ventaCalculada.IVAP,
-            Gratuitas: ventaCalculada.Gratuitas,
+            Total: extractTwoDecimalsForNumber(totales.totalRedondeado - Descuento),
+            TotalInafectas: extractTwoDecimalsForNumber(totales.inafectos),
+            TotalExoneradas: extractTwoDecimalsForNumber(totales.exonerados),
+            TotalGravadas: extractTwoDecimalsForNumber(cDeficalAdjust('floor', totales.gravados, -3)),
+            TotalIGV: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            TotalICBPER: extractTwoDecimalsForNumber(totales.icbper),
+            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
             MostrarPagina: true,
+            redondeo: totales.redondeo
         });
-
-        return;
     }
 
     async getPreventa(IdPreventa) {
@@ -502,6 +500,7 @@ class Pagos extends Component {
 
     async registrarVenta(ventaCalculada) {
         await this.VerificarRedondeo(ventaCalculada);
+        const totales = calcularTotales([...this.state.detallePreventa]);
 
         try {
             const response = await fetch("/api/ventas/new", {
@@ -521,24 +520,24 @@ class Pagos extends Component {
                     TipoCambio: this.state.preventa.TipoCambio,
                     TasaIGV: this.state.preventa.TasaIGV,
                     TasaICBPER: this.state.preventa.TasaICBPER,
-                    DescuentoTotal: this.state.Descuento,
-                    Gravadas: ventaCalculada.Gravadas,
-                    Exoneradas: ventaCalculada.Exoneradas,
-                    Inafectas: ventaCalculada.Inafectas,
-                    ICBPER: ventaCalculada.ICBPER,
+                    DescuentoTotal: ventaCalculada.Descuento,
+                    Gravadas: totales.gravados,
+                    Exoneradas: totales.exonerados,
+                    Inafectas: totales.inafectos,
+                    ICBPER: totales.icbper,
                     Exportacion: 0.0,
-                    Total: ventaCalculada.Total,
+                    Total: totales.total,
                     Vuelto: this.state.Vuelto || 0.0,
                     Observacion: this.state.Observaciones,
                     IGV: ventaCalculada.IGV,
                     ISC: ventaCalculada.ISC,
-                    Gratuitas: ventaCalculada.Gratuitas,
+                    Gratuitas: totales.gratuitos,
                     PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
                     IVAP: ventaCalculada.IVAP,
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
                     descuento: this.state.Descuento,
-                    Redondeo: this.state.Redondeo
+                    Redondeo: totales.redondeo
                 }),
                 headers: {
                     Accept: "application/json",

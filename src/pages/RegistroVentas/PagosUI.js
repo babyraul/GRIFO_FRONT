@@ -3,7 +3,7 @@ import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import {
-    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO
+    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -365,40 +365,28 @@ const PagosUI = props => {
                             <strong>
                                 {props.TotalGravadas > 0 &&
                                 "Gravado S/ " +
-                                props.TotalGravadas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalGravadas}
                             </strong>
                         </p>
                         <p value={props.TotalInafectas}>
                             <strong>
                                 {props.TotalInafectas > 0 &&
                                 "Inafecto S/ " +
-                                props.TotalInafectas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalInafectas}
                             </strong>
                         </p>
                         <p value={props.TotalExoneradas}>
                             <strong>
                                 {props.TotalExoneradas > 0 &&
                                 "Exonerado S/ " +
-                                props.TotalExoneradas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalExoneradas}
                             </strong>
                         </p>
                         <p value={props.Gratuitas}>
                             <strong>
                                 {props.Gratuitas > 0 &&
                                 "Gratuito S/ " +
-                                props.Gratuitas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.Gratuitas}
                             </strong>
                         </p>
 
@@ -406,40 +394,21 @@ const PagosUI = props => {
                             <strong>
                                 {props.TotalICBPER > 0 &&
                                 "ICBPER S/ " +
-                                props.TotalICBPER.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalICBPER}
                             </strong>
                         </p>
                         <p value={props.TotalIGV}>
                             <strong>
                                 {props.TotalIGV > 0 &&
                                 "IGV S/ " +
-                                props.TotalIGV.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalIGV}
                             </strong>
                         </p>
                         <p>
                             <strong>
-                                {props.ISC > 0 &&
-                                "ISC S/ " +
-                                props.ISC.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
-                            </strong>
-                        </p>
-                        <p>
-                            <strong>
-                                {props.IVAP > 0 &&
-                                "IVAP S/ " +
-                                props.IVAP.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                {props.redondeo > 0 &&
+                                "Redondeo S/ " +
+                                decimalAdjust('floor', props.redondeo, -2)}
                             </strong>
                         </p>
                     </div>

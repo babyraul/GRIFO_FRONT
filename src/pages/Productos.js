@@ -61,7 +61,7 @@ class Productos extends React.Component {
     fetch("/api/productos")
       .then(response => response.json())
       .then(data => {
-        console.log(data)
+        //(data)
         this.setState({ data: data.productos, isLoading: false })
     })
       .catch(error => this.setState({ error, isLoading: false }));
@@ -132,7 +132,7 @@ class Productos extends React.Component {
     doc.setFontType("bold");
     doc.text("REPORTE DE PRODUCTOS", 115, 10);
     doc.setFontType("normal");
-    console.log(this.state.data)
+    //(this.state.data)
     debugger
     //Calcular los precios sin igv y con igv
     doc.autoTable({
@@ -142,7 +142,7 @@ class Productos extends React.Component {
       styles: {lineWidth:0.5},
 
       head: [
-     
+
         [
           {
             content:
@@ -215,7 +215,7 @@ class Productos extends React.Component {
           }
         ],
         [
-          
+
           {
               content: "P. COSTO SIN IGV",
               colSpan: 1,
@@ -267,7 +267,7 @@ class Productos extends React.Component {
             //   styles: { halign: "center", valign: "middle" }
             // },
 
-          
+
         ]
       ],
       //************************************************************** */
@@ -372,13 +372,13 @@ class Productos extends React.Component {
         {header: 'CÓDIGO', dataKey: 'codigo'},
         {header: 'NOMBRE', dataKey: 'nombre'},
 
-        
+
         {header: 'P. COSTO ', dataKey: 'PrecioCosto'}, //Precio Costo
         {header: 'P. COSTO ConIgv ', dataKey: 'PrecioCostoConIgv'}, //Precio Costo con igv
         {header: 'P. MENOR ', dataKey: 'Precio'}, //Precio Menor
         {header: 'P. MENOR ConIgv ', dataKey: 'PrecioConIgv'}, //Precio Menor Con Igv
         {header: 'P. MAYOR ', dataKey: 'PrecioMayor'}, //Precio Mayor
-        {header: 'P. MAYOR ConIgv ', dataKey: 'PrecioMayorConIgv'}, //Precio Mayor ConIgv 
+        {header: 'P. MAYOR ConIgv ', dataKey: 'PrecioMayorConIgv'}, //Precio Mayor ConIgv
         {header: 'P. MAYOR CANTIDAD', dataKey: 'PrecioMayorCantidad'}, //Precio Mayor Cantidad
         // {header: 'P. VALE', dataKey: 'PrecioVale'}, //Precio Vale
         // {header: 'P. FAMILIAR', dataKey: 'PrecioFamiliar'}, //Precio Familiar

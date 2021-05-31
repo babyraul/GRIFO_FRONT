@@ -1,4 +1,6 @@
 //Impuestos
+import {extractTwoDecimalsForNumber} from "./helpers/calcularVenta";
+
 export const IGV = 0.18
 export const ICBPER = 0.30;
 export const IVAP = 0.04;
@@ -182,13 +184,38 @@ export function getApiDniStrategies() {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
                 return {
-                    "nombres": data.nombres.split(' '),
-                    "apPaterno": data.apellido_paterno,
-                    "apMaterno": data.apellido_materno,
+                    "nombres": data.name.split(' '),
+                    "apPaterno": data.first_name,
+                    "apMaterno": data.last_name,
                 };
             }
         },
     ];
+}
+
+
+export function calcularTotales(items) {
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0) / 1.18
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID).map(i => i.Total * 0.3).reduce((a, b) => a + b, 0);
+
+    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+
+    const redondeo = Math.abs(total - totalRedondeado);
+
+    return {
+        gravados,
+        exonerados,
+        inafectos,
+        gratuitos,
+        icbper,
+        total,
+        totalRedondeado,
+        redondeo
+    }
 }
 
 export const NUMBER_KEYS = {
@@ -203,6 +230,9 @@ export const ESTADO_VENTA = {
 export const TIPO_STOCK = {
     CON_COMPROBANTE: 1,
     SIN_COMPROBANTE: 2,
+    CON_COMPROBANTE_PREVENTA: 3,
+    STOCK_COMPROMETIDO_VALE: 4,
+    SIN_COMPROBANTE_PREVENTA: 5,
 }
 
 export const ESTADO_PREVENTA = {
@@ -218,3 +248,4 @@ export function convertStrToJson(str) {
         return {};
     }
 }
+export const AFECTACION_ICBPER_ID = '19';

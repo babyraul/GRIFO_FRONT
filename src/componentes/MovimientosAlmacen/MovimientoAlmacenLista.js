@@ -21,7 +21,8 @@ import "../Plantillas/Estilos.css"
 import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
-import {COD_TIPO_AFECTACION, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import {COD_TIPO_AFECTACION, decimalAdjust, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
