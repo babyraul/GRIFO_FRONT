@@ -61,7 +61,7 @@ export default class TablaPagosComponent extends React.Component {
                                             onClick={(e) => onProcesar(e, p)}>
                                         Procesar
                                     </button>
-                                    {i === 0 ? null : (
+                                    {p.wasFromVenta ? null : (
                                         <button className="btn btn-link" disabled={isLoading}
                                                 onClick={(e) => onEliminar(e, p)}>
                                             Eliminar

@@ -146,8 +146,7 @@ class NotasCDForm extends React.Component {
 
                                 <div className="form-group">
                                     <label>
-                                        Descuento (solo para cuando es descuento
-                                        de item o global)
+                                        Descuento/Monto
                                     </label>
                                     <input type="number" min="1" className="form-control"
                                            onChange={props.onChangeDescuento}
