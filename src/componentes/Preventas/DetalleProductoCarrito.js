@@ -27,14 +27,14 @@ class DetalleProductoCarrito extends React.Component {
                                 <div className='inputDet'>CANTIDAD</div>
                                 <div className='inputDet'>/ PRECIO</div>
                                 <div className='inputDet'>/ TOTAL</div>
-                                <div className='inputDet'></div>
+                                <div className='inputDet'/>
                             </th>
                         </tr>
                         </thead>
                         <tbody id="IdDetProductoCarrito">
                         {this.props.detallePreventa.detalleItem.map(DetItem => {
                             return (
-                                (DetItem.IdTipoStock == 2) ?
+                                (DetItem.IdTipoStock === 2) ?
                                     (
                                         <tr key={
                                             "" + DetItem.IdStock + DetItem.IdTipoStock + DetItem.IdProducto +
@@ -66,7 +66,7 @@ class DetalleProductoCarrito extends React.Component {
 
                                                         </div>
                                                         <div className="tdDivDetallePreventaPrecios">
-                                                            {this.props.venderConListaPrecios == 1 ?
+                                                            {this.props.venderConListaPrecios === 1 ?
                                                                 (
                                                                     <select
                                                                         required
@@ -127,7 +127,6 @@ class DetalleProductoCarrito extends React.Component {
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
                                                             onFocus={e => this.props.setActiveInput(e, DetItem, "PrecioVenta")}
-                                                            onBlur={() => this.props.FindPrecioCosto(DetItem)}
                                                         />
                                                     </div>
 
@@ -217,7 +216,7 @@ class DetalleProductoCarrito extends React.Component {
                                                             }
                                                         </div>
                                                         <div className="tdDivDetallePreventaPrecios">
-                                                            {this.props.venderConListaPrecios == 1 ?
+                                                            {this.props.venderConListaPrecios === 1 ?
                                                                 (
                                                                     <select
                                                                         required
@@ -274,7 +273,7 @@ class DetalleProductoCarrito extends React.Component {
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
                                                             onFocus={e => this.props.setActiveInput(e, DetItem, "PrecioVenta")}
-                                                            onBlur={() => this.props.FindPrecioCosto(DetItem)}
+
                                                         />
                                                     </div>
 
