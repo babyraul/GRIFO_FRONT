@@ -19,6 +19,7 @@ import {
 } from '../Plantillas/Botones'
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
+import {decimalAdjust} from "../../Global";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -279,6 +280,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         max={10000}
                                         step={1}
                                         precision={5}
+                                        onClick={e => e.target.select()}
                                         onChange={this.props.handleChangePrecio}
                                         value={precioCosto}
                                     />
@@ -292,6 +294,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         step={1}
                                         onChange={this.props.handleChangePrecioIgv}
                                         precision={5}
+                                        onClick={e => e.target.select()}
                                         value={precioCostoIgv}
                                     />
                                 </div>
@@ -305,6 +308,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         step={1}
                                         precision={3}
                                         onChange={this.props.handleChangeCantidad}
+                                        onClick={e => e.target.select()}
                                         value={this.props.form.Cantidad}
                                     />
                                 </div>
@@ -325,13 +329,13 @@ class MovimientoAlmacenForm extends React.Component {
                                     handleEliminarItem={this.props.handleEliminarItem}
                                 />
                             </div>
-                            
+
                             <div className="form-row mt-1">
                                 <div className="col">
                                     <div className="card">
                                         <div className="card-body">
                                             <div className="d-flex justify-content-around p-2">
-                                                <p> {`Base: ${base.toFixed(2)}`} </p>
+                                                <p> {`Base: ${decimalAdjust('floor', base, -2)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
                                                 <p> {`IGV: ${igv.toFixed(2)}`} </p>

@@ -4,7 +4,7 @@ import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
 import {calcularVenta} from "../../helpers/calcularVenta";
-import {COD_TIPO_AFECTACION} from "../../Global";
+import {COD_TIPO_AFECTACION, EXONERADA, INAFECTA} from "../../Global";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -174,7 +174,7 @@ class MovimientoAlmacenEditar extends React.Component {
 
     TributosInProductos = async (detalle) => {
         let newDetalle = [...detalle];
-        
+
         newDetalle.sort((a, b) => {
             if (a.IdDetalleMovimientosAlmacen <= b.IdDetalleMovimientosAlmacen)
                 return 1;
@@ -653,6 +653,9 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         } else {
             try {
+                const prod = this.state.dataListaProductos.find(i => String(i.IdPresentacion) === String(this.state.form.IdPresentacion));
+                const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18
+
                 const config = {
                     method: 'POST',
                     headers: {
@@ -669,8 +672,8 @@ class MovimientoAlmacenEditar extends React.Component {
                         IdUnidad: this.state.form.IdUnidad,
                         IdStock: this.state.form.IdStock,
                         Cantidad: this.state.form.Cantidad,
-                        Precio: this.state.form.Precio,
-                        Total: parseFloat(this.state.form.Precio) * parseFloat(this.state.form.Cantidad),
+                        Precio: precio,
+                        Total: parseFloat(precio) * parseFloat(this.state.form.Cantidad),
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);

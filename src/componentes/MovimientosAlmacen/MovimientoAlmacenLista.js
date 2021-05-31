@@ -21,7 +21,8 @@ import "../Plantillas/Estilos.css"
 import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
-import {COD_TIPO_AFECTACION, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import {COD_TIPO_AFECTACION, decimalAdjust, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -199,7 +200,7 @@ class MovimientoAlmacenLista extends React.Component {
 
             newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
             newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
-            
+
             let tmpTotal = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
             let base = tmpTotal / 1.18;
             let igv = base * 0.18;
