@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect} from 'react';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";
 import Notify from '../componentes/Notify';
-import { BotonLetras, BotonEditar, BotonDelete } from '../componentes/Plantillas/Botones';
-import { simpleReactTableColumn } from '../helpers/funcionesGlobales';
+import {BotonLetras, BotonEditar, BotonDelete, BotonCheck, BotonAperturar} from '../componentes/Plantillas/Botones';
+import {simpleReactTableColumn} from '../helpers/funcionesGlobales';
 
 const Usuarios = () => {
 
@@ -15,25 +15,25 @@ const Usuarios = () => {
     const [usuario, setUsuario] = useState(null);
 
     // Obtener usuarios cuando se cargue el componente
-    useEffect( () => {
+    useEffect(() => {
         const getUsuarios = async () => {
             const {data_tables, error} = await apiFetch("/api/usuarios", ["_estado_usuarios_list"]);
             if (error)
                 return;
             const [usuariosList] = data_tables;
             // Concatenar "Nombres" con "Apellidos" y "RazonSocial" con "Sucursal"
-            const usuarios = usuariosList.map(  ({
-                IdUsuario,
-                IdEmpleado,
-                IdSucursal,
-                Usuario,
-                Estado,
-                Roles,
-                Nombres,
-                Apellidos,
-                Sucursal,
-                RazonSocial
-            })  =>  {
+            const usuarios = usuariosList.map(({
+                                                   IdUsuario,
+                                                   IdEmpleado,
+                                                   IdSucursal,
+                                                   Usuario,
+                                                   Estado,
+                                                   Roles,
+                                                   Nombres,
+                                                   Apellidos,
+                                                   Sucursal,
+                                                   RazonSocial
+                                               }) => {
                 return {
                     IdUsuario,
                     IdEmpleado,
@@ -50,19 +50,20 @@ const Usuarios = () => {
         getUsuarios();
     }, [usuario]);
 
-    const desactivarUsuario = async IdUsuario => {
+    const desactivarUsuario = async (IdUsuario, estado, msg) => {
+
         if (!IdUsuario)
             return Notify(`Error, id es '${IdUsuario}'`);
-		const url = `/api/usuarios/${IdUsuario}`;
-		const data = {Estado: "inactivo"};
-		const {error} = await apiFetch(url, ["_estado_usuario_update"], {
-			method: "POST",
-            headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(data)
-		})
-		if (error)
-			return
-		Notify("Usuario inhabilitado exitosamente");
+        const url = `/api/usuarios/${IdUsuario}`;
+        const data = {Estado: estado};
+        const {error} = await apiFetch(url, ["_estado_usuario_update"], {
+            method: "POST",
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        })
+        if (error)
+            return
+        Notify(msg);
     }
 
     const columns = [
@@ -71,7 +72,6 @@ const Usuarios = () => {
         simpleReactTableColumn("Sucursal"),
         simpleReactTableColumn("Estado"),
 
-        // Columna donde están los botones para editar y eliminar usuario
         {
             Header: "Opciones",
             filterable: false,
@@ -79,8 +79,14 @@ const Usuarios = () => {
                 const usuario = f.original
                 return (
                     <div align="center">
-                        <BotonEditar className="mr-3" onClick={ ()=>setUsuario(usuario) } />
-                        <BotonDelete onClick={ ()=>desactivarUsuario(usuario.IdUsuario) } />
+                        <BotonEditar className="mr-3" onClick={() => setUsuario(usuario)}/>
+                        {
+                            usuario.Estado === "inactivo" ? (
+                                    <BotonCheck
+                                        onClick={() => desactivarUsuario(usuario.IdUsuario, 'activo', "El usuario se activó correctamente.")}/>) :
+                                (<BotonDelete
+                                    onClick={() => desactivarUsuario(usuario.IdUsuario, 'inactivo', "Usuario inhabilitado exitosamente.")}/>)
+                        }
                     </div>
                 );
             }
@@ -91,28 +97,28 @@ const Usuarios = () => {
         <>
             <div className="container py-4">
                 <div className="d-flex justify-content-end mb-2">
-                    <BotonLetras onClick={ ()=>setUsuario({Roles:[]}) }>
+                    <BotonLetras onClick={() => setUsuario({Roles: []})}>
                         <i className="fa fa-plus"/> Nuevo Usuario
                     </BotonLetras>
                 </div>
 
-                { usuarios &&
-                    <ReactTable
-                        data={usuarios}
-                        columns={columns}
-                        filterable
-                    />
+                {usuarios &&
+                <ReactTable
+                    data={usuarios}
+                    columns={columns}
+                    filterable
+                />
                 }
             </div>
 
             <Modal
-                isOpen={ usuario!==null }
-                onClose={ ()=>setUsuario(null) }
+                isOpen={usuario !== null}
+                onClose={() => setUsuario(null)}
                 title="Nuevo Usuario"
             >
                 <UsuarioForm
-                    closeModal={ ()=>setUsuario(null) }
-                    Usuario={ usuario }
+                    closeModal={() => setUsuario(null)}
+                    Usuario={usuario}
                 />
             </Modal>
         </>
