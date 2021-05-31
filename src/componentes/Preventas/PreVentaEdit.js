@@ -54,6 +54,7 @@ import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import DetallesProductoPreventa from "./DetallesProductoPreventa";
 import $ from "jquery";
 import Noty from "noty";
+import ListaProductosPreventa from "./ListaProductosPreventa";
 
 class PreVentaEdit extends React.Component {
     constructor(props) {
@@ -397,7 +398,6 @@ class PreVentaEdit extends React.Component {
 
     TributosInProductos = async (productos) => {
         for (let i = 0; i < productos.length; i++) {
-            productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].Gratuito = parseInt(productos[i].Gratuito)
@@ -1518,6 +1518,12 @@ class PreVentaEdit extends React.Component {
                                 <div className="preventa__tipo--comprobante">
                                     {this.BotonTipoLista(1, `General${this.state.loading ? " - cargando" : ""}`)}
                                 </div>
+                                <ListaProductosPreventa
+                                    load={this.state.load}
+                                    productos={productos}
+                                    AddProductoInList={this.AddProductoInList}
+                                    checkedTipoStock={this.state.checkfiltroTipoStock}
+                                />
                             </div>
                         </div>
 

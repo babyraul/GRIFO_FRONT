@@ -397,7 +397,6 @@ class PreVentaAdd extends React.Component {
     TributosInProductos = async (prods) => {
         let productos = [...prods];
         for (let i = 0; i < productos.length; i++) {
-            productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].Gratuito = parseInt(productos[i].Gratuito)

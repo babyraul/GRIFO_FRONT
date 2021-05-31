@@ -410,8 +410,13 @@ const RegistrosVentasUI = props => {
                                         }),
                                     Cell: f => {
                                         let resEnvioSunat = convertStrToJson(f.original.respuestaEnvioSunat);
-                                        let xml = resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado : "#";
-                                        let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : "#";
+                                        const rv = f.original;
+
+                                        const oldXmlUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${rv.CodigoTipoComprobante}/${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante.replace(/^0+/g, '')}.xml`;
+                                        const oldCdrUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${rv.CodigoTipoComprobante}/R-${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante.replace(/^0+/g, '')}.zip`;
+
+                                        let xml = resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado : oldXmlUrl;
+                                        let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : oldCdrUrl;
                                         let resAnulacionSunat = convertStrToJson(f.original.respuestaAnulacionSunat)
 
                                         return (

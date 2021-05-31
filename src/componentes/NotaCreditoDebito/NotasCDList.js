@@ -268,7 +268,7 @@ class NotasCDList extends React.Component {
             return <PageLoading/>;
         }
 
-        if (this.props.dataNotasCD.length === 0 || this.props.dataNotasCD === undefined) {
+        if (this.props.dataNotasCD.length === 0) {
             return (
                 <div className="card text-center">
                     <div className="body p-4">
