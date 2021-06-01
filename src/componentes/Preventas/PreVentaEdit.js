@@ -120,7 +120,8 @@ class PreVentaEdit extends React.Component {
             detalles: [],
             searchDisabled: false,
             load: false,
-            redondeo: 0
+            redondeo: 0,
+            afectsIgv: []
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
@@ -141,7 +142,7 @@ class PreVentaEdit extends React.Component {
         this.handleCloseBuscar = this.handleCloseBuscar.bind(this)
         this.handleKeyUp = this.handleKeyUp.bind(this)
         this.AlmacenChange = this.AlmacenChange.bind(this)
-        this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
+        this.onChangeAfectGratuita = this.onChangeAfectGratuita.bind(this)
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
@@ -684,52 +685,33 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    onChangeCheckBoxGratuito = async (e, item) => {
-        this.updateGratuitoWrapper(e.target.checked, item);
+    onChangeAfectGratuita = async (e, item) => {
+        this.updateGratuitoWrapper(e.target.value, item);
     }
 
-    async updateGratuitoWrapper(check, item) {
+    async updateGratuitoWrapper(value, item) {
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         let items = [...this.state.detalles];
         let i = items.indexOf(item);
 
-        const checked = check;
+        const checked = String(value) !== "-1";
         item.checked = checked
         item.Gratuito = checked ? 1 : 0
-        item.oldIdAfectacionIgv = item.IdAfectacionIgv;
 
         if (checked) {
-            await this.getAfectacionIdGratuita(item, items, i)
-        } else {
-            item.IdAfectacionIgv = item.oldIdAfectacionIgv
-            items[i] = item;
-            this.setState({detalles: items})
-            await this.ActualizarDetallePreventa(item)
-        }
+            item.Descuento = 0
+            item.IdAfectacionIgv = value
+        } else
+            item.IdAfectacionIgv = item.initialAfectGrat
+
+        items[i] = item;
+        this.setState({detalles: items})
         await this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
-    }
-
-
-    getAfectacionIdGratuita = async (item, detsVenta, key) => {
-        this.setState({error: null});
-        try {
-            const response = await fetch(`/api/preVentas/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
-            const IdAfectacionIgv = await response.json();
-
-            item.Descuento = 0
-            item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
-            detsVenta[key] = item;
-            this.setState({detalles: detsVenta})
-
-            await this.ActualizarDetallePreventa(item)
-        } catch (error) {
-            this.setState({loading: false, error: error});
-        }
     }
 
     StockDisponible = producto => {
@@ -797,6 +779,7 @@ class PreVentaEdit extends React.Component {
                 precioMayor: getPrecioPorMayor([], dp),
                 checked: _.isNumber(dp.checked) ? dp.checked : 0,
                 oldPrecios: dp.oldPrecios,
+                initialAfectGrat: item.IdAfectacionIgv
             }))
             FindPrecioPorMayor([], item)
             tmpDetails.push({
@@ -813,6 +796,7 @@ class PreVentaEdit extends React.Component {
                 precioMayor: getPrecioPorMayor([], item),
                 checked: _.isNumber(item.checked) ? item.checked : 0,
                 oldPrecios: [item.PrecioVenta],
+                initialAfectGrat: item.IdAfectacionIgv
             })
         }
 
@@ -1587,7 +1571,8 @@ class PreVentaEdit extends React.Component {
                                 ItemDescuento={this.state.ItemDescuento}
                                 DescuentoChange={this.DescuentoChange}
                                 onBlurDescuento={this.onBlurDescuento}
-                                onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                                afectsIgv={this.state.afectsIgv}
+                                onChangeCheckBoxGratuito={this.onChangeAfectGratuita}
                             />
                         </Modal>}
 
