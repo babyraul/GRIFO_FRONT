@@ -1,16 +1,15 @@
 import React, {Component} from "react";
 import ValesUI from "./ValesUI";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
 import moment from "moment";
+import AsyncSelect from 'react-select/async';
 
 class Vales extends Component {
     constructor(props) {
         super(props);
         this.state = {
             vales: [],
+            cliente: {},
             IdVale: null,
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
@@ -22,6 +21,14 @@ class Vales extends Component {
         this.anularValeHandler = this.anularValeHandler.bind(this);
         this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
         this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
+        this.onChangeCliente = this.onChangeCliente.bind(this);
+    }
+
+    onChangeCliente(test) {
+        this.getVales(this.state.fechaInicio, this.state.fechaFin, test.value)
+        this.setState({
+            cliente: test
+        })
     }
 
     componentDidMount() {
@@ -35,10 +42,26 @@ class Vales extends Component {
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
 
+    searchClients(query) {
+        return new Promise((resolve, reject) => {
+            fetch(`/api/clientes/buscar/?query=${query}`)
+                .then(r => r.json())
+                .then(clientes => {
+                    const mappedClientes = clientes.map(c => {
+                        return {
+                            label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
+                            value: c.IdCliente
+                        }
+                    });
+                    resolve(mappedClientes)
+                }).catch(reject)
+        })
+    }
 
-    getVales(fechaInicio, fechaFin) {
+    getVales(fechaInicio, fechaFin, idCliente) {
+        const queryIdCliente = idCliente ? `&idCliente=${idCliente}` : '';
         this.setState({isLoading: true})
-        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`)
+        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}`)
             .then(response => response.json())
             .then(vales => {
                     this.setState({
@@ -93,12 +116,12 @@ class Vales extends Component {
 
     onChangeFechaInicioHandler(e) {
         this.setState({fechaInicio: e.target.value});
-        this.getVales(e.target.value, this.state.fechaFin);
+        this.getVales(e.target.value, this.state.fechaFin, this.state.cliente.value);
     }
 
     onChangeFechaFinHandler(e) {
         this.setState({fechaFin: e.target.value});
-        this.getVales(this.state.fechaInicio, e.target.value);
+        this.getVales(this.state.fechaInicio, e.target.value, this.state.cliente.value);
     }
 
     render() {
@@ -143,6 +166,19 @@ class Vales extends Component {
                             />
                         </div>
 
+                    </div>
+                    <div className="row">
+                        <div className="col-sm-auto">
+                            Cliente
+                        </div>
+                        <div className="col-sm">
+                            <AsyncSelect
+                                defaultOptions={true}
+                                onChange={this.onChangeCliente}
+                                value={this.state.cliente}
+                                loadOptions={this.searchClients}
+                            />
+                        </div>
                     </div>
                 </div>
                 {this.state.isLoading ? (
