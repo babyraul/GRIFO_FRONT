@@ -154,6 +154,7 @@ class PreVentaEdit extends React.Component {
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getRUSS()
+        await this.fetchTipoAfectsGratuitas();
         this.getPreventaById(IdPreventa)
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
@@ -170,6 +171,18 @@ class PreVentaEdit extends React.Component {
                     })
             })
     };
+
+    async fetchTipoAfectsGratuitas() {
+        try {
+            let res = await fetch('/api/preVentas/afect-igv?query=')
+            let json = await res.json();
+            this.setState({
+                afectsIgv: json
+            })
+        } catch (e) {
+            this.setState({error: e})
+        }
+    }
 
     getConfigVendeConStock = async () => {
         this.setState({error: null});
@@ -708,6 +721,7 @@ class PreVentaEdit extends React.Component {
 
         items[i] = item;
         this.setState({detalles: items})
+        await this.ActualizarDetallePreventa(item)
         await this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         this.getProductos(tipoStock, this.state.buscar);
