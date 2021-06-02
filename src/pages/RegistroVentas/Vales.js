@@ -22,6 +22,8 @@ class Vales extends Component {
         this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
         this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
         this.onChangeCliente = this.onChangeCliente.bind(this);
+        this.onCheckVale = this.onCheckVale.bind(this);
+        this.onProcesarVales = this.onProcesarVales.bind(this);
     }
 
     onChangeCliente(test) {
@@ -65,7 +67,9 @@ class Vales extends Component {
             .then(response => response.json())
             .then(vales => {
                     this.setState({
-                        vales: vales.respuesta,
+                        vales: vales.respuesta.map(v => {
+                            return {...v, isChecked: false}
+                        }),
                         isLoading: false
                     })
                 }
@@ -122,6 +126,17 @@ class Vales extends Component {
     onChangeFechaFinHandler(e) {
         this.setState({fechaFin: e.target.value});
         this.getVales(this.state.fechaInicio, e.target.value, this.state.cliente.value);
+    }
+
+    onCheckVale(e, idVale) {
+        let tmpVales = [...this.state.vales];
+        let vale = tmpVales.find(v => String(v.IdVale) === String(idVale));
+        vale.isChecked = !vale.isChecked;
+        this.setState({vales: tmpVales});
+    }
+
+    onProcesarVales() {
+
     }
 
     render() {
@@ -189,8 +204,10 @@ class Vales extends Component {
                 ) : <ValesUI
                     {...this.state}
                     handleVerVale={this.handleVerVale}
+                    onProcesarVales={this.onProcesarVales}
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
+                    onCheckVale={this.onCheckVale}
                 />}
 
             </div>

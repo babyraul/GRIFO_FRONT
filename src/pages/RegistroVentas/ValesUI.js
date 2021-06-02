@@ -128,8 +128,10 @@ const ValesUI = props => {
         <>
             <div className="container mt-5">
                 <div className="row mb-3" align="right">
-                    <div className="col-12">
-
+                    <div className="col-sm">
+                        <button
+                            onClick={props.onProcesarVales}
+                            className="btn btn-outline-primary">Procesar vales</button>
                         <button
                             className="boton__Rojo mr-2"
                             onClick={props.pdfViewer}
@@ -169,7 +171,7 @@ const ValesUI = props => {
                                 {
                                     Header: "Opciones",
                                     id: "IdVale",
-                                    width: 107,
+                                    width: 150,
                                     accessor: d => d.IdVale,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -177,7 +179,11 @@ const ValesUI = props => {
                                         }),
                                     Cell: f => {
                                         return (
-                                            <div align="center">
+                                            <div>
+
+                                                <input className={"mr-1"} type="checkbox" checked={f.original.isChecked}
+                                                       onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+
                                                 <button
                                                     className="boton__outline-pequeno--c"
                                                     onClick={props.handleVerVale(f.original.IdVale)}
