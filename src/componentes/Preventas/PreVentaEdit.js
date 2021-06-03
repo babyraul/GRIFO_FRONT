@@ -15,8 +15,6 @@ import {
     notificationDescuentoMayorTotal,
     notificationFacturaRUC,
     notificationNoHayProducto,
-    notificationPrecioCosto,
-    notificationPrecioMenorAICBPER,
     notificationPreventaVacia,
     notificationProdValeInDetalle,
     notificationStock0,
@@ -1013,27 +1011,10 @@ class PreVentaEdit extends React.Component {
         const itemcalculo = this.getItemCalculo(item);
 
         listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
-
-        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
-            if (value >= ICBPER) {
-                listaItems[key].PrecioVenta = value
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
-                this.setState({detalles: listaItems})
-            } else {
-                notificationPrecioMenorAICBPER()
-            }
-        } else {
-            if (value >= 0) {
-                listaItems[key].PrecioVenta = value
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, value, listaItems[key].Descuento)
-                this.setState({detalles: listaItems})
-            } else {
-                listaItems[key].PrecioVenta = value
-                this.setState({detalles: listaItems})
-            }
-        }
+        listaItems[key].PrecioVenta = value
+        listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+        listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
+        this.setState({detalles: listaItems})
     }
 
 

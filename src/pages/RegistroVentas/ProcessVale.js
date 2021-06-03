@@ -1,5 +1,5 @@
 import React from "react";
-import {BOLETA, calcularTotales, decimalAdjust, FACTURA, ICBPER, TIPO_STOCK, TRIBUTO} from "../../Global";
+import {BOLETA, calcularTotales, decimalAdjust, FACTURA} from "../../Global";
 import {calcTotalDetVenta, extractTwoDecimalsForNumber, setValorUnitario} from "../../helpers/calcularVenta";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {
@@ -8,7 +8,6 @@ import {
     FindPrecioMenor,
     GetPrecioCosto
 } from "../../componentes/Preventas/PreciosPreventa";
-import {notificationPrecioMenorAICBPER} from "../../componentes/Preventas/PreVentaNotify";
 import Noty from "noty";
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
@@ -83,7 +82,6 @@ export default class ProcessVale extends React.Component {
             .finally(() => this.setState({isLoading: false}))
     }
 
-
     getNonRepeatedDets(dets) {
         let sumados = [];
         for (let i = 0; i < dets.length; i++) {
@@ -132,7 +130,6 @@ export default class ProcessVale extends React.Component {
         const itemcalculo = this.getItemCalculo(item);
 
         listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
-
         listaItems[key].PrecioVenta = value
         listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
         listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
@@ -165,6 +162,9 @@ export default class ProcessVale extends React.Component {
             this.montoTotalDetalle(this.state.detalles)
         }
     }
+
+
+
 
 
     render() {
