@@ -1,5 +1,5 @@
 import React from "react";
-import {BOLETA, calcularTotales, decimalAdjust, FACTURA} from "../../Global";
+import {BOLETA, calcularTotales, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO} from "../../Global";
 import {calcTotalDetVenta, extractTwoDecimalsForNumber, setValorUnitario} from "../../helpers/calcularVenta";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {
@@ -9,7 +9,6 @@ import {
     GetPrecioCosto
 } from "../../componentes/Preventas/PreciosPreventa";
 import Noty from "noty";
-import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
 export default class ProcessVale extends React.Component {
 
@@ -19,7 +18,6 @@ export default class ProcessVale extends React.Component {
             isLoading: false,
             ventas: [],
             detalles: [],
-            payload: {},
             Gravado: 0,
             Inafecto: 0,
             Exonerado: 0,
@@ -28,7 +26,8 @@ export default class ProcessVale extends React.Component {
             totalMonto: 0,
             ICBPERPreventa: 0,
             redondeo: 0,
-            idTipoDoc: null
+            idTipoDoc: null,
+            idVenta: null
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -163,12 +162,53 @@ export default class ProcessVale extends React.Component {
         }
     }
 
+    async convertVale() {
+        try {
+            const response = await fetch("/api/ventas/new", {
+                method: "POST",
+                body: JSON.stringify({
+                    IdCliente: this.state.cliente.value,
+                    IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
+                    TipoTabla: "Vales",
+                    Estado: 'GENERANDO',
+                    IdModalidadPago: -1, //@todo
+                    IdTipoComprobante: this.state.cliente.idTipoDoc,
+                    IdMoneda: 1,
+                    TipoCambio: 1,
+                    TasaIGV: 0.18,
+                    TasaICBPER: 0.3,
+                    DescuentoTotal: -1, //@todo
+                    Gravadas: this.state.Gravado,
+                    Exoneradas: this.state.Exonerado,
+                    Inafectas: this.state.Inafecto,
+                    ICBPER: this.state.ICBPERPreventa,
+                    Exportacion: 0.0,
+                    Total: this.state.totalMonto,
+                    Vuelto: -1, //@todo
+                    Observacion: '-1', //@todo
+                    IGV: this.state.IGVPreventa,
+                    ISC: 0,
+                    Gratuitas: this.state.Gratuitas,
+                    PorcentajeDescuento: this.state.Descuento / (this.state.totalMonto - this.state.ICBPERPreventa),
+                    IVAP: 0,
+                    TasaIVAP: 0,
+                    TasaISC: 0,
+                    descuento: -1, //@todo
+                    Redondeo: this.state.redondeo
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            });
+        } catch (e) {
 
-
+        }
+    }
 
 
     render() {
-        const {idTipoDoc, detalles, isLoading} = this.state;
+        const {idTipoDoc, detalles, isLoading, idVenta} = this.state;
 
         return (
             <div className="container">
@@ -318,6 +358,8 @@ export default class ProcessVale extends React.Component {
                         <button disabled={isLoading} className="btn btn-outline-primary">Convertir</button>
                     </div>
                 </div>
+
+                {idVenta ? {} : null}
             </div>
         );
     }
