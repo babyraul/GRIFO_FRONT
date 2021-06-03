@@ -9,6 +9,8 @@ import {
     GetPrecioCosto
 } from "../../componentes/Preventas/PreciosPreventa";
 import Noty from "noty";
+import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
+import moment from "moment";
 
 export default class ProcessVale extends React.Component {
 
@@ -27,11 +29,20 @@ export default class ProcessVale extends React.Component {
             ICBPERPreventa: 0,
             redondeo: 0,
             idTipoDoc: null,
-            idVenta: null
+            idTipoPago: -1,
+            tiposPago: [],
+            cantCuotas: 1,
+            cantDias: 1,
+            cliente: {}
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
         this.onChangeCliente = this.onChangeCliente.bind(this);
+        this.onChangeValuePago = this.onChangeValuePago.bind(this);
+        this.process = this.process.bind(this);
+        this.validarClient = this.validarClient.bind(this);
+        this.validarMonto = this.validarMonto.bind(this);
+        this.validarTipoPago = this.validarTipoPago.bind(this);
     }
 
     searchClients(query) {
@@ -52,6 +63,11 @@ export default class ProcessVale extends React.Component {
     }
 
     componentDidMount() {
+        this.fetchVales();
+        this.fetchTipoPagos();
+    }
+
+    fetchVales() {
         this.setState({isLoding: true})
         fetch(`/api/vales/get-vales?idsVales=${this.idsVales}`)
             .then(res => res.json())
@@ -78,6 +94,14 @@ export default class ProcessVale extends React.Component {
                 this.montoTotalDetalle(mappedDets)
                 this.setState({detalles: mappedDets, ventas: ventas})
             })
+            .finally(() => this.setState({isLoading: false}))
+    }
+
+    fetchTipoPagos() {
+        this.setState({isLoading: true})
+        fetch('/api/pagos/tipopagos')
+            .then(res => res.json())
+            .then(data => this.setState({tiposPago: data.respuesta}))
             .finally(() => this.setState({isLoading: false}))
     }
 
@@ -162,57 +186,162 @@ export default class ProcessVale extends React.Component {
         }
     }
 
-    async convertVale() {
-        try {
-            const response = await fetch("/api/ventas/new", {
-                method: "POST",
-                body: JSON.stringify({
-                    IdCliente: this.state.cliente.value,
-                    IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
-                    TipoTabla: "Vales",
-                    Estado: 'GENERANDO',
-                    IdModalidadPago: -1, //@todo
-                    IdTipoComprobante: this.state.cliente.idTipoDoc,
-                    IdMoneda: 1,
-                    TipoCambio: 1,
-                    TasaIGV: 0.18,
-                    TasaICBPER: 0.3,
-                    DescuentoTotal: -1, //@todo
-                    Gravadas: this.state.Gravado,
-                    Exoneradas: this.state.Exonerado,
-                    Inafectas: this.state.Inafecto,
-                    ICBPER: this.state.ICBPERPreventa,
-                    Exportacion: 0.0,
-                    Total: this.state.totalMonto,
-                    Vuelto: -1, //@todo
-                    Observacion: '-1', //@todo
-                    IGV: this.state.IGVPreventa,
-                    ISC: 0,
-                    Gratuitas: this.state.Gratuitas,
-                    PorcentajeDescuento: this.state.Descuento / (this.state.totalMonto - this.state.ICBPERPreventa),
-                    IVAP: 0,
-                    TasaIVAP: 0,
-                    TasaISC: 0,
-                    descuento: -1, //@todo
-                    Redondeo: this.state.redondeo
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-            });
-        } catch (e) {
+    onChangeValuePago(e) {
+        let obj = {};
+        const name = e.target.getAttribute('name');
+        let value = e.target.value;
+        if (name === 'cantCuotas' || name === 'cantDias')
+            value = value > 0 ? value : 1
+        obj[name] = value;
+        this.setState(obj);
+    }
 
+    validarClient() {
+        if (Object.keys(this.state.cliente).length)
+            return [true, '']
+        return [false, 'Debe ingresar un cliente']
+    }
+
+    validarMonto() {
+        if (this.state.totalMonto >= 700 && this.state.cliente.numDoc === "99999999")
+            return [false, 'El monto exede a 700, seleccione otro cliente']
+        return [true, '']
+    }
+
+    validarTipoPago() {
+        if (String(this.state.idTipoPago) !== String("-1"))
+            return [true, '']
+        return [false, 'Debe ingresar un tipo de pago']
+    }
+
+    process() {
+        let [isValid, msg] = this.isValid();
+        if (isValid)
+            this.convertVale()
+        else
+            notificarError(msg)
+    }
+
+    isValid() {
+        const validators = [this.validarClient, this.validarMonto, this.validarTipoPago]
+        for (const validator of validators) {
+            let [isValid, msg] = validator();
+            if (!isValid)
+                return [isValid, msg]
         }
+        return [true, ''];
+    }
+
+    async convertVale() {
+        this.setState({isLoading: true})
+        let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
+            method: "POST",
+            body: JSON.stringify({
+                IdCliente: this.state.cliente.value,
+                IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
+                TipoTabla: "Vales",
+                Estado: 'GENERANDO',
+                IdModalidadPago: this.state.idTipoPago === PAGO_CREDITO ? CREDITO : CONTADO,
+                IdTipoComprobante: this.state.idTipoDoc,
+                IdMoneda: 1,
+                TipoCambio: 1,
+                TasaIGV: 0.18,
+                TasaICBPER: 0.3,
+                DescuentoTotal: 0,
+                Gravadas: this.state.Gravado,
+                Exoneradas: this.state.Exonerado,
+                Inafectas: this.state.Inafecto,
+                ICBPER: this.state.ICBPERPreventa,
+                Exportacion: 0.0,
+                Total: this.state.totalMonto,
+                Vuelto: 0,
+                Observacion: `GENERADO DE LOS VALES: ${this.state.ventas.map(v => v.IdVale).join(',')}`,
+                IGV: this.state.IGVPreventa,
+                ISC: 0,
+                Gratuitas: this.state.Gratuitas,
+                PorcentajeDescuento: 0,
+                IVAP: 0,
+                TasaIVAP: 0,
+                TasaISC: 0,
+                descuento: 0,
+                Redondeo: this.state.redondeo,
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        })
+        let json = await res.json();
+        await this.addDetsVenta(json.IdRegistroVenta);
+        await this.addPayments(json.IdRegistroVenta)
+        await this.sendVentaSunat(json.IdRegistroVenta)
+        this.setState({isLoading: false})
+    }
+
+    async addDetsVenta(idRegistroVenta) {
+
+    }
+
+    async addPayments(idRegistroVenta) {
+        let pagos = String(this.state.idTipoPago) === String(PAGO_CREDITO) ? this.getPagosCreditos(idRegistroVenta) : [
+            idRegistroVenta,
+            this.state.idTipoPago,
+            Number(this.state.totalMonto),
+            "PAGADO",
+            '',
+            moment(new Date()).format('YYYY-MM-DD'),
+            true
+        ]
+        await fetch("/api/pagos/new", {
+            method: "POST",
+            body: JSON.stringify({
+                DetallesPagos: pagos
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        })
+    }
+
+    getPagosCreditos(idRegistroVenta) {
+        let pagos = [];
+        const monto = Number(this.state.totalMonto) / this.state.cantDias;
+        let initialDate = moment(new Date()).add(this.state.cantDias, 'days');
+        for (let i = 0; i < this.state.cantCuotas; i++) {
+            pagos.push([
+                idRegistroVenta,
+                this.state.idTipoPago,
+                monto,
+                "PENDIENTE",
+                '',
+                initialDate.format('YYYY-MM-DD'),
+                true
+            ])
+            initialDate = moment(initialDate).add(this.state.cantDias, 'days');
+        }
+        return pagos;
     }
 
 
+    async sendVentaSunat(idRegistroVenta) {
+        try {
+            const response = await fetch(
+                `/api/configFactElectronica/ce/${idRegistroVenta}`
+            );
+            const xmlresponse = await response.json();
+            console.log(xmlresponse)
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
     render() {
-        const {idTipoDoc, detalles, isLoading, idVenta} = this.state;
+        const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias} = this.state;
 
         return (
             <div className="container">
-                <div className="form-group mt-3">
+                <div className="row mt-3">
                     <div className="col-sm-auto">
                         Cliente
                     </div>
@@ -225,14 +354,14 @@ export default class ProcessVale extends React.Component {
                         />
                     </div>
                 </div>
-                <div className="form-group">
+                <div className="row mt-3">
                     <div className="col-sm-auto">
                         Tipo de
                         documento: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : 'Seleccione un cliente'}
                     </div>
                 </div>
 
-                <div className="row">
+                <div className="row mt-3">
                     <div className="col-sm-12">
                         <table className="table table-hover">
                             <thead>
@@ -270,7 +399,7 @@ export default class ProcessVale extends React.Component {
                         </table>
                     </div>
                 </div>
-                <div className="row">
+                <div className="row mt-3">
                     <div className="col-sm-auto">
                         {parseFloat(this.state.Gravado) > 0 ?
                             <p>
@@ -353,13 +482,44 @@ export default class ProcessVale extends React.Component {
                         </span>
                     </div>
                 </div>
-                <div className="row">
+                <div className="row mt-3">
+                    <div className="col-sm-auto">
+                        Tipo de pago
+                    </div>
                     <div className="col-sm">
-                        <button disabled={isLoading} className="btn btn-outline-primary">Convertir</button>
+                        <select name="idTipoPago" onChange={this.onChangeValuePago}
+                                value={idTipoPago ? idTipoPago : "-1"} className="form-control">
+                            <option value="-1" key="-1">Seleccionar</option>
+                            {tiposPago.map(t => <option
+                                key={t.IdTipoPago} value={t.IdTipoPago}>{t.Nombre}</option>)}
+                        </select>
                     </div>
                 </div>
-
-                {idVenta ? {} : null}
+                {String(idTipoPago) === String(PAGO_CREDITO) ? (
+                    <div className="row mt-3">
+                        <div className="col-sm-auto">
+                            Cantidad de cuotas
+                        </div>
+                        <div className="col-sm">
+                            <input type="number" className="form-control" min="1" name="cantCuotas" value={cantCuotas}
+                                   onChange={this.onChangeValuePago}/>
+                        </div>
+                        <div className="col-sm-auto">
+                            Cantidad de días
+                        </div>
+                        <div className="col-sm">
+                            <input type="number" className="form-control" min="1" name="cantDias" value={cantDias}
+                                   onChange={this.onChangeValuePago}/>
+                        </div>
+                    </div>
+                ) : null}
+                <div className="row mt-3">
+                    <div className="col-sm">
+                        <button onClick={this.process} disabled={isLoading}
+                                className="btn btn-outline-primary">Convertir
+                        </button>
+                    </div>
+                </div>
             </div>
         );
     }
