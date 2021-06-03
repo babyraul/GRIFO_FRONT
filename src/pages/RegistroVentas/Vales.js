@@ -3,6 +3,7 @@ import ValesUI from "./ValesUI";
 import jsPDF from "jspdf";
 import moment from "moment";
 import AsyncSelect from 'react-select/async';
+import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
 class Vales extends Component {
     constructor(props) {
@@ -136,7 +137,11 @@ class Vales extends Component {
     }
 
     onProcesarVales() {
-
+        const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
+        if (idsVales.length)
+            return this.props.history.push(`/vales/procesar/${idsVales.join(',')}`)
+        else
+            notificarError("Debe seleccionar vales a procesar")
     }
 
     render() {

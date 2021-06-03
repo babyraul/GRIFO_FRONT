@@ -125,12 +125,8 @@ class Pagos extends Component {
         let totalUnDecimal = this.decimalAdjust('floor', VentaCalculada.Total, -1)
         this.state.Pagos.map((pago) => {
             if (pago.IdTipoPago == 1 && this.state.Pagos.length == 1) {
-                console.log(round(VentaCalculada.Total, 2))
                 if ((round(VentaCalculada.Total, 2) * 100) % 10 == 0) {
-                    console.log("No aplicar redondeo")
                 } else {
-                    console.log("Calcular Redondeo entre: ", round(VentaCalculada.Total, 2), " - ", totalUnDecimal, " = ", round(round(VentaCalculada.Total, 2) - totalUnDecimal.toFixed(1), 2))
-
                     this.setState({
                         Redondeo: round(round(VentaCalculada.Total, 2) - totalUnDecimal.toFixed(1), 2)
                     })
@@ -145,7 +141,6 @@ class Pagos extends Component {
         try {
             const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
             const ImprimirA4 = await response.json();
-            console.log(ImprimirA4.ImprimirA4[0])
             this.setState({
                 ImprimirA4: ImprimirA4.ImprimirA4[0]
             })
@@ -633,8 +628,6 @@ class Pagos extends Component {
             ];
         });
 
-        console.log(Items);
-
         try {
             const response = await fetch(`/api/ventas/detalles/new`, {
                 method: "POST",
@@ -657,7 +650,6 @@ class Pagos extends Component {
     }
 
     async saveDetalleVale(detallesCalculados, IdVale) {
-        console.log("detallesCalculados: ", detallesCalculados)
 
         const Items = detallesCalculados.Items.map((detalle) => {
             return [
@@ -682,7 +674,6 @@ class Pagos extends Component {
             ];
         });
 
-        console.log(Items);
 
         try {
             const response = await fetch(`/api/ventas/detalles/vales/new`, {
@@ -735,7 +726,6 @@ class Pagos extends Component {
     }
 
     async getVale(IdVale) {
-        console.log()
         try {
             const response = await fetch(`/api/vales/get/${IdVale}`);
             const Venta = await response.json();
@@ -743,7 +733,6 @@ class Pagos extends Component {
                 Venta: Venta.respuesta[0],
                 isLoading: false,
             });
-            console.log(Venta.respuesta[0])
 
             Notify("¡CORRECTO! Venta Registrada");
             return Venta.respuesta[0];
