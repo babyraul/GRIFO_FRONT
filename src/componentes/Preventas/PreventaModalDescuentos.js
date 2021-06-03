@@ -1,16 +1,24 @@
 import React from 'react';
 
-class PreventaModalDescuentos extends React.Component{
-    render(){
-        return(
+class PreventaModalDescuentos extends React.Component {
+
+    constructor(props) {
+        super(props);
+    }
+
+    render() {
+        const item = this.props.ItemDescuento;
+        const afectsIgv = this.props.afectsIgv;
+
+        return (
             <React.Fragment>
                 <div className="row form-group col-12">
                     {this.props.ItemDescuento.descripcion}
                 </div>
-                {this.props.ItemDescuento.NombrePresentacion === "PRINCIPAL"? null :
-                <div className="row form-group col-12">
+                {this.props.ItemDescuento.NombrePresentacion === "PRINCIPAL" ? null :
+                    <div className="row form-group col-12">
 
-                </div>
+                    </div>
                 }
                 <div className="row form-group col-12">
 
@@ -29,17 +37,16 @@ class PreventaModalDescuentos extends React.Component{
                     />
                 </div>
                 <div className="row form-group col-12">
-                <label className="mr-2 mt-1" htmlFor="customCheckDescuento">Gratuito</label>
-                    <input
-                        id="customCheckDescuento"
-                        disabled={this.props.load}
-                        type="checkbox"
-                        name="gratis"
-                        className="gratis mt-2 mr-2"
-                        onChange={e => this.props.onChangeCheckBoxGratuito(e, this.props.ItemDescuento)}
-                        value={this.props.ItemDescuento.Gratuito}
-                        checked={this.props.ItemDescuento.checked}
-                    />
+                    <label className="mr-2 mt-1" htmlFor="customCheckDescuento">¿Gratuito?</label>
+
+                    <select className="form-control"
+                            value={afectsIgv.find(i => String(i.IdAfectacionIgv === String(item.IdAfectacionIgv))) ? item.IdAfectacionIgv : "-1"}
+                            onChange={e => this.props.onChangeCheckBoxGratuito(e, this.props.ItemDescuento)}
+                            disabled={this.props.load}>
+                        <option key={"afec-igv--1"} value="-1">No</option>
+                        {afectsIgv.map(a => <option key={`afec-igv-${a.IdAfectacionIgv}`}
+                                                    value={a.IdAfectacionIgv}>{a.Descripcion.replace('Gravado', '')}</option>)}
+                    </select>
                 </div>
             </React.Fragment>
         )

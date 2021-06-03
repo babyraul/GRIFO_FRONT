@@ -4,7 +4,7 @@ import RegistrosVentasUI from "./ListaRegistrosVentasUI";
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
-import {loadLogoByRUC, enviaremail} from "../../helpers/funcionesGlobales";
+import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
 
 class RegistrosVentas extends Component {
     constructor(props) {
@@ -28,7 +28,8 @@ class RegistrosVentas extends Component {
             FiltrarSucursal: false,
 
             mostrarBotonesImpresion: false,
-            fechaBusqueda: null
+            fechaBusqueda: null,
+            disableAnularBtn: false,
         };
         this.handleVerVenta = this.handleVerVenta.bind(this);
         this.handleSavePDFList = this.handleSavePDFList.bind(this);
@@ -56,12 +57,10 @@ class RegistrosVentas extends Component {
         this.getRUC();
     }
 
-
     traerFechaBase = async () => {
         try {
             const response = await fetch(`/api/ventas/traerFecha/Base`);
             const fechaBusqueda = await response.json();
-            //("fechaBusquedaDB: ", fechaBusqueda.respuesta[0].fechaBusqueda)
             this.setState({
                 fechaBusqueda: fechaBusqueda.respuesta[0].fechaBusqueda
             })
@@ -69,19 +68,14 @@ class RegistrosVentas extends Component {
             this.setState({loading: false, error: error});
         }
     }
+
     RestarMontoComoMovimientoSalida = async (objAnular) => {
-        //Aqui se va agregar el movimiento en base al turno
+
         try {
             const res = await fetch(`/api/cajas/addMov/anulacionMov`, {
                 method: 'POST',
                 body: JSON.stringify({
-                    //IdTurno: this.state.IdTurno,
                     IdRegistroVenta: objAnular.cabecera.IdRegistroVenta,
-                    // TipoMovimiento:"Salida",
-
-                    // Monto:this.state.Monto,
-                    // Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
-                    // MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
                     Observacion: "Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante
                 }),
                 headers: {
@@ -89,9 +83,9 @@ class RegistrosVentas extends Component {
                     'Content-Type': 'application/json'
                 }
             })
-            ////(res.json())
+
         } catch (err) {
-            //(err)
+
         }
     }
 
@@ -101,26 +95,25 @@ class RegistrosVentas extends Component {
 
     async DatosUser() {
         try {
-            //
+
             const response = await fetch(`/api/configFactElectronica/User`);
             const data = await response.json();
-            //(data.objuser)
+
             this.setState({
                 IdSucursal: data.objuser.IdSucursal
             })
 
             await this.ValidarRol()
         } catch (error) {
-            console.error(error.message)
         }
     }
 
     async ValidarRol() {
-        //
+
         try {
             const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
             const data = await response.json();
-            //(data)
+
             this.setState({
                 FiltrarSucursal: true
             })
@@ -133,32 +126,14 @@ class RegistrosVentas extends Component {
 
     }
 
-    // async getVentas(Mes, Year, IdSucursal) {
-
-    //   await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
-    //     .then(response => response.json())
-    //     .then(ventas => {
-    //       // //(ventas.respuesta.length) // ver si son con corchetes [] o no
-    //       this.setState({
-    //         ventas: ventas.respuesta,
-    //         isLoading: false ,
-    //         mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false //verificar si basta con esto o tengo que meter una condicional con null
-    //       })
-    //     }
-    //     )
-    //     .catch(error => this.setState({ error, isLoading: false }));
-    // }
-
     async getVentas2(fechaBusqueda, IdSucursal) {
-
         await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
             .then(response => response.json())
             .then(async ventas => {
-                    // //(ventas.respuesta.length) // ver si son con corchetes [] o no
                     this.setState({
                         ventas: ventas.respuesta,
                         isLoading: false,
-                        mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false //verificar si basta con esto o tengo que meter una condicional con null
+                        mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false
                     })
                     await this.getReportePLE2(fechaBusqueda);
                 }
@@ -176,19 +151,6 @@ class RegistrosVentas extends Component {
             this.setState({error, isLoading: false});
         }
     }
-
-    // async getReportePLE(Mes, Year) {
-    //   try {
-    //     const response = await fetch(
-    //       `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
-    //     );
-    //     const reportePLE = await response.json();
-    //     this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
-    //     return reportePLE;
-    //   } catch (error) {
-    //     this.setState({ error, isLoading: false });
-    //   }
-    // }
 
     async getReportePLE2(fechaBusqueda) {
         try {
@@ -247,7 +209,6 @@ class RegistrosVentas extends Component {
             const YEAR = this.state.Year;
             let MES = (this.state.Mes + 1).toString();
             MES = MES.padStart(2, "0");
-            //(MES);
             const DIA = "00";
             const IDLIBRO = "140100";
             const CODOPORTUNIDAD = "00";
@@ -300,7 +261,6 @@ class RegistrosVentas extends Component {
     handleEnviarVenta(IdRegistroVentas) {
         return async () => {
             await this.sendxml(IdRegistroVentas);
-            // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
             await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
         };
     }
@@ -315,7 +275,7 @@ class RegistrosVentas extends Component {
         try {
             const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
             const rpta = await response.json();
-            if (!rpta.success) {
+            if (!rpta.ok) {
                 swal({
                     title: 'Error de Envío ',
                     text: `El Comprobante Electrónico no fué enviado al Operador`,
@@ -328,14 +288,13 @@ class RegistrosVentas extends Component {
                     icon: 'success'
                 })
             }
-
         } catch (error) {
             this.setState({error, isLoading: false});
         }
     }
 
-
     async handleEnviarCorreo(data) {
+
 
         if (data.CorreoElectronico) {
             await this.getVenta(data.IdRegistroVenta);
@@ -367,13 +326,11 @@ class RegistrosVentas extends Component {
         }
     }
 
-
     async handleEnviarAnulacion(objAnular) {
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
-
-        if (diferencia >= 6) {
+        if (diferencia >= 1) {
             swal({
                 title: `Anulación de Comprobante`,
                 text: `El Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}, tiene Fecha de Emisión ${objAnular.items[0].FechaEmision} y supera el período de envío dentro de los (6) días.`,
@@ -391,16 +348,17 @@ class RegistrosVentas extends Component {
             })
 
             if (isOK) {
+                this.setState({disableAnularBtn: true})
                 let rpta = await this.sendxmlanulacion(objAnular);
+                this.setState({disableAnularBtn: false})
 
-                if (rpta.success) {
-
+                if (rpta.ok) {
                     await this.RestarMontoComoMovimientoSalida(objAnular);
                     await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
 
                     swal({
                         title: `Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
-                        text: `Nro Ticket de Anulación: ${rpta.message}`,
+                        text: `Nro Ticket de Anulación: ${rpta.ticket}`,
                         icon: 'success'
                     })
                 } else {
@@ -426,22 +384,16 @@ class RegistrosVentas extends Component {
                 body: JSON.stringify(comprobante)
             };
             const response = await fetch(`/api/configFactElectronica/ce/baja`, config);
-
-            const xmlresponse = await response.json();
-
-            return xmlresponse;
+            return await response.json();
         } catch (error) {
             this.setState({error, isLoading: false});
         }
     }
 
-    //CREAR ARCHIVO PDF
     async getVenta(IdRegistroVenta) {
-
         await fetch(`/api/ventas/get/${IdRegistroVenta}`)
             .then(response => response.json())
             .then(Venta => {
-                    // //("Aqui debe legar los telefonos", Venta)
                     this.setState({
                         Venta: Venta.respuesta[0],
                         isLoading: false
@@ -452,8 +404,6 @@ class RegistrosVentas extends Component {
     }
 
     async getDetalleVenta(IdRegistroVenta) {
-        // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
-
         await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
             .then(response => response.json())
             .then(DetallesVenta =>
@@ -467,7 +417,6 @@ class RegistrosVentas extends Component {
 
     handleDescargarPDF(IdRegistroVenta) {
         return async () => {
-            // //("handleDescargarPDF: ", IdRegistroVenta);
             await this.DescargarPDF(IdRegistroVenta);
         }
     }
@@ -475,27 +424,18 @@ class RegistrosVentas extends Component {
     async DescargarPDF(IdRegistroVenta) {
         await this.getVenta(IdRegistroVenta);
         await this.getDetalleVenta(IdRegistroVenta);
-        // //(this.state.ValidarImpresion)
-        // if(this.state.ValidarImpresion == 1)
-
         await printA4(this.state.DetallesVenta, this.state.Venta);
-        // else
-        //   await printTicket(this.state.DetallesVenta, this.state.Venta);
     }
 
-    // TRAER SUCURSALES
     TraerSucursales = async () => {
-        //
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
             const dataSuc = await response.json();
-            ////(response.headers);
             this.setState({
                 loading: false,
                 dataSucursales: dataSuc,
             });
-            // await this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
             await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
 
         } catch (error) {
@@ -504,30 +444,23 @@ class RegistrosVentas extends Component {
                 error: error,
             });
         }
-        // //('Sucursales: ',this.state.dataSucursales);
     };
 
     SucursalChange = e => {
-        // //(e.target.value);
-        //
         this.setState({
             IdSucursal: parseInt(e.target.value),
             ventas: [],
         })
-        // filtramos las ventas por sucursal
 
-        // this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
         this.getVentas2(this.state.fechaBusqueda, parseInt(e.target.value));
 
         this.intervalId = setInterval(
-            // this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value))
             this.getVentas2(this.state.fechaBusqueda, parseInt(e.target.value)
             ), 5000);
 
     }
 
     handleSavePDFList = async (vEntas) => {
-        // e.preventDefault();
         const mmPageSize = [760, 450];
         const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
         let doc = new jsPDF({
@@ -539,7 +472,6 @@ class RegistrosVentas extends Component {
             doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
             doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-
 
         doc.setFontSize(14);
         doc.setFontType("bold");
@@ -589,46 +521,29 @@ class RegistrosVentas extends Component {
                 {header: 'Serie Comprobante Modificado', dataKey: 'SerieComprobanteModificado'},
                 {header: 'Numero Comprobante Modificado', dataKey: 'NumeroComprobanteModificado'}
             ],
-            // "styles": {
-            //     overflow: "linebreak",
-            //     lineWidth: 0.1,
-            //     tableWidth: "auto",
-            //     columnWidth: "auto",
-            //     halign: "center"
-            // },
-            // "theme": "plain"
+
+
         }).setFontSize(11);
         doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("MiFacturaPeru ERP", pageWidth - 7, pageHeight - 7, "right");
-
         doc.save("relación_Ventas.pdf");
     }
-
 
     render() {
         return (
             <>
-                {/* <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Ventas"
-          child="Facturación Eletrónica"
-        /> */}
-
                 <div>
                     <RegistrosVentasUI
                         {...this.state}
                         handlefechaBusquedaChange={this.handlefechaBusquedaChange}
-
+                        disableAnularBtn={this.state.disableAnularBtn}
                         handleVerVenta={this.handleVerVenta}
                         pdfViewer={this.handleSavePDFList}
-                        // txtPLE={this.exportTxtPLE}
-                        // handleMonthPickerChange={this.handleMonthPickerChange}
                         handleEnviarVenta={this.handleEnviarVenta}
                         handleDescargarXML={this.handleDescargarXML}
                         handleDescargarPDF={this.handleDescargarPDF}
-                        handleEnviarAnulacion={this.handleEnviarAnulacion} //Anula el comprobante
+                        handleEnviarAnulacion={this.handleEnviarAnulacion}
                         handleEnviarCorreo={this.handleEnviarCorreo}
                         dataSucursales={this.state.dataSucursales}
                         SucursalChange={this.SucursalChange}

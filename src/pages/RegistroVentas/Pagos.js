@@ -125,8 +125,12 @@ class Pagos extends Component {
         let totalUnDecimal = this.decimalAdjust('floor', VentaCalculada.Total, -1)
         this.state.Pagos.map((pago) => {
             if (pago.IdTipoPago == 1 && this.state.Pagos.length == 1) {
+
                 if ((round(VentaCalculada.Total, 2) * 100) % 10 == 0) {
+
                 } else {
+
+
                     this.setState({
                         Redondeo: round(round(VentaCalculada.Total, 2) - totalUnDecimal.toFixed(1), 2)
                     })
@@ -488,8 +492,6 @@ class Pagos extends Component {
                 `/api/configFactElectronica/ce/${IdRegistroVentas}`
             );
             const xmlresponse = await response.json();
-            this.setState({xmlresponse: xmlresponse.respuesta, isLoading: false});
-            return xmlresponse;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -533,7 +535,7 @@ class Pagos extends Component {
                     IVAP: ventaCalculada.IVAP,
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
-
+                    descuento: this.state.Descuento,
                     Redondeo: totales.redondeo
                 }),
                 headers: {
@@ -545,11 +547,14 @@ class Pagos extends Component {
 
             const responseData = await response.json();
 
+
             const [[table_data], [header]] = responseData;
             let error = false;
-            if (header._estado) error = header._estado;
+            if (header._estado)
+                error = header._estado;
             else if (header._estadoRegistroVentas !== true)
                 error = header._estadoRegistroVentas;
+
             if (error) {
                 Notify("ERROR " + error, "error");
                 this.setState({
@@ -562,7 +567,6 @@ class Pagos extends Component {
 
                 await this.registrarPago(IdRegistroVenta);
 
-
                 if (this.state.TipoComprobante !== VALE) {
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
@@ -572,7 +576,7 @@ class Pagos extends Component {
 
                     ]);
 
-                    if (this.state.ImprimirA4.Estado == 1) {
+                    if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta);
                         this.props.history.push("/gestionpreventas");
                     } else {
@@ -589,7 +593,7 @@ class Pagos extends Component {
                         this.getDetalleVale(IdRegistroVenta),
                     ]);
 
-                    if (this.state.ImprimirA4.Estado == 1) {
+                    if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta);
                         this.props.history.push("/gestionpreventas");
                     } else {
@@ -599,7 +603,7 @@ class Pagos extends Component {
 
             }
         } catch (error) {
-            console.log(error);
+            console.log("error trye ", error)
             this.setState({error, isLoading: false});
         }
     }
@@ -765,6 +769,7 @@ class Pagos extends Component {
                 pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
                 pago.Referencia,
                 pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD"),
+                true
             ];
         });
         if (this.state.TipoComprobante !== VALE) {
@@ -781,20 +786,14 @@ class Pagos extends Component {
                 .then(this.setState({isLoading: false}))
                 .then((response) => response.json())
                 .then((responseData) => {
-                    const [[table_data], [header]] = responseData;
-                    let error = false;
-                    if (header._estado) error = header._estado;
-                    else if (header._estadoRegistroVentas !== true)
-                        error = header._estadoRegistroVentas;
-                    if (error) {
-                        Notify("ERROR " + error, "error");
+                    if (responseData.affectedRows === 0) {
+                        Notify("ERROR ");
                         this.setState({
                             ClickPagar: true
                         })
                     }
                 })
                 .catch((error) => {
-                    console.log(error);
                     this.setState({error, isLoading: false});
                 });
         } else {
@@ -824,7 +823,7 @@ class Pagos extends Component {
                     }
                 })
                 .catch((error) => {
-                    console.log(error);
+
                     this.setState({error, isLoading: false});
                 });
         }

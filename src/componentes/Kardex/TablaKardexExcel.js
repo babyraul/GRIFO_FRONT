@@ -1,8 +1,13 @@
 import "react-moment";
 import moment from "moment";
 
-export function getDataExportExcel(data,titulo){
-    return[
+export function getDataExportExcel(data, titulo) {
+    const zero = Number(0).toLocaleString("en", {
+        minimumFractionDigits: 6,
+        maximumFractionDigits: 6
+    });
+
+    return [
         {
             columns: [
                 {
@@ -17,388 +22,390 @@ export function getDataExportExcel(data,titulo){
                 [],
                 [
                     {
-                    value:"PERIODO:",
-                    style:{font:{bold:true}}
-                    }, 
+                        value: "PERIODO:",
+                        style: {font: {bold: true}}
+                    },
                     `${moment(data.FechaInicio).format("DD/MM/YYYY")} - 
                     ${moment(data.FechaFin).format("DD/MM/YYYY")}`
                 ],
-                [ 
-                    { 
-                        value:"RUC:", 
-                        style:{
-                            font:{bold:true}} 
-                    }, 
-                    `${data.RUC}` 
-                ],
-                [ 
-                    { 
-                        value:"APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:", 
-                        style:{
-                            font:{bold:true}
-                        } 
+                [
+                    {
+                        value: "RUC:",
+                        style: {
+                            font: {bold: true}
+                        }
                     },
-                    null,null,null,
+                    `${data.RUC}`
+                ],
+                [
+                    {
+                        value: "APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:",
+                        style: {
+                            font: {bold: true}
+                        }
+                    },
+                    null, null, null,
                     {
                         value: `${data.RazonSocial}`,
                         style: {
-                            fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" }}
+                            fill: {patternType: "solid", fgColor: {rgb: "FFFFFF"}}
                         }
-                    //font:{color:{ rgb: "2E2EFE" }} color de  letra
+                        //font:{color:{ rgb: "2E2EFE" }} color de  letra
                     }
                 ],
                 [
-                    { 
-                        value:"ESTABLECIMIENTO:", 
-                        style:{
-                            font:{bold:true}
-                        } 
+                    {
+                        value: "ESTABLECIMIENTO:",
+                        style: {
+                            font: {bold: true}
+                        }
                     },
-                    null,null,
-                    { 
-                        value:`${data.Establecimiento}` 
+                    null, null,
+                    {
+                        value: `${data.Establecimiento}`
                     }
                 ],
-                [   
-                    { 
-                        value:"CÓDIGO DE LA EXISTENCIA:", 
-                        style:{
-                            font:{bold:true}
-                        } 
+                [
+                    {
+                        value: "CÓDIGO DE LA EXISTENCIA:",
+                        style: {
+                            font: {bold: true}
+                        }
                     },
-                    null,null,
-                    { 
-                        value:`${data.CodigoProducto}` 
+                    null, null,
+                    {
+                        value: `${data.CodigoProducto}`
                     }
                 ],
                 [
-                    { 
-                        value:"TIPO (TABLA 5):", 
-                        style:{font:{bold:true}} 
-                    },null,null,
-                    { 
-                        value:`${data.CodigoExistencia} ${data.Descripcion}` 
+                    {
+                        value: "TIPO (TABLA 5):",
+                        style: {font: {bold: true}}
+                    }, null, null,
+                    {
+                        value: `${data.CodigoExistencia} ${data.Descripcion}`
                     }
                 ],
                 [
-                    { 
-                        value:"DESCRIPCIÓN:", 
-                        style:{
-                            font:{bold:true}
-                        } 
+                    {
+                        value: "DESCRIPCIÓN:",
+                        style: {
+                            font: {bold: true}
+                        }
                     },
-                    null,null,
-                    { 
-                        value:`${data.nombreProducto}` 
+                    null, null,
+                    {
+                        value: `${data.nombreProducto}`
                     }
                 ],
                 [
-                    { 
-                        value:"CÓDIGO DE LA UNIDAD DE MEDIDA:", 
-                        style:{
-                            font:{bold:true}
-                        } 
+                    {
+                        value: "CÓDIGO DE LA UNIDAD DE MEDIDA:",
+                        style: {
+                            font: {bold: true}
+                        }
                     },
-                    null,null,
-                    { 
-                        value:`${data.CodigoUnidad}` 
+                    null, null,
+                    {
+                        value: `${data.CodigoUnidad}`
                     }
                 ],
                 [
-                    { 
-                        value:"MÉTODO DE EVALUACIÓN:", 
-                        style:{
-                            font:{bold:true}} 
+                    {
+                        value: "MÉTODO DE EVALUACIÓN:",
+                        style: {
+                            font: {bold: true}
+                        }
                     }
                 ]
             ]
         },
         {//ySteps: -1,
             columns:
-            [
-                {title:""},
-                {
-                    title:"",
-                    width: { wpx: 150 }
-                },
-                {title:""},
-                {
-                    title:"",
-                    width: { wpx: 100 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 100 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                },
-                {
-                    title:"",
-                    width: { wpx: 120 }
-                }
-            ],
+                [
+                    {title: ""},
+                    {
+                        title: "",
+                        width: {wpx: 150}
+                    },
+                    {title: ""},
+                    {
+                        title: "",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "",
+                        width: {wpx: 120}
+                    }
+                ],
             data:
-            [
                 [
-                    { 
-                        value:"               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
+                    [
+                        {
+                            value: "               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        }, null, null, null,
+                        {
+                            value: "          TIPO DE ",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "                                          ENTRADAS",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        }, null,
+                        {
+                            value: "",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {left: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "                                     SALIDAS",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        }, null,
+                        {
+                            value: "",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {left: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "                             SALDO FINAL",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        }, null,
+                        {
+                            value: "",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {left: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
                         }
-                    },null,null,null,
-                    { 
-                        value:"          TIPO DE ", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                    ],
+                    [
+                        {
+                            value: "                                DOCUMENTO INTERNO O SIMILAR",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        }, null, null, null,
+                        {
+                            value: "      OPERACIÓN",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "       CANTIDAD",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "  COSTO UNITARIO",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "   COSTO TOTAL",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "       CANTIDAD",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "  COSTO UNITARIO",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "   COSTO TOTAL",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "       CANTIDAD",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "  COSTO UNITARIO",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
+                        },
+                        {
+                            value: "   COSTO TOTAL",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true},
+                                border: {bottom: {style: "thin", color: {rgb: "FFFFFFFF"}}}
+                            }
                         }
-                    },
-                    { 
-                        value:"                                          ENTRADAS", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
+                    ],
+                    [
+                        {
+                            value: "       FECHA",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        },
+                        {
+                            value: "      TIPO (TABLA 10)",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        },
+                        {
+                            value: "         SERIE",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        },
+                        {
+                            value: "       NÚMERO",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
+                        },
+                        {
+                            value: "       (TABLA 12)",
+                            style: {
+                                fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                                font: {bold: true}
+                            }
                         }
-                    },null,
-                    {
-                        value:"",
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"                                     SALIDAS", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    },null,
-                    {
-                        value:"",
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"                             SALDO FINAL", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    },null,
-                    {
-                        value:"",
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    }
-                ],
-                [
-                    { 
-                        value:"                                DOCUMENTO INTERNO O SIMILAR", 
-                        style:{
-                            fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    },null,null,null,
-                    { 
-                        value:"      OPERACIÓN", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"       CANTIDAD", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
-                        }
-                    },
-                    { 
-                        value:"  COSTO UNITARIO", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} ,
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"   COSTO TOTAL", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"       CANTIDAD", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"  COSTO UNITARIO", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
-                        }
-                    },
-                    { 
-                        value:"   COSTO TOTAL", 
-                        style:{ 
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
-                        }
-                    },
-                    { 
-                        value:"       CANTIDAD", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
-                        }
-                    },
-                    { 
-                        value:"  COSTO UNITARIO", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
-                        }
-                    },
-                    { 
-                        value:"   COSTO TOTAL", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true},
-                            border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
-                        }
-                    }
-                ],
-                [
-                    { 
-                        value:"       FECHA", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    },
-                    { 
-                        value:"      TIPO (TABLA 10)", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    },
-                    { 
-                        value:"         SERIE", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true}
-                        }
-                    },
-                    { 
-                        value:"       NÚMERO", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    },
-                    { 
-                        value:"       (TABLA 12)", 
-                        style:{
-                            fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} 
-                        }
-                    }
+                    ]
                 ]
-            ]
         },
         {
             // xSteps: 1, // Will start putting cell with 1 empty cell on left most
             // ySteps: 5, //will put space of 5 rows,
             ySteps: -1,
-            columns:[],
+            columns: [],
             data: data.dataVentas.items.map(row => {
                 return [
                     {
                         value: moment(row.FechaEmision).format("DD/MM/YYYY"),
                         style: {
-                        fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
-                        //font:{color:{ rgb: "2E2EFE" }} color de  letra
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}}
+                            //font:{color:{ rgb: "2E2EFE" }} color de  letra
                         }
                     },
                     {
                         value: row.TipoDocumento,
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" }},
-                          alignment: {horizontal:"center"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "center"}
                         }
                     }/*,{}*/,
                     {
                         value: row.Serie,
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}}
                         }
                     },
                     {
                         value: row.NumeroComprobante,
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}}
                         }
                     },
                     {
                         value: row.TipoOperacion,
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                        //   border: {top:{style: "thin", color: "#2E2EFE" }}
-                          alignment: {horizontal:"center"}
-                        
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            //   border: {top:{style: "thin", color: "#2E2EFE" }}
+                            alignment: {horizontal: "center"}
+
                         }
                     },
                     {
@@ -407,8 +414,8 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
@@ -417,8 +424,8 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
@@ -427,8 +434,8 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
@@ -437,28 +444,28 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CostoUnitarioSalida.toLocaleString("en", {
+                        value: isNaN(row.CostoUnitarioSalida) ? zero : row.CostoUnitarioSalida.toLocaleString("en", {
                             minimumFractionDigits: 6,
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CostoTotalSalida.toLocaleString("en", {
+                        value: isNaN(row.CostoTotalSalida) ? zero : row.CostoTotalSalida.toLocaleString("en", {
                             minimumFractionDigits: 6,
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
@@ -467,43 +474,45 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CostoUnitarioSaldo.toLocaleString("en", {
+                        value: isNaN(row.CostoUnitarioSaldo) ? zero : row.CostoUnitarioSaldo.toLocaleString("en", {
                             minimumFractionDigits: 6,
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CostoTotalSaldo.toLocaleString("en", {
+                        value: isNaN(row.CostoTotalSaldo) ? zero : row.CostoTotalSaldo.toLocaleString("en", {
                             minimumFractionDigits: 6,
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                 ]
             })
         },
         {
-            xSteps:4,
-            ySteps:-1,
-            columns:[],
-            data:[
+            xSteps: 4,
+            ySteps: -1,
+            columns: [],
+            data: [
                 [
-                    { 
-                        value:"        TOTALES", 
-                        style:{fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                        font:{bold:true} }
+                    {
+                        value: "        TOTALES",
+                        style: {
+                            fill: {patternType: "none", fgColor: {rgb: "FFFFFF"}},
+                            font: {bold: true}
+                        }
                     },
                     {
                         value: data.TotalCantidadEntradas.toLocaleString("en", {
@@ -511,18 +520,18 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
-                    },null,
+                    }, null,
                     {
                         value: data.TotalCostoTotalEntradas.toLocaleString("en", {
                             minimumFractionDigits: 6,
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
                     },
                     {
@@ -531,32 +540,32 @@ export function getDataExportExcel(data,titulo){
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
-                    },null,
+                    }, null,
                     {
-                        value: data.TotalCostoTotalSalidas.toLocaleString("en", {
+                        value: isNaN(data.TotalCostoTotalSalidas) ? zero : data.TotalCostoTotalSalidas.toLocaleString("en", {
                             minimumFractionDigits: 6,
                             maximumFractionDigits: 6
                         }),
                         style: {
-                          fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                          alignment:{horizontal:"right"}
+                            fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
+                            alignment: {horizontal: "right"}
                         }
-                    },null,null,null,
+                    }, null, null, null,
                 ]
             ]
         },
         {
-            columns:[],
-            data:[
+            columns: [],
+            data: [
                 [
-                    { 
-                        value:"(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.", 
-                        style:{
-                            font:{bold:true}
-                        } 
+                    {
+                        value: "(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.",
+                        style: {
+                            font: {bold: true}
+                        }
                     }
                 ]
             ]

@@ -3,13 +3,13 @@ import NotasCDForm from "./NotasCDForm"
 import PageLoading from '../PageLoading'
 import swal from "sweetalert"
 import {formatDate} from "../../Global"
-import moment from 'moment';
+import _ from 'lodash';
 
 class NotasCDFormController extends React.Component {
-    
-    constructor() {
-        super()
-        this.state={
+
+    constructor(props) {
+        super(props)
+        this.state = {
             loading: true,
             error: null,
 
@@ -20,7 +20,7 @@ class NotasCDFormController extends React.Component {
                 NumeroCE: "",
                 SerieCD: "",
                 NumeroCD: "",
-                FechaEmision: new Date(), 
+                FechaEmision: new Date(),
                 FechaEmisionCE: null,
                 IdRegistroVenta: null,
                 IdSucursal: null,
@@ -29,23 +29,26 @@ class NotasCDFormController extends React.Component {
 
                 modalListRVIsOpen: false,
                 accion: "",
-
+                descuento: 0,
+                items: []
             },
             dataTipoNCDFilter: [],
 
-
         }
+        this.onChangeDescuento = this.onChangeDescuento.bind(this);
+        this.onChangeItems = this.onChangeItems.bind(this);
+        this.onRemoveItem = this.onRemoveItem.bind(this);
     }
 
-    async componentDidMount(){
+    async componentDidMount() {
         await this.getTiposFilter(1);
     }
 
-    getTiposFilter = async (tipo)=>{
-        debugger
-        this.setState({ loading: true, error: null });
+    getTiposFilter = async (tipo) => {
+
+        this.setState({loading: true, error: null});
         try {
-            debugger
+
             const result = this.props.dataTipoNCD.filter(item => parseInt(item.TipoNCD) === parseInt(tipo));
 
             this.setState({
@@ -53,12 +56,12 @@ class NotasCDFormController extends React.Component {
                 dataTipoNCDFilter: result
             });
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({loading: false, error: error});
         }
     }
 
     onChangeTipoNCD = async (e) => {
-        debugger
+
         this.setState({
             // dataTipoNCDFilter: [],
             form: {
@@ -95,28 +98,29 @@ class NotasCDFormController extends React.Component {
             }
         })
     }
-    
+
     handleClickBuscarRV = async () => {
+        //todo modificar proc para busqueda de items
         try {
             //verificamos comprobante por serie y numero
             const {SerieCE, NumeroCE} = this.state.form
-            debugger
-            if( SerieCE === "" || NumeroCE === ""){
+
+            if (SerieCE === "" || NumeroCE === "") {
                 swal({
                     title: 'Atención.!',
                     text: `Ingrese Serie y Número del Comprobante Electrónico...`,
-                    icon:'warning'
+                    icon: 'warning'
                 })
-            }else{
+            } else {
                 const res = await fetch(`/api/notascd/itemrv/${1}/${SerieCE.toUpperCase()}/${parseInt(NumeroCE)}`);
                 const datares = await res.json();
-                if(datares.IdRegistroVenta === -1){
+                if (datares.IdRegistroVenta === -1) {
                     swal({
                         title: 'Atención.!',
                         text: `Comprobante Electrónico: ${SerieCE.toUpperCase()}-${NumeroCE} no encontrado...`,
-                        icon:'warning'
+                        icon: 'warning'
                     })
-                }else{
+                } else {
                     this.setState({
                         form: {
                             ...this.state.form,
@@ -129,74 +133,54 @@ class NotasCDFormController extends React.Component {
             }
 
         } catch (error) {
-            
+
         }
     }
 
     handleClickSeleccionarRV = () => {
-        // console.log('ingreso')
         this.setState({
             form: {
                 ...this.state.form,
-                modalListRVIsOpen:true,
+                modalListRVIsOpen: true,
                 accion: 'BuscarRV'
             }
         })
     }
 
-    handleCloseModalRV= () => {
+    handleCloseModalRV = () => {
         this.setState({
-            form:{
+            form: {
                 ...this.state.form,
-                modalListRVIsOpen:false,
+                modalListRVIsOpen: false,
             }
         })
     }
 
     handleSubmit = async (e) => {
-        debugger
-
-        if(this.state.form.SerieCE !='' && this.state.form.NumeroCE !='' && this.state.form.IdRegistroVenta !=null)
-        {
-            //verificando si está en el plazo previsto de 6 días para poder la NOTA DE CREDITO ANULACION
-            const ff = moment(new Date());
-            const fi = moment(this.state.form.FechaEmisionCE,'DD-MM-YYYY')
-            const diferencia = ff.diff(fi, 'days')          
-            // if(diferencia >= 100){
-            //     swal({
-            //       title:`Emisión de Nota de Crédito`,
-            //       text: `El Comprobante Electrónico ${this.state.form.SerieCE}-${this.state.form.NumeroCE}, tiene Fecha de Emisión ${this.state.form.FechaEmisionCE} y supera el período de envío dentro de los (6) días.`,
-            //       icon:'info'
-            //     })
-            // }else{
-                await this.crearNotaCD();
-            // }
-            
-        }else{
-            // 3. alerta de información incompleta
-            const r = this.props.accion =='Nuevo'?"Crear":"Actualizar";
+        if (this.state.form.SerieCE !== '' && this.state.form.NumeroCE !== ''
+            && this.state.form.IdRegistroVenta != null && _.isNumber(Number(this.state.form.descuento))) {
+            await this.crearNotaCD();
+        } else {
+            const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";
             swal({
                 title: 'Atención.!',
-                text: `No se puede ${r} la Nota de Crédito, información incompleta...`,
-                icon:'error'
+                text: `No se puede ${r} la Nota de Crédito, información incompleta o inválida...`,
+                icon: 'error'
             })
         }
     }
 
     crearNotaCD = async () => {
         try {
-            debugger
-            //verificamos turno
             const res = await fetch(`/api/cajas/verificar/Turno`);
             const dataTurno = await res.json();
             this.setState({
-                form:{
+                form: {
                     ...this.state.form,
                     IdTurnoCaja: dataTurno.Turno ? dataTurno.Turno[0][0].IdTurnoCaja : null,
                 }
             })
-            // crear registro nc
-            debugger
+
             const config = {
                 method: 'POST',
                 headers: {
@@ -206,44 +190,42 @@ class NotasCDFormController extends React.Component {
                 body: JSON.stringify({
                     IdNotasCD: '1',
                     IdRegistroVenta: parseInt(this.state.form.IdRegistroVenta),
-                    FechaEmision: formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
-                    // FechaEmision: moment(this.state.form.FechaEmision,"YYYY-MM-DDTHH:mm:ss"),
+                    FechaEmision: formatDate(this.state.form.FechaEmision, 'yyyy-mm-dd'),
                     IdTurnoCaja: parseInt(this.state.form.IdTurnoCaja),
                     NumeroCE: this.state.form.NumeroCE,
                     SerieCE: this.state.form.SerieCE,
                     Estado: 'PENDIENTE',
-                    Tipo: 'NC',
+                    Tipo: String(this.state.form.TipoNCD) === "1" ? 'NC' : 'ND',
                     IdTipoNCD: parseInt(this.state.form.IdTipoNCD),
-                    IdSucursal: parseInt(this.state.form.IdSucursal), 
+                    IdSucursal: parseInt(this.state.form.IdSucursal),
                     Descripcion: this.state.form.Descripcion,
+                    descuento: this.state.form.descuento,
+                    idsItems: this.state.form.items.map(l => l.value).join(',')
                 })
             };
-            
+
             const response = await fetch(`/api/notascd/add/`, config);
             const rpta = await response.json();
-            
-            if(rpta.respuesta != -1) // creó correctamente
-            {
-                debugger
+
+            if (rpta.respuesta !== -1) {
+
                 await this.props.onClose()
                 swal({
                     title: 'Atención...! ',
                     text: `Nota de Crédito Creada`,
-                    icon:'success'
+                    icon: 'success'
                 })
-                await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta))
-                // await this.props.getListaNotasCD(1)
-                
-                
-            }else{
+                await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta), rpta.respuesta)
+
+            } else {
                 this.props.onClose()
                 swal({
                     title: 'Atención..!',
                     text: `Error al Crear la Nota de Crédito...`,
-                    icon:'error'
+                    icon: 'error'
                 })
             }
-            
+
 
         } catch (error) {
             console.log(error.message)
@@ -254,50 +236,61 @@ class NotasCDFormController extends React.Component {
         }
     };
 
-    // async sendxml(IdRegistroVentas) {
-    //     debugger
-    //     try {
-    //       // console.log("Before1");
-    
-    //       const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
-    //       const rpta = await response.json();
-    //       if(!rpta.success){
-    //         swal({
-    //           title: 'Error de Envío ',
-    //           text: `El Comprobante Electrónico no fué enviado al Operador`,
-    //           icon:'warning'
-    //         })
-    //       }else{
-    //         swal({
-    //           title: 'Envío Satisfactorio...! ',
-    //           text: `El Comprobante NC fué enviado al Operador verifique el Código de Respuesta`,
-    //           icon:'success'
-    //         })
-    //       }
-    
-    //     } catch (error) {
-    //       this.setState({ error, isLoading: false });
-    //     }
-    //   }
+    onChangeDescuento(e) {
+        this.setState({
+            form: {
+                ...this.state.form,
+                descuento: e.target.value
+            }
+        })
+    }
 
-    render(){
-        debugger
-        if(this.state.dataTipoNCDFilter.length === 0){
+    onChangeItems(item) {
+        let tmpItems = [...this.state.form.items];
+        let finded = tmpItems.find(i => i.value === item.value)
+        if (!finded)
+            tmpItems.push(item);
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
+
+    onRemoveItem(item) {
+        let tmpItems = [...this.state.form.items];
+        const i = tmpItems.indexOf(item);
+        tmpItems.splice(i, 1);
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
+
+
+    render() {
+
+        if (this.state.dataTipoNCDFilter.length === 0) {
             return <PageLoading/>
         }
         return (
             <NotasCDForm
-                dataTipoNCDFilter = {this.state.dataTipoNCDFilter}
-                onChangeTipoNCD = {this.onChangeTipoNCD}
-                onChangeTipoNCDdetalle = {this.onChangeTipoNCDdetalle}
-                onChangeDescripcion = {this.onChangeDescripcion}
-                onChangeInput = {this.onChangeInput}
-                form = {this.state.form}
-
-                handleClickBuscarRV = {this.handleClickBuscarRV}
-                handleClickSeleccionarRV = {this.handleClickSeleccionarRV}
-                handleCloseModalRV = {this.handleCloseModalRV}
-                handleSubmit = {this.handleSubmit}
+                dataTipoNCDFilter={this.state.dataTipoNCDFilter}
+                onChangeTipoNCD={this.onChangeTipoNCD}
+                onChangeTipoNCDdetalle={this.onChangeTipoNCDdetalle}
+                onChangeDescripcion={this.onChangeDescripcion}
+                onChangeInput={this.onChangeInput}
+                onChangeDescuento={this.onChangeDescuento}
+                onChangeItems={this.onChangeItems}
+                onRemoveItem={this.onRemoveItem}
+                form={this.state.form}
+                handleClickBuscarRV={this.handleClickBuscarRV}
+                handleClickSeleccionarRV={this.handleClickSeleccionarRV}
+                handleCloseModalRV={this.handleCloseModalRV}
+                handleSubmit={this.handleSubmit}
             />
         )
     }
