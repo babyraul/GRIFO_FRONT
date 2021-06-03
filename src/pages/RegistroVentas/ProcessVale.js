@@ -78,7 +78,7 @@ export default class ProcessVale extends React.Component {
                     Total: dp.Cantidad * dp.PrecioVenta
                 }))
                 this.montoTotalDetalle(mappedDets)
-                this.setState({detalles: mappedDets})
+                this.setState({detalles: mappedDets, ventas: ventas})
             })
             .finally(() => this.setState({isLoading: false}))
     }
@@ -91,8 +91,6 @@ export default class ProcessVale extends React.Component {
             if (!sumado) {
                 dets[i].idsVentas = dets.filter(d => String(d.IdPresentacion) === String(dets[i].IdPresentacion))
                     .map(d => d.IdPreventa)
-                dets[i].idsDets = dets.filter(d => String(d.IdPresentacion) === String(dets[i].IdPresentacion))
-                    .map(d => d.IdDetallePreventa)
                 dets[i].Cantidad = dets.filter(d => String(d.IdPresentacion) === String(dets[i].IdPresentacion))
                     .map(d => d.Cantidad).reduce((a, b) => a + b, 0);
                 sumados.push(dets[i]);
@@ -186,13 +184,12 @@ export default class ProcessVale extends React.Component {
             for (let i = 0; i < item.idsVentas.length; i++) {
                 await this.ActualizarPreventaMontoInDB(item.idsVentas[i]);
                 await this.ActualizarValeMontoInDB(item.idsVentas[i]);
-
-                for (let j = 0; j < item.idsDets.length; j++) {
-                    await this.ActualizarDetallePreventa(item, item.idsVentas[i], item.idsDets[j]);
+                const venta = this.state.ventas.find(v => String(v.IdPreventa) === String(item.idsVentas[i]))
+                for (let j = 0; j < venta.detsVentas.length; j++) {
+                    await this.ActualizarDetallePreventa(item, item.idsVentas[i], venta.detsVentas[j].IdDetallePreventa);
                     await this.ActualizarDetalleVale(item, item.idsVentas[i]);
                 }
             }
-
             this.setState({isLoading: false});
         }
     }
