@@ -299,7 +299,7 @@ class PreVentaEdit extends React.Component {
             IdTipoStock: dp.IdTipoStock,
             IdPrecioPlantilla: dp.IdPrecioPlantilla,
             Simbolo: dp.Simbolo,
-            Tributos: JSON.parse(dp.Tributos),
+            Tributos: dp.Tributos,
             TasaISC: dp.TasaISC,
             PrecioEspecial: FindPrecioEspecial([], dp),
             PrecioFamiliar: FindPrecioFamiliar([], dp),
@@ -1136,7 +1136,7 @@ class PreVentaEdit extends React.Component {
     RemoveDetallePreVenta = async item => {
         this.setState({error: null});
         try {
-            let res = await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
+            let res = await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}?idPreventa=${this.state.IdPreventa}`, {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",
