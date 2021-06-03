@@ -299,7 +299,7 @@ class PreVentaEdit extends React.Component {
             IdTipoStock: dp.IdTipoStock,
             IdPrecioPlantilla: dp.IdPrecioPlantilla,
             Simbolo: dp.Simbolo,
-            Tributos: dp.Tributos,
+            Tributos: _.isString(dp.Tributos) ? JSON.parse(dp.Tributos) : dp.Tributos,
             TasaISC: dp.TasaISC,
             PrecioEspecial: FindPrecioEspecial([], dp),
             PrecioFamiliar: FindPrecioFamiliar([], dp),

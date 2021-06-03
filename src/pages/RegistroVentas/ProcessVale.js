@@ -59,7 +59,7 @@ export default class ProcessVale extends React.Component {
             .then(res => res.json())
             .then(ventas => {
                 let tmpDets = [];
-                ventas.forEach(v => v.detsVentas.forEach(dv => tmpDets.push(dv)))
+                ventas.forEach(v => v.detsVales.forEach(dv => tmpDets.push(dv)))
                 let dets = this.getNonRepeatedDets(tmpDets);
                 let mappedDets = dets.map(dp => ({
                     ...dp,
@@ -133,25 +133,10 @@ export default class ProcessVale extends React.Component {
 
         listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
 
-        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
-            if (value >= ICBPER) {
-                listaItems[key].PrecioVenta = value
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
-                this.setState({detalles: listaItems})
-            } else
-                notificationPrecioMenorAICBPER()
-        } else {
-            if (value >= 0) {
-                listaItems[key].PrecioVenta = value
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, value, listaItems[key].Descuento)
-                this.setState({detalles: listaItems})
-            } else {
-                listaItems[key].PrecioVenta = value
-                this.setState({detalles: listaItems})
-            }
-        }
+        listaItems[key].PrecioVenta = value
+        listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+        listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
+        this.setState({detalles: listaItems})
     }
 
     getItemCalculo(item) {
@@ -177,110 +162,10 @@ export default class ProcessVale extends React.Component {
             }).show()
             let precio = item.oldPrecios.reverse().find(g => Number(g) >= Number(item.PrecioCosto));
             this.precioVentaChange(precio || item.PrecioCosto, item)
-        } else {
-            this.setState({isLoading: true});
             this.montoTotalDetalle(this.state.detalles)
-
-            for (let i = 0; i < item.idsVentas.length; i++) {
-                await this.ActualizarPreventaMontoInDB(item.idsVentas[i]);
-                await this.ActualizarValeMontoInDB(item.idsVentas[i]);
-                const venta = this.state.ventas.find(v => String(v.IdPreventa) === String(item.idsVentas[i]))
-                for (let j = 0; j < venta.detsVentas.length; j++) {
-                    await this.ActualizarDetallePreventa(item, item.idsVentas[i], venta.detsVentas[j].IdDetallePreventa);
-                    await this.ActualizarDetalleVale(item, item.idsVentas[i]);
-                }
-            }
-            this.setState({isLoading: false});
         }
     }
 
-    async ActualizarValeMontoInDB(idVenta) {
-        try {
-            await fetch(`/api/vales/update-monto-vale/?idVenta=${idVenta}`, {
-                method: "PUT",
-                body: JSON.stringify({
-                    total: this.state.totalMonto
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json"
-                }
-            })
-        } catch (error) {
-            this.setState({error: error});
-        }
-    }
-
-    async ActualizarPreventaMontoInDB(idVenta) {
-        try {
-            await fetch(`/api/preVentas/PreventaUpdateMonto/${idVenta}`, {
-                method: "PUT",
-                body: JSON.stringify({
-                    Total: this.state.totalMonto
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json"
-                }
-            })
-        } catch (error) {
-            this.setState({error: error});
-        }
-    }
-
-    async ActualizarDetallePreventa(item, idVenta, idDetPreventa) {
-        try {
-            await fetch(`/api/preVentas/editDet/${idDetPreventa}`, {
-                method: "PUT",
-                body: JSON.stringify({
-                    IdPreventa: idVenta,
-                    IdStock: item.IdStock,
-                    IdPresentacion: item.IdPresentacion,
-                    Cantidad: item.Cantidad,
-                    Total: item.Total,
-                    PrecioVenta: item.PrecioVenta,
-                    Precio: item.PrecioReferencial,
-                    ValorUnitario: item.ValorUnitario,
-                    Descuento: item.Descuento,
-                    Gratuito: item.Gratuito,
-                    IdAfectacionIgv: item.IdAfectacionIgv
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json"
-                }
-            })
-
-        } catch (error) {
-            this.setState({
-                error: error,
-            });
-        }
-    }
-
-    async ActualizarDetalleVale(item, idVenta) {
-        try {
-            await fetch(`/api/vales/edit-det-vale?idVenta=${idVenta}&idPres=${item.IdPresentacion}`, {
-                method: "PUT",
-                body: JSON.stringify({
-                    cantidad: item.Cantidad,
-                    total: item.Total,
-                    precioVenta: item.PrecioVenta,
-                    precio: item.PrecioReferencial,
-                    valorUnitario: item.ValorUnitario,
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json"
-                }
-            })
-
-        } catch (error) {
-            this.setState({
-                error: error,
-            });
-        }
-    }
 
     render() {
         const {idTipoDoc, detalles, isLoading} = this.state;
@@ -426,6 +311,11 @@ export default class ProcessVale extends React.Component {
                         <span>Total {this.state.totalMonto
                             .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                         </span>
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-sm">
+                        <button disabled={isLoading} className="btn btn-outline-primary">Convertir</button>
                     </div>
                 </div>
             </div>
