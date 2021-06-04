@@ -352,11 +352,7 @@ export default class ProcessVale extends React.Component {
             true
         ]
         try {
-            if (String(this.state.idTipoPago) === String(PAGO_CREDITO))
-                for (let i = 0; i < pagos.length; i++)
-                    await this.createPago(pagos[i]);
-            else
-                await this.createPago(pagos);
+            await this.createPago(pagos);
         } catch (e) {
             this.setState({error: 'Ha ocurrido un error al momento de registrar los pagos'});
         }
@@ -366,7 +362,7 @@ export default class ProcessVale extends React.Component {
         let res = await fetch("/api/pagos/new", {
             method: "POST",
             body: JSON.stringify({
-                DetallesPagos: pago
+                DetallesPagos: [...pago]
             }),
             headers: {
                 Accept: "application/json",
