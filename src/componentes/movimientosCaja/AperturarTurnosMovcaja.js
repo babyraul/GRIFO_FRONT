@@ -132,6 +132,7 @@ class AperturarTurnosMovcaja extends React.Component {
             redondeoRVAnulados: 0,
             loading: true,
             error: null,
+            extImg: 'png'
         }
         this.verificarTurno = this.verificarTurno.bind(this)
         this.obtenerMovimientos = this.obtenerMovimientos.bind(this)
@@ -212,7 +213,8 @@ class AperturarTurnosMovcaja extends React.Component {
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataTur: data
+                dataTur: data,
+                extImg: data.extImg
             })
             if (data.Turno[0][0].length === 0) {
 
@@ -1216,7 +1218,7 @@ class AperturarTurnosMovcaja extends React.Component {
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-        const logoP = loadLogoByRUC(this.state.dataPdf[0][0][0].Ruc, 'logo');
+        const logoP = loadLogoByRUC(this.state.dataPdf[0][0][0].Ruc, 'logo', this.state.extImg);
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 5, 60, 18);
 

@@ -88,6 +88,7 @@ class PreProcesarValesEdit extends React.Component {
             ClickPagar: true,
             statusModalDescuento: false,
             statusModalImprimirReporte: false,
+            extImg: 'png'
         }
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -115,12 +116,9 @@ class PreProcesarValesEdit extends React.Component {
         this.getPreProcesarValesById(IdPreProcesarVale)
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
-                    //     this.getAlmacenes()
                     .then(() => {
                         this.getProductosPorProcesar()
                             .then(() => {
-                                //             this.getProductosPorCliente()
-                                //             this.getProductosMasVendidos()
                                 this.getDetallePreProcesarVales(IdPreProcesarVale)
                             })
                     })
@@ -152,7 +150,6 @@ class PreProcesarValesEdit extends React.Component {
     getConfigBoletasRuc = async () => {
         this.setState({loading: true, error: null});
         try {
-            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
             const data = await response.json();
             this.setState({BoletaRuc: data[0].Estado})

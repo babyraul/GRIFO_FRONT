@@ -30,6 +30,8 @@ class RegistrosVentas extends Component {
             mostrarBotonesImpresion: false,
             fechaBusqueda: null,
             disableAnularBtn: false,
+            extImg: 'png',
+            isLoading: false,
         };
         this.handleVerVenta = this.handleVerVenta.bind(this);
         this.handleSavePDFList = this.handleSavePDFList.bind(this);
@@ -100,7 +102,8 @@ class RegistrosVentas extends Component {
             const data = await response.json();
 
             this.setState({
-                IdSucursal: data.objuser.IdSucursal
+                IdSucursal: data.objuser.IdSucursal,
+                extImg: data.extImg
             })
 
             await this.ValidarRol()
@@ -273,6 +276,7 @@ class RegistrosVentas extends Component {
 
     async sendxml(IdRegistroVentas) {
         try {
+            this.setState({isLoading: true})
             const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
             const rpta = await response.json();
             if (!rpta.ok) {
@@ -299,7 +303,7 @@ class RegistrosVentas extends Component {
         if (data.CorreoElectronico) {
             await this.getVenta(data.IdRegistroVenta);
             await this.getDetalleVenta(data.IdRegistroVenta);
-            var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta);
+            var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta, this.state.extImg);
 
             let rpta = await enviaremail(data, docpdf);
 
@@ -327,6 +331,7 @@ class RegistrosVentas extends Component {
     }
 
     async handleEnviarAnulacion(objAnular) {
+
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
@@ -480,7 +485,7 @@ class RegistrosVentas extends Component {
         doc.setFontType("normal");
         doc.text(`FECHA: ${this.state.fechaBusqueda}`, 17, 40)
 
-        const logoP = loadLogoByRUC(this.state.Ruc, 'logo');
+        const logoP = loadLogoByRUC(this.state.Ruc, 'logo', this.state.extImg);
         const logo = await logoP;
         doc.addImage(logo, "PNG", pageWidth - 110, 10, 90, 20);
 

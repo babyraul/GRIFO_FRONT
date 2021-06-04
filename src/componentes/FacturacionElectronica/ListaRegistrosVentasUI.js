@@ -421,15 +421,18 @@ const RegistrosVentasUI = props => {
 
                                         return (
                                             <div align="left">
-                                                <button
-                                                    className="btn btn-primary fas fa-file-import"
-                                                    title="Enviar a Operador"
-                                                    disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
-                                                    onClick={props.handleEnviarVenta(
-                                                        f.original.IdRegistroVenta
-                                                    )}
-                                                >
-                                                </button>
+                                                {props.isLoading ? null : (
+                                                    <button
+                                                        className="btn btn-primary fas fa-file-import"
+                                                        title="Enviar a Operador"
+                                                        disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
+                                                        onClick={props.handleEnviarVenta(
+                                                            f.original.IdRegistroVenta
+                                                        )}
+                                                    >
+                                                    </button>
+                                                )}
+
                                                 <a
                                                     className="btn btn-outline-success fas fa-download ml-1 "
                                                     target="blank"
@@ -445,39 +448,44 @@ const RegistrosVentasUI = props => {
                                                 >
                                                 </a>
 
-                                                <button
-                                                    className="btn btn-outline-danger fas fa-file-pdf ml-1"
-                                                    title="Imprimir PDF"
-                                                    onClick={
-                                                        props.handleDescargarPDF(f.original.IdRegistroVenta)
-                                                    }
-                                                >
-                                                </button>
-
-                                                <button
-                                                    className="btn btn-info fas fa-envelope-open-text ml-1"
-                                                    disabled={f.original.EstadoCE === "Anulado" && "true"}
-                                                    title="Enviar Correo"
-                                                    onClick={
-                                                        () => {
-                                                            props.handleEnviarCorreo(f.original)
+                                                {props.isLoading ? null : (
+                                                    <button
+                                                        className="btn btn-outline-danger fas fa-file-pdf ml-1"
+                                                        title="Imprimir PDF"
+                                                        onClick={
+                                                            props.handleDescargarPDF(f.original.IdRegistroVenta)
                                                         }
-                                                    }
-                                                >
-                                                </button>
+                                                    >
+                                                    </button>
+                                                )}
 
-                                                <button
-                                                    className="btn btn-danger fas fa-folder-minus ml-1"
-                                                    title="Anular Comprobante"
-                                                    disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                    hidden={f.original.EstadoCE !== "Aceptado"}
-                                                    onClick={
-                                                        () => {
-                                                            props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                                                {props.isLoading ? null : (
+                                                    <button
+                                                        className="btn btn-info fas fa-envelope-open-text ml-1"
+                                                        disabled={f.original.EstadoCE === "Anulado" && "true"}
+                                                        title="Enviar Correo"
+                                                        onClick={
+                                                            () => {
+                                                                props.handleEnviarCorreo(f.original)
+                                                            }
                                                         }
-                                                    }
-                                                >
-                                                </button>
+                                                    >
+                                                    </button>
+                                                )}
+                                                {props.isLoading ? null : (
+                                                    <button
+                                                        className="btn btn-danger fas fa-folder-minus ml-1"
+                                                        title="Anular Comprobante"
+                                                        disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                        hidden={f.original.EstadoCE !== "Aceptado"}
+                                                        onClick={
+                                                            () => {
+                                                                props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                                                            }
+                                                        }
+                                                    >
+                                                    </button>
+                                                )}
                                                 {
                                                     resAnulacionSunat.xmlFirmado ? (<a
                                                         className="btn btn-outline-info fas fa-file-archive ml-1"

@@ -1,24 +1,15 @@
 import React from 'react';
-import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
-import Modal from "../../componentes/Modal.js";
 import jsPDF from "jspdf";
 import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
-import {BotonCancelar2, BotonInformacion, BotonLetras} from "../Plantillas/Botones";
+import {BotonCancelar2, BotonLetras} from "../Plantillas/Botones";
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales.js';
 import "../styles/TurnosDetalleStyle.css"
 import {
-    AMERICAN,
-    BOLETA,
     EFECTIVO,
     ESTADO_CE,
-    ESTADO_VENTA,
-    FACTURA,
-    MASTER,
-    OTROS,
     TIPO_MOV_CAJA,
-    VISA
 } from "../../Global";
 
 
@@ -57,8 +48,8 @@ class turnosDetalle extends React.Component {
             tiposPago: [],
             datosReporte: {},
             isLoadingReporte: false,
-            montoInicial: 0
-
+            montoInicial: 0,
+            extImg: 'png'
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -101,7 +92,8 @@ class turnosDetalle extends React.Component {
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataCaj: data
+                dataCaj: data,
+                extImg: data.extImg
             })
         } catch (error) {
             this.setState({loading: false, error: error})
@@ -144,7 +136,7 @@ class turnosDetalle extends React.Component {
                     dataTur: data
                 })
                 if (data.turnos != 0) {
-                    const logoP = loadLogoByRUC(data.turnos[0].Ruc, "logo");
+                    const logoP = loadLogoByRUC(data.turnos[0].Ruc, "logo", this.state.extImg);
                     const logo = await logoP;
                     this.setState({
                         mostrarTurno: false,
@@ -234,7 +226,7 @@ class turnosDetalle extends React.Component {
         doc.setFontSize(13);
 
 
-        const logoP = loadLogoByRUC(this.state.dataTur.turnos[0].Ruc, "logo"); //Cambiar por Files/Logos
+        const logoP = loadLogoByRUC(this.state.dataTur.turnos[0].Ruc, "logo", this.state.extImg);
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 5, 5, 60, 15);
 
