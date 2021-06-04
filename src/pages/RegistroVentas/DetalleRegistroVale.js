@@ -3,16 +3,13 @@ import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import printTicket from "./Ticket";
 import swal from "sweetalert";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 
 import "react-moment";
 import moment from "moment";
-import {BotonCancelar, BotonCancelar2} from "../../componentes/Plantillas/Botones";
+import {BotonCancelar2} from "../../componentes/Plantillas/Botones";
 
 class DetalleRegistroVale extends Component {
     constructor(props) {
@@ -23,7 +20,8 @@ class DetalleRegistroVale extends Component {
             error: null,
             Pagos: [],
             DetallesVale: [],
-            respuestaDeleteRegistroVale: null
+            respuestaDeleteRegistroVale: null,
+            extImg: 'png'
         };
         this.getVale = this.getVale.bind(this);
         this.getValeJSX = this.getValeJSX.bind(this);
@@ -95,7 +93,8 @@ class DetalleRegistroVale extends Component {
             .then(Vale =>
                 this.setState({
                     Vale: Vale.respuesta[0],
-                    isLoading: false
+                    isLoading: false,
+                    extImg: Vale.extImg
                 })
             )
             .catch(error => this.setState({error, isLoading: false}));
@@ -556,12 +555,11 @@ class DetalleRegistroVale extends Component {
     }
 
     async handleSavePDF() {
-        printA4(this.state.DetallesVale, this.state.Vale);
+        printA4(this.state.DetallesVale, this.state.Vale, this.state.extImg);
     }
 
     async handlePrintTicket() {
-        debugger
-        printTicket(this.state.DetallesVale, this.state.Vale);
+        printTicket(this.state.DetallesVale, this.state.Vale, this.state.extImg);
     }
 
     render() {
@@ -572,24 +570,8 @@ class DetalleRegistroVale extends Component {
                         to="/vales"
                         title="Lista de Ventas"
                         tabindex="0"
-                    ></BotonCancelar2>
+                    />
                     <div className="opciones__venta">
-                        {/* <button
-              className="btn btn-outline-success ml-1 mr-1"
-              // onClick={this.handleOnDeleteVale(
-              //   this.state.Vale.IdVale
-              // )}
-            >
-              Procesar {<i class="fas fa-ellipsis-h"></i>}
-            </button> */}
-                        {/* {this.state.Vale.Estado !== "ANULADO" && (
-              <button
-                className="boton__Rojo--letras ml-1 mr-1"
-                onClick={this.handleOnDeleteVale(this.state.Vale.IdVale)}
-              >
-                Anular {<i className="fas fa-trash-alt"></i>}
-              </button>
-            )} */}
                         <button
                             className="boton__verdeOscuro--letras ml-1 mr-1"
                             onClick={this.handleSavePDF}

@@ -7,7 +7,7 @@ import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
 
-async function printTicket(DetallesVenta, Venta) {
+async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
 
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
@@ -41,7 +41,7 @@ async function printTicket(DetallesVenta, Venta) {
     const pageWidth =
         doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-    const logoP = loadLogoByRUC(Venta.Ruc, 'logo');
+    const logoP = loadLogoByRUC(Venta.Ruc, 'logo', extImg);
     const logo = await logoP;
     doc.addImage(logo, "PNG", 25, 1, 30, 19);
 

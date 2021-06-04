@@ -122,10 +122,10 @@ class ProcesarVales extends Component {
             IGVs: [],
             TotalPagado: 0.0,
             Redirect: null,
-            datosProdsExcel: this.getDataConfForReportExcel([])
+            datosProdsExcel: this.getDataConfForReportExcel([]),
+            extImg: 'png'
         };
 
-        //Thonyy
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
         this.DocChange = this.DocChange.bind(this);
         this.AddProductoInList = this.AddProductoInList.bind(this)
@@ -165,7 +165,7 @@ class ProcesarVales extends Component {
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreProcesarVales())
 
-        this.intervalo=setInterval(this.getProductosPorProcesar,1000)
+        this.intervalo = setInterval(this.getProductosPorProcesar, 1000)
     }
 
     async fetchDataReporteExcel() {
@@ -284,17 +284,15 @@ class ProcesarVales extends Component {
     getConfigBoletasRuc = async () => {
         this.setState({loading: true, error: null});
         try {
-            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
             const data = await response.json();
-            this.setState({BoletaRuc: data[0].Estado})
+            this.setState({BoletaRuc: data[0].Estado, extImg: data[1]})
         } catch (error) {
             this.setState({loading: false, error: error});
         }
     }
 
     NewPreProcesarVales = async () => {
-        //console.log(this.state)
         this.setState({loading: true, error: null});
 
         try {
@@ -1452,7 +1450,7 @@ class ProcesarVales extends Component {
             `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
         );
         const dataCorreo = await response.json();
-        var docpdf = await crearDocPDF(DetalleVenta, Venta);
+        var docpdf = await crearDocPDF(DetalleVenta, Venta, this.state.extImg);
         await enviaremail(dataCorreo.data[0], docpdf);
         // FIN ENVIAR CORREO
     }
@@ -1753,11 +1751,6 @@ class ProcesarVales extends Component {
                     item.PrecioVenta = parseFloat(item.PrecioVenta * -1)
                 }
             }
-
-            //this.setState(this.state.detallePreventa)
-            //this.ActualizarDetallePreProcesarVales(item)
-            //this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-            //console.log(this.state.totalMonto)
         } else {
             item.mensaje = ""
         }
@@ -1787,12 +1780,12 @@ class ProcesarVales extends Component {
     }
 
     async handleSavePDF() {
-        await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
+        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
 
     }
 
     async handlePrintTicket() {
-        await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
+        await printTicket(this.state.DetallesVenta, this.state.Venta, this.state.extImg).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
     }
 
     handleEnterKeyUp(event, filtrarProductos) {

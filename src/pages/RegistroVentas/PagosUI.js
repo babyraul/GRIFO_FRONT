@@ -67,7 +67,7 @@ const PagosUI = props => {
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
-                            ></BotonCancelar>
+                            />
                             <button
                                 type="button"
                                 className="boton__verdeClaro ml-1"
@@ -465,7 +465,7 @@ const PagosUI = props => {
                                     Ticket <i className="fas fa-print"></i>
                                 </button>
                                 <LinkButton
-                                    onClick={() => printA4(props.DetallesVenta, props.Venta)}
+                                    onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                     className="boton__verdeOscuro--letras ml-1"
                                     to="/gestionpreventas"
                                     tabIndex="5"

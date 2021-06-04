@@ -429,7 +429,7 @@ class RegistrosVentas extends Component {
     async DescargarPDF(IdRegistroVenta) {
         await this.getVenta(IdRegistroVenta);
         await this.getDetalleVenta(IdRegistroVenta);
-        await printA4(this.state.DetallesVenta, this.state.Venta);
+        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg);
     }
 
     TraerSucursales = async () => {

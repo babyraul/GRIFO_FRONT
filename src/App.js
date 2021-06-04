@@ -1,6 +1,6 @@
 import React from 'react';
-import { BrowserRouter, Switch, Route } from 'react-router-dom';
-import { Provider } from 'react-redux';
+import {BrowserRouter, Switch, Route} from 'react-router-dom';
+import {Provider} from 'react-redux';
 import store from './redux/store';
 import useGetSesion from './helpers/useGetSesion';
 import './App.css';
@@ -21,7 +21,6 @@ import 'bootstrap/dist/js/bootstrap.js';
  *           SUBRUTAS           *
  ********************************/
 import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
-import NotasCredito from './componentes/NotasCredito';
 
 
 /***************************************
@@ -121,7 +120,7 @@ import ProcessVale from "./pages/RegistroVentas/ProcessVale";
 import Creditos from "./pages/Creditos";
 
 
-const Sesion = ({ children }) => {
+const Sesion = ({children}) => {
     useGetSesion();
     return <>{children}</>
 }
@@ -132,118 +131,117 @@ function App() {
             <BrowserRouter>
                 <Sesion>
                     <Switch>
-                        <Route exact path="/login" component={Login} />
-                        <RouterConSesion exact path="/" component={Landing} />
-                        <RouterConLogin exact path="/usuarios" component={Usuarios} />
-                        <RouterConLogin exact path="/roles" component={Roles} />
-                        <RouterConLogin exact path="/empleados" component={Empleados} />
-                        <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
-                        <RouterConLogin exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
-                        <RouterConLogin exact path="/empleados/add" component={AddEmpleado} />
-                        <RouterConLogin exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
-                        <RouterConLogin exact path="/empleados/editMaster/:IdEmpleado" component={EmpleadoEditMaster} />
-                        <RouterConLogin exact path="/sucursales" component={Sucursales} />
-                        <RouterConLogin exact path="/sucursales/add" component={AddSucursales} />
-                        <RouterConLogin exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
-                        <RouterConLogin exact path="/almacenes" component={Almacenes} />
-                        <RouterConLogin exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit} />
-                        <RouterConLogin exact path="/almacenes/add" component={AlmacenAdd} />
-                        <RouterConLogin exact path="/empresas" component={Empresas} />
-                        <RouterConLogin exact path="/empresas/edit/:id" component={EmpresasEdit} />
-                        <RouterConLogin exact path="/empresas/add" component={EmpresasAdd} />
-                        <RouterConLogin exact path="/empresas/precios" component={EmpresasPrecios} />
-                        <RouterConLogin exact path="/empresas/vehiculos" component={EmpresasVehiculos} />
-                        <RouterConLogin exact path="/empresas/Transportistas" component={EmpresasTransportistas} />
-                        <RouterConLogin exact path="/empresas/config/:id" component={EmpresasConfig} />
-                        <RouterConLogin exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
-                        <RouterConLogin exact path="/listaclientes" component={ClientesListaContainer} />
-                        <RouterConLogin exact path="/nuevocliente" component={ClientesNuevo} />
-                        <RouterConLogin exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
-                        <RouterConLogin exact path="/cliente/combolist" component={ComboList} />
-                        <RouterConLogin exact path="/listapv" component={CPV} />
-                        <RouterConLogin exact path="/productos" component={Productos} />
-                        <RouterConLogin exact path="/productos/new" component={NewProduct} />
-                        <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
-                        <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
-                        <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle} />
+                        <Route exact path="/login" component={Login}/>
+                        <RouterConSesion exact path="/" component={Landing}/>
+                        <RouterConLogin exact path="/usuarios" component={Usuarios}/>
+                        <RouterConLogin exact path="/roles" component={Roles}/>
+                        <RouterConLogin exact path="/empleados" component={Empleados}/>
+                        <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster}/>
+                        <RouterConLogin exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado}/>
+                        <RouterConLogin exact path="/empleados/add" component={AddEmpleado}/>
+                        <RouterConLogin exact path="/empleados/addMaster" component={EmpleadoAddMaster}/>
+                        <RouterConLogin exact path="/empleados/editMaster/:IdEmpleado" component={EmpleadoEditMaster}/>
+                        <RouterConLogin exact path="/sucursales" component={Sucursales}/>
+                        <RouterConLogin exact path="/sucursales/add" component={AddSucursales}/>
+                        <RouterConLogin exact path="/sucursales/edit/:IdSucursal" component={EditSucursales}/>
+                        <RouterConLogin exact path="/almacenes" component={Almacenes}/>
+                        <RouterConLogin exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit}/>
+                        <RouterConLogin exact path="/almacenes/add" component={AlmacenAdd}/>
+                        <RouterConLogin exact path="/empresas" component={Empresas}/>
+                        <RouterConLogin exact path="/empresas/edit/:id" component={EmpresasEdit}/>
+                        <RouterConLogin exact path="/empresas/add" component={EmpresasAdd}/>
+                        <RouterConLogin exact path="/empresas/precios" component={EmpresasPrecios}/>
+                        <RouterConLogin exact path="/empresas/vehiculos" component={EmpresasVehiculos}/>
+                        <RouterConLogin exact path="/empresas/Transportistas" component={EmpresasTransportistas}/>
+                        <RouterConLogin exact path="/empresas/config/:id" component={EmpresasConfig}/>
+                        <RouterConLogin exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl}/>
+                        <RouterConLogin exact path="/listaclientes" component={ClientesListaContainer}/>
+                        <RouterConLogin exact path="/nuevocliente" component={ClientesNuevo}/>
+                        <RouterConLogin exact path="/cliente/:idcliente/editar" component={ClientesEditar}/>
+                        <RouterConLogin exact path="/cliente/combolist" component={ComboList}/>
+                        <RouterConLogin exact path="/listapv" component={CPV}/>
+                        <RouterConLogin exact path="/productos" component={Productos}/>
+                        <RouterConLogin exact path="/productos/new" component={NewProduct}/>
+                        <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones}/>
+                        <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja}/>
+                        <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle}/>
                         <RouterConLogin exact path="/TurnosDetalleList/" component={turnosDetalleList}
-                            title={"Lista deTurnos"} />
-                        <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
-                        <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
-                        <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit} />
-                        <RouterConLogin exact path="/preVentas/preventasList" component={PreventasList} />
-                        <RouterConLogin exact path="/preVentas/almacenes" component={PreventaAlmacenes} />
-                        <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
-                        <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
+                                        title={"Lista deTurnos"}/>
+                        <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct}/>
+                        <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd}/>
+                        <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit}/>
+                        <RouterConLogin exact path="/preVentas/preventasList" component={PreventasList}/>
+                        <RouterConLogin exact path="/preVentas/almacenes" component={PreventaAlmacenes}/>
+                        <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos}/>
+                        <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas}/>
                         <RouterConLogin exact path="/detalleregistroventas/:IdRegistroVenta"
-                            component={DetalleRegistroVenta} />
-                        <RouterConLogin exact path="/registrosventas" component={RegistrosVentas} />
-                        <RouterConLogin exact path="/vales" component={Vales} />
-                        <RouterConLogin exact path="/vales/get/:IdVale" component={DetalleRegistroVale} />
-                        <RouterConLogin exact path="/procesarvales" component={ProcesarVales} />
+                                        component={DetalleRegistroVenta}/>
+                        <RouterConLogin exact path="/registrosventas" component={RegistrosVentas}/>
+                        <RouterConLogin exact path="/vales" component={Vales}/>
+                        <RouterConLogin exact path="/vales/get/:IdVale" component={DetalleRegistroVale}/>
+                        <RouterConLogin exact path="/procesarvales" component={ProcesarVales}/>
                         <RouterConLogin exact path="/procesarvales/PreProcesarValesList"
-                            component={PreProcesarValesList} />
+                                        component={PreProcesarValesList}/>
                         <RouterConLogin exact path="/procesarvales/edit/:IdPreProcesarVales"
-                            component={PreProcesarValesEdit} />
-                        <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
+                                        component={PreProcesarValesEdit}/>
+                        <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica}/>
 
-                        <RouterConLogin exact path="/vales/procesar/:idsVales" component={ProcessVale} />
+                        <RouterConLogin exact path="/vales/procesar/:idsVales" component={ProcessVale}/>
 
-                        <RouterConLogin exact path="/escogerkardex" component={EscogerKardex} />
-                        <RouterConLogin exact path="/kardex" component={Kardex} />
-                        <RouterConLogin exact path="/kardexsc" component={KardexSC} />
+                        <RouterConLogin exact path="/escogerkardex" component={EscogerKardex}/>
+                        <RouterConLogin exact path="/kardex" component={Kardex}/>
+                        <RouterConLogin exact path="/kardexsc" component={KardexSC}/>
 
-                        <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
-                        <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList} />
-                        <RouterConLogin exact path="/guiaRemision/Edit/:IdGuiaRemision" component={GuiaRemisionEdit} />
-                        <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
-                        <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
+                        <RouterConLogin exact path="/guiaRemision" component={GuiaRemision}/>
+                        <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList}/>
+                        <RouterConLogin exact path="/guiaRemision/Edit/:IdGuiaRemision" component={GuiaRemisionEdit}/>
+                        <RouterConLogin exact path="/vehiculos" component={Vehiculos}/>
+                        <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd}/>
                         <RouterConLogin exact path="/vehiculos/addPorEmpresa/:IdEmpresa"
-                            component={VehiculosAddPorEmpresa} />
-                        <RouterConLogin exact path="/vehiculos/edit/:IdVehiculo" component={VehiculosEdit} />
+                                        component={VehiculosAddPorEmpresa}/>
+                        <RouterConLogin exact path="/vehiculos/edit/:IdVehiculo" component={VehiculosEdit}/>
                         <RouterConLogin exact path="/vehiculos/editPorEmpresa/:IdVehiculo"
-                            component={VehiculosEditPorEmpresa} />
-                        <RouterConLogin exact path="/transportistas" component={Transportistas} />
-                        <RouterConLogin exact path="/transportistas/add" component={TransportistasAdd} />
+                                        component={VehiculosEditPorEmpresa}/>
+                        <RouterConLogin exact path="/transportistas" component={Transportistas}/>
+                        <RouterConLogin exact path="/transportistas/add" component={TransportistasAdd}/>
                         <RouterConLogin exact path="/transportistas/addPorEmpresa/:IdEmpresa"
-                            component={TransportistasAddPorEmpresa} />
+                                        component={TransportistasAddPorEmpresa}/>
                         <RouterConLogin exact path="/transportistas/edit/:IdTransportista"
-                            component={TransportistasEdit} />
+                                        component={TransportistasEdit}/>
                         <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista"
-                            component={TransportistasEditPorEmpresa} />
+                                        component={TransportistasEditPorEmpresa}/>
 
-                        <RouterConLogin exact path="/dashboard" component={Dashboard} />
-                        <RouterConLogin exact path="/proveedores" component={Proveedores} />
-                        <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra} />
+                        <RouterConLogin exact path="/dashboard" component={Dashboard}/>
+                        <RouterConLogin exact path="/proveedores" component={Proveedores}/>
+                        <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra}/>
                         <RouterConLogin exact path="/dashboard/productosporagotarstock"
-                            component={DetalleProductosAgotarStock} />
+                                        component={DetalleProductosAgotarStock}/>
                         <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa"
-                            component={DetallesVentasTurnosActivosEmpresa} />
-                        <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas} />
-                        <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
-                        <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen} />
+                                        component={DetallesVentasTurnosActivosEmpresa}/>
+                        <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas}/>
+                        <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos}/>
+                        <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
 
-                        <RouterConLogin exact path="/escogerstockinicial" component={EscogerStockInicial} />
-                        <RouterConLogin exact path="/stockinicial" component={StockInicial} />
-                        <RouterConLogin exact path="/stockinicialSC" component={StockInicialSC} />
+                        <RouterConLogin exact path="/escogerstockinicial" component={EscogerStockInicial}/>
+                        <RouterConLogin exact path="/stockinicial" component={StockInicial}/>
+                        <RouterConLogin exact path="/stockinicialSC" component={StockInicialSC}/>
 
-                        <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock} />
+                        <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock}/>
 
-                        <RouterConLogin exact path="/VentasPorProducto" component={VentasPorProducto} />
+                        <RouterConLogin exact path="/VentasPorProducto" component={VentasPorProducto}/>
 
-                        <RouterConLogin exact path="/ListaNotasCD" component={NotasCDListController} />
+                        <RouterConLogin exact path="/ListaNotasCD" component={NotasCDListController}/>
 
-                        <RouterConLogin path="/empresa" component={EmpresaRoute} />
-                        <RouterConLogin path="/notascredito" component={NotasCredito} />
+                        <RouterConLogin path="/empresa" component={EmpresaRoute}/>
 
-                        <RouterConLogin path="/LogoAplicativo" component={LogoAplicativo} />
+                        <RouterConLogin path="/LogoAplicativo" component={LogoAplicativo}/>
 
-                        <RouterConLogin path="/creditos" component={Creditos} />
+                        <RouterConLogin path="/creditos" component={Creditos}/>
 
                     </Switch>
-                </Sesion >
-            </BrowserRouter >
-        </Provider >
+                </Sesion>
+            </BrowserRouter>
+        </Provider>
     );
 }
 
