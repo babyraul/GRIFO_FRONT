@@ -258,49 +258,49 @@ export default class ProcessVale extends React.Component {
     }
 
     async createRegVenta() {
-        try {
-            let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
-                method: "POST",
-                body: JSON.stringify({
-                    IdCliente: this.state.cliente.value,
-                    IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
-                    TipoTabla: "Vales",
-                    Estado: 'GENERANDO',
-                    IdModalidadPago: this.state.idTipoPago === PAGO_CREDITO ? CREDITO : CONTADO,
-                    IdTipoComprobante: this.state.idTipoDoc,
-                    IdMoneda: 1,
-                    TipoCambio: 1,
-                    TasaIGV: 0.18,
-                    TasaICBPER: 0.3,
-                    DescuentoTotal: 0,
-                    Gravadas: this.state.Gravado,
-                    Exoneradas: this.state.Exonerado,
-                    Inafectas: this.state.Inafecto,
-                    ICBPER: this.state.ICBPERPreventa,
-                    Exportacion: 0.0,
-                    Total: this.state.totalMonto,
-                    Vuelto: 0,
-                    Observacion: `GENERADO DE LOS VALES: ${this.state.ventas.map(v => v.IdVale).join(',')}`,
-                    IGV: this.state.IGVPreventa,
-                    ISC: 0,
-                    Gratuitas: this.state.Gratuitas,
-                    PorcentajeDescuento: 0,
-                    IVAP: 0,
-                    TasaIVAP: 0,
-                    TasaISC: 0,
-                    descuento: 0,
-                    Redondeo: this.state.redondeo,
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-            })
+
+        let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
+            method: "POST",
+            body: JSON.stringify({
+                IdCliente: this.state.cliente.value,
+                IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
+                TipoTabla: "Vales",
+                Estado: 'GENERANDO',
+                IdModalidadPago: String(this.state.idTipoPago) === String(PAGO_CREDITO) ? CREDITO : CONTADO,
+                IdTipoComprobante: this.state.idTipoDoc,
+                IdMoneda: 1,
+                TipoCambio: 1,
+                TasaIGV: 0.18,
+                TasaICBPER: 0.3,
+                DescuentoTotal: 0,
+                Gravadas: this.state.Gravado,
+                Exoneradas: this.state.Exonerado,
+                Inafectas: this.state.Inafecto,
+                ICBPER: this.state.ICBPERPreventa,
+                Exportacion: 0.0,
+                Total: this.state.totalMonto,
+                Vuelto: 0,
+                Observacion: `GENERADO DE LOS VALES: ${this.state.ventas.map(v => v.IdVale).join(',')}`,
+                IGV: this.state.IGVPreventa,
+                ISC: 0,
+                Gratuitas: this.state.Gratuitas,
+                PorcentajeDescuento: 0,
+                IVAP: 0,
+                TasaIVAP: 0,
+                TasaISC: 0,
+                descuento: 0,
+                Redondeo: this.state.redondeo,
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        })
+        if (res.ok) {
             let json = await res.json();
             return json.IdRegistroVenta;
-        } catch (e) {
+        } else
             this.setState({error: 'Ha ocurrido un error al momento de procesar la venta'});
-        }
     }
 
     async addDetsVenta(idRegistroVenta) {
@@ -326,20 +326,19 @@ export default class ProcessVale extends React.Component {
                 d.Gratuito,
             ];
         })
-        try {
-            await fetch(`/api/ventas/detalles/new`, {
-                method: "POST",
-                body: JSON.stringify({
-                    Items: items,
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-            })
-        } catch (e) {
+
+        let res = await fetch(`/api/ventas/detalles/new`, {
+            method: "POST",
+            body: JSON.stringify({
+                Items: items,
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        })
+        if (!res.ok)
             this.setState({error: 'Ha ocurrido un error al momento de registrar los detalles de venta'});
-        }
     }
 
     async addPayments(idRegistroVenta) {
@@ -353,19 +352,29 @@ export default class ProcessVale extends React.Component {
             true
         ]
         try {
-            await fetch("/api/pagos/new", {
-                method: "POST",
-                body: JSON.stringify({
-                    DetallesPagos: pagos
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-            })
+            if (String(this.state.idTipoPago) === String(PAGO_CREDITO))
+                for (let i = 0; i < pagos.length; i++)
+                    await this.createPago(pagos[i]);
+            else
+                await this.createPago(pagos);
         } catch (e) {
             this.setState({error: 'Ha ocurrido un error al momento de registrar los pagos'});
         }
+    }
+
+    async createPago(pago) {
+        let res = await fetch("/api/pagos/new", {
+            method: "POST",
+            body: JSON.stringify({
+                DetallesPagos: pago
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        })
+        if (!res.ok)
+            throw "error";
     }
 
     getPagosCreditos(idRegistroVenta) {
@@ -389,11 +398,7 @@ export default class ProcessVale extends React.Component {
 
 
     async sendVentaSunat(idRegistroVenta) {
-        try {
-            await fetch(`/api/configFactElectronica/ce/${idRegistroVenta}`);
-        } catch (error) {
-            this.setState({error: 'Ha ocurrido un error al momento de enviar el comprobante a sunat'});
-        }
+        await fetch(`/api/configFactElectronica/ce/${idRegistroVenta}`);
     }
 
 
