@@ -9,7 +9,7 @@ import {
     GetPrecioCosto
 } from "../../componentes/Preventas/PreciosPreventa";
 import Noty from "noty";
-import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 import moment from "moment";
 
 export default class ProcessVale extends React.Component {
@@ -33,7 +33,8 @@ export default class ProcessVale extends React.Component {
             tiposPago: [],
             cantCuotas: 1,
             cantDias: 1,
-            cliente: {}
+            cliente: {},
+            error: null
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -234,52 +235,111 @@ export default class ProcessVale extends React.Component {
 
     async convertVale() {
         this.setState({isLoading: true})
-        let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
-            method: "POST",
-            body: JSON.stringify({
-                IdCliente: this.state.cliente.value,
-                IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
-                TipoTabla: "Vales",
-                Estado: 'GENERANDO',
-                IdModalidadPago: this.state.idTipoPago === PAGO_CREDITO ? CREDITO : CONTADO,
-                IdTipoComprobante: this.state.idTipoDoc,
-                IdMoneda: 1,
-                TipoCambio: 1,
-                TasaIGV: 0.18,
-                TasaICBPER: 0.3,
-                DescuentoTotal: 0,
-                Gravadas: this.state.Gravado,
-                Exoneradas: this.state.Exonerado,
-                Inafectas: this.state.Inafecto,
-                ICBPER: this.state.ICBPERPreventa,
-                Exportacion: 0.0,
-                Total: this.state.totalMonto,
-                Vuelto: 0,
-                Observacion: `GENERADO DE LOS VALES: ${this.state.ventas.map(v => v.IdVale).join(',')}`,
-                IGV: this.state.IGVPreventa,
-                ISC: 0,
-                Gratuitas: this.state.Gratuitas,
-                PorcentajeDescuento: 0,
-                IVAP: 0,
-                TasaIVAP: 0,
-                TasaISC: 0,
-                descuento: 0,
-                Redondeo: this.state.redondeo,
-            }),
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
-            },
-        })
-        let json = await res.json();
-        await this.addDetsVenta(json.IdRegistroVenta);
-        await this.addPayments(json.IdRegistroVenta)
-        await this.sendVentaSunat(json.IdRegistroVenta)
+        let isValidStatus = await this.areValidStatus();
+
+        if (isValidStatus) {
+            let idRegVenta = await this.createRegVenta();
+            await this.addDetsVenta(idRegVenta);
+            await this.addPayments(idRegVenta)
+            this.sendVentaSunat(idRegVenta)
+            notificarMsg('Se ha realizado con éxito.');
+            return this.props.history.goBack();
+        } else
+            this.setState({error: 'Existe vales ya procesados, volver a seleccionar.'})
+
         this.setState({isLoading: false})
     }
 
-    async addDetsVenta(idRegistroVenta) {
 
+    async areValidStatus() {
+        let res = await fetch(`/api/vales/get-status?idVales=${this.idsVales}`);
+        let estados = await res.json();
+        return estados.find(e => e.Estado === 'PROCESADO') === undefined;
+    }
+
+    async createRegVenta() {
+        try {
+            let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    IdCliente: this.state.cliente.value,
+                    IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
+                    TipoTabla: "Vales",
+                    Estado: 'GENERANDO',
+                    IdModalidadPago: this.state.idTipoPago === PAGO_CREDITO ? CREDITO : CONTADO,
+                    IdTipoComprobante: this.state.idTipoDoc,
+                    IdMoneda: 1,
+                    TipoCambio: 1,
+                    TasaIGV: 0.18,
+                    TasaICBPER: 0.3,
+                    DescuentoTotal: 0,
+                    Gravadas: this.state.Gravado,
+                    Exoneradas: this.state.Exonerado,
+                    Inafectas: this.state.Inafecto,
+                    ICBPER: this.state.ICBPERPreventa,
+                    Exportacion: 0.0,
+                    Total: this.state.totalMonto,
+                    Vuelto: 0,
+                    Observacion: `GENERADO DE LOS VALES: ${this.state.ventas.map(v => v.IdVale).join(',')}`,
+                    IGV: this.state.IGVPreventa,
+                    ISC: 0,
+                    Gratuitas: this.state.Gratuitas,
+                    PorcentajeDescuento: 0,
+                    IVAP: 0,
+                    TasaIVAP: 0,
+                    TasaISC: 0,
+                    descuento: 0,
+                    Redondeo: this.state.redondeo,
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            })
+            let json = await res.json();
+            return json.IdRegistroVenta;
+        } catch (e) {
+            this.setState({error: 'Ha ocurrido un error al momento de procesar la venta'});
+        }
+    }
+
+    async addDetsVenta(idRegistroVenta) {
+        const items = this.state.detalles.map(d => {
+            return [
+                idRegistroVenta,
+                d.IdStock,
+                d.Cantidad,
+                d.PrecioReferencial,
+                d.PrecioVenta,
+                d.IdAfectacionIgv,
+                d.IdPresentacion,
+                d.Total,
+                d.Descuento,
+                d.TipoCambio,
+                d.ISC,
+                d.IGV,
+                d.ICBPER,
+                d.IVAP,
+                d.TasaISC,
+                d.ValorUnitario,
+                d.DescuentoSI,
+                d.Gratuito,
+            ];
+        })
+        try {
+            await fetch(`/api/ventas/detalles/new`, {
+                method: "POST",
+                body: JSON.stringify({
+                    Items: items,
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            })
+        } catch (e) {
+            this.setState({error: 'Ha ocurrido un error al momento de registrar los detalles de venta'});
+        }
     }
 
     async addPayments(idRegistroVenta) {
@@ -292,16 +352,20 @@ export default class ProcessVale extends React.Component {
             moment(new Date()).format('YYYY-MM-DD'),
             true
         ]
-        await fetch("/api/pagos/new", {
-            method: "POST",
-            body: JSON.stringify({
-                DetallesPagos: pagos
-            }),
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
-            },
-        })
+        try {
+            await fetch("/api/pagos/new", {
+                method: "POST",
+                body: JSON.stringify({
+                    DetallesPagos: pagos
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            })
+        } catch (e) {
+            this.setState({error: 'Ha ocurrido un error al momento de registrar los pagos'});
+        }
     }
 
     getPagosCreditos(idRegistroVenta) {
@@ -326,22 +390,22 @@ export default class ProcessVale extends React.Component {
 
     async sendVentaSunat(idRegistroVenta) {
         try {
-            const response = await fetch(
-                `/api/configFactElectronica/ce/${idRegistroVenta}`
-            );
-            const xmlresponse = await response.json();
-            console.log(xmlresponse)
+            await fetch(`/api/configFactElectronica/ce/${idRegistroVenta}`);
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({error: 'Ha ocurrido un error al momento de enviar el comprobante a sunat'});
         }
     }
 
+
     render() {
-        const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias} = this.state;
+        const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias, error} = this.state;
 
         return (
             <div className="container">
                 <div className="row mt-3">
+                    <div className="col-sm-auto">
+                        <a href="/vales">Regresar a Vales</a>
+                    </div>
                     <div className="col-sm-auto">
                         Cliente
                     </div>
@@ -515,9 +579,15 @@ export default class ProcessVale extends React.Component {
                 ) : null}
                 <div className="row mt-3">
                     <div className="col-sm">
-                        <button onClick={this.process} disabled={isLoading}
-                                className="btn btn-outline-primary">Convertir
-                        </button>
+                        {error ? (
+                            <div className="alert alert-danger">
+                                Ha ocurrido un error: {error}
+                            </div>
+                        ) : <button onClick={this.process} disabled={isLoading}
+                                    className="btn btn-outline-primary">
+                            Convertir
+                        </button>}
+
                     </div>
                 </div>
             </div>
