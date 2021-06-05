@@ -173,7 +173,7 @@ class NotasCDListRVSearch extends React.Component {
                                 //     if (rowInfo && rowInfo.row) {
                                 //       return {
                                 //         onClick: e => {
-                                //           console.log("inside");
+                                //
 
                                 //           if (rowInfo.index != this.state.rowEdit) {
                                 //             this.setState({
@@ -188,8 +188,8 @@ class NotasCDListRVSearch extends React.Component {
                                 //               rowEdit: null
                                 //             });
                                 //           }
-                                //           console.log(rowInfo.index);
-                                //           console.log(this.state.rowEdit);
+                                //
+                                //
                                 //         },
                                 //         style: {
                                 //           background:

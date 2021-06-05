@@ -83,7 +83,6 @@ class NotasCDList extends React.Component {
                 cabnc: cnc[0],
                 detnc: dnc
             })
-            console.log("cabecera", this.state.cabncd)
 
         } catch (error) {
             console.error(error);
@@ -140,8 +139,6 @@ class NotasCDList extends React.Component {
     }
 
     getConfigForExcel(dataSet) {
-        console.log("dataSet ", dataSet);
-
         return [
             {
                 columns: [
@@ -262,21 +259,16 @@ class NotasCDList extends React.Component {
 
 
     render() {
-        /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
-        /* ================================================== */
+
         if (this.props.error) {
             return `Error: ${this.state.error.message}`;
         }
 
-        /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
-        /* ================================================== */
         if (this.props.loading === true) {
             return <PageLoading/>;
         }
-        /* SI LA DATA AUN ESTA VACIA */
-        /* ================================================== */
 
-        if (this.props.dataNotasCD.length === 0 || this.props.dataNotasCD === undefined) {
+        if (this.props.dataNotasCD.length === 0) {
             return (
                 <div className="card text-center">
                     <div className="body p-4">

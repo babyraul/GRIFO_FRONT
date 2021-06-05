@@ -703,16 +703,6 @@ class MovimientoAlmacenLista extends React.Component {
                                                         title="Editar"
                                                     />
 
-                                                    {/* <BotonProcesarPequeno
-                                                                id={f.value}
-                                                                value={f.original.RazonSocial}
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleClickProcesarOC(f.original)
-                                                                    }
-                                                                }
-                                                                title="Procesar Orden de Compra"
-                                                            />             */}
                                                     <BotonPDFpequeno
                                                         className="mr-2"
                                                         onClick={
