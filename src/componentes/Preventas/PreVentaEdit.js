@@ -15,8 +15,6 @@ import {
     notificationDescuentoMayorTotal,
     notificationFacturaRUC,
     notificationNoHayProducto,
-    notificationPrecioCosto,
-    notificationPrecioMenorAICBPER,
     notificationPreventaVacia,
     notificationProdValeInDetalle,
     notificationStock0,
@@ -299,7 +297,7 @@ class PreVentaEdit extends React.Component {
             IdTipoStock: dp.IdTipoStock,
             IdPrecioPlantilla: dp.IdPrecioPlantilla,
             Simbolo: dp.Simbolo,
-            Tributos: JSON.parse(dp.Tributos),
+            Tributos: _.isString(dp.Tributos) ? JSON.parse(dp.Tributos) : dp.Tributos,
             TasaISC: dp.TasaISC,
             PrecioEspecial: FindPrecioEspecial([], dp),
             PrecioFamiliar: FindPrecioFamiliar([], dp),
@@ -1013,27 +1011,10 @@ class PreVentaEdit extends React.Component {
         const itemcalculo = this.getItemCalculo(item);
 
         listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
-
-        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
-            if (value >= ICBPER) {
-                listaItems[key].PrecioVenta = value
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
-                this.setState({detalles: listaItems})
-            } else {
-                notificationPrecioMenorAICBPER()
-            }
-        } else {
-            if (value >= 0) {
-                listaItems[key].PrecioVenta = value
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, value, listaItems[key].Descuento)
-                this.setState({detalles: listaItems})
-            } else {
-                listaItems[key].PrecioVenta = value
-                this.setState({detalles: listaItems})
-            }
-        }
+        listaItems[key].PrecioVenta = value
+        listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+        listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
+        this.setState({detalles: listaItems})
     }
 
 
@@ -1136,7 +1117,7 @@ class PreVentaEdit extends React.Component {
     RemoveDetallePreVenta = async item => {
         this.setState({error: null});
         try {
-            let res = await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
+            let res = await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}?idPreventa=${this.state.IdPreventa}`, {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",

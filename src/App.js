@@ -21,7 +21,6 @@ import 'bootstrap/dist/js/bootstrap.js';
  *           SUBRUTAS           *
  ********************************/
 import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
-import NotasCredito from './componentes/NotasCredito';
 
 
 /***************************************
@@ -116,6 +115,8 @@ import EscogerKardex from './componentes/Kardex/EscogerKardex';
 
 import NotasCDListController from './componentes/NotaCreditoDebito/NotasCDListController';
 import LogoAplicativo from "./componentes/LogoAplicativo";
+import ProcessVale from "./pages/RegistroVentas/ProcessVale";
+
 import Creditos from "./pages/Creditos";
 
 
@@ -185,6 +186,8 @@ function App() {
                                         component={PreProcesarValesEdit}/>
                         <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica}/>
 
+                        <RouterConLogin exact path="/vales/procesar/:idsVales" component={ProcessVale}/>
+
                         <RouterConLogin exact path="/escogerkardex" component={EscogerKardex}/>
                         <RouterConLogin exact path="/kardex" component={Kardex}/>
                         <RouterConLogin exact path="/kardexsc" component={KardexSC}/>
@@ -230,7 +233,6 @@ function App() {
                         <RouterConLogin exact path="/ListaNotasCD" component={NotasCDListController}/>
 
                         <RouterConLogin path="/empresa" component={EmpresaRoute}/>
-                        <RouterConLogin path="/notascredito" component={NotasCredito}/>
 
                         <RouterConLogin path="/LogoAplicativo" component={LogoAplicativo}/>
 

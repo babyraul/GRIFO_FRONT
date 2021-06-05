@@ -31,25 +31,25 @@ import "../../componentes/styles/tabla.css"
 //   });
 // }
 const ProcesarValesUI = props => {
-  return (
-    <>
-      <div className="pagos__container">
-        <div >
-            {/* *************************
+    return (
+        <>
+            <div className="pagos__container">
+                <div>
+                    {/* *************************
               ***BUSCAR CLIENTE POR DOC**
               ***************************/}
-            <BuscarClientePorDoc
-                DocChange={props.DocChange}
-                Documento={props.Documento}
-                setActiveInputDoc={props.setActiveInputDoc}
-                TraerClientePorDoc={props.TraerClientePorDoc}
-                dataCliente={props.dataCliente}
-               // handleClickNuevo={this.handleClickNuevo}
-                Alias={props.Alias}
-                AliasChange={props.AliasChange}
-            />
-            
-            {/* <Link
+                    <BuscarClientePorDoc
+                        DocChange={props.DocChange}
+                        Documento={props.Documento}
+                        setActiveInputDoc={props.setActiveInputDoc}
+                        TraerClientePorDoc={props.TraerClientePorDoc}
+                        dataCliente={props.dataCliente}
+                        // handleClickNuevo={this.handleClickNuevo}
+                        Alias={props.Alias}
+                        AliasChange={props.AliasChange}
+                    />
+
+                    {/* <Link
               to={"/preVentas/edit/" + original.original.IdPreventa}
               className="btn btn-outline-primary"
               title="Ir a la PreVenta"
@@ -57,32 +57,33 @@ const ProcesarValesUI = props => {
              <i className="fa fa-edit"></i>
             </Link> */}
 
-        </div>
-<div className="preventa__carrito">
-              <div>
-                <input type="text" id="buscarEmpresa" placeholder="Producto" value={props.buscar} onChange={props.handleChange} autoFocus/>
-              </div>
-              <label></label>
-              <table className="table table-hover" style={{/*border:"2px solid #C2C2C2",*/borderTop:"0px"}}>
-          <thead className="text-center bg-primary text-white col-12">
-            <tr>
-              <th>Producto/Presentación</th>
-              <th>Precio</th>
-              <th>Stock</th>
-              <th>Tipo de Cambio</th>
-              <th>Por Procesar</th>
-              <th>Precio/Und.</th>
-              <th>SubTotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            
-          </tbody>
-        </table>
-        
-            </div>
-        <div className="totals__container">
-          {/* <div className="totals__container--item">
+                </div>
+                <div className="preventa__carrito">
+                    <div>
+                        <input type="text" id="buscarEmpresa" placeholder="Producto" value={props.buscar}
+                               onChange={props.handleChange} autoFocus/>
+                    </div>
+                    <label></label>
+                    <table className="table table-hover" style={{/*border:"2px solid #C2C2C2",*/borderTop: "0px"}}>
+                        <thead className="text-center bg-primary text-white col-12">
+                        <tr>
+                            <th>Producto/Presentación</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Tipo de Cambio</th>
+                            <th>Por Procesar</th>
+                            <th>Precio/Und.</th>
+                            <th>SubTotal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+
+                </div>
+                <div className="totals__container">
+                    {/* <div className="totals__container--item">
             <p value={props.TotalGravadas}>
               Gravado <strong>{props.TotalGravadas}</strong>
             </p>
@@ -104,43 +105,24 @@ const ProcesarValesUI = props => {
               Redondeo <strong>0.00</strong>
             </p>
           </div> */}
-          <div className="totals__container--item-total">
-            <p>Total S./</p>
-            <input type="text" value={props.Total.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} readOnly></input>
-          </div>
+                    <div className="totals__container--item-total">
+                        <p>Total S./</p>
+                        <input type="text" value={props.Total.toLocaleString("en-GB", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        })} readOnly></input>
+                    </div>
 
-          <div className="totals__container--item">
-            
-            <button className="btn btn-outline-primary" type="submit" onClick={props.confirmarStock}>Confirmar Stock <i className="fas fa-sync"></i></button> {/* props.confirmarStockParaProcesar */}
-        
-        {/* <button
-              type="submit"
-              className="pagos__boton btn btn-dark"
-              onClick={props.handlePagar}
-            >
-              Procesar
-            </button>
-            {props.Venta && (
-              <>
-                <button
-                  className="btn btn-outline-info ml-1 ml-5"
-                  onClick={props.handlePrintTicket}
-                >
-                  80 <i className="fas fa-print"></i>
-                </button>
-                <button
-                  onClick={() => printA4(props.DetallesVenta, props.Venta)}
-                  className="btn btn-outline-primary ml-1"
-                >
-                  A4 <i class="fas fa-print"></i>
-                </button>
-              </>
-            )} */}
-          </div>
-        </div>
-      </div>
-    </>
-  );
+                    <div className="totals__container--item">
+
+                        <button className="btn btn-outline-primary" type="submit"
+                                onClick={props.confirmarStock}>Confirmar Stock <i className="fas fa-sync"></i></button>
+                        
+                    </div>
+                </div>
+            </div>
+        </>
+    );
 };
 
 export default ProcesarValesUI;

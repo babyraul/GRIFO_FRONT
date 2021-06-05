@@ -29,8 +29,6 @@ import ModalCliente from '../../componentes/clientes/ClienteModal';
 import ClienteNuevo from '../../componentes/clientes/ClientesNuevo';
 import calcularVenta, {setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
-
-
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 import {BotonAdd} from "../../componentes/Plantillas/Botones";
 import Notify from "../../componentes/Notify";
@@ -40,8 +38,8 @@ import {crearDocPDF} from "../../helpers/A4";
 
 class PreProcesarValesEdit extends React.Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             statusModalSearchCliente: false,
             loading: true,
@@ -88,6 +86,7 @@ class PreProcesarValesEdit extends React.Component {
             ClickPagar: true,
             statusModalDescuento: false,
             statusModalImprimirReporte: false,
+            extImg: 'png'
         }
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -115,12 +114,9 @@ class PreProcesarValesEdit extends React.Component {
         this.getPreProcesarValesById(IdPreProcesarVale)
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
-                    //     this.getAlmacenes()
                     .then(() => {
                         this.getProductosPorProcesar()
                             .then(() => {
-                                //             this.getProductosPorCliente()
-                                //             this.getProductosMasVendidos()
                                 this.getDetallePreProcesarVales(IdPreProcesarVale)
                             })
                     })
@@ -145,17 +141,14 @@ class PreProcesarValesEdit extends React.Component {
             this.props.history.push('/AperturarTurnosMovcaja')
 
         }
-        // //
-
     }
 
     getConfigBoletasRuc = async () => {
         this.setState({loading: true, error: null});
         try {
-            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
             const data = await response.json();
-            this.setState({BoletaRuc: data[0].Estado})
+            this.setState({BoletaRuc: data[0].Estado, extImg: data[1]})
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -169,12 +162,12 @@ class PreProcesarValesEdit extends React.Component {
     }
 
     async handleSavePDF() {
-        await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
+        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
 
     }
 
     async handlePrintTicket() {
-        await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
+        await printTicket(this.state.DetallesVenta, this.state.Venta, this.state.extImg).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
     }
 
     getRUSS = async () => {
@@ -768,7 +761,6 @@ class PreProcesarValesEdit extends React.Component {
     }
 
     async registrarVenta(ventaCalculada) {
-        // console.log(this.state.IdTipoDocumentoSunat)
         await fetch("/api/ventas/new", {
             method: "POST",
             body: JSON.stringify({
@@ -820,15 +812,8 @@ class PreProcesarValesEdit extends React.Component {
 
                     this.setState({IdRegistroVenta: IdRegistroVenta});
 
-                    //   this.registrarPago(IdRegistroVenta);
 
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
-
-                    // Promise.all([
-                    //   this.getVenta(IdRegistroVenta),
-                    //   this.getDetalleVenta(IdRegistroVenta),
-                    //   this.handleEnviarVenta(IdRegistroVenta)
-                    // ]);
 
                     let [Venta, DetalleVenta] = await Promise.all([
                         this.getVenta(IdRegistroVenta),
@@ -838,27 +823,21 @@ class PreProcesarValesEdit extends React.Component {
                     await this.handleEnviarVenta(IdRegistroVenta)
 
                     await this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
-
-                    //this.props.history.push('/gestionpreventas')
                 }
             })
             .catch(error => {
                 console.log(error);
-                // this.setState({ error, isLoading: false });
             });
     }
 
     async handleEnviarVenta(IdRegistroVentas) {
         await this.sendxml(IdRegistroVentas);
-
     }
 
     async sendxml(IdRegistroVentas) {
-        // console.log(IdRegistroVentas)
         try {
             const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
             const xmlresponse = await response.json();
-            //  console.log(xmlresponse)
             this.setState({xmlresponse: xmlresponse.respuesta, isLoading: false});
             return xmlresponse;
         } catch (error) {
@@ -873,26 +852,10 @@ class PreProcesarValesEdit extends React.Component {
             `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
         );
         const dataCorreo = await response.json();
-        var docpdf = await crearDocPDF(DetalleVenta, Venta);
+        var docpdf = await crearDocPDF(DetalleVenta, Venta, this.state.extImg);
         await enviaremail(dataCorreo.data[0], docpdf);
-        // FIN ENVIAR CORREO
     }
 
-//       async handleEnviarVenta(IdRegistroVentas) {
-//         await  this.sendxml(IdRegistroVentas);
-
-//    }
-
-//    async sendxml(IdRegistroVentas){
-//     try {
-//       const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
-//       const xmlresponse = await response.json();
-//       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
-//       return xmlresponse;
-//     } catch (error) {
-//       this.setState({ error, isLoading: false });
-//     }
-//   }
 
     async getVenta(IdRegistroVenta) {
         try {
@@ -902,7 +865,6 @@ class PreProcesarValesEdit extends React.Component {
                 Venta: Venta.respuesta[0],
                 isLoading: false,
             });
-            // Notify("¡CORRECTO! Venta Registrada");
             swal({
                 title: '¡CORRECTO!',
                 text: `Venta Registrada. ¿Desea imprimir el boucher?`,
@@ -913,11 +875,9 @@ class PreProcesarValesEdit extends React.Component {
                 ],
             }).then((isConfirm) => {
                 if (isConfirm) {
-                    // console.log("ver que se hace")
                     this.setState({
                         statusModalImprimirReporte: true,
                     })
-                    //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de
                 } else {
                     this.props.history.push(`/registrosventas`)
                 }

@@ -61,3 +61,13 @@ export function notificarError(msg) {
         timeout: 3000
     }).show();
 }
+
+export function notificarMsg(msg, type = 'success') {
+    new Noty({
+        type: type,
+        theme: "bootstrap-v4",
+        layout: "topCenter",
+        text: msg,
+        timeout: 3000
+    }).show();
+}

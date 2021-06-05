@@ -74,6 +74,7 @@ class Pagos extends Component {
             Redondeo: 0,
             showModalCuotasCredito: false,
             infoCuotasCredito: {},
+            extImg: 'png'
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -145,9 +146,9 @@ class Pagos extends Component {
         try {
             const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
             const ImprimirA4 = await response.json();
-
             this.setState({
-                ImprimirA4: ImprimirA4.ImprimirA4[0]
+                ImprimirA4: ImprimirA4.ImprimirA4[0],
+                extImg: ImprimirA4.extImg
             })
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -483,7 +484,7 @@ class Pagos extends Component {
             `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
         );
         const dataCorreo = await response.json();
-        var docpdf = await crearDocPDF(DetalleVenta, Venta);
+        var docpdf = await crearDocPDF(DetalleVenta, Venta, this.state.extImg);
         await enviaremail(dataCorreo.data[0], docpdf);
     }
 
@@ -578,7 +579,7 @@ class Pagos extends Component {
                     ]);
 
                     if (this.state.ImprimirA4.Estado === 1) {
-                        await printA4(DetalleVenta, Venta);
+                        await printA4(DetalleVenta, Venta, this.state.extImg);
                         this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);
@@ -595,7 +596,7 @@ class Pagos extends Component {
                     ]);
 
                     if (this.state.ImprimirA4.Estado === 1) {
-                        await printA4(DetalleVenta, Venta);
+                        await printA4(DetalleVenta, Venta, this.state.extImg);
                         this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);
@@ -633,7 +634,6 @@ class Pagos extends Component {
             ];
         });
 
-
         try {
             const response = await fetch(`/api/ventas/detalles/new`, {
                 method: "POST",
@@ -656,7 +656,6 @@ class Pagos extends Component {
     }
 
     async saveDetalleVale(detallesCalculados, IdVale) {
-
 
         const Items = detallesCalculados.Items.map((detalle) => {
             return [
@@ -740,7 +739,6 @@ class Pagos extends Component {
                 Venta: Venta.respuesta[0],
                 isLoading: false,
             });
-
 
             Notify("¡CORRECTO! Venta Registrada");
             return Venta.respuesta[0];
@@ -881,7 +879,7 @@ class Pagos extends Component {
     }
 
     async printTicketVenta(Venta, DetalleVenta) {
-        await printTicket(DetalleVenta, Venta);
+        await printTicket(DetalleVenta, Venta, this.state.extImg);
         this.props.history.push("/gestionpreventas");
     }
 

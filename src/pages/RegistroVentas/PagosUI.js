@@ -59,15 +59,15 @@ function getDetallesPago(
 const PagosUI = props => {
     return (
         <>
-            <div className="pagos__container" tabindex="-1">
+            <div className="pagos__container" tabIndex="-1">
                 <div className="pagos">
                     <div className="preventa__container_data">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
                             <BotonCancelar
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
-                                tabindex="0"
-                            ></BotonCancelar>
+                                tabIndex="0"
+                            />
                             <button
                                 type="button"
                                 className="boton__verdeClaro ml-1"
@@ -87,7 +87,7 @@ const PagosUI = props => {
                                 title="Datos del Cliente"
                                 width="40px"
                                 height="50px"
-                                tabindex="0"
+                                tabIndex="0"
                             />
                             <div className="preventa__cliente--contenido">
                                 <p>{props.preventa.Alias}</p>
@@ -99,7 +99,7 @@ const PagosUI = props => {
                         </div>
                         <div className="preventa__carrito">
                             <ReactTable
-                                tabindex="0"
+                                tabIndex="0"
                                 id="table-productos-to-xls"
                                 data={props.detallePreventa}
                                 filterable
@@ -178,7 +178,7 @@ const PagosUI = props => {
                         <div className="pagos__tipo--comprobante">
                             <button
                                 type="button"
-                                tabindex="0"
+                                tabIndex="0"
                                 className={
                                     props.TipoComprobante === FACTURA
                                         ? "pagos__tipo--comprobante--item--active"
@@ -193,7 +193,7 @@ const PagosUI = props => {
                             </button>
                             <button
                                 type="button"
-                                tabindex="0"
+                                tabIndex="0"
                                 className={
                                     props.TipoComprobante === BOLETA
                                         ? "pagos__tipo--comprobante--item--active"
@@ -208,7 +208,7 @@ const PagosUI = props => {
                             </button>
                             <button
                                 type="button"
-                                tabindex="0"
+                                tabIndex="0"
                                 className={
                                     props.TipoComprobante === VALE
                                         ? "pagos__tipo--comprobante--item--active"
@@ -247,7 +247,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Efectivo"
-                                    tabindex="1"
+                                    tabIndex="1"
                                     disabled={props.PagoEfectivoUnico}
                                     autoFocus
                                 />
@@ -261,7 +261,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Mastercard"
-                                    tabindex="1"
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -273,7 +273,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Visa"
-                                    tabindex="1"
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -285,7 +285,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="American Express"
-                                    tabindex="1"
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -297,7 +297,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Otros métodos de pago"
-                                    tabindex="1"
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -320,18 +320,18 @@ const PagosUI = props => {
                                     className="input"
                                     aria-label="Soles"
                                     placeholder="0.00"
-                                    value={props.Descuento}
+                                    value={props.Descuento || "0"}
                                     onChange={props.handleDescuento}
                                     type="number"
                                     onFocus={e => e.target.select()}
-                                    tabindex="0"
+                                    tabIndex="0"
                                 />
                             </div>
                             <div className="input__container">
                                 <label>Vuelto</label>
                                 <input
                                     className="input"
-                                    tabindex="0"
+                                    tabIndex="0"
                                     aria-label="Soles"
                                     placeholder="0.00"
                                     readOnly
@@ -352,7 +352,7 @@ const PagosUI = props => {
                                     placeholder=""
                                     value={props.Observaciones}
                                     onChange={props.handleObservaciones}
-                                    tabindex="0"
+                                    tabIndex="0"
                                 />
                             </div>
                         </div>
@@ -440,7 +440,7 @@ const PagosUI = props => {
                         <button
                             className="pagos__boton"
                             onClick={props.handlePagar}
-                            tabindex="3"
+                            tabIndex="3"
                             hidden={
                                 props.detallePreventa.lenght = 0 ?
                                     true : false
@@ -460,15 +460,15 @@ const PagosUI = props => {
                                     onClick={() =>
                                         props.printTicketVenta(props.Venta, props.DetallesVenta)
                                     }
-                                    tabindex="4"
+                                    tabIndex="4"
                                 >
                                     Ticket <i className="fas fa-print"></i>
                                 </button>
                                 <LinkButton
-                                    onClick={() => printA4(props.DetallesVenta, props.Venta)}
+                                    onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                     className="boton__verdeOscuro--letras ml-1"
                                     to="/gestionpreventas"
-                                    tabindex="5"
+                                    tabIndex="5"
                                 >
                                     A4 <i class="fas fa-print"></i>
                                 </LinkButton>
