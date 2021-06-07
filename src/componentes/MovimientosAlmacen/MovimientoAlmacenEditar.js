@@ -4,7 +4,7 @@ import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
 import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
-import {calcularTotales, COD_TIPO_AFECTACION, EXONERADA, INAFECTA} from "../../Global";
+import {calcularTotales, COD_TIPO_AFECTACION, decimalAdjust, EXONERADA, INAFECTA} from "../../Global";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -713,10 +713,10 @@ class MovimientoAlmacenEditar extends React.Component {
                 Tributos
             } = item
             return ({
-                PrecioVenta: parseFloat(Precio),
+                PrecioVenta: decimalAdjust('floor', Precio, -2),
                 Tributos,
                 TasaISC: 0,
-                Cantidad: parseFloat(Cantidad),
+                Cantidad: decimalAdjust('floor', Cantidad, -2),
                 Gratuito: 0,
                 Descuento: 0,
                 IdAfectacionIgv: 1,
