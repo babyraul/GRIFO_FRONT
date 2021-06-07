@@ -57,6 +57,13 @@ class MovimientoAlmacenForm extends React.Component {
         let igv = base * 0.18;
         let total = base + igv + totalExoneradas + totalInafectas;
 
+        console.log(totalExoneradas)
+        console.log(totalInafectas)
+        console.log(tmpTotal)
+        console.log(base)
+        console.log(igv)
+        console.log(total)
+
         let precioCosto = this.props.form.Precio;
         let precioCostoIgv = this.props.form.Precio * 1.18;
 

@@ -747,25 +747,9 @@ class MovimientoAlmacenEditar extends React.Component {
                 vSubTotal: totalesMA.gravados,
                 vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
                 vTotal: tmpTotal,
-
-                SubTotal:
-                    (totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados)
-                        .toLocaleString("en", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        }),
-
-                IGV: extractTwoDecimalsForNumber(totalesMA.gravados * 0.18).toLocaleString("en", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }
-                ),
-                Total: totalesMA.total.toLocaleString("en", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }
-                ),
-
+                SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
+                IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                Total: decimalAdjust('floor', totalesMA.total, -2),
             }
         })
     }
