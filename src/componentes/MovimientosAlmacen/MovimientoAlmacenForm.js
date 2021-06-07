@@ -57,12 +57,6 @@ class MovimientoAlmacenForm extends React.Component {
         let igv = base * 0.18;
         let total = base + igv + totalExoneradas + totalInafectas;
 
-        console.log(totalExoneradas)
-        console.log(totalInafectas)
-        console.log(tmpTotal)
-        console.log(base)
-        console.log(igv)
-        console.log(total)
 
         let precioCosto = this.props.form.Precio;
         let precioCostoIgv = this.props.form.Precio * 1.18;
@@ -342,7 +336,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <div className="card">
                                         <div className="card-body">
                                             <div className="d-flex justify-content-around p-2">
-                                                <p> {`Base: ${decimalAdjust('floor', base, -2)}`} </p>
+                                                <p> {`Base: ${decimalAdjust('floor', base, -1)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
                                                 <p> {`IGV: ${decimalAdjust('floor', igv, -2)}`} </p>
