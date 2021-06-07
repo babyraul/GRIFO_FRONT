@@ -3,8 +3,8 @@ import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
-import {calcularVenta} from "../../helpers/calcularVenta";
-import {COD_TIPO_AFECTACION, EXONERADA, INAFECTA} from "../../Global";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {calcularTotales, COD_TIPO_AFECTACION, EXONERADA, INAFECTA} from "../../Global";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -724,11 +724,7 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         });
 
-        const detalle = {
-            Items: lista
-        }
-
-        const totalesMA = calcularVenta(detalle);
+        const totalesMA = calcularTotales(items);
 
         let totalExoneradas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
             || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.PrecioVenta * l.Cantidad)
@@ -743,23 +739,23 @@ class MovimientoAlmacenEditar extends React.Component {
                 ...this.state.form,
                 totalExoneradas: totalExoneradas,
                 totalInafectas: totalInafectas,
-                vSubTotal: totalesMA.Gravadas,
-                vIGV: totalesMA.IGV,
-                vTotal: totalesMA.Total,
+                vSubTotal: totalesMA.gravados,
+                vIGV: extractTwoDecimalsForNumber(totalesMA.gravados * 0.18),
+                vTotal: totalesMA.total,
 
                 SubTotal:
-                    (totalesMA.Gravadas + totalesMA.Inafectas + totalesMA.Exoneradas)
+                    (totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados)
                         .toLocaleString("en", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
                         }),
 
-                IGV: totalesMA.IGV.toLocaleString("en", {
+                IGV: extractTwoDecimalsForNumber(totalesMA.gravados * 0.18).toLocaleString("en", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2
                     }
                 ),
-                Total: totalesMA.Total.toLocaleString("en", {
+                Total: totalesMA.total.toLocaleString("en", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2
                     }
