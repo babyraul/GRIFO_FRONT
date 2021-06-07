@@ -3,7 +3,7 @@ import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
-import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {calcularTotales, COD_TIPO_AFECTACION, EXONERADA, INAFECTA} from "../../Global";
 
 class MovimientoAlmacenEditar extends React.Component {
@@ -679,7 +679,7 @@ class MovimientoAlmacenEditar extends React.Component {
                         IdStock: this.state.form.IdStock,
                         Cantidad: this.state.form.Cantidad,
                         Precio: precio,
-                        Total: parseFloat(precio) * parseFloat(this.state.form.Cantidad),
+                        Total: calcTotalDetVenta(precio, this.state.form.Cantidad)
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
