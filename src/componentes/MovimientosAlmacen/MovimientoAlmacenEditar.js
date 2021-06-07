@@ -724,13 +724,18 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         });
 
+        const tmpItems = [...lista];
+
         const totalesMA = calcularTotales(items);
 
-        let totalExoneradas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
+        const tmpTotal = tmpItems.map(l => l.PrecioVenta * l.Cantidad)
+            .reduce((a, b) => a + b, 0);
+
+        let totalExoneradas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
             || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.PrecioVenta * l.Cantidad)
             .reduce((a, b) => a + b, 0);
 
-        let totalInafectas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
+        let totalInafectas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
             || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.PrecioVenta * l.Cantidad)
             .reduce((a, b) => a + b, 0);
 
@@ -740,8 +745,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalExoneradas: totalExoneradas,
                 totalInafectas: totalInafectas,
                 vSubTotal: totalesMA.gravados,
-                vIGV: extractTwoDecimalsForNumber(totalesMA.gravados * 0.18),
-                vTotal: totalesMA.total,
+                vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                vTotal: tmpTotal,
 
                 SubTotal:
                     (totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados)
