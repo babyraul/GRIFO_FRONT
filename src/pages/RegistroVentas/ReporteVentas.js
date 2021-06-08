@@ -1788,11 +1788,12 @@ class ReporteVentas extends Component {
                                         {
                                             Header: "Descuento",
                                             id: "DescuentoTotal",
-                                            accessor: d =>
-                                                d.DescuentoTotal.toLocaleString("en", {
+                                            accessor: d => {
+                                                return d.DescuentoTotal ? d.DescuentoTotal.toLocaleString("en", {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2
-                                                }),
+                                                }) : 0;
+                                            },
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {
                                                     keys: ["DescuentoTotal"]
