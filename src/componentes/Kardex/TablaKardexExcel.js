@@ -7,16 +7,13 @@ export function getDataExportExcel(data, titulo) {
         maximumFractionDigits: 6
     });
 
+
     return [
         {
             columns: [
                 {
                     title: titulo
-                }/*,
-                {
-                    title:"",
-                    width: { wpx: 150 }
-                }*/
+                }
             ],
             data: [
                 [],
