@@ -6,9 +6,9 @@ import swal from "sweetalert";
 import OrdenCompraForm from "./OrdenCompraForm";
 
 class OrdenCompraNueva extends React.Component {
-    constructor () {
+    constructor() {
         super();
-        this.state={
+        this.state = {
             loading: false,
             error: null,
 
@@ -17,10 +17,10 @@ class OrdenCompraNueva extends React.Component {
             dataMoneda: [],
             objProveedor: [],
             dataDetalleOC: [],
-            
+
             form: {
                 accion: null,
-                modalProveedorIsOpen:false,
+                modalProveedorIsOpen: false,
                 FechaActual: new Date(),
                 //datos item seleccionado
                 id_SelectSearch: null,
@@ -29,7 +29,7 @@ class OrdenCompraNueva extends React.Component {
                 IdUnidad: null,
                 IdPresentacion: null,
                 respuestaInsert: null,
-    
+
                 inactivo: false,
 
                 IdOrdenCompra: null,
@@ -45,39 +45,34 @@ class OrdenCompraNueva extends React.Component {
                 IdMoneda: '1',
                 IncluyeIGV: true,
                 TipoCambio: 1.0000,
-                FormaPago:'Contado',
-                Estado:'Sin Generar',
+                FormaPago: 'Contado',
+                Estado: 'Sin Generar',
                 Glosa: '',
-            }
+            },
+            prod: {}
         }
         this.handleEliminarItem = this.handleEliminarItem.bind(this);
     }
 
-    componentDidMount () {
+    componentDidMount() {
         this.inicio();
-        
+
         //si es nuevo
-        
-        // debugger;
+
+        // //;
     }
-    
+
 
     inicio = async () => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 accion: await this.props.accion
             }
 
         });
-
-        await this.listaProductos();
         await this.listaAlmacenes();
         await this.listaMonedas();
-        debugger
-        // this.setState({
-        //     accion: await this.props.accion
-        // })
         await this.listaDetalleOC();
 
     }
@@ -86,38 +81,38 @@ class OrdenCompraNueva extends React.Component {
         e.preventDefault();
 
         // 1. validar datos de oc (IdProveedor, IdAlmacen, FechaEmision, FechaEntrega)
-        if(this.state.form.IdProveedor && this.state.form.IdAlmacen !='0'){
+        if (this.state.form.IdProveedor && this.state.form.IdAlmacen != '0') {
             // 2. crear o actualizar oc
-            if(this.props.accion == 'Nuevo'){
+            if (this.props.accion == 'Nuevo') {
                 swal({
                     title: 'Atención...! ',
                     text: `Desea crear la Orden de Compra Nro: ${this.state.form.NroOC}?`,
-                    icon:'info',
+                    icon: 'info',
                     buttons: [
                         'No',
                         'Si'
-                      ],
-                }).then((isConfirm)=>{
-                    if(isConfirm){
+                    ],
+                }).then((isConfirm) => {
+                    if (isConfirm) {
                         this.crearOrdenCompra();
-                    }else{
+                    } else {
                     }
                 })
 
-            }else{
+            } else {
                 this.actualizarOrdenCompra();
             }
-        }else{
+        } else {
             // 3. alerta de información incompleta
             swal({
                 title: 'Atención.!',
                 text: `No se puede crear la Orden de Compra, información incompleta...`,
-                icon:'error'
+                icon: 'error'
             })
         }
 
     };
-    
+
     crearOrdenCompra = async () => {
         try {
             const config = {
@@ -128,59 +123,10 @@ class OrdenCompraNueva extends React.Component {
                 },
                 body: JSON.stringify({
                     IdOrdenCompra: '1',
-                    FechaRegistro: this.formatDate(this.state.form.FechaRegistro,'yyyy-mm-dd'),
-                    FechaEmision: this.formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
-                    FechaEntrega: this.formatDate(this.state.form.FechaEntrega,'yyyy-mm-dd'),
+                    FechaRegistro: this.formatDate(this.state.form.FechaRegistro, 'yyyy-mm-dd'),
+                    FechaEmision: this.formatDate(this.state.form.FechaEmision, 'yyyy-mm-dd'),
+                    FechaEntrega: this.formatDate(this.state.form.FechaEntrega, 'yyyy-mm-dd'),
                     Serie: this.state.form.Serie,
-                    Numero: this.state.form.NroOC,
-                    IdMoneda: this.state.form.IdMoneda,
-                    TipoCambio: this.state.form.TipoCambio,
-                    IdUsuario: 1, // se controla en el back
-                    IdSucursal: 1, // se controla en el back
-                    Estado: 'Por Procesar',
-                    IdAlmacen: this.state.form.IdAlmacen,
-                    Glosa: this.state.form.Glosa,
-                    IdProveedor : this.state.form.IdProveedor,
-                    FormaPago: this.state.form.FormaPago,
-                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No'
-                })
-            };
-            const response = await fetch(`/api/ordenescompra/add/`, config);
-            const rpta = await response.json();
-            this.setState({
-                form: {
-                    ... this.state.form,
-                    IdOrdenCompra: rpta[0][0][0].estado,
-                    accion: 'Editar'
-                }
-            })
-            
-            this.props.listaOrdenesCompraPorSucursal();
-            
-
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
-    };
-
-    actualizarOrdenCompra = async () => {
-        try{
-            debugger
-            const config = {
-                method: 'PUT',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    IdOrdenCompra: this.state.form.IdOrdenCompra, 
-                    FechaRegistro: this.formatDate(this.state.form.FechaRegistro,'yyyy-mm-dd'),
-                    FechaEmision: this.formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
-                    FechaEntrega: this.formatDate(this.state.form.FechaEntrega,'yyyy-mm-dd'),
-                    Serie: this.state.form.Serie, 
                     Numero: this.state.form.NroOC,
                     IdMoneda: this.state.form.IdMoneda,
                     TipoCambio: this.state.form.TipoCambio,
@@ -191,12 +137,61 @@ class OrdenCompraNueva extends React.Component {
                     Glosa: this.state.form.Glosa,
                     IdProveedor: this.state.form.IdProveedor,
                     FormaPago: this.state.form.FormaPago,
-                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No'
+                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si' : 'No'
+                })
+            };
+            const response = await fetch(`/api/ordenescompra/add/`, config);
+            const rpta = await response.json();
+            this.setState({
+                form: {
+                    ...this.state.form,
+                    IdOrdenCompra: rpta[0][0][0].estado,
+                    accion: 'Editar'
+                }
+            })
+
+            this.props.listaOrdenesCompraPorSucursal();
+
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
+    actualizarOrdenCompra = async () => {
+        try {
+            //
+            const config = {
+                method: 'PUT',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdOrdenCompra: this.state.form.IdOrdenCompra,
+                    FechaRegistro: this.formatDate(this.state.form.FechaRegistro, 'yyyy-mm-dd'),
+                    FechaEmision: this.formatDate(this.state.form.FechaEmision, 'yyyy-mm-dd'),
+                    FechaEntrega: this.formatDate(this.state.form.FechaEntrega, 'yyyy-mm-dd'),
+                    Serie: this.state.form.Serie,
+                    Numero: this.state.form.NroOC,
+                    IdMoneda: this.state.form.IdMoneda,
+                    TipoCambio: this.state.form.TipoCambio,
+                    IdUsuario: 1, // se controla en el back
+                    IdSucursal: 1, // se controla en el back
+                    Estado: 'Por Procesar',
+                    IdAlmacen: this.state.form.IdAlmacen,
+                    Glosa: this.state.form.Glosa,
+                    IdProveedor: this.state.form.IdProveedor,
+                    FormaPago: this.state.form.FormaPago,
+                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si' : 'No'
                 })
             };
             // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
-            await fetch(`/api/ordenescompra/update/${this.state.form.IdOrdenCompra}`, config) ;
-            this.setState({loading:false});
+            await fetch(`/api/ordenescompra/update/${this.state.form.IdOrdenCompra}`, config);
+            this.setState({loading: false});
             console.log(config);
 
             /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
@@ -204,8 +199,8 @@ class OrdenCompraNueva extends React.Component {
             // this.props.history.push('/listaclientes');
             this.props.listaOrdenesCompraPorSucursal();
             this.props.onClose();
-            
-        }catch (error){
+
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -214,12 +209,12 @@ class OrdenCompraNueva extends React.Component {
 
     }
 
-    
+
     eliminarOrdenCompra = async (id) => {
         try {
-            if(id){
-                const response= await fetch(`/api/ordenescompra/delete/${id}`,{
-                    method:"DELETE",
+            if (id) {
+                const response = await fetch(`/api/ordenescompra/delete/${id}`, {
+                    method: "DELETE",
                     headers: {
                         Accept: "application/json",
                         "Content-Type": "application/json"
@@ -227,15 +222,15 @@ class OrdenCompraNueva extends React.Component {
                 });
                 const rpta = await response.json();
 
-                if(rpta){
+                if (rpta) {
                     swal({
                         title: 'Atención...! ',
                         text: `Orden de Compra cancelado correctamente...`,
-                        icon:'info'
+                        icon: 'info'
                     })
                     this.listaDetalleOC();
                 }
-                debugger
+                //
                 console.log(rpta);
             }
         } catch (error) {
@@ -247,10 +242,10 @@ class OrdenCompraNueva extends React.Component {
     }
 
     handleChangeForm = (e) => {
-        // debugger
+        // //
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.value,
 
             },
@@ -260,7 +255,7 @@ class OrdenCompraNueva extends React.Component {
     handleChangeFechaEmision = (date) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 FechaEmision: date,
 
             },
@@ -270,14 +265,14 @@ class OrdenCompraNueva extends React.Component {
     handleChangeFechaEntrega = (date) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 FechaEntrega: date,
             },
         });
     }
 
-    formatDate = (date,formatstring) => {
-        switch(formatstring) {
+    formatDate = (date, formatstring) => {
+        switch (formatstring) {
             case 'dd-mm-yyyy':
                 return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
                 break;
@@ -286,63 +281,64 @@ class OrdenCompraNueva extends React.Component {
                 break;
             default:
                 return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
-              // code block
+            // code block
         }
     }
 
-    handleChange_SelectSearch = (selectedOption ) => {
+    handleChange_SelectSearch = (selectedOption) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 id_SelectSearch: selectedOption.value,
                 PrecioCosto: selectedOption.PrecioCosto,
                 IdUnidad: selectedOption.IdUnidad,
                 IdPresentacion: selectedOption.IdPresentacion
-            }
+            },
+            prod: selectedOption
         });
     }
-    
+
     handleChangeAlmacenes = (e) => {
         this.setState({
             [e.target.name]: e.target.value,
         });
         // console.log(e.target.name, e.target.value)
     };
-    
+
     handleChangeCheckBox = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.checked
 
             },
         });
     }
-    
+
     handleChangeTipoCambio = (e) => {
-        // debugger
+        // //
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 TipoCambio: e
 
             },
         });
     }
     handleChangePrecioCosto = (e) => {
-        // debugger
+        // //
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 PrecioCosto: e
             }
         });
     }
     handleChangeCantidad = (e) => {
-        // debugger
+        // //
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Cantidad: e
             }
         });
@@ -352,96 +348,77 @@ class OrdenCompraNueva extends React.Component {
     //     e.preventDefault();
     // }
 
-    handleClickRuc= async (e)=>{
+    handleClickRuc = async (e) => {
         e.preventDefault();
-        if(this.state.form.Ruc.toString().length != 11){
+        if (this.state.form.Ruc.toString().length != 11) {
             swal({
                 title: 'Atención...! ',
                 text: `Ingrese un nro de RUC válido de 11 dígitos a buscar...`,
-                icon:'error'
+                icon: 'error'
             })
         } else {
-            debugger
+            //
             await this.traerProveedor(this.state.form.Ruc)
-            if( this.state.objProveedor.length===0){
+            if (this.state.objProveedor.length === 0) {
                 swal({
                     title: 'Atención...! ',
                     text: `El proveedor no existe desea crear uno nuevo?`,
-                    icon:'error',
+                    icon: 'error',
                     buttons: [
                         'No',
                         'Si'
-                      ],
-                }).then((isConfirm)=>{
-                    if(isConfirm){
+                    ],
+                }).then((isConfirm) => {
+                    if (isConfirm) {
                         this.handleClickNuevoProveedor()
                         // swal({
                         //     title:'Llamar nuevo proveedor'
                         // })
-                    }else{
+                    } else {
                         swal({
-                            title:'No hacer nada'
+                            title: 'No hacer nada'
                         })
                     }
                 })
             }
         }
     }
-    
-    
-    handleClickNuevoProveedor = (e)=>{
+
+
+    handleClickNuevoProveedor = (e) => {
         // e.preventDefault();
         console.log('ingreso')
         this.setState({
             form: {
-                ... this.state.form,
-                modalProveedorIsOpen:true
+                ...this.state.form,
+                modalProveedorIsOpen: true
             }
         })
 
     }
-    
-    AsignarValorDoc = (dataProveedor)=>{
+
+    AsignarValorDoc = (dataProveedor) => {
         console.log(dataProveedor)
-        debugger
+        //
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 IdProveedor: dataProveedor.IdProveedor,
                 Ruc: dataProveedor.Ruc,
                 NomProveedor: dataProveedor.RazonSocial,
                 NomContacto: dataProveedor.Contacto.toString().toUpperCase(),
             },
         });
-        
+
     }
 
-    listaProductos = async () =>{
-        this.setState({loading:true, error:null});
-        try {
-            // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-            // debugger;
-            const response = await fetch(`/api/ordenescompra/listprod/382`,[]);
-            const data = await response.json();
-            //console.log(response.headers);
-            this.setState({
-                loading: false,
-                data: data[0],
-            });
-        }catch(error){
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
-    }
 
-    listaAlmacenes = async () =>{
-        this.setState({loading:true, error:null});
+    listaAlmacenes = async () => {
+        this.setState({loading: true, error: null});
         try {
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-            // debugger;
-            const response = await fetch(`/api/almacenes/AlmacenBySucursal`,[]);
+            // //;
+            const response = await fetch(`/api/almacenes/AlmacenBySucursal`, []);
             const data = await response.json();
             // console.log(data);
             this.setState({
@@ -449,7 +426,7 @@ class OrdenCompraNueva extends React.Component {
                 dataAlmacenes: data.results,
             });
             // console.log(this.state.dataAlmacenes);
-        }catch(error){
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -457,12 +434,12 @@ class OrdenCompraNueva extends React.Component {
         }
     }
 
-    listaDetalleOC = async () =>{
-        this.setState({loading:true, error:null});
+    listaDetalleOC = async () => {
+        this.setState({loading: true, error: null});
         try {
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-            debugger;
-            const response = await fetch(`/api/ordenescompra/detalleoc/${this.state.form.IdOrdenCompra}`,[]);
+            //;
+            const response = await fetch(`/api/ordenescompra/detalleoc/${this.state.form.IdOrdenCompra}`, []);
             const data = await response.json();
             // console.log(data[1]);
             this.setState({
@@ -470,7 +447,7 @@ class OrdenCompraNueva extends React.Component {
                 dataDetalleOC: data[1],
             });
             // console.log(this.state.dataAlmacenes);
-        }catch(error){
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -479,9 +456,9 @@ class OrdenCompraNueva extends React.Component {
     }
 
     listaMonedas = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
-            // debugger
+            // //
             const response = await fetch(`/api/clientes/monedas/`);
             const data = await response.json();
             // console.log(data)
@@ -500,17 +477,15 @@ class OrdenCompraNueva extends React.Component {
     };
 
     traerProveedor = async (Ruc) => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
-            // debugger
             const response = await fetch(`/api/proveedores/ruc/${Ruc}`);
             const data = await response.json();
-            console.log(data[1][0])
             this.setState({
                 loading: false,
                 objProveedor: data[1],
                 form: {
-                    ... this.state.form,
+                    ...this.state.form,
                     IdProveedor: data[1][0].IdProveedor,
                     NomProveedor: data[1][0].RazonSocial,
                     NomContacto: data[1][0].Contacto
@@ -525,19 +500,19 @@ class OrdenCompraNueva extends React.Component {
             });
         }
     }
-    
-    handleEliminarItem (reg) {
+
+    handleEliminarItem(reg) {
         // reg.preventDefault();
         swal({
             title: 'Atención...! ',
             text: `Desea Eliminar el item ${reg.NomProducto}?`,
-            icon:'error',
+            icon: 'error',
             buttons: [
                 'No',
                 'Si'
-              ],
-        }).then((isConfirm)=>{
-            if(isConfirm){
+            ],
+        }).then((isConfirm) => {
+            if (isConfirm) {
                 this.eliminarItem(reg);
             }
         })
@@ -548,9 +523,9 @@ class OrdenCompraNueva extends React.Component {
         var id = reg.IdDetalleOC
         console.log(reg);
         try {
-            if(id){
-                const response= await fetch(`/api/ordenescompra/detalleoc/delete/${id}`,{
-                    method:"DELETE",
+            if (id) {
+                const response = await fetch(`/api/ordenescompra/detalleoc/delete/${id}`, {
+                    method: "DELETE",
                     headers: {
                         Accept: "application/json",
                         "Content-Type": "application/json"
@@ -558,15 +533,15 @@ class OrdenCompraNueva extends React.Component {
                 });
                 const rpta = await response.json();
 
-                if(rpta){
+                if (rpta) {
                     swal({
                         title: 'Atención...! ',
                         text: `Item eliminado correctamente...`,
-                        icon:'success'
+                        icon: 'success'
                     })
                     this.listaDetalleOC();
                 }
-                debugger
+                //
                 console.log(rpta);
             }
         } catch (error) {
@@ -591,28 +566,28 @@ class OrdenCompraNueva extends React.Component {
                     IdDetalleOC: "1",
                     IdOrdenCompra: this.state.form.IdOrdenCompra,
                     IdProducto: this.state.form.id_SelectSearch,
-                    PrecioReferencial: this.state.form.PrecioCosto ,
+                    PrecioReferencial: this.state.form.PrecioCosto,
                     Cantidad: this.state.form.Cantidad,
                     IdPresentacion: this.state.form.IdPresentacion,
                     Total: parseFloat(this.state.form.PrecioCosto) * parseFloat(this.state.form.Cantidad),
                     IdUnidad: this.state.form.IdUnidad
                 })
             };
-            debugger
+            //
             const response = await fetch(`/api/ordenescompra/detalleoc/add/`, config);
             const rpta = await response.json();
-            if(rpta[0][0][0].estado == 'Insertado'){
+            if (rpta[0][0][0].estado == 'Insertado') {
                 this.listaDetalleOC();
                 swal({
                     title: 'Atención...! ',
                     text: `Item agregado con éxito...`,
-                    icon:'success'
+                    icon: 'success'
                 })
-            }else if(rpta[0][0][0].estado == 'Duplicado') {
+            } else if (rpta[0][0][0].estado == 'Duplicado') {
                 swal({
                     title: 'Atención...! ',
                     text: `El item elegido ya está en lista...`,
-                    icon:'error'
+                    icon: 'error'
                 })
             }
 
@@ -624,54 +599,54 @@ class OrdenCompraNueva extends React.Component {
         }
     };
 
-    handleCloseModalProv= ()=>{
+    handleCloseModalProv = () => {
         this.setState({
-            form:{
-                ... this.state.form,
-                modalProveedorIsOpen:false,
+            form: {
+                ...this.state.form,
+                modalProveedorIsOpen: false,
             }
         })
     }
 
-    render () {
-        return(
-           <OrdenCompraForm
+    render() {
+        return (
+            <OrdenCompraForm
                 accion={this.state.form.accion}
 
-                handleCloseModalOC = {this.props.onClose}
-                handleCloseModalProv= {this.handleCloseModalProv}
+                handleCloseModalOC={this.props.onClose}
+                handleCloseModalProv={this.handleCloseModalProv}
 
                 form={this.state.form}
                 data={this.state.data}
-                dataAlmacenes = {this.state.dataAlmacenes}
-                dataMoneda = {this.state.dataMoneda}
-                objProveedor = {this.state.objProveedor}
-                dataDetalleOC = {this.state.dataDetalleOC}
+                dataAlmacenes={this.state.dataAlmacenes}
+                dataMoneda={this.state.dataMoneda}
+                objProveedor={this.state.objProveedor}
+                dataDetalleOC={this.state.dataDetalleOC}
 
-                
-                handleChangeForm = {this.handleChangeForm}
-                handleChangeFechaEmision = {this.handleChangeFechaEmision}
-                handleChangeFechaEntrega = {this.handleChangeFechaEntrega}
-                handleChange_SelectSearch = {this.handleChange_SelectSearch}
-                handleChangeAlmacenes = {this.handleChangeAlmacenes}
-                handleChangeCheckBox = {this.handleChangeCheckBox}
-                handleChangeTipoCambio = {this.handleChangeTipoCambio}
-                handleChangePrecioCosto = {this.handleChangePrecioCosto}
-                handleChangeCantidad = {this.handleChangeCantidad}
-                handleSubmit = {this.handleSubmit}
-                
-                handleClickRuc = {this.handleClickRuc}
-                handleClickNuevoProveedor = {this.handleClickNuevoProveedor}
-                AsignarValorDoc = {this.AsignarValorDoc}
-                listaProductos = {this.listaProductos}
-                listaAlmacenes = {this.listaAlmacenes}
-                listaDetalleOC = {this.listaDetalleOC}
-                listaMonedas = {this.listaMonedas}
-                traerProveedor = {this.traerProveedor}
-                handleEliminarItem = {this.handleEliminarItem}
-                handleAgregarItem = {this.handleAgregarItem}
 
-           />
+                handleChangeForm={this.handleChangeForm}
+                handleChangeFechaEmision={this.handleChangeFechaEmision}
+                handleChangeFechaEntrega={this.handleChangeFechaEntrega}
+                handleChange_SelectSearch={this.handleChange_SelectSearch}
+                handleChangeAlmacenes={this.handleChangeAlmacenes}
+                handleChangeCheckBox={this.handleChangeCheckBox}
+                handleChangeTipoCambio={this.handleChangeTipoCambio}
+                handleChangePrecioCosto={this.handleChangePrecioCosto}
+                handleChangeCantidad={this.handleChangeCantidad}
+                handleSubmit={this.handleSubmit}
+
+                handleClickRuc={this.handleClickRuc}
+                handleClickNuevoProveedor={this.handleClickNuevoProveedor}
+                AsignarValorDoc={this.AsignarValorDoc}
+                listaAlmacenes={this.listaAlmacenes}
+                listaDetalleOC={this.listaDetalleOC}
+                listaMonedas={this.listaMonedas}
+                traerProveedor={this.traerProveedor}
+                handleEliminarItem={this.handleEliminarItem}
+                handleAgregarItem={this.handleAgregarItem}
+
+                prod={this.state.prod}
+            />
         )
     }
 }
