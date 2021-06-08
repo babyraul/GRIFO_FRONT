@@ -100,7 +100,6 @@ class NotasCDFormController extends React.Component {
     }
 
     handleClickBuscarRV = async () => {
-        //todo modificar proc para busqueda de items
         try {
             //verificamos comprobante por serie y numero
             const {SerieCE, NumeroCE} = this.state.form
