@@ -3,7 +3,7 @@ import ProveedorForm from './ProveedorForm';
 import swal from "sweetalert";
 
 class ProveedorNuevo extends React.Component{
-    
+
     constructor(){
         super();
         this.state = {
@@ -159,7 +159,7 @@ class ProveedorNuevo extends React.Component{
             FUNCION: CREA UN NUEVO PROVEEDOR
     * ******************************************************************/
     crearProveedor = async () => {
-        
+
         debugger;
 
         this.setState({ loading: true, error: null });
@@ -193,9 +193,9 @@ class ProveedorNuevo extends React.Component{
             debugger;
             const response = await fetch(`/api/proveedores/add/`, config);
             const rpta = await response.json();
-            
+
             debugger;
-            
+
             this.setState({
                 loading: false,
                 respuestaInsert: parseInt(rpta[0][0][0].estado),
@@ -240,7 +240,6 @@ class ProveedorNuevo extends React.Component{
     * ******************************************************************/
     TraerClientePorRUC_API = async (ruc) => {
         try {
-            debugger;
             const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
             const prov = await response.json();
 

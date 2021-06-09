@@ -13,7 +13,6 @@ import {
     BotonPDFpequeno
 } from '../Plantillas/Botones';
 import swal from "sweetalert";
-import SelectAlmacenes from "./selectAlmacenes";
 import ModalPDF from '../Compras/Reportes/modalPDF';
 import VisorPDF from '../Compras/Reportes/visorPDF'
 import ReporteMA from './Reportes/RptMA'
@@ -22,7 +21,6 @@ import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
 import {COD_TIPO_AFECTACION, decimalAdjust, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
-import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;

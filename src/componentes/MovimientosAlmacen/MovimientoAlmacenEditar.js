@@ -19,9 +19,7 @@ class MovimientoAlmacenEditar extends React.Component {
             dataTipoDocumentoSunat: [],
             dataListaProductos: [],
             dataListaProveedores: [],
-
             dataDetalleMovimientoAlmacen: [],
-
             form: {
                 accion: null,
                 modalProveedorIsOpen: false,
@@ -61,7 +59,9 @@ class MovimientoAlmacenEditar extends React.Component {
                 nroSerie: "",
                 totalExoneradas: 0,
                 totalInafectas: 0
-            }
+            },
+            tipoDoc: '',
+            prod: {}
         }
     }
 
@@ -72,8 +72,8 @@ class MovimientoAlmacenEditar extends React.Component {
     inicio = async () => {
         await this.listaTipoMovimiento()
         await this.listaTipoDocumentosSunat()
-        await this.listaProductos()
         await this.listaProveedores();
+        this.setTipoDoc();
         if (this.props.accion === 'Editar') {
             await this.traerMovimientoAlmacenPorId();
             await this.listaDetalleMovimientoAlmacen()
@@ -87,7 +87,6 @@ class MovimientoAlmacenEditar extends React.Component {
             const data = await response.json();
             if (data) {
                 this.setState({
-                    // loading: false,
                     dataTipoMovimiento: data[1],
                     form: {
                         ...this.state.form,
@@ -156,7 +155,7 @@ class MovimientoAlmacenEditar extends React.Component {
             window.sessionStorage.getItem('idMovAlmacen') : this.state.form.IdMovimientoAlmacen;
         let idMov = id === null ? idAux : id;
         try {
-            const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMov}`);
+            const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMov || "0"}`);
             const data = await response.json();
             if (data) {
                 this.setState({
@@ -191,25 +190,11 @@ class MovimientoAlmacenEditar extends React.Component {
         this.calcularTotales(newDetalle)
     }
 
-    listaProductos = async (idTipoDoc = null) => {
-        this.setState({loading: true, error: null});
+    setTipoDoc = (idTipoDoc = null) => {
         const tipoDoc =
             idTipoDoc ? this.state.dataTipoDocumentoSunat.find(s => String(s.IdTipoDocumentoSunat) === String(idTipoDoc)) :
                 this.state.dataTipoDocumentoSunat.find(s => s.IdTipoDocumentoSunat === this.state.form.IdTipoDocumentoSunat)
-
-        try {
-            const response = await fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}`, []);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                dataListaProductos: data[0],
-            });
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
+        this.setState({tipoDoc: tipoDoc, prod: {}})
     }
 
     listaProveedores = async () => {
@@ -260,7 +245,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     Total: obj[1][0].Total,
                     nroSerie: serie
                 }
-            }, () => this.listaProductos(obj[1][0].IdTipoDocumentoSunat));
+            }, () => this.setTipoDoc(obj[1][0].IdTipoDocumentoSunat));
 
 
         } catch (error) {
@@ -491,7 +476,7 @@ class MovimientoAlmacenEditar extends React.Component {
             }
         });
 
-        this.listaProductos(parseInt(e.target.value));
+        this.setTipoDoc(parseInt(e.target.value));
     }
 
     handleChangeProveedor = async (e) => {
@@ -550,18 +535,23 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChange_SelectSearch = (selectedOption) => {
-        this.setState({
-            form: {
-                ...this.state.form,
-                id_SelectSearch: selectedOption.value,
-                IdProducto: selectedOption.IdProducto,
-                Precio: selectedOption.PrecioCosto,
-                IdUnidad: selectedOption.IdUnidad,
-                IdPresentacion: selectedOption.IdPresentacion,
-                precioCostoIgv: selectedOption.precioCostoIgv,
-            }
-        });
+        if (selectedOption) {
+            this.setState({
+                form: {
+                    ...this.state.form,
+                    id_SelectSearch: selectedOption.value,
+                    IdProducto: selectedOption.IdProducto,
+                    Precio: selectedOption.PrecioCosto,
+                    IdUnidad: selectedOption.IdUnidad,
+                    IdPresentacion: selectedOption.IdPresentacion,
+                    precioCostoIgv: selectedOption.precioCostoIgv,
+                },
+                prod: selectedOption
+            });
+        } else
+            this.setState({prod: {}})
     }
+
 
     handleChangePrecio = (e) => {
         ////debugger
@@ -659,7 +649,7 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         } else {
             try {
-                const prod = this.state.dataListaProductos.find(i => String(i.IdPresentacion) === String(this.state.form.IdPresentacion));
+                const prod = this.state.prod;
                 const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18
 
                 const config = {
@@ -787,7 +777,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     dataListaProveedores={this.state.dataListaProveedores}
 
                     form={this.state.form}
-
+                    prod={this.state.prod}
+                    tipoDoc={this.state.tipoDoc}
                     handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
 
                     handleClickNuevoProveedor={this.handleClickNuevoProveedor}

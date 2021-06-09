@@ -20,6 +20,7 @@ import {
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust} from "../../Global";
+import AsyncSelect from "react-select/async/dist/react-select.esm";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -34,7 +35,9 @@ class MovimientoAlmacenForm extends React.Component {
 
             IdOrdenCompra: null,
         }
+        this.searchProducts = this.searchProducts.bind(this);
     }
+
 
     handleCloseModalLOC = (e) => {
         this.setState({
@@ -45,6 +48,16 @@ class MovimientoAlmacenForm extends React.Component {
     handleOpenModalLOC = (e) => {
         this.setState({
             modalLOCIsOpen: true
+        })
+    }
+
+    searchProducts(search) {
+        const tipoDoc = this.props.tipoDoc;
+        return new Promise((resolve, reject) => {
+            fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}&search=${search}`)
+                .then(r => r.json())
+                .then(prods => resolve(prods))
+                .catch(reject)
         })
     }
 
@@ -80,7 +93,6 @@ class MovimientoAlmacenForm extends React.Component {
                     </ul>
 
                     <div className="tab-content" id="pills-tabContent">
-                        {/* Cabecera Movimiento Almacen */}
                         <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel"
                              aria-labelledby="pills-proveedor-tab">
 
@@ -257,17 +269,18 @@ class MovimientoAlmacenForm extends React.Component {
                             </div>
 
                         </div>
-                        {/* Lista de Items */}
+
                         <div className="tab-pane fade p-3" id="pills-items" role="tabpanel"
                              aria-labelledby="pills-items-tab">
-
-                            {/* search items */}
                             <div className="form-row">
                                 <div className="col-sm-12">
                                     <label>Elejir Item</label>
-                                    <SearchItem data_SelectSearch={this.props.dataListaProductos}
-                                                onChange={this.props.handleChange_SelectSearch}
-                                                id_SelectSearch={this.props.form.id_SelectSearch}/>
+                                    <AsyncSelect
+                                        isClearable={true}
+                                        onChange={this.props.handleChange_SelectSearch}
+                                        value={this.props.prod}
+                                        loadOptions={this.searchProducts}
+                                    />
                                 </div>
                             </div>
 
@@ -323,7 +336,6 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
                             </div>
 
-                            {/* lista de items */}
                             <div className="form-row mt-3">
                                 <MovimientoAlmacenDetalle
                                     data={this.props.dataDetalleMovimientoAlmacen}
