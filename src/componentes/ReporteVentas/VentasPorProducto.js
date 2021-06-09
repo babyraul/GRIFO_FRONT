@@ -14,13 +14,14 @@ import matchSorter from "match-sorter";
 
 import {BotonLetras, BotonExcel, BotonPDF, BotonCancelar} from "../Plantillas/Botones.js";
 import {notificationKardexProductoNull, notificationKardexFechas} from "../Kardex/KardexNotify.js";
+import AsyncSelect from "react-select/async/dist/react-select.esm";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class VentasPorProducto extends React.Component {
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             dataProductos: [],
             nombreProducto: "",
@@ -35,12 +36,14 @@ class VentasPorProducto extends React.Component {
             StockConComprobante: true,
             displayButton: "none",
             idSucursal: 0,
-            sucursales: []
+            sucursales: [],
+            prod: {}
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this)
         this.onIdSucursalChange = this.onIdSucursalChange.bind(this);
+        this.searchProductos = this.searchProductos.bind(this);
     }
 
     componentDidMount() {
@@ -52,38 +55,38 @@ class VentasPorProducto extends React.Component {
         fetch('/api/sucursales/SucursalEmpresa')
             .then(res => res.json())
             .then(data => this.setState({sucursales: data, isLoading: false}))
-            .then(() => {
-                if (this.state.sucursales.length)
-                    this.getProductos(`?idSucursal=${this.state.sucursales[0].IdSucursal}`)
-            })
     }
 
-    async getProductos(queryParams) {
-        await fetch(`/api/productos${queryParams ? queryParams : ""}`)
-            .then(response => response.json())
-            .then(data => this.setState({dataProductos: data.productos, isLoading: false}))
-            .catch(error => this.setState({error, isLoading: false}));
+    searchProductos(query) {
+        const idSucursal = this.state.idSucursal;
+        return new Promise((resolve, reject) => {
+            fetch(`/api/productos?search=${query}&idSucursal=${idSucursal}`)
+                .then(response => response.json())
+                .then(json => json.productos)
+                .then(prods => {
+                    const mappedProds = prods.map(p => {
+                        return {
+                            ...p,
+                            label: p.nombre,
+                            value: p.id
+                        }
+                    })
+                    resolve(mappedProds)
+                }).catch(reject);
+        })
     }
 
     onIdSucursalChange(e) {
-        const queryParams = `?idSucursal=${e.target.value}`
         this.setState({
-            isLoading: true,
             idSucursal: e.target.value
         })
-        this.getProductos(queryParams);
-    }
-
-    ListaProductos(productos) {
-        return productos.map(producto => {
-            return {name: producto.nombre, value: producto.id};
-        });
     }
 
     handleProductoChange(e) {
         this.setState({
             IdProducto: e.value,
-            nombreProducto: e.name
+            nombreProducto: e.name,
+            prod: e
         });
     }
 
@@ -117,7 +120,6 @@ class VentasPorProducto extends React.Component {
                         `/api/ventas/getVentasPorProductos/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`
                     )
                     const items = await response.json();
-                    //console.log(items)
                     this.setState({
                         isLoading: false,
                         dataVentas: items,
@@ -316,7 +318,7 @@ class VentasPorProducto extends React.Component {
     }
 
     render() {
-        const prod = this.state.dataProductos.filter(d => String(d.id) === String(this.state.IdProducto))[0];
+        const prod = this.state.prod;
         let data = [...this.state.dataVentas.items]
         data.forEach(i => {
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
@@ -324,7 +326,7 @@ class VentasPorProducto extends React.Component {
         });
 
         const dataExport = this.getDataExportExcel(data)
-        if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
+        if (this.state.isLoading === true) {
             return (
                 <React.Fragment>
                     <div>
@@ -444,6 +446,7 @@ class VentasPorProducto extends React.Component {
                                                 required
                                                 style={{borderStyle: "solid"}}
                                                 placeholder="Seleccione una sucursal">
+                                            <option value="0" key={"opt_0"}>Seleccione sucursal</option>
                                             {[...this.state.sucursales].map(s => (
                                                 <option key={`opt_${s.IdSucursal}`}
                                                         value={s.IdSucursal}>{s.Nombre}</option>))}
@@ -454,18 +457,15 @@ class VentasPorProducto extends React.Component {
 
                             <div className="mt-3">
                                 <label className="">Productos</label>
-                                <SelectSearch
-                                    name="IdProducto"
-                                    value={this.state.IdProducto}
+                                <AsyncSelect
+                                    defaultOptions={true}
                                     onChange={this.handleProductoChange}
-                                    options={this.ListaProductos([...this.state.dataProductos])}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Producto"
-                                    required
+                                    value={this.state.prod}
+                                    loadOptions={this.searchProductos}
                                 />
                             </div>
 
-                            <div className="row">
+                            <div className="row mt-3">
                                 <div className="col-sm-auto">
                                     Sumatoria de cantidades
                                     vendidas: {this.getSumatoriaDeItemsPorAttr(data, 'Cantidad')}
@@ -491,7 +491,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Fecha Emisión",
                                                 id: "FechaEmision",
-                                                // accessor: "FechaEmision",
                                                 headerClassName: "",
                                                 width: 100,
                                                 accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
@@ -502,7 +501,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Cliente",
                                                 id: "RazonSocial",
-                                                // accessor: "RazonSocial",
                                                 headerClassName: "",
                                                 width: 300,
                                                 accessor: d => d.RazonSocial,
@@ -513,7 +511,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Num Documento",
                                                 id: "NroTipoDocumento",
-                                                // accessor: "NroTipoDocumento",
                                                 headerClassName: "",
                                                 width: 150,
                                                 accessor: d => d.NroTipoDocumento,
@@ -524,7 +521,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Documento",
                                                 id: "TipoDocumento",
-                                                // accessor: "TipoDocumento",
                                                 headerClassName: "",
                                                 width: 80,
                                                 accessor: d => d.TipoDocumento,
@@ -535,7 +531,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Serie",
                                                 id: "Serie",
-                                                // accessor: "Serie",
                                                 headerClassName: "",
                                                 width: 80,
                                                 accessor: d => d.Serie,
@@ -546,7 +541,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Num Comprobante",
                                                 id: "NumeroComprobante",
-                                                // accessor: "NumeroComprobante",
                                                 headerClassName: "",
                                                 width: 100,
                                                 accessor: d => d.NumeroComprobante,
@@ -557,7 +551,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Cantidad",
                                                 id: "Cantidad",
-                                                // accessor: "Cantidad",
                                                 headerClassName: "",
                                                 width: 55,
                                                 accessor: d => d.Cantidad,
@@ -568,7 +561,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Precio",
                                                 id: "Precio",
-                                                // accessor: "Precio",
                                                 headerClassName: "",
                                                 width: 100,
                                                 accessor: d => d.Precio,
@@ -579,7 +571,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Total",
                                                 id: "Total",
-                                                // accessor: "Total",
                                                 headerClassName: "",
                                                 width: 100,
                                                 accessor: d => d.Total,
@@ -590,7 +581,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Precio costo",
                                                 id: "PrecioCostoConIgv",
-                                                // accessor: "Total",
                                                 headerClassName: "",
                                                 width: 100,
                                                 accessor: d => d.PrecioCostoConIgv,
@@ -601,7 +591,6 @@ class VentasPorProducto extends React.Component {
                                             {
                                                 Header: "Utilidad",
                                                 id: "totalUtilidad",
-                                                // accessor: "Total",
                                                 headerClassName: "",
                                                 width: 100,
                                                 accessor: d => d.totalUtilidad,
@@ -613,9 +602,7 @@ class VentasPorProducto extends React.Component {
                                     }
                                 ]}
                                 defaultPageSize={20}
-                                //pageSize={10}
                                 className="-striped -highlight"
-                                // Text de paginación
                                 previousText="Anterior"
                                 nextText="Siguiente"
                                 loadingText="Cargando..."
