@@ -14,6 +14,7 @@ class Vales extends Component {
             IdVale: null,
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
+            hasEditPerm: false,
         };
 
         this.getVales = this.getVales.bind(this);
@@ -25,6 +26,7 @@ class Vales extends Component {
         this.onChangeCliente = this.onChangeCliente.bind(this);
         this.onCheckVale = this.onCheckVale.bind(this);
         this.onProcesarVales = this.onProcesarVales.bind(this);
+        this.fetchHasPerm = this.fetchHasPerm.bind(this);
     }
 
     onChangeCliente(test) {
@@ -34,8 +36,15 @@ class Vales extends Component {
         })
     }
 
-    componentDidMount() {
+    async componentDidMount() {
+        await this.fetchHasPerm();
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
+    }
+
+    async fetchHasPerm() {
+        let res = await fetch('/api/vales/has-edit-perm')
+        if (res.ok)
+            this.setState({hasEditPerm: true})
     }
 
     async anularValeHandler(idVale) {

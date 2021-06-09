@@ -129,10 +129,11 @@ const ValesUI = props => {
             <div className="container mt-5">
                 <div className="row mb-3" align="right">
                     <div className="col-sm">
-                        <button
+                        {props.hasEditPerm ? (<button
                             onClick={props.onProcesarVales}
                             className="btn btn-outline-primary">Procesar vales
-                        </button>
+                        </button>) : null}
+
                         <button
                             className="boton__Rojo mr-2"
                             onClick={props.pdfViewer}
@@ -181,11 +182,15 @@ const ValesUI = props => {
                                     Cell: f => {
                                         return (
                                             <div>
-                                                {f.original.Estado === 'PENDIENTE' ? (
-                                                    <input className={"mr-1"} type="checkbox"
-                                                           checked={f.original.isChecked}
-                                                           onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+
+                                                {props.hasEditPerm ? (
+                                                    f.original.Estado === 'PENDIENTE' ? (
+                                                        <input className={"mr-1"} type="checkbox"
+                                                               checked={f.original.isChecked}
+                                                               onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+                                                    ) : null
                                                 ) : null}
+
 
                                                 <button
                                                     className="boton__outline-pequeno--c"

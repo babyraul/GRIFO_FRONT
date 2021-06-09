@@ -20,6 +20,7 @@ import {
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust} from "../../Global";
+import AsyncSelect from "react-select/async/dist/react-select.esm";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -34,7 +35,9 @@ class MovimientoAlmacenForm extends React.Component {
 
             IdOrdenCompra: null,
         }
+        this.searchProducts = this.searchProducts.bind(this);
     }
+
 
     handleCloseModalLOC = (e) => {
         this.setState({
@@ -48,14 +51,25 @@ class MovimientoAlmacenForm extends React.Component {
         })
     }
 
+    searchProducts(search) {
+        const tipoDoc = this.props.tipoDoc;
+        return new Promise((resolve, reject) => {
+            fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}&search=${search}`)
+                .then(r => r.json())
+                .then(prods => resolve(prods))
+                .catch(reject)
+        })
+    }
+
     render() {
-        let totalExoneradas = Number(this.props.form.totalExoneradas.toFixed(2));
-        let totalInafectas = Number(this.props.form.totalInafectas.toFixed(2));
+        let totalExoneradas = Number(this.props.form.totalExoneradas);
+        let totalInafectas = Number(this.props.form.totalInafectas);
         let tmpTotal = this.props.form.vTotal - (totalExoneradas + totalInafectas)
 
         let base = tmpTotal / 1.18;
         let igv = base * 0.18;
         let total = base + igv + totalExoneradas + totalInafectas;
+
 
         let precioCosto = this.props.form.Precio;
         let precioCostoIgv = this.props.form.Precio * 1.18;
@@ -79,7 +93,6 @@ class MovimientoAlmacenForm extends React.Component {
                     </ul>
 
                     <div className="tab-content" id="pills-tabContent">
-                        {/* Cabecera Movimiento Almacen */}
                         <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel"
                              aria-labelledby="pills-proveedor-tab">
 
@@ -256,17 +269,18 @@ class MovimientoAlmacenForm extends React.Component {
                             </div>
 
                         </div>
-                        {/* Lista de Items */}
+
                         <div className="tab-pane fade p-3" id="pills-items" role="tabpanel"
                              aria-labelledby="pills-items-tab">
-
-                            {/* search items */}
                             <div className="form-row">
                                 <div className="col-sm-12">
                                     <label>Elejir Item</label>
-                                    <SearchItem data_SelectSearch={this.props.dataListaProductos}
-                                                onChange={this.props.handleChange_SelectSearch}
-                                                id_SelectSearch={this.props.form.id_SelectSearch}/>
+                                    <AsyncSelect
+                                        isClearable={true}
+                                        onChange={this.props.handleChange_SelectSearch}
+                                        value={this.props.prod}
+                                        loadOptions={this.searchProducts}
+                                    />
                                 </div>
                             </div>
 
@@ -322,7 +336,6 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
                             </div>
 
-                            {/* lista de items */}
                             <div className="form-row mt-3">
                                 <MovimientoAlmacenDetalle
                                     data={this.props.dataDetalleMovimientoAlmacen}
@@ -335,11 +348,11 @@ class MovimientoAlmacenForm extends React.Component {
                                     <div className="card">
                                         <div className="card-body">
                                             <div className="d-flex justify-content-around p-2">
-                                                <p> {`Base: ${decimalAdjust('floor', base, -2)}`} </p>
+                                                <p> {`Base: ${decimalAdjust('floor', base, -1)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
-                                                <p> {`IGV: ${igv.toFixed(2)}`} </p>
-                                                <p> {`Total: ${total.toFixed(2)}`} </p>
+                                                <p> {`IGV: ${decimalAdjust('floor', igv, -2)}`} </p>
+                                                <p> {`Total: ${decimalAdjust('floor', total, -2)}`} </p>
                                             </div>
                                         </div>
                                     </div>

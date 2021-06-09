@@ -12,13 +12,14 @@ import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 import TablaPDF from "./TablaPDF.js";
 import {getDataExportExcel} from "./TablaKardexExcel.js";
+import AsyncSelect from "react-select/async/dist/react-select.esm";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class KardexSC extends React.Component {
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             dataProductos: [],
             isLoading: false,
@@ -46,7 +47,8 @@ class KardexSC extends React.Component {
             TotalCantidadSaldo: 0,
             TotalCostoUnitarioSaldo: 0,
             TotalCostoTotalSaldo: 0,
-            displayButton: "none"
+            displayButton: "none",
+            prod: {}
         }
 
         this.FechaChange = this.FechaChange.bind(this)
@@ -54,17 +56,8 @@ class KardexSC extends React.Component {
     }
 
     componentDidMount() {
-        this.getProductos();
         this.setState({isLoading: true});
         this.getDataEmpresa()
-    }
-
-    async getProductos() {
-        await fetch("/api/productos")
-            .then(response => response.json())
-            .then(data => this.setState({dataProductos: data.productos, isLoading: false}))
-            .catch(error => this.setState({error, isLoading: false}));
-        //console.log(this.state.data)
     }
 
     async getProductosById(IdProducto) {
@@ -73,7 +66,6 @@ class KardexSC extends React.Component {
             await fetch(`/api/kardex/InfoProducto/${IdProducto}`)
                 .then(res => res.json())
                 .then(data => {
-                    //console.log(data)
                     this.setState({
                         isLoading: false,
                         CodigoExistencia: data[0].CodigoExistencia,
@@ -89,25 +81,14 @@ class KardexSC extends React.Component {
             });
             console.log(error)
         }
-        //console.log()
-    }
-
-    ListaProductos(productos) {
-        //console.log(productos)
-        return productos.map(producto => {
-            //console.log(producto)
-            return {name: producto.nombre, value: producto.id};
-        });
     }
 
     async getDataEmpresa() {
-        //console.log(IdSucursal);
         this.setState({loading: true, error: null});
         try {
             await fetch(`/api/kardex/InfoEmpresa`)
                 .then(res => res.json())
                 .then(data => {
-                    //console.log(data)
                     this.setState({
                         isLoading: false,
                         RUC: data[0].Ruc,
@@ -125,13 +106,11 @@ class KardexSC extends React.Component {
     }
 
     handleProductoChange(e) {
-        //console.log(e.value)
-        // console.log(e.name)
-
         this.setState({
             IdProducto: e.value,
-            nombreProducto: e.name,
-            displayButton: "none"
+            nombreProducto: e.nombre,
+            displayButton: "none",
+            prod: e,
         });
         this.getProductosById(e.value)
     }
@@ -145,6 +124,25 @@ class KardexSC extends React.Component {
         });
     }
 
+    searchProductos(query) {
+        return new Promise((resolve, reject) => {
+            fetch(`/api/productos?search=${query}`)
+                .then(response => response.json())
+                .then(json => json.productos)
+                .then(prods => {
+                    const mappedProds = prods.map(p => {
+                        return {
+                            ...p,
+                            label: p.nombre,
+                            value: p.id
+                        }
+                    })
+                    resolve(mappedProds)
+                }).catch(reject);
+        })
+    }
+
+
     async GetKardex() {
         if (this.state.IdProducto == null) {
             notificationKardexProductoNull()
@@ -152,7 +150,6 @@ class KardexSC extends React.Component {
             if (this.state.FechaInicio > this.state.FechaFin) {
                 notificationKardexFechas()
             } else {
-                this.setState({isLoading: true, error: null});
                 try {
                     this.setState({isLoading: true, error: null});
                     const response = await fetch(
@@ -271,7 +268,6 @@ class KardexSC extends React.Component {
             TotalCostoTotalSaldo: lista.reduce(TotalCostoTotalSaldo, 0)
         })
     }
-
 
     async handleSavePDF() {
         const doc = new jsPDF({
@@ -395,15 +391,11 @@ class KardexSC extends React.Component {
                             </div>
 
                             <div className="KardexDocumento">
-                                <SelectSearch
-                                    name="IdProducto"
-                                    value={this.state.IdProducto}
+                                <AsyncSelect
+                                    defaultOptions={true}
                                     onChange={this.handleProductoChange}
-                                    //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
-                                    options={this.ListaProductos(this.state.dataProductos)}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Producto"
-                                    required
+                                    value={this.state.prod}
+                                    loadOptions={this.searchProductos}
                                 />
                             </div>
 
