@@ -3,8 +3,8 @@ import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
-import {calcularVenta} from "../../helpers/calcularVenta";
-import {COD_TIPO_AFECTACION, EXONERADA, INAFECTA} from "../../Global";
+import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {calcularTotales, COD_TIPO_AFECTACION, decimalAdjust, EXONERADA, INAFECTA} from "../../Global";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -679,7 +679,7 @@ class MovimientoAlmacenEditar extends React.Component {
                         IdStock: this.state.form.IdStock,
                         Cantidad: this.state.form.Cantidad,
                         Precio: precio,
-                        Total: parseFloat(precio) * parseFloat(this.state.form.Cantidad),
+                        Total: calcTotalDetVenta(precio, this.state.form.Cantidad)
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
@@ -713,10 +713,10 @@ class MovimientoAlmacenEditar extends React.Component {
                 Tributos
             } = item
             return ({
-                PrecioVenta: parseFloat(Precio),
+                PrecioVenta: decimalAdjust('floor', Precio, -2),
                 Tributos,
                 TasaISC: 0,
-                Cantidad: parseFloat(Cantidad),
+                Cantidad: decimalAdjust('floor', Cantidad, -2),
                 Gratuito: 0,
                 Descuento: 0,
                 IdAfectacionIgv: 1,
@@ -724,17 +724,18 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         });
 
-        const detalle = {
-            Items: lista
-        }
+        const tmpItems = [...lista];
 
-        const totalesMA = calcularVenta(detalle);
+        const totalesMA = calcularTotales(items);
 
-        let totalExoneradas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
+        const tmpTotal = tmpItems.map(l => l.PrecioVenta * l.Cantidad)
+            .reduce((a, b) => a + b, 0);
+
+        let totalExoneradas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
             || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.PrecioVenta * l.Cantidad)
             .reduce((a, b) => a + b, 0);
 
-        let totalInafectas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
+        let totalInafectas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
             || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.PrecioVenta * l.Cantidad)
             .reduce((a, b) => a + b, 0);
 
@@ -743,28 +744,12 @@ class MovimientoAlmacenEditar extends React.Component {
                 ...this.state.form,
                 totalExoneradas: totalExoneradas,
                 totalInafectas: totalInafectas,
-                vSubTotal: totalesMA.Gravadas,
-                vIGV: totalesMA.IGV,
-                vTotal: totalesMA.Total,
-
-                SubTotal:
-                    (totalesMA.Gravadas + totalesMA.Inafectas + totalesMA.Exoneradas)
-                        .toLocaleString("en", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        }),
-
-                IGV: totalesMA.IGV.toLocaleString("en", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }
-                ),
-                Total: totalesMA.Total.toLocaleString("en", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }
-                ),
-
+                vSubTotal: totalesMA.gravados,
+                vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                vTotal: tmpTotal,
+                SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
+                IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                Total: decimalAdjust('floor', totalesMA.total, -2),
             }
         })
     }

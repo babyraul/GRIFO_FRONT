@@ -49,13 +49,14 @@ class MovimientoAlmacenForm extends React.Component {
     }
 
     render() {
-        let totalExoneradas = Number(this.props.form.totalExoneradas.toFixed(2));
-        let totalInafectas = Number(this.props.form.totalInafectas.toFixed(2));
+        let totalExoneradas = Number(this.props.form.totalExoneradas);
+        let totalInafectas = Number(this.props.form.totalInafectas);
         let tmpTotal = this.props.form.vTotal - (totalExoneradas + totalInafectas)
 
         let base = tmpTotal / 1.18;
         let igv = base * 0.18;
         let total = base + igv + totalExoneradas + totalInafectas;
+
 
         let precioCosto = this.props.form.Precio;
         let precioCostoIgv = this.props.form.Precio * 1.18;
@@ -335,11 +336,11 @@ class MovimientoAlmacenForm extends React.Component {
                                     <div className="card">
                                         <div className="card-body">
                                             <div className="d-flex justify-content-around p-2">
-                                                <p> {`Base: ${decimalAdjust('floor', base, -2)}`} </p>
+                                                <p> {`Base: ${decimalAdjust('floor', base, -1)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
-                                                <p> {`IGV: ${igv.toFixed(2)}`} </p>
-                                                <p> {`Total: ${total.toFixed(2)}`} </p>
+                                                <p> {`IGV: ${decimalAdjust('floor', igv, -2)}`} </p>
+                                                <p> {`Total: ${decimalAdjust('floor', total, -2)}`} </p>
                                             </div>
                                         </div>
                                     </div>
