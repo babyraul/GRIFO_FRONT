@@ -6,11 +6,11 @@ class BuscarClientePorDoc extends React.Component {
     return (
       <React.Fragment>
         <div className="preventa__cliente mt-1">
-            <BotonCancelar 
+            <BotonCancelar
                 onClick={this.props.goBack}
                 className="mr-2"
             />
-            
+
             <BotonAddCliente
               onClick={this.props.handleClickNuevo}
               title="Nuevo Cliente"
@@ -36,11 +36,11 @@ class BuscarClientePorDoc extends React.Component {
                 onChange={this.props.AliasChange}
                 type="text"
                 value={this.props.Alias}
-                placeholder="Alias (opcional)"
+                placeholder={this.props.placeholder || "Alias (opcional)"}
               />
 
         </div>
-        
+
       </React.Fragment>
     );
   }

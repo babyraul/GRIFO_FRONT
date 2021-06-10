@@ -118,6 +118,8 @@ import LogoAplicativo from "./componentes/LogoAplicativo";
 import ProcessVale from "./pages/RegistroVentas/ProcessVale";
 
 import Creditos from "./pages/Creditos";
+import Cotizaciones from "./pages/RegistroVentas/Cotizaciones";
+import CrearCotizacion from "./pages/RegistroVentas/CrearCotizacion";
 
 
 const Sesion = ({children}) => {
@@ -238,6 +240,9 @@ function App() {
 
                         <RouterConLogin path="/creditos" component={Creditos}/>
 
+                        <RouterConLogin path="/cotizaciones/crear" component={CrearCotizacion}/>
+                        
+                        <RouterConLogin path="/cotizaciones" component={Cotizaciones}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

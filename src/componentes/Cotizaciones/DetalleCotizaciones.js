@@ -160,13 +160,6 @@ export default class DetalleCotizaciones extends React.Component {
                                                             this.props.RemoveProductoInList(det)
                                                         }
                                                     />
-
-                                                    <BotonDown
-                                                        disabled={this.props.load}
-                                                        className="ml-2"
-                                                        onClick={() => this.props.handleOpenModalDescuento(det)}
-                                                        title="Descuento"
-                                                    />
                                                 </div>
                                             </div>
                                         </div>

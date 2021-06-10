@@ -5,6 +5,7 @@ class ListaProductosPreventa extends React.Component {
 
 
     render() {
+        const showStock =  'showStock' in this.props ? this.props.showStock : true;
         return (
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
@@ -14,7 +15,7 @@ class ListaProductosPreventa extends React.Component {
                             <tr>
                                 <th>Producto/Presentación</th>
                                 <th>Precio</th>
-                                <th>Stock</th>
+                                {showStock ? <th>Stock</th> : null}
                             </tr>
                             </thead>
                             <tbody>
@@ -47,19 +48,21 @@ class ListaProductosPreventa extends React.Component {
                                                     </div>
                                                 </td>
                                             </td>
-                                            <td style={{
-                                                backgroundColor: "rgb(53,96,90,0.18)",
-                                                borderTop: "1px solid white"
-                                            }}>
-                                                <div style={{textAlign: "end"}}>
-                                                    {
-                                                        Number(stock).toLocaleString("en-GB", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        })
-                                                    }
-                                                </div>
-                                            </td>
+                                            {showStock ? (
+                                                <td style={{
+                                                    backgroundColor: "rgb(53,96,90,0.18)",
+                                                    borderTop: "1px solid white"
+                                                }}>
+                                                    <div style={{textAlign: "end"}}>
+                                                        {
+                                                            Number(stock).toLocaleString("en-GB", {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            })
+                                                        }
+                                                    </div>
+                                                </td>
+                                            ) : null}
                                         </tr>
                                     )
                                 })

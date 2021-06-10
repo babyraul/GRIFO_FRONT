@@ -430,7 +430,7 @@ class PreVentaAdd extends React.Component {
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+        let prodVale = this.state.detalles.filter((detalle) => {
             return (
                 detalle.IdTipoStock === 2
             )

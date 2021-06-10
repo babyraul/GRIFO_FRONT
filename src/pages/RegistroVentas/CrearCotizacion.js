@@ -1,5 +1,15 @@
 import React from "react";
-import {BOLETA, calcularTotales, decimalAdjust, FACTURA, ICBPER, IGV, TIPO_STOCK, VALE} from "../../Global";
+import {
+    BOLETA,
+    calcularTotales,
+    decimalAdjust,
+    FACTURA,
+    ICBPER,
+    IGV,
+    NUMBER_KEYS,
+    TIPO_STOCK,
+    VALE
+} from "../../Global";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
 import ListaProductosPreventa from "../../componentes/Preventas/ListaProductosPreventa";
 import ModalCliente from "../../componentes/clientes/ClienteModal";
@@ -13,9 +23,19 @@ import {
     FindPrecioPorMayor,
     GetPrecioCosto, getPrecioPorMayor
 } from "../../componentes/Preventas/PreciosPreventa";
-import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {
+    calcTotalDetVenta,
+    extractTwoDecimalsForNumber,
+    setPreciosYDescuento,
+    setValorUnitario
+} from "../../helpers/calcularVenta";
 import $ from "jquery";
 import DetalleCotizaciones from "../../componentes/Cotizaciones/DetalleCotizaciones";
+import {
+    notificationCantidadNegativa,
+    notificationNoHayProducto,
+} from "../../componentes/Preventas/PreVentaNotify";
+import Noty from "noty";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -60,7 +80,9 @@ export default class CrearCotizacion extends React.Component {
             searchDisabled: false,
             load: false,
             redondeo: 0,
-            afectsIgv: []
+            afectsIgv: [],
+            inputName: "",
+            Alias: "",
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChangeBuscar = this.handleChangeBuscar.bind(this);
@@ -78,7 +100,13 @@ export default class CrearCotizacion extends React.Component {
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.onBlurCantidad = this.onBlurCantidad.bind(this);
         this.onBlurPrecioVenta = this.onBlurPrecioVenta.bind(this);
-        this.onBlurDescuento = this.onBlurDescuento.bind(this);
+        this.handleChange = this.handleChange.bind(this);
+        this.GetCliente = this.GetCliente.bind(this);
+        this.handleClickNuevo = this.handleClickNuevo.bind(this);
+        this.handleCloseModal = this.handleCloseModal.bind(this);
+        this.setActiveInputDoc = this.setActiveInputDoc.bind(this);
+        this.DocChange = this.DocChange.bind(this);
+        this.AliasChange = this.AliasChange.bind(this);
     }
 
     async componentDidMount() {
@@ -87,6 +115,19 @@ export default class CrearCotizacion extends React.Component {
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.newCotizacion())
+    }
+
+
+    handleOpenModal() {
+        this.setState({
+            statusModal: true
+        });
+    }
+
+    handleOnCloseModal() {
+        this.setState({
+            statusModal: false
+        });
     }
 
     async newCotizacion() {
@@ -170,7 +211,7 @@ export default class CrearCotizacion extends React.Component {
         }
     }
 
-    handleChangeBuscar() {
+    handleChangeBuscar(e) {
         this.setState({
             buscar: e.target.value
         });
@@ -395,7 +436,265 @@ export default class CrearCotizacion extends React.Component {
         }
     }
 
+    DocChange(e) {
+        this.setState({
+            Documento: e.target.value
+        }, () => {
+            if (this.state.Documento.length === 8 ||
+                this.state.Documento.length === 11 ||
+                this.state.Documento.length === 9) {
+                this.TraerClientePorDoc(this.state.Documento)
+
+            }
+        });
+    }
+
+    setActiveInputDoc(e, inputName) {
+        e.target.select()
+        this.setState({
+            inputName: inputName
+        });
+    }
+
+    handleClickNuevo() {
+        this.setState({
+            modalClienteIsOpen: true,
+            itemcliente: {
+                ...this.state.itemcliente,
+                idcliente: null,
+            }
+        })
+    }
+
+    handleClickBuscar() {
+        this.setState({
+            statusModalSearchCliente: true
+        })
+    }
+
+    handleCloseBuscar() {
+        this.setState({
+            statusModalSearchCliente: false
+        })
+    }
+
+    AliasChange(e) {
+        this.setState({
+            Alias: e.target.value
+        });
+    }
+
+    async handleEnterKeyUp(e) {
+        const tipoStock = TIPO_STOCK.CON_COMPROBANTE;
+        if (e.key === "Enter") {
+            this.setState({searchDisabled: true})
+            await this.getProductos(tipoStock, this.state.buscar);
+            this.setState({searchDisabled: false})
+            const productos = this.state.dataProductos.productos;
+            if (productos.length === 1) {
+                this.AddProductoInList(productos[0])
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+            } else {
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+                notificationNoHayProducto()
+            }
+            this.getProductos(tipoStock, this.state.buscar);
+        } else {
+            this.getProductos(tipoStock, this.state.buscar);
+        }
+    }
+
+    handleChange(e) {
+        this.setState({
+            buscar: e.target.value
+        });
+    }
+
+    onSecretKeyPress(event, detItem) {
+        if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
+            this.findPrecioUnitario(detItem, detItem.precioMayor.Precio, "Mayor")
+    }
+
+    async findPrecioUnitario(item, value, precioSelectedText) {
+        this.setState({load: true});
+        await this.selectPrecioChange(item, value, precioSelectedText)
+        this.setState({load: false});
+    }
+
+    async selectPrecioChange(item, value, precioSelectedText) {
+        let listaItems = [...this.state.detalles]
+        const key = listaItems.indexOf(item)
+        let newItem = listaItems[key];
+        const precio = item.precios.find(p => p.NombrePrecio.includes(precioSelectedText));
+
+        newItem.precio = precio ? precio.precio : 0
+        newItem.precioVenta = precio ? precio.precioVenta : 0
+        newItem.valorUnitario = precio ? precio.valorUnitario : 0;
+        newItem.total = calcTotalDetVenta(listaItems[key].cantidad, newItem.precioVenta)
+        listaItems[key] = newItem;
+
+        this.setState({detalles: listaItems})
+        await this.montoTotalDetalle(listaItems)
+        await this.updateCotizacion();
+        await this.updateDetCotizacion(listaItems[key])
+    }
+
+    PrecioChange(e, item) {
+        this.findPrecioUnitario(item, e.target.value, e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text)
+    }
+
+    InputCantidadDetalleChange(event, item) {
+        const items = [...this.state.detalles]
+        const i = items.indexOf(item)
+        const {value} = event.target;
+        if (value >= 0) {
+            items[i].cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? Math.floor(value) : value;
+            FindPrecioPorMayor([], items[i])
+            items[i].total = calcTotalDetVenta(items[i].cantidad, items[i].precioVenta, 0)
+            this.setState({detalles: items});
+            this.montoTotalDetalle(items);
+        } else
+            notificationCantidadNegativa()
+    }
+
+    InputPrecioVentaChange(event, item) {
+        this.precioVentaChange(event.target.value, item)
+    }
+
+    precioVentaChange(val, item) {
+        const listaItems = [...this.state.detalles]
+        const key = listaItems.indexOf(item)
+        const value = val;
+        const itemcalculo = this.getItemCalculo(item);
+
+        listaItems[key].oldPrecios.push(listaItems[key].precioVenta);
+        listaItems[key].precioVenta = value
+        listaItems[key].valorUnitario = setValorUnitario(itemcalculo)
+        listaItems[key].total = calcTotalDetVenta(listaItems[key].cantidad, listaItems[key].precioVenta, 0)
+        this.setState({detalles: listaItems})
+    }
+
+    async RestarCantidadDet(item) {
+        this.setState({load: true});
+
+        const items = [...this.state.detalles]
+        const i = items.indexOf(item)
+
+        if (items[i].cantidad > 1) {
+            items[i].cantidad--
+            items[i].total = calcTotalDetVenta(items[i].cantidad, items[i].precioVenta)
+
+            this.setState({detalles: items})
+            this.montoTotalDetalle(items)
+            await this.updateCotizacion();
+            await this.updateDetCotizacion(item)
+        }
+        this.setState({load: false});
+    }
+
+    async RemoveProductoInList(item) {
+        this.setState({load: true});
+
+        let detsVenta = [...this.state.detalles];
+        detsVenta.splice(detsVenta.indexOf(item), 1)
+        this.setState({detalles: detsVenta})
+
+        this.montoTotalDetalle(detsVenta)
+        await this.updateCotizacion();
+        await this.removeDetCotizacion(item)
+        this.setState({load: false});
+    }
+
+    async removeDetCotizacion(item) {
+        this.setState({loading: true, error: null});
+        try {
+            await fetch(`/api/cotizaciones/detalles/${item.id}`, {
+                method: "DELETE",
+                headers: {Accept: "application/json"}
+            });
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
+    async onBlurCantidad(e, item) {
+        this.setState({load: true});
+        const items = [...this.state.detalles]
+        await this.updateCotizacion();
+        await this.updateDetCotizacion(item)
+        this.setState({load: false});
+    }
+
+    async onBlurPrecioVenta(e, item) {
+        const {value} = e.target;
+        if (value < item.PrecioCosto) {
+            new Noty({
+                type: "warning",
+                theme: "bootstrap-v4",
+                layout: "topCenter",
+                text: `El precio ingresado es menor al precio de costo`,
+                timeout: 1500
+            }).show()
+            let precio = item.oldPrecios.reverse().find(g => Number(g) >= Number(item.PrecioCosto));
+            this.precioVentaChange(precio || item.PrecioCosto, item)
+        } else {
+            this.setState({load: true});
+            this.montoTotalDetalle(this.state.detalles)
+            await this.updateCotizacion();
+            await this.updateDetCotizacion(item);
+            this.setState({load: false});
+        }
+    }
+
+    AsignarValorDoc(dataCliente) {
+        this.setState({
+            Documento: dataCliente.NroTipoDocumento
+        })
+        this.TraerClientePorDoc(dataCliente.NroTipoDocumento)
+    }
+
+    handleCloseModal() {
+        this.setState({modalClienteIsOpen: false})
+    }
+
+    handleKeyUp(event) {
+        if (event.key === "Escape" || event.key === "Enter") {
+            this.setState({
+                statusModal: false,
+                statusModalDescuento: false
+            });
+        }
+    }
+
+    GetCliente(cliente) {
+        this.handleCloseBuscar()
+        this.setState({
+            Documento: cliente.NroTipoDocumento
+        })
+        this.TraerClientePorDoc(cliente.NroTipoDocumento)
+    }
+
+    TributosInProductos = async (prods) => {
+        let productos = [...prods];
+        for (let i = 0; i < productos.length; i++) {
+            const itemCalculado = setPreciosYDescuento(productos[i])
+            productos[i].Precio = itemCalculado.PrecioVenta
+        }
+        this.setState({dataProductos: {productos: productos}})
+    }
+
     render() {
+        const productos = this.state.dataProductos.productos;
+
         return (
             <React.Fragment>
                 <div className="preventa__container">
@@ -412,6 +711,7 @@ export default class CrearCotizacion extends React.Component {
                                 handleClickBuscar={this.handleClickBuscar}
                                 handleCloseBuscar={this.handleCloseBuscar}
                                 Alias={this.state.Alias}
+                                placeholder={"Descripción"}
                                 AliasChange={this.AliasChange}
                             />
 
@@ -432,8 +732,9 @@ export default class CrearCotizacion extends React.Component {
                                 <ListaProductosPreventa
                                     load={this.state.load}
                                     productos={productos}
+                                    showStock={false}
                                     AddProductoInList={this.AddProductoInList}
-                                    checkedTipoStock={this.state.checkfiltroTipoStock}
+                                    checkedTipoStock={true}
                                 />
                             </div>
                         </div>
@@ -465,7 +766,6 @@ export default class CrearCotizacion extends React.Component {
                                 RestarCantidadDet={this.RestarCantidadDet}
                                 AgregarCantidadDet={this.AgregarCantidadDet}
                                 RemoveProductoInList={this.RemoveProductoInList}
-                                handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
                             />
@@ -563,9 +863,9 @@ export default class CrearCotizacion extends React.Component {
                                 disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
                                 className="generar__boton btn btn-success"
                                 type="submit"
-                                onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
+                                onClick={() => this.props.history.push("/cotizaciones")}
                             >
-                                Generar
+                                Crear
                                 {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
                             </button>
                         </div>
