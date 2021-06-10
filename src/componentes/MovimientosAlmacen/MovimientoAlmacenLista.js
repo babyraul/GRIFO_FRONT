@@ -58,6 +58,8 @@ class MovimientoAlmacenLista extends React.Component {
             idSucursal: 0,
             IdAlmacen: 0,
             idMovAlmacen: 0,
+            FiltrarSucursal: false,
+            user: {}
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -70,6 +72,35 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     inicio = async () => {
+        this.DatosUser();
+        // await this.getSucursales();
+    }
+
+    async DatosUser() {
+        try {
+            const response = await fetch(`/api/configFactElectronica/User`);
+            const data = await response.json();
+            this.setState({
+                idSucursal: data.objuser.IdSucursal,
+                user: data.objuser
+            })
+            await this.ValidarRol()
+        } catch (error) {
+        }
+    }
+
+    async ValidarRol() {
+        try {
+            const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
+            const data = await response.json();
+            this.setState({
+                FiltrarSucursal: true
+            })
+        } catch (error) {
+            this.setState({
+                FiltrarSucursal: false
+            })
+        }
         await this.getSucursales();
     }
 
@@ -82,12 +113,6 @@ class MovimientoAlmacenLista extends React.Component {
 
     componentWillUnmount() {
         clearInterval(this.intervalId);
-    }
-
-    async getAlmacen(idSucursal) {
-        const response = await fetch(`/api/almacenes/AlmacenBySucursal?idSucursal=${idSucursal}`);
-        const data = await response.json();
-        return data.results[0];
     }
 
     handleClickNuevo = async (e) => {
@@ -581,7 +606,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     async getSucursales() {
-        const response = await fetch("/api/movimientosAlmacen/SucursalEmpresa");
+        const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
         let almacen = await this.getAlmacen(data[0].IdSucursal)
         await this.listaMovimientosAlmacenPorAlmacen(almacen.IdAlmacen);
@@ -591,6 +616,12 @@ class MovimientoAlmacenLista extends React.Component {
             loading: false,
             IdAlmacen: almacen.IdAlmacen
         })
+    }
+
+    async getAlmacen(idSucursal) {
+        const response = await fetch(`/api/almacenes/AlmacenBySucursal?idSucursal=${idSucursal}`);
+        const data = await response.json();
+        return data.results[0];
     }
 
     async onChangeSucursal(e) {
@@ -612,11 +643,16 @@ class MovimientoAlmacenLista extends React.Component {
                 <div className="row">
 
                     <div className="col-sm-6">
-                        <label htmlFor="sucursales">Seleccione una sucursal</label>
-                        <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
-                                onChange={this.onChangeSucursal}>
-                            {[...this.state.sucursales].map(s => (<option value={s.IdSucursal}>{s.Nombre}</option>))}
-                        </select>
+                        {this.state.FiltrarSucursal ? (
+                            <>
+                                <label htmlFor="sucursales">Seleccione una sucursal</label>
+                                <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
+                                        onChange={this.onChangeSucursal}>
+                                    {[...this.state.sucursales].map(s => (
+                                        <option value={s.IdSucursal}>{s.Nombre}</option>))}
+                                </select>
+                            </>
+                        ) : (<label>{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}
                     </div>
 
                     <div className="col-sm-6 mt-4">
