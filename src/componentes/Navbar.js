@@ -9,13 +9,21 @@ import logo from "./images/mifacturaperublanco.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
-const ProfileView = ({Usuario, Nombres, RazonSocial}) => {
+const ProfileView = ({Usuario, Nombres, RazonSocial, idSucursal}) => {
     const dispatch = useDispatch();
     const history = useHistory();
+    const [sucursal, setSucursal] = useState({});
+
+    useEffect(async () => {
+        let res = await fetch(`/api/menus/sucursal?idSucursal=${idSucursal}`)
+        if (res.ok) {
+            let data = await res.json();
+            setSucursal(data.sucursal);
+        }
+    }, [])
 
     const handleLogOut = async () => {
         const respuesta = await fetch("/api/auth/logout", {method: "POST"});
-
 
         switch (respuesta.status) {
             case 401:
@@ -39,7 +47,7 @@ const ProfileView = ({Usuario, Nombres, RazonSocial}) => {
       <span className="navbar_titulo" src="">
         <strong>{Usuario}</strong>
         <br/>
-          {`${RazonSocial}` + " - " + `${Nombres}`}
+          {`${sucursal.Nombre ? sucursal.Nombre : RazonSocial}` + " - " + `${Nombres}`}
       </span>
             <div className="dropdown">
                 <button
@@ -77,8 +85,9 @@ const LoginButton = () => {
 
 const Navbar = ({menuList}) => {
     const [titulo, setTitulo] = useState("")
-    const {isLoggedIn, Usuario, Nombres, RazonSocial} = useSelector(state => state.sesion);
+    const {isLoggedIn, Usuario, Nombres, RazonSocial, IdSucursal} = useSelector(state => state.sesion);
     const {pathname} = useLocation();
+
 
     useEffect(() => {
         if (menuList === null) return
@@ -111,7 +120,8 @@ const Navbar = ({menuList}) => {
                     </div>
                     <div className="navbar__login">
                         {isLoggedIn ? (
-                            <ProfileView Usuario={Usuario} Nombres={Nombres} RazonSocial={RazonSocial}/>
+                            <ProfileView Usuario={Usuario} Nombres={Nombres} RazonSocial={RazonSocial}
+                                         idSucursal={IdSucursal}/>
                         ) : (
                             <LoginButton/>
                         )}
