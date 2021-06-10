@@ -21,8 +21,6 @@ export default class CrearCotizacion extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            inputName: "",
-            inputTeclado: {},
             item: {},
             loading: true,
             error: null,
@@ -48,28 +46,15 @@ export default class CrearCotizacion extends React.Component {
             almacenes: {
                 resuts: []
             },
-            Codigo: null,
             IdMoneda: 1,
-            TipoCambio: 1,
             TasaIGV: IGV,
             TasaICBPER: ICBPER,
-            Descuento: 0,
             Total: 1,
-            IdModalidadPago: 1,
             IdTipoDocumentoSunat: 4,
-            Alias: "",
-            VenderConStock: "",
-            BoletaRuc: "",
-            venderConListaPrecios: "",
+            descripcion: "",
             RUSS: "",
-            StockMasVendidos: [],
-            StockPorCliente: [],
             statusModal: false,
-            tipoLista: 1,
-            statusModalDescuento: false,
             statusModalSearchCliente: false,
-            ItemDescuento: "",
-            IdTurno: null,
             detalles: [],
             searchDisabled: false,
             load: false,
@@ -105,13 +90,13 @@ export default class CrearCotizacion extends React.Component {
 
     newCotizacion = async () => {
         this.setState({loading: true, error: null});
-        let cotizaId = window.localStorage.getItem('idCotizacion')
+        let cotizaId = window.localStorage.getItem('cotizacionId')
         if (cotizaId) {
             this.setState({
                 cotizacionId: cotizaId
             })
             try {
-                const response = await fetch(`/api/cotizaciones/${cotizaId}`);
+                const response = await fetch(`/api/cotizaciones/detalles/${cotizaId}`);
                 const data = await response.json();
                 let detsProd = data.respuesta.map(dp => ({
                     ...dp,
@@ -130,7 +115,7 @@ export default class CrearCotizacion extends React.Component {
                     IdUnidad: dp.IdUnidad,
                     oldPrecios: [],
                 }))
-                await this.montoTotalDetalle(detsProd)
+                this.montoTotalDetalle(detsProd)
                 this.setState({detalles: detsProd})
             } catch (error) {
                 this.setState({loading: false, error: error});
@@ -142,34 +127,32 @@ export default class CrearCotizacion extends React.Component {
 
     async createCotizacion() {
         try {
-            await fetch("/api/preVentas/add", {
+            let res = await fetch("/api/preVentas/add", {
                 method: "POST",
                 body: JSON.stringify({
                     IdCliente: this.state.IdCliente,
                     Estado: this.state.Estado,
-                    Codigo: this.state.Codigo,
                     IdMoneda: this.state.IdMoneda,
-                    TipoCambio: this.state.TipoCambio,
                     TasaIGV: this.state.TasaIGV,
                     TasaICBPER: this.state.TasaICBPER,
-                    Descuento: this.state.Descuento,
                     Total: this.state.totalMonto,
-                    IdModalidadPago: this.state.IdModalidadPago,
-                    IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
-                    Alias: this.state.Alias
+                    descripcion: this.state.descripcion
                 }),
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
-            }).then(res => res.json())
-                .then(data => {
-                    window.localStorage.setItem('idPreventa', data);
-                    this.setState({
-                        newPreventaId: data
-                    })
+            })
+
+            if (res.ok) {
+                let data = await res.json();
+                window.localStorage.setItem('cotizacionId', data.id);
+                this.setState({
+                    cotizacionId: data.id
                 })
-                .catch(err => this.setState({error: err}));
+            } else
+                this.setState({error: "Error en la petición"})
+
         } catch (error) {
             this.setState({
                 loading: false,
