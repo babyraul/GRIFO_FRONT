@@ -217,6 +217,30 @@ export function calcularTotales(items) {
     }
 }
 
+export function calculateCotizaciones(items) {
+    let esFree = (x) => x.Gratuito === "1" || x.Gratuito === 1 || x.Gratuito === true;
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0) / 1.18
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.total).reduce((a, b) => a + b, 0);
+    const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
+    const icbper = items.filter(i => String(i.idAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.cantidad * 0.3).reduce((a, b) => a + b, 0);
+
+    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    const redondeo = Math.abs(total - totalRedondeado);
+
+    return {
+        gravados,
+        exonerados,
+        inafectos,
+        gratuitos,
+        icbper,
+        total,
+        totalRedondeado,
+        redondeo
+    }
+}
+
 export const NUMBER_KEYS = {
     THREE_NUMBER_KEY: 51
 }

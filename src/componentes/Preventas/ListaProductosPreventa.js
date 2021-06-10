@@ -38,15 +38,15 @@ class ListaProductosPreventa extends React.Component {
                                             </td>
                                             <td bgcolor={"#01a59c"}
                                                 style={{padding: 0}}>
-                                                <td>
+
                                                     <label
                                                         style={{color: "white"}}>{p.moneda}</label>
-                                                </td>
-                                                <td className="col-12">
+
+                                                <div className="col-12">
                                                     <div style={{color: "white", textAlign: "end"}}>
                                                         {Math.round(p.precio * 100) / 100}
                                                     </div>
-                                                </td>
+                                                </div>
                                             </td>
                                             {showStock ? (
                                                 <td style={{

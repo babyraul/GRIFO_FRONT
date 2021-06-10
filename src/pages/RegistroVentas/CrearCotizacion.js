@@ -1,7 +1,7 @@
 import React from "react";
 import {
     BOLETA,
-    calcularTotales,
+    calcularTotales, calculateCotizaciones,
     decimalAdjust,
     FACTURA,
     ICBPER,
@@ -107,6 +107,8 @@ export default class CrearCotizacion extends React.Component {
         this.setActiveInputDoc = this.setActiveInputDoc.bind(this);
         this.DocChange = this.DocChange.bind(this);
         this.AliasChange = this.AliasChange.bind(this);
+        this.AddProductoInList = this.AddProductoInList.bind(this);
+        this.InputCantidadDetalleChange = this.InputCantidadDetalleChange.bind(this);
     }
 
     async componentDidMount() {
@@ -164,7 +166,7 @@ export default class CrearCotizacion extends React.Component {
 
     montoTotalDetalle(items) {
         const itemsTmp = [...items];
-        const totales = calcularTotales(itemsTmp);
+        const totales = calculateCotizaciones(itemsTmp);
         this.setState({
             Gravado: extractTwoDecimalsForNumber(decimalAdjust('floor', totales.gravados, -3)),
             Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
@@ -347,7 +349,7 @@ export default class CrearCotizacion extends React.Component {
         $("#InputBuscarProd").focus();
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
-        let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
+        let itemFounded = detalles.find(i => (i.idPresentacion === item.idPresentacion));
 
         if (itemFounded) {
             itemFounded.cantidad++;
@@ -360,6 +362,7 @@ export default class CrearCotizacion extends React.Component {
                 precioVenta: dp.precioVenta,
                 total: dp.total,
                 id: dp.id,
+                idStock: dp.IdStock,
                 Tributos: dp.Tributos,
                 PrecioEspecial: FindPrecioEspecial([], dp),
                 PrecioFamiliar: FindPrecioFamiliar([], dp),
@@ -367,7 +370,10 @@ export default class CrearCotizacion extends React.Component {
                 PrecioMenor: FindPrecioMenor([], dp),
                 precioMayor: getPrecioPorMayor([], dp),
                 oldPrecios: dp.oldPrecios,
-                initialAfectGrat: item.idAfectacionIgv
+                idPresentacion: dp.IdPresentacion,
+                tipoCambio: dp.TipoCambio,
+                initialAfectGrat: item.idAfectacionIgv,
+                idAlmacen: dp.IdAlmacen,
             }))
             FindPrecioPorMayor([], item)
             tmpDetails.push({
@@ -376,25 +382,31 @@ export default class CrearCotizacion extends React.Component {
                 precioVenta: item.precioVenta,
                 total: item.precioVenta,
                 id: "",
+                idStock: item.IdStock,
                 Tributos: item.Tributos,
+                idPresentacion: item.IdPresentacion,
                 PrecioEspecial: FindPrecioEspecial([], item),
                 PrecioFamiliar: FindPrecioFamiliar([], item),
                 PrecioCosto: GetPrecioCosto([], item),
                 PrecioMenor: FindPrecioMenor([], item),
                 precioMayor: getPrecioPorMayor([], item),
                 oldPrecios: [item.precioVenta],
-                initialAfectGrat: item.idAfectacionIgv
+                initialAfectGrat: item.idAfectacionIgv,
+                tipoCambio: item.TipoCambio,
+                idAlmacen: item.IdAlmacen,
             })
         }
 
         let dets = itemFounded ? detalles : tmpDetails;
         let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
 
-        if (!itemFounded)
+        if (itemFounded)
+            await this.updateDetCotizacion(targetItem)
+        else
             await this.addDetCotizacion(targetItem)
 
         await this.updateCotizacion();
-        await this.updateDetCotizacion(targetItem)
+
         this.montoTotalDetalle(dets)
         this.setState({load: false, buscar: '', detalles: dets});
     }
@@ -422,7 +434,7 @@ export default class CrearCotizacion extends React.Component {
             })
 
             let data = await res.json()
-            item.id = data.respuesta;
+            item.id = data.id;
             let detsItem = [...this.state.detalles];
             let index = detsItem.indexOf(detsItem);
             detsItem[index] = item
@@ -628,7 +640,6 @@ export default class CrearCotizacion extends React.Component {
 
     async onBlurCantidad(e, item) {
         this.setState({load: true});
-        const items = [...this.state.detalles]
         await this.updateCotizacion();
         await this.updateDetCotizacion(item)
         this.setState({load: false});
@@ -688,6 +699,7 @@ export default class CrearCotizacion extends React.Component {
         for (let i = 0; i < productos.length; i++) {
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].precioVenta = itemCalculado.PrecioVenta
         }
         this.setState({dataProductos: {productos: productos}})
     }

@@ -48,8 +48,7 @@ export default class DetalleCotizaciones extends React.Component {
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>
                                                     <strong>
-                                                        <p className="fw-bolder"
-                                                           style={{color: "#01a59c"}}>
+                                                        <p className="fw-bolder">
                                                             {det.descripcion} {det.unidadMedida}
                                                         </p>
                                                     </strong>
