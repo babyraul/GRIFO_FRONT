@@ -1,8 +1,7 @@
 import React from "react";
-import {BOLETA, decimalAdjust, FACTURA, ICBPER, IGV, TIPO_STOCK, VALE} from "../../Global";
+import {BOLETA, calcularTotales, decimalAdjust, FACTURA, ICBPER, IGV, TIPO_STOCK, VALE} from "../../Global";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
 import ListaProductosPreventa from "../../componentes/Preventas/ListaProductosPreventa";
-import DetallesProductoPreventa from "../../componentes/Preventas/DetallesProductoPreventa";
 import ModalCliente from "../../componentes/clientes/ClienteModal";
 import ClienteNuevo from "../../componentes/clientes/ClientesNuevo";
 import Modal from "../../componentes/Modal";
@@ -12,9 +11,11 @@ import {
     FindPrecioEspecial,
     FindPrecioFamiliar, FindPrecioMenor,
     FindPrecioPorMayor,
-    GetPrecioCosto
+    GetPrecioCosto, getPrecioPorMayor
 } from "../../componentes/Preventas/PreciosPreventa";
-import {calcTotalDetVenta} from "../../helpers/calcularVenta";
+import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import $ from "jquery";
+import DetalleCotizaciones from "../../componentes/Cotizaciones/DetalleCotizaciones";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -88,7 +89,7 @@ export default class CrearCotizacion extends React.Component {
         ]).then(() => this.newCotizacion())
     }
 
-    newCotizacion = async () => {
+    async newCotizacion() {
         this.setState({loading: true, error: null});
         let cotizaId = window.localStorage.getItem('cotizacionId')
         if (cotizaId) {
@@ -98,21 +99,16 @@ export default class CrearCotizacion extends React.Component {
             try {
                 const response = await fetch(`/api/cotizaciones/detalles/${cotizaId}`);
                 const data = await response.json();
-                let detsProd = data.respuesta.map(dp => ({
+                let detsProd = data.dets.map(dp => ({
                     ...dp,
-                    mensaje: "",
-                    PrecioVenta: dp.PrecioVenta,
+                    PrecioVenta: dp.precioVenta,
                     IdTipoStock: dp.IdTipoStock,
-                    IdPrecioPlantilla: dp.IdPrecioPlantilla,
-                    Simbolo: dp.Simbolo,
                     Tributos: dp.Tributos,
                     TasaISC: dp.TasaISC,
                     PrecioEspecial: FindPrecioEspecial([], dp),
                     PrecioFamiliar: FindPrecioFamiliar([], dp),
                     PrecioCosto: GetPrecioCosto([], dp),
                     PrecioMenor: FindPrecioMenor([], dp),
-                    checked: dp.Gratuito === 1,
-                    IdUnidad: dp.IdUnidad,
                     oldPrecios: [],
                 }))
                 this.montoTotalDetalle(detsProd)
@@ -125,9 +121,24 @@ export default class CrearCotizacion extends React.Component {
 
     }
 
+    montoTotalDetalle(items) {
+        const itemsTmp = [...items];
+        const totales = calcularTotales(itemsTmp);
+        this.setState({
+            Gravado: extractTwoDecimalsForNumber(decimalAdjust('floor', totales.gravados, -3)),
+            Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
+            Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
+            IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
+            totalMonto: totales.totalRedondeado,
+            ICBPERPreventa: extractTwoDecimalsForNumber(totales.icbper),
+            redondeo: totales.redondeo
+        })
+    }
+
     async createCotizacion() {
         try {
-            let res = await fetch("/api/preVentas/add", {
+            let res = await fetch("/api/cotizaciones/", {
                 method: "POST",
                 body: JSON.stringify({
                     IdCliente: this.state.IdCliente,
@@ -147,9 +158,7 @@ export default class CrearCotizacion extends React.Component {
             if (res.ok) {
                 let data = await res.json();
                 window.localStorage.setItem('cotizacionId', data.id);
-                this.setState({
-                    cotizacionId: data.id
-                })
+                this.setState({cotizacionId: data.id})
             } else
                 this.setState({error: "Error en la petición"})
 
@@ -171,43 +180,57 @@ export default class CrearCotizacion extends React.Component {
         this.setState({load: true});
         const items = [...this.state.detalles]
         const i = items.indexOf(item)
-        items[i].Cantidad++
+        items[i].cantidad++
         FindPrecioPorMayor([], items[i])
-        items[i].Total = calcTotalDetVenta(items[i].Cantidad, items[i].PrecioVenta);
+        items[i].total = calcTotalDetVenta(items[i].cantidad, items[i].precioVenta);
         this.setState({detalles: items})
         this.montoTotalDetalle(items)
-        await this.ActualizarPreventaMontoInDB();
-        await this.ActualizarDetallePreventa(item)
-        await this.ActualizarStockComprometidoPreventa(item, 1)
+        await this.updateCotizacion();
+        await this.updateDetCotizacion(item)
         this.setState({load: false});
     }
 
-
-    async ActualizarPreventaMontoInDB() {
+    async updateCotizacion() {
         try {
-            let res = await fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.newPreventaId}`, {
+            await fetch(`/api/cotizaciones/${this.state.cotizacionId}`, {
                 method: "PUT",
                 body: JSON.stringify({
-                    Total: this.state.totalMonto
+                    total: this.state.totalMonto
                 }),
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
             })
-
-            if (res.status >= 400)
-                await this.generarOtraVenta(this.state.newPreventaId);
-            else {
-                let json = await res.json();
-                if (!json.status) await this.generarOtraVenta(this.state.newPreventaId);
-            }
-
         } catch (error) {
             this.setState({loading: false, error: error});
         }
     }
 
+    async updateDetCotizacion(item) {
+        try {
+            await fetch(`/api/cotizaciones/detalles/${item.id}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    idCotizacion: item.idCotizacion,
+                    cantidad: item.cantidad,
+                    total: item.total,
+                    precioVenta: item.precioVenta,
+                    valorUnitario: item.valorUnitario,
+                    idAfectacionIgv: item.idAfectacionIgv,
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    }
 
     async getRUSS() {
         this.setState({loading: true, error: null});
@@ -278,6 +301,99 @@ export default class CrearCotizacion extends React.Component {
         }
     }
 
+    async AddProductoInList(item) {
+        this.setState({load: true});
+        $("#InputBuscarProd").focus();
+        let detalles = [...this.state.detalles];
+        let tmpDetails = [];
+        let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
+
+        if (itemFounded) {
+            itemFounded.cantidad++;
+            FindPrecioPorMayor([], itemFounded)
+            itemFounded.total = calcTotalDetVenta(itemFounded.cantidad, itemFounded.precioVenta);
+        } else {
+            tmpDetails = detalles.map(dp => ({
+                ...dp,
+                cantidad: dp.cantidad,
+                precioVenta: dp.precioVenta,
+                total: dp.total,
+                id: dp.id,
+                Tributos: dp.Tributos,
+                PrecioEspecial: FindPrecioEspecial([], dp),
+                PrecioFamiliar: FindPrecioFamiliar([], dp),
+                PrecioCosto: GetPrecioCosto([], dp),
+                PrecioMenor: FindPrecioMenor([], dp),
+                precioMayor: getPrecioPorMayor([], dp),
+                oldPrecios: dp.oldPrecios,
+                initialAfectGrat: item.idAfectacionIgv
+            }))
+            FindPrecioPorMayor([], item)
+            tmpDetails.push({
+                ...item,
+                cantidad: 1,
+                precioVenta: item.precioVenta,
+                total: item.precioVenta,
+                id: "",
+                Tributos: item.Tributos,
+                PrecioEspecial: FindPrecioEspecial([], item),
+                PrecioFamiliar: FindPrecioFamiliar([], item),
+                PrecioCosto: GetPrecioCosto([], item),
+                PrecioMenor: FindPrecioMenor([], item),
+                precioMayor: getPrecioPorMayor([], item),
+                oldPrecios: [item.precioVenta],
+                initialAfectGrat: item.idAfectacionIgv
+            })
+        }
+
+        let dets = itemFounded ? detalles : tmpDetails;
+        let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
+
+        if (!itemFounded)
+            await this.addDetCotizacion(targetItem)
+
+        await this.updateCotizacion();
+        await this.updateDetCotizacion(targetItem)
+        this.montoTotalDetalle(dets)
+        this.setState({load: false, buscar: '', detalles: dets});
+    }
+
+    async addDetCotizacion(item) {
+        try {
+            let res = await fetch("/api/cotizaciones/detalles", {
+                method: "POST",
+                body: JSON.stringify({
+                    idCotizacion: this.state.cotizacionId,
+                    cantidad: item.cantidad,
+                    total: item.total,
+                    idStock: item.idStock,
+                    idPresentacion: item.idPresentacion,
+                    idAfectacionIgv: item.idAfectacionIgv,
+                    precioVenta: item.precioVenta,
+                    tipoCambio: item.tipoCambio,
+                    idAlmacen: item.idAlmacen,
+                    valorUnitario: item.valorUnitario
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+
+            let data = await res.json()
+            item.id = data.respuesta;
+            let detsItem = [...this.state.detalles];
+            let index = detsItem.indexOf(detsItem);
+            detsItem[index] = item
+            this.setState({detalles: detsItem})
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
 
     render() {
         return (
@@ -337,12 +453,12 @@ export default class CrearCotizacion extends React.Component {
                                 }
                             </div>
 
-                            <DetallesProductoPreventa
+                            <DetalleCotizaciones
                                 load={this.state.load}
-                                conStockChecked={this.state.checkfiltroTipoStock}
+                                conStockChecked={true}
                                 detalles={this.state.detalles}
                                 onSecretKeyPress={this.onSecretKeyPress}
-                                venderConListaPrecios={this.state.venderConListaPrecios}
+                                venderConListaPrecios={true}
                                 PrecioChange={this.PrecioChange}
                                 InputCantidadDetalleChange={this.InputCantidadDetalleChange}
                                 InputPrecioVentaChange={this.InputPrecioVentaChange}
