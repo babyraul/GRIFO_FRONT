@@ -349,7 +349,7 @@ export default class CrearCotizacion extends React.Component {
         $("#InputBuscarProd").focus();
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
-        let itemFounded = detalles.find(i => (i.idPresentacion === item.idPresentacion));
+        let itemFounded = detalles.find(i => (String(i.IdPresentacion) === String(item.IdPresentacion)));
 
         if (itemFounded) {
             itemFounded.cantidad++;
@@ -374,6 +374,8 @@ export default class CrearCotizacion extends React.Component {
                 tipoCambio: dp.TipoCambio,
                 initialAfectGrat: item.idAfectacionIgv,
                 idAlmacen: dp.IdAlmacen,
+                idAfectacionIgv: dp.IdAfectacionIgv,
+                valorUnitario: dp.ValorUnitario,
             }))
             FindPrecioPorMayor([], item)
             tmpDetails.push({
@@ -394,11 +396,15 @@ export default class CrearCotizacion extends React.Component {
                 initialAfectGrat: item.idAfectacionIgv,
                 tipoCambio: item.TipoCambio,
                 idAlmacen: item.IdAlmacen,
+                idAfectacionIgv: item.IdAfectacionIgv,
+                valorUnitario: item.ValorUnitario,
             })
         }
 
         let dets = itemFounded ? detalles : tmpDetails;
         let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
+
+        this.montoTotalDetalle(dets)
 
         if (itemFounded)
             await this.updateDetCotizacion(targetItem)
@@ -406,8 +412,6 @@ export default class CrearCotizacion extends React.Component {
             await this.addDetCotizacion(targetItem)
 
         await this.updateCotizacion();
-
-        this.montoTotalDetalle(dets)
         this.setState({load: false, buscar: '', detalles: dets});
     }
 
