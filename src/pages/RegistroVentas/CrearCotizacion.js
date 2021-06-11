@@ -1,7 +1,7 @@
 import React from "react";
 import {
     BOLETA,
-    calcularTotales, calculateCotizaciones,
+    calculateCotizaciones,
     decimalAdjust,
     FACTURA,
     ICBPER,
@@ -109,6 +109,8 @@ export default class CrearCotizacion extends React.Component {
         this.AliasChange = this.AliasChange.bind(this);
         this.AddProductoInList = this.AddProductoInList.bind(this);
         this.InputCantidadDetalleChange = this.InputCantidadDetalleChange.bind(this);
+        this.precioVentaChange = this.precioVentaChange.bind(this);
+        this.InputPrecioVentaChange = this.InputPrecioVentaChange.bind(this);
     }
 
     async componentDidMount() {
@@ -153,6 +155,7 @@ export default class CrearCotizacion extends React.Component {
                     PrecioCosto: GetPrecioCosto([], dp),
                     PrecioMenor: FindPrecioMenor([], dp),
                     oldPrecios: [],
+                    precioMayor: getPrecioPorMayor([], dp),
                 }))
                 this.montoTotalDetalle(detsProd)
                 this.setState({detalles: detsProd})
@@ -228,8 +231,8 @@ export default class CrearCotizacion extends React.Component {
         items[i].total = calcTotalDetVenta(items[i].cantidad, items[i].precioVenta);
         this.setState({detalles: items})
         this.montoTotalDetalle(items)
-        await this.updateCotizacion();
         await this.updateDetCotizacion(item)
+        await this.updateCotizacion();
         this.setState({load: false});
     }
 
@@ -534,7 +537,7 @@ export default class CrearCotizacion extends React.Component {
 
     onSecretKeyPress(event, detItem) {
         if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
-            this.findPrecioUnitario(detItem, detItem.precioMayor.Precio, "Mayor")
+            this.findPrecioUnitario(detItem, detItem.precio, "Mayor")
     }
 
     async findPrecioUnitario(item, value, precioSelectedText) {
@@ -549,16 +552,16 @@ export default class CrearCotizacion extends React.Component {
         let newItem = listaItems[key];
         const precio = item.precios.find(p => p.NombrePrecio.includes(precioSelectedText));
 
-        newItem.precio = precio ? precio.precio : 0
-        newItem.precioVenta = precio ? precio.precioVenta : 0
-        newItem.valorUnitario = precio ? precio.valorUnitario : 0;
+        newItem.precio = precio ? precio.Precio : 0
+        newItem.precioVenta = precio ? precio.Precio : 0
+        newItem.valorUnitario = precio ? precio.ValorUnitario : 0;
         newItem.total = calcTotalDetVenta(listaItems[key].cantidad, newItem.precioVenta)
         listaItems[key] = newItem;
 
         this.setState({detalles: listaItems})
         await this.montoTotalDetalle(listaItems)
-        await this.updateCotizacion();
         await this.updateDetCotizacion(listaItems[key])
+        await this.updateCotizacion();
     }
 
     PrecioChange(e, item) {
@@ -596,6 +599,18 @@ export default class CrearCotizacion extends React.Component {
         this.setState({detalles: listaItems})
     }
 
+
+    getItemCalculo(item) {
+        return {
+            "PrecioVenta": item.PrecioVenta,
+            "Tributos": item.Tributos,
+            "TasaISC": item.TasaISC,
+            "Cantidad": item.Cantidad,
+            "Gratuito": item.Gratuito,
+            "Descuento": item.Descuento
+        }
+    }
+
     async RestarCantidadDet(item) {
         this.setState({load: true});
 
@@ -608,8 +623,8 @@ export default class CrearCotizacion extends React.Component {
 
             this.setState({detalles: items})
             this.montoTotalDetalle(items)
-            await this.updateCotizacion();
             await this.updateDetCotizacion(item)
+            await this.updateCotizacion();
         }
         this.setState({load: false});
     }
@@ -622,8 +637,8 @@ export default class CrearCotizacion extends React.Component {
         this.setState({detalles: detsVenta})
 
         this.montoTotalDetalle(detsVenta)
-        await this.updateCotizacion();
         await this.removeDetCotizacion(item)
+        await this.updateCotizacion();
         this.setState({load: false});
     }
 
@@ -664,8 +679,8 @@ export default class CrearCotizacion extends React.Component {
         } else {
             this.setState({load: true});
             this.montoTotalDetalle(this.state.detalles)
-            await this.updateCotizacion();
             await this.updateDetCotizacion(item);
+            await this.updateCotizacion();
             this.setState({load: false});
         }
     }
@@ -698,7 +713,7 @@ export default class CrearCotizacion extends React.Component {
         this.TraerClientePorDoc(cliente.NroTipoDocumento)
     }
 
-    TributosInProductos = async (prods) => {
+    async TributosInProductos(prods) {
         let productos = [...prods];
         for (let i = 0; i < productos.length; i++) {
             const itemCalculado = setPreciosYDescuento(productos[i])
