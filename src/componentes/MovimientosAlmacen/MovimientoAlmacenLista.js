@@ -111,12 +111,9 @@ class MovimientoAlmacenLista extends React.Component {
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
 
-    componentWillUnmount() {
-        clearInterval(this.intervalId);
-    }
 
     handleClickNuevo = async (e) => {
-        window.sessionStorage.clear();
+        window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -379,6 +376,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleCloseModal = (e) => {
+        window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: false
         })
@@ -440,7 +438,6 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/movimientosalmacen/detallema/${idma}`);
             const data = await response.json();
-            console.log("detalle", data[1])
             this.setState({
                 detma: data[1]
             })
