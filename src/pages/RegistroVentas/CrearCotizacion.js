@@ -728,7 +728,8 @@ export default class CrearCotizacion extends React.Component {
 
         let payload = {
             estado: "GENERADO",
-            fechaEmision: moment(new Date()).format("YYYY-MM-DD HH:mm")
+            fechaEmision: moment(new Date()).format("YYYY-MM-DD HH:mm"),
+            descripcion: this.state.Alias || ""
         }
         let res = await fetch(`/api/cotizaciones/update/${this.state.cotizacionId}`, {
             method: "PUT",

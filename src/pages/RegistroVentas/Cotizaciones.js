@@ -3,7 +3,17 @@ import moment from "moment";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
-import {decimalAdjust} from "../../Global";
+import {calculateCotizaciones, decimalAdjust} from "../../Global";
+import printA4 from "../../helpers/A4";
+import {
+    FindPrecioEspecial,
+    FindPrecioFamiliar,
+    FindPrecioMenor,
+    GetPrecioCosto, getPrecioPorMayor
+} from "../../componentes/Preventas/PreciosPreventa";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import printTicket from "./Ticket";
+import {warn} from "recharts/lib/util/LogUtils";
 
 export default class Cotizaciones extends React.Component {
 
@@ -15,11 +25,14 @@ export default class Cotizaciones extends React.Component {
             cliente: {},
             isLoading: false,
             cotizaciones: [],
+            extImg: 'png'
         }
 
         this.onChangeCliente = this.onChangeCliente.bind(this);
         this.onChangeFecha = this.onChangeFecha.bind(this);
         this.fetchCotizaciones = this.fetchCotizaciones.bind(this);
+        this.onPrintPdf = this.onPrintPdf.bind(this);
+        this.onPrintTicket = this.onPrintTicket.bind(this);
     }
 
     searchClients(query) {
@@ -59,11 +72,84 @@ export default class Cotizaciones extends React.Component {
         const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}&idCliente=${idCliente}&estado=GENERADO`;
         let resCotizaciones = await fetch(`/api/cotizaciones/?${query}`);
         let data = await resCotizaciones.json();
-        this.setState({isLoading: false, cotizaciones: data.cots})
+        this.setState({isLoading: false, cotizaciones: data.cots, extImg: data.extImg})
     }
 
     onDetalleCotizacion(cotizacion) {
         this.props.history.push(`/cotizaciones/detalle/${cotizacion.id}`)
+    }
+
+    onExportarCotizacion(cotizacion) {
+
+    }
+
+    async onPrintPdf(cotizacion) {
+        this.setState({isLoading: true})
+        const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
+        await printA4(detsProd, venta, this.state.extImg);
+        this.setState({isLoading: false})
+    }
+
+    async onPrintTicket(cotizacion) {
+        this.setState({isLoading: true})
+        const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
+        await printTicket(detsProd, venta, this.state.extImg);
+        this.setState({isLoading: false})
+    }
+
+    onSendEmail(cotizacion) {
+
+    }
+
+    async fetchAndMappData(cotizacion) {
+        let res = await fetch(`/api/cotizaciones/detalles/${cotizacion.id}`)
+        let data = await res.json();
+        let detsProd = data.dets.map((dp, i) => ({
+            ...dp,
+            PrecioVenta: dp.precioVenta,
+            IdTipoStock: dp.IdTipoStock,
+            Tributos: dp.Tributos,
+            TasaISC: dp.TasaISC,
+            PrecioEspecial: FindPrecioEspecial([], dp),
+            PrecioFamiliar: FindPrecioFamiliar([], dp),
+            PrecioCosto: GetPrecioCosto([], dp),
+            PrecioMenor: FindPrecioMenor([], dp),
+            oldPrecios: [],
+            precioMayor: getPrecioPorMayor([], dp),
+            Cantidad: dp.cantidad,
+            Total: dp.total,
+            Importe: dp.total,
+            Unidad: dp.unidadMedida,
+            Descuento: 0,
+            Indice: i + 1,
+        }))
+
+        const totales = calculateCotizaciones(detsProd);
+
+        let venta = {
+            ...cotizacion,
+            FechaEmision: cotizacion.fechaEmision,
+            RazonSocial: cotizacion.razonSocial,
+            Descripcion: "Cotización",
+            Serie: cotizacion.serie,
+            NumeroComprobante: cotizacion.id,
+            Redondeo: totales.redondeo,
+            Gravadas: totales.gravados,
+            Exoneradas: totales.exonerados,
+            Inafectas: totales.inafectos,
+            ICBPER: totales.icbper,
+            IGV: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            Exportacion: 0,
+            Total: totales.total,
+            Direccion: cotizacion.Direccion || "",
+            Gratuitas: 0,
+            ISC: 0,
+            IVAP: 0,
+            DescuentoTotal: 0,
+            TotalRedondeo: totales.totalRedondeado,
+        }
+
+        return [venta, detsProd];
     }
 
     render() {
@@ -104,7 +190,10 @@ export default class Cotizaciones extends React.Component {
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm">
-                        <button onClick={this.fetchCotizaciones} className="btn btn-outline-primary">Filtrar</button>
+                        <button onClick={this.fetchCotizaciones} disabled={this.state.isLoading}
+                                className="btn btn-outline-primary">
+                            Filtrar
+                        </button>
                     </div>
                     <div className="col-sm">
                         <a className="float-right" href="#" onClick={e => {
@@ -116,7 +205,7 @@ export default class Cotizaciones extends React.Component {
                     </div>
                 </div>
 
-                <div className="row">
+                <div className="row mt-3">
                     <div className="col-sm-12">
                         <ReactTable
                             data={this.state.cotizaciones}
@@ -126,11 +215,11 @@ export default class Cotizaciones extends React.Component {
                                     columns: [
                                         {
                                             Header: "Serie-Correlativo",
-                                            id: "serie",
-                                            width: "80",
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["id"]}),
-                                            filterable: true,
-                                            Cell: (d) => `C-${d.original.id}`
+                                            id: "serieNum",
+                                            width: "180",
+                                            accessor: d => d.serieNum,
+                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["serieNum"]}),
+                                            filterable: true
                                         },
                                         {
                                             Header: "Cliente",
@@ -149,32 +238,31 @@ export default class Cotizaciones extends React.Component {
 
                                         },
                                         {
-                                            Header: "Abreviatura",
-                                            id: "Abreviatura",
-                                            width: "100",
-                                            accessor: d => d.Abreviatura,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["Abreviatura"]}),
-                                            filterable: false
-                                        },
-                                        {
-                                            Header: "Simbolo",
-                                            id: "Simbolo",
-                                            width: "100",
-                                            accessor: d => d.Simbolo,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["Simbolo"]}),
-                                            filterable: false
-                                        },
-                                        {
                                             Header: "Acciones",
-                                            width: "300",
+                                            width: "400",
                                             filterable: false,
                                             Cell: (d) => {
                                                 return (
-                                                    <div>
+                                                    <div className="btn btn-group">
                                                         <button onClick={() => this.onDetalleCotizacion(d.original)}
-                                                                className="btn btn-outline-secondary"
+                                                                className="btn btn-outline-info"
                                                                 disabled={this.state.isLoading}>
                                                             Detalle
+                                                        </button>
+                                                        <button onClick={() => this.onPrintPdf(d.original)}
+                                                                className="btn btn-outline-danger"
+                                                                disabled={this.state.isLoading}>
+                                                            PDF
+                                                        </button>
+                                                        <button onClick={() => this.onPrintTicket(d.original)}
+                                                                className="btn btn-outline-dark"
+                                                                disabled={this.state.isLoading}>
+                                                            Ticket
+                                                        </button>
+                                                        <button onClick={() => this.onSendEmail(d.original)}
+                                                                className="btn btn-outline-secondary"
+                                                                disabled={this.state.isLoading}>
+                                                            Eviar Correo cliente
                                                         </button>
                                                     </div>
                                                 )
