@@ -81,20 +81,23 @@ class MovimientoAlmacenForm extends React.Component {
 
                     <ul className="nav nav-tabs" id="pills-tab" role="tablist">
                         <li className="nav-item">
-                            <a className="nav-link active" id="pills-proveedor-tab" data-toggle="pill"
+                            <a className={`nav-link ${this.props.activeItems ? '' : 'active'}`} id="pills-proveedor-tab"
+                               data-toggle="pill"
                                href="#pills-proveedor" role="tab" aria-controls="pills-proveedor" aria-selected="true">Datos
                                 Movimiento Almacen</a>
                         </li>
                         <li className="nav-item">
-                            <a className={this.props.accion === 'Editar' ? "nav-link" : "nav-link disabled"}
+                            <a className={this.props.accion === 'Editar' ? (this.props.activeItems ? "nav-link active" : "nav-link") : "nav-link disabled"}
                                id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab"
                                aria-controls="pills-items" aria-selected="false">Lista de Items</a>
                         </li>
                     </ul>
 
                     <div className="tab-content" id="pills-tabContent">
-                        <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel"
-                             aria-labelledby="pills-proveedor-tab">
+                        <div
+                            className={this.props.activeItems ? 'tab-pane p-3' : 'tab-pane fade show active p-3'}
+                            id="pills-proveedor" role="tabpanel"
+                            aria-labelledby="pills-proveedor-tab">
 
                             <div className="form-row">
                                 <div className="form-group col-md-2">
@@ -270,8 +273,10 @@ class MovimientoAlmacenForm extends React.Component {
 
                         </div>
 
-                        <div className="tab-pane fade p-3" id="pills-items" role="tabpanel"
-                             aria-labelledby="pills-items-tab">
+                        <div
+                            className={this.props.activeItems ? 'tab-pane fade show active p-3' : 'tab-pane p-3'}
+                            id="pills-items" role="tabpanel"
+                            aria-labelledby="pills-items-tab">
                             <div className="form-row">
                                 <div className="col-sm-12">
                                     <label>Elejir Item</label>

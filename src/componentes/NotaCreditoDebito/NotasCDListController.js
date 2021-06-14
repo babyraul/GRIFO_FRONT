@@ -61,7 +61,6 @@ class NotasCDListController extends React.Component {
         try {
             const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}?idNc=${idNc}`);
             const rpta = await response.json();
-            console.log("rpta ", rpta)
 
             if (rpta.ok) {
                 await this.getListaNotasCD(IdRegistroVentas)

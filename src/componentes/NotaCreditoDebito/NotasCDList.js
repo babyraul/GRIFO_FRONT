@@ -41,7 +41,7 @@ class NotasCDList extends React.Component {
     }
 
     handleSendSUNAT = async (rowsel) => {
-        await this.props.sendxml(rowsel.IdRegistroVenta)
+        await this.props.sendxml(rowsel.IdRegistroVenta, rowsel.idNc)
     }
 
     handleDelete = (e) => {

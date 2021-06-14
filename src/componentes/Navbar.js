@@ -14,12 +14,17 @@ const ProfileView = ({Usuario, Nombres, RazonSocial, idSucursal}) => {
     const history = useHistory();
     const [sucursal, setSucursal] = useState({});
 
-    useEffect(async () => {
-        let res = await fetch(`/api/menus/sucursal?idSucursal=${idSucursal}`)
-        if (res.ok) {
-            let data = await res.json();
-            setSucursal(data.sucursal);
+    useEffect(() => {
+
+        async function getSucursal() {
+            let res = await fetch(`/api/menus/sucursal?idSucursal=${idSucursal}`)
+            if (res.ok) {
+                let data = await res.json();
+                setSucursal(data.sucursal);
+            }
         }
+
+        getSucursal();
     }, [])
 
     const handleLogOut = async () => {
