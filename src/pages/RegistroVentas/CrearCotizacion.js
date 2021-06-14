@@ -36,6 +36,8 @@ import {
     notificationNoHayProducto,
 } from "../../componentes/Preventas/PreVentaNotify";
 import Noty from "noty";
+import moment from "moment";
+import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -111,6 +113,7 @@ export default class CrearCotizacion extends React.Component {
         this.InputCantidadDetalleChange = this.InputCantidadDetalleChange.bind(this);
         this.precioVentaChange = this.precioVentaChange.bind(this);
         this.InputPrecioVentaChange = this.InputPrecioVentaChange.bind(this);
+        this.saveCotizacion = this.saveCotizacion.bind(this);
     }
 
     async componentDidMount() {
@@ -120,7 +123,6 @@ export default class CrearCotizacion extends React.Component {
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.newCotizacion())
     }
-
 
     handleOpenModal() {
         this.setState({
@@ -599,7 +601,6 @@ export default class CrearCotizacion extends React.Component {
         this.setState({detalles: listaItems})
     }
 
-
     getItemCalculo(item) {
         return {
             "PrecioVenta": item.PrecioVenta,
@@ -721,6 +722,27 @@ export default class CrearCotizacion extends React.Component {
             productos[i].precioVenta = itemCalculado.PrecioVenta
         }
         this.setState({dataProductos: {productos: productos}})
+    }
+
+    async saveCotizacion() {
+
+        let payload = {
+            estado: "GENERADO",
+            fechaEmision: moment(new Date()).format("YYYY-MM-DD HH:mm")
+        }
+        let res = await fetch(`/api/cotizaciones/update/${this.state.cotizacionId}`, {
+            method: "PUT",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        if (res.ok) {
+            window.localStorage.removeItem('cotizacionId')
+            this.props.history.push("/cotizaciones")
+        } else
+            notificarError("No se pudo actualizar la cotización.")
     }
 
     render() {
@@ -894,7 +916,7 @@ export default class CrearCotizacion extends React.Component {
                                 disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
                                 className="generar__boton btn btn-success"
                                 type="submit"
-                                onClick={() => this.props.history.push("/cotizaciones")}
+                                onClick={this.saveCotizacion}
                             >
                                 Crear
                                 {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}

@@ -1228,7 +1228,7 @@ class PreVentaEdit extends React.Component {
         let res = await fetch(`/api/preVentas/status-preventa?idPreventa=${idPreventa}`);
         let json = await res.json();
         if (res.status === 404) {
-            window.localStorage.clear();
+            window.localStorage.removeItem('idPreventa');
             window.location.reload();
         }
         return json.Estado;

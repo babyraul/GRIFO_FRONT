@@ -120,6 +120,7 @@ import ProcessVale from "./pages/RegistroVentas/ProcessVale";
 import Creditos from "./pages/Creditos";
 import Cotizaciones from "./pages/RegistroVentas/Cotizaciones";
 import CrearCotizacion from "./pages/RegistroVentas/CrearCotizacion";
+import DetalleCotizacion from "./componentes/Cotizaciones/DetalleCotizacion";
 
 
 const Sesion = ({children}) => {
@@ -241,7 +242,9 @@ function App() {
                         <RouterConLogin path="/creditos" component={Creditos}/>
 
                         <RouterConLogin path="/cotizaciones/crear" component={CrearCotizacion}/>
-                        
+
+                        <RouterConLogin path="/cotizaciones/detalle/:id" component={DetalleCotizacion}/>
+
                         <RouterConLogin path="/cotizaciones" component={Cotizaciones}/>
                     </Switch>
                 </Sesion>
