@@ -167,21 +167,24 @@ export default class Cotizaciones extends React.Component {
 
     async sendEmail(e) {
         e.preventDefault();
-        this.setState({isLoading: true})
-        const [venta, detsProd] = await this.fetchAndMappData(this.state.selectedCot);
-        let data = await this.getDataForSend(detsProd, venta);
-        let res = await fetch('/api/cotizaciones/send', {
-            method: 'post',
-            headers: {
-                "Accept": "application/json",
-            },
-            body: data
-        })
-        if (res.ok)
-            notificarMsg('Se está enviando el correo.', 'success')
-        else
-            notificarError('Ha ocurrido un error al momento de enviar el correo.')
-        this.setState({isLoading: false, showEmailModal: false})
+        if (this.state.email && this.state.email.length) {
+            this.setState({isLoading: true})
+            const [venta, detsProd] = await this.fetchAndMappData(this.state.selectedCot);
+            let data = await this.getDataForSend(detsProd, venta);
+            let res = await fetch('/api/cotizaciones/send', {
+                method: 'post',
+                headers: {
+                    "Accept": "application/json",
+                },
+                body: data
+            })
+            if (res.ok)
+                notificarMsg('Se está enviando el correo.', 'success')
+            else
+                notificarError('Ha ocurrido un error al momento de enviar el correo.')
+            this.setState({isLoading: false, showEmailModal: false})
+        } else
+            notificarError('Debe ingresar un email.')
     }
 
 

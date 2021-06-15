@@ -184,9 +184,9 @@ export function getApiDniStrategies() {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
                 return {
-                    "nombres": data.name.split(' '),
-                    "apPaterno": data.first_name,
-                    "apMaterno": data.last_name,
+                    "nombres": data.data.nombres.split(' '),
+                    "apPaterno": data.data.apellido_paterno,
+                    "apMaterno": data.data.apellido_materno,
                 };
             }
         },
