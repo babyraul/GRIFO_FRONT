@@ -4,7 +4,7 @@ import AsyncSelect from "react-select/async/dist/react-select.esm";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
 import {calculateCotizaciones, decimalAdjust} from "../../Global";
-import printA4 from "../../helpers/A4";
+import printA4, {crearDocPDF} from "../../helpers/A4";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -14,6 +14,8 @@ import {
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import printTicket from "./Ticket";
 import {warn} from "recharts/lib/util/LogUtils";
+import Modal from "../../componentes/Modal";
+import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 
 export default class Cotizaciones extends React.Component {
 
@@ -25,7 +27,10 @@ export default class Cotizaciones extends React.Component {
             cliente: {},
             isLoading: false,
             cotizaciones: [],
-            extImg: 'png'
+            extImg: 'png',
+            showEmailModal: false,
+            selectedCot: {},
+            email: ""
         }
 
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -33,6 +38,8 @@ export default class Cotizaciones extends React.Component {
         this.fetchCotizaciones = this.fetchCotizaciones.bind(this);
         this.onPrintPdf = this.onPrintPdf.bind(this);
         this.onPrintTicket = this.onPrintTicket.bind(this);
+        this.onCloseModal = this.onCloseModal.bind(this);
+        this.sendEmail = this.sendEmail.bind(this);
     }
 
     searchClients(query) {
@@ -79,9 +86,6 @@ export default class Cotizaciones extends React.Component {
         this.props.history.push(`/cotizaciones/detalle/${cotizacion.id}`)
     }
 
-    onExportarCotizacion(cotizacion) {
-
-    }
 
     async onPrintPdf(cotizacion) {
         this.setState({isLoading: true})
@@ -97,8 +101,8 @@ export default class Cotizaciones extends React.Component {
         this.setState({isLoading: false})
     }
 
-    onSendEmail(cotizacion) {
-
+    openEmailModal(cotizacion) {
+        this.setState({showEmailModal: true, selectedCot: cotizacion, email: cotizacion.CorreoElectronico})
     }
 
     async fetchAndMappData(cotizacion) {
@@ -150,6 +154,45 @@ export default class Cotizaciones extends React.Component {
         }
 
         return [venta, detsProd];
+    }
+
+    onCloseModal() {
+        this.setState({showEmailModal: false})
+    }
+
+    onKeyUpModal(e) {
+        if (e.key === "Escape")
+            this.setState({showEmailModal: false})
+    }
+
+    async sendEmail(e) {
+        e.preventDefault();
+        this.setState({isLoading: true})
+        const [venta, detsProd] = await this.fetchAndMappData(this.state.selectedCot);
+        let data = await this.getDataForSend(detsProd, venta);
+        let res = await fetch('/api/cotizaciones/send', {
+            method: 'post',
+            headers: {
+                "Accept": "application/json",
+            },
+            body: data
+        })
+        if (res.ok)
+            notificarMsg('Se está enviando el correo.', 'success')
+        else
+            notificarError('Ha ocurrido un error al momento de enviar el correo.')
+        this.setState({isLoading: false, showEmailModal: false})
+    }
+
+
+    async getDataForSend(detsProd, venta) {
+        let docpdf = await crearDocPDF(detsProd, venta, this.state.extImg);
+        let blob = await docpdf.output('blob');
+        let data = new FormData();
+        data.append('email', this.state.email);
+        data.append('idCotizacion', this.state.selectedCot.id)
+        data.append('pdf', blob, 'venta_pdf.pdf')
+        return data;
     }
 
     render() {
@@ -204,7 +247,6 @@ export default class Cotizaciones extends React.Component {
                         </a>
                     </div>
                 </div>
-
                 <div className="row mt-3">
                     <div className="col-sm-12">
                         <ReactTable
@@ -259,10 +301,10 @@ export default class Cotizaciones extends React.Component {
                                                                 disabled={this.state.isLoading}>
                                                             Ticket
                                                         </button>
-                                                        <button onClick={() => this.onSendEmail(d.original)}
+                                                        <button onClick={() => this.openEmailModal(d.original)}
                                                                 className="btn btn-outline-secondary"
                                                                 disabled={this.state.isLoading}>
-                                                            Eviar Correo cliente
+                                                            Enviar Correo cliente
                                                         </button>
                                                     </div>
                                                 )
@@ -274,6 +316,23 @@ export default class Cotizaciones extends React.Component {
                         />
                     </div>
                 </div>
+
+                <Modal isOpen={this.state.showEmailModal} onClose={this.onCloseModal} title={"Enviar correo"}
+                       handleKeyUp={this.onKeyUpModal}>
+                    <div style={{width: "300px", height: "100px"}}>
+                        <form method="post">
+                            <div className="form-group">
+                                <input type="email" className="form-control mr-2"
+                                       onChange={e => this.setState({email: e.target.value})}
+                                       value={this.state.email} required="required"/>
+                                <button disabled={this.state.isLoading} onClick={this.sendEmail}
+                                        className="btn btn-primary mt-2 mr-2 mt-2">
+                                    Enviar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </Modal>
 
             </div>
         )

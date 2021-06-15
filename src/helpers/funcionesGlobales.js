@@ -5,7 +5,6 @@ export const enviaremail = async (data, docpdf) => {
     try {
         var blob = await docpdf.output('blob');
 
-        console.log("Data", data);
         // adjuntar blob al formdata
         let form = new FormData();
         form.append('pdf', blob, 'mi.pdf');
