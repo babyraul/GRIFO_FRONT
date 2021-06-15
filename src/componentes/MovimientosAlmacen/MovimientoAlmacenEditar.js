@@ -61,7 +61,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalInafectas: 0
             },
             tipoDoc: '',
-            prod: {}
+            prod: {},
+            activeItems: false,
         }
     }
 
@@ -273,13 +274,10 @@ class MovimientoAlmacenEditar extends React.Component {
             this.state.form.NroDocumentoSunat != '' &&
             this.state.form.nroSerie !== "" && this.state.form.nroSerie.length
         ) {
-            if (this.props.accion == 'Nuevo') {
+            if (this.props.accion == 'Nuevo')
                 await this.crearMovimientoAlmacen();
-            } else {
+            else
                 await this.actualizarMovimientoAlmacen();
-            }
-
-
         } else {
             const r = this.props.accion == 'Nuevo' ? "Crear" : "Actualizar";
             swal({
@@ -289,19 +287,6 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         }
 
-    }
-
-    formatDate = (date, formatstring) => {
-        ////debugger
-        switch (formatstring) {
-            case 'dd-mm-yyyy':
-                return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
-            case 'yyyy-mm-dd':
-                return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-            default:
-                return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
-            // code block
-        }
     }
 
     crearMovimientoAlmacen = async () => {
@@ -330,8 +315,7 @@ class MovimientoAlmacenEditar extends React.Component {
             };
             const response = await fetch(`/api/movimientosalmacen/add/`, config);
             const rpta = await response.json();
-            if (parseInt(rpta[0][0][0].estado) !== -1) // creó correctamente
-            {
+            if (parseInt(rpta[0][0][0].estado) !== -1) {
                 window.sessionStorage.setItem('idMovAlmacen', rpta[0][0][0].estado);
                 this.setState({
                     form: {
@@ -340,6 +324,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     },
                     idMovAlmacen: rpta[0][0][0].estado
                 })
+                this.setState({activeItems: false})
                 await this.listaDetalleMovimientoAlmacen(rpta[0][0][0].estado)
                 await this.props.cambiarAccion('Editar');
 
@@ -367,6 +352,19 @@ class MovimientoAlmacenEditar extends React.Component {
             });
         }
 
+    }
+
+    formatDate = (date, formatstring) => {
+        ////debugger
+        switch (formatstring) {
+            case 'dd-mm-yyyy':
+                return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
+            case 'yyyy-mm-dd':
+                return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+            default:
+                return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
+            // code block
+        }
     }
 
     actualizarMovimientoAlmacen = async () => {
@@ -552,7 +550,6 @@ class MovimientoAlmacenEditar extends React.Component {
             this.setState({prod: {}})
     }
 
-
     handleChangePrecio = (e) => {
         ////debugger
         this.setState({
@@ -583,8 +580,6 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleEliminarItem = (reg) => {
-        //debugger
-        // reg.preventDefault();
         swal({
             title: 'Atención...! ',
             text: `Desea Eliminar el item ${reg.NomProducto}?`,
@@ -615,6 +610,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 });
                 const rpta = await response.json();
                 if (rpta) {
+                    this.setState({activeItems: true})
                     await this.listaDetalleMovimientoAlmacen();
                     swal({
                         title: 'Atención...! ',
@@ -675,6 +671,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
                 const rpta = await response.json();
                 if (rpta[0][0][0].estado == 'Insertado') {
+                    this.setState({activeItems: true})
                     await this.listaDetalleMovimientoAlmacen()
                     swal({
                         title: 'Atención...! ',
@@ -744,7 +741,6 @@ class MovimientoAlmacenEditar extends React.Component {
         })
     }
 
-
     render() {
         if (this.state.error) {
             return `Error: ${this.state.error.message}`;
@@ -800,6 +796,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleEliminarItem={this.handleEliminarItem}
                     handleChangeProveedor={this.handleChangeProveedor}
 
+                    activeItems={this.state.activeItems}
                 />
             </div>
         )
