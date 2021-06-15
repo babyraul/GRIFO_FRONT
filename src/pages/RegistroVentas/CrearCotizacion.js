@@ -770,7 +770,7 @@ export default class CrearCotizacion extends React.Component {
                                 AliasChange={this.AliasChange}
                             />
 
-                            <div className="PreVBuscarProducto">
+                            <div>
                                 <input
                                     type="text"
                                     id="InputBuscarProd"
