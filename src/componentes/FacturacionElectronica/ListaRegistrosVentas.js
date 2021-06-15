@@ -5,6 +5,8 @@ import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
 import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
+import VentaService from "../../services/VentaService";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 class RegistrosVentas extends Component {
     constructor(props) {
@@ -33,6 +35,7 @@ class RegistrosVentas extends Component {
             extImg: 'png',
             isLoading: false,
         };
+        this.ventaService = new VentaService();
         this.handleVerVenta = this.handleVerVenta.bind(this);
         this.handleSavePDFList = this.handleSavePDFList.bind(this);
         this.handleDescargarPDF = this.handleDescargarPDF.bind(this);
@@ -45,6 +48,7 @@ class RegistrosVentas extends Component {
         this.TraerSucursales = this.TraerSucursales.bind(this);
         this.traerFechaBase = this.traerFechaBase.bind(this);
         this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
+        this.onRegresarStock = this.onRegresarStock.bind(this);
     }
 
     componentDidMount() {
@@ -74,21 +78,28 @@ class RegistrosVentas extends Component {
     RestarMontoComoMovimientoSalida = async (objAnular) => {
 
         try {
-            const res = await fetch(`/api/cajas/addMov/anulacionMov`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    IdRegistroVenta: objAnular.cabecera.IdRegistroVenta,
-                    Observacion: "Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante
-                }),
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                }
+            await this.fetchRestarMonto({
+                IdRegistroVenta: objAnular.cabecera.IdRegistroVenta,
+                Serie: objAnular.items[0].Serie,
+                NroComprobante: objAnular.items[0].NroComprobante,
             })
-
         } catch (err) {
 
         }
+    }
+
+    async fetchRestarMonto(data) {
+        await fetch(`/api/cajas/addMov/anulacionMov`, {
+            method: 'POST',
+            body: JSON.stringify({
+                IdRegistroVenta: data.IdRegistroVenta,
+                Observacion: "Anulación del comprobante: " + data.Serie + " - " + data.NroComprobante
+            }),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        })
     }
 
     componentWillUnmount() {
@@ -335,7 +346,7 @@ class RegistrosVentas extends Component {
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
-        if (diferencia >= 1) {
+        if (diferencia > 1) {
             swal({
                 title: `Anulación de Comprobante`,
                 text: `El Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}, tiene Fecha de Emisión ${objAnular.items[0].FechaEmision} y supera el período de envío dentro de los (6) días.`,
@@ -358,7 +369,8 @@ class RegistrosVentas extends Component {
                 this.setState({disableAnularBtn: false})
 
                 if (rpta.ok) {
-                    await this.RestarMontoComoMovimientoSalida(objAnular);
+                    if (!rpta.regresoStock)
+                        await this.RestarMontoComoMovimientoSalida(objAnular);
                     await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
 
                     swal({
@@ -535,12 +547,24 @@ class RegistrosVentas extends Component {
         doc.save("relación_Ventas.pdf");
     }
 
+    async onRegresarStock(venta) {
+        this.setState({isLoading: true})
+        let res = await this.ventaService.restarStock(venta);
+        if (res) {
+            notificarMsg('Se ha restaurado el stock con éxito')
+            await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+        } else
+            notificarError('No se ha podido restaurar el stock')
+        this.setState({isLoading: false})
+    }
+
     render() {
         return (
             <>
                 <div>
                     <RegistrosVentasUI
                         {...this.state}
+                        onRegresarStock={this.onRegresarStock}
                         handlefechaBusquedaChange={this.handlefechaBusquedaChange}
                         disableAnularBtn={this.state.disableAnularBtn}
                         handleVerVenta={this.handleVerVenta}

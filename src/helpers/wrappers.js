@@ -1,0 +1,39 @@
+export async function cfetch(config) {
+    let res = await fetch(config.url, new ConfigBuilder(config).getConfig())
+    if (res.ok || res.status === 400)
+        return await res.json()
+    return null;
+}
+
+class ConfigBuilder {
+
+    constructor(data) {
+        this.data = data;
+        this.config = {}
+    }
+
+    _setHeaders() {
+        if (this.data.headers)
+            this.config['headers'] = this.data.headers;
+        return this;
+    }
+
+    _setMethod() {
+        if (this.data.method)
+            this.config['method'] = this.data.method;
+        return this;
+    }
+
+    _setBody() {
+        if (this.data.body)
+            this.config['body'] = this.data.body;
+        return this;
+    }
+
+    getConfig() {
+        this._setHeaders()
+            ._setBody()
+            ._setMethod()
+        return this.config;
+    }
+}

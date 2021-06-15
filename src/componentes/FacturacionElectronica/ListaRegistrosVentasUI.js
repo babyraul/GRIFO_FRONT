@@ -450,6 +450,15 @@ const RegistrosVentasUI = props => {
 
                                                 {props.isLoading ? null : (
                                                     <button
+                                                        disabled={f.original.regresoStock || f.original.EstadoCE === "Anulado"}
+                                                        onClick={e => props.onRegresarStock(f.original)}
+                                                        className="btn btn-outline-dark">
+                                                        {"-"}
+                                                    </button>
+                                                )}
+
+                                                {props.isLoading ? null : (
+                                                    <button
                                                         className="btn btn-outline-danger fas fa-file-pdf ml-1"
                                                         title="Imprimir PDF"
                                                         onClick={
