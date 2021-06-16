@@ -8,17 +8,15 @@ export const enviaremail = async (data, docpdf) => {
         // adjuntar blob al formdata
         let form = new FormData();
         form.append('pdf', blob, 'mi.pdf');
-        form.append('data', JSON.stringify({tipo: 'CE', data: data}));
+        form.append('data', JSON.stringify(data));
         let config = {
             method: 'POST',
             body: form
         }
-        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-
+        const res = await fetch(`/api/email/send-venta`, config);
         const rpta = res.ok;
 
         if (rpta) {
-            console.log("correo enviado safisfactoriamente...")
             return true;
         }
 
