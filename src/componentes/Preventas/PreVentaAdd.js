@@ -430,7 +430,7 @@ class PreVentaAdd extends React.Component {
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+        let prodVale = this.state.detalles.filter((detalle) => {
             return (
                 detalle.IdTipoStock === 2
             )
@@ -1156,7 +1156,7 @@ class PreVentaAdd extends React.Component {
             dangerMode: true,
             closeOnClickOutside: false
         });
-        window.localStorage.clear();
+        window.localStorage.removeItem('idPreventa');
         if (generarOtra)
             await this.clonePreventa(IdPreventa);
         else
@@ -1175,7 +1175,7 @@ class PreVentaAdd extends React.Component {
     async estadoVenta(idPreventa) {
         let res = await fetch(`/api/preVentas/status-preventa?idPreventa=${idPreventa}`);
         if (res.status === 404) {
-            window.localStorage.clear();
+            window.localStorage.removeItem('idPreventa');
             window.location.reload();
         }
         let json = await res.json();
@@ -1247,7 +1247,7 @@ class PreVentaAdd extends React.Component {
                         })
                             .then(res => res.json())
                             .then(() => {
-                                window.localStorage.clear();
+                                window.localStorage.removeItem('idPreventa');
                                 if (this.state.IdTurno != null) {
                                     this.props.history.push(`/pagos/${IdPreventa}`)
                                 } else {

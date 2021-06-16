@@ -639,12 +639,12 @@ class PreVentaEdit extends React.Component {
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
-        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+        let prodVale = this.state.detalles.filter((detalle) => {
             return (
-                detalle.IdTipoStock == 2
+                detalle.IdTipoStock === 2
             )
         })
-        console.log(prodVale)
+
         switch (IdTipoDocumentoSunat) {
             case 2:
                 if (prodVale.length > 0) {
@@ -1228,7 +1228,7 @@ class PreVentaEdit extends React.Component {
         let res = await fetch(`/api/preVentas/status-preventa?idPreventa=${idPreventa}`);
         let json = await res.json();
         if (res.status === 404) {
-            window.localStorage.clear();
+            window.localStorage.removeItem('idPreventa');
             window.location.reload();
         }
         return json.Estado;

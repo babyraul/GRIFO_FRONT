@@ -184,9 +184,9 @@ export function getApiDniStrategies() {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
                 return {
-                    "nombres": data.name.split(' '),
-                    "apPaterno": data.first_name,
-                    "apMaterno": data.last_name,
+                    "nombres": data.data.nombres.split(' '),
+                    "apPaterno": data.data.apellido_paterno,
+                    "apMaterno": data.data.apellido_materno,
                 };
             }
         },
@@ -200,6 +200,30 @@ export function calcularTotales(items) {
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.Total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.Cantidad * 0.3).reduce((a, b) => a + b, 0);
+
+    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    const redondeo = Math.abs(total - totalRedondeado);
+
+    return {
+        gravados,
+        exonerados,
+        inafectos,
+        gratuitos,
+        icbper,
+        total,
+        totalRedondeado,
+        redondeo
+    }
+}
+
+export function calculateCotizaciones(items) {
+    let esFree = (x) => x.Gratuito === "1" || x.Gratuito === 1 || x.Gratuito === true;
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0) / 1.18
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.total).reduce((a, b) => a + b, 0);
+    const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
+    const icbper = items.filter(i => String(i.idAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.cantidad * 0.3).reduce((a, b) => a + b, 0);
 
     const total = (gravados * 1.18) + exonerados + inafectos + icbper;
     const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
