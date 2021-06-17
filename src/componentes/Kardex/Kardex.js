@@ -171,7 +171,8 @@ class Kardex extends React.Component {
                         this.setState(this.state.dataVentas)
                     ]).then(() => this.calculoTotales())
 
-                    this.setState({displayButton: "inline"})
+                    if (items.length)
+                        this.setState({displayButton: "inline"})
 
                 } catch (error) {
                     this.setState({
@@ -219,89 +220,90 @@ class Kardex extends React.Component {
     }
 
     calculoCostos(items) {
-        //console.log(items)
-        let ultimoCosto = 0
-        items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
-        items[0].CantidadSaldo += items[0].CantidadEntrada
-        items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
-        items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
-        if (isNaN(items[0].CostoUnitarioSaldo)) {
-            items[0].CostoUnitarioSaldo = 0
-        }
-        ultimoCosto = items[0].CostoUnitarioSaldo
+        if (items.length) {
+            let ultimoCosto = 0
+            items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
+            items[0].CantidadSaldo += items[0].CantidadEntrada
+            items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
+            items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
+            if (isNaN(items[0].CostoUnitarioSaldo)) {
+                items[0].CostoUnitarioSaldo = 0
+            }
+            ultimoCosto = items[0].CostoUnitarioSaldo
 
-        for (let i = 1; i < items.length; i++) {
+            for (let i = 1; i < items.length; i++) {
 
-            if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01") {
-                items[i].CostoUnitarioSalida = ultimoCosto
-                items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
-                items[i].CantidadSaldo = items[i - 1].CantidadSaldo - items[i].CantidadSalida
-                items[i].CostoTotalSaldo = items[i - 1].CostoTotalSaldo - items[i].CostoTotalSalida
-                items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
-
-                if (isNaN(items[i].CostoUnitarioSaldo)) {
-                    items[i].CostoUnitarioSaldo = 0
-                }
-                if (items[i].CostoTotalSaldo < 0) {
-                    items[i].CostoTotalSaldo *= -1
-                }
-                if (items[i].CostoUnitarioSaldo < 0) {
-                    items[i].CostoUnitarioSaldo *= -1
-                }
-            } else {
-                items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
-                if (!items[i - 1]) {
-                    items[i].CantidadSaldo = items[i].CantidadEntrada
-                    items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
-                    items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
-                } else {
-                    items[i].CantidadSaldo = items[i].CantidadEntrada + items[i - 1].CantidadSaldo
-                    items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i - 1].CostoTotalSaldo
+                if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01") {
+                    items[i].CostoUnitarioSalida = ultimoCosto
+                    items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
+                    items[i].CantidadSaldo = items[i - 1].CantidadSaldo - items[i].CantidadSalida
+                    items[i].CostoTotalSaldo = items[i - 1].CostoTotalSaldo - items[i].CostoTotalSalida
                     items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+
+                    if (isNaN(items[i].CostoUnitarioSaldo)) {
+                        items[i].CostoUnitarioSaldo = 0
+                    }
+                    if (items[i].CostoTotalSaldo < 0) {
+                        items[i].CostoTotalSaldo *= -1
+                    }
+                    if (items[i].CostoUnitarioSaldo < 0) {
+                        items[i].CostoUnitarioSaldo *= -1
+                    }
+                } else {
+                    items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
+                    if (!items[i - 1]) {
+                        items[i].CantidadSaldo = items[i].CantidadEntrada
+                        items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
+                        items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
+                    } else {
+                        items[i].CantidadSaldo = items[i].CantidadEntrada + items[i - 1].CantidadSaldo
+                        items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i - 1].CostoTotalSaldo
+                        items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+                    }
+                    if (isNaN(items[0].CostoUnitarioSaldo)) {
+                        items[0].CostoUnitarioSaldo = 0
+                    }
+                    if (items[i].CostoTotalSaldo < 0) {
+                        items[i].CostoTotalSaldo *= -1
+                    }
+                    if (items[i].CostoUnitarioSaldo < 0) {
+                        items[i].CostoUnitarioSaldo *= -1
+                    }
+                    ultimoCosto = items[i].CostoUnitarioSaldo
                 }
-                if (isNaN(items[0].CostoUnitarioSaldo)) {
-                    items[0].CostoUnitarioSaldo = 0
-                }
-                if (items[i].CostoTotalSaldo < 0) {
-                    items[i].CostoTotalSaldo *= -1
-                }
-                if (items[i].CostoUnitarioSaldo < 0) {
-                    items[i].CostoUnitarioSaldo *= -1
-                }
-                ultimoCosto = items[i].CostoUnitarioSaldo
             }
         }
     }
 
     calculoTotales = () => {
-
         const lista = this.state.dataVentas.items
+        if (lista.length) {
+            const TotalCantidadEntradas = (total, {CantidadEntrada}) => total + CantidadEntrada
+            const TotalCostoUnitarioEntradas = (total, {CostoUnitarioEntrada}) => total + CostoUnitarioEntrada
+            const TotalCostoTotalEntradas = (total, {CostoTotalEntrada}) => total + CostoTotalEntrada
 
-        const TotalCantidadEntradas = (total, {CantidadEntrada}) => total + CantidadEntrada
-        const TotalCostoUnitarioEntradas = (total, {CostoUnitarioEntrada}) => total + CostoUnitarioEntrada
-        const TotalCostoTotalEntradas = (total, {CostoTotalEntrada}) => total + CostoTotalEntrada
+            const TotalCantidadSalidas = (total, {CantidadSalida}) => total + CantidadSalida
+            const TotalCostoUnitarioSalidas = (total, {CostoUnitarioSalida}) => total + CostoUnitarioSalida
+            const TotalCostoTotalSalidas = (total, {CostoTotalSalida}) => total + CostoTotalSalida
 
-        const TotalCantidadSalidas = (total, {CantidadSalida}) => total + CantidadSalida
-        const TotalCostoUnitarioSalidas = (total, {CostoUnitarioSalida}) => total + CostoUnitarioSalida
-        const TotalCostoTotalSalidas = (total, {CostoTotalSalida}) => total + CostoTotalSalida
+            const TotalCantidadSaldo = (total, {CantidadSaldo}) => total + CantidadSaldo
+            const TotalCostoUnitarioSaldo = (total, {CostoUnitarioSaldo}) => total + CostoUnitarioSaldo
+            const TotalCostoTotalSaldo = (total, {CostoTotalSaldo}) => total + CostoTotalSaldo
 
-        const TotalCantidadSaldo = (total, {CantidadSaldo}) => total + CantidadSaldo
-        const TotalCostoUnitarioSaldo = (total, {CostoUnitarioSaldo}) => total + CostoUnitarioSaldo
-        const TotalCostoTotalSaldo = (total, {CostoTotalSaldo}) => total + CostoTotalSaldo
+            this.setState({
+                TotalCantidadEntradas: lista.reduce(TotalCantidadEntradas, 0),
+                TotalCostoUnitarioEntradas: lista.reduce(TotalCostoUnitarioEntradas, 0),
+                TotalCostoTotalEntradas: lista.reduce(TotalCostoTotalEntradas, 0),
 
-        this.setState({
-            TotalCantidadEntradas: lista.reduce(TotalCantidadEntradas, 0),
-            TotalCostoUnitarioEntradas: lista.reduce(TotalCostoUnitarioEntradas, 0),
-            TotalCostoTotalEntradas: lista.reduce(TotalCostoTotalEntradas, 0),
+                TotalCantidadSalidas: lista.reduce(TotalCantidadSalidas, 0),
+                TotalCostoUnitarioSalidas: lista.reduce(TotalCostoUnitarioSalidas, 0),
+                TotalCostoTotalSalidas: lista.reduce(TotalCostoTotalSalidas, 0),
 
-            TotalCantidadSalidas: lista.reduce(TotalCantidadSalidas, 0),
-            TotalCostoUnitarioSalidas: lista.reduce(TotalCostoUnitarioSalidas, 0),
-            TotalCostoTotalSalidas: lista.reduce(TotalCostoTotalSalidas, 0),
-
-            TotalCantidadSaldo: lista.reduce(TotalCantidadSaldo, 0),
-            TotalCostoUnitarioSaldo: lista.reduce(TotalCostoUnitarioSaldo, 0),
-            TotalCostoTotalSaldo: lista.reduce(TotalCostoTotalSaldo, 0)
-        })
+                TotalCantidadSaldo: lista.reduce(TotalCantidadSaldo, 0),
+                TotalCostoUnitarioSaldo: lista.reduce(TotalCostoUnitarioSaldo, 0),
+                TotalCostoTotalSaldo: lista.reduce(TotalCostoTotalSaldo, 0)
+            })
+        }
     }
 
     render() {
