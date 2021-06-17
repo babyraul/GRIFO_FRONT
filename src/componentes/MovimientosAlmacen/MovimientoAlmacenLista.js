@@ -595,11 +595,12 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     loadMovsAlmacenHandler(e) {
-        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && Object.keys(this.state.almacen)
+        let idAlmacen = Object.keys(this.state.almacen).length ? this.state.almacen.IdSucursal : this.state.IdAlmacen;
+        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && idAlmacen;
         if (!fechasCorrectas && !moment(this.state.fechaInicio).isAfter(this.state.fechaFin))
             Notify("Las fechas ingresadas son incorrectas", 'error')
         else
-            this.listaMovimientosAlmacenPorAlmacen(this.state.almacen.IdSucursal);
+            this.listaMovimientosAlmacenPorAlmacen(idAlmacen);
     }
 
     async getSucursales() {
