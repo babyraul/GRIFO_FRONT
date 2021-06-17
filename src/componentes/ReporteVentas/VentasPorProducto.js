@@ -85,7 +85,7 @@ class VentasPorProducto extends React.Component {
     handleProductoChange(e) {
         this.setState({
             IdProducto: e.value,
-            nombreProducto: e.name,
+            nombreProducto: e.label,
             prod: e
         });
     }
