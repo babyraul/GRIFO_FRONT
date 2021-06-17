@@ -700,10 +700,11 @@ class MovimientoAlmacenEditar extends React.Component {
                 Tributos
             } = item
             return ({
-                PrecioVenta: decimalAdjust('floor', Precio, -2),
+                PrecioVenta: Precio,
                 Tributos,
                 TasaISC: 0,
-                Cantidad: decimalAdjust('floor', Cantidad, -2),
+                Cantidad: Cantidad,
+                Total: calcTotalDetVenta(Cantidad, Precio),
                 Gratuito: 0,
                 Descuento: 0,
                 IdAfectacionIgv: 1,
@@ -715,22 +716,22 @@ class MovimientoAlmacenEditar extends React.Component {
 
         const totalesMA = calcularTotales(items);
 
-        const tmpTotal = tmpItems.map(l => l.PrecioVenta * l.Cantidad)
+        const tmpTotal = tmpItems.map(l => l.Total)
             .reduce((a, b) => a + b, 0);
 
         let totalExoneradas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
-            || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.PrecioVenta * l.Cantidad)
+            || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.Total)
             .reduce((a, b) => a + b, 0);
 
         let totalInafectas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
-            || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.PrecioVenta * l.Cantidad)
+            || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.Total)
             .reduce((a, b) => a + b, 0);
 
         this.setState({
             form: {
                 ...this.state.form,
-                totalExoneradas: totalExoneradas,
-                totalInafectas: totalInafectas,
+                totalExoneradas: decimalAdjust('floor', totalExoneradas, -2),
+                totalInafectas: decimalAdjust('floor', totalInafectas, -2),
                 vSubTotal: totalesMA.gravados,
                 vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
                 vTotal: tmpTotal,
