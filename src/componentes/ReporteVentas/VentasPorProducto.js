@@ -456,7 +456,7 @@ class VentasPorProducto extends React.Component {
                             }
 
                             <div className="mt-3">
-                                <label className="">Productos</label>
+                                <label className="">Busque los productos</label>
                                 <AsyncSelect
                                     defaultOptions={true}
                                     onChange={this.handleProductoChange}
