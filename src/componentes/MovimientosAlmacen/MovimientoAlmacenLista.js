@@ -65,6 +65,7 @@ class MovimientoAlmacenLista extends React.Component {
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
         this.loadMovsAlmacenHandler = this.loadMovsAlmacenHandler.bind(this);
         this.onChangeSucursal = this.onChangeSucursal.bind(this);
+        this.getIdAlmacen = this.getIdAlmacen.bind(this);
     }
 
     componentDidMount() {
@@ -606,7 +607,8 @@ class MovimientoAlmacenLista extends React.Component {
     async getSucursales() {
         const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
-        let almacen = await this.getAlmacen(data[0].IdSucursal)
+        let idSucursal = this.state.FiltrarSucursal ? data[0].IdSucursal : this.state.idSucursal;
+        let almacen = await this.getAlmacen(idSucursal)
         await this.listaMovimientosAlmacenPorAlmacen(almacen.IdAlmacen);
         this.setState({
             sucursales: data,
@@ -628,6 +630,10 @@ class MovimientoAlmacenLista extends React.Component {
         this.setState({almacen: almacen, idSucursal: idSucursal, IdAlmacen: almacen.IdAlmacen})
     }
 
+    getIdAlmacen() {
+
+    }
+
     render() {
         if (this.state.error) {
             return `Error: ${this.state.error.message}`;
@@ -646,8 +652,8 @@ class MovimientoAlmacenLista extends React.Component {
                                 <label htmlFor="sucursales">Seleccione una sucursal</label>
                                 <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
                                         onChange={this.onChangeSucursal}>
-                                    {[...this.state.sucursales].map(s => (
-                                        <option value={s.IdSucursal}>{s.Nombre}</option>))}
+                                    {[...this.state.sucursales].map((s, i) => (
+                                        <option key={i} value={s.IdSucursal}>{s.Nombre}</option>))}
                                 </select>
                             </>
                         ) : (<label>{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}
