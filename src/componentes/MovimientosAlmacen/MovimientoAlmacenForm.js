@@ -32,7 +32,6 @@ class MovimientoAlmacenForm extends React.Component {
             loading: true,
             error: null,
             EsCompraLocal: false,
-
             IdOrdenCompra: null,
         }
         this.searchProducts = this.searchProducts.bind(this);
@@ -68,8 +67,7 @@ class MovimientoAlmacenForm extends React.Component {
 
         let base = tmpTotal / 1.18;
         let igv = base * 0.18;
-        let total = base + igv + totalExoneradas + totalInafectas;
-
+        let total = this.props.form.Total;
 
         let precioCosto = this.props.form.Precio;
         let precioCostoIgv = this.props.form.Precio * 1.18;
@@ -83,7 +81,8 @@ class MovimientoAlmacenForm extends React.Component {
                         <li className="nav-item">
                             <a className={`nav-link ${this.props.activeItems ? '' : 'active'}`} id="pills-proveedor-tab"
                                data-toggle="pill"
-                               href="#pills-proveedor" role="tab" aria-controls="pills-proveedor" aria-selected="true">Datos
+                               href="#pills-proveedor" role="tab" aria-controls="pills-proveedor" aria-selected="true">
+                                Datos
                                 Movimiento Almacen</a>
                         </li>
                         <li className="nav-item">
@@ -279,7 +278,7 @@ class MovimientoAlmacenForm extends React.Component {
                             aria-labelledby="pills-items-tab">
                             <div className="form-row">
                                 <div className="col-sm-12">
-                                    <label>Elejir Item</label>
+                                    <label>Buscar producto</label>
                                     <AsyncSelect
                                         isClearable={true}
                                         onChange={this.props.handleChange_SelectSearch}
