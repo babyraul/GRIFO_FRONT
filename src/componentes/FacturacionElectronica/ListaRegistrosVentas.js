@@ -548,14 +548,27 @@ class RegistrosVentas extends Component {
     }
 
     async onRegresarStock(venta) {
-        this.setState({isLoading: true})
-        let res = await this.ventaService.restarStock(venta);
-        if (res) {
-            notificarMsg('Se ha restaurado el stock con éxito')
-            await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
-        } else
-            notificarError('No se ha podido restaurar el stock')
-        this.setState({isLoading: false})
+
+        let isOK = await swal({
+            title: 'Cuidado...! ',
+            text: `Esta opción no tiene restauración ¿Desea  anular el comprobante manual?: ${venta.Serie}-${venta.NumeroComprobante}?`,
+            icon: 'error',
+            buttons: [
+                'No',
+                'Si'
+            ],
+        })
+
+        if (isOK) {
+            this.setState({isLoading: true})
+            let res = await this.ventaService.restarStock(venta);
+            if (res) {
+                notificarMsg('Se ha restaurado el stock con éxito')
+                await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+            } else
+                notificarError('No se ha podido restaurar el stock')
+            this.setState({isLoading: false})
+        }
     }
 
     render() {
