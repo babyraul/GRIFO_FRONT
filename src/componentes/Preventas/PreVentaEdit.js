@@ -313,14 +313,16 @@ class PreVentaEdit extends React.Component {
 
         const totales = calcularTotales(itemsTmp);
 
+        console.log("totales ", totales)
+
         this.setState({
-            Gravado: Number(totales.gravados).toFixed(3),
-            Inafecto: Number(totales.inafectos).toFixed(3),
-            Exonerado: Number(totales.exonerados).toFixed(3),
-            IGVPreventa: Number(totales.gravados * 0.18).toFixed(3),
-            Gratuitas: Number(totales.gratuitos).toFixed(3),
+            Gravado: decimalAdjust('floor', totales.gravados, -2),
+            Inafecto: decimalAdjust('floor', totales.inafectos, -2),
+            Exonerado: decimalAdjust('floor', totales.exonerados, -2),
+            IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: totales.totalRedondeado,
-            ICBPERPreventa: Number(totales.icbper).toFixed(3),
+            ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
             redondeo: totales.redondeo
         })
     }
