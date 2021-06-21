@@ -207,8 +207,6 @@ class NotasCDFormController extends React.Component {
             const rpta = await response.json();
 
             if (rpta.respuesta !== -1) {
-
-                await this.props.onClose()
                 swal({
                     title: 'Atención...! ',
                     text: `Nota de Crédito Creada`,
@@ -217,7 +215,6 @@ class NotasCDFormController extends React.Component {
                 await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta), rpta.respuesta)
 
             } else {
-                this.props.onClose()
                 swal({
                     title: 'Atención..!',
                     text: `Error al Crear la Nota de Crédito...`,
@@ -225,7 +222,7 @@ class NotasCDFormController extends React.Component {
                 })
             }
 
-
+            await this.props.onClose(true)
         } catch (error) {
             console.log(error.message)
             this.setState({

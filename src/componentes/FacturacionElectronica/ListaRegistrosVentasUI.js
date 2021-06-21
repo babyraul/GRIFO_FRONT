@@ -451,7 +451,7 @@ const RegistrosVentasUI = props => {
                                                 {props.isLoading ? null : (
                                                     <button
                                                         className="btn btn-outline-dark far fa-minus-square ml-1"
-                                                        disabled={f.original.regresoStock || f.original.EstadoCE === "Anulado"}
+                                                        disabled={f.original.regresoStock || resEnvioSunat.ok}
                                                         onClick={e => props.onRegresarStock(f.original)}
                                                     >
                                                     </button>
