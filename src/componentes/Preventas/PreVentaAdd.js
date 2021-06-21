@@ -614,9 +614,8 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarDetallePreventa(targetItem)
         this.setState({detalles: dets})
         this.montoTotalDetalle(dets)
-        this.setState({buscar: ''})
         this.getProductos(tipoStock)
-        this.setState({load: false});
+        this.setState({load: false, buscar: ''});
     }
 
     async RemoveProductoInList(item) {
@@ -1326,8 +1325,8 @@ class PreVentaAdd extends React.Component {
 
         this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
-        await this.ActualizarDetallePreventa(item)
-        await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
+        await this.ActualizarDetallePreventa(items[i])
+        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock), true)
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
@@ -1566,15 +1565,17 @@ class PreVentaAdd extends React.Component {
                             </span>
                         </div>
                         <div className="totals__container--item">
-                            <button
-                                disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
-                                className="generar__boton btn btn-success"
-                                type="submit"
-                                onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
-                            >
-                                Generar
-                                {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
-                            </button>
+                            {this.state.load ? null : (
+                                <button
+                                    disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
+                                    className="generar__boton btn btn-success"
+                                    type="submit"
+                                    onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
+                                >
+                                    Generar
+                                    {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

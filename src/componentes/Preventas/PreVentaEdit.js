@@ -308,7 +308,7 @@ class PreVentaEdit extends React.Component {
         this.montoTotalDetalle(detsProd)
     }
 
-    montoTotalDetalle = async (items) => {
+    montoTotalDetalle(items) {
         const itemsTmp = [...items];
 
         const totales = calcularTotales(itemsTmp);
@@ -826,9 +826,8 @@ class PreVentaEdit extends React.Component {
         await this.ActualizarDetallePreventa(targetItem)
         this.setState({detalles: dets})
         this.montoTotalDetalle(dets)
-        this.setState({buscar: ''})
         this.getProductos(tipoStock)
-        this.setState({load: false});
+        this.setState({load: false, buscar: ''});
     }
 
 
@@ -1424,8 +1423,8 @@ class PreVentaEdit extends React.Component {
 
         this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
-        await this.ActualizarDetallePreventa(item)
-        await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
+        await this.ActualizarDetallePreventa(items[i])
+        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock), true)
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
@@ -1660,13 +1659,15 @@ class PreVentaEdit extends React.Component {
                         </span>
                         </div>
                         <div className="totals__container--item">
-                            <button
-                                className="generar__boton btn btn-success"
-                                type="submit"
-                                onClick={() => this.handleGenerarPreventa(this.state.IdPreventa)}
-                            >
-                                Generar
-                            </button>
+                            {this.state.load ? null : (
+                                <button
+                                    className="generar__boton btn btn-success"
+                                    type="submit"
+                                    onClick={() => this.handleGenerarPreventa(this.state.IdPreventa)}
+                                >
+                                    Generar
+                                </button>
+                            )}
                             {
                                 this.props.location.from ? null :
                                     <button
