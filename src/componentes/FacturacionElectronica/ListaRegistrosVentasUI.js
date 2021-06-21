@@ -402,7 +402,7 @@ const RegistrosVentasUI = props => {
                                 {
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
-                                    width: 280,
+                                    width: 350,
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
