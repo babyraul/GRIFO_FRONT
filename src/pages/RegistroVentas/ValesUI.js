@@ -185,15 +185,17 @@ const ValesUI = props => {
 
                                                 {props.hasEditPerm ? (
                                                     f.original.Estado === 'PENDIENTE' ? (
-                                                        <input className={"mr-1"} type="checkbox"
-                                                               checked={f.original.isChecked}
-                                                               onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+                                                        <div className="btn btn-outline-dark">
+                                                            <input className={"mr-1"} type="checkbox"
+                                                                   checked={f.original.isChecked}
+                                                                   onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+                                                        </div>
                                                     ) : null
                                                 ) : null}
 
 
                                                 <button
-                                                    className="boton__outline-pequeno--c"
+                                                    className="boton__outline-pequeno--c ml-1"
                                                     onClick={props.handleVerVale(f.original.IdVale)}
                                                     title="Ver detalle del Vale"
                                                 >

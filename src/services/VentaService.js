@@ -10,7 +10,7 @@ export default class VentaService {
             },
             body: JSON.stringify({
                 idRegistroVenta: data.IdRegistroVenta,
-                observacion: "Anulación del comprobante: " + data.Serie + " - " + data.NroComprobante
+                observacion: "Anulación del comprobante: " + data.Serie + " - " + data.NumeroComprobante
             }),
             method: "POST",
             url: "/api/configFactElectronica/restore-stock-money"

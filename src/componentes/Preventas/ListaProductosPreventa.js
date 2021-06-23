@@ -1,11 +1,11 @@
 import React from "react";
-import {TIPO_STOCK} from "../../Global";
+import {decimalAdjust, TIPO_STOCK} from "../../Global";
 
 class ListaProductosPreventa extends React.Component {
 
 
     render() {
-        const showStock =  'showStock' in this.props ? this.props.showStock : true;
+        const showStock = 'showStock' in this.props ? this.props.showStock : true;
         return (
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
@@ -39,12 +39,12 @@ class ListaProductosPreventa extends React.Component {
                                             <td bgcolor={"#01a59c"}
                                                 style={{padding: 0}}>
 
-                                                    <label
-                                                        style={{color: "white"}}>{p.moneda}</label>
+                                                <label
+                                                    style={{color: "white"}}>{p.moneda}</label>
 
                                                 <div className="col-12">
                                                     <div style={{color: "white", textAlign: "end"}}>
-                                                        {Math.round(p.precio * 100) / 100}
+                                                        {decimalAdjust('floor', p.precio, -2)}
                                                     </div>
                                                 </div>
                                             </td>

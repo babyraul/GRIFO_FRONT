@@ -402,7 +402,7 @@ const RegistrosVentasUI = props => {
                                 {
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
-                                    width: 280,
+                                    width: 350,
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -450,10 +450,10 @@ const RegistrosVentasUI = props => {
 
                                                 {props.isLoading ? null : (
                                                     <button
-                                                        disabled={f.original.regresoStock || f.original.EstadoCE === "Anulado"}
+                                                        className="btn btn-outline-dark far fa-minus-square ml-1"
+                                                        disabled={f.original.regresoStock || resEnvioSunat.ok}
                                                         onClick={e => props.onRegresarStock(f.original)}
-                                                        className="btn btn-outline-dark">
-                                                        {"-"}
+                                                    >
                                                     </button>
                                                 )}
 

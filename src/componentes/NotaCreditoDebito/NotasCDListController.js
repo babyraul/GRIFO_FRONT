@@ -4,8 +4,8 @@ import swal from "sweetalert"
 
 class NotasCDListController extends React.Component {
 
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             loading: true,
             error: null,
@@ -17,7 +17,7 @@ class NotasCDListController extends React.Component {
 
             Venta: [],
             DetallesVenta: [],
-
+            extImg: 'png',
         }
         this.sendxml = this.sendxml.bind(this);
     }
@@ -25,6 +25,7 @@ class NotasCDListController extends React.Component {
     async componentDidMount() {
         await this.getTipos(1)
         await this.getListaNotasCD(1)
+
     }
 
     getTipos = async (tipo) => {
@@ -35,7 +36,8 @@ class NotasCDListController extends React.Component {
             const response = await fetch(`/api/notascd/listtipo/${tipo}`);
             const data = await response.json();
             this.setState({
-                dataTipoNCD: data
+                dataTipoNCD: data.tipos,
+                extImg: data.extImg
             });
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -129,6 +131,7 @@ class NotasCDListController extends React.Component {
                     sendxml={this.sendxml}
                     loading={this.state.loading}
                     error={this.state.error}
+                    extImg={this.state.extImg}
                 />
             </div>
         )

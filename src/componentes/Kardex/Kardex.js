@@ -171,7 +171,6 @@ class Kardex extends React.Component {
                         this.setState(this.state.dataVentas)
                     ]).then(() => this.calculoTotales())
 
-                    if (items.length)
                         this.setState({displayButton: "inline"})
 
                 } catch (error) {

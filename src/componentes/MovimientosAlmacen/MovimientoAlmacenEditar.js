@@ -488,7 +488,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     handleClickNuevoProveedor = (e) => {
         // e.preventDefault();
-        console.log('ingreso')
         this.setState({
             form: {
                 ...this.state.form,
@@ -671,7 +670,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
                 const rpta = await response.json();
                 if (rpta[0][0][0].estado == 'Insertado') {
-                    this.setState({activeItems: true})
+                    this.setState({activeItems: true, prod: null})
                     await this.listaDetalleMovimientoAlmacen()
                     swal({
                         title: 'Atención...! ',
@@ -719,25 +718,18 @@ class MovimientoAlmacenEditar extends React.Component {
         const tmpTotal = tmpItems.map(l => l.Total)
             .reduce((a, b) => a + b, 0);
 
-        let totalExoneradas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
-            || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.Total)
-            .reduce((a, b) => a + b, 0);
-
-        let totalInafectas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
-            || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.Total)
-            .reduce((a, b) => a + b, 0);
 
         this.setState({
             form: {
                 ...this.state.form,
-                totalExoneradas: decimalAdjust('floor', totalExoneradas, -2),
-                totalInafectas: decimalAdjust('floor', totalInafectas, -2),
+                totalExoneradas: Number(Number(totalesMA.exonerados).toFixed(3)),
+                totalInafectas: Number(Number(totalesMA.inafectos).toFixed(3)),
                 vSubTotal: totalesMA.gravados,
-                vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                vIGV:  totalesMA.gravados * 0.18,
                 vTotal: tmpTotal,
-                SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
-                IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
-                Total: decimalAdjust('floor', totalesMA.total, -2),
+                SubTotal: totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados,
+                IGV:totalesMA.gravados * 0.18,
+                Total: totalesMA.total,
             }
         })
     }

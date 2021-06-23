@@ -43,7 +43,7 @@ class NotasCDForm extends React.Component {
 
     getItems() {
         return this.state.items.map(i => {
-            return {label: i.nombre, value: i.idDetVenta}
+            return {label: i.nombre, value: i.idDetVenta, descuento: 0}
         })
     }
 
@@ -163,6 +163,7 @@ class NotasCDForm extends React.Component {
                                         <thead>
                                         <tr>
                                             <td>Nombre</td>
+                                            <td>Descuento</td>
                                             <td>Opciones</td>
                                         </tr>
                                         </thead>
@@ -171,8 +172,14 @@ class NotasCDForm extends React.Component {
                                             <tr key={`tr-item-${i.value}`}>
                                                 <td>{i.label}</td>
                                                 <td>
+                                                    <input onClick={e => e.target.select()}
+                                                           onChange={e => props.onChangeItemDescuento(e, i)}
+                                                           type="number" value={i.descuento}/>
+                                                </td>
+                                                <td>
                                                     <button onClick={() => this.props.onRemoveItem(i)}
-                                                            className="btn btn-outline-danger">Quitar
+                                                            className="btn btn-outline-danger">
+                                                        Quitar
                                                     </button>
                                                 </td>
                                             </tr>
