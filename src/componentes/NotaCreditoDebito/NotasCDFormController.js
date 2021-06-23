@@ -38,6 +38,7 @@ class NotasCDFormController extends React.Component {
         this.onChangeDescuento = this.onChangeDescuento.bind(this);
         this.onChangeItems = this.onChangeItems.bind(this);
         this.onRemoveItem = this.onRemoveItem.bind(this);
+        this.onChangeItemDescuento = this.onChangeItemDescuento.bind(this);
     }
 
     async componentDidMount() {
@@ -199,7 +200,9 @@ class NotasCDFormController extends React.Component {
                     IdSucursal: parseInt(this.state.form.IdSucursal),
                     Descripcion: this.state.form.Descripcion,
                     descuento: this.state.form.descuento,
-                    idsItems: this.state.form.items.map(l => l.value).join(',')
+                    items: JSON.stringify(this.state.form.items.map(l => {
+                        return {id: l.value, descuento: l.descuento}
+                    }))
                 })
             };
 
@@ -207,8 +210,6 @@ class NotasCDFormController extends React.Component {
             const rpta = await response.json();
 
             if (rpta.respuesta !== -1) {
-
-                await this.props.onClose()
                 swal({
                     title: 'Atención...! ',
                     text: `Nota de Crédito Creada`,
@@ -217,7 +218,6 @@ class NotasCDFormController extends React.Component {
                 await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta), rpta.respuesta)
 
             } else {
-                this.props.onClose()
                 swal({
                     title: 'Atención..!',
                     text: `Error al Crear la Nota de Crédito...`,
@@ -225,7 +225,7 @@ class NotasCDFormController extends React.Component {
                 })
             }
 
-
+            await this.props.onClose(true)
         } catch (error) {
             console.log(error.message)
             this.setState({
@@ -269,6 +269,17 @@ class NotasCDFormController extends React.Component {
         })
     }
 
+    onChangeItemDescuento(e, item) {
+        let tmpItems = [...this.state.form.items];
+        const i = tmpItems.indexOf(item);
+        tmpItems[i].descuento = _.isNumber(Number(e.target.value)) ? e.target.value : 0;
+        this.setState({
+            form: {
+                ...this.state.form,
+                items: tmpItems
+            }
+        })
+    }
 
     render() {
 
@@ -290,6 +301,7 @@ class NotasCDFormController extends React.Component {
                 handleClickSeleccionarRV={this.handleClickSeleccionarRV}
                 handleCloseModalRV={this.handleCloseModalRV}
                 handleSubmit={this.handleSubmit}
+                onChangeItemDescuento={this.onChangeItemDescuento}
             />
         )
     }

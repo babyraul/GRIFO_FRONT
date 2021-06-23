@@ -28,7 +28,7 @@ function MovimientoAlmacenDetalle(props) {
                 {
                     Header: "Total",
                     accessor: "Total",
-                    Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
+                    Cell: row => <div style={{textAlign: "right"}}>{decimalAdjust('floor', row.value, -2)}</div>
                 },
                 {
                     Header: "Acciones",

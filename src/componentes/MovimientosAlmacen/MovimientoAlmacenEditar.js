@@ -488,7 +488,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     handleClickNuevoProveedor = (e) => {
         // e.preventDefault();
-        console.log('ingreso')
         this.setState({
             form: {
                 ...this.state.form,
@@ -671,7 +670,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
                 const rpta = await response.json();
                 if (rpta[0][0][0].estado == 'Insertado') {
-                    this.setState({activeItems: true})
+                    this.setState({activeItems: true, prod: null})
                     await this.listaDetalleMovimientoAlmacen()
                     swal({
                         title: 'Atención...! ',
@@ -718,19 +717,12 @@ class MovimientoAlmacenEditar extends React.Component {
 
         console.log(totalesMA)
 
-        let totalExoneradas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
-            || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.Total)
-            .reduce((a, b) => a + b, 0);
-
-        let totalInafectas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
-            || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.Total)
-            .reduce((a, b) => a + b, 0);
 
         this.setState({
             form: {
                 ...this.state.form,
-                totalExoneradas: decimalAdjust('floor', totalExoneradas, -2),
-                totalInafectas: decimalAdjust('floor', totalInafectas, -2),
+                totalExoneradas: Number(Number(totalesMA.exonerados).toFixed(3)),
+                totalInafectas: Number(Number(totalesMA.inafectos).toFixed(3)),
                 vSubTotal: totalesMA.gravados,
                 vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
                 vTotal: totalesMA.total,

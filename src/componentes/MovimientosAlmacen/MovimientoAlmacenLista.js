@@ -65,6 +65,7 @@ class MovimientoAlmacenLista extends React.Component {
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
         this.loadMovsAlmacenHandler = this.loadMovsAlmacenHandler.bind(this);
         this.onChangeSucursal = this.onChangeSucursal.bind(this);
+        this.getIdAlmacen = this.getIdAlmacen.bind(this);
     }
 
     componentDidMount() {
@@ -82,6 +83,7 @@ class MovimientoAlmacenLista extends React.Component {
             const data = await response.json();
             this.setState({
                 idSucursal: data.objuser.IdSucursal,
+                IdAlmacen: data.objuser.IdSucursal,
                 user: data.objuser
             })
             await this.ValidarRol()
@@ -110,7 +112,6 @@ class MovimientoAlmacenLista extends React.Component {
         });
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
-
 
     handleClickNuevo = async (e) => {
         window.sessionStorage.removeItem('idMovAlmacen');
@@ -595,17 +596,19 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     loadMovsAlmacenHandler(e) {
-        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && Object.keys(this.state.almacen)
+        let idAlmacen = Object.keys(this.state.almacen).length ? this.state.almacen.IdSucursal : this.state.IdAlmacen;
+        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && idAlmacen;
         if (!fechasCorrectas && !moment(this.state.fechaInicio).isAfter(this.state.fechaFin))
             Notify("Las fechas ingresadas son incorrectas", 'error')
         else
-            this.listaMovimientosAlmacenPorAlmacen(this.state.almacen.IdSucursal);
+            this.listaMovimientosAlmacenPorAlmacen(idAlmacen);
     }
 
     async getSucursales() {
         const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
-        let almacen = await this.getAlmacen(data[0].IdSucursal)
+        let idSucursal = this.state.FiltrarSucursal ? data[0].IdSucursal : this.state.idSucursal;
+        let almacen = await this.getAlmacen(idSucursal)
         await this.listaMovimientosAlmacenPorAlmacen(almacen.IdAlmacen);
         this.setState({
             sucursales: data,
@@ -627,6 +630,10 @@ class MovimientoAlmacenLista extends React.Component {
         this.setState({almacen: almacen, idSucursal: idSucursal, IdAlmacen: almacen.IdAlmacen})
     }
 
+    getIdAlmacen() {
+
+    }
+
     render() {
         if (this.state.error) {
             return `Error: ${this.state.error.message}`;
@@ -645,8 +652,8 @@ class MovimientoAlmacenLista extends React.Component {
                                 <label htmlFor="sucursales">Seleccione una sucursal</label>
                                 <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
                                         onChange={this.onChangeSucursal}>
-                                    {[...this.state.sucursales].map(s => (
-                                        <option value={s.IdSucursal}>{s.Nombre}</option>))}
+                                    {[...this.state.sucursales].map((s, i) => (
+                                        <option key={i} value={s.IdSucursal}>{s.Nombre}</option>))}
                                 </select>
                             </>
                         ) : (<label>{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}

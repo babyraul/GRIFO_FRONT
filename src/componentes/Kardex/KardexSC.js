@@ -159,7 +159,7 @@ class KardexSC extends React.Component {
                     items.items = items.items.map(i => {
                         return {...i, TipoOperacion: i.TipoOperacion !== null ? i.TipoOperacion : "01"}
                     })
-                   
+
                     this.setState({
                         isLoading: false,
                         dataVentas: items
@@ -170,8 +170,7 @@ class KardexSC extends React.Component {
                         this.setState({dataVentas: items})
                     ]).then(() => this.calculoTotales())
 
-                    if (items.length)
-                        this.setState({displayButton: "inline"})
+                    this.setState({displayButton: "inline"})
 
                 } catch (error) {
                     this.setState({

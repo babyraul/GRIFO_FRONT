@@ -85,7 +85,7 @@ class VentasPorProducto extends React.Component {
     handleProductoChange(e) {
         this.setState({
             IdProducto: e.value,
-            nombreProducto: e.name,
+            nombreProducto: e.label,
             prod: e
         });
     }
@@ -117,7 +117,7 @@ class VentasPorProducto extends React.Component {
                 try {
                     this.setState({isLoading: true, error: null});
                     const response = await fetch(
-                        `/api/ventas/getVentasPorProductos/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`
+                        `/api/ventas/getVentasPorProductos/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}?idSucursal=${this.state.idSucursal}`
                     )
                     const items = await response.json();
                     this.setState({
@@ -320,9 +320,11 @@ class VentasPorProducto extends React.Component {
     render() {
         const prod = this.state.prod;
         let data = [...this.state.dataVentas.items]
+
         data.forEach(i => {
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
-            i['totalUtilidad'] = (i.Total - (i.PrecioCostoConIgv * i.Cantidad)).toFixed(6)
+            i['totalUtilidad'] = Number(i.Cantidad * (i.Precio - i.PrecioCostoConIgv)).toFixed(6)
+            i['Total'] = Number(i.Cantidad * i.Precio).toFixed(6)
         });
 
         const dataExport = this.getDataExportExcel(data)
@@ -589,7 +591,7 @@ class VentasPorProducto extends React.Component {
                                                 filterAll: true
                                             },
                                             {
-                                                Header: "Utilidad",
+                                                Header: "Utilidad con IGV",
                                                 id: "totalUtilidad",
                                                 headerClassName: "",
                                                 width: 100,
