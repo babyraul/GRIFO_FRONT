@@ -82,6 +82,7 @@ class MovimientoAlmacenLista extends React.Component {
             const data = await response.json();
             this.setState({
                 idSucursal: data.objuser.IdSucursal,
+                IdAlmacen: data.objuser.IdSucursal,
                 user: data.objuser
             })
             await this.ValidarRol()
@@ -110,7 +111,6 @@ class MovimientoAlmacenLista extends React.Component {
         });
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
-
 
     handleClickNuevo = async (e) => {
         window.sessionStorage.removeItem('idMovAlmacen');
