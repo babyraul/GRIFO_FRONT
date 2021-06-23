@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "../pages/RegistroVentas/ClasesImpresion";
-import {VALE} from "../Global";
+import {decimalAdjust, VALE} from "../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, getLoadImage} from "./funcionesGlobales";
@@ -12,12 +12,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}),
-            Descuento: producto.Descuento.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2})
+            PrecioVenta: producto.PrecioVenta,
+            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Descuento: producto.Descuento
         }
     })
 

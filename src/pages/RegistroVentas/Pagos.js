@@ -131,7 +131,6 @@ class Pagos extends Component {
 
                 } else {
 
-
                     this.setState({
                         Redondeo: round(round(VentaCalculada.Total, 2) - totalUnDecimal.toFixed(1), 2)
                     })
