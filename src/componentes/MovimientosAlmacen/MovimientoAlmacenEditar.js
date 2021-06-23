@@ -704,7 +704,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 Tributos,
                 TasaISC: 0,
                 Cantidad: Cantidad,
-                Total: calcTotalDetVenta(Cantidad, Precio),
+                Total: Number(decimalAdjust('floor', Cantidad * Precio, -2)),
                 Gratuito: 0,
                 Descuento: 0,
                 IdAfectacionIgv: 1,
@@ -716,8 +716,7 @@ class MovimientoAlmacenEditar extends React.Component {
 
         const totalesMA = calcularTotales(items);
 
-        const tmpTotal = tmpItems.map(l => l.Total)
-            .reduce((a, b) => a + b, 0);
+        console.log(totalesMA)
 
         let totalExoneradas = tmpItems.filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
             || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.Total)
@@ -734,7 +733,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalInafectas: decimalAdjust('floor', totalInafectas, -2),
                 vSubTotal: totalesMA.gravados,
                 vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
-                vTotal: tmpTotal,
+                vTotal: totalesMA.total,
                 SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
                 IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
                 Total: decimalAdjust('floor', totalesMA.total, -2),
