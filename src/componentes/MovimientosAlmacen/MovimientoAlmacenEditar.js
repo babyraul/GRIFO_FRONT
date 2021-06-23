@@ -699,6 +699,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 Tributos
             } = item
             return ({
+                ...item,
                 PrecioVenta: Precio,
                 Tributos,
                 TasaISC: 0,
@@ -713,9 +714,7 @@ class MovimientoAlmacenEditar extends React.Component {
 
         console.log("lista ", lista);
         const totalesMA = calcularTotales(lista);
-
         console.log(totalesMA)
-
 
         this.setState({
             form: {
