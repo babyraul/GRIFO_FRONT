@@ -711,9 +711,8 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         });
 
-        const tmpItems = [...lista];
-
-        const totalesMA = calcularTotales(items);
+        console.log("lista ", lista);
+        const totalesMA = calcularTotales(lista);
 
         console.log(totalesMA)
 
