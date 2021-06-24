@@ -211,82 +211,25 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     totalesTittleSection.write(totalesTitle);
 
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
-    let gravadas =
-        Venta.Gravadas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let exoneradas =
-        Venta.Exoneradas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let inafectas =
-        Venta.Inafectas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let gratuitas =
-        Venta.Gratuitas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let igv =
-        Venta.IGV.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let icbper =
-        Venta.ICBPER.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let isc =
-        Venta.ISC.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let ivap =
-        Venta.IVAP.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let total =
-        Venta.Total.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-
-    let Redondeo =
-        "- " + (Venta.Redondeo).toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let TotalRedondeo =
-        Venta.TotalRedondeo.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
+    let gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    let exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
+    let inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
+    let gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));
+    let igv = String(decimalAdjust('floor', Venta.IGV, -2));
+    let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
+    let isc = String(decimalAdjust('floor', Venta.ISC, -2));
+    let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
+    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
+    let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let vuelto
     if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0) {
-            vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) || "0.00";
-        } else {
-            vuelto = (Venta.Vuelto).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) || "0.00";
-        }
+        if (Venta.Redondeo > 0)
+            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
+        else
+            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
     }
-    let descuento =
-        Venta.DescuentoTotal.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-
+    let descuento = String(Venta.DescuentoTotal);
 
     let totales = [
         `${total}`
@@ -445,8 +388,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     doc.autoPrint();
     printBlob(doc.output("bloburl"));
-
-    // doc.save(nombreArchivo + ".pdf");
 }
 
 export default printTicket;
