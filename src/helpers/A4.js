@@ -73,9 +73,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
 
     ComprobanteSection.write([
         "R.U.C. " + Venta.Ruc,
-        // " ",
         Venta.TipoComprobante.toUpperCase(),
-        // " ",
         Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
     ]);
 
@@ -85,7 +83,6 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     if (Venta.Motivo) NCComprobanteData.push(Venta.Motivo);
     if (Venta.ComprobanteModificado) NCComprobanteData.push(Venta.ComprobanteModificado);
     if (NCComprobanteData.length > 0) {
-        //ComprobanteSection.write("");
         ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
     }
 

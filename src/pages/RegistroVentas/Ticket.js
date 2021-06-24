@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "./ClasesImpresion";
-import {VALE} from "../../Global";
+import {decimalAdjust, VALE} from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
@@ -9,18 +9,12 @@ import printBlob from "../../helpers/printBlob";
 
 async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
-
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Importe: producto.Importe.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })
+            NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${producto.PrecioVenta}`,
+            PrecioVenta: producto.PrecioVenta,
+            Importe: decimalAdjust('floor', producto.Importe, -2)
         };
     });
 
