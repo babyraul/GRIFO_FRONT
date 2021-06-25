@@ -139,10 +139,7 @@ const PagosUI = props => {
                                             {
                                                 Header: "Precio",
                                                 id: "PrecioVenta",
-                                                accessor: d => "S/ " + d.PrecioVenta.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                }),
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.PrecioVenta, -2)}`,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["PrecioVenta"]

@@ -31,9 +31,9 @@ import {
     BotonLetrasVerdeOscuro
 } from "../Plantillas/Botones";
 import {
-    AMERICAN,
+    AMERICAN, decimalAdjust,
     EFECTIVO,
-    ESTADO_CE,
+    ESTADO_CE, ESTADO_VALE, ESTADO_VENTA,
     getTiposPago,
     MASTER,
     OTROS,
@@ -51,16 +51,16 @@ class AperturarTurnosMovcaja extends React.Component {
             dataTur: {
                 Turno: []
             },
-//Modales
+            //Modales
             modalIsOpen: false,
             modalIsOpenConfirmarSupervisor: false,
             modalIsOpenCierre: false,
-//Datos del supervisor
+            //Datos del supervisor
             IdSupervisorTurno: '',
             SupervisorTurno: '',
             Password: '',
             Confirmacion: false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
-//Cajas
+            //Cajas
             IdPuntoVenta: 1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             IdCaja: 0,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             dataC: {
@@ -75,7 +75,7 @@ class AperturarTurnosMovcaja extends React.Component {
             MontoFinalEfectivoSistema: '', //Debe coger el monto final del turno actual
             MontoFinalEfectivoFisico: 0,
             MontoFinalEfectivoSistemaTemp: '',
-//Datos del turno - CIERRE
+            //Datos del turno - CIERRE
             MontoFinalTarjetaMasterCardSistema: 0,
             MontoFinalTarjetaVisaSistema: 0,
             MontoFinalTarjetaAmericanSistema: 0,
@@ -90,7 +90,7 @@ class AperturarTurnosMovcaja extends React.Component {
             MontoSalidas: 0,
 
             ObservacionApertura: '',
-//Datos del movimiento
+            //Datos del movimiento
             tipoObtenerMovimientos: 'Entrada',
             IdSupervisorMov: null, //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
             SupervisorMov: '',
@@ -100,31 +100,31 @@ class AperturarTurnosMovcaja extends React.Component {
             Monto: 0,
             Observacion: '',
             cargaronMovimientos: false,
-//Billetes
+            //Billetes
             billetes200: 0,
             billetes100: 0,
             billetes50: 0,
             billetes20: 0,
             billetes10: 0,
-//Monedas
+            //Monedas
             monedas5: 0,
             monedas2: 0,
             monedas1: 0,
             monedas05: 0,
             monedas02: 0,
             monedas01: 0,
-//Arqueo
+            //Arqueo
             ArqueoShow: true,
             SupEnMov: true,
 
             data: {
                 movCajas: []
             },
-//Montos
+            //Montos
             dataM: {
                 Montos: []
             },
-//Pdf
+            //Pdf
             dataPdf: {
                 InfoPDF: []
             },
@@ -132,7 +132,9 @@ class AperturarTurnosMovcaja extends React.Component {
             redondeoRVAnulados: 0,
             loading: true,
             error: null,
-            extImg: 'png'
+            extImg: 'png',
+            IdTurno: 0,
+            totales: {}
         }
         this.verificarTurno = this.verificarTurno.bind(this)
         this.obtenerMovimientos = this.obtenerMovimientos.bind(this)
@@ -152,7 +154,6 @@ class AperturarTurnosMovcaja extends React.Component {
         this.confirmaSupervisorMov = this.confirmaSupervisorMov.bind(this);
         this.obtenerCajas = this.obtenerCajas.bind(this);
         this.getMontoFinalSistema = this.getMontoFinalSistema.bind(this)
-        this.getMontosEntradasSalidas = this.getMontosEntradasSalidas.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.TraerInfoPDF = this.TraerInfoPDF.bind(this);
         this.ToDay = this.ToDay.bind(this);
@@ -161,10 +162,16 @@ class AperturarTurnosMovcaja extends React.Component {
         this.Unidades = this.Unidades.bind(this)
         this.Decenas = this.Decenas.bind(this)
         this.Centenas = this.Centenas.bind(this)
+        this.calcularTotales = this.calcularTotales.bind(this);
+        this.calcularMovsCaja = this.calcularMovsCaja.bind(this);
     }
 
     componentDidMount = async () => {
+        this.setState({loading: true})
         await this.verificarTurno();
+        await this.obtenerMovimientos();
+        await this.calcularTotales();
+        this.setState({loading: false})
     }
 
     AperturarTurno = async (e) => {  //Otro Componente
@@ -182,22 +189,15 @@ class AperturarTurnosMovcaja extends React.Component {
                 }
             })
             const rpta = await res.json()
-            if (rpta[1][0] == 1) {
-                this.setState({
-                    ArqueoShow: false
-                })
-            } else {
-                this.setState({
-                    ArqueoShow: true
-                })
-            }
+            this.setState({
+                ArqueoShow: rpta[1][0] !== 1
+            })
         } catch (err) {
             console.log(err)
         }
         await this.ActivarMovimientos()
         await this.handleCloseModal()
         window.location.replace('/AperturarTurnosMovcaja/'); //Para actualizar el arqueo
-
     }
 
     ActivarMovimientos = () => {
@@ -212,51 +212,107 @@ class AperturarTurnosMovcaja extends React.Component {
             const response = await fetch(`/api/cajas/verificar/Turno`);
             const data = await response.json();
             this.setState({
-                loading: false,
                 dataTur: data,
                 extImg: data.extImg
             })
-            if (data.Turno[0][0].length === 0) {
-
-            } else {
+            if (data.Turno[0][0].length !== 0) {
                 this.setState({
                     show: true,
+                    ArqueoShow: data.Turno[1][0].Estado !== 1,
+                    SupEnMov: data.Turno[2][0].EstadoSupEnMov === 1,
                     tipoObtenerMovimientos: "verificarTurno",
                     IdCaja: data.Turno[0][0].IdCaja,
-                    MontoInicial: parseFloat(data.Turno[0][0].MontoInicial),
-                    MontoFinalEfectivoSistema: parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema),
-                    MontoFinalEfectivoSistemaTemp: parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema),
-                    MontoFinalTarjetaMasterCardSistema: parseFloat(data.Turno[0][0].MontoFinalTarjetaMasterCardSistema),
-                    MontoFinalTarjetaVisaSistema: parseFloat(data.Turno[0][0].MontoFinalTarjetaVisaSistema),
-                    MontoFinalTarjetaAmericanSistema: parseFloat(data.Turno[0][0].MontoFinalTarjetaAmericanSistema),
-                    MontoFinalOtraTarjetaSistema: parseFloat(data.Turno[0][0].MontoFinalOtraTarjetaSistema),
-                    MontoFinalCreditoSistema: parseFloat(data.Turno[0][0].MontoFinalCreditoSistema),
-
-                    Saldo: parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema)
+                    MontoInicial: Number(data.Turno[0][0].MontoInicial),
+                    IdTurno: data.Turno[0][0].IdTurnoCaja
                 })
-                if (data.Turno[1][0].Estado == 1) {
-                    this.setState({
-                        ArqueoShow: false
-                    })
-                } else {
-                    this.setState({
-                        ArqueoShow: true
-                    })
-                }
-                if (data.Turno[2][0].EstadoSupEnMov == 1) {
-                    this.setState({
-                        SupEnMov: true
-                    })
-                } else {
-                    this.setState({
-                        SupEnMov: false
-                    })
-                }
-                this.obtenerMovimientos()
             }
         } catch (error) {
-            this.setState({loading: false, error: error})
+            this.setState({error: error})
         }
+    }
+
+    async calcularTotales() {
+        let [entradas, salidas] = this.calcularMovsCaja();
+        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
+        let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
+        let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
+        let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
+        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
+
+        let totalInOut = Number(this.state.MontoInicial) + entradas - salidas;
+        let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
+        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, totalInOut);
+
+        this.setState({
+            MontoFinalEfectivoSistema: totalEfectivo,
+            MontoFinalEfectivoSistemaTemp: totalEfectivo,
+            MontoFinalTarjetaMasterCardSistema: totalOkMaster + totalBadMaster,
+            MontoFinalTarjetaVisaSistema: totalOkVisa + totalBadVisa,
+            MontoFinalTarjetaAmericanSistema: totalOkAmerican + totalBadAmerican,
+            MontoFinalOtraTarjetaSistema: totalOkOtros - totalBadOtros,
+            MontoFinalCreditoSistema: totalOkCredito - totalBadCredito,
+            Saldo: totalEfectivo,
+            totales: {
+                entradas, salidas, totalOkMaster, totalBadMaster, totalOkVisa, totalBadVisa, totalOkAmerican,
+                totalBadAmerican, totalOkOtros, totalBadOtros, totalOkCredito, totalBadCredito, totalEfectOk,
+                totalEfectBad
+            }
+        })
+    }
+
+    calcularMovsCaja() {
+        let movCajas = this.state.data.movCajas;
+        let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        return [entradas, salidas];
+    }
+
+    async calcularCreditos() {
+        const totalCreditosOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalCreditosBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalCreditosOk, totalCreditosBad];
+    }
+
+    async calcularTotalOtros() {
+        const totalOtrosOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalOtrosBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+    async calcularTotalAmerican() {
+        const totalAmericanOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalAmericanBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalAmericanOk, totalAmericanBad];
+    }
+
+    async calcularTotalVisa() {
+        const totalVisaOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalVisaBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalVisaOk, totalVisaBad];
+    }
+
+    async calcularTotalMaster() {
+        const totalMasterOk = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalMasterBad = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalMasterOk, totalMasterBad];
+    }
+
+    async calularTotalEfectivo(anuladosTarjetas, totalMovs) {
+        const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalMovs, totalEfectOk, totalEfectBad];
+    }
+
+    async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
+        let queryParams =
+            `idsTipoPago=${idsTipoPago}&
+            idTurnoCaja=${this.state.IdTurno}&
+            estadoVenta=${estadoVenta}&
+            estadoVale=${estadoVale}            
+            `.replace(/\s/g, "");
+        let response = await fetch(`/api/turnos/total-ventas?${queryParams}`);
+        let resJson = await response.json();
+        return Number(resJson.total);
     }
 
     obtenerMovimientos = async () => {
@@ -268,34 +324,8 @@ class AperturarTurnosMovcaja extends React.Component {
                 data: data,
                 cargaronMovimientos: true
             })
-            await this.getMontosEntradasSalidas();
         } catch (error) {
-            this.setState({loading: false, error: error})
-        }
-    }
-
-    getMontosEntradasSalidas = () => {
-        let sumEntTemp = 0;
-        let sumSalTemp = 0;
-        this.state.data.movCajas.map((obj) => {
-            if (obj.Tipo == "Entrada") {
-                sumEntTemp = sumEntTemp + obj.Monto
-
-            } else if (obj.Tipo == "Salida") {
-                sumSalTemp = sumSalTemp + obj.Monto
-            }
-        })
-
-        if (this.state.tipoObtenerMovimientos == 'verificarTurno') {
-            this.setState({
-                MontoEntradas: sumEntTemp,
-                MontoSalidas: sumSalTemp
-            })
-        } else {
-            this.setState({
-                MontoEntradas: sumEntTemp,
-                MontoSalidas: sumSalTemp
-            })
+            this.setState({error: error})
         }
     }
 
@@ -343,8 +373,8 @@ class AperturarTurnosMovcaja extends React.Component {
         e.preventDefault()
         if (this.state.TipoMovimiento === "Entrada") {
             this.setState({
-                MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
-                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
+                MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + this.state.Monto,
+                MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + this.state.Monto
             })
             try {
                 const res = await fetch(`/api/cajas/addMov`, {
@@ -352,8 +382,8 @@ class AperturarTurnosMovcaja extends React.Component {
                     body: JSON.stringify({
                         TipoMovimiento: this.state.TipoMovimiento,
                         Monto: this.state.Monto,
-                        Saldo: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
-                        MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                        Saldo: this.state.MontoFinalEfectivoSistema + this.state.Monto,
+                        MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + this.state.Monto,
                         Observacion: this.state.Observacion
                     }),
                     headers: {
@@ -367,8 +397,8 @@ class AperturarTurnosMovcaja extends React.Component {
         } else {
             if (this.state.TipoMovimiento === "Salida") {
                 this.setState({
-                    MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
-                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - this.state.Monto,
+                    MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - this.state.Monto
                 })
                 try {
                     const res = await fetch(`/api/cajas/addMov`, {
@@ -376,8 +406,8 @@ class AperturarTurnosMovcaja extends React.Component {
                         body: JSON.stringify({
                             TipoMovimiento: this.state.TipoMovimiento,
                             Monto: this.state.Monto,
-                            Saldo: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
-                            MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                            Saldo: this.state.MontoFinalEfectivoSistema - this.state.Monto,
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - this.state.Monto,
                             Observacion: this.state.Observacion
                         }),
                         headers: {
@@ -391,8 +421,8 @@ class AperturarTurnosMovcaja extends React.Component {
                 }
             } else {
                 this.setState({
-                    MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema),
-                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema,
+                    MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema
                 })
             }
         }
@@ -469,253 +499,11 @@ class AperturarTurnosMovcaja extends React.Component {
             const response = await fetch(`/api/cajas/cierre/montosfinales/`);
             const data = await response.json();
             this.setState({
-                dataM: data, //Se guardan los montos de los reg de venta
+                dataM: data,
                 redondeoRVAceptados: data[0][3][0].redondeoRVAceptados,
                 redondeoRVAnulados: data[0][4][0].redondeoRVAnulados,
             })
 
-            data[0][2].map((obj) => {
-                if (obj.TotalPorTipoPagoCredito == null && obj.TotalPorTipoPagoCreditoVales == null) { //Ambos vacios (no hay creditos)
-                    this.setState({
-                        MontoFinalCreditoSistema: 0
-                    })
-                } else if (obj.TotalPorTipoPagoCredito != null && obj.TotalPorTipoPagoCreditoVales == null) { //Hay ventas credito en registro Ventas
-                    this.setState({
-                        MontoFinalCreditoSistema: parseFloat(obj.TotalPorTipoPagoCredito)
-                    })
-                } else if (obj.TotalPorTipoPagoCredito == null && obj.TotalPorTipoPagoCreditoVales != null) { //Hay ventas credito en Vales
-                    this.setState({
-                        MontoFinalCreditoSistema: parseFloat(obj.TotalPorTipoPagoCreditoVales)
-                    })
-                } else {
-                    this.setState({
-                        MontoFinalCreditoSistema: parseFloat(obj.TOTAL)
-                    })
-                }
-            })
-
-            let posicion = -1;
-            if (data[0][0].length == 0 && data[0][1].length == 0) //00 = RegistrosVentas; 01 = Vales
-            {
-                this.setState({
-                    MontoFinalEfectivoSistema: this.state.MontoInicial + this.state.MontoEntradas - this.state.MontoSalidas,
-                    MontoFinalEfectivoSistemaTemp: this.state.MontoInicial + this.state.MontoEntradas - this.state.MontoSalidas,
-                    MontoFinalTarjetaMasterCardSistema: 0,
-                    MontoFinalTarjetaVisaSistema: 0,
-                    MontoFinalTarjetaAmericanSistema: 0,
-                    MontoFinalOtraTarjetaSistema: 0,
-                    MontoVentasEfectivoSistema: 0,
-                    MontoVentasContadoTotalSistema: 0
-                })
-            } else if (data[0][0].length != 0 && data[0][1].length == 0) {
-                data[0][0].map((obj) => {
-                    posicion++;
-                    if (obj.IdTipoPago == 1) {
-                        this.setState({
-                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasEfectivoSistema: this.state.MontoVentasEfectivoSistema + parseFloat(obj.TotalPorTipoPago)
-                        })
-                    }
-                    if (obj.IdTipoPago == 2) {
-                        this.setState({
-                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago)
-                        })
-                    }
-                    if (obj.IdTipoPago == 3) {
-                        this.setState({
-                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago)
-                        })
-                    }
-                    if (obj.IdTipoPago == 4) {
-                        this.setState({
-                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago)
-                        })
-                    }
-                    if (obj.IdTipoPago == 5) {
-                        this.setState({
-                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago)
-                        })
-                    }
-                })
-            } else if (data[0][0].length == 0 && data[0][1].length != 0) {
-                data[0][1].map((obj) => {
-                    posicion++;
-                    if (obj.IdTipoPago == 1) {
-                        this.setState({
-                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasEfectivoSistema: this.state.MontoVentasEfectivoSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
-                        })
-                    }
-                    if (obj.IdTipoPago == 2) {
-                        this.setState({
-                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
-                        })
-                    }
-                    if (obj.IdTipoPago == 3) {
-                        this.setState({
-                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
-                        })
-                    }
-                    if (obj.IdTipoPago == 4) {
-                        this.setState({
-                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
-                        })
-                    }
-                    if (obj.IdTipoPago == 5) {
-                        this.setState({
-                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
-                        })
-                    }
-                })
-            } else {
-                let interruptor, numb, numa;
-                for (let k = 1; k < 6; k++) {
-                    interruptor = 0;
-                    numb = 0;
-                    numa = 0;
-                    for (let i = 0; i < data[0][0].length; i++) {
-                        for (let j = 0; j < data[0][1].length; j++) {
-                            if (k == data[0][0][i].IdTipoPago && k == data[0][1][j].IdTipoPago) {
-                                if (k == 1) {
-                                    this.setState({
-                                        MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasEfectivoSistema: this.state.MontoVentasEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
-                                    })
-                                }
-                                if (k == 2) {
-                                    this.setState({
-                                        MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
-                                    })
-                                }
-                                if (k == 3) {
-                                    this.setState({
-                                        MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
-                                    })
-                                }
-                                if (k == 4) {
-                                    this.setState({
-                                        MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
-                                    })
-                                }
-                                if (k == 5) {
-                                    this.setState({
-                                        MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
-                                    })
-                                }
-                                interruptor = 1;
-                                break;
-                            } else if (k == data[0][0][i].IdTipoPago && k != data[0][1][j].IdTipoPago) {
-                                numb++
-                                if (numb == data[0][1].length) {
-                                    if (k == 1) {
-                                        this.setState({
-                                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasEfectivoSistema: this.state.MontoVentasEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
-                                        })
-                                    }
-                                    if (k == 2) {
-                                        this.setState({
-                                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
-                                        })
-                                    }
-                                    if (k == 3) {
-                                        this.setState({
-                                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
-                                        })
-                                    }
-                                    if (k == 4) {
-                                        this.setState({
-                                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
-                                        })
-                                    }
-                                    if (k == 5) {
-                                        this.setState({
-                                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
-                                        })
-                                    }
-                                    interruptor = 1;
-                                    // console.log("5 ",this.state.MontoVentasContadoTotalSistema)
-                                    break;
-                                }
-                            } else if (k == data[0][1][j].IdTipoPago && k != data[0][0][i].IdTipoPago) {
-                                numa++;
-                                if (numa == data[0][0].length) {
-                                    // console.log("Solo coincide en B -> ",data[0][1][j].TotalPorTipoPagoVales)
-                                    if (k == 1) {
-                                        this.setState({
-                                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasEfectivoSistema: this.state.MontoVentasEfectivoSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
-                                        })
-                                    }
-                                    if (k == 2) {
-                                        this.setState({
-                                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
-                                        })
-                                    }
-                                    if (k == 3) {
-                                        this.setState({
-                                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
-                                        })
-                                    }
-                                    if (k == 4) {
-                                        this.setState({
-                                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
-                                        })
-                                    }
-                                    if (k == 5) {
-                                        this.setState({
-                                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
-                                        })
-                                    }
-                                    interruptor = 1;
-                                    break;
-
-                                }
-                            }
-                        }
-                        if (interruptor == 1)
-                            break;
-                    }
-                }
-            }
-
-            this.setState({
-                MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) +
-                    parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) +
-                    parseFloat(this.state.MontoFinalTarjetaVisaSistema) +
-                    parseFloat(this.state.MontoFinalTarjetaAmericanSistema) +
-                    parseFloat(this.state.MontoFinalOtraTarjetaSistema)),
-            })
         } catch (error) {
             this.setState({loading: false, error: error})
         }
@@ -723,9 +511,9 @@ class AperturarTurnosMovcaja extends React.Component {
 
     CerrarTurno = async (e) => {
         e.preventDefault();
-        if (this.state.MontoFinalEfectivoFisico == 0 && this.state.ArqueoShow == false && this.state.MontoInicial != 0) {
+        if (this.state.MontoFinalEfectivoFisico === 0 && this.state.ArqueoShow === false && this.state.MontoInicial !== 0) {
             return Notify("El monto físico no puede ser cero, por favor ingresar al arqueo de caja e ingresar la cantidad solicitada", "warning", 4000)
-        } else if (this.state.MontoFinalEfectivoFisico == 0 && this.state.ArqueoShow == true && this.state.MontoInicial != 0) {
+        } else if (this.state.MontoFinalEfectivoFisico === 0 && this.state.ArqueoShow === true && this.state.MontoInicial !== 0) {
             return Notify("El monto físico no puede ser cero, por favor ingresar la cantidad solicitada", "warning", 3000)
         }
         let pdf = await this.handleSavePDF();
@@ -910,9 +698,7 @@ class AperturarTurnosMovcaja extends React.Component {
         this.setState({
             modalIsOpenCierre: true
         })
-        //LLamar a la funcion traer montos
         this.getMontoFinalSistema();
-
     }
 
     handleChange = (e) => {
@@ -1191,15 +977,13 @@ class AperturarTurnosMovcaja extends React.Component {
 
     handleSavePDF = async () => {
 
-        const mtoOtrosAnulados = await this.getTotalMovsSalidasPorTipo(OTROS)
-        const mtoEfectivo = await this.getTotalMovsSalidasPorTipo(EFECTIVO)
-        const mtoMasterAnulados = await this.getTotalMovsSalidasPorTipo(MASTER)
-        const mtoVisaAnulados = await this.getTotalMovsSalidasPorTipo(VISA)
-        const mtoAmericanAnulados = await this.getTotalMovsSalidasPorTipo(AMERICAN)
-        const mtoCreditoAnulados = await this.getTotalMovsSalidasPorTipo(PAGO_CREDITO)
+        // const mtoOtrosAnulados = await this.getTotalMovsSalidasPorTipo(OTROS)
+        // const mtoEfectivo = await this.getTotalMovsSalidasPorTipo(EFECTIVO)
+        // const mtoMasterAnulados = await this.getTotalMovsSalidasPorTipo(MASTER)
+        // const mtoVisaAnulados = await this.getTotalMovsSalidasPorTipo(VISA)
+        // const mtoAmericanAnulados = await this.getTotalMovsSalidasPorTipo(AMERICAN)
+        // const mtoCreditoAnulados = await this.getTotalMovsSalidasPorTipo(PAGO_CREDITO)
 
-        const totalComprobantesAnulados = mtoOtrosAnulados + mtoEfectivo + mtoMasterAnulados + mtoVisaAnulados + mtoAmericanAnulados
-            + mtoCreditoAnulados;
 
         await this.TraerInfoPDF();
         /* Info Tamaño Ticket */
@@ -1308,82 +1092,46 @@ class AperturarTurnosMovcaja extends React.Component {
             MontosSection.width
         );
 
-        let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema) + parseFloat(this.state.MontoFinalCreditoSistema)
-        let totalVentasContado = this.state.MontoVentasContadoTotalSistema - mtoOtrosAnulados
-        let totalOtros = this.state.MontoFinalOtraTarjetaSistema - mtoOtrosAnulados
+        let TOTAL = this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +
+            this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +
+            this.state.MontoFinalOtraTarjetaSistema + this.state.MontoFinalCreditoSistema;
 
-        totalOtros = totalOtros.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) === '-0.00' ? totalOtros * -1 : totalOtros
 
-        totalVentasContado = totalVentasContado.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) === '-0.00' ? totalVentasContado * -1 : totalVentasContado
+        TipoMontoTextoSection.write(`${this.state.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " + this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${this.state.dataPdf[0][0][0].Simbolo}
+        TipoMontoNumberSection.write(`${this.state.MontoFinalEfectivoSistema !== 0 ? (this.state.MontoFinalEfectivoSistema) : ''}`);
 
-        TOTAL = TOTAL - mtoOtrosAnulados - mtoCreditoAnulados
-        TOTAL = TOTAL.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) === '-0.00' ? TOTAL * -1 : TOTAL
+        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema !== 0 ? (this.state.MontoFinalTarjetaMasterCardSistema) : ''}`);
 
-        TipoMontoTextoSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? "Ventas Efectivo            " + this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${this.state.dataPdf[0][0][0].Simbolo}
-        TipoMontoNumberSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? (this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaVisaSistema !== 0 ? (this.state.MontoFinalTarjetaVisaSistema) : ''}`);
 
-        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema != 0 ? "T. MasterCard              " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema != 0 ? (this.state.MontoFinalTarjetaMasterCardSistema).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanSistema !== 0 ? (this.state.MontoFinalTarjetaAmericanSistema) : ''}`);
 
-        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaVisaSistema != 0 ? "T. Visa                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaVisaSistema != 0 ? (this.state.MontoFinalTarjetaVisaSistema).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
-
-        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanSistema != 0 ? "T. American                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanSistema != 0 ? (this.state.MontoFinalTarjetaAmericanSistema).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
-
-        TipoMontoTextoSection.write(`${totalOtros != 0 ? "Otra Tarjeta                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${totalOtros != 0 ? (totalOtros).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalOtraTarjetaSistema !== 0 ? (this.state.MontoFinalOtraTarjetaSistema) : ''}`);
 
         TipoMontoTextoSection.write(` `);
         TipoMontoNumberSection.write(` `);
 
-        TipoMontoTextoSection.write(`${totalVentasContado != 0 ? "Ventas Contado           " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${totalVentasContado != 0 ? (totalVentasContado).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        let ventasContado = this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +
+            this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +
+            this.state.MontoFinalOtraTarjetaSistema;
+
+        TipoMontoTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${ventasContado !== 0 ? (ventasContado) : ''}`);
 
 
-        let ventasCredito = this.state.MontoFinalCreditoSistema - mtoCreditoAnulados;
-        TipoMontoTextoSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? "Ventas Crédito             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? (ventasCredito).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalCreditoSistema !== 0 ? (this.state.MontoFinalCreditoSistema) : ''}`);
 
         TipoMontoTextoSection.write(` `);
         TipoMontoNumberSection.write(` `);
 
 
-        TipoMontoTextoSection.write(`${TOTAL != 0 ? "TOTAL VENTAS          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${TOTAL != 0 ? (TOTAL).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        TipoMontoTextoSection.write(`${TOTAL !== 0 ? "TOTAL VENTAS          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${TOTAL !== 0 ? (TOTAL) : ''}`);
 
 
         const TotalStyle = new Style(8, "normal", 1);
@@ -1396,7 +1144,7 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
 
-        TotalSection.write(`${TOTAL != 0 ? "SON " + this.NumeroALetras(TOTAL) : ''}`);
+        TotalSection.write(`${TOTAL !== 0 ? "SON " + this.NumeroALetras(decimalAdjust('floor', TOTAL - 2)) : ''}`);
 
 
         const EfectivoEnCajaStyle = new Style(10, "bold", 1, 'center');
@@ -1433,37 +1181,26 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
 
-        const totalSalidas = this.state.MontoSalidas - mtoOtrosAnulados - mtoCreditoAnulados
+        const totalSalidas = this.state.totales.salidas;
+        const totalEntradas = this.state.totales.entradas;
 
-        DatosTextoSection.write(`${this.state.MontoInicial != 0 ? "Monto Inicial                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DatosNumberSection.write(`${this.state.MontoInicial != 0 ? (this.state.MontoInicial).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DatosTextoSection.write(`${this.state.MontoInicial !== 0 ? "Monto Inicial                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DatosNumberSection.write(`${this.state.MontoInicial !== 0 ? (this.state.MontoInicial) : ''}`);
 
-        DatosTextoSection.write(`${this.state.MontoEntradas != 0 ? "Entradas                       " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DatosNumberSection.write(`${this.state.MontoEntradas != 0 ? (this.state.MontoEntradas).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DatosTextoSection.write(`${totalEntradas !== 0 ? "Entradas                       " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DatosNumberSection.write(`${totalEntradas !== 0 ? (totalEntradas) : ''}`);
 
-        DatosTextoSection.write(`${totalSalidas != 0 ? "Salidas                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DatosNumberSection.write(`${totalSalidas != 0 ? (totalSalidas).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DatosTextoSection.write(`${totalSalidas !== 0 ? "Salidas                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DatosNumberSection.write(`${totalSalidas !== 0 ? (totalSalidas) : ''}`);
 
 
         DatosTextoSection.write(` `);
         DatosNumberSection.write(` `);
 
-        const finalEfectivoSistema = this.state.MontoFinalEfectivoSistema + mtoOtrosAnulados + mtoCreditoAnulados
+        let efectivoCaja = this.state.MontoInicial + totalEntradas - totalSalidas;
 
-        DatosTextoSection.write(`${finalEfectivoSistema !== 0 ? "EFECTIVO EN CAJA   " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DatosNumberSection.write(`${finalEfectivoSistema !== 0 ? (finalEfectivoSistema).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DatosTextoSection.write(`${efectivoCaja !== 0 ? "EFECTIVO EN CAJA   " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DatosNumberSection.write(`${efectivoCaja !== 0 ? (efectivoCaja) : ''}`);
 
 
         const MFisicoTitleStyle = new Style(10, "bold", 1, 'center');
@@ -1499,48 +1236,29 @@ class AperturarTurnosMovcaja extends React.Component {
             MFisicoTitleSection.width
         );
 
-        let MontoTotalFisico = parseFloat(this.state.MontoFinalEfectivoFisico) +
-            parseFloat(this.state.MontoFinalTarjetaMasterCardFisico) +
-            parseFloat(this.state.MontoFinalTarjetaVisaFisico) +
-            parseFloat(this.state.MontoFinalTarjetaAmericanFisico) +
-            parseFloat(this.state.MontoFinalOtraTarjetaFisico)
+        let MontoTotalFisico = this.state.MontoFinalEfectivoFisico + this.state.MontoFinalTarjetaMasterCardFisico +
+            this.state.MontoFinalTarjetaVisaFisico + this.state.MontoFinalTarjetaAmericanFisico +
+            this.state.MontoFinalOtraTarjetaFisico;
 
-        let MontoTotalSistema = parseFloat(this.state.MontoFinalEfectivoSistema) +
-            parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) +
-            parseFloat(this.state.MontoFinalTarjetaVisaSistema) +
-            parseFloat(this.state.MontoFinalTarjetaAmericanSistema) +
-            parseFloat(this.state.MontoFinalOtraTarjetaSistema)
+        let MontoTotalSistema = this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +
+            this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +
+            this.state.MontoFinalOtraTarjetaSistema + this.state.MontoFinalCreditoSistema
 
 
-        MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? "Arqueo(Efec.EnCaja)  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? (parseFloat(this.state.MontoFinalEfectivoFisico)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico !== 0 ? "Arqueo(Efec.EnCaja)  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico !== 0 ? (this.state.MontoFinalEfectivoFisico) : ''}`);
 
-        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? "T. Mastercard              " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? (parseFloat(this.state.MontoFinalTarjetaMasterCardFisico)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico !== 0 ? "T. Mastercard              " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico !== 0 ? (this.state.MontoFinalTarjetaMasterCardFisico) : ''}`);
 
-        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? "T. Visa                         " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? (parseFloat(this.state.MontoFinalTarjetaVisaFisico)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaVisaFisico !== 0 ? "T. Visa                         " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico !== 0 ? (this.state.MontoFinalTarjetaVisaFisico) : ''}`);
 
-        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? "T. American                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? (parseFloat(this.state.MontoFinalTarjetaAmericanFisico)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanFisico !== 0 ? "T. American                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico !== 0 ? (this.state.MontoFinalTarjetaAmericanFisico) : ''}`);
 
-        MFisicoTextoSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? "Otra Tarjeta                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? (parseFloat(this.state.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalOtraTarjetaFisico !== 0 ? "Otra Tarjeta                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico !== 0 ? (this.state.MontoFinalOtraTarjetaFisico) : ''}`);
 
         const DiferenciaTitleStyle = new Style(10, "bold", 1, 'center');
         const DiferenciaTitleSection = new Section(
@@ -1576,60 +1294,26 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
 
-        MontoTotalSistema = MontoTotalSistema + mtoCreditoAnulados
-        DiferenciaTextoSection.write(`${MontoTotalSistema != 0 ? "M. TOTAL SISTEMA  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${MontoTotalSistema != 0 ? (parseFloat(MontoTotalSistema)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DiferenciaTextoSection.write(`${MontoTotalSistema !== 0 ? "M. TOTAL SISTEMA  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${MontoTotalSistema !== 0 ? (MontoTotalSistema) : ''}`);
 
-        // MontoTotalFisico = MontoTotalFisico
-        DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "M. TOTAL FISICO     " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? (MontoTotalFisico) : ''}`);
 
+        DiferenciaTextoSection.write(`${efectivoCaja !== 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${efectivoCaja !== 0 ? (efectivoCaja) : ''}`);
 
-        let diferenciaOtros = this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico - mtoOtrosAnulados
-        diferenciaOtros = diferenciaOtros.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) === '-0.00' ? -1 * diferenciaOtros : diferenciaOtros
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) !== 0 ? "T. Mastercard             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) !== 0 ? (this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) : ''}`);
 
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) !== 0 ? "T. Visa                        " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) !== 0 ? (this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) : ''}`);
 
-        const totalEfectivoFisico = this.state.MontoFinalEfectivoSistema + mtoCreditoAnulados + mtoOtrosAnulados
-        DiferenciaTextoSection.write(`${totalEfectivoFisico != 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${totalEfectivoFisico != 0 ? (totalEfectivoFisico).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) !== 0 ? "T. American                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) !== 0 ? (this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) : ''}`);
 
-
-        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) != 0 ? "T. Mastercard             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) != 0 ? (this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
-
-        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) != 0 ? "T. Visa                        " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) != 0 ? (this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
-
-        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) != 0 ? "T. American                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) != 0 ? (this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
-
-        DiferenciaTextoSection.write(`${(diferenciaOtros) != 0 ? "Otra Tarjeta                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(diferenciaOtros) != 0 ? (diferenciaOtros).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) : ''}`);
-
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) !== 0 ? "Otra Tarjeta                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) !== 0 ? (this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) : ''}`);
 
         const RedondeoTitleStyle = new Style(10, "bold", 1, 'center');
         const RedondeoTitleSection = new Section(
@@ -1654,15 +1338,8 @@ class AperturarTurnosMovcaja extends React.Component {
             RedondeoTitleSection.width
         );
 
-        RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        })}`);
-        RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.dataPdf[0][4][0].redondeoRVAnulados.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        })}`);
-
+        RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.dataPdf[0][4][0].redondeoRVAnulados}`);
 
         const CorrelativosTitleStyle = new Style(10, "bold", 1, 'center');
         const CorrelativosTitleSection = new Section(
@@ -1687,13 +1364,13 @@ class AperturarTurnosMovcaja extends React.Component {
             CorrelativosTitleSection.width
         );
 
-        if (this.state.dataPdf[0][1].length != 0) {
+        if (this.state.dataPdf[0][1].length !== 0) {
             this.state.dataPdf[0][1].map((obj) => {
                 CorrelativosSection.write(`${obj.Descripcion}`);
                 CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`);
             })
         }
-        if (this.state.dataPdf[0][2].length != 0) {
+        if (this.state.dataPdf[0][2].length !== 0) {
             this.state.dataPdf[0][2].map((obj) => {
                 CorrelativosSection.write(`${obj.Descripcion}`);
                 CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`);
@@ -1725,14 +1402,11 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
         const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
-        movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto.toFixed(2)} S./`))
+        movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto} S./`))
 
         let sum = 0;
         movsCajasAnulados.forEach(m => sum += m.Monto);
-        compAnuladosSection.write(`Monto Total de comprobantes anulados: ${sum.toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        })} S./`)
+        compAnuladosSection.write(`Monto Total de comprobantes anulados: ${sum} S./`)
 
         doc.autoPrint(); //Imprimir
         window.open(doc.output("bloburl"), "_blank");
@@ -1748,11 +1422,11 @@ class AperturarTurnosMovcaja extends React.Component {
                         <b className="ml-1">Sup.</b>
                         <input type="text" className="input__linea col-4" name="SupervisorMov"
                                value={this.state.SupervisorMov} placeholder="Usuario"
-                               onChange={this.handleChange}></input>
+                               onChange={this.handleChange}/>
                         <b className="ml-1">Contra.</b>
                         <input type="password" className="input__linea col-4 " name="PasswordMov"
                                value={this.state.PasswordMov} placeholder="Contraseña"
-                               onChange={this.handleChange}></input>
+                               onChange={this.handleChange}/>
                         <BotonCheck
                             onClick={this.confirmaSupervisorMov}
                         />
@@ -1834,8 +1508,9 @@ class AperturarTurnosMovcaja extends React.Component {
                                 <div className="preventa__tipo--comprobante">
                                     {this.getBotonTipoComprobante("Entrada", "Entrada")}
                                     {this.getBotonTipoComprobante("Salida", "Salida")}
-                                    <BotonCerrarCajaLetras className="ml-2 mt-1" onClick={this.handleClickNuevoCierre}
-                                                           title="Cerrar Caja"/>
+                                    <BotonCerrarCajaLetras
+                                        className="ml-2 mt-1" onClick={this.handleClickNuevoCierre}
+                                        title="Cerrar Caja"/>
                                 </div>
                                 <div className="preventa__tipo--comprobante">
                                     <MovimientosCaja
@@ -1888,6 +1563,7 @@ class AperturarTurnosMovcaja extends React.Component {
             )
         }
     }
+
 }
 
 class MovimientosCaja extends React.Component {
@@ -1910,7 +1586,7 @@ class MovimientosCaja extends React.Component {
                             <b className="ml-4">Observación:</b>
                             <div className="input__Almacen">
                                 <input className="input__linea" onChange={this.props.handleChange} name="Observacion"
-                                       value={this.props.state.Observacion}></input>
+                                       value={this.props.state.Observacion}/>
                             </div>
                             <div align="right">
                                 <BotonAdd className="mt-2 mb-2"/>
@@ -1999,89 +1675,33 @@ class TurnoApertura extends React.Component {
     }
 }
 
-class TurnoCierre extends React.Component { //Va todo el formulario de cierre de caja por turno
+class TurnoCierre extends React.Component {
 
     constructor(props) {
         super(props);
-        this.state = {
-            totalMovsSalidaEnOtros: 0,
-            totalComprAnulados: 0,
-            totalMovsSalidasEnCredito: 0
-        }
+        this.state = {totalMovsSalidaEnOtros: 0, totalComprAnulados: 0, totalMovsSalidasEnCredito: 0}
     }
 
-    componentDidMount() {
-        this.getTotalMovsSalidasOtros();
-        this.getTotalComprAnulados();
-        this.getTotalMovsSalidasCredito();
-    }
-
-    async getTotalComprAnulados() {
-        let res = await fetch(
-            `/api/cajas/sum-total-movs-caja/${getTiposPago().join(',')}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
-        let dataMontoSalidas = await res.json();
-        let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
-        this.setState({totalComprAnulados: sum})
-    }
-
-    async getTotalMovsSalidasOtros() {
-        let res = await fetch(`/api/cajas/sum-total-movs-caja/${OTROS}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
-        let dataMontoSalidas = await res.json();
-        let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
-        this.setState({totalMovsSalidaEnOtros: sum})
-    }
-
-    async getTotalMovsSalidasCredito() {
-        let res = await fetch(`/api/cajas/sum-total-movs-caja/${PAGO_CREDITO}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
-        let dataMontoSalidas = await res.json();
-        let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
-        this.setState({totalMovsSalidasEnCredito: sum})
-    }
 
     render() {
 
-        const montoEfectivoSistema = (
-            this.props.state.MontoFinalEfectivoSistema + this.state.totalMovsSalidaEnOtros + this.state.totalMovsSalidasEnCredito
-        ).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
+        let totales = {
+            mtoTotalEfecSis: this.props.state.MontoFinalEfectivoSistema,
+            mtoTotalMasterSis: this.props.state.MontoFinalTarjetaMasterCardSistema,
+            mtoTotalVisaSis: this.props.state.MontoFinalTarjetaVisaSistema,
+            mtoTotalAmericanSis: this.props.state.MontoFinalTarjetaAmericanSistema,
+            mtoTotalOtroSis: this.props.state.MontoFinalOtraTarjetaSistema,
+            mtoTotalCreditoSis: this.props.state.MontoFinalCreditoSistema,
+            saldo: this.props.state.Saldo,
+        };
 
-        let montoTotalOtrasTarjetas = (
-            this.props.state.MontoFinalOtraTarjetaSistema - this.state.totalMovsSalidaEnOtros
-        ).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
+        const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
+            totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis;
 
+        const data = this.props.state.totales;
+        const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
+            + data.totalBadCredito + data.totalEfectBad;
 
-        let montoTotalCredito = (
-            this.props.state.MontoFinalCreditoSistema - this.state.totalMovsSalidasEnCredito
-        ).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-
-
-        montoTotalCredito = montoTotalCredito.toString() === "-0.00" ?
-            Number(-1 * montoTotalCredito).toLocaleString("en-GB", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) :
-            montoTotalCredito;
-
-        montoTotalOtrasTarjetas = montoTotalOtrasTarjetas.toString() === "-0.00" ?
-            Number(-1 * montoTotalOtrasTarjetas).toLocaleString("en-GB", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) :
-            montoTotalOtrasTarjetas;
-
-
-        let montoFinalSistema = (this.props.state.MontoFinalTotal + this.state.totalMovsSalidasEnCredito).toLocaleString("en-GB", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        })
 
         return (
             <React.Fragment>
@@ -2099,7 +1719,6 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                         </li>
                     </ul>
                     <div className="tab-content" id="pills-tabContent">
-                        {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, En una TABLA, para saber si cuadran */}
                         <div className="tab-pane fade show active" id="pills-montos" role="tabpanel"
                              aria-labelledby="pills-Montos-tab">
 
@@ -2117,7 +1736,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 <tbody>
                                 <tr>
                                     <td><img src={EfectivoLogo}/>Efectivo</td>
-                                    <td align="center">S/. {montoEfectivoSistema}</td>
+                                    <td align="center">S/. {totales.mtoTotalEfecSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                disabled={!this.props.state.ArqueoShow}
@@ -2128,10 +1747,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={MasterCardLogo}/>Tarjeta MasterCard</td>
-                                    <td align="center">S/. {this.props.state.MontoFinalTarjetaMasterCardSistema.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td align="center">S/. {totales.mtoTotalMasterSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.props.handleChange} type="number" step="0.01"
@@ -2141,10 +1757,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={VisaLogo}/>Tarjeta Visa</td>
-                                    <td align="center">S/. {this.props.state.MontoFinalTarjetaVisaSistema.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td align="center">S/. {totales.mtoTotalVisaSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.props.handleChange} type="number" step="0.01"
@@ -2154,10 +1767,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={AmericanLogo}/>Tarjeta American Express</td>
-                                    <td align="center">S/. {this.props.state.MontoFinalTarjetaAmericanSistema.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td align="center">S/. {totales.mtoTotalAmericanSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.props.handleChange} type="number" step="0.01"
@@ -2167,7 +1777,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={otrasTarjetas}/>Otra Tarjeta</td>
-                                    <td align="center">S/. {montoTotalOtrasTarjetas}</td>
+                                    <td align="center">S/. {totales.mtoTotalOtroSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.props.handleChange} type="number" step="0.01"
@@ -2177,47 +1787,36 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={credito}/>Ventas a Crèdito</td>
-                                    <td align="center">S/. {montoTotalCredito}</td>
+                                    <td align="center">S/. {totales.mtoTotalCreditoSis}</td>
                                 </tr>
                                 <tr>
-                                    <td><i class="fas fa-percent"></i> Redondeo Comprobante Aceptados</td>
-                                    <td align="center">S/. {this.props.state.redondeoRVAceptados.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td><i className="fas fa-percent"></i> Redondeo Comprobante Aceptados</td>
+                                    <td align="center">S/. {this.props.state.redondeoRVAceptados}</td>
                                 </tr>
                                 <tr>
-                                    <td><i class="fas fa-percent"></i> Redondeo Comprobante Anulados</td>
-                                    <td align="center">S/. {this.props.state.redondeoRVAnulados.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td><i className="fas fa-percent"/> Redondeo Comprobante Anulados</td>
+                                    <td align="center">S/. lmao</td>
                                 </tr>
                                 <tr>
                                     <td>Total Anulados</td>
-                                    <td align="center">S/. {this.state.totalComprAnulados.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td align="center">S/. {totalAnulados}</td>
                                 </tr>
                                 </tbody>
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {montoFinalSistema} </label>
+                                    Sistema: {totalSistema} </label>
                             </div>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Físico: {(parseFloat(this.props.state.MontoFinalEfectivoFisico) +
-                                        parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
-                                        parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
-                                        parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
-                                        parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })} </label>
+                                    Físico: {(this.props.state.MontoFinalEfectivoFisico +
+                                        this.props.state.MontoFinalTarjetaMasterCardFisico +
+                                        this.props.state.MontoFinalTarjetaVisaFisico +
+                                        this.props.state.MontoFinalTarjetaAmericanFisico +
+                                        this.props.state.MontoFinalOtraTarjetaFisico)}
+                                </label>
                             </div>
-                            <div className="col-3"></div>
+                            <div className="col-3"/>
                             <div align="center" className="mb-4">
                                 <BotonCerrarCajaLetras type="submit"/>
                             </div>
@@ -2233,7 +1832,6 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 >
                                     Calcular
                                 </BotonLetrasVerdeOscuro>
-                                {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
                             </div>
                             <table className="table table-hover">
                                 <thead className="text-center">

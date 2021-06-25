@@ -250,6 +250,12 @@ export const ESTADO_VENTA = {
     ANULADA: "ANULADA",
 };
 
+export const ESTADO_VALE = {
+    PENDIENTE: "PENDIENTE",
+    PROCESADO: "PROCESADO",
+    ANULADO: "ANULADO",
+};
+
 export const TIPO_STOCK = {
     CON_COMPROBANTE: 1,
     SIN_COMPROBANTE: 2,

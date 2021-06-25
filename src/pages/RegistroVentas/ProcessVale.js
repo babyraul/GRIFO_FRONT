@@ -205,7 +205,7 @@ export default class ProcessVale extends React.Component {
 
     validarMonto() {
         if (this.state.totalMonto >= 700 && this.state.cliente.numDoc === "99999999")
-            return [false, 'El monto exede a 700, seleccione otro cliente']
+            return [false, 'El monto excede a 700, seleccione otro cliente']
         return [true, '']
     }
 
@@ -343,13 +343,15 @@ export default class ProcessVale extends React.Component {
 
     async addPayments(idRegistroVenta) {
         let pagos = String(this.state.idTipoPago) === String(PAGO_CREDITO) ? this.getPagosCreditos(idRegistroVenta) : [
-            idRegistroVenta,
-            this.state.idTipoPago,
-            Number(this.state.totalMonto),
-            "PAGADO",
-            '',
-            moment(new Date()).format('YYYY-MM-DD'),
-            true
+            [
+                idRegistroVenta,
+                this.state.idTipoPago,
+                Number(this.state.totalMonto),
+                "PAGADO",
+                '',
+                moment(new Date()).format('YYYY-MM-DD'),
+                true
+            ]
         ]
         try {
             await this.createPago(pagos);
