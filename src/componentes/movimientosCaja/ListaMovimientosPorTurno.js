@@ -25,7 +25,7 @@ class ListMovimientos extends React.Component {
                             </thead>
                             <tbody>
                             {
-                                this.props.state.data.movCajas.map((obj) => {
+                                this.props.movs.map((obj) => {
                                     if (this.props.state.btnVerDetallesMov === false) {
                                         return (
                                             <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>

@@ -1,0 +1,304 @@
+import React from "react";
+import EfectivoLogo from "../images/TarjetasLogo/LogoEfectivo.png";
+import MasterCardLogo from "../images/TarjetasLogo/MasterCardLogoPequeño.png";
+import VisaLogo from "../images/TarjetasLogo/Visa-LogoPequeño.png";
+import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
+import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
+import credito from "../../pages/RegistroVentas/images/credito.png";
+import {
+    AMERICAN,
+    decimalAdjust, EFECTIVO,
+    ESTADO_CE,
+    ESTADO_VALE,
+    ESTADO_VENTA,
+    MASTER,
+    OTROS, PAGO_CREDITO,
+    TIPO_MOV_CAJA,
+    VISA
+} from "../../Global";
+import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
+import jsPDF from "jspdf";
+import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
+import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
+
+
+export default class TurnoCierre extends React.Component {
+
+    constructor(props) {
+        super(props);
+        this.state = {
+            MontoFinalEfectivoFisico: 0,
+            MontoFinalEfectivoSistema: 0,
+            MontoFinalTarjetaMasterCardFisico: 0,
+            MontoFinalTarjetaVisaFisico: 0,
+            MontoFinalTarjetaAmericanFisico: 0,
+            MontoFinalOtraTarjetaFisico: 0,
+            redondeoRVAceptados: 0,
+            redondeoRVAnulados: 0,
+        }
+    }
+
+    async componentDidMount() {
+        await this.calcularTotales();
+    }
+
+    async calcularTotales() {
+        let [entradas, salidas] = this.calcularMovsCaja();
+        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
+        let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
+        let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
+        let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
+        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
+
+        let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
+        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas);
+
+        this.setState({
+            MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster + totalBadMaster, -2)),
+            MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa + totalBadVisa, -2)),
+            MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican + totalBadAmerican, -2)),
+            MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros + totalBadOtros, -2)),
+            MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
+            Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            totales: {
+                entradas: decimalAdjust('floor', entradas, -2),
+                salidas: decimalAdjust('floor', salidas, -2),
+                totalOkMaster: decimalAdjust('floor', totalOkMaster, -2),
+                totalBadMaster: decimalAdjust('floor', totalBadMaster, -2),
+                totalOkVisa: decimalAdjust('floor', totalOkVisa, -2),
+                totalBadVisa: decimalAdjust('floor', totalBadVisa, -2),
+                totalOkAmerican: decimalAdjust('floor', totalOkAmerican, -2),
+                totalBadAmerican: decimalAdjust('floor', totalBadAmerican, -2),
+                totalOkOtros: decimalAdjust('floor', totalOkOtros, -2),
+                totalBadOtros: decimalAdjust('floor', totalBadOtros, -2),
+                totalOkCredito: decimalAdjust('floor', totalOkCredito, -2),
+                totalBadCredito: decimalAdjust('floor', totalBadCredito, -2),
+                totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
+                totalEfectBad: decimalAdjust('floor', totalEfectBad, -2)
+            }
+        })
+    }
+
+    async calularTotalEfectivo(anuladosTarjetas, totalIngresos) {
+        const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos, totalEfectOk, totalEfectBad];
+    }
+
+    async calcularTotalMaster() {
+        const totalMasterOk = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalMasterBad = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalMasterOk, totalMasterBad];
+    }
+
+    async calcularTotalVisa() {
+        const totalVisaOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalVisaBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalVisaOk, totalVisaBad];
+    }
+
+    async calcularTotalAmerican() {
+        const totalAmericanOk = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalAmericanBad = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalAmericanOk, totalAmericanBad];
+    }
+
+    calcularMovsCaja() {
+        let movCajas = this.props.movCajas;
+        let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        return [entradas, salidas];
+    }
+
+    async calcularTotalOtros() {
+        const totalOtrosOk = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalOtrosBad = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+    async calcularCreditos() {
+        const totalCreditosOk = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalCreditosBad = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalCreditosOk, totalCreditosBad];
+    }
+
+    handleChange = (e) => {
+        const {name, value} = e.target
+        this.setState({
+            [name]: e.target.getAttribute('type') === 'number' ? (_.isNumber(Number(value)) ? value : 0) : value
+        })
+    }
+
+    getMontoFinalSistema = async (e) => {
+        try {
+            let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
+            let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
+            this.setState({
+                redondeoRVAceptados: redondeoOk,
+                redondeoRVAnulados: redondeoBad,
+            })
+        } catch (error) {
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    async getTotalRedondeo(estadoVenta, estadoVale) {
+        let queryParams = `estadoVenta=${estadoVenta}&estadoVale=${estadoVale}`.replace(/\s/g, "");
+        let response = await fetch(`/api/cajas/cierre/montosfinales/?${queryParams}`);
+        let resJson = await response.json();
+        return Number(resJson.total);
+    }
+
+    async TraerInfoPDF() {
+        try {
+            const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/`);
+            const data = await response.json();
+            this.setState({dataPdf: data})
+        } catch (error) {
+            this.setState({loading: false, error: error})
+        }
+    }
+
+
+    render() {
+
+        let totales = {
+            mtoTotalEfecSis: this.props.state.MontoFinalEfectivoSistema,
+            mtoTotalMasterSis: this.props.state.MontoFinalTarjetaMasterCardSistema,
+            mtoTotalVisaSis: this.props.state.MontoFinalTarjetaVisaSistema,
+            mtoTotalAmericanSis: this.props.state.MontoFinalTarjetaAmericanSistema,
+            mtoTotalOtroSis: this.props.state.MontoFinalOtraTarjetaSistema,
+            mtoTotalCreditoSis: this.props.state.MontoFinalCreditoSistema,
+            saldo: this.props.state.Saldo,
+        };
+
+        const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
+            totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis;
+
+        const data = this.props.state.totales;
+        const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
+            + data.totalBadCredito + data.totalEfectBad;
+
+
+        return (
+            <React.Fragment>
+                <form onSubmit={this.props.CerrarTurno}>
+                    <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
+                        <li className="nav-item">
+                            <a className="nav-link active text-secondary" id="pills-Montos-tab" data-toggle="pill"
+                               href="#pills-montos" role="tab" aria-controls="pills-montos" aria-selected="true">
+                                Ingreso
+                                de montos
+                            </a>
+                        </li>
+                    </ul>
+                    <div className="tab-content" id="pills-tabContent">
+                        <div className="tab-pane fade show active" id="pills-montos" role="tabpanel"
+                             aria-labelledby="pills-Montos-tab">
+
+                            <div align="center">
+                                <b>Monto Apertura: {this.props.MontoInicial} </b>
+                            </div>
+                            <table className="table table-hover">
+                                <thead className="text-center">
+                                <tr>
+                                    <th text="center" align="center" scope="col-6">Tipo de monto</th>
+                                    <th scope="col-2" align="center">Monto Sistema</th>
+                                    <th scope="col-1"> Monto Físico</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td><img src={EfectivoLogo}/>Efectivo</td>
+                                    <td align="center">S/. {totales.mtoTotalEfecSis}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.1"
+                                               placeholder="Monto Físico" name="MontoFinalEfectivoFisico"
+                                               value={this.props.state.MontoFinalEfectivoFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img src={MasterCardLogo}/>Tarjeta MasterCard</td>
+                                    <td align="center">S/. {totales.mtoTotalMasterSis}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"
+                                               defaultValue={this.state.MontoFinalTarjetaMasterCardFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img src={VisaLogo}/>Tarjeta Visa</td>
+                                    <td align="center">S/. {totales.mtoTotalVisaSis}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.props.handleChange} type="number" step="0.01"
+                                               placeholder="Visa" name="MontoFinalTarjetaVisaFisico"
+                                               defaultValue={this.state.MontoFinalTarjetaVisaFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img src={AmericanLogo}/>Tarjeta American Express</td>
+                                    <td align="center">S/. {totales.mtoTotalAmericanSis}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.props.handleChange} type="number" step="0.01"
+                                               placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"
+                                               defaultValue={this.state.MontoFinalTarjetaAmericanFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img src={otrasTarjetas}/>Otra Tarjeta</td>
+                                    <td align="center">S/. {totales.mtoTotalOtroSis}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.props.handleChange} type="number" step="0.01"
+                                               placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"
+                                               defaultValue={this.state.MontoFinalOtraTarjetaFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img src={credito}/>Ventas a Crèdito</td>
+                                    <td align="center">S/. {totales.mtoTotalCreditoSis}</td>
+                                </tr>
+                                <tr>
+                                    <td><i className="fas fa-percent"/> Redondeo Comprobante Aceptados</td>
+                                    <td align="center">S/. {decimalAdjust('floor', this.state.redondeoRVAceptados, -3)}</td>
+                                </tr>
+                                <tr>
+                                    <td><i className="fas fa-percent"/> Redondeo Comprobante Anulados</td>
+                                    <td align="center">S/. {decimalAdjust('floor', this.state.redondeoRVAnulados, -3)}</td>
+                                </tr>
+                                <tr>
+                                    <td>Total Anulados</td>
+                                    <td align="center">S/. {totalAnulados}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <div align="center">
+                                <label>Monto Final Total
+                                    Sistema: {totalSistema} </label>
+                            </div>
+                            <div align="center">
+                                <label>Monto Final Total
+                                    Físico: {(this.props.state.MontoFinalEfectivoFisico +
+                                        this.props.state.MontoFinalTarjetaMasterCardFisico +
+                                        this.props.state.MontoFinalTarjetaVisaFisico +
+                                        this.props.state.MontoFinalTarjetaAmericanFisico +
+                                        this.props.state.MontoFinalOtraTarjetaFisico)}
+                                </label>
+                            </div>
+                            <div className="col-3"/>
+                            <div align="center" className="mb-4">
+                                <BotonCerrarCajaLetras type="submit"/>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </React.Fragment>
+        )
+    }
+}
