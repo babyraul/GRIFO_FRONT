@@ -69,6 +69,7 @@ export const TIPO_MOV_CAJA = {
 export const ESTADO_CE = {
     ACEPTADO: "Aceptado",
     ANULADO: "Anulado",
+    PENDIENTE: "Pendiente",
 }
 
 export const TIPOS_DOC_SUNAT = {

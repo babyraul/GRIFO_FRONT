@@ -31,7 +31,7 @@ import {
     BotonLetrasVerdeOscuro
 } from "../Plantillas/Botones";
 import {
-    AMERICAN, decimalAdjust,
+    AMERICAN, CREDITO, decimalAdjust,
     EFECTIVO,
     ESTADO_CE, ESTADO_VALE, ESTADO_VENTA,
     getTiposPago,
@@ -119,10 +119,6 @@ class AperturarTurnosMovcaja extends React.Component {
 
             data: {
                 movCajas: []
-            },
-            //Montos
-            dataM: {
-                Montos: []
             },
             //Pdf
             dataPdf: {
@@ -239,23 +235,33 @@ class AperturarTurnosMovcaja extends React.Component {
         let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
         let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
 
-        let totalInOut = Number(this.state.MontoInicial) + entradas - salidas;
         let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
-        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, totalInOut);
+        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas);
 
         this.setState({
-            MontoFinalEfectivoSistema: totalEfectivo,
-            MontoFinalEfectivoSistemaTemp: totalEfectivo,
-            MontoFinalTarjetaMasterCardSistema: totalOkMaster + totalBadMaster,
-            MontoFinalTarjetaVisaSistema: totalOkVisa + totalBadVisa,
-            MontoFinalTarjetaAmericanSistema: totalOkAmerican + totalBadAmerican,
-            MontoFinalOtraTarjetaSistema: totalOkOtros - totalBadOtros,
-            MontoFinalCreditoSistema: totalOkCredito - totalBadCredito,
-            Saldo: totalEfectivo,
+            MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster + totalBadMaster, -2)),
+            MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa + totalBadVisa, -2)),
+            MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican + totalBadAmerican, -2)),
+            MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros + totalBadOtros, -2)),
+            MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
+            Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
             totales: {
-                entradas, salidas, totalOkMaster, totalBadMaster, totalOkVisa, totalBadVisa, totalOkAmerican,
-                totalBadAmerican, totalOkOtros, totalBadOtros, totalOkCredito, totalBadCredito, totalEfectOk,
-                totalEfectBad
+                entradas: decimalAdjust('floor', entradas, -2),
+                salidas: decimalAdjust('floor', salidas, -2),
+                totalOkMaster: decimalAdjust('floor', totalOkMaster, -2),
+                totalBadMaster: decimalAdjust('floor', totalBadMaster, -2),
+                totalOkVisa: decimalAdjust('floor', totalOkVisa, -2),
+                totalBadVisa: decimalAdjust('floor', totalBadVisa, -2),
+                totalOkAmerican: decimalAdjust('floor', totalOkAmerican, -2),
+                totalBadAmerican: decimalAdjust('floor', totalBadAmerican, -2),
+                totalOkOtros: decimalAdjust('floor', totalOkOtros, -2),
+                totalBadOtros: decimalAdjust('floor', totalBadOtros, -2),
+                totalOkCredito: decimalAdjust('floor', totalOkCredito, -2),
+                totalBadCredito: decimalAdjust('floor', totalBadCredito, -2),
+                totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
+                totalEfectBad: decimalAdjust('floor', totalEfectBad, -2)
             }
         })
     }
@@ -268,39 +274,39 @@ class AperturarTurnosMovcaja extends React.Component {
     }
 
     async calcularCreditos() {
-        const totalCreditosOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalCreditosBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        const totalCreditosOk = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalCreditosBad = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalCreditosOk, totalCreditosBad];
     }
 
     async calcularTotalOtros() {
-        const totalOtrosOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalOtrosBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        const totalOtrosOk = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalOtrosBad = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalOtrosOk, totalOtrosBad];
     }
 
     async calcularTotalAmerican() {
-        const totalAmericanOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalAmericanBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        const totalAmericanOk = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalAmericanBad = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalAmericanOk, totalAmericanBad];
     }
 
     async calcularTotalVisa() {
-        const totalVisaOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalVisaBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        const totalVisaOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalVisaBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalVisaOk, totalVisaBad];
     }
 
     async calcularTotalMaster() {
-        const totalMasterOk = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalMasterBad = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
+        const totalMasterOk = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalMasterBad = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalMasterOk, totalMasterBad];
     }
 
-    async calularTotalEfectivo(anuladosTarjetas, totalMovs) {
-        const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.ANULADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalMovs, totalEfectOk, totalEfectBad];
+    async calularTotalEfectivo(anuladosTarjetas, totalIngresos) {
+        const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos, totalEfectOk, totalEfectBad];
     }
 
     async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
@@ -465,7 +471,7 @@ class AperturarTurnosMovcaja extends React.Component {
         try {
             const response = await fetch(`/api/cajas/cajas/SinTurnos`);
             const data = await response.json();
-            if (data.Cajas.length != 0) {
+            if (data.Cajas.length !== 0) {
                 this.setState({
                     // loading: false,
                     dataC: data,
@@ -482,7 +488,7 @@ class AperturarTurnosMovcaja extends React.Component {
 
     LimpiarPantalla = () => {
         this.setState({
-            IdSupervisorMov: null, //Cambiar por el ID del supervisor que seleccione en el movimiento
+            IdSupervisorMov: null,
             TipoMovimiento: 'Entrada',
             Monto: 0,
             MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema,
@@ -495,18 +501,22 @@ class AperturarTurnosMovcaja extends React.Component {
 
     getMontoFinalSistema = async (e) => {
         try {
-
-            const response = await fetch(`/api/cajas/cierre/montosfinales/`);
-            const data = await response.json();
+            let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
+            let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
             this.setState({
-                dataM: data,
-                redondeoRVAceptados: data[0][3][0].redondeoRVAceptados,
-                redondeoRVAnulados: data[0][4][0].redondeoRVAnulados,
+                redondeoRVAceptados: redondeoOk,
+                redondeoRVAnulados: redondeoBad,
             })
-
         } catch (error) {
             this.setState({loading: false, error: error})
         }
+    }
+
+    async getTotalRedondeo(estadoVenta, estadoVale) {
+        let queryParams = `estadoVenta=${estadoVenta}&estadoVale=${estadoVale}`.replace(/\s/g, "");
+        let response = await fetch(`/api/cajas/cierre/montosfinales/?${queryParams}`);
+        let resJson = await response.json();
+        return Number(resJson.total);
     }
 
     CerrarTurno = async (e) => {
@@ -559,66 +569,7 @@ class AperturarTurnosMovcaja extends React.Component {
     }
 
     reiniciarParaApertura = () => {
-        this.setState({
-            show: false,
-            modalIsOpen: false,
-            modalIsOpenCierre: false,
-            IdSupervisorTurno: '',
-            SupervisorTurno: '',
-            Password: '',
-            Confirmacion: false,
-            IdPuntoVenta: 1,
-            IdCaja: 1,
-            MontoInicial: 0,
-            MontoVentasEfectivoSistema: 0,
-            MontoFinalEfectivoSistema: 0,
-            MontoFinalEfectivoSistemaTemp: 0,
-            MontoFinalTarjetaMasterCardSistema: 0,
-            MontoFinalTarjetaVisaSistema: 0,
-            MontoFinalTarjetaAmericanSistema: 0,
-            MontoFinalOtraTarjetaSistema: 0,
-            MontoVentasContadoTotalSistema: 0,
-            MontoFinalCreditoSistema: 0,
-
-            MontoFinalOtraTarjetaFisico: 0,
-            MontoFinalTarjetaMasterCardFisico: 0,
-            MontoFinalTarjetaVisaFisico: 0,
-            MontoFinalTarjetaAmericanFisico: 0,
-            MontoFinalTotal: 0,
-            MontoEntradas: 0,
-            MontoSalidas: 0,
-            dataC: {
-                Cajas: []
-            },
-            data: {
-                movCajas: []
-            },
-            ObservacionApertura: '',
-            IdSupervisorMov: '',
-            SupervisorMov: '',
-            PasswordMov: '',
-            ConfirmacionMov: false,
-            TipoMovimiento: 'Entrada',
-            Monto: 0,
-            Observacion: '',
-            loading: true,
-            error: null,
-            tipoObtenerMovimientos: "",
-            Saldo: 0,
-
-            billetes200: 0,
-            billetes100: 0,
-            billetes50: 0,
-            billetes20: 0,
-            billetes10: 0,
-            monedas5: 0,
-            monedas2: 0,
-            monedas1: 0,
-            monedas05: 0,
-            monedas02: 0,
-            monedas01: 0,
-        })
-        window.location.replace('/AperturarTurnosMovcaja/');
+        window.location.reload();
     }
 
     CalcularArqueo = (e) => {
@@ -631,7 +582,7 @@ class AperturarTurnosMovcaja extends React.Component {
                 (parseInt(this.state.billetes10) * 10) +
                 (parseInt(this.state.monedas5) * 5) +
                 (parseInt(this.state.monedas2) * 2) +
-                (parseInt(this.state.monedas1) * 1) +
+                (parseInt(this.state.monedas1)) +
                 (parseFloat(this.state.monedas05 * 0.5)) +
                 (parseFloat(this.state.monedas02 * 0.2)) +
                 (parseFloat(this.state.monedas01 * 0.1)))
@@ -976,15 +927,6 @@ class AperturarTurnosMovcaja extends React.Component {
     }//NumeroALetras()
 
     handleSavePDF = async () => {
-
-        // const mtoOtrosAnulados = await this.getTotalMovsSalidasPorTipo(OTROS)
-        // const mtoEfectivo = await this.getTotalMovsSalidasPorTipo(EFECTIVO)
-        // const mtoMasterAnulados = await this.getTotalMovsSalidasPorTipo(MASTER)
-        // const mtoVisaAnulados = await this.getTotalMovsSalidasPorTipo(VISA)
-        // const mtoAmericanAnulados = await this.getTotalMovsSalidasPorTipo(AMERICAN)
-        // const mtoCreditoAnulados = await this.getTotalMovsSalidasPorTipo(PAGO_CREDITO)
-
-
         await this.TraerInfoPDF();
         /* Info Tamaño Ticket */
         const mmPageSize = [80, 3276];
@@ -1338,8 +1280,8 @@ class AperturarTurnosMovcaja extends React.Component {
             RedondeoTitleSection.width
         );
 
-        RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados}`);
-        RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.dataPdf[0][4][0].redondeoRVAnulados}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.redondeoRVAceptados}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.redondeoRVAnulados}`);
 
         const CorrelativosTitleStyle = new Style(10, "bold", 1, 'center');
         const CorrelativosTitleSection = new Section(
@@ -1496,72 +1438,67 @@ class AperturarTurnosMovcaja extends React.Component {
     }
 
     render() {
-        if (this.state.loading === true) {
-            return <PageLoading/>;
-        } else {
 
-            return (
-                <React.Fragment>
-                    {this.state.show && <div className="preventa__container">
-                        <div className="preventaaaa">
-                            <div className="encabezado">
-                                <div className="preventa__tipo--comprobante">
-                                    {this.getBotonTipoComprobante("Entrada", "Entrada")}
-                                    {this.getBotonTipoComprobante("Salida", "Salida")}
-                                    <BotonCerrarCajaLetras
-                                        className="ml-2 mt-1" onClick={this.handleClickNuevoCierre}
-                                        title="Cerrar Caja"/>
-                                </div>
-                                <div className="preventa__tipo--comprobante">
-                                    <MovimientosCaja
-                                        handleCloseModalConfirmarSupervisor={this.handleCloseModalConfirmarSupervisor}
-                                        openModalConfirmarSupervisor={this.openModalConfirmarSupervisor}
-                                        handleClickNuevo={this.handleClickNuevo}
-                                        state={this.state}
-                                        addMovimientoCaja={this.addMovimientoCaja}
-                                        confirmaSupervisorMov={this.confirmaSupervisorMov}
-                                        handleChange={this.handleChange}
-                                        handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
-                                        handleChangeMonto={this.handleChangeMonto}
-                                        handleChangeArqueo={this.handleChangeArqueo}
-                                        modalIsOpenCierre={this.modalIsOpenCierre}
-                                        handleClickNuevoCierre={this.handleClickNuevoCierre}
-                                        handleCloseModalCierre={this.handleCloseModalCierre}
-                                        CerrarTurno={this.CerrarTurno}
-                                        CalcularArqueo={this.CalcularArqueo}
-                                        confirmacionSupervisor={this.confirmacionSupervisor}
-                                        montoEntradasVacio={this.montoEntradasVacio}
-                                    />
+        return (
+            <React.Fragment>
+                <div hidden={!this.state.show} className="preventa__container">
+                    <div className="preventaaaa">
+                        <div className="encabezado">
+                            <div className="preventa__tipo--comprobante">
+                                {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                                {this.getBotonTipoComprobante("Salida", "Salida")}
+                                <BotonCerrarCajaLetras
+                                    className="ml-2 mt-1" onClick={this.handleClickNuevoCierre}
+                                    title="Cerrar Caja"/>
+                            </div>
+                            <div className="preventa__tipo--comprobante">
+                                <MovimientosCaja
+                                    handleCloseModalConfirmarSupervisor={this.handleCloseModalConfirmarSupervisor}
+                                    openModalConfirmarSupervisor={this.openModalConfirmarSupervisor}
+                                    handleClickNuevo={this.handleClickNuevo}
+                                    state={this.state}
+                                    addMovimientoCaja={this.addMovimientoCaja}
+                                    confirmaSupervisorMov={this.confirmaSupervisorMov}
+                                    handleChange={this.handleChange}
+                                    handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
+                                    handleChangeMonto={this.handleChangeMonto}
+                                    handleChangeArqueo={this.handleChangeArqueo}
+                                    modalIsOpenCierre={this.modalIsOpenCierre}
+                                    handleClickNuevoCierre={this.handleClickNuevoCierre}
+                                    handleCloseModalCierre={this.handleCloseModalCierre}
+                                    CerrarTurno={this.CerrarTurno}
+                                    CalcularArqueo={this.CalcularArqueo}
+                                    confirmacionSupervisor={this.confirmacionSupervisor}
+                                    montoEntradasVacio={this.montoEntradasVacio}
+                                />
 
-                                </div>
                             </div>
                         </div>
                     </div>
-                    }
+                </div>
 
-                    {!this.state.show && <div className="preventa__container">
-                        <div className="preventaaaa">
-                            <BotonLetrasVerdeOscuro className="mt-2"
-                                                    onClick={this.handleClickNuevo}>Aperturar</BotonLetrasVerdeOscuro>
-                        </div>
-                    </div>}
-                    <Modal
-                        isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="APERTURAR CAJA"
-                    >
+                {!this.state.show && <div className="preventa__container">
+                    <div className="preventaaaa">
+                        <BotonLetrasVerdeOscuro className="mt-2"
+                                                onClick={this.handleClickNuevo}>Aperturar</BotonLetrasVerdeOscuro>
+                    </div>
+                </div>}
+                <Modal
+                    isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="APERTURAR CAJA"
+                >
 
-                        <TurnoApertura
-                            state={this.state}
-                            handleChange={this.handleChange}
-                            AperturarTurno={this.AperturarTurno}
-                            obtenerUsuarios={this.obtenerUsuarios}
-                            confirmaSupervisor={this.confirmaSupervisor}
-                            montoAperturaVacio={this.montoAperturaVacio}
-                        />
-                    </Modal>
+                    <TurnoApertura
+                        state={this.state}
+                        handleChange={this.handleChange}
+                        AperturarTurno={this.AperturarTurno}
+                        obtenerUsuarios={this.obtenerUsuarios}
+                        confirmaSupervisor={this.confirmaSupervisor}
+                        montoAperturaVacio={this.montoAperturaVacio}
+                    />
+                </Modal>
 
-                </React.Fragment>
-            )
-        }
+            </React.Fragment>
+        )
     }
 
 }
@@ -1791,11 +1728,11 @@ class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><i className="fas fa-percent"></i> Redondeo Comprobante Aceptados</td>
-                                    <td align="center">S/. {this.props.state.redondeoRVAceptados}</td>
+                                    <td align="center">S/. {decimalAdjust('floor', this.props.state.redondeoRVAceptados, -3)}</td>
                                 </tr>
                                 <tr>
                                     <td><i className="fas fa-percent"/> Redondeo Comprobante Anulados</td>
-                                    <td align="center">S/. lmao</td>
+                                    <td align="center">S/. {decimalAdjust('floor', this.props.state.redondeoRVAnulados, -3)}</td>
                                 </tr>
                                 <tr>
                                     <td>Total Anulados</td>
