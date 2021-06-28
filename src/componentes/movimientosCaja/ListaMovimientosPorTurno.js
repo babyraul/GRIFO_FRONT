@@ -2,7 +2,6 @@ import React from 'react';
 import Moment from 'react-moment';
 import 'moment/locale/es';
 import "../styles/ListaMovimientos.css"
-import {BotonInformacion} from "../Plantillas/Botones";
 
 class ListMovimientos extends React.Component {
 
@@ -15,7 +14,6 @@ class ListMovimientos extends React.Component {
                         <table className="table table-hover">
                             <thead>
                             <tr>
-                                <th hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
                                 <th>Día</th>
                                 <th>Hora</th>
                                 <th hidden={!verTipoMov}>Tipo</th>
@@ -26,37 +24,17 @@ class ListMovimientos extends React.Component {
                             <tbody>
                             {
                                 this.props.movs.map((obj) => {
-                                    if (this.props.state.btnVerDetallesMov === false) {
-                                        return (
-                                            <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>
-                                                <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment>
-                                                </td>
-                                                <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment>
-                                                </td>
-                                                {verTipoMov ? (<td>{obj.Tipo}</td>) : null}
-                                                <td>s/. {obj.Monto}</td>
-                                                <td>{obj.Observacion}</td>
-                                            </tr>)
-                                    } else {
-                                        return (
-                                            <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>
-                                                <td>
-                                                    <BotonInformacion onClick={this.props.handleClickNuevo}
-                                                                      name="IdMovimientos"
-                                                                      value={obj.IdMovimientoCaja}/>
+                                    return (
+                                        <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>
+                                            <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment>
+                                            </td>
+                                            <td><Moment locale="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment>
+                                            </td>
+                                            {verTipoMov ? (<td>{obj.Tipo}</td>) : null}
+                                            <td>S/. {obj.Monto}</td>
+                                            <td>{obj.Observacion}</td>
 
-                                                </td>
-                                                <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment>
-                                                </td>
-                                                <td><Moment locale="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment>
-                                                </td>
-                                                {verTipoMov ? (<td>{obj.Tipo}</td>) : null}
-                                                <td>S/. {obj.Monto}</td>
-                                                <td>{obj.Observacion}</td>
-
-                                            </tr>)
-                                    }
-
+                                        </tr>)
                                 })
                             }
                             </tbody>

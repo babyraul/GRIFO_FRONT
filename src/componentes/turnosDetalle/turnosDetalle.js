@@ -432,7 +432,7 @@ class turnosDetalle extends React.Component {
                             </select>
                         </div>
                         <div className="turnoBusquedaItem">
-                            <b style={{color: "red", marginRight: '7px'}}>* </b> Usuario:
+                            <b style={{color: "red", marginRight: '7px'}}>* </b> Usuario:F
                             <select required className="input__lineaTurnos" name="IdUsuario"
                                     onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario}
                                     aria-haspopup="true" aria-expanded="false">

@@ -1,10 +1,10 @@
 import React from "react";
-import {BotonAdd} from "../Plantillas/Botones";
+import {BotonAdd, BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno";
 import Modal from "../Modal";
 import {notificarError} from "../Almacenes/AlmacenNotify";
-import Notify from "../Notify";
 import TurnoCierre from "./TurnoCierre";
+import _ from 'lodash';
 
 export default class MovimientosCaja extends React.Component {
 
@@ -21,6 +21,9 @@ export default class MovimientosCaja extends React.Component {
             modalIsOpenCierre: false,
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
+        this.onSubmitHandler = this.onSubmitHandler.bind(this);
+        this.handleChangeTipoMovimiento = this.handleChangeTipoMovimiento.bind(this);
+        this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
     }
 
     async componentDidMount() {
@@ -43,6 +46,7 @@ export default class MovimientosCaja extends React.Component {
         e.preventDefault()
         this.setState({isLoading: true})
         await this.addMovimientoCaja()
+        await this.obtenerMovimientos();
         this.setState({isLoading: false})
     }
 
@@ -78,83 +82,108 @@ export default class MovimientosCaja extends React.Component {
         this.setState({modalIsOpenCierre: false})
     }
 
-    CerrarTurno = async (e) => {
-        e.preventDefault();
-        if (this.state.MontoFinalEfectivoFisico === 0 && this.state.ArqueoShow === false && this.state.MontoInicial !== 0) {
-            return Notify("El monto físico no puede ser cero, por favor ingresar al arqueo de caja e ingresar la cantidad solicitada", "warning", 4000)
-        } else if (this.state.MontoFinalEfectivoFisico === 0 && this.state.ArqueoShow === true && this.state.MontoInicial !== 0) {
-            return Notify("El monto físico no puede ser cero, por favor ingresar la cantidad solicitada", "warning", 3000)
-        }
-        let pdf = await this.handleSavePDF();
-        try {
-            const res = await fetch(`/api/cajas/cierre/turno`, {
-                method: 'PUT',
-                body: JSON.stringify({
-                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema,
-                    MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema,
-                    MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema,
-                    MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema,
-                    MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema,
 
-                    MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico,
-                    MontoFinalTarjetaMasterCardFisico: this.state.MontoFinalTarjetaMasterCardFisico,
-                    MontoFinalTarjetaVisaFisico: this.state.MontoFinalTarjetaVisaFisico,
-                    MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico,
-                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
-                    MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
-                }),
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                }
-            })
-        } catch (err) {
-            console.log(err)
-        }
-
-        this.reiniciarParaApertura()
+    handleChangeTipoMovimiento(e) {
+        this.setState({
+            TipoMovimiento: e.target.value
+        })
     }
 
+    getBotonTipoComprobante(tipoMovimiento, NombreDocSunat) {
+        if (tipoMovimiento === "Entrada")
+            return (
+                <button
+                    type="button"
+                    className={
+                        this.state.TipoMovimiento === tipoMovimiento
+                            ? "preventa__tipo--comprobante--item--active"
+                            : "preventa__tipo--comprobante--item"
+                    }
+                    name="TipoMovimiento"
+                    onClick={this.handleChangeTipoMovimiento}
+                    value="Entrada"
+                >
+                    {NombreDocSunat}
+                </button>
+            )
+        else
+            return (
+                <button
+                    type="button"
+                    className={
+                        this.state.TipoMovimiento === tipoMovimiento
+                            ? "preventa__tipo--comprobante--item--active"
+                            : "preventa__tipo--comprobante--item"
+                    }
+                    name="TipoMovimiento"
+                    onClick={this.handleChangeTipoMovimiento}
+                    value="Salida"
+                >
+                    {NombreDocSunat}
+                </button>
+            )
+
+    }
+
+    handleClickNuevoCierre(e) {
+        this.setState({
+            modalIsOpenCierre: true
+        })
+    }
+
+
     render() {
-        const {extImg, IdCaja, IdTurno,} = this.props;
+        const {extImg, idTurno, idCaja} = this.props;
 
         return (
             <React.Fragment>
-                <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center">
-                    <div className="almacenDiv">
-                        <b className="ml-4">Monto:</b>
-                        <div className="input__Almacen">
-                            <input className="input__linea" name="Monto" isNumber={true}
-                                   onChange={this.handleChange}
-                                   onFocus={(e) => e.target.select()}
-                                   type="number" step="any" min="0.01"
-                                   value={this.state.Monto}>
-                            </input>
-                        </div>
-                        <div className="input__Almacen">
-                            <b className="ml-4">Observación:</b>
-                            <div className="input__Almacen">
-                                <input className="input__linea" onChange={this.handleChange} name="Observacion"
-                                       value={this.state.Observacion}/>
+                <div className="preventa__container">
+                    <div className="preventaaaa">
+                        <div className="encabezado">
+                            <div className="preventa__tipo--comprobante">
+                                {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                                {this.getBotonTipoComprobante("Salida", "Salida")}
+                                <BotonCerrarCajaLetras
+                                    className="ml-2 mt-1" onClick={this.handleClickNuevoCierre}
+                                    title="Cerrar Caja"/>
                             </div>
-                            <div align="right">
-                                <BotonAdd className="mt-2 mb-2"/>
+                            <div className="preventa__tipo--comprobante">
+                                <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center">
+                                    <div className="almacenDiv">
+                                        <b className="ml-4">Monto:</b>
+                                        <div className="input__Almacen">
+                                            <input className="input__linea" name="Monto"
+                                                   onChange={this.handleChange}
+                                                   onFocus={(e) => e.target.select()}
+                                                   type="number" step="any" min="0.01"
+                                                   value={this.state.Monto}>
+                                            </input>
+                                        </div>
+                                        <div className="input__Almacen">
+                                            <b className="ml-4">Observación:</b>
+                                            <div className="input__Almacen">
+                                                <input className="input__linea" onChange={this.handleChange}
+                                                       name="Observacion"
+                                                       value={this.state.Observacion}/>
+                                            </div>
+                                            <div align="right">
+                                                <BotonAdd className="mt-2 mb-2"/>
+                                            </div>
+                                        </div>
+                                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs}/>}
+                                    </div>
+                                </form>
                             </div>
                         </div>
-                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs}/>}
                     </div>
-                </form>
+                </div>
 
                 <Modal
                     isOpen={this.state.modalIsOpenCierre} onClose={this.handleCloseModalCierre}
                     title="CERRAR CAJA"
                 >
-                    <TurnoCierre
-                        handleChange={this.handleChange}
-                        CerrarTurno={this.CerrarTurno}
-                        handleChangeArqueo={this.handleChangeArqueo}
-                        CalcularArqueo={this.CalcularArqueo}
-                    />
+                    <TurnoCierre extImg={extImg} idTurno={idTurno} idCaja={idCaja}
+                                 movsCaja={this.state.movs} montoInicial={this.props.montoInicial}/>
                 </Modal>
             </React.Fragment>
         )

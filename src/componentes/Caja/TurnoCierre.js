@@ -17,10 +17,8 @@ import {
     VISA
 } from "../../Global";
 import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
-import jsPDF from "jspdf";
-import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
-import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
-
+import _ from 'lodash';
+import Notify from "../Notify";
 
 export default class TurnoCierre extends React.Component {
 
@@ -35,11 +33,65 @@ export default class TurnoCierre extends React.Component {
             MontoFinalOtraTarjetaFisico: 0,
             redondeoRVAceptados: 0,
             redondeoRVAnulados: 0,
+            dataPdf: {},
+            MontoFinalTarjetaMasterCardSistema: 0,
+            MontoFinalTarjetaVisaSistema: 0,
+            MontoFinalTarjetaAmericanSistema: 0,
+            MontoFinalOtraTarjetaSistema: 0,
+            MontoFinalCreditoSistema: 0,
+            Saldo: 0,
+            totales: {},
         }
+        this.handleChange = this.handleChange.bind(this);
+    }
+
+    async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
+        let queryParams =
+            `idsTipoPago=${idsTipoPago}&
+            idTurnoCaja=${this.props.idTurno}&
+            estadoVenta=${estadoVenta}&
+            estadoVale=${estadoVale}            
+            `.replace(/\s/g, "");
+        let response = await fetch(`/api/turnos/total-ventas?${queryParams}`);
+        let resJson = await response.json();
+        return Number(resJson.total);
     }
 
     async componentDidMount() {
         await this.calcularTotales();
+    }
+
+    async CerrarTurno(e) {
+        e.preventDefault();
+        if (this.state.MontoFinalEfectivoFisico === 0)
+            return Notify("El monto físico no puede ser cero, por favor ingresar la cantidad solicitada", "warning", 3000)
+
+        let pdf = await this.handleSavePDF();
+        try {
+            const res = await fetch(`/api/cajas/cierre/turno`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema,
+                    MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema,
+                    MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema,
+                    MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema,
+                    MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema,
+
+                    MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico,
+                    MontoFinalTarjetaMasterCardFisico: this.state.MontoFinalTarjetaMasterCardFisico,
+                    MontoFinalTarjetaVisaFisico: this.state.MontoFinalTarjetaVisaFisico,
+                    MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico,
+                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
+                    MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+        } catch (err) {
+            console.log(err)
+        }
     }
 
     async calcularTotales() {
@@ -106,7 +158,7 @@ export default class TurnoCierre extends React.Component {
     }
 
     calcularMovsCaja() {
-        let movCajas = this.props.movCajas;
+        let movCajas = this.props.movsCaja;
         let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
         let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
         return [entradas, salidas];
@@ -124,14 +176,14 @@ export default class TurnoCierre extends React.Component {
         return [totalCreditosOk, totalCreditosBad];
     }
 
-    handleChange = (e) => {
+    handleChange(e) {
         const {name, value} = e.target
         this.setState({
             [name]: e.target.getAttribute('type') === 'number' ? (_.isNumber(Number(value)) ? value : 0) : value
         })
     }
 
-    getMontoFinalSistema = async (e) => {
+    async getMontoFinalSistema(e) {
         try {
             let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
             let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
@@ -161,30 +213,29 @@ export default class TurnoCierre extends React.Component {
         }
     }
 
-
     render() {
 
         let totales = {
-            mtoTotalEfecSis: this.props.state.MontoFinalEfectivoSistema,
-            mtoTotalMasterSis: this.props.state.MontoFinalTarjetaMasterCardSistema,
-            mtoTotalVisaSis: this.props.state.MontoFinalTarjetaVisaSistema,
-            mtoTotalAmericanSis: this.props.state.MontoFinalTarjetaAmericanSistema,
-            mtoTotalOtroSis: this.props.state.MontoFinalOtraTarjetaSistema,
-            mtoTotalCreditoSis: this.props.state.MontoFinalCreditoSistema,
-            saldo: this.props.state.Saldo,
+            mtoTotalEfecSis: this.state.MontoFinalEfectivoSistema,
+            mtoTotalMasterSis: this.state.MontoFinalTarjetaMasterCardSistema,
+            mtoTotalVisaSis: this.state.MontoFinalTarjetaVisaSistema,
+            mtoTotalAmericanSis: this.state.MontoFinalTarjetaAmericanSistema,
+            mtoTotalOtroSis: this.state.MontoFinalOtraTarjetaSistema,
+            mtoTotalCreditoSis: this.state.MontoFinalCreditoSistema,
+            saldo: this.state.Saldo,
         };
 
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
             totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis;
 
-        const data = this.props.state.totales;
+        const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
             + data.totalBadCredito + data.totalEfectBad;
 
 
         return (
             <React.Fragment>
-                <form onSubmit={this.props.CerrarTurno}>
+                <form onSubmit={this.CerrarTurno}>
                     <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
                         <li className="nav-item">
                             <a className="nav-link active text-secondary" id="pills-Montos-tab" data-toggle="pill"
@@ -217,7 +268,7 @@ export default class TurnoCierre extends React.Component {
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.1"
                                                placeholder="Monto Físico" name="MontoFinalEfectivoFisico"
-                                               value={this.props.state.MontoFinalEfectivoFisico}/>
+                                               value={this.state.MontoFinalEfectivoFisico}/>
                                     </td>
                                 </tr>
                                 <tr>
@@ -235,7 +286,7 @@ export default class TurnoCierre extends React.Component {
                                     <td align="center">S/. {totales.mtoTotalVisaSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
-                                               onChange={this.props.handleChange} type="number" step="0.01"
+                                               onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Visa" name="MontoFinalTarjetaVisaFisico"
                                                defaultValue={this.state.MontoFinalTarjetaVisaFisico}/>
                                     </td>
@@ -245,7 +296,7 @@ export default class TurnoCierre extends React.Component {
                                     <td align="center">S/. {totales.mtoTotalAmericanSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
-                                               onChange={this.props.handleChange} type="number" step="0.01"
+                                               onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"
                                                defaultValue={this.state.MontoFinalTarjetaAmericanFisico}/>
                                     </td>
@@ -255,7 +306,7 @@ export default class TurnoCierre extends React.Component {
                                     <td align="center">S/. {totales.mtoTotalOtroSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
-                                               onChange={this.props.handleChange} type="number" step="0.01"
+                                               onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"
                                                defaultValue={this.state.MontoFinalOtraTarjetaFisico}/>
                                     </td>
@@ -284,11 +335,11 @@ export default class TurnoCierre extends React.Component {
                             </div>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Físico: {(this.props.state.MontoFinalEfectivoFisico +
-                                        this.props.state.MontoFinalTarjetaMasterCardFisico +
-                                        this.props.state.MontoFinalTarjetaVisaFisico +
-                                        this.props.state.MontoFinalTarjetaAmericanFisico +
-                                        this.props.state.MontoFinalOtraTarjetaFisico)}
+                                    Físico: {(this.state.MontoFinalEfectivoFisico +
+                                        this.state.MontoFinalTarjetaMasterCardFisico +
+                                        this.state.MontoFinalTarjetaVisaFisico +
+                                        this.state.MontoFinalTarjetaAmericanFisico +
+                                        this.state.MontoFinalOtraTarjetaFisico)}
                                 </label>
                             </div>
                             <div className="col-3"/>
