@@ -19,6 +19,7 @@ import {
 import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import _ from 'lodash';
 import Notify from "../Notify";
+import {handleSavePDF} from "./printDataCaja";
 
 export default class TurnoCierre extends React.Component {
 
@@ -41,8 +42,10 @@ export default class TurnoCierre extends React.Component {
             MontoFinalCreditoSistema: 0,
             Saldo: 0,
             totales: {},
+            isLoading: false,
         }
         this.handleChange = this.handleChange.bind(this);
+        this.CerrarTurno = this.CerrarTurno.bind(this);
     }
 
     async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
@@ -58,15 +61,22 @@ export default class TurnoCierre extends React.Component {
     }
 
     async componentDidMount() {
+        this.setState({isLoading: true})
         await this.calcularTotales();
+        this.setState({isLoading: false})
     }
 
     async CerrarTurno(e) {
         e.preventDefault();
         if (this.state.MontoFinalEfectivoFisico === 0)
             return Notify("El monto físico no puede ser cero, por favor ingresar la cantidad solicitada", "warning", 3000)
-
-        let pdf = await this.handleSavePDF();
+        this.setState({isLoading: true})
+        await handleSavePDF({
+            ...this.state,
+            movCajas: this.props.movsCaja,
+            MontoInicial: this.props.montoInicial,
+            extImg: this.props.extImg
+        });
         try {
             const res = await fetch(`/api/cajas/cierre/turno`, {
                 method: 'PUT',
@@ -83,6 +93,19 @@ export default class TurnoCierre extends React.Component {
                     MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico,
                     MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
                     MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
+
+                    billetes200: 0,
+                    billetes100: 0,
+                    billetes50: 0,
+                    billetes20: 0,
+                    billetes10: 0,
+                    monedas5: 0,
+                    monedas2: 0,
+                    monedas1: 0,
+                    monedas05: 0,
+                    monedas02: 0,
+                    monedas01: 0,
+
                 }),
                 headers: {
                     'Accept': 'application/json',
@@ -92,6 +115,8 @@ export default class TurnoCierre extends React.Component {
         } catch (err) {
             console.log(err)
         }
+        this.setState({isLoading: false})
+        window.location.reload();
     }
 
     async calcularTotales() {
@@ -105,6 +130,9 @@ export default class TurnoCierre extends React.Component {
         let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas);
 
+        let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
+        let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
+
         this.setState({
             MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivo, -2)),
             MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivo, -2)),
@@ -114,6 +142,8 @@ export default class TurnoCierre extends React.Component {
             MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros + totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
             Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            redondeoRVAceptados: redondeoOk,
+            redondeoRVAnulados: redondeoBad,
             totales: {
                 entradas: decimalAdjust('floor', entradas, -2),
                 salidas: decimalAdjust('floor', salidas, -2),
@@ -183,34 +213,11 @@ export default class TurnoCierre extends React.Component {
         })
     }
 
-    async getMontoFinalSistema(e) {
-        try {
-            let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
-            let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
-            this.setState({
-                redondeoRVAceptados: redondeoOk,
-                redondeoRVAnulados: redondeoBad,
-            })
-        } catch (error) {
-            this.setState({loading: false, error: error})
-        }
-    }
-
     async getTotalRedondeo(estadoVenta, estadoVale) {
         let queryParams = `estadoVenta=${estadoVenta}&estadoVale=${estadoVale}`.replace(/\s/g, "");
         let response = await fetch(`/api/cajas/cierre/montosfinales/?${queryParams}`);
         let resJson = await response.json();
         return Number(resJson.total);
-    }
-
-    async TraerInfoPDF() {
-        try {
-            const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/`);
-            const data = await response.json();
-            this.setState({dataPdf: data})
-        } catch (error) {
-            this.setState({loading: false, error: error})
-        }
     }
 
     render() {
@@ -233,6 +240,18 @@ export default class TurnoCierre extends React.Component {
             + data.totalBadCredito + data.totalEfectBad;
 
 
+        const totalFisico = Number(this.state.MontoFinalEfectivoFisico) +
+            Number(this.state.MontoFinalTarjetaMasterCardFisico) +
+            Number(this.state.MontoFinalTarjetaVisaFisico) +
+            Number(this.state.MontoFinalTarjetaAmericanFisico) +
+            Number(this.state.MontoFinalOtraTarjetaFisico);
+
+        if (this.state.isLoading)
+            return (
+                <div className="d-flex justify-content-center">
+                    <div className="spinner-border" role="status"/>
+                </div>
+            )
         return (
             <React.Fragment>
                 <form onSubmit={this.CerrarTurno}>
@@ -240,8 +259,7 @@ export default class TurnoCierre extends React.Component {
                         <li className="nav-item">
                             <a className="nav-link active text-secondary" id="pills-Montos-tab" data-toggle="pill"
                                href="#pills-montos" role="tab" aria-controls="pills-montos" aria-selected="true">
-                                Ingreso
-                                de montos
+                                Ingreso de montos
                             </a>
                         </li>
                     </ul>
@@ -250,7 +268,7 @@ export default class TurnoCierre extends React.Component {
                              aria-labelledby="pills-Montos-tab">
 
                             <div align="center">
-                                <b>Monto Apertura: {this.props.MontoInicial} </b>
+                                <b>Monto Apertura: {this.props.montoInicial} </b>
                             </div>
                             <table className="table table-hover">
                                 <thead className="text-center">
@@ -331,15 +349,10 @@ export default class TurnoCierre extends React.Component {
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {totalSistema} </label>
+                                    Sistema: {decimalAdjust('floor', totalSistema, -2)} </label>
                             </div>
                             <div align="center">
-                                <label>Monto Final Total
-                                    Físico: {(this.state.MontoFinalEfectivoFisico +
-                                        this.state.MontoFinalTarjetaMasterCardFisico +
-                                        this.state.MontoFinalTarjetaVisaFisico +
-                                        this.state.MontoFinalTarjetaAmericanFisico +
-                                        this.state.MontoFinalOtraTarjetaFisico)}
+                                <label>Monto Final Total Físico: {totalFisico}
                                 </label>
                             </div>
                             <div className="col-3"/>

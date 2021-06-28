@@ -2,6 +2,7 @@ import React from "react";
 import {BotonAperturar} from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 export default class TurnoApertura extends React.Component {
 
@@ -9,34 +10,39 @@ export default class TurnoApertura extends React.Component {
         super(props);
         this.state = {
             cajas: [],
-            dataC: {},
+            dataC: {Cajas: []},
             IdCaja: 0,
             GuardarEnAperturarCaja: false,
             ObservacionApertura: '',
             MontoInicial: 0,
-            Observacion: ''
+            Observacion: '',
+            isLoading: false
         }
+        this.handleChange = this.handleChange.bind(this);
+        this.montoAperturaVacio = this.montoAperturaVacio.bind(this);
+        this.AperturarTurno = this.AperturarTurno.bind(this);
     }
 
     async componentDidMount() {
+        this.setState({isLoading: true})
         await this.obtenerCajas();
+        this.setState({isLoading: false})
     }
 
     async obtenerCajas() {
         try {
             const response = await fetch(`/api/cajas/cajas/SinTurnos`);
             const data = await response.json();
-            if (data.Cajas.length !== 0) {
+            if (data.Cajas.length !== 0)
                 this.setState({
                     dataC: data,
                     IdCaja: data.Cajas[0].IdCaja,
                     GuardarEnAperturarCaja: false
                 })
-            } else {
-                return Notify("Registre una caja", "warning", 1500);
-            }
+            else
+                Notify("Registre una caja", "warning", 1500);
         } catch (error) {
-            this.setState({loading: false, error: error})
+            notificarError("Hubo un error al momento de obtener las cajas.")
         }
     }
 
@@ -56,6 +62,7 @@ export default class TurnoApertura extends React.Component {
     }
 
     async AperturarTurno(e) {
+        e.preventDefault();
         try {
             const res = await fetch(`/api/cajas/aperturar/turno`, {
                 method: 'POST',
@@ -70,10 +77,11 @@ export default class TurnoApertura extends React.Component {
                 }
             })
             const rpta = await res.json()
+            window.location.reload();
         } catch (err) {
-            console.log(err)
+            console.log("err ", err)
+            notificarError("Ha ocurrido un error al momento de aperturar turno")
         }
-        window.location.reload();
     }
 
     render() {

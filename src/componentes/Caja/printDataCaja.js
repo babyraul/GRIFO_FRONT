@@ -2,11 +2,12 @@ import jsPDF from "jspdf";
 import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
+import moment from "moment";
 
 export const handleSavePDF = async (data) => {
-    await this.TraerInfoPDF();
-    /* Info Tamaño Ticket */
+    let infoPdf = await TraerInfoPDF();
     const mmPageSize = [80, 3276];
+
 
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
     var doc = new jsPDF({
@@ -15,13 +16,12 @@ export const handleSavePDF = async (data) => {
         format: ptPageSize
     });
 
-    let nombreArchivo = `${this.ToDay()}` + "-" + `${this.state.dataPdf[0][0][0].NombreCaja}`; //Nombre del archivo (fecha + nombre caja)
-    //
+    let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
 
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-    const logoP = loadLogoByRUC(this.state.dataPdf[0][0][0].Ruc, 'logo', this.state.extImg);
+    const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
     const logo = await logoP;
     doc.addImage(logo, "JPEG", 9, 5, 60, 18);
 
@@ -37,7 +37,7 @@ export const handleSavePDF = async (data) => {
         1
     );
 
-    ComprobanteSection.write(["CIERRE DE CAJA".toUpperCase(), `${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
+    ComprobanteSection.write(["CIERRE DE CAJA".toUpperCase(), `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
     ComprobanteSection.drawBorder(false, true);
 
     /** Empresa Info**/
@@ -51,8 +51,8 @@ export const handleSavePDF = async (data) => {
         ComprobanteSection.width
     );
 
-    EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].Ruc}`);
-    EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].RazonSocial}`.toUpperCase());
+    EmpresaTittleSection.write(`${infoPdf[0][0][0].Ruc}`);
+    EmpresaTittleSection.write(`${infoPdf[0][0][0].RazonSocial}`.toUpperCase());
 
     const EmpresaDataStyle = new Style(7, "normal", 1);
     const EmpresaDataSection = new Section(
@@ -62,8 +62,8 @@ export const handleSavePDF = async (data) => {
         EmpresaDataStyle,
         EmpresaTittleSection.width
     );
-    EmpresaDataSection.write(`${this.state.dataPdf[0][0][0].Direccion}`.toUpperCase());
-    EmpresaDataSection.write(`${this.state.dataPdf[0][0][0].Nombre}`.toUpperCase());
+    EmpresaDataSection.write(`${infoPdf[0][0][0].Direccion}`.toUpperCase());
+    EmpresaDataSection.write(`${infoPdf[0][0][0].Nombre}`.toUpperCase());
 
     const usuarioStyle = new Style(8, "normal", 1);
     const usuarioSection = new Section(
@@ -74,9 +74,9 @@ export const handleSavePDF = async (data) => {
         EmpresaDataSection.width
     );
 
-    usuarioSection.write(`FECHA DE EMISIÓN: ${this.ToDay()}`);
-    usuarioSection.write(`USUARIO: ${this.state.dataPdf[0][0][0].Usuario}`);
-    usuarioSection.write(`EMPLEADO: ${this.state.dataPdf[0][0][0].nomEmpleado}`);
+    usuarioSection.write(`FECHA DE EMISIÓN: ${moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
+    usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
+    usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
     usuarioSection.write(` `);
 
     const MontosStyle = new Style(10, "bold", 1.3, 'center');
@@ -111,45 +111,45 @@ export const handleSavePDF = async (data) => {
         MontosSection.width
     );
 
-    let TOTAL = this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +
-        this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +
-        this.state.MontoFinalOtraTarjetaSistema + this.state.MontoFinalCreditoSistema;
+    let TOTAL = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
+        data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema;
 
 
-    TipoMontoTextoSection.write(`${this.state.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " + this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${this.state.dataPdf[0][0][0].Simbolo}
-    TipoMontoNumberSection.write(`${this.state.MontoFinalEfectivoSistema !== 0 ? (this.state.MontoFinalEfectivoSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " + infoPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
+    TipoMontoNumberSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? (data.MontoFinalEfectivoSistema) : ''}`);
 
-    TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema !== 0 ? (this.state.MontoFinalTarjetaMasterCardSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + infoPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
 
-    TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaVisaSistema !== 0 ? (this.state.MontoFinalTarjetaVisaSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          " + infoPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? (data.MontoFinalTarjetaVisaSistema) : ''}`);
 
-    TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanSistema !== 0 ? (this.state.MontoFinalTarjetaAmericanSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " + infoPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? (data.MontoFinalTarjetaAmericanSistema) : ''}`);
 
-    TipoMontoTextoSection.write(`${this.state.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${this.state.MontoFinalOtraTarjetaSistema !== 0 ? (this.state.MontoFinalOtraTarjetaSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  " + infoPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? (data.MontoFinalOtraTarjetaSistema) : ''}`);
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
 
-    let ventasContado = this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +
-        this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +
-        this.state.MontoFinalOtraTarjetaSistema;
+    let ventasContado = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
+        data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
+        data.MontoFinalOtraTarjetaSistema;
 
-    TipoMontoTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
     TipoMontoNumberSection.write(`${ventasContado !== 0 ? (ventasContado) : ''}`);
 
 
-    TipoMontoTextoSection.write(`${this.state.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${this.state.MontoFinalCreditoSistema !== 0 ? (this.state.MontoFinalCreditoSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             " + infoPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? (data.MontoFinalCreditoSistema) : ''}`);
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
 
 
-    TipoMontoTextoSection.write(`${TOTAL !== 0 ? "TOTAL VENTAS          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoTextoSection.write(`${TOTAL !== 0 ? "TOTAL VENTAS          " + infoPdf[0][0][0].Simbolo : ''}`);
     TipoMontoNumberSection.write(`${TOTAL !== 0 ? (TOTAL) : ''}`);
 
 
@@ -162,8 +162,9 @@ export const handleSavePDF = async (data) => {
         TipoMontoNumberSection.width
     );
 
+    const letrasTotal = await numeroALetras(decimalAdjust('floor', TOTAL, -2))
 
-    TotalSection.write(`${TOTAL !== 0 ? "SON " + this.NumeroALetras(decimalAdjust('floor', TOTAL - 2)) : ''}`);
+    TotalSection.write(`${TOTAL !== 0 ? "SON " + letrasTotal : ''}`);
 
 
     const EfectivoEnCajaStyle = new Style(10, "bold", 1, 'center');
@@ -200,25 +201,25 @@ export const handleSavePDF = async (data) => {
     );
 
 
-    const totalSalidas = this.state.totales.salidas;
-    const totalEntradas = this.state.totales.entradas;
+    const totalSalidas = data.totales.salidas;
+    const totalEntradas = data.totales.entradas;
 
-    DatosTextoSection.write(`${this.state.MontoInicial !== 0 ? "Monto Inicial                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    DatosNumberSection.write(`${this.state.MontoInicial !== 0 ? (this.state.MontoInicial) : ''}`);
+    DatosTextoSection.write(`${data.MontoInicial !== 0 ? "Monto Inicial                 " + infoPdf[0][0][0].Simbolo : ''}`);
+    DatosNumberSection.write(`${data.MontoInicial !== 0 ? (data.MontoInicial) : ''}`);
 
-    DatosTextoSection.write(`${totalEntradas !== 0 ? "Entradas                       " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    DatosTextoSection.write(`${totalEntradas !== 0 ? "Entradas                       " + infoPdf[0][0][0].Simbolo : ''}`);
     DatosNumberSection.write(`${totalEntradas !== 0 ? (totalEntradas) : ''}`);
 
-    DatosTextoSection.write(`${totalSalidas !== 0 ? "Salidas                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    DatosTextoSection.write(`${totalSalidas !== 0 ? "Salidas                          " + infoPdf[0][0][0].Simbolo : ''}`);
     DatosNumberSection.write(`${totalSalidas !== 0 ? (totalSalidas) : ''}`);
 
 
     DatosTextoSection.write(` `);
     DatosNumberSection.write(` `);
 
-    let efectivoCaja = this.state.MontoInicial + totalEntradas - totalSalidas;
+    let efectivoCaja = data.MontoInicial + totalEntradas - totalSalidas;
 
-    DatosTextoSection.write(`${efectivoCaja !== 0 ? "EFECTIVO EN CAJA   " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    DatosTextoSection.write(`${efectivoCaja !== 0 ? "EFECTIVO EN CAJA   " + infoPdf[0][0][0].Simbolo : ''}`);
     DatosNumberSection.write(`${efectivoCaja !== 0 ? (efectivoCaja) : ''}`);
 
 
@@ -255,29 +256,29 @@ export const handleSavePDF = async (data) => {
         MFisicoTitleSection.width
     );
 
-    let MontoTotalFisico = this.state.MontoFinalEfectivoFisico + this.state.MontoFinalTarjetaMasterCardFisico +
-        this.state.MontoFinalTarjetaVisaFisico + this.state.MontoFinalTarjetaAmericanFisico +
-        this.state.MontoFinalOtraTarjetaFisico;
+    let MontoTotalFisico = data.MontoFinalEfectivoFisico + data.MontoFinalTarjetaMasterCardFisico +
+        data.MontoFinalTarjetaVisaFisico + data.MontoFinalTarjetaAmericanFisico +
+        data.MontoFinalOtraTarjetaFisico;
 
-    let MontoTotalSistema = this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +
-        this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +
-        this.state.MontoFinalOtraTarjetaSistema + this.state.MontoFinalCreditoSistema
+    let MontoTotalSistema = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
+        data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema
 
 
-    MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico !== 0 ? "Arqueo(Efec.EnCaja)  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico !== 0 ? (this.state.MontoFinalEfectivoFisico) : ''}`);
+    MFisicoTextoSection.write(`${data.MontoFinalEfectivoFisico !== 0 ? "Arqueo(Efec.EnCaja)  " + infoPdf[0][0][0].Simbolo : ''}`);
+    MFisicoNumberSection.write(`${data.MontoFinalEfectivoFisico !== 0 ? (data.MontoFinalEfectivoFisico) : ''}`);
 
-    MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico !== 0 ? "T. Mastercard              " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico !== 0 ? (this.state.MontoFinalTarjetaMasterCardFisico) : ''}`);
+    MFisicoTextoSection.write(`${data.MontoFinalTarjetaMasterCardFisico !== 0 ? "T. Mastercard              " + infoPdf[0][0][0].Simbolo : ''}`);
+    MFisicoNumberSection.write(`${data.MontoFinalTarjetaMasterCardFisico !== 0 ? (data.MontoFinalTarjetaMasterCardFisico) : ''}`);
 
-    MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaVisaFisico !== 0 ? "T. Visa                         " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico !== 0 ? (this.state.MontoFinalTarjetaVisaFisico) : ''}`);
+    MFisicoTextoSection.write(`${data.MontoFinalTarjetaVisaFisico !== 0 ? "T. Visa                         " + infoPdf[0][0][0].Simbolo : ''}`);
+    MFisicoNumberSection.write(`${data.MontoFinalTarjetaVisaFisico !== 0 ? (data.MontoFinalTarjetaVisaFisico) : ''}`);
 
-    MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanFisico !== 0 ? "T. American                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico !== 0 ? (this.state.MontoFinalTarjetaAmericanFisico) : ''}`);
+    MFisicoTextoSection.write(`${data.MontoFinalTarjetaAmericanFisico !== 0 ? "T. American                 " + infoPdf[0][0][0].Simbolo : ''}`);
+    MFisicoNumberSection.write(`${data.MontoFinalTarjetaAmericanFisico !== 0 ? (data.MontoFinalTarjetaAmericanFisico) : ''}`);
 
-    MFisicoTextoSection.write(`${this.state.MontoFinalOtraTarjetaFisico !== 0 ? "Otra Tarjeta                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico !== 0 ? (this.state.MontoFinalOtraTarjetaFisico) : ''}`);
+    MFisicoTextoSection.write(`${data.MontoFinalOtraTarjetaFisico !== 0 ? "Otra Tarjeta                 " + infoPdf[0][0][0].Simbolo : ''}`);
+    MFisicoNumberSection.write(`${data.MontoFinalOtraTarjetaFisico !== 0 ? (data.MontoFinalOtraTarjetaFisico) : ''}`);
 
     const DiferenciaTitleStyle = new Style(10, "bold", 1, 'center');
     const DiferenciaTitleSection = new Section(
@@ -313,26 +314,26 @@ export const handleSavePDF = async (data) => {
     );
 
 
-    DiferenciaTextoSection.write(`${MontoTotalSistema !== 0 ? "M. TOTAL SISTEMA  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaTextoSection.write(`${MontoTotalSistema !== 0 ? "M. TOTAL SISTEMA  " + infoPdf[0][0][0].Simbolo : ''}`);
     DiferenciaNumberSection.write(`${MontoTotalSistema !== 0 ? (MontoTotalSistema) : ''}`);
 
-    DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + infoPdf[0][0][0].Simbolo : ''}`);
     DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? (MontoTotalFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${efectivoCaja !== 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaTextoSection.write(`${efectivoCaja !== 0 ? "Efectivo                      " + infoPdf[0][0][0].Simbolo : ''}`);
     DiferenciaNumberSection.write(`${efectivoCaja !== 0 ? (efectivoCaja) : ''}`);
 
-    DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) !== 0 ? "T. Mastercard             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) !== 0 ? (this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) : ''}`);
+    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? "T. Mastercard             " + infoPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? (data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) !== 0 ? "T. Visa                        " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) !== 0 ? (this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) : ''}`);
+    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) !== 0 ? "T. Visa                        " + infoPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) !== 0 ? (data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) !== 0 ? "T. American                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) !== 0 ? (this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) : ''}`);
+    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) !== 0 ? "T. American                " + infoPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) !== 0 ? (data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) !== 0 ? "Otra Tarjeta                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) !== 0 ? (this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) : ''}`);
+    DiferenciaTextoSection.write(`${(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) !== 0 ? "Otra Tarjeta                " + infoPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) !== 0 ? (data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) : ''}`);
 
     const RedondeoTitleStyle = new Style(10, "bold", 1, 'center');
     const RedondeoTitleSection = new Section(
@@ -357,8 +358,8 @@ export const handleSavePDF = async (data) => {
         RedondeoTitleSection.width
     );
 
-    RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.redondeoRVAceptados}`);
-    RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.redondeoRVAnulados}`);
+    RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${data.redondeoRVAceptados}`);
+    RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${data.redondeoRVAnulados}`);
 
     const CorrelativosTitleStyle = new Style(10, "bold", 1, 'center');
     const CorrelativosTitleSection = new Section(
@@ -383,14 +384,14 @@ export const handleSavePDF = async (data) => {
         CorrelativosTitleSection.width
     );
 
-    if (this.state.dataPdf[0][1].length !== 0) {
-        this.state.dataPdf[0][1].map((obj) => {
+    if (infoPdf[0][1].length !== 0) {
+        infoPdf[0][1].map((obj) => {
             CorrelativosSection.write(`${obj.Descripcion}`);
             CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`);
         })
     }
-    if (this.state.dataPdf[0][2].length !== 0) {
-        this.state.dataPdf[0][2].map((obj) => {
+    if (infoPdf[0][2].length !== 0) {
+        infoPdf[0][2].map((obj) => {
             CorrelativosSection.write(`${obj.Descripcion}`);
             CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`);
         })
@@ -420,7 +421,7 @@ export const handleSavePDF = async (data) => {
         comprobantesAnuladosTitleSection.width
     );
 
-    const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
+    const movsCajasAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
     movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto} S./`))
 
     let sum = 0;
@@ -431,4 +432,24 @@ export const handleSavePDF = async (data) => {
     window.open(doc.output("bloburl"), "_blank");
 
     doc.save(nombreArchivo + ".pdf");
+}
+
+
+async function TraerInfoPDF() {
+    try {
+        const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/`);
+        return await response.json();
+    } catch (error) {
+        return [];
+    }
+}
+
+async function numeroALetras(total) {
+    try {
+        const response = await fetch(`/api/cajas/numero-letras?total=${total}`);
+        let data = await response.json();
+        return data.desc;
+    } catch (error) {
+        return '';
+    }
 }
