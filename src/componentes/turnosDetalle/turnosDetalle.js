@@ -7,8 +7,9 @@ import {BotonCancelar2, BotonLetras} from "../Plantillas/Botones";
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales.js';
 import "../styles/TurnosDetalleStyle.css"
 import {
+    decimalAdjust,
     EFECTIVO,
-    ESTADO_CE,
+    ESTADO_CE, ESTADO_VALE, ESTADO_VENTA,
     TIPO_MOV_CAJA,
 } from "../../Global";
 
@@ -315,8 +316,8 @@ class turnosDetalle extends React.Component {
             }
 
             for (let i = 0; i < objReporte.tiposPago.length; i++) {
-                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ACEPTADO, 'PENDIENTE');
-                objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ANULADO, 'ANULADO')
+                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+                objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
             }
 
             objReporte.sumTotal = 0;
@@ -494,18 +495,19 @@ class turnosDetalle extends React.Component {
                                 <div>
                                     <div className="row mt-3">
                                         <div className="col-sm-auto">
-                                            Total en efectivo: {Number(this.state.datosReporte.totalCaja).toFixed(2)}
+                                            Total en
+                                            efectivo: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total ingresos
-                                            caja: {Number(this.state.datosReporte.totalIngresosCaja).toFixed(2)}
+                                            caja: {decimalAdjust('floor', this.state.datosReporte.totalIngresosCaja, -2)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total salidas
-                                            caja: {Number(this.state.datosReporte.totalSalidasCaja).toFixed(2)}
+                                            caja: {decimalAdjust('floor', this.state.datosReporte.totalSalidasCaja, -2)}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Monto Apertura: {Number(this.state.montoInicial).toFixed(2)}
+                                            Monto Apertura: {decimalAdjust('floor', this.state.montoInicial, -2)}
                                         </div>
                                     </div>
                                     <div className="row mt-5">
