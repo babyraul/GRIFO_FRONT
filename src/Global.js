@@ -69,6 +69,7 @@ export const TIPO_MOV_CAJA = {
 export const ESTADO_CE = {
     ACEPTADO: "Aceptado",
     ANULADO: "Anulado",
+    PENDIENTE: "Pendiente",
 }
 
 export const TIPOS_DOC_SUNAT = {
@@ -248,6 +249,12 @@ export const NUMBER_KEYS = {
 export const ESTADO_VENTA = {
     PROCESADA: "PROCESADA",
     ANULADA: "ANULADA",
+};
+
+export const ESTADO_VALE = {
+    PENDIENTE: "PENDIENTE",
+    PROCESADO: "PROCESADO",
+    ANULADO: "ANULADO",
 };
 
 export const TIPO_STOCK = {

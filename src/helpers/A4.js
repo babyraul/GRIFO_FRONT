@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "../pages/RegistroVentas/ClasesImpresion";
-import {VALE} from "../Global";
+import {decimalAdjust, VALE} from "../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, getLoadImage} from "./funcionesGlobales";
@@ -12,12 +12,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}),
-            Descuento: producto.Descuento.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2})
+            PrecioVenta: producto.PrecioVenta,
+            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Descuento: producto.Descuento
         }
     })
 
@@ -76,9 +73,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
 
     ComprobanteSection.write([
         "R.U.C. " + Venta.Ruc,
-        // " ",
         Venta.TipoComprobante.toUpperCase(),
-        // " ",
         Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
     ]);
 
@@ -88,7 +83,6 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     if (Venta.Motivo) NCComprobanteData.push(Venta.Motivo);
     if (Venta.ComprobanteModificado) NCComprobanteData.push(Venta.ComprobanteModificado);
     if (NCComprobanteData.length > 0) {
-        //ComprobanteSection.write("");
         ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
     }
 
@@ -206,57 +200,26 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
         totalesTittleSection.getHeight(totalesTitle) + 17;
     totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
 
-    const gravadas = Venta.Gravadas.toLocaleString("en", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }) || "0.00";
-    const exoneradas = Venta.Exoneradas.toLocaleString("en", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }) || "0.00";
-    const inafectas = Venta.Inafectas.toLocaleString("en", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }) || "0.00";
-    const gratuitas = Venta.Gratuitas.toLocaleString("en", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }) || "0.00";
-    const igv = Venta.IGV.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}) || "0.00";
-    const icbper = Venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}) || "0.00";
-    const isc = Venta.ISC.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}) || "0.00";
-    const ivap = Venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}) || "0.00";
-    const total = Venta.Total.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2}) || "0.00";
-    const Redondeo =
-        "- " + (Venta.Redondeo).toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    const TotalRedondeo =
-        ("" + Venta.TotalRedondeo).toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
+    const gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    const exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
+    const inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
+    const gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));
+    let igv = String(decimalAdjust('floor', Venta.IGV, -2));
+    let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
+    let isc = String(decimalAdjust('floor', Venta.ISC, -2));
+    let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
+    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
+    let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
 
     let vuelto
     if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0) {
-            vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) || "0.00";
-        } else {
-            vuelto = (Venta.Vuelto).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) || "0.00";
-        }
+        if (Venta.Redondeo > 0)
+            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
+        else
+            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
     }
-
-    const descuento = Venta.DescuentoTotal.toLocaleString("en", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }) || "0.00";
+    let descuento = String(Venta.DescuentoTotal);
 
     const totalesMontoSection = new Section(doc, 160, pageHeight - (imgQR.height / 3.779528 + 13), totalesStyle, 40); //(doc, 160, 0, totalesStyle, 40)
 

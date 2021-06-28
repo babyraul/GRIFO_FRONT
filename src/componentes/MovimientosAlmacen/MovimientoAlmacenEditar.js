@@ -699,11 +699,12 @@ class MovimientoAlmacenEditar extends React.Component {
                 Tributos
             } = item
             return ({
+                ...item,
                 PrecioVenta: Precio,
                 Tributos,
                 TasaISC: 0,
                 Cantidad: Cantidad,
-                Total: calcTotalDetVenta(Cantidad, Precio),
+                Total: Number(decimalAdjust('floor', Cantidad * Precio, -2)),
                 Gratuito: 0,
                 Descuento: 0,
                 IdAfectacionIgv: 1,
@@ -711,13 +712,9 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         });
 
-        const tmpItems = [...lista];
-
-        const totalesMA = calcularTotales(items);
-
-        const tmpTotal = tmpItems.map(l => l.Total)
-            .reduce((a, b) => a + b, 0);
-
+        console.log("lista ", lista);
+        const totalesMA = calcularTotales(lista);
+        console.log(totalesMA)
 
         this.setState({
             form: {
@@ -725,11 +722,11 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalExoneradas: Number(Number(totalesMA.exonerados).toFixed(3)),
                 totalInafectas: Number(Number(totalesMA.inafectos).toFixed(3)),
                 vSubTotal: totalesMA.gravados,
-                vIGV:  totalesMA.gravados * 0.18,
-                vTotal: tmpTotal,
-                SubTotal: totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados,
-                IGV:totalesMA.gravados * 0.18,
-                Total: totalesMA.total,
+                vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                vTotal: totalesMA.total,
+                SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
+                IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                Total: decimalAdjust('floor', totalesMA.total, -2),
             }
         })
     }

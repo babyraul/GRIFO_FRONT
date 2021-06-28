@@ -96,12 +96,7 @@ export function extractTwoDecimalsForNumber(number, cant = 2) {
 }
 
 
-function numbersFactory(cant, number) {
-    let str = "";
-    for (let i = 0; i < cant; i++)
-        str += number
-    return str;
-}
+
 
 export const getDescuentoSI = (item, TasaIGV = TasaIGVGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const {
@@ -313,3 +308,30 @@ export const calcularVenta = _Venta => {
 }
 
 export default calcularVenta;
+
+
+export function extractDecimals(number, cant, roundNumber = null) {
+    if (number) {
+        let numberStr = String(number);
+        let point = numberStr.indexOf('.');
+        if (point !== -1) {
+            let enteroPart = numberStr.substr(0, point);
+            let decimalPart = numberStr.substr(point + 1, numberStr.length);
+            decimalPart = decimalPart.length <= cant ? decimalPart : `${decimalPart}${numbersFactory(cant - decimalPart.length, "0")}`
+            decimalPart = decimalPart.substr(0, cant);
+            let lastNumber = Number(decimalPart.slice(-1));
+            decimalPart = roundNumber ? (lastNumber === roundNumber ? `${lastNumber}${lastNumber + 1 > 9 ? "0" : lastNumber}` : decimalPart) : decimalPart;
+            return Number(`${enteroPart}.${decimalPart}`);
+        }
+        return number;
+    }
+    return number;
+}
+
+
+function numbersFactory(cant, number) {
+    let str = "";
+    for (let i = 0; i < cant; i++)
+        str += number
+    return str;
+}
