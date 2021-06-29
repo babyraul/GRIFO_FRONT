@@ -1,49 +1,54 @@
 import React from "react";
-import { BotonAddCliente, BotonSearchCliente, BotonCancelar } from "../Plantillas/Botones";
+import {BotonAddCliente, BotonSearchCliente, BotonCancelar} from "../Plantillas/Botones";
+import _ from 'lodash';
 
 class BuscarClientePorDoc extends React.Component {
-  render() {
-    return (
-      <React.Fragment>
-        <div className="preventa__cliente mt-1">
-            <BotonCancelar
-                onClick={this.props.goBack}
-                className="mr-2"
-            />
+    render() {
+        return (
 
-            <BotonAddCliente
-              onClick={this.props.handleClickNuevo}
-              title="Nuevo Cliente"
-            />
-            <BotonSearchCliente
-              className="ml-2 mr-2"
-              onClick={this.props.handleClickBuscar}
-              title="Buscar Cliente en la lista"
-            />
-              <input
-                className="DocClientePreventa mr-2"
-                name="Documento"
-                onChange={this.props.DocChange}
-                type="text"
-                value={this.props.Documento}
-                placeholder="DNI/RUC"
-                required
-                onFocus={(e) => this.props.setActiveInputDoc(e,"Documento")}
-              />
-              <input
-                className="inputAlias"
-                name="Alias"
-                onChange={this.props.AliasChange}
-                type="text"
-                value={this.props.Alias}
-                placeholder={this.props.placeholder || "Alias (opcional)"}
-              />
+            <div className="preventa__cliente mt-1" style={this.props.style}>
+                <BotonCancelar
+                    hidden={_.isUndefined(this.props.hideGoBack) ? false : (this.props.hideGoBack)}
+                    onClick={this.props.goBack}
+                    className="mr-2"
+                />
 
-        </div>
+                <BotonAddCliente
+                    hidden={_.isUndefined(this.props.hideAddCliente) ? false : (this.props.hideAddCliente)}
+                    onClick={this.props.handleClickNuevo}
+                    title="Nuevo Cliente"
+                />
+                <BotonSearchCliente
+                    hidden={_.isUndefined(this.props.hideSearchCliente) ? false : (this.props.hideSearchCliente)}
+                    className="ml-2 mr-2"
+                    onClick={this.props.handleClickBuscar}
+                    title="Buscar Cliente en la lista"
+                />
+                <input
+                    className="DocClientePreventa mr-2"
+                    style={{width: "100%"}}
+                    name="Documento"
+                    onChange={this.props.DocChange}
+                    type="text"
+                    value={this.props.Documento}
+                    placeholder="DNI/RUC"
+                    required
+                    onFocus={(e) => this.props.setActiveInputDoc(e, "Documento")}
+                />
+                <input
+                    hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}
+                    className="inputAlias"
+                    name="Alias"
+                    onChange={this.props.AliasChange}
+                    type="text"
+                    value={this.props.Alias}
+                    placeholder={this.props.placeholder || "Alias (opcional)"}
+                />
 
-      </React.Fragment>
-    );
-  }
+            </div>
+
+        );
+    }
 }
 
 export default BuscarClientePorDoc;
