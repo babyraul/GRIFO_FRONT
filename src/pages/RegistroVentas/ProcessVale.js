@@ -52,6 +52,7 @@ export default class ProcessVale extends React.Component {
         this.searchClients = this.searchClients.bind(this);
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this);
         this.handleCloseModalCliente = this.handleCloseModalCliente.bind(this);
+        this.onDescontar = this.onDescontar.bind(this);
     }
 
     componentDidMount() {
@@ -422,6 +423,10 @@ export default class ProcessVale extends React.Component {
         this.searchClients(data.NroTipoDocumento);
     }
 
+    onDescontar(dets, descuento) {
+
+    }
+
     render() {
         const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias, error} = this.state;
 
@@ -612,7 +617,7 @@ export default class ProcessVale extends React.Component {
                 ) : null}
                 <div className="row mt-3">
                     <div className="col-sm">
-                        {error || detalles.length === 0  ? (
+                        {error || detalles.length === 0 ? (
                             <div className="alert alert-danger">
                                 Ha ocurrido un error o no tiene detalles a procesar - {error}
                             </div>
