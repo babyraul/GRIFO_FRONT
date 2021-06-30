@@ -73,7 +73,7 @@ export const ESTADO_CE = {
 }
 
 export const TIPOS_DOC_SUNAT = {
-    OTROS: 0
+    OTROS: -1
 }
 
 export const COD_TIPO_AFECTACION = {

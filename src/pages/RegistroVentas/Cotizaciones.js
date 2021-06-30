@@ -13,7 +13,6 @@ import {
 } from "../../componentes/Preventas/PreciosPreventa";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import printTicket from "./Ticket";
-import {warn} from "recharts/lib/util/LogUtils";
 import Modal from "../../componentes/Modal";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 
@@ -40,6 +39,10 @@ export default class Cotizaciones extends React.Component {
         this.onPrintTicket = this.onPrintTicket.bind(this);
         this.onCloseModal = this.onCloseModal.bind(this);
         this.sendEmail = this.sendEmail.bind(this);
+    }
+
+    componentDidMount() {
+        this.fetchCotizaciones();
     }
 
     searchClients(query) {

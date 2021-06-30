@@ -1,6 +1,6 @@
 import React from "react";
 import {BOLETA, calcularTotales, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO} from "../../Global";
-import {calcTotalDetVenta, extractTwoDecimalsForNumber, setValorUnitario} from "../../helpers/calcularVenta";
+import {setValorUnitario} from "../../helpers/calcularVenta";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {
     FindPrecioEspecial,
@@ -11,6 +11,9 @@ import {
 import Noty from "noty";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 import moment from "moment";
+import ModalCliente from "../../componentes/clientes/ClienteModal";
+import ClienteNuevo from "../../componentes/clientes/ClientesNuevo";
+import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
 
 export default class ProcessVale extends React.Component {
 
@@ -34,38 +37,48 @@ export default class ProcessVale extends React.Component {
             cantCuotas: 1,
             cantDias: 1,
             cliente: {},
-            error: null
+            error: null,
+            modalClienteIsOpen: false,
+            Documento: '',
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
-        this.onChangeCliente = this.onChangeCliente.bind(this);
         this.onChangeValuePago = this.onChangeValuePago.bind(this);
         this.process = this.process.bind(this);
         this.validarClient = this.validarClient.bind(this);
         this.validarMonto = this.validarMonto.bind(this);
         this.validarTipoPago = this.validarTipoPago.bind(this);
-    }
-
-    searchClients(query) {
-        return new Promise((resolve, reject) => {
-            fetch(`/api/clientes/buscar/?query=${query}`)
-                .then(r => r.json())
-                .then(clientes => {
-                    const mappedClientes = clientes.map(c => {
-                        return {
-                            label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
-                            value: c.IdCliente,
-                            numDoc: c.NroTipoDocumento
-                        }
-                    });
-                    resolve(mappedClientes)
-                }).catch(reject)
-        })
+        this.DocChange = this.DocChange.bind(this);
+        this.searchClients = this.searchClients.bind(this);
+        this.AsignarValorDoc = this.AsignarValorDoc.bind(this);
+        this.handleCloseModalCliente = this.handleCloseModalCliente.bind(this);
+        this.onDescontar = this.onDescontar.bind(this);
     }
 
     componentDidMount() {
         this.fetchVales();
         this.fetchTipoPagos();
+    }
+
+    async searchClients(query) {
+        let res = await fetch(`/api/clientes/buscar/?query=${query}`)
+        if (res.ok) {
+            let clientes = await res.json();
+            const mappedClientes = clientes.map(c => {
+                return {
+                    ...c,
+                    label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
+                    value: c.IdCliente,
+                    numDoc: c.NroTipoDocumento,
+                }
+            });
+            if (mappedClientes.length)
+                this.setState({
+                    cliente: mappedClientes[0],
+                    idTipoDoc: mappedClientes[0].numDoc.length === 8 ? BOLETA : FACTURA,
+                })
+        } else
+            notificarError('No se puede buscar los clientes.')
     }
 
     fetchVales() {
@@ -125,21 +138,14 @@ export default class ProcessVale extends React.Component {
         const itemsTmp = [...items];
         const totales = calcularTotales(itemsTmp);
         this.setState({
-            Gravado: extractTwoDecimalsForNumber(decimalAdjust('floor', totales.gravados, -3)),
-            Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
-            Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
-            IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
-            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
+            Gravado: decimalAdjust('floor', totales.gravados, -2),
+            Inafecto: decimalAdjust('floor', totales.inafectos, -2),
+            Exonerado: decimalAdjust('floor', totales.exonerados, -2),
+            IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: totales.totalRedondeado,
-            ICBPERPreventa: extractTwoDecimalsForNumber(totales.icbper),
+            ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
             redondeo: totales.redondeo
-        })
-    }
-
-    onChangeCliente(test) {
-        this.setState({
-            cliente: test,
-            idTipoDoc: test.numDoc.length === 8 ? BOLETA : FACTURA,
         })
     }
 
@@ -156,7 +162,7 @@ export default class ProcessVale extends React.Component {
         listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
         listaItems[key].PrecioVenta = value
         listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-        listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
+        listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
         this.setState({detalles: listaItems})
     }
 
@@ -249,7 +255,6 @@ export default class ProcessVale extends React.Component {
 
         this.setState({isLoading: false})
     }
-
 
     async areValidStatus() {
         let res = await fetch(`/api/vales/get-status?idVales=${this.idsVales}`);
@@ -394,11 +399,33 @@ export default class ProcessVale extends React.Component {
         return pagos;
     }
 
-
     async sendVentaSunat(idRegistroVenta) {
         await fetch(`/api/configFactElectronica/ce/${idRegistroVenta}`);
     }
 
+    handleCloseModalCliente() {
+        this.setState({modalClienteIsOpen: false})
+    }
+
+    DocChange(e) {
+        this.setState({Documento: e.target.value});
+        this.searchClients(e.target.value)
+    }
+
+    handleClickNuevo() {
+        this.setState({
+            modalClienteIsOpen: true,
+        })
+    }
+
+    AsignarValorDoc(data) {
+        this.setState({Documento: data.NroTipoDocumento})
+        this.searchClients(data.NroTipoDocumento);
+    }
+
+    onDescontar(dets, descuento) {
+
+    }
 
     render() {
         const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias, error} = this.state;
@@ -410,15 +437,24 @@ export default class ProcessVale extends React.Component {
                         <a href="/vales">Regresar a Vales</a>
                     </div>
                     <div className="col-sm-auto">
-                        Cliente
+                        Buscar o agregar un Cliente
                     </div>
                     <div className="col-sm">
-                        <AsyncSelect
-                            defaultOptions={true}
-                            onChange={this.onChangeCliente}
-                            value={this.state.cliente}
-                            loadOptions={this.searchClients}
+                        <BuscarClientePorDoc
+                            style={{display: "flex"}}
+                            hideGoBack={true}
+                            hideAddCliente={false}
+                            hideSearchCliente={true}
+                            DocChange={this.DocChange}
+                            Documento={this.state.Documento}
+                            setActiveInputDoc={() => {
+                            }}
+                            handleClickNuevo={this.handleClickNuevo}
+                            hideAlias={true}
                         />
+                    </div>
+                    <div className="col-sm">
+                        {this.state.cliente.label}
                     </div>
                 </div>
                 <div className="row mt-3">
@@ -427,7 +463,6 @@ export default class ProcessVale extends React.Component {
                         documento: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : 'Seleccione un cliente'}
                     </div>
                 </div>
-
                 <div className="row mt-3">
                     <div className="col-sm-12">
                         <table className="table table-hover">
@@ -440,7 +475,7 @@ export default class ProcessVale extends React.Component {
                             </tr>
                             </thead>
                             <tbody>
-                            {detalles.map((d) => {
+                            {detalles.length ? (detalles.map((d) => {
                                 return (
                                     <tr key={d.IdPresentacion}>
                                         <td>
@@ -453,15 +488,16 @@ export default class ProcessVale extends React.Component {
                                             <input disabled={isLoading}
                                                    onBlur={e => this.onBlurInputPrecio(e, d)}
                                                    onChange={e => this.InputPrecioVentaChange(e, d)} type="number"
-                                                   value={extractTwoDecimalsForNumber(d.PrecioVenta)}/>
+                                                   value={decimalAdjust('floor', d.PrecioVenta, -2)}/>
                                         </td>
                                         <td>
                                             {d.Simbolo}
-                                            {extractTwoDecimalsForNumber(d.Total)}
+                                            {decimalAdjust('floor', d.Total, -2)}
                                         </td>
                                     </tr>
                                 )
-                            })}
+                            })) : ("No existen productos facturables en los vales seleccionados.")}
+
                             </tbody>
                         </table>
                     </div>
@@ -544,8 +580,7 @@ export default class ProcessVale extends React.Component {
                         }
                     </div>
                     <div className="col-sm-auto">
-                        <span>Total {this.state.totalMonto
-                            .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        <span>Total {this.state.totalMonto}
                         </span>
                     </div>
                 </div>
@@ -582,9 +617,9 @@ export default class ProcessVale extends React.Component {
                 ) : null}
                 <div className="row mt-3">
                     <div className="col-sm">
-                        {error ? (
+                        {error || detalles.length === 0 ? (
                             <div className="alert alert-danger">
-                                Ha ocurrido un error: {error}
+                                Ha ocurrido un error o no tiene detalles a procesar - {error}
                             </div>
                         ) : <button onClick={this.process} disabled={isLoading}
                                     className="btn btn-outline-primary">
@@ -593,6 +628,14 @@ export default class ProcessVale extends React.Component {
 
                     </div>
                 </div>
+
+                <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModalCliente}
+                              title="NUEVO CLIENTE">
+                    <ClienteNuevo onClose={this.handleCloseModalCliente}
+                                  AsignarValorDoc={this.AsignarValorDoc}
+                    />
+                </ModalCliente>
+
             </div>
         );
     }

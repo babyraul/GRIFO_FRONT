@@ -104,7 +104,7 @@ class DetalleRegistroVenta extends Component {
             .catch(error => this.setState({error, isLoading: false}));
     }
 
-    async getVenta(IdRegistroVenta) {
+    async getVenta() {
 
 
         var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
@@ -118,17 +118,6 @@ class DetalleRegistroVenta extends Component {
                 })
             )
             .catch(error => this.setState({error, isLoading: false}));
-        try {
-            const response = await fetch(`/api/ventas/puede/imprimir`)// Si tiene el permiso te carga esto, sino no
-            const data = await response.json();
-            // console.log(data.ValidarImpresion)
-            this.setState({
-                // ValidarImpresion: data.ValidarImpresion, //descomentar solo esto si no funciona imprimir a4
-                // isLoading: true
-            })
-        } catch (err) {
-            console.log(err)
-        }
     }
 
     getVentaJSX(venta) {
@@ -518,7 +507,7 @@ class DetalleRegistroVenta extends Component {
         }
     }
 
-    getDetalleVenta(IdRegistroVenta) {
+    getDetalleVenta() {
         var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
         fetch(`/api/ventas/detalles/${IdRegistroVenta}`)

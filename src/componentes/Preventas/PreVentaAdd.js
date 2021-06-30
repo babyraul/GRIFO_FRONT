@@ -1451,13 +1451,14 @@ class PreVentaAdd extends React.Component {
                             />
                         </div>
 
-                        {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                        <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                        title="NUEVO CLIENTE">
                             <ClienteNuevo onClose={this.handleCloseModal}
                                           NumeroDocumento={this.state.Documento}
                                           AsignarValorDoc={this.AsignarValorDoc}
                             />
-                        </ModalCliente>}
+                        </ModalCliente>
+
                         {<Modal
                             isOpen={this.state.statusModal}
                             onClose={this.handleOnCloseModal}

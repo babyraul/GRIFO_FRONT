@@ -4,7 +4,7 @@ import {Style, Section} from "../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, VALE} from "../Global";
 import "react-moment";
 import moment from "moment";
-import {loadLogoByRUC, getLoadImage} from "./funcionesGlobales";
+import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales";
 import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
@@ -297,7 +297,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     doc.setFontSize(8);
     doc.setFontType("italic");
 
-    const logom = await loadLogoByRUC('20539952413', 'mifacturaperu_lite', extImg);
+    const logom = loadImagePublic("/mifacturaperu.png");
     const logoMFP = await logom;
 
     doc.addImage(logoMFP, "PNG", 10, pageHeight - 19.5, 23, 15);
