@@ -14,6 +14,8 @@ import moment from "moment";
 import ModalCliente from "../../componentes/clientes/ClienteModal";
 import ClienteNuevo from "../../componentes/clientes/ClientesNuevo";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
+import Modal from "../../componentes/Modal";
+import DescuentoVales from "../../componentes/Vales/DescuentoVales";
 
 export default class ProcessVale extends React.Component {
 
@@ -40,6 +42,7 @@ export default class ProcessVale extends React.Component {
             error: null,
             modalClienteIsOpen: false,
             Documento: '',
+            showModalDesc: false
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -53,6 +56,8 @@ export default class ProcessVale extends React.Component {
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this);
         this.handleCloseModalCliente = this.handleCloseModalCliente.bind(this);
         this.onDescontar = this.onDescontar.bind(this);
+        this.onSeleccionarTodosHandler = this.onSeleccionarTodosHandler.bind(this);
+        this.onCheckItem = this.onCheckItem.bind(this);
     }
 
     componentDidMount() {
@@ -103,7 +108,8 @@ export default class ProcessVale extends React.Component {
                     checked: dp.Gratuito === 1,
                     IdUnidad: dp.IdUnidad,
                     oldPrecios: [],
-                    Total: dp.Cantidad * dp.PrecioVenta
+                    Total: dp.Cantidad * dp.PrecioVenta,
+                    selected: false
                 }))
                 this.montoTotalDetalle(mappedDets)
                 this.setState({detalles: mappedDets, ventas: ventas})
@@ -249,11 +255,11 @@ export default class ProcessVale extends React.Component {
             await this.addPayments(idRegVenta)
             this.sendVentaSunat(idRegVenta)
             notificarMsg('Se ha realizado con éxito.');
-            return this.props.history.goBack();
-        } else
+            return this.props.history.push(`/detalleregistroventas/${idRegVenta}`);
+        } else {
             this.setState({error: 'Existe vales ya procesados, volver a seleccionar.'})
-
-        this.setState({isLoading: false})
+            this.setState({isLoading: false})
+        }
     }
 
     async areValidStatus() {
@@ -424,7 +430,29 @@ export default class ProcessVale extends React.Component {
     }
 
     onDescontar(dets, descuento) {
+        let tmpDets = [...this.state.detalles];
+        dets.forEach(d => {
+            let i = tmpDets.indexOf(d);
+            tmpDets[i].PrecioVenta = tmpDets[i].PrecioVenta - (tmpDets[i].PrecioVenta * (descuento / 100));
+            tmpDets[i].selected = false;
+        })
+        this.setState({detalles: tmpDets, showModalDesc: false});
+        notificarMsg("Se ha aplicado el descuento correspondiente.", 'success')
+    }
 
+    onSeleccionarTodosHandler() {
+        this.setState({
+            detalles: this.state.detalles.map(d => {
+                return {...d, selected: true}
+            })
+        })
+    }
+
+    onCheckItem(item) {
+        let tmpDets = [...this.state.detalles];
+        let i = tmpDets.indexOf(item);
+        tmpDets[i].selected = !tmpDets[i].selected;
+        this.setState({detalles: tmpDets});
     }
 
     render() {
@@ -465,6 +493,18 @@ export default class ProcessVale extends React.Component {
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm-12">
+                        <button style={{float: "right"}} onClick={this.onSeleccionarTodosHandler}
+                                className="btn btn-outline-primary">
+                            Seleccionar todos
+                        </button>
+                        <button style={{float: "right"}} onClick={() => this.setState({showModalDesc: true})}
+                                className="btn btn-outline-secondary">
+                            Bajar precio
+                        </button>
+                    </div>
+                </div>
+                <div className="row mt-3">
+                    <div className="col-sm-12">
                         <table className="table table-hover">
                             <thead>
                             <tr>
@@ -472,6 +512,7 @@ export default class ProcessVale extends React.Component {
                                 <td>Cantidad</td>
                                 <td>Precio venta</td>
                                 <td>Total</td>
+                                <td>Opciones</td>
                             </tr>
                             </thead>
                             <tbody>
@@ -493,6 +534,10 @@ export default class ProcessVale extends React.Component {
                                         <td>
                                             {d.Simbolo}
                                             {decimalAdjust('floor', d.Total, -2)}
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" checked={d.selected}
+                                                   onChange={() => this.onCheckItem(d)}/>
                                         </td>
                                     </tr>
                                 )
@@ -636,6 +681,11 @@ export default class ProcessVale extends React.Component {
                     />
                 </ModalCliente>
 
+                <Modal title="Descontar precio" onClose={() => this.setState({showModalDesc: false})}
+                       isOpen={this.state.showModalDesc}>
+                    <DescuentoVales onDescontar={this.onDescontar}
+                                    detalles={this.state.detalles.filter(d => d.selected)}/>
+                </Modal>
             </div>
         );
     }
