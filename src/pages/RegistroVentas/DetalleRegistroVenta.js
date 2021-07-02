@@ -638,14 +638,14 @@ class DetalleRegistroVenta extends Component {
                             "ESTADO: " +
                             this.state.Venta.Estado}
                         </h4>
-                        {this.state.Venta.Estado === "ACEPTADO" && (
-                            <BotonLetras
-                                className="boton__Rojo--letras ml-1 mr-1"
-                                onClick={() => this.props.history.push(`/notascredito/new/${this.props.match.params.IdRegistroVenta}`)}
-                            >
-                                Nota de Crédito
-                            </BotonLetras>
-                        )}
+                        {/*{this.state.Venta.Estado === "ACEPTADO" && (*/}
+                        {/*    <BotonLetras*/}
+                        {/*        className="boton__Rojo--letras ml-1 mr-1"*/}
+                        {/*        onClick={() => this.props.history.push(`/notascredito/new/${this.props.match.params.IdRegistroVenta}`)}*/}
+                        {/*    >*/}
+                        {/*        Nota de Crédito*/}
+                        {/*    </BotonLetras>*/}
+                        {/*)}*/}
 
                         <button
                             // hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 1? false:true}
@@ -682,7 +682,7 @@ class DetalleRegistroVenta extends Component {
                                     this.state.Venta.NumeroComprobante +
                                     " - " +
                                     "Estado: " +
-                                    this.state.Venta.Estado}
+                                    (this.state.Venta.Estado === null || 'Pendiente')}
                             </a>
                         </li>
                         <li class="nav-item">
