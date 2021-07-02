@@ -256,9 +256,9 @@ export const handleSavePDF = async (data) => {
         MFisicoTitleSection.width
     );
 
-    let MontoTotalFisico = data.MontoFinalEfectivoFisico + data.MontoFinalTarjetaMasterCardFisico +
-        data.MontoFinalTarjetaVisaFisico + data.MontoFinalTarjetaAmericanFisico +
-        data.MontoFinalOtraTarjetaFisico;
+    let MontoTotalFisico = Number(data.MontoFinalEfectivoFisico) + Number(data.MontoFinalTarjetaMasterCardFisico) +
+        Number(data.MontoFinalTarjetaVisaFisico) + Number(data.MontoFinalTarjetaAmericanFisico) +
+        Number(data.MontoFinalOtraTarjetaFisico);
 
     let MontoTotalSistema = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
