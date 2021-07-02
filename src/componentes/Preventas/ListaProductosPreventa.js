@@ -55,10 +55,7 @@ class ListaProductosPreventa extends React.Component {
                                                 }}>
                                                     <div style={{textAlign: "end"}}>
                                                         {
-                                                            Number(stock).toLocaleString("en-GB", {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2
-                                                            })
+                                                            decimalAdjust('floor', stock, -2)
                                                         }
                                                     </div>
                                                 </td>

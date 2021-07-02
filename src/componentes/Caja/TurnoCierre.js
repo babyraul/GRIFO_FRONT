@@ -139,7 +139,7 @@ export default class TurnoCierre extends React.Component {
             MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster, -2)),
             MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa, -2)),
             MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican, -2)),
-            MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros, -2)),
+            MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros - totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
             Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
             redondeoRVAceptados: redondeoOk,
