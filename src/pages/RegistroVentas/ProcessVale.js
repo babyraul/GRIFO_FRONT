@@ -42,7 +42,9 @@ export default class ProcessVale extends React.Component {
             error: null,
             modalClienteIsOpen: false,
             Documento: '',
-            showModalDesc: false
+            showModalDesc: false,
+            aliasPlaceholder: 'Alias (Opcional)',
+            alias: ''
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -58,11 +60,27 @@ export default class ProcessVale extends React.Component {
         this.onDescontar = this.onDescontar.bind(this);
         this.onSeleccionarTodosHandler = this.onSeleccionarTodosHandler.bind(this);
         this.onCheckItem = this.onCheckItem.bind(this);
+        this.aliasChange = this.aliasChange.bind(this);
+        this.fetchConfigAlias = this.fetchConfigAlias.bind(this);
+        this.handleClickNuevo = this.handleClickNuevo.bind(this);
     }
 
     componentDidMount() {
         this.fetchVales();
         this.fetchTipoPagos();
+        this.fetchConfigAlias();
+    }
+
+    async fetchConfigAlias() {
+        this.setState({isLoading: true})
+        const res = await fetch(`/api/preVentas/getConfEmpresa/${46}`);
+        if (res.ok) {
+            let data = await res.json();
+            let vendeConPlaca = String(data[0].Estado) === "1";
+            this.setState({aliasPlaceholder: vendeConPlaca ? 'Placa (opcional)' : this.state.aliasPlaceholder})
+        } else
+            notificarError('No se pudo cargar la conf para alias');
+        this.setState({isLoading: false})
     }
 
     async searchClients(query) {
@@ -301,6 +319,7 @@ export default class ProcessVale extends React.Component {
                 TasaISC: 0,
                 descuento: 0,
                 Redondeo: this.state.redondeo,
+                alias: this.state.alias
             }),
             headers: {
                 Accept: "application/json",
@@ -455,6 +474,12 @@ export default class ProcessVale extends React.Component {
         this.setState({detalles: tmpDets});
     }
 
+    aliasChange(e) {
+        this.setState({
+            alias: e.target.value
+        });
+    }
+
     render() {
         const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias, error} = this.state;
 
@@ -469,16 +494,19 @@ export default class ProcessVale extends React.Component {
                     </div>
                     <div className="col-sm">
                         <BuscarClientePorDoc
-                            style={{display: "flex"}}
+                            style={{display: "flex", width: '500px'}}
                             hideGoBack={true}
                             hideAddCliente={false}
                             hideSearchCliente={true}
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
+                            Alias={this.state.alias}
                             setActiveInputDoc={() => {
                             }}
+
+                            AliasChange={this.aliasChange}
                             handleClickNuevo={this.handleClickNuevo}
-                            hideAlias={true}
+                            placeholder={this.state.aliasPlaceholder}
                         />
                     </div>
                     <div className="col-sm">

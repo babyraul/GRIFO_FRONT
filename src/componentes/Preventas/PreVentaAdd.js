@@ -46,6 +46,7 @@ import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import DetallesProductoPreventa from "./DetallesProductoPreventa";
 import Noty from "noty";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 
 class PreVentaAdd extends React.Component {
@@ -114,7 +115,8 @@ class PreVentaAdd extends React.Component {
             searchDisabled: false,
             load: false,
             redondeo: 0,
-            afectsIgv: []
+            afectsIgv: [],
+            aliasPlaceholder: 'Alias (Opcional)'
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -143,6 +145,7 @@ class PreVentaAdd extends React.Component {
         this.onBlurPrecioVenta = this.onBlurPrecioVenta.bind(this);
         this.onBlurDescuento = this.onBlurDescuento.bind(this);
         this.fetchTipoAfectsGratuitas = this.fetchTipoAfectsGratuitas.bind(this);
+        this.fetchConfigAlias = this.fetchConfigAlias.bind(this);
     }
 
     async componentDidMount() {
@@ -157,12 +160,26 @@ class PreVentaAdd extends React.Component {
         this.getConfigVendeConStock();
         this.getConfigBoletasRuc();
         this.getConfigVendeConListaPrecios();
+        this.fetchConfigAlias();
+
 
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
 
         ]).then(() => this.NewPreVenta())
     };
+
+    async fetchConfigAlias() {
+        this.setState({load: true})
+        const res = await fetch(`/api/preVentas/getConfEmpresa/${46}`);
+        if (res.ok) {
+            let data = await  res.json();
+            let vendeConPlaca = String(data[0].Estado) === "1";
+            this.setState({aliasPlaceholder: vendeConPlaca ? 'Placa (opcional)' : this.state.aliasPlaceholder})
+        } else
+            notificarError('No se pudo cargar la conf para alias');
+        this.setState({load: false})
+    }
 
     async fetchTipoAfectsGratuitas() {
         try {
@@ -1369,6 +1386,7 @@ class PreVentaAdd extends React.Component {
                                 handleClickBuscar={this.handleClickBuscar}
                                 handleCloseBuscar={this.handleCloseBuscar}
                                 Alias={this.state.Alias}
+                                placeholder={this.state.aliasPlaceholder}
                                 AliasChange={this.AliasChange}
                             />
 
@@ -1452,7 +1470,7 @@ class PreVentaAdd extends React.Component {
                         </div>
 
                         <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
-                                       title="NUEVO CLIENTE">
+                                      title="NUEVO CLIENTE">
                             <ClienteNuevo onClose={this.handleCloseModal}
                                           NumeroDocumento={this.state.Documento}
                                           AsignarValorDoc={this.AsignarValorDoc}
