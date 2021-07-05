@@ -1010,7 +1010,7 @@ class MovimientoAlmacenLista extends React.Component {
 
                     />
                     {
-                        this.state.modalIsOpen && this.state.accion == 'Editar' ?
+                        this.state.modalIsOpen && this.state.accion === 'Editar' ?
                             <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                    title={`MODIFICAR: ${this.state.itemmovimientoalmacen.nroserie}`}>
                                 <MovimientoAlmacenEditar
