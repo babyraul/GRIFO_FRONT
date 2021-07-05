@@ -417,11 +417,20 @@ class Pagos extends Component {
                     IdPresentacion: detalle.IdPresentacion,
                     TipoCambio: detalle.TipoCambio,
                     Gratuito: detalle.Gratuito,
+                    PrecioVenta: detalle.PrecioVenta,
                 };
             }),
         };
 
-        return calcularVenta(datosParaCalculo);
+        let dets = [...this.state.detallePreventa];
+        let tmpVenta = calcularVenta(datosParaCalculo);
+        tmpVenta.Items = tmpVenta.Items.map(d => {
+            return {
+                ...d,
+                PrecioVenta: dets.find(x => String(x.IdPresentacion) === String(d.IdPresentacion)).PrecioVenta,
+            }
+        })
+        return tmpVenta;
     }
 
     async handlePagar() {
@@ -567,7 +576,7 @@ class Pagos extends Component {
                 this.setState({IdRegistroVenta: IdRegistroVenta});
 
                 await this.registrarPago(IdRegistroVenta);
-
+                
                 if (this.state.TipoComprobante !== VALE) {
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
