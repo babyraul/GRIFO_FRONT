@@ -89,7 +89,6 @@ export default class Cotizaciones extends React.Component {
         this.props.history.push(`/cotizaciones/detalle/${cotizacion.id}`)
     }
 
-
     async onPrintPdf(cotizacion) {
         this.setState({isLoading: true})
         const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
@@ -138,6 +137,7 @@ export default class Cotizaciones extends React.Component {
             FechaEmision: cotizacion.fechaEmision,
             RazonSocial: cotizacion.razonSocial,
             Descripcion: "Cotización",
+            Observacion: cotizacion.descripcion,
             Serie: cotizacion.serie,
             NumeroComprobante: cotizacion.id,
             Redondeo: totales.redondeo,
