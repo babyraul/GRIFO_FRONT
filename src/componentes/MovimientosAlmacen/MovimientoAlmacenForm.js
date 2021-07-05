@@ -230,6 +230,18 @@ class MovimientoAlmacenForm extends React.Component {
                                     />
                                 </div>
 
+                                <div className="form-group col-md-2">
+                                    <label htmlFor="tipoCambio">Tipo de cambio</label>
+                                    <input name="tipoCambio"
+                                           id="tipoCambio"
+                                           className="form-control"
+                                           onChange={this.props.handleChangeForm}
+                                           type="number"
+                                           min={0}
+                                           value={this.props.form.tipoCambio}
+                                    />
+                                </div>
+
                                 {
                                     this.props.form.EsCompraLocal &&
                                     <div className="input-group col-md-3">

@@ -5,6 +5,7 @@ import PageLoading from '../PageLoading';
 
 import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {calcularTotales, COD_TIPO_AFECTACION, decimalAdjust, EXONERADA, INAFECTA} from "../../Global";
+import {isNumber} from "../../helpers/utils";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -58,7 +59,8 @@ class MovimientoAlmacenEditar extends React.Component {
 
                 nroSerie: "",
                 totalExoneradas: 0,
-                totalInafectas: 0
+                totalInafectas: 0,
+                tipoCambio: 0,
             },
             tipoDoc: '',
             prod: {},
@@ -311,7 +313,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdOrdenCompra: this.state.form.IdOrdenCompra,
                     NroOrdenCompra: this.state.form.NroOrdenCompra,
                     Estado: this.state.form.Estado,
-                    IdProveedor: this.state.form.IdProveedor
+                    IdProveedor: this.state.form.IdProveedor,
+                    tipoCambio: this.state.form.tipoCambio
                 })
             };
             const response = await fetch(`/api/movimientosalmacen/add/`, config);
@@ -319,13 +322,13 @@ class MovimientoAlmacenEditar extends React.Component {
             if (parseInt(rpta[0][0][0].estado) !== -1) {
                 window.sessionStorage.setItem('idMovAlmacen', rpta[0][0][0].estado);
                 this.setState({
+                    activeItems: false,
                     form: {
                         ...this.state.form,
                         IdMovimientoAlmacen: rpta[0][0][0].estado,
                     },
                     idMovAlmacen: rpta[0][0][0].estado
                 })
-                this.setState({activeItems: false})
                 await this.listaDetalleMovimientoAlmacen(rpta[0][0][0].estado)
                 await this.props.cambiarAccion('Editar');
 
@@ -344,8 +347,6 @@ class MovimientoAlmacenEditar extends React.Component {
                     icon: 'error'
                 })
             }
-
-
         } catch (error) {
             this.setState({
                 loading: false,
@@ -423,7 +424,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.setState({
             form: {
                 ...this.state.form,
-                [e.target.name]: e.target.value,
+                [e.target.name]: e.target.getAttribute('type') === 'number' && isNumber(e.target.value) ? e.target.value : 0,
             },
         });
     }
@@ -564,7 +565,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.setState({
             form: {
                 ...this.state.form,
-                Precio: showPrecioIgv ? (e / 1.18) : 0
+                Precio: this.state.showPrecioIgv ? (e / 1.18) : 0
             }
         });
     }

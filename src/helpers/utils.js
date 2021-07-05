@@ -15,6 +15,10 @@ export function isUndefinedOrNull(p) {
     return _.isUndefined(p) || _.isEmpty(p) || _.isNull(p);
 }
 
+export function isNumber(str) {
+    return !_.isNaN(Number(str));
+}
+
 
 function Unidades(num) {
 
