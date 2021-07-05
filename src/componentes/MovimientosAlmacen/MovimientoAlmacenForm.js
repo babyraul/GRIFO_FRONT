@@ -303,19 +303,21 @@ class MovimientoAlmacenForm extends React.Component {
                                         value={precioCosto}
                                     />
                                 </div>
-                                <div className="col-sm">
-                                    <label>Precio costo con IGV</label>
-                                    <NumericInput
-                                        className="form-control form-control-sm"
-                                        min={0}
-                                        max={10000}
-                                        step={1}
-                                        onChange={this.props.handleChangePrecioIgv}
-                                        precision={5}
-                                        onClick={e => e.target.select()}
-                                        value={precioCostoIgv}
-                                    />
-                                </div>
+                                {this.props.showPrecioIgv ? (
+                                    <div className="col-sm">
+                                        <label>Precio costo con IGV</label>
+                                        <NumericInput
+                                            className="form-control form-control-sm"
+                                            min={0}
+                                            max={10000}
+                                            step={1}
+                                            onChange={this.props.handleChangePrecioIgv}
+                                            precision={5}
+                                            onClick={e => e.target.select()}
+                                            value={precioCostoIgv}
+                                        />
+                                    </div>
+                                ) : null}
                                 <div className="col-sm">
                                     <label> Cantidad</label>
                                     <NumericInput

@@ -63,6 +63,7 @@ class MovimientoAlmacenEditar extends React.Component {
             tipoDoc: '',
             prod: {},
             activeItems: false,
+            showPrecioIgv: false,
         }
     }
 
@@ -532,7 +533,7 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChange_SelectSearch = (selectedOption) => {
-        if (selectedOption) {
+        if (selectedOption)
             this.setState({
                 form: {
                     ...this.state.form,
@@ -543,14 +544,14 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdPresentacion: selectedOption.IdPresentacion,
                     precioCostoIgv: selectedOption.precioCostoIgv,
                 },
-                prod: selectedOption
+                prod: selectedOption,
+                showPrecioIgv: String(selectedOption.afectacionFree) === "0"
             });
-        } else
+        else
             this.setState({prod: {}})
     }
 
     handleChangePrecio = (e) => {
-        ////debugger
         this.setState({
             form: {
                 ...this.state.form,
@@ -563,7 +564,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.setState({
             form: {
                 ...this.state.form,
-                Precio: e / 1.18
+                Precio: showPrecioIgv ? (e / 1.18) : 0
             }
         });
     }
@@ -669,7 +670,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
                 const rpta = await response.json();
-                if (rpta[0][0][0].estado == 'Insertado') {
+                if (rpta[0][0][0].estado === 'Insertado') {
                     this.setState({activeItems: true, prod: null})
                     await this.listaDetalleMovimientoAlmacen()
                     swal({
@@ -677,7 +678,7 @@ class MovimientoAlmacenEditar extends React.Component {
                         text: `Item agregado con éxito...`,
                         icon: 'success'
                     })
-                } else if (rpta[0][0][0].estado == 'Duplicado') {
+                } else if (rpta[0][0][0].estado === 'Duplicado') {
                     swal({
                         title: 'Atención...! ',
                         text: `El item elegido ya está en lista...`,
@@ -752,27 +753,21 @@ class MovimientoAlmacenEditar extends React.Component {
             <div>
                 <MovimientoAlmacenForm
                     accion={this.props.accion}
-
                     handleCloseModalMA={this.props.onClose}
-
                     dataTipoMovimiento={this.state.dataTipoMovimiento}
                     dataTipoTransaccion={this.state.dataTipoTransaccion}
                     dataTipoDocumentoSunat={this.state.dataTipoDocumentoSunat}
                     dataDetalleMovimientoAlmacen={this.state.dataDetalleMovimientoAlmacen}
                     dataListaProductos={this.state.dataListaProductos}
                     dataListaProveedores={this.state.dataListaProveedores}
-
                     form={this.state.form}
                     prod={this.state.prod}
                     tipoDoc={this.state.tipoDoc}
                     handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
-
                     handleClickNuevoProveedor={this.handleClickNuevoProveedor}
                     handleClickBuscarProveedor={this.handleClickBuscarProveedor}
                     handleCloseModalProv={this.handleCloseModalProv}
-
                     AsignarValorDoc={this.AsignarValorDoc}
-
                     handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
                     handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
                     handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
@@ -785,8 +780,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleChange_SelectSearch={this.handleChange_SelectSearch}
                     handleEliminarItem={this.handleEliminarItem}
                     handleChangeProveedor={this.handleChangeProveedor}
-
                     activeItems={this.state.activeItems}
+                    showPrecioIgv={this.state.showPrecioIgv}
                 />
             </div>
         )
