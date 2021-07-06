@@ -69,10 +69,11 @@ class MovimientoAlmacenForm extends React.Component {
         let igv = base * 0.18;
         let total = this.props.form.Total;
 
-        let precioCosto = this.props.form.precioUnidadDolar ?
-            (this.props.form.precioUnidadDolar * this.props.form.tipoCambio) : this.props.form.Precio;
+        let precioCosto = this.props.form.Precio;
         let precioCostoIgv = precioCosto * 1.18;
 
+        let precioUnidadDolar = this.props.form.precioUnidadDolar;
+        let precioUnidadDolarIgv = this.props.form.precioIgvDolar;
 
         return (
             <div>
@@ -304,18 +305,36 @@ class MovimientoAlmacenForm extends React.Component {
 
                             <div className="form-row mt-3">
                                 <div className="col-sm">
-                                    <label>Precio x UND ($)</label>
-                                    <NumericInput
+                                    <label>Precio x UND ($) sin IGV</label>
+                                    <input
                                         className="form-control form-control-sm"
                                         name="precioUnidadDolar"
                                         min={0}
                                         max={10000}
                                         step={1}
-                                        onChange={this.props.handleChangePrecioUnidadDolar}
+                                        type="number"
                                         onClick={e => e.target.select()}
-                                        value={this.props.form.precioUnidadDolar}
+                                        onChange={e => this.props.handleChangePrecioUnidadDolar(e.target.value)}
+                                        value={decimalAdjust('floor', precioUnidadDolar, -6)}
                                     />
                                 </div>
+
+                                {this.props.showPrecioSolIgv ? (
+                                    <div className="col-sm">
+                                        <label>Precio x UND ($) con IGV</label>
+                                        <input
+                                            className="form-control form-control-sm"
+                                            min={0}
+                                            max={10000}
+                                            step={1}
+                                            type="number"
+                                            onClick={e => e.target.select()}
+                                            onChange={e => this.props.handleChangePrecioDolarIgv(e.target.value)}
+                                            value={decimalAdjust('floor', precioUnidadDolarIgv, -6)}
+                                        />
+                                    </div>
+                                ) : null}
+
                                 <div className="col-sm">
                                     <label> Precio Costo sin IGV</label>
                                     <NumericInput
@@ -330,7 +349,8 @@ class MovimientoAlmacenForm extends React.Component {
                                         value={precioCosto}
                                     />
                                 </div>
-                                {this.props.showPrecioIgv ? (
+
+                                {this.props.showPrecioSolIgv ? (
                                     <div className="col-sm">
                                         <label>Precio costo con IGV</label>
                                         <NumericInput
@@ -364,7 +384,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         title="agregar item"
                                         type="button"
                                         onClick={this.props.handleAgregarItem}
-                                        disabled={this.props.form.IdMovimientoAlmacen ? false : true}
+                                        disabled={!this.props.form.IdMovimientoAlmacen}
                                     />
                                 </div>
                             </div>

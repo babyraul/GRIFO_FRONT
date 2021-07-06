@@ -61,15 +61,17 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalExoneradas: 0,
                 totalInafectas: 0,
                 tipoCambio: 0,
-                precioUnidadDolar: 0
+                precioUnidadDolar: 0,
+                precioIgvDolar: 0
             },
             tipoDoc: '',
             prod: {},
             activeItems: false,
-            showPrecioIgv: false,
+            showPrecioSolIgv: false,
         }
         this.handleChangePrecioUnidadDolar = this.handleChangePrecioUnidadDolar.bind(this);
         this.handleChangeTipoCambio = this.handleChangeTipoCambio.bind(this);
+        this.handleChangePrecioDolarIgv = this.handleChangePrecioDolarIgv.bind(this);
     }
 
     componentDidMount() {
@@ -548,7 +550,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     precioCostoIgv: selectedOption.precioCostoIgv,
                 },
                 prod: selectedOption,
-                showPrecioIgv: String(selectedOption.afectacionFree) === "0"
+                showPrecioSolIgv: String(selectedOption.afectacionFree) === "0"
             });
         else
             this.setState({prod: {}})
@@ -567,7 +569,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.setState({
             form: {
                 ...this.state.form,
-                Precio: this.state.showPrecioIgv ? (e / 1.18) : 0
+                Precio: this.state.showPrecioSolIgv ? (e / 1.18) : 0
             }
         });
     }
@@ -649,7 +651,9 @@ class MovimientoAlmacenEditar extends React.Component {
         } else {
             try {
                 const prod = this.state.prod;
-                const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18
+
+                const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
+                const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
                 const config = {
                     method: 'POST',
@@ -668,8 +672,8 @@ class MovimientoAlmacenEditar extends React.Component {
                         IdStock: this.state.form.IdStock,
                         Cantidad: this.state.form.Cantidad,
                         Precio: precio,
-                        precioUnidadDolar: this.state.form.precioUnidadDolar,
-                        Total: calcTotalDetVenta(precio, this.state.form.Cantidad)
+                        precioUnidadDolar: precioDolar,
+                        Total: calcTotalDetVenta(this.state.form.Cantidad, precio)
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
@@ -733,15 +737,6 @@ class MovimientoAlmacenEditar extends React.Component {
         })
     }
 
-    handleChangePrecioUnidadDolar(e) {
-        this.setState({
-            form: {
-                ...this.state.form,
-                precioUnidadDolar: e
-            }
-        })
-    }
-
     handleChangeTipoCambio(e) {
         this.setState({
             form: {
@@ -749,6 +744,28 @@ class MovimientoAlmacenEditar extends React.Component {
                 tipoCambio: isNumber(e.target.value) ? e.target.value : 0
             }
         })
+    }
+
+    handleChangePrecioUnidadDolar(e) {
+        this.setState({
+            form: {
+                ...this.state.form,
+                precioUnidadDolar: e,
+                precioIgvDolar: e * 1.18,
+                Precio: String(e) !== "0" ? e * this.state.form.tipoCambio : this.state.Precio
+            }
+        })
+    }
+
+    handleChangePrecioDolarIgv(e) {
+        this.setState({
+            form: {
+                ...this.state.form,
+                precioIgvDolar: this.state.showPrecioSolIgv ? e : 0,
+                precioUnidadDolar: e / 1.18,
+                Precio: String(e) !== "0" ? (e * this.state.form.tipoCambio) / 1.18 : this.state.Precio
+            }
+        });
     }
 
     render() {
@@ -800,9 +817,10 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleEliminarItem={this.handleEliminarItem}
                     handleChangeProveedor={this.handleChangeProveedor}
                     activeItems={this.state.activeItems}
-                    showPrecioIgv={this.state.showPrecioIgv}
+                    showPrecioSolIgv={this.state.showPrecioSolIgv}
                     handleChangePrecioUnidadDolar={this.handleChangePrecioUnidadDolar}
                     handleChangeTipoCambio={this.handleChangeTipoCambio}
+                    handleChangePrecioDolarIgv={this.handleChangePrecioDolarIgv}
                 />
             </div>
         )
