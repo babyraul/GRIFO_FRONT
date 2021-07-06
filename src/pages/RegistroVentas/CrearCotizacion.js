@@ -770,7 +770,8 @@ export default class CrearCotizacion extends React.Component {
                                 handleClickBuscar={this.handleClickBuscar}
                                 handleCloseBuscar={this.handleCloseBuscar}
                                 Alias={this.state.Alias}
-                                placeholder={"Descripción"}
+                                placeholder={"Descripción/Observación"}
+                                aliasAsText={true}
                                 AliasChange={this.AliasChange}
                             />
 
