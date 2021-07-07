@@ -189,20 +189,13 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/movimientosalmacen/list/${id || "0"}/${this.state.fechaInicio}/${this.state.fechaFin}`);
             const data = await response.json();
-
-            const movsOtros = data[1].filter(m => String(m.CodTipoDocSunat) === String(TIPOS_DOC_SUNAT.OTROS))
-
-            const total = this.calcularTotal([...data[1]])
-            const totalOtros = this.calcularTotal(movsOtros);
-
-            const newData = await this.calcularOperacionesDeAfectacion(data)
-
+            let res = data[1];
             this.setState({
                 loading: false,
-                dataLista: newData,
-                dataExcel: this.getDataMovsExportExcel([...newData[1]]),
-                totalConComprobante: Number(total - totalOtros),
-                totalSinComprobante: Number(totalOtros)
+                dataLista: [1, res.movs],
+                dataExcel: this.getDataMovsExportExcel(res.movs),
+                totalConComprobante: Number(res.totalConComprobante),
+                totalSinComprobante: Number(res.totalSinComprobante)
             });
         } catch (error) {
             this.setState({
@@ -210,36 +203,6 @@ class MovimientoAlmacenLista extends React.Component {
                 error: error,
             });
         }
-    }
-
-    async calcularOperacionesDeAfectacion(data) {
-        let newData = [...data];
-        for (let i = 0; i < newData[1].length; i++) {
-            let mtoIfafectoBonificacion = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_BONIFICACION);
-            let mtoIfafectoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_ONEROSA);
-
-            let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
-            let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
-
-            newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
-            newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
-
-            let tmpTotal = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
-            let base = tmpTotal / 1.18;
-            let igv = base * 0.18;
-            newData[1][i]['Total'] = base + igv + newData[1][i]['totalExoneradas'] + newData[1][i]['totalInafectos'];
-        }
-        return newData;
-    }
-
-    async fetchMonto(idMov, codTipo) {
-        let res = await fetch(`/api/movimientosalmacen/sum-movs-tipo-afectacion/${idMov}/${codTipo}`)
-        let data = await res.json()
-        return data[0][0].total === null ? 0 : data[0][0].total;
-    }
-
-    calcularTotal(datos) {
-        return datos.map(m => Number(m.Total)).reduce((a, b) => a + b, 0);
     }
 
     handleInput = (e) => {
