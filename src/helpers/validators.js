@@ -14,7 +14,3 @@ export function showErrorMsg(msg, time = 2000) {
         timeout: time
     }).show();
 }
-
-export function isNullOrEmpty(str) {
-    return _.isNull(str) || _.isEmpty(str);
-}
