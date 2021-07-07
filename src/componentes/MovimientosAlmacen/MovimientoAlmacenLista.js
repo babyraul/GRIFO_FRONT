@@ -59,7 +59,8 @@ class MovimientoAlmacenLista extends React.Component {
             IdAlmacen: 0,
             idMovAlmacen: 0,
             FiltrarSucursal: false,
-            user: {}
+            user: {},
+            extImg: 'png',
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -84,7 +85,8 @@ class MovimientoAlmacenLista extends React.Component {
             this.setState({
                 idSucursal: data.objuser.IdSucursal,
                 IdAlmacen: data.objuser.IdSucursal,
-                user: data.objuser
+                user: data.objuser,
+                extImg: data.extImg
             })
             await this.ValidarRol()
         } catch (error) {
@@ -1043,7 +1045,8 @@ class MovimientoAlmacenLista extends React.Component {
                         <ModalPDF isOpen={this.state.modalIsOpenPDF} onClose={this.handleCloseModalPDF} width='900px'
                                   title="Visor PDF">
                             <VisorPDF fileName={`${this.state.nroMA_Seleccionado}.pdf`}>
-                                <ReporteMA itemma={this.state.itemmovimientoalmacen} cabma={this.state.cabma}
+                                <ReporteMA extImg={this.state.extImg} itemma={this.state.itemmovimientoalmacen}
+                                           cabma={this.state.cabma}
                                            detma={this.state.detma}/>
                             </VisorPDF>
                         </ModalPDF>

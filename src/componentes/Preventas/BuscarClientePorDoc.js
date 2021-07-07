@@ -26,7 +26,7 @@ class BuscarClientePorDoc extends React.Component {
                 />
                 <input
                     className="DocClientePreventa mr-2"
-                    style={{width: "100%"}}
+                    style={{width: "20%"}}
                     name="Documento"
                     onChange={this.props.DocChange}
                     type="text"
@@ -35,16 +35,20 @@ class BuscarClientePorDoc extends React.Component {
                     required
                     onFocus={(e) => this.props.setActiveInputDoc(e, "Documento")}
                 />
-                <input
-                    hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}
-                    className="inputAlias"
-                    name="Alias"
-                    onChange={this.props.AliasChange}
-                    type="text"
-                    value={this.props.Alias}
-                    placeholder={this.props.placeholder || "Alias (opcional)"}
-                />
-
+                {this.props.aliasAsText ? (
+                        <textarea style={{width: "500px"}} placeholder={this.props.placeholder} name="Alias"
+                                  className="inputAlias" onChange={this.props.AliasChange}>{this.props.Alias}</textarea>
+                    )
+                    : (<input
+                        hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}
+                        className="inputAlias"
+                        name="Alias"
+                        onChange={this.props.AliasChange}
+                        type="text"
+                        value={this.props.Alias}
+                        placeholder={this.props.placeholder || "Alias (opcional)"}
+                    />)
+                }
             </div>
 
         );

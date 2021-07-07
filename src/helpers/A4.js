@@ -261,7 +261,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
         observaciones = `OBSERVACIONES: ${Venta.Observacion}`;
         observacionesSectionHeight =
             ObservacionesSection.getHeight(observaciones) + 17;
-        ObservacionesSection.y = pageHeight - observacionesSectionHeight;
+        ObservacionesSection.y = pageHeight - observacionesSectionHeight - 30;
     }
 
 
@@ -278,7 +278,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
         observacionesSectionHeight
             ? (LetrasSection.y =
-            pageHeight - observacionesSectionHeight - LetrasSectionHeight)
+            pageHeight - observacionesSectionHeight - 8)
             : (LetrasSection.y = pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
     }
 

@@ -287,8 +287,8 @@ function RptMA(props) {
             maximumFractionDigits: 2
         }
     );
-
-    const urlImage = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${props.cabma.RucEmpresa}/logo`;
+    
+    const urlImage = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabma.RucEmpresa}/Img/logo_${props.cabma.RucEmpresa}.${props.extImg}`;
 
     return (
         <Document>
