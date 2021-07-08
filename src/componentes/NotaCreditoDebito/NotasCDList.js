@@ -20,6 +20,7 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class NotasCDList extends React.Component {
+
     constructor(props) {
         super(props)
         this.state = {
@@ -204,7 +205,7 @@ class NotasCDList extends React.Component {
                             }
                         },
                         {
-                            value: row.NumeroCD,
+                            value: row.NumeroCD || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
