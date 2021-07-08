@@ -144,6 +144,7 @@ class PreVentaEdit extends React.Component {
         this.onBlurInputPrecio = this.onBlurInputPrecio.bind(this);
         this.onBlurCantidad = this.onBlurCantidad.bind(this);
         this.onBlurDescuento = this.onBlurDescuento.bind(this);
+        this.removeDetVenta = this.removeDetVenta.bind(this);
     }
 
     componentDidMount = async () => {
@@ -684,10 +685,16 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    onChangeCheckBox = e => {
+    onChangeCheckBox = async e => {
         const {name, checked} = e.target;
         if (this.state.IdTipoDocumentoSunat === VALE) {
-            this.setState({[name]: 2, checkfiltroTipoStock: checked})
+
+            let tmpDets = [...this.state.detalles];
+            this.setState({load: true})
+            for (let i = 0; i < tmpDets.length; i++)
+                await this.removeDetVenta(tmpDets[i])
+
+            this.setState({[name]: 2, checkfiltroTipoStock: checked, load: false})
             if (checked)
                 this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
             else
@@ -834,7 +841,12 @@ class PreVentaEdit extends React.Component {
     async RemoveProductoInList(item) {
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        await this.removeDetVenta(item)
+        this.getProductos(tipoStock, this.state.buscar);
+        this.setState({load: false});
+    }
 
+    async removeDetVenta(item) {
         let detsVenta = [...this.state.detalles];
         detsVenta.splice(detsVenta.indexOf(item), 1)
         this.setState({detalles: detsVenta})
@@ -843,9 +855,6 @@ class PreVentaEdit extends React.Component {
         await this.ActualizarPreventaMontoInDB();
         await this.RemoveDetallePreVenta(item)
         await this.ActualizarStockComprometidoPreventa(item, 0 - item.Cantidad)
-        this.getProductos(tipoStock, this.state.buscar);
-
-        this.setState({load: false});
     }
 
     async AgregarCantidadDet(item) {
