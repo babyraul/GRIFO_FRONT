@@ -487,23 +487,26 @@ export default class ProcessVale extends React.Component {
             <div className="container">
                 <div className="row mt-3">
                     <div className="col-sm-auto">
-                        <a href="/vales">Regresar a Vales</a>
+                        <a href="/vales">Regresar</a>
                     </div>
                     <div className="col-sm-auto">
-                        Buscar o agregar un Cliente
+                        <h5>Documento a emitir: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : ''}</h5>
                     </div>
+                </div>
+                <div className="row mt-3">
                     <div className="col-sm">
                         <BuscarClientePorDoc
-                            style={{display: "flex", width: '500px'}}
+                            style={{display: "flex", width: '600px'}}
                             hideGoBack={true}
                             hideAddCliente={false}
                             hideSearchCliente={true}
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
                             Alias={this.state.alias}
+                            aliasClass={"x"}
+                            aliasStyle={{width: "70%"}}
                             setActiveInputDoc={() => {
                             }}
-
                             AliasChange={this.aliasChange}
                             handleClickNuevo={this.handleClickNuevo}
                             placeholder={this.state.aliasPlaceholder}
@@ -513,20 +516,14 @@ export default class ProcessVale extends React.Component {
                         {this.state.cliente.label}
                     </div>
                 </div>
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        Tipo de
-                        documento: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : 'Seleccione un cliente'}
-                    </div>
-                </div>
-                <div className="row mt-3">
+                <div className="row mt-4">
                     <div className="col-sm-12">
                         <button style={{float: "right"}} onClick={this.onSeleccionarTodosHandler}
                                 className="btn btn-outline-primary">
                             Seleccionar todos
                         </button>
                         <button style={{float: "right"}} onClick={() => this.setState({showModalDesc: true})}
-                                className="btn btn-outline-secondary">
+                                className="btn btn-outline-secondary ">
                             Bajar precio
                         </button>
                     </div>

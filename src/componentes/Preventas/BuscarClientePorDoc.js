@@ -26,7 +26,7 @@ class BuscarClientePorDoc extends React.Component {
                 />
                 <input
                     className="DocClientePreventa mr-2"
-                    style={{width: "20%"}}
+                    style={{width: "30%"}}
                     name="Documento"
                     onChange={this.props.DocChange}
                     type="text"
@@ -41,11 +41,12 @@ class BuscarClientePorDoc extends React.Component {
                     )
                     : (<input
                         hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}
-                        className="inputAlias"
+                        className={this.props.aliasClass || "inputAlias"}
                         name="Alias"
                         onChange={this.props.AliasChange}
                         type="text"
                         value={this.props.Alias}
+                        style={this.props.aliasStyle || {}}
                         placeholder={this.props.placeholder || "Alias (opcional)"}
                     />)
                 }
