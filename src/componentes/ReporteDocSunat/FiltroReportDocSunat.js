@@ -8,7 +8,7 @@ export default class FiltroReportDocSunat extends React.Component {
         super(props);
         this.state = {
             payload: {},
-            isLoading: false
+            isLoading: false,
         }
         this.searchDocs = this.searchDocs.bind(this);
         this.onChangeTipoDoc = this.onChangeTipoDoc.bind(this);
@@ -32,7 +32,7 @@ export default class FiltroReportDocSunat extends React.Component {
         this.setState({
             payload: {
                 ...this.state.payload,
-                idsTipoDocs: e ? e.map(x => x.IdTipoDocumentoSunat) : []
+                idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : []
             }
         })
     }
@@ -69,6 +69,18 @@ export default class FiltroReportDocSunat extends React.Component {
                                })}
                                value={payload.fechaFin ? moment(payload.fechaFin).format('YYYY-MM-DD') : ""}/>
                     </div>
+                    <div className="col-sm-auto">
+                        <a href="#" onClick={e => {
+                            e.preventDefault();
+                            this.setState({
+                                payload: {
+                                    ...this.state.payload,
+                                    fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+                                    fechaFin: moment(new Date()).format('YYYY-MM-DD'),
+                                }
+                            })
+                        }}>Hoy</a>
+                    </div>
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm-auto">
@@ -86,7 +98,7 @@ export default class FiltroReportDocSunat extends React.Component {
                     </div>
                     <div className="col-sm-auto">
                         <button onClick={() => this.props.onFilterPressed(payload)}
-                                className="btn btn-outline-primary">
+                                className="btn btn-outline-primary" disabled={this.props.isLoading}>
                             Filtrar
                         </button>
                     </div>
