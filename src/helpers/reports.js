@@ -13,7 +13,7 @@ export function getConfExcelForDocReport(data) {
                 },
                 {
                     title: "SERIE",
-                    width: {wpx: 200}
+                    width: {wpx: 100}
                 },
                 {
                     title: "Nro. Comp",
@@ -24,7 +24,19 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 100}
                 },
                 {
-                    title: "EXONERADAS",
+                    title: "RAZON SOCIAL",
+                    width: {wpx: 100}
+                },
+                {
+                    title: "MODALIDAD",
+                    width: {wpx: 100}
+                },
+                {
+                    title: "ESTADO",
+                    width: {wpx: 100}
+                },
+                {
+                    title: "BASE",
                     width: {wpx: 100}
                 },
                 {
@@ -56,7 +68,16 @@ export function getConfExcelForDocReport(data) {
                         value: row.numero || "",
                     },
                     {
-                        value: row.numDocCliente,
+                        value: row.numDocCliente || "",
+                    },
+                    {
+                        value: row.razonSocial || "",
+                    },
+                    {
+                        value: row.modalidad || "",
+                    },
+                    {
+                        value: row.estadoCe || "",
                     },
                     {
                         value: row.exoneradas,

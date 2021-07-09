@@ -6,6 +6,7 @@ import AsyncSelect from 'react-select/async';
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
 class Vales extends Component {
+
     constructor(props) {
         super(props);
         this.state = {
@@ -78,6 +79,7 @@ class Vales extends Component {
             .then(vales => {
                     this.setState({
                         vales: vales.respuesta.map(v => {
+
                             return {...v, isChecked: false}
                         }),
                         isLoading: false
@@ -206,6 +208,7 @@ class Vales extends Component {
                                 onChange={this.onChangeCliente}
                                 value={this.state.cliente}
                                 loadOptions={this.searchClients}
+                                isClearable={true}
                             />
                         </div>
                     </div>
