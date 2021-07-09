@@ -68,7 +68,15 @@ export default class TurnoCierre extends React.Component {
 
     async CerrarTurno(e) {
         e.preventDefault();
-        if (this.state.MontoFinalEfectivoFisico === 0)
+
+        let total = Number(this.props.montoInicial) + Number(this.state.MontoFinalEfectivoSistema) +
+            Number(this.state.MontoFinalTarjetaMasterCardSistema) +
+            Number(this.state.MontoFinalTarjetaVisaSistema) +
+            Number(this.state.MontoFinalTarjetaAmericanSistema) +
+            Number(this.state.MontoFinalOtraTarjetaSistema);
+
+
+        if (this.state.MontoFinalEfectivoFisico === 0 && total > 0)
             return Notify("El monto físico no puede ser cero, por favor ingresar la cantidad solicitada", "warning", 3000)
         this.setState({isLoading: true})
         await handleSavePDF({
