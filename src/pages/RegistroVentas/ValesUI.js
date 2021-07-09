@@ -184,7 +184,7 @@ const ValesUI = props => {
                                             <div>
 
                                                 {props.hasEditPerm ? (
-                                                    f.original.Estado === 'PENDIENTE' ? (
+                                                    f.original.Estado === 'PENDIENTE' && f.original.showCheck ? (
                                                         <div className="btn btn-outline-dark">
                                                             <input className={"mr-1"} type="checkbox"
                                                                    checked={f.original.isChecked}

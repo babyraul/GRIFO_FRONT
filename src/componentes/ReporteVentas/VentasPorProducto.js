@@ -28,8 +28,8 @@ class VentasPorProducto extends React.Component {
             isLoading: false,
             error: null,
             IdProducto: null,
-            FechaInicio: "",
-            FechaFin: "",
+            FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+            FechaFin: moment(new Date()).format('YYYY-MM-DD'),
             dataVentas: {
                 items: []
             },
@@ -37,13 +37,17 @@ class VentasPorProducto extends React.Component {
             displayButton: "none",
             idSucursal: 0,
             sucursales: [],
-            prod: {}
+            prod: {},
+            idsTipoDoc: [],
+            load: false
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this)
         this.onIdSucursalChange = this.onIdSucursalChange.bind(this);
         this.searchProductos = this.searchProductos.bind(this);
+        this.onChangeTipoDoc = this.onChangeTipoDoc.bind(this);
+        this.searchDocs = this.searchDocs.bind(this);
     }
 
     componentDidMount() {
@@ -115,19 +119,21 @@ class VentasPorProducto extends React.Component {
                 notificationKardexFechas()
             } else {
                 try {
-                    this.setState({isLoading: true, error: null});
+                    this.setState({load: true, error: null});
+                    let params = `IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`;
+                    let queryParams = `idSucursal=${this.state.idSucursal}&idsTipoDoc=${this.state.idsTipoDoc}`
                     const response = await fetch(
-                        `/api/ventas/getVentasPorProductos/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}?idSucursal=${this.state.idSucursal}`
+                        `/api/ventas/getVentasPorProductos/${params}?${queryParams}`
                     )
                     const items = await response.json();
                     this.setState({
-                        isLoading: false,
+                        load: false,
                         dataVentas: items,
                         displayButton: "inline"
                     })
                 } catch (error) {
                     this.setState({
-                        isLoading: false,
+                        load: false,
                         error: error,
                     });
                     console.log(error)
@@ -317,6 +323,26 @@ class VentasPorProducto extends React.Component {
         return sum.toFixed(6);
     }
 
+    onChangeTipoDoc(e) {
+        this.setState({
+            idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : []
+        })
+    }
+
+    searchDocs(query) {
+        return new Promise((resolve, reject) => {
+            this.setState({load: true})
+            fetch(`/api/planesSunat/tipo-docs/?query=${query}`)
+                .then(r => r.json())
+                .then(docs => {
+                    resolve(docs.filter(x => !x.Descripcion.includes("Nota")).map(d => {
+                        return {...d, value: d.IdTipoDocumentoSunat, label: d.Descripcion}
+                    }))
+                }).catch(reject)
+                .finally(() => this.setState({load: false}))
+        });
+    }
+
     render() {
         const prod = this.state.prod;
         let data = [...this.state.dataVentas.items]
@@ -374,6 +400,7 @@ class VentasPorProducto extends React.Component {
                             <BotonLetras
                                 className="mr-2 ml-2"
                                 type="button"
+                                disabled={this.state.load}
                                 onClick={() => this.GetVentas()}
                             >
                                 Cargar
@@ -413,6 +440,7 @@ class VentasPorProducto extends React.Component {
                                                 name="FechaInicio"
                                                 onChange={this.FechaChange}
                                                 type="date"
+                                                disabled={this.state.load}
                                                 value={this.state.FechaInicio}
                                                 required
                                             />
@@ -428,6 +456,7 @@ class VentasPorProducto extends React.Component {
                                                 className="FechaFin input__linea"
                                                 name="FechaFin"
                                                 onChange={this.FechaChange}
+                                                disabled={this.state.load}
                                                 type="date"
                                                 value={this.state.FechaFin}
                                                 required
@@ -462,8 +491,22 @@ class VentasPorProducto extends React.Component {
                                 <AsyncSelect
                                     defaultOptions={true}
                                     onChange={this.handleProductoChange}
-                                    value={this.state.prod}
                                     loadOptions={this.searchProductos}
+                                    isLoading={this.state.load}
+                                    placeholder={"Buscar productos"}
+                                />
+                            </div>
+
+                            <div className="mt-3">
+                                <label className="">Seleccione documentos (Si no se selecciona, son todos)</label>
+                                <AsyncSelect
+                                    defaultOptions={true}
+                                    onChange={this.onChangeTipoDoc}
+                                    loadOptions={this.searchDocs}
+                                    isClearable={true}
+                                    isLoading={this.state.load}
+                                    placeholder={"Seleccione documentos"}
+                                    isMulti
                                 />
                             </div>
 

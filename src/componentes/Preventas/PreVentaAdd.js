@@ -445,7 +445,7 @@ class PreVentaAdd extends React.Component {
         })
     }
 
-    handleTipoComprobante(IdTipoDocumentoSunat) {
+    async handleTipoComprobante(IdTipoDocumentoSunat) {
         let prodVale = this.state.detalles.filter((detalle) => {
             return (
                 detalle.IdTipoStock === 2
@@ -457,8 +457,9 @@ class PreVentaAdd extends React.Component {
                     notificationProdValeInDetalle()
                 } else {
                     if (this.state.Documento.length === 11 && this.state.IdCliente !== 0) {
+                        let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
                         this.setState({
-                            IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                            IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                             filtroTipoStock: 1,
                             checkfiltroTipoStock: true
                         });
@@ -471,19 +472,30 @@ class PreVentaAdd extends React.Component {
                 if (prodVale.length > 0) {
                     notificationProdValeInDetalle()
                 } else {
+                    let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
                     this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                        IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                         filtroTipoStock: 1,
                         checkfiltroTipoStock: true
                     });
                 }
                 break;
             default:
+                let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
                 this.setState({
-                    IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                    IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                 });
                 break;
         }
+    }
+
+    async updateTipoDoc(idTipoDoc) {
+        this.setState({load: true})
+        let res = await fetch(`/api/preVentas/update-tipo-doc?idTipoDoc=${idTipoDoc}&idVenta=${this.state.newPreventaId}`, {method: "PUT"})
+        if (!res.ok)
+            notificarError("No se pudo actualizar el tipo de doc")
+        this.setState({load: false})
+        return res.ok;
     }
 
     onChangeCheckBox = async e => {
@@ -715,7 +727,7 @@ class PreVentaAdd extends React.Component {
         try {
             await fetch(`/api/preVentas/traerCliente/${DNI}`)
                 .then(res => res.json())
-                .then(data => {
+                .then(async data => {
 
                     this.setState({
                         loading: false,
@@ -727,14 +739,16 @@ class PreVentaAdd extends React.Component {
                         if (this.state.RUSS === "Inactivo") {
                             if (this.state.IdTipoDocumentoSunat !== VALE) {
                                 if (data[0].IdTipoDocumento === 1 || data[0].IdTipoDocumento === 7) {
+                                    let ok = await this.updateTipoDoc(BOLETA)
                                     this.setState({
-                                        IdTipoDocumentoSunat: BOLETA,
+                                        IdTipoDocumentoSunat: ok ? BOLETA : this.state.IdTipoDocumentoSunat,
                                         filtroTipoStock: 1,
                                         checkfiltroTipoStock: true
                                     })
                                 } else {
+                                    let ok = await this.updateTipoDoc(FACTURA)
                                     this.setState({
-                                        IdTipoDocumentoSunat: FACTURA,
+                                        IdTipoDocumentoSunat: ok ? FACTURA : this.state.IdTipoDocumentoSunat,
                                         filtroTipoStock: 1,
                                         checkfiltroTipoStock: true
                                     })
@@ -1008,8 +1022,12 @@ class PreVentaAdd extends React.Component {
         this.setState({loading: true, error: null});
         let preventaId = window.localStorage.getItem('idPreventa')
         if (preventaId) {
+            const response = await fetch(`/api/gestionPreventas/preventa/${preventaId}`);
+            const dataJson = await response.json();
+            const preventa = dataJson.respuesta[0];
             this.setState({
-                newPreventaId: preventaId
+                newPreventaId: preventaId,
+                IdTipoDocumentoSunat: preventa.IdTipoDocumentoSunat
             })
             try {
                 const response = await fetch(`/api/gestionPreventas/detallepreventa/${preventaId}`);
