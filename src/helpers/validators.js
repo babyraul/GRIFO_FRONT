@@ -1,8 +1,14 @@
 import _ from 'lodash';
 import Noty from "noty";
+import moment from "moment";
 
 export function isNumber(v) {
     return !_.isNaN(Number(v))
+}
+
+export function isValidDate(str) {
+    let parsed = new Date(str);
+    return parsed.toString() !== "Invalid Date";
 }
 
 export function showErrorMsg(msg, time = 2000) {

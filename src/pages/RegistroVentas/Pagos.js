@@ -537,7 +537,7 @@ class Pagos extends Component {
                     Total: totales.total,
                     Vuelto: this.state.Vuelto || 0.0,
                     Observacion: this.state.Observaciones,
-                    IGV: ventaCalculada.IGV,
+                    IGV: totales.gravados * 0.18,
                     ISC: ventaCalculada.ISC,
                     Gratuitas: totales.gratuitos,
                     PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
