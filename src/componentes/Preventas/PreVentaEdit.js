@@ -50,6 +50,7 @@ import DetallesProductoPreventa from "./DetallesProductoPreventa";
 import $ from "jquery";
 import Noty from "noty";
 import ListaProductosPreventa from "./ListaProductosPreventa";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 class PreVentaEdit extends React.Component {
     constructor(props) {
@@ -145,6 +146,7 @@ class PreVentaEdit extends React.Component {
         this.onBlurCantidad = this.onBlurCantidad.bind(this);
         this.onBlurDescuento = this.onBlurDescuento.bind(this);
         this.removeDetVenta = this.removeDetVenta.bind(this);
+        this.updateTipoDoc = this.updateTipoDoc.bind(this);
     }
 
     componentDidMount = async () => {
@@ -546,19 +548,21 @@ class PreVentaEdit extends React.Component {
             Documento: cliente.NroTipoDocumento
         })
         this.TraerClientePorDoc(cliente.NroTipoDocumento)
-            .then(() => {
+            .then(async () => {
                 if (this.state.RUSS === "Inactivo") {
 
                     if (this.state.IdTipoDocumentoSunat !== VALE) {
                         if (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) {
+                            let ok = await this.updateTipoDoc(BOLETA)
                             this.setState({
-                                IdTipoDocumentoSunat: BOLETA,
+                                IdTipoDocumentoSunat: ok ? BOLETA : this.state.IdTipoDocumentoSunat,
                                 filtroTipoStock: 1,
                                 checkfiltroTipoStock: true
                             })
                         } else {
+                            let ok = await this.updateTipoDoc(FACTURA)
                             this.setState({
-                                IdTipoDocumentoSunat: FACTURA,
+                                IdTipoDocumentoSunat: ok ? FACTURA : this.state.IdTipoDocumentoSunat,
                                 filtroTipoStock: 1,
                                 checkfiltroTipoStock: true
                             })
@@ -640,7 +644,7 @@ class PreVentaEdit extends React.Component {
         })
     }
 
-    handleTipoComprobante(IdTipoDocumentoSunat) {
+    async handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
         let prodVale = this.state.detalles.filter((detalle) => {
             return (
@@ -654,8 +658,9 @@ class PreVentaEdit extends React.Component {
                     notificationProdValeInDetalle()
                 } else {
                     if (this.state.Documento.length === 11 && this.state.IdCliente != 0) {
+                        let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
                         this.setState({
-                            IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                            IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                             filtroTipoStock: 1,
                             checkfiltroTipoStock: true
                         });
@@ -669,8 +674,9 @@ class PreVentaEdit extends React.Component {
                 if (prodVale.length > 0) {
                     notificationProdValeInDetalle()
                 } else {
+                    let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
                     this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                        IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                         filtroTipoStock: 1,
                         checkfiltroTipoStock: true
                     });
@@ -678,8 +684,9 @@ class PreVentaEdit extends React.Component {
 
                 break;
             default:
+                let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
                 this.setState({
-                    IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                    IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                 });
                 break;
         }
@@ -837,6 +844,14 @@ class PreVentaEdit extends React.Component {
         this.setState({load: false, buscar: ''});
     }
 
+    async updateTipoDoc(idTipoDoc) {
+        this.setState({load: true})
+        let res = await fetch(`/api/preVentas/update-tipo-doc?idTipoDoc=${idTipoDoc}&idVenta=${this.state.IdPreventa}`, {method: "PUT"})
+        if (!res.ok)
+            notificarError("No se pudo actualizar el tipo de doc")
+        this.setState({load: false})
+        return res.ok;
+    }
 
     async RemoveProductoInList(item) {
         this.setState({load: true});
