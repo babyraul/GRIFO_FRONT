@@ -121,6 +121,7 @@ import Creditos from "./pages/Creditos";
 import Cotizaciones from "./pages/RegistroVentas/Cotizaciones";
 import CrearCotizacion from "./pages/RegistroVentas/CrearCotizacion";
 import DetalleCotizacion from "./componentes/Cotizaciones/DetalleCotizacion";
+import ReporteDocSunatPage from "./pages/ReporteDocSunatPage";
 
 
 const Sesion = ({children}) => {
@@ -246,6 +247,8 @@ function App() {
                         <RouterConLogin path="/cotizaciones/detalle/:id" component={DetalleCotizacion}/>
 
                         <RouterConLogin path="/cotizaciones" component={Cotizaciones}/>
+
+                        <RouterConLogin path="/reporte-docs-sunat" component={ReporteDocSunatPage}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

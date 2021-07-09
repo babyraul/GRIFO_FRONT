@@ -538,7 +538,7 @@ class Pagos extends Component {
                     Total: totales.total,
                     Vuelto: this.state.Vuelto || 0.0,
                     Observacion: this.state.Observaciones,
-                    IGV: ventaCalculada.IGV,
+                    IGV: totales.gravados * 0.18,
                     ISC: ventaCalculada.ISC,
                     Gratuitas: totales.gratuitos,
                     PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
@@ -576,7 +576,7 @@ class Pagos extends Component {
                 this.setState({IdRegistroVenta: IdRegistroVenta});
 
                 await this.registrarPago(IdRegistroVenta);
-                
+
                 if (this.state.TipoComprobante !== VALE) {
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
