@@ -361,9 +361,10 @@ class Pagos extends Component {
     }
 
     handleTipoComprobante(TipoComprobante) {
-        let contieneConComprobante = [...this.state.detallePreventa]
-            .filter(d => d.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE).length;
-        if (contieneConComprobante && this.state.TipoComprobante === VALE)
+        let dets = [...this.state.detallePreventa];
+        let contieneSinComprobante = dets.filter(d => String(d.IdTipoStock) === String(TIPO_STOCK.SIN_COMPROBANTE)).length;
+
+        if (contieneSinComprobante && String(TipoComprobante) !== String(VALE))
             swal({
                 title: "Alerta de venta",
                 text: "Revise sus productos",
@@ -371,9 +372,7 @@ class Pagos extends Component {
                 buttons: "Ok"
             });
         else
-            this.setState({
-                TipoComprobante: TipoComprobante,
-            });
+            this.setState({TipoComprobante: TipoComprobante,});
     }
 
     async handleDescuento(e) {
@@ -576,7 +575,7 @@ class Pagos extends Component {
                 this.setState({IdRegistroVenta: IdRegistroVenta});
 
                 await this.registrarPago(IdRegistroVenta);
-                
+
                 if (this.state.TipoComprobante !== VALE) {
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
