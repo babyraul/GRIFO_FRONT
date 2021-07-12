@@ -1,6 +1,5 @@
 import React from "react";
 import PageLoading from "../PageLoading.js";
-import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import "react-moment";
 import moment from "moment";
@@ -335,7 +334,7 @@ class VentasPorProducto extends React.Component {
             fetch(`/api/planesSunat/tipo-docs/?query=${query}`)
                 .then(r => r.json())
                 .then(docs => {
-                    resolve(docs.filter(x => !x.Descripcion.includes("Nota")).map(d => {
+                    resolve(docs.filter(x => !x.Descripcion.includes("Nota") && x.Codigo !== "-1").map(d => {
                         return {...d, value: d.IdTipoDocumentoSunat, label: d.Descripcion}
                     }))
                 }).catch(reject)

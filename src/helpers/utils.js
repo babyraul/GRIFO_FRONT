@@ -5,7 +5,8 @@ export function convertObjToQueryParams(obj) {
     let separator = "&";
     if (!isUndefinedOrNull(obj))
         Object.keys(obj).forEach((k, i) => {
-            if (!isUndefinedOrNull(obj[k]))
+            let isValOk = !isUndefinedOrNull(obj[k]) || _.isNumber(Number(obj[k]))
+            if (isValOk && !k.startsWith("_"))
                 query += `${k}=${obj[k]}` + (i === Object.keys(obj).length - 1 ? "" : separator)
         });
     return query;
