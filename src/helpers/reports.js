@@ -43,7 +43,7 @@ export function getConfExcelForDocReport(data) {
                     title: "INAFECTAS"
                 },
                 {
-                    title: "GRAVADAS"
+                    title: "EXONERADAS"
                 },
                 {
                     title: "IGV"
@@ -59,7 +59,7 @@ export function getConfExcelForDocReport(data) {
                         value: moment(row.fechaEmision).format('DD-MM-YYYY'),
                     },
                     {
-                        value: row.codigo,
+                        value: `0${row.codigo}`,
                     },
                     {
                         value: row.serie || "",
@@ -80,13 +80,13 @@ export function getConfExcelForDocReport(data) {
                         value: row.estadoCe || "",
                     },
                     {
-                        value: row.exoneradas,
+                        value: row.gravadas,
                     },
                     {
                         value: row.inafectas,
                     },
                     {
-                        value: row.gravadas,
+                        value: row.exoneradas,
                     },
                     {
                         value: row.igv,
