@@ -269,11 +269,13 @@ export default class ProcessVale extends React.Component {
 
         if (isValidStatus) {
             let idRegVenta = await this.createRegVenta();
-            await this.addDetsVenta(idRegVenta);
-            await this.addPayments(idRegVenta)
-            this.sendVentaSunat(idRegVenta)
-            notificarMsg('Se ha realizado con éxito.');
-            return this.props.history.push(`/detalleregistroventas/${idRegVenta}`);
+            if (idRegVenta) {
+                await this.addDetsVenta(idRegVenta);
+                await this.addPayments(idRegVenta)
+                this.sendVentaSunat(idRegVenta)
+                notificarMsg('Se ha realizado con éxito.');
+                return this.props.history.push(`/detalleregistroventas/${idRegVenta}`);
+            }
         } else {
             this.setState({error: 'Existe vales ya procesados, volver a seleccionar.'})
             this.setState({isLoading: false})
