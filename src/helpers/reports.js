@@ -99,3 +99,98 @@ export function getConfExcelForDocReport(data) {
         }
     ];
 }
+
+
+export function getConfExcelForMovReport(data) {
+    return [
+        {
+            columns: [
+                {
+                    title: `MOVIMIENTOS DE ${data._prod.label} -`,
+                    width: {wpx: 80}
+                }
+            ],
+            data: []
+        },
+        {
+            columns: [
+                {
+                    title: `DEL ${moment(data.fechaInicio).format("DD/MM/YYYY")} AL ${moment(data.fechaFin).format("DD/MM/YYYY")}`
+                }
+            ],
+            data: []
+        },
+        {
+            columns: [
+                {
+                    title: `FECHA EMISIÓN`,
+                    width: {wpx: 100}
+                },
+                {
+                    title: `PROVEEDOR`,
+                    width: {wpx: 300}
+                },
+                {
+                    title: `NUM SERIE`,
+                    width: {wpx: 150}
+                },
+                {
+                    title: `TIPO DE CAMBIO `,
+                    width: {wpx: 80}
+                },
+                {
+                    title: `CANTIDAD  `,
+                    width: {wpx: 55}
+                },
+                {
+                    title: `PRECIO`,
+                    width: {wpx: 100}
+                },
+                {
+                    title: `TOTAL`,
+                    width: {wpx: 100}
+                },
+            ],
+            data: data.movs.map(row => {
+                return [
+                    {
+                        value: moment(row.FechaEmision).format("DD/MM/YYYY"),
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.RazonSocial || "Sin proveedor",
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.tipoCambio,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Cantidad,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Precio,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Total,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                ];
+            })
+        }
+    ]
+}

@@ -35,7 +35,7 @@ export default class ProductoPicker extends React.Component {
     }
 
     handleProductoChange(e) {
-        this.props.onChangeProducto(e && e.value)
+        this.props.onChangeProducto(e)
     }
 
     render() {
