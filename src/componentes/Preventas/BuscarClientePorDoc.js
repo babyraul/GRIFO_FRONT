@@ -36,8 +36,11 @@ class BuscarClientePorDoc extends React.Component {
                     onFocus={(e) => this.props.setActiveInputDoc(e, "Documento")}
                 />
                 {this.props.aliasAsText ? (
-                        <textarea style={{width: "500px"}} placeholder={this.props.placeholder} name="Alias"
-                                  className="inputAlias" onChange={this.props.AliasChange}>{this.props.Alias}</textarea>
+                        <textarea
+                            style={{width: "500px", borderColor: "#01a59c", borderWidth: "3px", borderTopColor: "#01a59c"}}
+                            placeholder={this.props.placeholder}
+                            name="Alias"
+                            onChange={this.props.AliasChange}>{this.props.Alias}</textarea>
                     )
                     : (<input
                         hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}

@@ -140,12 +140,12 @@ export default class Cotizaciones extends React.Component {
             Observacion: cotizacion.descripcion,
             Serie: cotizacion.serie,
             NumeroComprobante: cotizacion.id,
-            Redondeo: totales.redondeo,
+            Redondeo: 0,
             Gravadas: totales.gravados,
             Exoneradas: totales.exonerados,
             Inafectas: totales.inafectos,
             ICBPER: totales.icbper,
-            IGV: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            IGV: decimalAdjust('floor', totales.gravados * 0.18, -2),
             Exportacion: 0,
             Total: totales.total,
             Direccion: cotizacion.Direccion || "",
@@ -153,7 +153,7 @@ export default class Cotizaciones extends React.Component {
             ISC: 0,
             IVAP: 0,
             DescuentoTotal: 0,
-            TotalRedondeo: totales.totalRedondeado,
+            TotalRedondeo: totales.total,
         }
 
         return [venta, detsProd];

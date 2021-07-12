@@ -176,9 +176,9 @@ export default class CrearCotizacion extends React.Component {
             Exonerado: decimalAdjust('floor', totales.exonerados, -2),
             IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
-            totalMonto: totales.totalRedondeado,
+            totalMonto: decimalAdjust('floor', totales.total, -2),
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
-            redondeo: totales.redondeo
+            redondeo: 0
         })
     }
 
@@ -734,7 +734,7 @@ export default class CrearCotizacion extends React.Component {
             estado: "GENERADO",
             fechaEmision: moment(new Date()).format("YYYY-MM-DD HH:mm"),
             descripcion: this.state.Alias || "",
-            idCliente: this.state.IdCliente
+            idCliente: this.state.IdCliente,
         }
         let res = await fetch(`/api/cotizaciones/update/${this.state.cotizacionId}`, {
             method: "PUT",
