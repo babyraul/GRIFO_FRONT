@@ -96,8 +96,6 @@ export function extractTwoDecimalsForNumber(number, cant = 2) {
 }
 
 
-
-
 export const getDescuentoSI = (item, TasaIGV = TasaIGVGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const {
         Descuento,
@@ -328,6 +326,42 @@ export function extractDecimals(number, cant, roundNumber = null) {
     return number;
 }
 
+
+export function lmao(number, cant = 6) {
+    if (number) {
+        let numberStr = String(number);
+        let point = numberStr.indexOf('.');
+        if (point !== -1) {
+            let decimalPart = numberStr.substr(point + 1, numberStr.length);
+            let enteroPart = numberStr.substr(0, point);
+
+            decimalPart = decimalPart.length <= cant ? decimalPart : `${decimalPart}${numbersFactory(cant - decimalPart.length, "0")}`
+
+            let percent = Number(decimalAdjust('floor', numberCount(decimalPart) / decimalPart.length, -1));
+
+            let applyNine = percent >= 0.6;
+
+            decimalPart = applyNine ? setCharAt(decimalPart, decimalPart.length - 1, "9") : decimalPart;
+
+            return Number(`${enteroPart}.${decimalPart}`).toFixed(cant);
+        }
+        return number;
+    }
+    return number;
+}
+
+function setCharAt(str, index, chr) {
+    if (index > str.length - 1) return str;
+    return str.substring(0, index) + chr + str.substring(index + 1);
+}
+
+function numberCount(str, number = "9") {
+    let cont = 0;
+    for (let i = 0; i < str.length; i++)
+        if (str[i] === number)
+            cont++;
+    return cont;
+}
 
 function numbersFactory(cant, number) {
     let str = "";
