@@ -655,6 +655,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
                 const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
+                console.log("precio ", precio);
                 const config = {
                     method: 'POST',
                     headers: {
