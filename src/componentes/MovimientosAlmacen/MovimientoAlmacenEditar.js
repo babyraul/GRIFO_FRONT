@@ -673,7 +673,7 @@ class MovimientoAlmacenEditar extends React.Component {
                         Cantidad: this.state.form.Cantidad,
                         Precio: precio,
                         precioUnidadDolar: precioDolar,
-                        Total: this.state.form.Cantidad * precio
+                        Total: (this.state.form.Cantidad * precio).toFixed(6)
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
