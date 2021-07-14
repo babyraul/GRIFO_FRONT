@@ -172,27 +172,39 @@ export default class TurnoCierre extends React.Component {
     }
 
     async calularTotalEfectivo(anuladosTarjetas, totalIngresos) {
-        const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO}`);
         const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [(totalEfectOk) - anuladosTarjetas + totalIngresos, totalEfectOk, totalEfectBad];
+        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos, totalEfectOk, totalEfectBad];
     }
 
     async calcularTotalMaster() {
-        const totalMasterOk = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalMasterOk = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO}`);
         const totalMasterBad = await this.getTotalByComprobante(MASTER, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalMasterOk, totalMasterBad];
     }
 
     async calcularTotalVisa() {
-        const totalVisaOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalVisaOk = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO}`);
         const totalVisaBad = await this.getTotalByComprobante(VISA, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalVisaOk, totalVisaBad];
     }
 
     async calcularTotalAmerican() {
-        const totalAmericanOk = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+        const totalAmericanOk = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO}`);
         const totalAmericanBad = await this.getTotalByComprobante(AMERICAN, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalAmericanOk, totalAmericanBad];
+    }
+
+    async calcularTotalOtros() {
+        const totalOtrosOk = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO}`);
+        const totalOtrosBad = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+    async calcularCreditos() {
+        const totalCreditosOk = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO}`);
+        const totalCreditosBad = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalCreditosOk, totalCreditosBad];
     }
 
     calcularMovsCaja() {
@@ -200,18 +212,6 @@ export default class TurnoCierre extends React.Component {
         let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
         let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
         return [entradas, salidas];
-    }
-
-    async calcularTotalOtros() {
-        const totalOtrosOk = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalOtrosBad = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [totalOtrosOk, totalOtrosBad];
-    }
-
-    async calcularCreditos() {
-        const totalCreditosOk = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
-        const totalCreditosBad = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [totalCreditosOk, totalCreditosBad];
     }
 
     handleChange(e) {
