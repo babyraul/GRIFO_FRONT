@@ -143,6 +143,10 @@ export function getConfExcelForMovReport(data) {
                     width: {wpx: 55}
                 },
                 {
+                    title: `UNIDAD MEDIDA  `,
+                    width: {wpx: 55}
+                },
+                {
                     title: `PRECIO`,
                     width: {wpx: 100}
                 },
@@ -166,6 +170,12 @@ export function getConfExcelForMovReport(data) {
                         }
                     },
                     {
+                        value: row.NroDocumentoSunat || "Sin número",
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
                         value: row.tipoCambio,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -173,6 +183,12 @@ export function getConfExcelForMovReport(data) {
                     },
                     {
                         value: row.Cantidad,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.unidad,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }

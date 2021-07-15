@@ -24,7 +24,7 @@ export default class ProductoPicker extends React.Component {
                     const mappedProds = prods.map(p => {
                         return {
                             ...p,
-                            label: p.nombre,
+                            label: `${p.nombre} ${p.unidad_de_medida}`,
                             value: p.id
                         }
                     })
