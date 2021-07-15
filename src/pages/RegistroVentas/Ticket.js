@@ -292,8 +292,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
+    const tmpObs = Venta.Proceso === 'Vales' ? '' : Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + Venta.Observacion.toUpperCase() : ''}`);
+    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let QR = await QRCode.toDataURL(

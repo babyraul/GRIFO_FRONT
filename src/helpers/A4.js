@@ -256,10 +256,12 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     const ObservacionesStyle = new Style(9, "normal");
     const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13), ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
 
+    const tmpObs = Venta.Proceso === 'Vales' ? '' : Venta.Observacion;
+
     let observacionesSectionHeight;
     let observaciones;
     if (Venta.Observacion) {
-        observaciones = `OBSERVACIONES: ${Venta.Observacion}`;
+        observaciones = `OBSERVACIONES: ${tmpObs}`;
         observacionesSectionHeight =
             ObservacionesSection.getHeight(observaciones) + 17;
         ObservacionesSection.y = pageHeight - observacionesSectionHeight - 30;
@@ -273,7 +275,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     let letras;
     if (Venta.Letras) {
         letras = `SON: ${Venta.Letras}\nMODALIDAD DE PAGO: ${Venta.IdModalidadPago}` //salto de linea jspdf text
-        if (Venta.IdModalidadPago == "CRÉDITO") {
+        if (Venta.IdModalidadPago === "CRÉDITO") {
             letras = letras + `\nCANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}\nFECHA DE PAGO: ${Venta.FechaPago}`
         }
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
