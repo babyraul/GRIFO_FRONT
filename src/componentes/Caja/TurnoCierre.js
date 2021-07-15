@@ -247,12 +247,13 @@ export default class TurnoCierre extends React.Component {
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
             + data.totalBadCredito + data.totalEfectBad;
 
-
         const totalFisico = Number(this.state.MontoFinalEfectivoFisico) +
             Number(this.state.MontoFinalTarjetaMasterCardFisico) +
             Number(this.state.MontoFinalTarjetaVisaFisico) +
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
+
+        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial;
 
         if (this.state.isLoading)
             return (
@@ -351,7 +352,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td>Total Anulados</td>
-                                    <td align="center">S/. {totalAnulados}</td>
+                                    <td align="center">S/. {decimalAdjust('floor', totalAnulados, -6)}</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -361,6 +362,11 @@ export default class TurnoCierre extends React.Component {
                             </div>
                             <div align="center">
                                 <label>Monto Final Total Físico: {totalFisico}
+                                </label>
+                            </div>
+                            <div align="center">
+                                <label style={{color: "#01a59c"}}>
+                                    Total a entregar: {decimalAdjust('floor', totalEntregar, -6)}
                                 </label>
                             </div>
                             <div className="col-3"/>
