@@ -116,7 +116,8 @@ class PreVentaAdd extends React.Component {
             load: false,
             redondeo: 0,
             afectsIgv: [],
-            aliasPlaceholder: 'Alias (Opcional)'
+            aliasPlaceholder: 'Alias (Opcional)',
+            canUpdatePrice: true,
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -147,10 +148,12 @@ class PreVentaAdd extends React.Component {
         this.fetchTipoAfectsGratuitas = this.fetchTipoAfectsGratuitas.bind(this);
         this.fetchConfigAlias = this.fetchConfigAlias.bind(this);
         this.removeDetVenta = this.removeDetVenta.bind(this);
+        this.checkCanUpdatePrice = this.checkCanUpdatePrice.bind(this);
     }
 
     async componentDidMount() {
         await this.verificarTurno();
+        await this.checkCanUpdatePrice();
         await this.fetchTipoAfectsGratuitas();
         this.getRUSS();
         this.getAlmacenes()
@@ -169,6 +172,12 @@ class PreVentaAdd extends React.Component {
 
         ]).then(() => this.NewPreVenta())
     };
+
+    async checkCanUpdatePrice() {
+        let res = await fetch('/api/preVentas/check-can-update-price');
+        if (!res.ok)
+            this.setState({canUpdatePrice: false})
+    }
 
     async fetchConfigAlias() {
         this.setState({load: true})
@@ -1494,6 +1503,7 @@ class PreVentaAdd extends React.Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
+                                canUpdatePrice={this.state.canUpdatePrice}
                             />
                         </div>
 
