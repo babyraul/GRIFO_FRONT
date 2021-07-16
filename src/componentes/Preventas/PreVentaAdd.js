@@ -1320,21 +1320,13 @@ class PreVentaAdd extends React.Component {
     async handleEnterKeyUp(e) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         if (e.key === "Enter") {
-            this.setState({searchDisabled: true})
             await this.getProductos(tipoStock, this.state.buscar);
-            this.setState({searchDisabled: false})
             const productos = this.state.dataProductos.productos;
             if (productos.length === 1) {
                 this.AddProductoInList(productos[0])
-                this.setState({
-                    buscar: "",
-                    searchDisabled: false
-                })
+                this.setState({buscar: "",})
             } else {
-                this.setState({
-                    buscar: "",
-                    searchDisabled: false
-                })
+                this.setState({buscar: "",})
                 notificationNoHayProducto()
             }
             this.getProductos(tipoStock, this.state.buscar);
@@ -1425,7 +1417,6 @@ class PreVentaAdd extends React.Component {
                                     placeholder="Buscar Producto"
                                     className="input__linea mr-2"
                                     onKeyUp={this.handleEnterKeyUp}
-                                    disabled={this.state.searchDisabled}
                                     value={this.state.buscar}
                                     onChange={this.handleChange}
                                     autoFocus/>

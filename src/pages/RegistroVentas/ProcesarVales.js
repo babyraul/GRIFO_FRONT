@@ -135,7 +135,7 @@ class ProcesarVales extends Component {
             extImg: 'png',
             detalles: [],
             load: false,
-            redondeo: 0
+            redondeo: 0,
         };
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -164,6 +164,7 @@ class ProcesarVales extends Component {
         this.asignarTurno = this.asignarTurno.bind(this);
         this.createPreVale = this.createPreVale.bind(this)
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
+        this.handleChange = this.handleChange.bind(this);
     }
 
     componentDidMount = async () => {
@@ -587,7 +588,7 @@ class ProcesarVales extends Component {
         )
     }
 
-    AddProductoInList = async (item) => {
+    async AddProductoInList(item) {
 
         //VER SI HAY STOCK DISPONIBLE
         const Stock = this.StockDisponible(item)
@@ -867,16 +868,14 @@ class ProcesarVales extends Component {
 
     };
 
-    handleChange = (e) => {
-        this.setState({
-            buscar: e.target.value
-        });
+    handleChange (e) {
+        this.setState({buscar: e.target.value});
     }
 
-    getProductosPorProcesar = async () => {
+    async getProductosPorProcesar(param = '') {
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/vales/productosVale`);
+            const response = await fetch(`/api/vales/productosVale?search=${param}`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -890,12 +889,10 @@ class ProcesarVales extends Component {
 
     TributosInProductos = async (productos) => {
         for (let i = 0; i < productos.length; i++) {
-            productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].Gratuito = parseInt(productos[i].Gratuito)
         }
-        // console.log(productos)
         this.setState(this.state.dataProductos)
     }
 
@@ -1744,22 +1741,20 @@ class ProcesarVales extends Component {
         await printTicket(this.state.DetallesVenta, this.state.Venta, this.state.extImg).then(Notify("Abriendo... espere por favor.", "success", 1500)).then(this.handleCloseImprimirReporte())
     }
 
-    handleEnterKeyUp(event, filtrarProductos) {
-        console.log(filtrarProductos)
-        if (event.key === "Enter") {
-            if (filtrarProductos) {
-                if (filtrarProductos.length == 1) {
-                    this.AddProductoInList(filtrarProductos[0])
-                    this.setState({
-                        buscar: ""
-                    })
-                } else {
-                    this.setState({
-                        buscar: ""
-                    })
-                    notificationNoHayProducto()
-                }
+    async handleEnterKeyUp(e) {
+        if (e.key === "Enter") {
+            await this.getProductosPorProcesar(this.state.buscar);
+            const productos = this.state.dataProductos.productos;
+            if (productos.length === 1) {
+                this.AddProductoInList(productos[0])
+                this.setState({buscar: "",})
+            } else {
+                this.setState({buscar: ""})
+                notificationNoHayProducto()
             }
+            this.getProductosPorProcesar(this.state.buscar);
+        } else {
+            this.getProductosPorProcesar(this.state.buscar);
         }
     }
 
@@ -1800,7 +1795,7 @@ class ProcesarVales extends Component {
                                        className="input__linea mr-2"
                                        value={this.state.buscar}
                                        onChange={this.handleChange}
-                                       onKeyUp={(e) => this.handleEnterKeyUp(e, [])}
+                                       onKeyUp={this.handleEnterKeyUp}
                                        autoFocus/>
                             </div>
                             <div className="form-group encabezadoPV">
