@@ -328,6 +328,12 @@ class VentasPorProducto extends React.Component {
         })
     }
 
+    getSumCantidades(data) {
+        let sum = 0;
+        data.forEach(d => sum += (d.TipoCambio * d.Cantidad))
+        return sum.toFixed(6);
+    }
+
     searchDocs(query) {
         return new Promise((resolve, reject) => {
             this.setState({load: true})
@@ -512,7 +518,7 @@ class VentasPorProducto extends React.Component {
                             <div className="row mt-3">
                                 <div className="col-sm-auto">
                                     Sumatoria de cantidades
-                                    vendidas: {this.getSumatoriaDeItemsPorAttr(data, 'Cantidad')}
+                                    vendidas: {this.getSumCantidades(data)}
                                 </div>
                                 <div className="col-sm-auto">
                                     Sumatoria de total: {this.getSumatoriaDeItemsPorAttr(data, 'Total')}
@@ -600,6 +606,16 @@ class VentasPorProducto extends React.Component {
                                                 accessor: d => d.Cantidad,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["Cantidad"]}),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Unidad Medida",
+                                                id: "unidad",
+                                                headerClassName: "",
+                                                width: 55,
+                                                accessor: d => d.unidad,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {keys: ["unidad"]}),
                                                 filterAll: true
                                             },
                                             {
