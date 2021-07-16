@@ -5,7 +5,7 @@ import {
     ICBPER,
     TRIBUTO,
     CONTADO,
-    IVAP, PRECIO_VALE, calcularTotales, decimalAdjust, TIPO_STOCK, NUMBER_KEYS
+    IVAP, PRECIO_VALE, calcularTotales, decimalAdjust, TIPO_STOCK, NUMBER_KEYS, VALE
 } from "../../Global";
 
 import Modal from "../../componentes/Modal.js";
@@ -47,6 +47,7 @@ import ListaProductoPreVale from "../../componentes/Vales/ListaProductosPreVale"
 import $ from "jquery";
 import DetallesProductoPreventa from "../../componentes/Preventas/DetallesProductoPreventa";
 import Noty from "noty";
+import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -421,7 +422,7 @@ class ProcesarVales extends Component {
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat, NombreDocSunat) => {
         /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
-        if (IdTipoDocumentoSunat != 2) {
+        if (IdTipoDocumentoSunat !== 2) {
             return (
                 <React.Fragment>
                     <button
@@ -439,8 +440,8 @@ class ProcesarVales extends Component {
                 </React.Fragment>
             )
         } else {
-            /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
-            if (this.state.RUSS == "Inactivo") {
+
+            if (this.state.RUSS === "Inactivo") {
                 return (
                     <React.Fragment>
                         <button
@@ -1043,7 +1044,6 @@ class ProcesarVales extends Component {
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
         switch (IdTipoDocumentoSunat) {
             case 2:
                 if (this.state.Documento.length === 11 && this.state.IdCliente != 0) {
@@ -1078,14 +1078,35 @@ class ProcesarVales extends Component {
         try {
             await fetch(`/api/preVentas/traerCliente/${DNI}`)
                 .then(res => res.json())
-                .then(data => {
+                .then(async data => {
 
                     this.setState({
                         loading: false,
                         dataCliente: data[0] ? data[0] : 0,
                         IdCliente: data[0] ? data[0].IdCliente : 0,
+                        StockPorCliente: []
                     });
+                    if (data[0]) {
+                        if (this.state.RUSS === "Inactivo") {
+                            if (this.state.IdTipoDocumentoSunat !== VALE) {
+                                if (data[0].IdTipoDocumento === 1 || data[0].IdTipoDocumento === 7) {
+                                    this.setState({
+                                        IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
+                                        filtroTipoStock: 1,
+                                        checkfiltroTipoStock: true
+                                    })
+                                } else {
+                                    this.setState({
+                                        IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
+                                        filtroTipoStock: 1,
+                                        checkfiltroTipoStock: true
+                                    })
+                                }
+                            }
+                        }
+                    }
                 });
+
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1093,6 +1114,7 @@ class ProcesarVales extends Component {
             });
         }
     }
+
 
     AliasChange = e => {
         this.setState({
@@ -1716,7 +1738,6 @@ class ProcesarVales extends Component {
     }
 
     GetCliente = (cliente) => {
-        //console.log(cliente)
         this.handleCloseBuscar()
         this.setState({
             Documento: cliente.NroTipoDocumento
@@ -1821,8 +1842,6 @@ class ProcesarVales extends Component {
             items[i].Cantidad = variacionStock;
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
         }
-
-        console.log("variacion stock ", variacionStock)
 
         this.montoTotalDetalle(items)
         await this.ActualizarPreProcesarValesMontoInDB();
