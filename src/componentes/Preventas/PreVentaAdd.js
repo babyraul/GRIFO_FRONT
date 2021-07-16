@@ -1605,7 +1605,6 @@ class PreVentaAdd extends React.Component {
                                 </p>
                                 : null
                             }
-
                         </div>
                         <div className="totals__container--item-total">
                             <span>{this.state.totalMonto}
