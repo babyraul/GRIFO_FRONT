@@ -5,7 +5,7 @@ import {
     ICBPER,
     TRIBUTO,
     CONTADO,
-    IVAP, PRECIO_VALE
+    IVAP, PRECIO_VALE, calcularTotales, decimalAdjust
 } from "../../Global";
 
 import Modal from "../../componentes/Modal.js";
@@ -35,6 +35,12 @@ import ModalImprimirReporte from "./ModalImprimirReporte";
 import {enviaremail} from "../../helpers/funcionesGlobales";
 import {crearDocPDF} from "../../helpers/A4";
 import ReactExport from "react-data-export";
+import {
+    FindPrecioEspecial,
+    FindPrecioFamiliar,
+    FindPrecioMenor,
+    GetPrecioCosto
+} from "../../componentes/Preventas/PreciosPreventa";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -123,7 +129,10 @@ class ProcesarVales extends Component {
             TotalPagado: 0.0,
             Redirect: null,
             datosProdsExcel: this.getDataConfForReportExcel([]),
-            extImg: 'png'
+            extImg: 'png',
+            detalles: [],
+            load: false,
+            redondeo: 0
         };
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -150,6 +159,8 @@ class ProcesarVales extends Component {
         this.handlePrintTicket = this.handlePrintTicket.bind(this);
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
         this.asignarTurno = this.asignarTurno.bind(this);
+        this.createPreVale = this.createPreVale.bind(this)
+        this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
     }
 
     componentDidMount = async () => {
@@ -164,8 +175,6 @@ class ProcesarVales extends Component {
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreProcesarVales())
-
-        this.intervalo = setInterval(this.getProductosPorProcesar, 1000)
     }
 
     async fetchDataReporteExcel() {
@@ -206,10 +215,6 @@ class ProcesarVales extends Component {
                 })
             }
         ];
-    }
-
-    componentWillUnmount() {
-        clearInterval(this.intervalo)
     }
 
     asignarTurno = async () => {
@@ -294,7 +299,46 @@ class ProcesarVales extends Component {
 
     NewPreProcesarVales = async () => {
         this.setState({loading: true, error: null});
+        let idPreVale = window.localStorage.getItem('idPreVale')
+        if (idPreVale) {
+            const response = await fetch(`/api/gestionPreProcesarVales/preProcesarVales/${idPreVale}`);
+            const dataJson = await response.json();
+            const preVale = dataJson.respuesta[0];
+            this.setState({
+                newPreProcesarValeId: idPreVale,
+                IdTipoDocumentoSunat: preVale.IdTipoDocumentoSunat
+            })
+            try {
+                const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${idPreVale}`);
+                const data = await response.json();
+                let detsProd = data.respuesta.map(dp => ({
+                    ...dp,
+                    mensaje: "",
+                    PrecioVenta: dp.PrecioVenta,
+                    IdTipoStock: dp.IdTipoStock,
+                    IdPrecioPlantilla: dp.IdPrecioPlantilla,
+                    Simbolo: dp.Simbolo,
+                    Tributos: dp.Tributos,
+                    TasaISC: dp.TasaISC,
+                    PrecioEspecial: FindPrecioEspecial([], dp),
+                    PrecioFamiliar: FindPrecioFamiliar([], dp),
+                    PrecioCosto: GetPrecioCosto([], dp),
+                    PrecioMenor: FindPrecioMenor([], dp),
+                    checked: dp.Gratuito === 1,
+                    IdUnidad: dp.IdUnidad,
+                    oldPrecios: [],
+                }))
+                this.montoTotalDetalle(detsProd)
+                this.setState({detalles: detsProd})
+            } catch (error) {
+                this.setState({loading: false, error: error});
+            }
+        } else
+            await this.createPreVale();
+    }
 
+
+    async createPreVale() {
         try {
             await fetch("/api/vales/add", {
                 method: "POST",
@@ -318,12 +362,11 @@ class ProcesarVales extends Component {
                 }
             }).then(res => res.json())
                 .then(data => {
-                    /**TRAE EL NUEVO IDPREVENTA, RESULTADO DEL STOREDPROCEDURE*/
+                    window.localStorage.setItem('idPreVale', data)
                     this.setState({
                         newPreProcesarValeId: data
                     })
                     this.saveClienteInProcesarVale(this.state.IdCliente)
-                    // console.log(this.state.newPreProcesarValeId)
                 })
                 .catch(err => console.log(err));
 
@@ -485,74 +528,23 @@ class ProcesarVales extends Component {
         }
     }
 
-    montoTotalDetalle = (items) => {
-        //
-        const lista = items.map(item => {
-            const {
-                ValorUnitario,
-                PrecioVenta,
-                Tributos,
-                TasaISC,
-                Cantidad,
-                Gratuito,
-                Descuento,
-                IdAfectacionIgv
-            } = item
-            return ({
-                ValorUnitario,
-                PrecioVenta,
-                Tributos,
-                TasaISC,
-                Cantidad,
-                Gratuito,
-                Descuento,
-                IdAfectacionIgv
-            })
-        })
+    montoTotalDetalle(items) {
+        const itemsTmp = [...items];
 
-        const PreProcesarVales = {
-            Items: lista
-        }
-        // //
-        const ventaCalculada = calcularVenta(PreProcesarVales)
-        // //
+        const totales = calcularTotales(itemsTmp);
+
+        console.log("totales ", totales)
+
         this.setState({
-                Gravado: ventaCalculada.Gravadas.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                Inafecto: ventaCalculada.Inafectas.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                Exonerado: ventaCalculada.Exoneradas.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                IGVPreventa: ventaCalculada.IGV.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                Gratuitas: ventaCalculada.Gratuitas.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                totalMonto: ventaCalculada.Total,
-                ICBPERPreventa: ventaCalculada.ICBPER.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                IVAP: ventaCalculada.IVAP.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                ISC: ventaCalculada.ISC.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                })
-            }
-            , () => this.ActualizarPreProcesarValesMontoInDB()
-        )
+            Gravado: decimalAdjust('floor', totales.gravados, -2),
+            Inafecto: decimalAdjust('floor', totales.inafectos, -2),
+            Exonerado: decimalAdjust('floor', totales.exonerados, -2),
+            IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
+            totalMonto: totales.totalRedondeado,
+            ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
+            redondeo: totales.redondeo
+        })
     }
 
     ActualizarPreProcesarValesMontoInDB() {
@@ -1087,21 +1079,13 @@ class ProcesarVales extends Component {
 
                     this.setState({
                         loading: false,
-                        /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                         dataCliente: data[0] ? data[0] : 0,
                         IdCliente: data[0] ? data[0].IdCliente : 0,
-                        /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO
-                         * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
-                         */
                     });
                     if (data[0]) {
                         this.saveClienteInProcesarVale(this.state.IdCliente)
                     }
                 });
-
-            //Mandar a guardar este Id a la base
-            // console.log(this.state.newPreProcesarValeId)
-
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1111,7 +1095,6 @@ class ProcesarVales extends Component {
     }
 
     saveClienteInProcesarVale = async (cliente) => {
-        // console.log(this.state.newPreProcesarValeId)
         try {
             await fetch(`/api/vales/saveCliente/${this.state.newPreProcesarValeId}`, {
                 method: "PUT",
