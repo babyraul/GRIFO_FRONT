@@ -50,6 +50,9 @@ export function getConfExcelForDocReport(data) {
                 },
                 {
                     title: "TOTAL"
+                },
+                {
+                    title: "DESC. CONFIGURACIÓN %"
                 }
             ],
 
@@ -93,6 +96,9 @@ export function getConfExcelForDocReport(data) {
                     },
                     {
                         value: row.total,
+                    },
+                    {
+                        value: row.discount || "0",
                     }
                 ];
             })
