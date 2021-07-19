@@ -651,10 +651,11 @@ class MovimientoAlmacenEditar extends React.Component {
         } else {
             try {
                 const prod = this.state.prod;
-
+                console.log("this.state.form.Precio ", this.state.form.Precio)
                 const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
                 const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
+                console.log("precio ", precio);
                 const config = {
                     method: 'POST',
                     headers: {
@@ -673,7 +674,7 @@ class MovimientoAlmacenEditar extends React.Component {
                         Cantidad: this.state.form.Cantidad,
                         Precio: precio,
                         precioUnidadDolar: precioDolar,
-                        Total: calcTotalDetVenta(this.state.form.Cantidad, precio)
+                        Total: (this.state.form.Cantidad * precio).toFixed(6)
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);

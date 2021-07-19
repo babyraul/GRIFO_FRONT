@@ -60,7 +60,6 @@ class turnosDetalle extends React.Component {
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
-        this.onTipoPagoCheck = this.onTipoPagoCheck.bind(this);
         this.onClickGenerarReport = this.onClickGenerarReport.bind(this);
         this.onCambioTurnoChange = this.onCambioTurnoChange.bind(this);
     }
@@ -76,7 +75,9 @@ class turnosDetalle extends React.Component {
         fetch('/api/pagos/tipopagos')
             .then(async res => {
                 let jsonRes = await res.json();
-                jsonRes.respuesta.forEach(t => t['checked'] = true);
+                jsonRes.respuesta.forEach(t => {
+                    t['isTarjeta'] = t.Nombre.includes("Tarjeta")
+                });
                 this.setState({tiposPago: [...jsonRes.respuesta]});
             });
     }
@@ -295,15 +296,6 @@ class turnosDetalle extends React.Component {
         }
     }
 
-    onTipoPagoCheck(e) {
-        let tiposPago = [...this.state.tiposPago];
-        tiposPago.forEach(t => {
-            if (String(t.IdTipoPago) === String(e.target.value))
-                t.checked = !t.checked
-        });
-        this.setState({tiposPago: tiposPago});
-    }
-
     async onClickGenerarReport(e) {
         if (this.state.IdTurno.toString() === "0" || this.state.IdTurno.toString().length === 0)
             Notify("Debe seleccionar un turno", 'error')
@@ -313,22 +305,26 @@ class turnosDetalle extends React.Component {
 
             let objReporte = {
                 tiposPago: [...this.state.tiposPago],
+                totalBadTarjeta: 0
             }
 
             for (let i = 0; i < objReporte.tiposPago.length; i++) {
-                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`);
+                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
                 objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
+
+                if (objReporte.tiposPago[i].isTarjeta)
+                    objReporte.totalBadTarjeta += Number(objReporte.tiposPago[i].montoAnulado);
             }
 
             objReporte.sumTotal = 0;
             objReporte.tiposPago.forEach(t => objReporte.sumTotal += (t.montoAceptado - t.montoAnulado))
 
+
             const mtoTotalEfectivo = this.calcularMontoByTipoPago(objReporte.tiposPago, EFECTIVO);
             objReporte.totalIngresosCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.ENTRADA)
             objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
-            objReporte.totalCaja = Number(this.state.montoInicial) + mtoTotalEfectivo + objReporte.totalIngresosCaja - objReporte.totalSalidasCaja
-
+            objReporte.totalCaja = Number(this.state.montoInicial) + mtoTotalEfectivo + objReporte.totalIngresosCaja - (objReporte.totalSalidasCaja + objReporte.totalBadTarjeta)
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte});
         }
@@ -371,12 +367,8 @@ class turnosDetalle extends React.Component {
 
     render() {
 
-        let turnDetalle = ""
-        if (this.state.dataTur.turnos.length != 0) {
-            turnDetalle = this.state.dataTur.turnos.filter((obj) => {
-                return obj.IdTurnoCaja == this.state.IdTurno
-            })
-        }
+        const {tiposPago} = this.state;
+
         return (
             <React.Fragment>
                 <div className="contenedorAbsoluto">
@@ -494,9 +486,9 @@ class turnosDetalle extends React.Component {
                             Object.keys(this.state.datosReporte).length ? (
                                 <div>
                                     <div className="row mt-3">
-                                        <div className="col-sm-auto">
-                                            Total en
-                                            efectivo: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
+                                        <div className="col-sm-auto" style={{color: "#01a59c"}}>
+                                            Total a
+                                            entregar: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total ingresos
@@ -522,7 +514,7 @@ class turnosDetalle extends React.Component {
                                             </thead>
                                             <tbody>
                                             {
-                                                this.state.tiposPago.map((t, i) => (
+                                                tiposPago.map((t, i) => (
                                                     <tr key={`tr_${i}`}>
                                                         <td>{t.Nombre}</td>
                                                         <td>{t.montoAceptado}</td>
@@ -532,10 +524,18 @@ class turnosDetalle extends React.Component {
                                                 ))
                                             }
                                             <tr>
-                                                <td></td>
-                                                <td></td>
-                                                <td>Total en venta</td>
-                                                <td>{this.state.datosReporte.sumTotal}</td>
+                                                <td>
+                                                    Totales
+                                                </td>
+                                                <td>
+                                                    {decimalAdjust('floor', tiposPago.map(t => t.montoAceptado).reduce((a, b) => a + b, 0), -6)}
+                                                </td>
+                                                <td>
+                                                    {decimalAdjust('floor', tiposPago.map(t => t.montoAnulado).reduce((a, b) => a + b, 0), -6)}
+                                                </td>
+                                                <td>
+                                                    {decimalAdjust('floor', this.state.datosReporte.sumTotal, -6)}
+                                                </td>
                                             </tr>
                                             </tbody>
                                         </table>

@@ -50,6 +50,12 @@ export default class ReporteMovAlmacen extends React.Component {
         return sum.toFixed(6);
     }
 
+    getSumCantidades(data) {
+        let sum = 0;
+        data.forEach(d => sum += (d.equivalencia * d.Cantidad))
+        return sum.toFixed(6);
+    }
+
     render() {
         return (
             <div className="ml-5 mr-5 mt-5">
@@ -57,8 +63,7 @@ export default class ReporteMovAlmacen extends React.Component {
                                          onFiltrarPressed={this.onFiltrarPressedHandler}/>
                 <div className="row mt-2">
                     <div className="col-sm-auto">
-                        Sumatoria de cantidades
-                        vendidas: {this.getSumatoriaDeItemsPorAttr(this.state.movs, 'Cantidad')}
+                        Sumatoria de cantidades: {this.getSumCantidades(this.state.movs)}
                     </div>
                     <div className="col-sm-auto">
                         Sumatoria de total: {this.getSumatoriaDeItemsPorAttr(this.state.movs, 'Total')}
@@ -118,7 +123,7 @@ export default class ReporteMovAlmacen extends React.Component {
                                             id: "NroDocumentoSunat",
                                             headerClassName: "",
                                             width: 80,
-                                            accessor: d => d.TipoDocumento,
+                                            accessor: d => d.NroDocumentoSunat,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["NroDocumentoSunat"]}),
                                             filterAll: true
@@ -141,6 +146,16 @@ export default class ReporteMovAlmacen extends React.Component {
                                             accessor: d => d.Cantidad,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["Cantidad"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Unidad de Medida",
+                                            id: "unidad",
+                                            headerClassName: "",
+                                            width: 55,
+                                            accessor: d => d.unidad,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["unidad"]}),
                                             filterAll: true
                                         },
                                         {
