@@ -1003,26 +1003,11 @@ class ProcesarVales extends Component {
             });
         }
     }
-
-
+    
     AliasChange = e => {
         this.setState({
             Alias: e.target.value
         });
-    }
-
-    calcularTotal = () => {
-        let temp = 0; //Arreglar la suma del total
-        this.state.dataProductosMostrar.productosVale.map(item => {
-            if (item.SubTotal != 0) { //En caso que un producto se pueda seleccionar con precio 0.
-                //console.log(item)
-                temp = item.SubTotal + temp
-            }
-        })
-        this.setState({
-            Total: temp
-        })
-        // console.log("this.state.dataProductosMostrar - ",this.state.dataProductosMostrar)
     }
 
     handleCloseModal = () => {
@@ -1104,7 +1089,6 @@ class ProcesarVales extends Component {
             }
         }
     }
-
 
     async doProcess(idPreVale) {
         let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
