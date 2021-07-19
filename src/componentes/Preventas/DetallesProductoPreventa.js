@@ -3,6 +3,7 @@ import $ from "jquery";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
 import {TIPO_STOCK} from "../../Global";
+import _ from 'lodash';
 
 
 export default class DetallesProductoPreventa extends React.Component {
@@ -22,6 +23,8 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     render() {
+        let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
+
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito">
                 <table className="table table-hover">
@@ -114,24 +117,44 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                 />
                                             </div>
-
                                             <div className="inputDet">
-                                                <input
-                                                    onClick={(e) => {
-                                                        e.target.select()
-                                                    }}
-                                                    readOnly={this.props.load}
-                                                    type="number"
-                                                    style={{backgroundColor: "#01a59c", color: "white"}}
-                                                    step="1"
-                                                    min="0"
-                                                    value={extractTwoDecimalsForNumber(det.PrecioVenta)}
-                                                    onChange={e => this.props.InputPrecioVentaChange(e, det)}
-                                                    name="PrecioVenta"
-                                                    className="inputPrecioVentaDet"
-                                                    onBlur={e => this.props.onBlurPrecioVenta(e, det)}
-                                                />
+                                                {canUpdatePrice ? (
+
+                                                    <input
+                                                        onClick={(e) => {
+                                                            e.target.select()
+                                                        }}
+                                                        readOnly={this.props.load}
+                                                        type="number"
+                                                        style={{backgroundColor: "#01a59c", color: "white"}}
+                                                        step="1"
+                                                        min="0"
+                                                        value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                        onChange={e => this.props.InputPrecioVentaChange(e, det)}
+                                                        name="PrecioVenta"
+                                                        className="inputPrecioVentaDet"
+                                                        onBlur={e => this.props.onBlurPrecioVenta(e, det)}
+                                                    />
+
+                                                ) : (
+
+                                                    <input
+                                                        onClick={(e) => {
+                                                            e.target.select()
+                                                        }}
+                                                        readOnly={true}
+                                                        type="number"
+                                                        style={{backgroundColor: "#01a59c", color: "white"}}
+                                                        step="1"
+                                                        min="0"
+                                                        disabled={true}
+                                                        value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                        name="PrecioVenta"
+                                                        className="inputPrecioVentaDet"
+                                                    />
+                                                )}
                                             </div>
+
 
                                             <div className="itemTotal">
                                                 {det.Simbolo}
