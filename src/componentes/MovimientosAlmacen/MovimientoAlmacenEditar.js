@@ -277,11 +277,12 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleSubmit = async (e) => {
-        ////debugger
+
         if (this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.NroDocumentoSunat !== '' &&
-            this.state.form.nroSerie !== "" && this.state.form.nroSerie.length
+            this.state.form.nroSerie !== "" && this.state.form.nroSerie.length &&
+            this.isValidNroDocSunat(this.state.form.NroDocumentoSunat, this.state.form.nroSerie)
         ) {
             if (this.props.accion === 'Nuevo')
                 await this.crearMovimientoAlmacen();
@@ -291,11 +292,16 @@ class MovimientoAlmacenEditar extends React.Component {
             const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";
             swal({
                 title: 'Atención.!',
-                text: `No se puede ${r} el registro de Movimiento de Almacén, información incompleta...`,
+                text: `No se puede ${r} el registro de Movimiento de Almacén, información incompleta o errónea...`,
                 icon: 'error'
             })
         }
+    }
 
+    isValidNroDocSunat(nroDoc, nroSerie) {
+        let nroDocRegex = /^[A-Z]{3}[0-9]$/gi
+        let nroSerieRegex = /[0-9]{7}/gi;
+        return (nroDocRegex.exec(String(nroDoc)) && nroSerieRegex.exec(String(nroSerie)));
     }
 
     crearMovimientoAlmacen = async () => {
