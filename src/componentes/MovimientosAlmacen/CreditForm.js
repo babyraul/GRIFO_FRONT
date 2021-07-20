@@ -15,6 +15,8 @@ export default class CreditForm extends React.Component {
             showCredit: false,
         }
         this.savePagos = this.savePagos.bind(this);
+        this.addPayments = this.addPayments.bind(this);
+        this.getPagosCreditos = this.getPagosCreditos.bind(this);
     }
 
     async componentDidMount() {
@@ -37,7 +39,6 @@ export default class CreditForm extends React.Component {
             this.setState({isLoading: true})
             await this.addPayments(this.props.selectedMov.IdMovimientoAlmacen)
             await this.props.onSubmit(this.props.selectedMov)
-            this.setState({isLoading: false})
         } else
             notificarError(msg)
     }
@@ -46,8 +47,8 @@ export default class CreditForm extends React.Component {
         let pagos = String(this.state.payload.idTipoPago) === String(PAGO_CREDITO) ? this.getPagosCreditos(idMov) : [
             [
                 idMov,
-                this.state.idTipoPago,
-                Number(this.state.totalMonto),
+                this.state.payload.idTipoPago,
+                Number(this.props.selectedMov.Total),
                 "PAGADO",
                 '',
                 moment(new Date()).format('YYYY-MM-DD'),
