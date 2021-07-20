@@ -6,8 +6,8 @@ import ReactTable from "react-table";
 import matchSorter from "match-sorter";
 import {decimalAdjust} from "../Global";
 import Modal from "../componentes/Modal";
-import FormPagoComprobante from "../componentes/Creditos/FormPagoComprobante";
-import DetalleDeudaComponent from "../componentes/Creditos/DetalleDeudaComponent";
+import FormPagoMov from "../componentes/PagoMovs/FormPagoMov";
+import DetallePagoMov from "../componentes/PagoMovs/DetallePagoMov";
 
 export default class PagoMovs extends React.Component {
 
@@ -16,40 +16,40 @@ export default class PagoMovs extends React.Component {
         this.state = {
             fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             fechaFin: moment(new Date()).format('YYYY-MM-DD'),
-            cliente: {},
+            proveedor: {},
             isLoading: false,
             deudas: [],
             isOpenPagoModal: false,
             selectedDeuda: null,
             isOpenDetalleModal: false,
         }
-        this.searchClients = this.searchClients.bind(this);
-        this.onChangeCliente = this.onChangeCliente.bind(this);
+        this.searchProveedores = this.searchProveedores.bind(this);
+        this.onChangeProveedor = this.onChangeProveedor.bind(this);
         this.onChangeFecha = this.onChangeFecha.bind(this);
         this.buscarDeudas = this.buscarDeudas.bind(this);
         this.onRealizarPagoHandler = this.onRealizarPagoHandler.bind(this);
         this.onCloseModal = this.onCloseModal.bind(this);
     }
 
-    searchClients(query) {
+    searchProveedores(query) {
         return new Promise((resolve, reject) => {
-            fetch(`/api/clientes/buscar/?query=${query}`)
+            fetch(`/api/proveedores/buscar/?search=${query}`)
                 .then(r => r.json())
-                .then(clientes => {
-                    const mappedClientes = clientes.map(c => {
+                .then(provs => {
+                    const mappedProvs = provs.map(p => {
                         return {
-                            label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
-                            value: c.IdCliente
+                            label: `${p.RazonSocial} - ${p.Ruc}`,
+                            value: p.IdProveedor
                         }
                     });
-                    resolve(mappedClientes)
+                    resolve(mappedProvs)
                 }).catch(reject)
         })
     }
 
-    onChangeCliente(test) {
+    onChangeProveedor(test) {
         this.setState({
-            cliente: test
+            proveedor: test
         })
     }
 
@@ -63,7 +63,7 @@ export default class PagoMovs extends React.Component {
     }
 
     async buscarDeudas() {
-        const isValid = this.state.fechaInicio.length && this.state.fechaInicio.length && this.state.cliente.value;
+        const isValid = this.state.fechaInicio.length && this.state.fechaInicio.length;
         if (isValid)
             await this.fetchDeudas();
         else
@@ -78,8 +78,9 @@ export default class PagoMovs extends React.Component {
 
     async fetchDeudas() {
         this.setState({isLoading: true})
-        const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}&idCliente=${this.state.cliente.value}`;
-        let resDeudas = await fetch(`/api/creditos/boletas-facturas?${query}`);
+        let idProvQuery = this.state.proveedor && this.state.proveedor.value ? `&idProveedor=${this.state.proveedor.value}` : '';
+        const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}&${idProvQuery}`;
+        let resDeudas = await fetch(`/api/pago-movs/movs?${query}`);
         let deudas = await resDeudas.json();
         this.setState({deudas: deudas, isLoading: false})
     }
@@ -119,14 +120,14 @@ export default class PagoMovs extends React.Component {
 
                 <div className="row mt-3">
                     <div className="col-sm-auto">
-                        Cliente
+                        Proveedor
                     </div>
                     <div className="col-sm">
                         <AsyncSelect
                             defaultOptions={true}
-                            onChange={this.onChangeCliente}
-                            value={this.state.cliente}
-                            loadOptions={this.searchClients}
+                            onChange={this.onChangeProveedor}
+                            value={this.state.proveedor}
+                            loadOptions={this.searchProveedores}
                         />
                     </div>
                     <div className="col-sm">
@@ -146,35 +147,35 @@ export default class PagoMovs extends React.Component {
                                 {
                                     columns: [
                                         {
-                                            Header: "Código",
-                                            id: "IdRegistroVenta",
+                                            Header: "Número",
+                                            id: "Numero",
                                             width: "80",
-                                            accessor: d => d.IdRegistroVenta,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["IdRegistroVenta"]}),
+                                            accessor: d => d.Numero,
+                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["Numero"]}),
                                             filterable: true
                                         },
                                         {
                                             Header: "Razón social",
-                                            id: "datos",
+                                            id: "RazonSocial",
                                             width: "180",
-                                            accessor: d => d.datos,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["datos"]}),
+                                            accessor: d => d.RazonSocial || "Sin proveedor",
+                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["RazonSocial"]}),
                                             filterable: true
                                         },
                                         {
                                             Header: "Serie-Correlativo",
-                                            id: "numSerie",
+                                            id: "NroDocumentoSunat",
                                             width: "150",
-                                            accessor: d => d.numSerie,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["numSerie"]}),
+                                            accessor: d => d.NroDocumentoSunat,
+                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["NroDocumentoSunat"]}),
                                             filterable: true
                                         },
                                         {
                                             Header: "Importe total",
-                                            id: "Total",
+                                            id: "total",
                                             width: "150",
                                             filterable: true,
-                                            Cell: (d) => decimalAdjust('floor', d.original.Total, -2)
+                                            Cell: (d) => decimalAdjust('floor', d.original.total, -2)
 
                                         },
                                         {
@@ -205,13 +206,13 @@ export default class PagoMovs extends React.Component {
                                             width: "300",
                                             filterable: false,
                                             Cell: (d) => {
-                                                if (d.original.estado === "Anulado" || d.original.estado === "Pagado")
+                                                if (d.original.estado === "Pagado")
                                                     return (
                                                         <div>
                                                             <button className="btn btn-outline-info"
                                                                     onClick={() => this.onDetallePagosHandler(d.original)}
                                                                     disabled={this.state.isLoading}>
-                                                                Pagos y NC
+                                                                Detalle de Pagos
                                                             </button>
                                                         </div>
                                                     )
@@ -225,7 +226,7 @@ export default class PagoMovs extends React.Component {
                                                         <button className="btn btn-outline-info"
                                                                 onClick={() => this.onDetallePagosHandler(d.original)}
                                                                 disabled={this.state.isLoading}>
-                                                            Pagos y NC
+                                                            Detalle de Pagos
                                                         </button>
                                                     </div>
                                                 )
@@ -239,12 +240,12 @@ export default class PagoMovs extends React.Component {
                 </div>
 
                 <Modal title="Realizar pagos" isOpen={this.state.isOpenPagoModal} onClose={this.onCloseModal}>
-                    <FormPagoComprobante deuda={this.state.selectedDeuda}/>
+                    <FormPagoMov deuda={this.state.selectedDeuda}/>
                 </Modal>
 
                 <Modal title="Detalles de pagos y créditos" isOpen={this.state.isOpenDetalleModal}
                        onClose={this.onCloseModal}>
-                    <DetalleDeudaComponent deuda={this.state.selectedDeuda}/>
+                    <DetallePagoMov deuda={this.state.selectedDeuda}/>
                 </Modal>
 
             </div>

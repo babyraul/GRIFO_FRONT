@@ -52,6 +52,7 @@ export default class CreditForm extends React.Component {
                 "PAGADO",
                 '',
                 moment(new Date()).format('YYYY-MM-DD'),
+                true
             ]
         ]
         try {
@@ -73,6 +74,7 @@ export default class CreditForm extends React.Component {
                 "PENDIENTE",
                 '',
                 initialDate.format('YYYY-MM-DD'),
+                true
             ])
             initialDate = moment(initialDate).add(this.state.payload.cantDias, 'days');
         }
