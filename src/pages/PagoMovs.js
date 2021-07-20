@@ -124,6 +124,7 @@ export default class PagoMovs extends React.Component {
                     </div>
                     <div className="col-sm">
                         <AsyncSelect
+                            isClearable={true}
                             defaultOptions={true}
                             onChange={this.onChangeProveedor}
                             value={this.state.proveedor}
