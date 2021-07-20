@@ -122,7 +122,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     form: {
                         ...this.state.form,
                         IdTipoTransaccionAlmacen: data[1][0].IdTipoTransaccionAlmacen,
-                        EsCompraLocal: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? true : false,
+                        EsCompraLocal: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2,
                         IdOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.IdOrdenCompra : null,
                         NroOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.NroOrdenCompra : null,
                     }
@@ -299,8 +299,8 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     isValidNroDocSunat(nroDoc, nroSerie) {
-        let nroDocRegex = /^[A-Z]{3}[0-9]$/gi
-        let nroSerieRegex = /[0-9]{7}/gi;
+        let nroDocRegex = /^[A-Z]{3}[0-9]$/g
+        let nroSerieRegex = /[0-9]{1,7}/g;
         return (nroDocRegex.exec(String(nroDoc)) && nroSerieRegex.exec(String(nroSerie)));
     }
 

@@ -409,7 +409,7 @@ export default class ProcessVale extends React.Component {
 
     getPagosCreditos(idRegistroVenta) {
         let pagos = [];
-        const monto = Number(this.state.totalMonto) / this.state.cantDias;
+        const monto = Number(this.state.totalMonto) / this.state.cantCuotas;
         let initialDate = moment(new Date()).add(this.state.cantDias, 'days');
         for (let i = 0; i < this.state.cantCuotas; i++) {
             pagos.push([
