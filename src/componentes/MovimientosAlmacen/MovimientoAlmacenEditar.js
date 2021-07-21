@@ -226,9 +226,9 @@ class MovimientoAlmacenEditar extends React.Component {
     traerMovimientoAlmacenPorId = async () => {
         this.setState({loading: true, error: null});
         try {
-            let id = this.props.itemmovimientoalmacen.idmovimientoalmacen ?
-                this.props.itemmovimientoalmacen.idmovimientoalmacen :
-                window.sessionStorage.getItem('idMovAlmacen');
+            const savedId = window.sessionStorage.getItem('idMovAlmacen');
+            let id = savedId ?
+                savedId : this.props.itemmovimientoalmacen.idmovimientoalmacen;
             const response = await fetch(`/api/movimientosalmacen/item/${id}`);
             const obj = await response.json();
             let [serie, nroDoc] = this.extractSerieYDoc(obj[1][0].NroDocumentoSunat)
