@@ -6,6 +6,7 @@ import PageLoading from '../PageLoading';
 import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {calcularTotales, COD_TIPO_AFECTACION, decimalAdjust, EXONERADA, INAFECTA} from "../../Global";
 import {isNumber} from "../../helpers/utils";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -122,7 +123,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     form: {
                         ...this.state.form,
                         IdTipoTransaccionAlmacen: data[1][0].IdTipoTransaccionAlmacen,
-                        EsCompraLocal: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? true : false,
+                        EsCompraLocal: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2,
                         IdOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.IdOrdenCompra : null,
                         NroOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.NroOrdenCompra : null,
                     }
@@ -277,11 +278,12 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleSubmit = async (e) => {
-        ////debugger
+
         if (this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.NroDocumentoSunat !== '' &&
-            this.state.form.nroSerie !== "" && this.state.form.nroSerie.length
+            this.state.form.nroSerie !== "" && this.state.form.nroSerie.length &&
+            this.isValidNroDocSunat(this.state.form.NroDocumentoSunat, this.state.form.nroSerie)
         ) {
             if (this.props.accion === 'Nuevo')
                 await this.crearMovimientoAlmacen();
@@ -291,11 +293,16 @@ class MovimientoAlmacenEditar extends React.Component {
             const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";
             swal({
                 title: 'Atención.!',
-                text: `No se puede ${r} el registro de Movimiento de Almacén, información incompleta...`,
+                text: `No se puede ${r} el registro de Movimiento de Almacén, información incompleta o errónea...`,
                 icon: 'error'
             })
         }
+    }
 
+    isValidNroDocSunat(nroDoc, nroSerie) {
+        let nroDocRegex = /[0-9a-fA-F]{4}$/g;
+        let nroSerieRegex = /[0-9]{1,7}/g;
+        return (nroDocRegex.test(String(nroSerie)) && nroSerieRegex.test(String(nroDoc)));
     }
 
     crearMovimientoAlmacen = async () => {
@@ -325,34 +332,40 @@ class MovimientoAlmacenEditar extends React.Component {
             };
             const response = await fetch(`/api/movimientosalmacen/add/`, config);
             const rpta = await response.json();
-            if (parseInt(rpta[0][0][0].estado) !== -1) {
-                window.sessionStorage.setItem('idMovAlmacen', rpta[0][0][0].estado);
-                this.setState({
-                    activeItems: false,
-                    form: {
-                        ...this.state.form,
-                        IdMovimientoAlmacen: rpta[0][0][0].estado,
-                    },
-                    idMovAlmacen: rpta[0][0][0].estado
-                })
-                await this.listaDetalleMovimientoAlmacen(rpta[0][0][0].estado)
-                await this.props.cambiarAccion('Editar');
 
-                swal({
-                    title: 'Atención..!',
-                    text: `Movimiento de Almacen creado, registre su detalle...`,
-                    icon: 'success'
-                })
+            if (!('respuesta' in rpta)) {
+                if (parseInt(rpta[0][0][0].estado) !== -1) {
+                    window.sessionStorage.setItem('idMovAlmacen', rpta[0][0][0].estado);
+                    this.setState({
+                        activeItems: false,
+                        form: {
+                            ...this.state.form,
+                            IdMovimientoAlmacen: rpta[0][0][0].estado,
+                        },
+                        idMovAlmacen: rpta[0][0][0].estado
+                    })
+                    await this.listaDetalleMovimientoAlmacen(rpta[0][0][0].estado)
+                    await this.props.cambiarAccion('Editar');
 
-                await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
+                    swal({
+                        title: 'Atención..!',
+                        text: `Movimiento de Almacen creado, registre su detalle...`,
+                        icon: 'success'
+                    })
 
-            } else {
-                swal({
-                    title: 'Atención..!',
-                    text: `Error al Crear registro Movimiento Almacén...`,
-                    icon: 'error'
-                })
-            }
+                    await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
+
+                } else {
+                    swal({
+                        title: 'Atención..!',
+                        text: `Error al Crear registro Movimiento Almacén...`,
+                        icon: 'error'
+                    })
+                }
+            } else
+                notificarError(rpta.respuesta)
+
+
         } catch (error) {
             this.setState({
                 loading: false,
@@ -412,7 +425,7 @@ class MovimientoAlmacenEditar extends React.Component {
             } else {
                 swal({
                     title: 'Atención..!',
-                    text: `Error al Actualizar el Movimiento de Almacèn...`,
+                    text: `Error al Actualizar el Movimiento de Almacèn: ${rpta.msg}`,
                     icon: 'error'
                 })
             }

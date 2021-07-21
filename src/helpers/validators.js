@@ -1,6 +1,5 @@
 import _ from 'lodash';
 import Noty from "noty";
-import moment from "moment";
 
 export function isNumber(v) {
     return !_.isNaN(Number(v))
@@ -19,4 +18,11 @@ export function showErrorMsg(msg, time = 2000) {
         text: msg,
         timeout: time
     }).show();
+}
+
+export function isNumberValidator(args) {
+    const [str, attr] = args;
+    if (isNumber(str))
+        return [true, '']
+    return [false, `El campo ${attr} no es válido`]
 }

@@ -21,6 +21,7 @@ import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
 import {COD_TIPO_AFECTACION, decimalAdjust, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import CreditForm from "./CreditForm";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -61,6 +62,8 @@ class MovimientoAlmacenLista extends React.Component {
             FiltrarSucursal: false,
             user: {},
             extImg: 'png',
+            showModalProcesar: false,
+            selectedMov: null,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -267,24 +270,9 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ClickProcesarMA = (reg) => {
-        swal({
-            title: 'Atención...! ',
-            text: `Está seguro de Procesar?`,
-            icon: 'info',
-            buttons: [
-                'No',
-                'Si'
-            ],
-        }).then((isConfirm) => {
-            if (isConfirm) {
-                this.ProcesarMA(reg)
-            } else {
-                swal({
-                    title: 'No hacer nada'
-                })
-            }
-        })
+        this.setState({selectedMov: reg, showModalProcesar: true})
     }
+
 
     ProcesarMA = async (reg) => {
         try {
@@ -296,7 +284,7 @@ class MovimientoAlmacenLista extends React.Component {
                 },
                 body: JSON.stringify({
                     IdMovimientoAlmacen: reg.IdMovimientoAlmacen,
-                    IdTipoStock: parseInt(reg.IdTipoDocumentoSunat) == 1 ? 2 : 1, //IdTipoDocumentoSunat = 1 vale de retiro
+                    IdTipoStock: parseInt(reg.IdTipoDocumentoSunat) === 1 ? 2 : 1,
                     IdTipoMovimientoAlmacen: reg.IdTipoMovimientoAlmacen,
                 })
             };
@@ -311,6 +299,7 @@ class MovimientoAlmacenLista extends React.Component {
                     text: `Se procesó correctamente...`,
                     icon: 'success'
                 })
+                this.setState({showModalProcesar: false})
             } else {
                 swal({
                     title: 'Atención..!',
@@ -325,8 +314,6 @@ class MovimientoAlmacenLista extends React.Component {
                 error: error,
             });
         }
-
-
     }
 
     handleOpenModal = (e) => {
@@ -344,11 +331,13 @@ class MovimientoAlmacenLista extends React.Component {
     handleCloseModal = (e) => {
         window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
-            modalIsOpen: false
+            modalIsOpen: false,
+            showModalProcesar: false
         })
     }
 
     handleCloseModalPDF = (e) => {
+        window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpenPDF: false
         })
@@ -719,7 +708,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                     <BotonProcesarPequeno
                                                         className="mr-2"
                                                         title="procesar"
-                                                        hidden={f.original.Estado == 'Procesado' ? true : false}
+                                                        hidden={f.original.Estado === 'Procesado' || f.original.Total <= 0}
                                                         onClick={
                                                             () => {
                                                                 this.ClickProcesarMA(f.original)
@@ -730,7 +719,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                         id={f.value}
                                                         className="mr-2"
                                                         value={f.original.RazonSocial}
-                                                        hidden={f.original.Estado == 'Procesado' ? true : false}
+                                                        hidden={f.original.Estado === 'Procesado'}
                                                         onClick={
                                                             () => {
                                                                 this.ClickAnularMA(f.original)
@@ -738,8 +727,6 @@ class MovimientoAlmacenLista extends React.Component {
                                                         }
                                                         title="Anular"
                                                     />
-
-                                                    {/* <PDF/> */}
                                                 </div>
                                             )
                                         },
@@ -1014,6 +1001,12 @@ class MovimientoAlmacenLista extends React.Component {
                             </VisorPDF>
                         </ModalPDF>
                     }
+
+                    <Modal
+                        title={`Procesar ${this.state.selectedMov ? this.state.selectedMov.NroDocumentoSunat || "" : ""}`}
+                        isOpen={this.state.showModalProcesar} onClose={this.handleCloseModal}>
+                        <CreditForm onSubmit={this.ProcesarMA} selectedMov={this.state.selectedMov}/>
+                    </Modal>
                 </div>
 
             </div>

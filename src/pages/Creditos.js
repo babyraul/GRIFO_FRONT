@@ -63,7 +63,7 @@ export default class Creditos extends Component {
     }
 
     async buscarDeudas() {
-        const isValid = this.state.fechaInicio.length && this.state.fechaInicio.length && this.state.cliente.value;
+        const isValid = this.state.fechaInicio.length && this.state.fechaInicio.length;
         if (isValid)
             await this.fetchDeudas();
         else
@@ -78,7 +78,8 @@ export default class Creditos extends Component {
 
     async fetchDeudas() {
         this.setState({isLoading: true})
-        const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}&idCliente=${this.state.cliente.value}`;
+        let queryClient = this.state.cliente && this.state.cliente.value ? `&idCliente${this.state.cliente.value}` : '';
+        const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}${queryClient}`;
         let resDeudas = await fetch(`/api/creditos/boletas-facturas?${query}`);
         let deudas = await resDeudas.json();
         this.setState({deudas: deudas, isLoading: false})
@@ -123,6 +124,7 @@ export default class Creditos extends Component {
                     </div>
                     <div className="col-sm">
                         <AsyncSelect
+                            isClearable={true}
                             defaultOptions={true}
                             onChange={this.onChangeCliente}
                             value={this.state.cliente}
