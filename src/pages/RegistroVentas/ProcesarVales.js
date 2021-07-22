@@ -145,6 +145,7 @@ class ProcesarVales extends Component {
             load: false,
             redondeo: 0,
             afectsIgv: [],
+            VenderConStock: true
         };
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -1003,7 +1004,7 @@ class ProcesarVales extends Component {
             });
         }
     }
-    
+
     AliasChange = e => {
         this.setState({
             Alias: e.target.value
