@@ -75,6 +75,13 @@ class MovimientoAlmacenForm extends React.Component {
         let precioUnidadDolar = this.props.form.precioUnidadDolar;
         let precioUnidadDolarIgv = this.props.form.precioIgvDolar;
 
+        let infoSerie = this.props.form.tipoDoc.datosSerie ? this.props.form.tipoDoc.datosSerie.split(",") : null;
+
+        let dataSerie = {
+            serie: infoSerie ? infoSerie[1] : this.props.form.nroSerie,
+            num: infoSerie ? infoSerie[2] : this.props.form.NroDocumentoSunat
+        }
+
         return (
             <div>
                 <hr width="1080px"></hr>
@@ -131,20 +138,24 @@ class MovimientoAlmacenForm extends React.Component {
                                     </select>
                                 </div>
                                 <div className="form-group col-md-4">
-                                    <label htmlFor="IdTipoTransaccionAlmacen">Tipo Transacción</label>
+
+
+                                    <label htmlFor="IdTipoDocumentoSunat">Documento Asociado</label>
                                     <select className="selectpicker form-control"
-                                            id="IdTipoTransaccionAlmacen"
-                                            value={this.props.form.IdTipoTransaccionAlmacen}
-                                            onChange={this.props.handleChangeTipoTransaccion}
+                                            id="IdTipoDocumentoSunat"
+                                            value={this.props.form.IdTipoDocumentoSunat}
+                                            onChange={this.props.handleChangeTipoDocumentoSunat}
                                     >
-                                        {this.props.dataTipoTransaccion.map(item => {
+                                        {this.props.dataTipoDocumentoSunat.map(item => {
                                             return (
-                                                <option key={item.IdTipoTransaccionAlmacen}
-                                                        value={item.IdTipoTransaccionAlmacen}
-                                                        title={item.Descripcion}>{item.DescripcionCorta}</option>
+                                                <option width="20px" key={item.IdTipoDocumentoSunat}
+                                                        value={item.IdTipoDocumentoSunat}
+                                                        title={item.Descripcion}>{`0${item.Codigo} ${item.Descripcion}`}</option>
                                             )
                                         })}
                                     </select>
+
+
                                 </div>
                             </div>
 
@@ -194,20 +205,22 @@ class MovimientoAlmacenForm extends React.Component {
 
                             <div className="form-row">
                                 <div className="form-group col-md-5">
-                                    <label htmlFor="IdTipoDocumentoSunat">Documento Asociado</label>
+
+                                    <label htmlFor="IdTipoTransaccionAlmacen">Tipo Transacción</label>
                                     <select className="selectpicker form-control"
-                                            id="IdTipoDocumentoSunat"
-                                            value={this.props.form.IdTipoDocumentoSunat}
-                                            onChange={this.props.handleChangeTipoDocumentoSunat}
+                                            id="IdTipoTransaccionAlmacen"
+                                            value={this.props.form.IdTipoTransaccionAlmacen}
+                                            onChange={this.props.handleChangeTipoTransaccion}
                                     >
-                                        {this.props.dataTipoDocumentoSunat.map(item => {
+                                        {this.props.dataTipoTransaccion.map(item => {
                                             return (
-                                                <option width="20px" key={item.IdTipoDocumentoSunat}
-                                                        value={item.IdTipoDocumentoSunat}
+                                                <option key={item.IdTipoTransaccionAlmacen}
+                                                        value={item.IdTipoTransaccionAlmacen}
                                                         title={item.Descripcion}>{item.DescripcionCorta}</option>
                                             )
                                         })}
                                     </select>
+
                                 </div>
 
                                 <div className="form-group col-md-2">
@@ -218,7 +231,8 @@ class MovimientoAlmacenForm extends React.Component {
                                            onChange={this.props.handleChangeForm}
                                            type="text"
                                            min="1"
-                                           value={this.props.form.nroSerie}
+                                           disabled={!this.props.tipoDoc.canEditSerie}
+                                           value={dataSerie.serie}
                                     />
                                 </div>
 
@@ -229,7 +243,8 @@ class MovimientoAlmacenForm extends React.Component {
                                            className="form-control"
                                            onChange={this.props.handleChangeForm}
                                            type="text"
-                                           value={this.props.form.NroDocumentoSunat}
+                                           disabled={!this.props.tipoDoc.canEditSerie}
+                                           value={dataSerie.num}
                                     />
                                 </div>
 

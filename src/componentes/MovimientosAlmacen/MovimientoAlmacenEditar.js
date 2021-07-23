@@ -63,7 +63,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalInafectas: 0,
                 tipoCambio: 0,
                 precioUnidadDolar: 0,
-                precioIgvDolar: 0
+                precioIgvDolar: 0,
+                tipoDoc: null
             },
             tipoDoc: '',
             prod: {},
@@ -73,6 +74,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.handleChangePrecioUnidadDolar = this.handleChangePrecioUnidadDolar.bind(this);
         this.handleChangeTipoCambio = this.handleChangeTipoCambio.bind(this);
         this.handleChangePrecioDolarIgv = this.handleChangePrecioDolarIgv.bind(this);
+        this.fetchDocs = this.fetchDocs.bind(this);
     }
 
     componentDidMount() {
@@ -81,7 +83,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     inicio = async () => {
         await this.listaTipoMovimiento()
-        await this.listaTipoDocumentosSunat()
         await this.listaProveedores();
         this.setTipoDoc();
         if (this.props.accion === 'Editar') {
@@ -103,12 +104,27 @@ class MovimientoAlmacenEditar extends React.Component {
                         IdTipoMovimientoAlmacen: data[1][0].IdTipoMovimientoAlmacen,
                     }
                 });
-                await this.listaTipoTransaccion(data[1][0].IdTipoMovimientoAlmacen)
+                await this.fetchDocs(data[1][0].IdTipoMovimientoAlmacen)
             } else {
                 console.log("data vacia")
             }
         } catch (error) {
             this.setState({loading: false, error: error});
+        }
+    }
+
+    async fetchDocs(idTipoMov) {
+        let res = await fetch(`/api/movimientosalmacen/tipo-docs/${idTipoMov}/${this.props.IdAlmacen}`)
+        if (res.ok) {
+            const data = await res.json()
+            this.setState({
+                dataTipoDocumentoSunat: data,
+                form: {
+                    ...this.state.form,
+                    IdTipoDocumentoSunat: data[0].IdTipoDocumentoSunat,
+                    tipoDoc: data[0]
+                }
+            });
         }
     }
 
@@ -137,14 +153,12 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     listaTipoDocumentosSunat = async () => {
-        ////debugger
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/movimientosalmacen/tipodocumentossunat/list`);
             const data = await response.json();
             if (data) {
                 this.setState({
-                    // loading: false,
                     dataTipoDocumentoSunat: data,
                     form: {
                         ...this.state.form,
@@ -460,15 +474,13 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeTipoMovimiento = async (e) => {
-        ////debugger
-        // this.setState({loading: true, error: null});
         this.setState({
             form: {
                 ...this.state.form,
                 IdTipoMovimientoAlmacen: parseInt(e.target.value),
             }
         });
-        await this.listaTipoTransaccion(parseInt(e.target.value))
+        await this.fetchDocs(parseInt(e.target.value))
         this.setState({loading: false, error: null});
     }
 
@@ -488,11 +500,11 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeTipoDocumentoSunat = async (e) => {
-        ////debugger
         this.setState({
             form: {
                 ...this.state.form,
                 IdTipoDocumentoSunat: parseInt(e.target.value),
+                tipoDoc: this.state.dataTipoDocumentoSunat.find(t => String(t.IdTipoDocumentoSunat) === String(e.target.value))
             }
         });
 
