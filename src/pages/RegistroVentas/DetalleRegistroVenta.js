@@ -22,7 +22,8 @@ class DetalleRegistroVenta extends Component {
             Pagos: [],
             DetallesVenta: [],
             respuestaDeleteRegistroVenta: null,
-            extImg: 'png'
+            extImg: 'png',
+            cuentasBancarias: [],
         };
         this.getVenta = this.getVenta.bind(this);
         this.getVentaJSX = this.getVentaJSX.bind(this);
@@ -34,13 +35,23 @@ class DetalleRegistroVenta extends Component {
 
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
         this.regresarAtras = this.regresarAtras.bind(this);
+        this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
     }
 
     componentDidMount() {
+        this.fetchCuentasBancarias();
         this.consultarConfiguracioImprimeA4();
         this.getVenta();
         this.getPagos();
         this.getDetalleVenta();
+    }
+
+    async fetchCuentasBancarias() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cuentas/');
+        if (res.ok)
+            this.setState({cuentasBancarias: await res.json()})
+        this.setState({loading: false});
     }
 
     consultarConfiguracioImprimeA4 = async () => {
@@ -607,7 +618,7 @@ class DetalleRegistroVenta extends Component {
     }
 
     async handleSavePDF() {
-        printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg);
+        printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg, this.state.cuentasBancarias);
     }
 
     async handlePrintTicket() {
