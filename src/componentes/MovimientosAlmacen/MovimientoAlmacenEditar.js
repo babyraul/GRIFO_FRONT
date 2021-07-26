@@ -64,7 +64,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 tipoCambio: 0,
                 precioUnidadDolar: 0,
                 precioIgvDolar: 0,
-                tipoDoc: null
+                tipoDoc: {}
             },
             tipoDoc: '',
             prod: {},
@@ -121,11 +121,12 @@ class MovimientoAlmacenEditar extends React.Component {
                 dataTipoDocumentoSunat: data,
                 form: {
                     ...this.state.form,
-                    IdTipoDocumentoSunat: data[0].IdTipoDocumentoSunat,
-                    tipoDoc: data[0]
+                    IdTipoDocumentoSunat: this.props.accion === "Editar" ? this.state.form.IdTipoDocumentoSunat : data[0].IdTipoDocumentoSunat,
+                    tipoDoc: this.props.accion === "Editar" ? data.find(d => String(d.IdTipoDocumentoSunat) === String(this.state.form.IdTipoDocumentoSunat)) : data[0]
                 }
             });
-            await this.listaTipoTransaccion(data[0].IdTipoDocumentoSunat)
+            await this.listaTipoTransaccion(this.props.accion === "Editar" ?
+                this.state.form.IdTipoDocumentoSunat : data[0].IdTipoDocumentoSunat)
         }
     }
 
@@ -139,31 +140,10 @@ class MovimientoAlmacenEditar extends React.Component {
                     dataTipoTransaccion: data[1],
                     form: {
                         ...this.state.form,
-                        IdTipoTransaccionAlmacen: data[1].length ? data[1][0].IdTipoTransaccionAlmacen : null,
+                        IdTipoTransaccionAlmacen: data[1].length && this.props.accion !== "Editar" ? data[1][0].IdTipoTransaccionAlmacen : this.state.form.IdTipoTransaccionAlmacen,
                         EsCompraLocal: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2,
-                        IdOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.IdOrdenCompra : null,
-                        NroOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.NroOrdenCompra : null,
-                    }
-                });
-            } else {
-                console.log("data vacia")
-            }
-        } catch (error) {
-            this.setState({loading: false, error: error});
-        }
-    }
-
-    listaTipoDocumentosSunat = async () => {
-        this.setState({loading: true, error: null});
-        try {
-            const response = await fetch(`/api/movimientosalmacen/tipodocumentossunat/list`);
-            const data = await response.json();
-            if (data) {
-                this.setState({
-                    dataTipoDocumentoSunat: data,
-                    form: {
-                        ...this.state.form,
-                        IdTipoDocumentoSunat: data[0].IdTipoDocumentoSunat,
+                        IdOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 && this.props.accion !== "Editar" ? this.state.form.IdOrdenCompra : null,
+                        NroOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 && this.props.accion !== "Editar" ? this.state.form.NroOrdenCompra : null,
                     }
                 });
             } else {
@@ -218,7 +198,7 @@ class MovimientoAlmacenEditar extends React.Component {
     setTipoDoc = (idTipoDoc = null) => {
         const tipoDoc =
             idTipoDoc ? this.state.dataTipoDocumentoSunat.find(s => String(s.IdTipoDocumentoSunat) === String(idTipoDoc)) :
-                this.state.dataTipoDocumentoSunat.find(s => s.IdTipoDocumentoSunat === this.state.form.IdTipoDocumentoSunat)
+                this.state.dataTipoDocumentoSunat.find(s => String(s.IdTipoDocumentoSunat) === String(this.state.form.IdTipoDocumentoSunat))
         this.setState({tipoDoc: tipoDoc, prod: {}})
     }
 
@@ -271,7 +251,10 @@ class MovimientoAlmacenEditar extends React.Component {
                     nroSerie: serie,
                     tipoCambio: obj[1][0].tipoCambio
                 }
-            }, () => this.setTipoDoc(obj[1][0].IdTipoDocumentoSunat));
+            }, async () => {
+                this.setTipoDoc(obj[1][0].IdTipoDocumentoSunat)
+                await this.fetchDocs(obj[1][0].IdTipoMovimientoAlmacen)
+            });
 
 
         } catch (error) {
@@ -321,6 +304,8 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     crearMovimientoAlmacen = async () => {
+        let infoSerie = this.state.form.tipoDoc.datosSerie ? this.state.form.tipoDoc.datosSerie.split(",") : null;
+
         try {
             const config = {
                 method: 'POST',
@@ -342,7 +327,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     NroOrdenCompra: this.state.form.NroOrdenCompra,
                     Estado: this.state.form.Estado,
                     IdProveedor: this.state.form.IdProveedor,
-                    tipoCambio: Number(this.state.form.tipoCambio)
+                    tipoCambio: Number(this.state.form.tipoCambio),
+                    idCce: infoSerie ? infoSerie[0] : infoSerie
                 })
             };
             const response = await fetch(`/api/movimientosalmacen/add/`, config);
@@ -501,11 +487,21 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeTipoDocumentoSunat = async (e) => {
+        const tipoDoc = this.state.dataTipoDocumentoSunat.find(t => String(t.IdTipoDocumentoSunat) === String(e.target.value));
+        let infoSerie = tipoDoc.datosSerie ? tipoDoc.datosSerie.split(",") : null;
+
+        let dataSerie = {
+            serie: infoSerie ? infoSerie[1] : this.state.form.nroSerie,
+            num: infoSerie ? Number(infoSerie[2]) + 1 : this.state.form.NroDocumentoSunat
+        }
+
         this.setState({
             form: {
                 ...this.state.form,
                 IdTipoDocumentoSunat: parseInt(e.target.value),
-                tipoDoc: this.state.dataTipoDocumentoSunat.find(t => String(t.IdTipoDocumentoSunat) === String(e.target.value))
+                tipoDoc: tipoDoc,
+                nroSerie: dataSerie.serie,
+                NroDocumentoSunat: dataSerie.num
             }
         });
 
