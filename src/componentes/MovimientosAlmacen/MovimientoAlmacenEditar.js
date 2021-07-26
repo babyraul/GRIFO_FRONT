@@ -822,7 +822,6 @@ class MovimientoAlmacenEditar extends React.Component {
                     dataListaProveedores={this.state.dataListaProveedores}
                     form={this.state.form}
                     prod={this.state.prod}
-                    tipoDoc={this.state.tipoDoc}
                     handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
                     handleClickNuevoProveedor={this.handleClickNuevoProveedor}
                     handleClickBuscarProveedor={this.handleClickBuscarProveedor}

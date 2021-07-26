@@ -51,7 +51,7 @@ class MovimientoAlmacenForm extends React.Component {
     }
 
     searchProducts(search) {
-        const tipoDoc = this.props.tipoDoc;
+        const tipoDoc = this.props.form.tipoDoc;
         return new Promise((resolve, reject) => {
             fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}&search=${search}`)
                 .then(r => r.json())
@@ -81,6 +81,8 @@ class MovimientoAlmacenForm extends React.Component {
             serie: infoSerie && this.props.accion !== "Editar" ? infoSerie[1] : this.props.form.nroSerie,
             num: infoSerie && this.props.accion !== "Editar" ? Number(infoSerie[2]) + 1 : this.props.form.NroDocumentoSunat
         }
+
+        const isEgreso = String(this.props.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA);
 
         return (
             <div>
@@ -320,76 +322,72 @@ class MovimientoAlmacenForm extends React.Component {
                             </div>
 
                             <div className="form-row mt-3">
-                                {
-                                    String(this.props.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.INGRESO)
-                                        ? (
-                                            <>
-                                                <div className="col-sm">
-                                                    <label>Precio x UND ($) sin IGV</label>
-                                                    <input
-                                                        className="form-control form-control-sm"
-                                                        name="precioUnidadDolar"
-                                                        min={0}
-                                                        max={10000}
-                                                        step={1}
-                                                        type="number"
-                                                        onClick={e => e.target.select()}
-                                                        onChange={e => this.props.handleChangePrecioUnidadDolar(e.target.value)}
-                                                        value={decimalAdjust('floor', precioUnidadDolar, -6)}
-                                                    />
-                                                </div>
 
-                                                {this.props.showPrecioSolIgv ? (
-                                                    <div className="col-sm">
-                                                        <label>Precio x UND ($) con IGV</label>
-                                                        <input
-                                                            className="form-control form-control-sm"
-                                                            min={0}
-                                                            max={10000}
-                                                            step={1}
-                                                            type="number"
-                                                            onClick={e => e.target.select()}
-                                                            onChange={e => this.props.handleChangePrecioDolarIgv(e.target.value)}
-                                                            value={decimalAdjust('floor', precioUnidadDolarIgv, -6)}
-                                                        />
-                                                    </div>
-                                                ) : null}
+                                <div className="col-sm">
+                                    <label>Precio x UND ($) sin IGV</label>
+                                    <input
+                                        disabled={isEgreso}
+                                        className="form-control form-control-sm"
+                                        name="precioUnidadDolar"
+                                        min={0}
+                                        max={10000}
+                                        step={1}
+                                        type="number"
+                                        onClick={e => e.target.select()}
+                                        onChange={e => this.props.handleChangePrecioUnidadDolar(e.target.value)}
+                                        value={decimalAdjust('floor', precioUnidadDolar, -6)}
+                                    />
+                                </div>
 
-                                                <div className="col-sm">
-                                                    <label> Precio Costo sin IGV</label>
-                                                    <NumericInput
-                                                        className="form-control form-control-sm"
-                                                        name="Precio"
-                                                        min={0}
-                                                        max={10000}
-                                                        step={1}
-                                                        precision={6}
-                                                        onClick={e => e.target.select()}
-                                                        onChange={this.props.handleChangePrecio}
-                                                        value={precioCosto}
-                                                    />
-                                                </div>
+                                {this.props.showPrecioSolIgv ? (
+                                    <div className="col-sm">
+                                        <label>Precio x UND ($) con IGV</label>
+                                        <input
+                                            disabled={isEgreso}
+                                            className="form-control form-control-sm"
+                                            min={0}
+                                            max={10000}
+                                            step={1}
+                                            type="number"
+                                            onClick={e => e.target.select()}
+                                            onChange={e => this.props.handleChangePrecioDolarIgv(e.target.value)}
+                                            value={decimalAdjust('floor', precioUnidadDolarIgv, -6)}
+                                        />
+                                    </div>
+                                ) : null}
 
-                                                {this.props.showPrecioSolIgv ? (
-                                                    <div className="col-sm">
-                                                        <label>Precio costo con IGV</label>
-                                                        <NumericInput
-                                                            className="form-control form-control-sm"
-                                                            min={0}
-                                                            max={10000}
-                                                            step={1}
-                                                            onChange={this.props.handleChangePrecioIgv}
-                                                            precision={6}
-                                                            onClick={e => e.target.select()}
-                                                            value={precioCostoIgv}
-                                                        />
-                                                    </div>
-                                                ) : null}
+                                <div className="col-sm">
+                                    <label> Precio Costo sin IGV</label>
+                                    <NumericInput
+                                        disabled={isEgreso}
+                                        className="form-control form-control-sm"
+                                        name="Precio"
+                                        min={0}
+                                        max={10000}
+                                        step={1}
+                                        precision={6}
+                                        onClick={e => e.target.select()}
+                                        onChange={this.props.handleChangePrecio}
+                                        value={precioCosto}
+                                    />
+                                </div>
 
-                                            </>
-
-                                        ) : null
-                                }
+                                {this.props.showPrecioSolIgv ? (
+                                    <div className="col-sm">
+                                        <label>Precio costo con IGV</label>
+                                        <NumericInput
+                                            disabled={isEgreso}
+                                            className="form-control form-control-sm"
+                                            min={0}
+                                            max={10000}
+                                            step={1}
+                                            onChange={this.props.handleChangePrecioIgv}
+                                            precision={6}
+                                            onClick={e => e.target.select()}
+                                            value={precioCostoIgv}
+                                        />
+                                    </div>
+                                ) : null}
 
                                 <div className="col-sm">
                                     <label> Cantidad</label>
