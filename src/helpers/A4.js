@@ -363,7 +363,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     totalesTittleSection.write(totalesTitle);
     totalesMontoSection.write(totales);
 
-    const finalA4 = totalesMontoSection.endY - 2;
+    const finalA4 = totalesMontoSection.endY - 10;
 
     if (Venta.IdTipoDocumentoSunat === VALE) {
         const NoValidoStyle = new Style(10, "bold", 1);
