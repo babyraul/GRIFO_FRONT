@@ -79,7 +79,7 @@ class MovimientoAlmacenForm extends React.Component {
 
         let dataSerie = {
             serie: infoSerie ? infoSerie[1] : this.props.form.nroSerie,
-            num: infoSerie ? infoSerie[2] : this.props.form.NroDocumentoSunat
+            num: infoSerie ? Number(infoSerie[2]) + 1 : this.props.form.NroDocumentoSunat
         }
 
         return (
@@ -231,7 +231,7 @@ class MovimientoAlmacenForm extends React.Component {
                                            onChange={this.props.handleChangeForm}
                                            type="text"
                                            min="1"
-                                           disabled={!this.props.tipoDoc.canEditSerie}
+                                           disabled={this.props.tipoDoc.canEditSerie}
                                            value={dataSerie.serie}
                                     />
                                 </div>
@@ -243,7 +243,7 @@ class MovimientoAlmacenForm extends React.Component {
                                            className="form-control"
                                            onChange={this.props.handleChangeForm}
                                            type="text"
-                                           disabled={!this.props.tipoDoc.canEditSerie}
+                                           disabled={this.props.tipoDoc.canEditSerie}
                                            value={dataSerie.num}
                                     />
                                 </div>

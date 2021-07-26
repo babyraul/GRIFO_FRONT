@@ -125,23 +125,24 @@ class MovimientoAlmacenEditar extends React.Component {
                     tipoDoc: data[0]
                 }
             });
+            await this.listaTipoTransaccion(data[0].IdTipoDocumentoSunat)
         }
     }
 
-    listaTipoTransaccion = async (id) => {
-        this.setState({loading: true, error: null});
+    listaTipoTransaccion = async (idTipoDoc) => {
+        const idTipoMovAlmacen = this.state.form.IdTipoMovimientoAlmacen;
         try {
-            const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${id}`);
+            const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${idTipoDoc}?idTipoMovAlmacen=${idTipoMovAlmacen}`);
             const data = await response.json();
             if (data) {
                 this.setState({
                     dataTipoTransaccion: data[1],
                     form: {
                         ...this.state.form,
-                        IdTipoTransaccionAlmacen: data[1][0].IdTipoTransaccionAlmacen,
-                        EsCompraLocal: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2,
-                        IdOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.IdOrdenCompra : null,
-                        NroOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.NroOrdenCompra : null,
+                        IdTipoTransaccionAlmacen: data[1].length ? data[1][0].IdTipoTransaccionAlmacen : null,
+                        EsCompraLocal: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2,
+                        IdOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.IdOrdenCompra : null,
+                        NroOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.NroOrdenCompra : null,
                     }
                 });
             } else {
@@ -508,6 +509,7 @@ class MovimientoAlmacenEditar extends React.Component {
             }
         });
 
+        this.listaTipoTransaccion(e.target.value)
         this.setTipoDoc(parseInt(e.target.value));
     }
 
