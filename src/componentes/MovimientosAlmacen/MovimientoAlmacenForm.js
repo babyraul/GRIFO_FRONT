@@ -19,7 +19,7 @@ import {
 } from '../Plantillas/Botones'
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
-import {decimalAdjust} from "../../Global";
+import {decimalAdjust, ID_TIPO_MOV_ALMACEN, TIPO_MOV_ALMACEN} from "../../Global";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {isNumber} from "../../helpers/utils";
 
@@ -167,7 +167,6 @@ class MovimientoAlmacenForm extends React.Component {
                                            type="text"
                                            min="1"
                                            disabled={this.props.form.tipoDoc ? this.props.form.tipoDoc.canEditSerie : true}
-                                           readOnly={this.props.form.tipoDoc ? this.props.form.tipoDoc.canEditSerie : true}
                                            value={dataSerie.serie}
                                     />
                                 </div>
@@ -180,7 +179,6 @@ class MovimientoAlmacenForm extends React.Component {
                                            onChange={this.props.handleChangeForm}
                                            type="text"
                                            disabled={this.props.form.tipoDoc ? this.props.form.tipoDoc.canEditSerie : true}
-                                           readOnly={this.props.form.tipoDoc ? this.props.form.tipoDoc.canEditSerie : true}
                                            value={dataSerie.num}
                                     />
                                 </div>
@@ -322,67 +320,77 @@ class MovimientoAlmacenForm extends React.Component {
                             </div>
 
                             <div className="form-row mt-3">
-                                <div className="col-sm">
-                                    <label>Precio x UND ($) sin IGV</label>
-                                    <input
-                                        className="form-control form-control-sm"
-                                        name="precioUnidadDolar"
-                                        min={0}
-                                        max={10000}
-                                        step={1}
-                                        type="number"
-                                        onClick={e => e.target.select()}
-                                        onChange={e => this.props.handleChangePrecioUnidadDolar(e.target.value)}
-                                        value={decimalAdjust('floor', precioUnidadDolar, -6)}
-                                    />
-                                </div>
+                                {
+                                    String(this.props.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.INGRESO)
+                                        ? (
+                                            <>
+                                                <div className="col-sm">
+                                                    <label>Precio x UND ($) sin IGV</label>
+                                                    <input
+                                                        className="form-control form-control-sm"
+                                                        name="precioUnidadDolar"
+                                                        min={0}
+                                                        max={10000}
+                                                        step={1}
+                                                        type="number"
+                                                        onClick={e => e.target.select()}
+                                                        onChange={e => this.props.handleChangePrecioUnidadDolar(e.target.value)}
+                                                        value={decimalAdjust('floor', precioUnidadDolar, -6)}
+                                                    />
+                                                </div>
 
-                                {this.props.showPrecioSolIgv ? (
-                                    <div className="col-sm">
-                                        <label>Precio x UND ($) con IGV</label>
-                                        <input
-                                            className="form-control form-control-sm"
-                                            min={0}
-                                            max={10000}
-                                            step={1}
-                                            type="number"
-                                            onClick={e => e.target.select()}
-                                            onChange={e => this.props.handleChangePrecioDolarIgv(e.target.value)}
-                                            value={decimalAdjust('floor', precioUnidadDolarIgv, -6)}
-                                        />
-                                    </div>
-                                ) : null}
+                                                {this.props.showPrecioSolIgv ? (
+                                                    <div className="col-sm">
+                                                        <label>Precio x UND ($) con IGV</label>
+                                                        <input
+                                                            className="form-control form-control-sm"
+                                                            min={0}
+                                                            max={10000}
+                                                            step={1}
+                                                            type="number"
+                                                            onClick={e => e.target.select()}
+                                                            onChange={e => this.props.handleChangePrecioDolarIgv(e.target.value)}
+                                                            value={decimalAdjust('floor', precioUnidadDolarIgv, -6)}
+                                                        />
+                                                    </div>
+                                                ) : null}
 
-                                <div className="col-sm">
-                                    <label> Precio Costo sin IGV</label>
-                                    <NumericInput
-                                        className="form-control form-control-sm"
-                                        name="Precio"
-                                        min={0}
-                                        max={10000}
-                                        step={1}
-                                        precision={6}
-                                        onClick={e => e.target.select()}
-                                        onChange={this.props.handleChangePrecio}
-                                        value={precioCosto}
-                                    />
-                                </div>
+                                                <div className="col-sm">
+                                                    <label> Precio Costo sin IGV</label>
+                                                    <NumericInput
+                                                        className="form-control form-control-sm"
+                                                        name="Precio"
+                                                        min={0}
+                                                        max={10000}
+                                                        step={1}
+                                                        precision={6}
+                                                        onClick={e => e.target.select()}
+                                                        onChange={this.props.handleChangePrecio}
+                                                        value={precioCosto}
+                                                    />
+                                                </div>
 
-                                {this.props.showPrecioSolIgv ? (
-                                    <div className="col-sm">
-                                        <label>Precio costo con IGV</label>
-                                        <NumericInput
-                                            className="form-control form-control-sm"
-                                            min={0}
-                                            max={10000}
-                                            step={1}
-                                            onChange={this.props.handleChangePrecioIgv}
-                                            precision={6}
-                                            onClick={e => e.target.select()}
-                                            value={precioCostoIgv}
-                                        />
-                                    </div>
-                                ) : null}
+                                                {this.props.showPrecioSolIgv ? (
+                                                    <div className="col-sm">
+                                                        <label>Precio costo con IGV</label>
+                                                        <NumericInput
+                                                            className="form-control form-control-sm"
+                                                            min={0}
+                                                            max={10000}
+                                                            step={1}
+                                                            onChange={this.props.handleChangePrecioIgv}
+                                                            precision={6}
+                                                            onClick={e => e.target.select()}
+                                                            value={precioCostoIgv}
+                                                        />
+                                                    </div>
+                                                ) : null}
+
+                                            </>
+
+                                        ) : null
+                                }
+
                                 <div className="col-sm">
                                     <label> Cantidad</label>
                                     <NumericInput
@@ -397,6 +405,8 @@ class MovimientoAlmacenForm extends React.Component {
                                         value={this.props.form.Cantidad}
                                     />
                                 </div>
+
+
                                 <div className="col-sm mt-4">
                                     <BotonAddPequeño
                                         title="agregar item"

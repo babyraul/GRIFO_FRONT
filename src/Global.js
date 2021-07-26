@@ -280,3 +280,8 @@ export function convertStrToJson(str) {
 }
 
 export const AFECTACION_ICBPER_ID = '19';
+
+export const ID_TIPO_MOV_ALMACEN = {
+    INGRESO: 1,
+    SALIDA: 2
+};
