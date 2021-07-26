@@ -29,7 +29,8 @@ export default class Cotizaciones extends React.Component {
             extImg: 'png',
             showEmailModal: false,
             selectedCot: {},
-            email: ""
+            email: "",
+            cuentasBancarias: [],
         }
 
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -39,11 +40,22 @@ export default class Cotizaciones extends React.Component {
         this.onPrintTicket = this.onPrintTicket.bind(this);
         this.onCloseModal = this.onCloseModal.bind(this);
         this.sendEmail = this.sendEmail.bind(this);
+        this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
     }
 
     componentDidMount() {
+        this.fetchCuentasBancarias();
         this.fetchCotizaciones();
     }
+
+    async fetchCuentasBancarias() {
+        this.setState({isLoading: true});
+        let res = await fetch('/api/cuentas/');
+        if (res.ok)
+            this.setState({cuentasBancarias: await res.json()})
+        this.setState({isLoading: false});
+    }
+
 
     searchClients(query) {
         return new Promise((resolve, reject) => {
@@ -92,7 +104,7 @@ export default class Cotizaciones extends React.Component {
     async onPrintPdf(cotizacion) {
         this.setState({isLoading: true})
         const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
-        await printA4(detsProd, venta, this.state.extImg);
+        await printA4(detsProd, venta, this.state.extImg, this.state.cuentasBancarias);
         this.setState({isLoading: false})
     }
 
@@ -154,6 +166,8 @@ export default class Cotizaciones extends React.Component {
             IVAP: 0,
             DescuentoTotal: 0,
             TotalRedondeo: totales.total,
+            infoCotizaciones: ["Esta cotización es válida hasta agotar stock.",
+                "Los precios pueden cambiar sin previo aviso."]
         }
 
         return [venta, detsProd];

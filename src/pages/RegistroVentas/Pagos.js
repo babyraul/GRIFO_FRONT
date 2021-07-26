@@ -76,6 +76,7 @@ class Pagos extends Component {
             infoCuotasCredito: {},
             extImg: 'png',
             creditoSelected: false,
+            cuentasBancarias: [],
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -103,9 +104,17 @@ class Pagos extends Component {
         this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
         this.onKeyUpModalCuotasCredito = this.onKeyUpModalCuotasCredito.bind(this);
         this.onAceptarCuotasCredito = this.onAceptarCuotasCredito.bind(this);
-
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
         this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
+        this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
+    }
+
+    async fetchCuentasBancarias() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cuentas/');
+        if (res.ok)
+            this.setState({cuentasBancarias: await res.json()})
+        this.setState({loading: false});
     }
 
     decimalAdjust(type, value, exp) {
@@ -175,6 +184,7 @@ class Pagos extends Component {
     async componentDidMount() {
         await this.verificarTurno();
         await this.consultarConfiguracioImprimeA4();
+        await this.fetchCuentasBancarias();
         if (this.state.IdTurno !== null) {
             const IdPreventa = this.state.IdPreventa;
             await this.getPreventa(IdPreventa);
@@ -499,7 +509,7 @@ class Pagos extends Component {
             `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
         );
         const dataCorreo = await response.json();
-        var docpdf = await crearDocPDF(DetalleVenta, Venta, this.state.extImg);
+        var docpdf = await crearDocPDF(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
         await enviaremail(dataCorreo.data[0], docpdf);
     }
 
@@ -594,7 +604,7 @@ class Pagos extends Component {
                     ]);
 
                     if (this.state.ImprimirA4.Estado === 1) {
-                        await printA4(DetalleVenta, Venta, this.state.extImg);
+                        await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
                         this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);
@@ -611,7 +621,7 @@ class Pagos extends Component {
                     ]);
 
                     if (this.state.ImprimirA4.Estado === 1) {
-                        await printA4(DetalleVenta, Venta, this.state.extImg);
+                        await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
                         this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);

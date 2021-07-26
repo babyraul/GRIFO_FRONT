@@ -7,7 +7,7 @@ import moment from "moment";
 import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales";
 import printBlob from "./printBlob";
 
-export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
+export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) {
 
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
@@ -17,6 +17,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
             Descuento: producto.Descuento
         }
     })
+
 
     let doc = new jsPDF({});
 
@@ -145,6 +146,57 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
         ],
         theme: "plain"
     });
+
+
+    if (cuentasBancarias.length) {
+        const cuentasY = doc.autoTable.previous.finalY + 2;
+        const cuentasSection = new Section(
+            doc,
+            10,
+            cuentasY + 1,
+            clienteStyle,
+            110
+        )
+        cuentasSection.write(`CUENTAS: ${Venta.Empresa.toUpperCase()}`)
+
+        const startCuentasYTabla = cuentasY + 4;
+        doc.autoTable({
+            body: cuentasBancarias,
+            bodyStyles: {fontSize: 7},
+            headStyles: {fontSize: 7},
+            startY: startCuentasYTabla,
+            margin: {
+                right: 10,
+                left: 10,
+                bottom: 10
+            },
+            styles: {
+                lineWidth: 0.1,
+                tableWidth: "auto",
+                cellWidth: "auto",
+            },
+            PageBreak: "avoid",
+            columns: [
+                {header: "BANCO", dataKey: "banco"},
+                {header: "MONEDA", dataKey: "moneda"},
+                {header: "CUENTAS/CORRIENTES", dataKey: "numCuentaCorriente"},
+                {header: "CUENTAS INTERBANCARIAS", dataKey: "numCuentaInterbancaria"},
+            ],
+            theme: "plain"
+        })
+    }
+
+    if (Venta.infoCotizaciones) {
+        const cuentasY = doc.autoTable.previous.finalY + 2;
+        const cuentasSection = new Section(
+            doc,
+            10,
+            cuentasY + 1,
+            clienteStyle,
+            110
+        )
+        Venta.infoCotizaciones.forEach(c => cuentasSection.write(`* ${c}`))
+    }
 
     let finalTable = doc.autoTable.previous.finalY;
 
@@ -322,8 +374,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     return doc;
 }
 
-const printA4 = async (DetallesVenta, Venta, extImg = 'png') => {
-    const doc = await crearDocPDF(DetallesVenta, Venta, extImg)
+const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) => {
+    const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
     doc.autoPrint();
     const bloburl = doc.output("bloburl");
     printBlob(bloburl)
