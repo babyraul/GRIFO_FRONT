@@ -141,6 +141,10 @@ export function getConfExcelForMovReport(data) {
                     width: {wpx: 150}
                 },
                 {
+                    title: `TIPO DOC`,
+                    width: {wpx: 150}
+                },
+                {
                     title: `TIPO DE CAMBIO `,
                     width: {wpx: 80}
                 },
@@ -177,6 +181,12 @@ export function getConfExcelForMovReport(data) {
                     },
                     {
                         value: row.NroDocumentoSunat || "Sin número",
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.TipoDocumento || "Sin doc",
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }

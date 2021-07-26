@@ -74,7 +74,8 @@ class Pagos extends Component {
             Redondeo: 0,
             showModalCuotasCredito: false,
             infoCuotasCredito: {},
-            extImg: 'png'
+            extImg: 'png',
+            creditoSelected: false,
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -319,13 +320,20 @@ class Pagos extends Component {
 
     async removePago(Index) {
         let Pagos = [...this.state.Pagos];
-        if (Pagos[Index].IdTipoPago == 1)
+
+
+        if (Pagos[Index].IdTipoPago === 1)
             this.setState({
                 PagoEfectivoUnico: !this.state.PagoEfectivoUnico
             })
         Pagos.splice(Index, 1);
+
+        let credits = Pagos.filter(p => p.IdTipoPago === PAGO_CREDITO);
+
         this.setState({
             Pagos: Pagos,
+            creditoSelected: credits.length > 0,
+
         });
         await this.setTotalPagado(Pagos);
     }
@@ -932,6 +940,7 @@ class Pagos extends Component {
             infoCuotasCredito: data,
             showModalCuotasCredito: false,
             PagoEfectivoUnico: pagoEfectivoUnico,
+            creditoSelected: true,
             Pagos: [
                 ...this.state.Pagos,
                 ...pagos

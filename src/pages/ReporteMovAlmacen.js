@@ -149,6 +149,16 @@ export default class ReporteMovAlmacen extends React.Component {
                                             filterAll: true
                                         },
                                         {
+                                            Header: "TipoDocumento",
+                                            id: "TipoDocumento",
+                                            headerClassName: "",
+                                            width: 55,
+                                            accessor: d => d.TipoDocumento,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["TipoDocumento"]}),
+                                            filterAll: true
+                                        },
+                                        {
                                             Header: "Unidad de Medida",
                                             id: "unidad",
                                             headerClassName: "",

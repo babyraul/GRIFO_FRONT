@@ -32,6 +32,7 @@ function getDetallesPago(
     return Pagos.map((pago, index) => {
         return (
             <DetallePago
+                key={`pay_${index}`}
                 IdTipoPago={pago.IdTipoPago}
                 Monto={pago.Monto}
                 Referencia={pago.Referencia}
@@ -57,6 +58,9 @@ function getDetallesPago(
 }
 
 const PagosUI = props => {
+
+    let disableCredit = props.Pagos.length ? props.Pagos.find(p => p.IdTipoPago !== PAGO_CREDITO) : false;
+
     return (
         <>
             <div className="pagos__container" tabIndex="-1">
@@ -245,7 +249,7 @@ const PagosUI = props => {
                                     data-placement="bottom"
                                     title="Efectivo"
                                     tabIndex="1"
-                                    disabled={props.PagoEfectivoUnico}
+                                    disabled={props.PagoEfectivoUnico || props.creditoSelected}
                                     autoFocus
                                 />
                             </div>
@@ -258,6 +262,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Mastercard"
+                                    disabled={props.creditoSelected}
                                     tabIndex="1"
                                 />
                             </div>
@@ -269,6 +274,7 @@ const PagosUI = props => {
                                     onClick={props.handleTipoPago(VISA)}
                                     data-toggle="tooltip"
                                     data-placement="bottom"
+                                    disabled={props.creditoSelected}
                                     title="Visa"
                                     tabIndex="1"
                                 />
@@ -282,6 +288,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="American Express"
+                                    disabled={props.creditoSelected}
                                     tabIndex="1"
                                 />
                             </div>
@@ -294,6 +301,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Otros métodos de pago"
+                                    disabled={props.creditoSelected}
                                     tabIndex="1"
                                 />
                             </div>
@@ -306,6 +314,7 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Crédito"
+                                    disabled={disableCredit}
                                     tabIndex="1"
                                 />
                             </div>
