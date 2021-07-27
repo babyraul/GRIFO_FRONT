@@ -7,6 +7,7 @@ import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calc
 import {calcularTotales, COD_TIPO_AFECTACION, decimalAdjust, EXONERADA, INAFECTA} from "../../Global";
 import {isNumber} from "../../helpers/utils";
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import moment from "moment";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -316,10 +317,9 @@ class MovimientoAlmacenEditar extends React.Component {
                 body: JSON.stringify({
                     IdMovimientoAlmacen: 1,
                     Numero: '',
-                    FechaRegistro: this.formatDate(this.state.form.FechaActual, 'yyyy-mm-dd'),
-                    FechaMovimiento: this.formatDate(this.state.form.FechaMovimiento, 'yyyy-mm-dd'),
+                    FechaRegistro: moment(this.state.form.FechaActual).format('YYYY-MM-DD'),
+                    FechaMovimiento: moment(this.state.form.FechaMovimiento).format('YYYY-MM-DD'),
                     Glosa: this.state.form.Glosa,
-                    IdTipoTransaccionAlmacen: this.state.form.IdTipoTransaccionAlmacen,
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
                     NroDocumentoSunat: `${this.state.form.nroSerie}-${this.state.form.NroDocumentoSunat}`,
@@ -328,7 +328,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     Estado: this.state.form.Estado,
                     IdProveedor: this.state.form.IdProveedor,
                     tipoCambio: Number(this.state.form.tipoCambio),
-                    idCce: infoSerie ? infoSerie[0] : infoSerie
+                    idCce: infoSerie ? infoSerie[0] : infoSerie,
+                    idTipoMov: this.state.form.IdTipoMovimientoAlmacen
                 })
             };
             const response = await fetch(`/api/movimientosalmacen/add/`, config);
@@ -376,19 +377,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     }
 
-    formatDate = (date, formatstring) => {
-        ////debugger
-        switch (formatstring) {
-            case 'dd-mm-yyyy':
-                return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
-            case 'yyyy-mm-dd':
-                return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-            default:
-                return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
-            // code block
-        }
-    }
-
     actualizarMovimientoAlmacen = async () => {
         try {
             const config = {
@@ -399,16 +387,16 @@ class MovimientoAlmacenEditar extends React.Component {
                 },
                 body: JSON.stringify({
                     IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
-                    FechaMovimiento: this.formatDate(this.state.form.FechaMovimiento, 'yyyy-mm-dd'),
+                    FechaMovimiento: moment(this.state.form.FechaMovimiento).format('YYYY-MM-DD'),
                     Glosa: this.state.form.Glosa,
-                    IdTipoTransaccionAlmacen: this.state.form.IdTipoTransaccionAlmacen,
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
                     NroDocumentoSunat: `${this.state.form.nroSerie}-${this.state.form.NroDocumentoSunat}`,
                     IdOrdenCompra: this.state.form.IdOrdenCompra,
                     NroOrdenCompra: this.state.form.NroOrdenCompra,
                     IdProveedor: this.state.form.IdProveedor,
-                    tipoCambio: Number(this.state.form.tipoCambio)
+                    tipoCambio: Number(this.state.form.tipoCambio),
+                    idTipoMov: this.state.form.IdTipoMovimientoAlmacen
                 })
             };
             let idMovAlmacen = this.state.form.IdMovimientoAlmacen;
@@ -472,16 +460,13 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeTipoTransaccion = async (e) => {
-        // Si es Compra Local, IdTipoTransaccionAlmacen = 1
         this.setState({
             form: {
                 ...this.state.form,
                 IdTipoTransaccionAlmacen: parseInt(e.target.value),
-                EsCompraLocal: parseInt(e.target.value) === 2 ? true : false,
+                EsCompraLocal: parseInt(e.target.value) === 2,
                 IdOrdenCompra: parseInt(e.target.value) === 2 ? this.state.form.IdOrdenCompra : null,
                 NroOrdenCompra: parseInt(e.target.value) === 2 ? this.state.form.NroOrdenCompra : null,
-
-
             }
         });
     }
@@ -674,6 +659,7 @@ class MovimientoAlmacenEditar extends React.Component {
         } else {
             try {
                 const prod = this.state.prod;
+                console.log("prod ", prod)
                 console.log("this.state.form.Precio ", this.state.form.Precio)
                 const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
                 const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
@@ -697,7 +683,8 @@ class MovimientoAlmacenEditar extends React.Component {
                         Cantidad: this.state.form.Cantidad,
                         Precio: precio,
                         precioUnidadDolar: precioDolar,
-                        Total: (this.state.form.Cantidad * precio).toFixed(6)
+                        Total: (this.state.form.Cantidad * precio).toFixed(6),
+                        idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen
                     })
                 };
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
