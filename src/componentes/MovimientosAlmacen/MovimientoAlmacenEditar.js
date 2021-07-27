@@ -655,38 +655,39 @@ class MovimientoAlmacenEditar extends React.Component {
                 icon: 'error'
             })
         } else {
-            try {
-                const prod = this.state.prod;
-                console.log("prod ", prod)
-                console.log("this.state.form.Precio ", this.state.form.Precio)
-                const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
-                const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
-                console.log("precio ", precio);
-                const config = {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        IdDetalleMovimientosAlmacen: "1",
-                        FechaCaducidad: null,
-                        IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
-                        IdProducto: this.state.form.IdProducto,
-                        IdLote: this.state.form.IdLote,
-                        IdPresentacion: this.state.form.IdPresentacion,
-                        IdUnidad: this.state.form.IdUnidad,
-                        IdStock: this.state.form.IdStock,
-                        Cantidad: this.state.form.Cantidad,
-                        Precio: precio,
-                        precioUnidadDolar: precioDolar,
-                        Total: (this.state.form.Cantidad * precio).toFixed(6),
-                        idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen
-                    })
-                };
-                const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
-                const rpta = await response.json();
+            const prod = this.state.prod;
+            console.log("this.state.form.Precio ", this.state.form.Precio)
+            const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
+            const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
+
+            console.log("precio ", precio);
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdDetalleMovimientosAlmacen: "1",
+                    FechaCaducidad: null,
+                    IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
+                    IdProducto: this.state.form.IdProducto,
+                    IdLote: this.state.form.IdLote,
+                    IdPresentacion: this.state.form.IdPresentacion,
+                    IdUnidad: this.state.form.IdUnidad,
+                    IdStock: this.state.form.IdStock,
+                    Cantidad: this.state.form.Cantidad,
+                    Precio: precio,
+                    precioUnidadDolar: precioDolar,
+                    Total: (this.state.form.Cantidad * precio).toFixed(6),
+                    idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen
+                })
+            };
+            const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
+            const rpta = await response.json();
+
+            if (response.ok) {
                 if (rpta[0][0][0].estado === 'Insertado') {
                     this.setState({activeItems: true, prod: null})
                     await this.listaDetalleMovimientoAlmacen()
@@ -702,9 +703,8 @@ class MovimientoAlmacenEditar extends React.Component {
                         icon: 'error'
                     })
                 }
-
-            } catch (error) {
-                console.error(error.message)
+            } else {
+                notificarError(rpta.msg)
             }
         }
     };
