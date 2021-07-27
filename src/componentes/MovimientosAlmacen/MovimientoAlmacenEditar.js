@@ -641,7 +641,7 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleAgregarItem = async () => {
-        if (!this.state.form.IdProducto) {
+        if (!this.state.form.IdProducto && !this.state.prod) {
             swal({
                 title: 'Atención...! ',
                 text: `Elija un Producto...`,
