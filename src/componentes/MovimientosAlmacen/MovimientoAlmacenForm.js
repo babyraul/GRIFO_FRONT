@@ -75,7 +75,7 @@ class MovimientoAlmacenForm extends React.Component {
         let precioUnidadDolar = this.props.form.precioUnidadDolar;
         let precioUnidadDolarIgv = this.props.form.precioIgvDolar;
 
-        let tipoDoc  = this.props.form.tipoDoc;
+        let tipoDoc = this.props.form.tipoDoc;
 
         let infoSerie = tipoDoc && tipoDoc.datosSerie ? tipoDoc.datosSerie.split(",") : null;
 
@@ -399,6 +399,7 @@ class MovimientoAlmacenForm extends React.Component {
                                             value={this.props.form.IdTipoTransaccionAlmacen}
                                             onChange={this.props.handleChangeTipoTransaccion}
                                     >
+                                        <option key={"opt_null_tipo_transaccion"} value="">Seleccionar</option>
                                         {this.props.dataTipoTransaccion.map(item => {
                                             return (
                                                 <option key={item.IdTipoTransaccionAlmacen}

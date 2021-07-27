@@ -126,8 +126,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     tipoDoc: this.props.accion === "Editar" ? data.find(d => String(d.IdTipoDocumentoSunat) === String(this.state.form.IdTipoDocumentoSunat)) : data[0]
                 }
             });
-            await this.listaTipoTransaccion(this.props.accion === "Editar" ?
-                this.state.form.IdTipoDocumentoSunat : data[0].IdTipoDocumentoSunat)
+            await this.listaTipoTransaccion(data[0].IdTipoDocumentoSunat)
         }
     }
 
@@ -141,7 +140,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     dataTipoTransaccion: data[1],
                     form: {
                         ...this.state.form,
-                        IdTipoTransaccionAlmacen: data[1].length && this.props.accion !== "Editar" ? data[1][0].IdTipoTransaccionAlmacen : this.state.form.IdTipoTransaccionAlmacen,
+                        IdTipoTransaccionAlmacen: data[1].length ? data[1][0].IdTipoTransaccionAlmacen : "",
                         EsCompraLocal: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2,
                         IdOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 && this.props.accion !== "Editar" ? this.state.form.IdOrdenCompra : null,
                         NroOrdenCompra: data[1].length && parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 && this.props.accion !== "Editar" ? this.state.form.NroOrdenCompra : null,
@@ -237,7 +236,6 @@ class MovimientoAlmacenEditar extends React.Component {
                     NroMA: obj[1][0].Numero,
                     FechaMovimiento: new Date(obj[1][0].FechaMovimiento + "T00:00:00.000-05:00"),
                     IdTipoMovimientoAlmacen: obj[1][0].IdTipoMovimientoAlmacen,
-                    IdTipoTransaccionAlmacen: obj[1][0].IdTipoTransaccionAlmacen,
                     IdAlmacen: obj[1][0].IdAlmacen,
                     IdTipoDocumentoSunat: obj[1][0].IdTipoDocumentoSunat,
                     NroDocumentoSunat: nroDoc,
