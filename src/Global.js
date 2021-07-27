@@ -285,3 +285,7 @@ export const ID_TIPO_MOV_ALMACEN = {
     INGRESO: 1,
     SALIDA: 2
 };
+
+export const ID_TIPO_TRANSACCION = {
+    ID_BONIFICACION: 7
+}

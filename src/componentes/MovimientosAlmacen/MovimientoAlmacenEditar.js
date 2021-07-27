@@ -4,10 +4,18 @@ import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
 import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
-import {calcularTotales, COD_TIPO_AFECTACION, decimalAdjust, EXONERADA, INAFECTA} from "../../Global";
+import {
+    calcularTotales,
+    COD_TIPO_AFECTACION,
+    decimalAdjust,
+    EXONERADA,
+    ID_TIPO_TRANSACCION,
+    INAFECTA
+} from "../../Global";
 import {isNumber} from "../../helpers/utils";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
+import _ from "lodash";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -126,7 +134,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     tipoDoc: this.props.accion === "Editar" ? data.find(d => String(d.IdTipoDocumentoSunat) === String(this.state.form.IdTipoDocumentoSunat)) : data[0]
                 }
             });
-            await this.listaTipoTransaccion(data[0].IdTipoDocumentoSunat)
+            await this.listaTipoTransaccion(this.props.accion === "Editar" ? this.state.form.IdTipoDocumentoSunat : data[0].IdTipoDocumentoSunat)
         }
     }
 
@@ -641,7 +649,9 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleAgregarItem = async () => {
-        if (!this.state.form.IdProducto && !this.state.prod) {
+        const prod = this.state.prod;
+
+        if (!this.state.form.IdProducto || _.isNull(prod)) {
             swal({
                 title: 'Atención...! ',
                 text: `Elija un Producto...`,
@@ -656,12 +666,9 @@ class MovimientoAlmacenEditar extends React.Component {
             })
         } else {
 
-            const prod = this.state.prod;
-            console.log("this.state.form.Precio ", this.state.form.Precio)
             const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
             const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
-            console.log("precio ", precio);
             const config = {
                 method: 'POST',
                 headers: {
@@ -678,9 +685,9 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdUnidad: this.state.form.IdUnidad,
                     IdStock: this.state.form.IdStock,
                     Cantidad: this.state.form.Cantidad,
-                    Precio: precio,
-                    precioUnidadDolar: precioDolar,
-                    Total: (this.state.form.Cantidad * precio).toFixed(6),
+                    Precio: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precio,
+                    precioUnidadDolar: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precioDolar,
+                    Total: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : (this.state.form.Cantidad * precio).toFixed(6),
                     idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen
                 })
             };
