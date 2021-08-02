@@ -9,6 +9,7 @@ import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
+import {decimalAdjust, ESTADO_CE} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -36,7 +37,9 @@ class ReporteVentas extends Component {
             ReporteVentasSucursal: [],
             IdSucursal: -1,
             FiltrarSucursal: false,
-            user: {}
+            user: {},
+            totalAceptados: 0,
+            totalAnulados: 0
         };
 
         this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -120,16 +123,19 @@ class ReporteVentas extends Component {
         });
     }
 
-
     async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
         try {
             const response = await fetch(
                 `/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`
             );
             const ReporteVentasSucursal = await response.json();
+            const datos = ReporteVentasSucursal.respuesta;
+
             this.setState({
-                ReporteVentasSucursal: ReporteVentasSucursal.respuesta,
-                isLoading: false
+                ReporteVentasSucursal: datos,
+                isLoading: false,
+                totalAnulados: datos.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: datos.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
@@ -430,9 +436,9 @@ class ReporteVentas extends Component {
 
                 , 130, 20)
             : doc.text(
-            ``
+                ``
 
-            , 130, 20)
+                , 130, 20)
         // console.log(this.state.ReporteVentasSucursal[0])
         // //
         this.state.TipoReporte == "Sucursal" && this.state.IdSucursal != null ?
@@ -1189,7 +1195,11 @@ class ReporteVentas extends Component {
                                 <div className="d-flex justify-content-between">
                                     <h4 className="align-self-center">
                                         {" "}
-                                        Total Ventas: {TotalVentasRango}
+                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                    </h4>
+                                    <h4 className="align-self-center">
+                                        {" "}
+                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
                                     </h4>
                                     <h4 className="align-self-center">
                                         {" "}
@@ -1301,6 +1311,7 @@ class ReporteVentas extends Component {
                                 </div>
                             </>
                         )}
+
 
                         <ReactTable
                             id="ventas"
