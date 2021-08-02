@@ -465,31 +465,31 @@ class MovimientoAlmacenLista extends React.Component {
                             }
                         },
                         {
-                            value: row.NomTipoMovimiento,
+                            value: row.NomTipoMovimiento || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Numero,
+                            value: row.Numero || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.FechaMovimiento,
+                            value: row.FechaMovimiento || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.NroDocumentoSunat,
+                            value: row.NroDocumentoSunat || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.DescTipoDocSunat,
+                            value: row.DescTipoDocSunat || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -519,7 +519,7 @@ class MovimientoAlmacenLista extends React.Component {
                             }
                         },
                         {
-                            value: row.NomTipoTransaccion,
+                            value: row.NomTipoTransaccion || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
