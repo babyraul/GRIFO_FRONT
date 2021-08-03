@@ -51,6 +51,7 @@ import $ from "jquery";
 import Noty from "noty";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import {isNumber} from "../../helpers/utils";
 
 class PreVentaEdit extends React.Component {
     constructor(props) {
@@ -1057,27 +1058,18 @@ class PreVentaEdit extends React.Component {
     DescuentoChange = async (event, item) => {
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-        const {value} = event.target;
+        const value = isNumber(event.target.value) ? event.target.value : 0;
 
         if (Number(listaItems[key].Gratuito) === 0) {
-            if (value < 0 || value === "") {
-                listaItems[key].Descuento = 0
-                listaItems[key].Total = listaItems[key].Cantidad - listaItems[key].PrecioVenta - listaItems[key].Descuento
-                this.setState({detalles: listaItems})
+            if (value <= listaItems[key].Total) {
+                listaItems[key].Descuento = value
+                listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
+                this.setState({detalles: listaItems, ItemDescuento: listaItems[key]})
                 await this.montoTotalDetalle(listaItems)
-            } else {
-                if (value <= listaItems[key].Total) {
-                    listaItems[key].Descuento = value
-                    listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - value
-                    this.setState({detalles: listaItems})
-                    await this.montoTotalDetalle(listaItems)
-                } else {
-                    notificationDescuentoMayorTotal()
-                }
-            }
-        } else {
+            } else
+                notificationDescuentoMayorTotal()
+        } else
             notificationDescuentoGratuito()
-        }
     }
 
     async onBlurDescuento(e, item) {
