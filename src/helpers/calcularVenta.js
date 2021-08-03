@@ -14,7 +14,7 @@ export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = Ta
                 if (!('PrecioConIVAP' in item)) {
                     if (!('PrecioVenta' in item)) {
                         console.warn(item);
-                        throw new Error("No hay ningún precio para calcular");
+
                     }
                     item.PrecioConIVAP = item.Tributos.includes(TRIBUTO.ICBPER)
                         ? item.PrecioVenta - TasaICBPER
@@ -136,23 +136,23 @@ export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaIC
 
     if (BaseImponible < 0) {
         console.warn(item);
-        throw new Error(`BaseImponible es negativa: ${BaseImponible}`);
+
     }
     if (ISC < 0) {
         console.warn(item);
-        throw new Error(`ISC es negativo: ${ISC}`);
+
     }
     if (IGV < 0) {
         console.warn(item);
-        throw new Error(`IGV es negativo: ${IGV}`);
+
     }
     if (IVAP < 0) {
         console.warn(item);
-        throw new Error(`IVAP es negativo: ${IVAP}`);
+
     }
     if (ICBPER < 0) {
         console.warn(item);
-        throw new Error(`ICBPER es negativo: ${ICBPER}`);
+
     }
 
     item = setPreciosYDescuento(item, TasaIGV, TasaICBPER, TasaIVAP)
@@ -194,28 +194,20 @@ export const calcularVentaNormalizada = Venta => {
 
         SumatoriaDescuentos += item.DescuentoSI;
 
-        /************************
-         * TRIBUTOS PRINCIPALES *
-         ************************/
         if (item.Tributos.includes(TRIBUTO.IGV)
             || item.Tributos.includes(TRIBUTO.IVAP)) SumatoriaGravadas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.INAFECTO)) SumatoriaInafectas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) {
             console.warn(item);
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
         } else if (item.Tributos.includes(TRIBUTO.GRATUITO)) {
             console.warn(item);
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "gratuito"`);
         } else if (item.Tributos.includes(TRIBUTO.OTROS)) {
             console.warn(item);
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
         } else if (item.Tributos.length === 0) {
             console.warn(item);
-            throw new Error(`El item no tiene tributos"`);
         } else {
             console.warn(item);
-            throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
         }
 
         SumatoriaIGV += item.IGV
@@ -279,7 +271,7 @@ export const calcularVenta = _Venta => {
         const item = {..._item};
 
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC) {
-            throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
+
         }
 
         if (!('DescuentoSI' in item)) {
