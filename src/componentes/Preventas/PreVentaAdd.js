@@ -952,7 +952,7 @@ class PreVentaAdd extends React.Component {
         const {value} = event.target;
         const variacionDescuento = value - listaItems[key].Descuento
 
-        if (listaItems[key].Gratuito === 0) {
+        if (Number(listaItems[key].Gratuito) === 0) {
             if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
                 listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento

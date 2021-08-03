@@ -1058,18 +1058,17 @@ class PreVentaEdit extends React.Component {
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
         const {value} = event.target;
-        const variacionDescuento = value - listaItems[key].Descuento
 
-        if (listaItems[key].Gratuito === 0) {
+        if (Number(listaItems[key].Gratuito) === 0) {
             if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
                 listaItems[key].Total = listaItems[key].Cantidad - listaItems[key].PrecioVenta - listaItems[key].Descuento
                 this.setState({detalles: listaItems})
                 await this.montoTotalDetalle(listaItems)
             } else {
-                if (variacionDescuento <= listaItems[key].Total) {
+                if (value <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
-                    listaItems[key].Total = listaItems[key].Cantidad - listaItems[key].PrecioVenta - value
+                    listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - value
                     this.setState({detalles: listaItems})
                     await this.montoTotalDetalle(listaItems)
                 } else {

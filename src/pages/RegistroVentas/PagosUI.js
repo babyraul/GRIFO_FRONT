@@ -156,6 +156,26 @@ const PagosUI = props => {
                                                         }
                                                     };
                                                 }
+                                            },
+                                            {
+                                                Header: "Descuento",
+                                                id: "Descuento",
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Descuento, -2)}`,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Descuento"]
+                                                    }),
+                                                filterAll: true,
+                                            },
+                                            {
+                                                Header: "Total",
+                                                id: "Total",
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Total, -2)}`,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Total"]
+                                                    }),
+                                                filterAll: true,
                                             }
                                         ]
                                     }
@@ -448,12 +468,10 @@ const PagosUI = props => {
                             onClick={props.handlePagar}
                             tabIndex="3"
                             hidden={
-                                props.detallePreventa.lenght = 0 ?
-                                    true : false
+                                !props.detallePreventa.length
                             }
                             disabled={
-                                props.TotalPagado >= props.Total && props.ClickPagar == true ?
-                                    false : true
+                                !(props.TotalPagado >= props.Total && props.ClickPagar === true)
                             }
                         >
                             PAGAR
