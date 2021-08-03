@@ -320,19 +320,19 @@ const PagosUI = props => {
                             </div>
                         </div>
                         <div className="info__input__container">
-                            <div className="input__container">
-                                <label>Descuento</label>
-                                <input
-                                    className="input"
-                                    aria-label="Soles"
-                                    placeholder="0.00"
-                                    value={props.Descuento || "0"}
-                                    onChange={props.handleDescuento}
-                                    type="number"
-                                    onFocus={e => e.target.select()}
-                                    tabIndex="0"
-                                />
-                            </div>
+                            {/*<div className="input__container">*/}
+                            {/*    <label>Descuento</label>*/}
+                            {/*    <input*/}
+                            {/*        className="input"*/}
+                            {/*        aria-label="Soles"*/}
+                            {/*        placeholder="0.00"*/}
+                            {/*        value={props.Descuento || "0"}*/}
+                            {/*        onChange={props.handleDescuento}*/}
+                            {/*        type="number"*/}
+                            {/*        onFocus={e => e.target.select()}*/}
+                            {/*        tabIndex="0"*/}
+                            {/*    />*/}
+                            {/*</div>*/}
                             <div className="input__container">
                                 <label>Vuelto</label>
                                 <input
