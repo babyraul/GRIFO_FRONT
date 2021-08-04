@@ -238,6 +238,7 @@ export default class TurnoCierre extends React.Component {
             mtoTotalOtroSis: this.state.MontoFinalOtraTarjetaSistema,
             mtoTotalCreditoSis: this.state.MontoFinalCreditoSistema,
             saldo: this.state.Saldo,
+            salidas: this.state.totales.salidas,
         };
 
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
@@ -253,7 +254,7 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
 
-        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial;
+        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial - totales.salidas
 
         if (this.state.isLoading)
             return (
