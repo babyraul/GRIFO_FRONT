@@ -446,6 +446,7 @@ export default class CrearCotizacion extends React.Component {
 
             let data = await res.json()
             item.id = data.id;
+            item.idCotizacion = this.state.cotizacionId
             let detsItem = [...this.state.detalles];
             let index = detsItem.indexOf(detsItem);
             detsItem[index] = item
