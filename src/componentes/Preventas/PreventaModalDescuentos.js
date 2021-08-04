@@ -6,6 +6,10 @@ class PreventaModalDescuentos extends React.Component {
         super(props);
     }
 
+    componentWillUnmount() {
+        this.props.onBlurDescuento(null, this.props.ItemDescuento)
+    }
+
     render() {
         const item = this.props.ItemDescuento;
         const afectsIgv = this.props.afectsIgv;
