@@ -444,7 +444,7 @@ async function TraerInfoPDF() {
     }
 }
 
-async function numeroALetras(total) {
+export async function numeroALetras(total) {
     try {
         const response = await fetch(`/api/cajas/numero-letras?total=${total}`);
         let data = await response.json();

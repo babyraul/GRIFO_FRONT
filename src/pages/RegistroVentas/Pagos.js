@@ -39,7 +39,7 @@ class Pagos extends Component {
             IdPreventa: this.props.match.params.IdPreventa,
             Pagos: [],
             TipoComprobante: null,
-            Descuento: null,
+            Descuento: 0,
             Vuelto: null,
             IdRegistroVenta: null,
             Venta: null,
@@ -248,18 +248,18 @@ class Pagos extends Component {
                         ? FACTURA
                         : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
                         preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
-                        ? BOLETA
-                        : preventa.respuesta[0].TipoDocumentoCliente === RUC &&
-                        preventa.respuesta[0].IdTipoDocumentoSunat === VALE
-                            ? VALE
-                            : preventa.respuesta[0].TipoDocumentoCliente ===
-                            CARNE_EXTRANJERIA ||
-                            preventa.respuesta[0].TipoDocumentoCliente === PASAPORTE
-                                ? preventa.respuesta[0].IdTipoDocumentoSunat
-                                : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-                                preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
+                            ? BOLETA
+                            : preventa.respuesta[0].TipoDocumentoCliente === RUC &&
+                            preventa.respuesta[0].IdTipoDocumentoSunat === VALE
+                                ? VALE
+                                : preventa.respuesta[0].TipoDocumentoCliente ===
+                                CARNE_EXTRANJERIA ||
+                                preventa.respuesta[0].TipoDocumentoCliente === PASAPORTE
                                     ? preventa.respuesta[0].IdTipoDocumentoSunat
-                                    : null,
+                                    : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
+                                    preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
+                                        ? preventa.respuesta[0].IdTipoDocumentoSunat
+                                        : null,
             });
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -536,14 +536,14 @@ class Pagos extends Component {
                     TipoCambio: this.state.preventa.TipoCambio,
                     TasaIGV: this.state.preventa.TasaIGV,
                     TasaICBPER: this.state.preventa.TasaICBPER,
-                    DescuentoTotal: ventaCalculada.Descuento,
+                    DescuentoTotal: this.state.Descuento,
                     Gravadas: totales.gravados,
                     Exoneradas: totales.exonerados,
                     Inafectas: totales.inafectos,
                     ICBPER: totales.icbper,
                     Exportacion: 0.0,
                     Total: totales.total,
-                    Vuelto: this.state.Vuelto || 0.0,
+                    Vuelto: this.state.Vuelto || "0",
                     Observacion: this.state.Observaciones,
                     IGV: totales.gravados * 0.18,
                     ISC: ventaCalculada.ISC,

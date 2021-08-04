@@ -156,6 +156,26 @@ const PagosUI = props => {
                                                         }
                                                     };
                                                 }
+                                            },
+                                            {
+                                                Header: "Descuento",
+                                                id: "Descuento",
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Descuento, -2)}`,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Descuento"]
+                                                    }),
+                                                filterAll: true,
+                                            },
+                                            {
+                                                Header: "Total",
+                                                id: "Total",
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Total, -2)}`,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Total"]
+                                                    }),
+                                                filterAll: true,
                                             }
                                         ]
                                     }
@@ -320,19 +340,19 @@ const PagosUI = props => {
                             </div>
                         </div>
                         <div className="info__input__container">
-                            <div className="input__container">
-                                <label>Descuento</label>
-                                <input
-                                    className="input"
-                                    aria-label="Soles"
-                                    placeholder="0.00"
-                                    value={props.Descuento || "0"}
-                                    onChange={props.handleDescuento}
-                                    type="number"
-                                    onFocus={e => e.target.select()}
-                                    tabIndex="0"
-                                />
-                            </div>
+                            {/*<div className="input__container">*/}
+                            {/*    <label>Descuento</label>*/}
+                            {/*    <input*/}
+                            {/*        className="input"*/}
+                            {/*        aria-label="Soles"*/}
+                            {/*        placeholder="0.00"*/}
+                            {/*        value={props.Descuento || "0"}*/}
+                            {/*        onChange={props.handleDescuento}*/}
+                            {/*        type="number"*/}
+                            {/*        onFocus={e => e.target.select()}*/}
+                            {/*        tabIndex="0"*/}
+                            {/*    />*/}
+                            {/*</div>*/}
                             <div className="input__container">
                                 <label>Vuelto</label>
                                 <input
@@ -448,12 +468,10 @@ const PagosUI = props => {
                             onClick={props.handlePagar}
                             tabIndex="3"
                             hidden={
-                                props.detallePreventa.lenght = 0 ?
-                                    true : false
+                                !props.detallePreventa.length
                             }
                             disabled={
-                                props.TotalPagado >= props.Total && props.ClickPagar == true ?
-                                    false : true
+                                !(props.TotalPagado >= props.Total && props.ClickPagar === true)
                             }
                         >
                             PAGAR

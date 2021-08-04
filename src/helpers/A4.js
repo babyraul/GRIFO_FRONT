@@ -281,7 +281,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
         observacionesSectionHeight
             ? (LetrasSection.y =
-            pageHeight - observacionesSectionHeight - 8)
+                pageHeight - observacionesSectionHeight - 8)
             : (LetrasSection.y = pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
     }
 
@@ -311,7 +311,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png') {
     totalesTittleSection.write(totalesTitle);
     totalesMontoSection.write(totales);
 
-    const finalA4 = totalesMontoSection.endY - 2;
+    const finalA4 = totalesMontoSection.endY - 8;
 
     if (Venta.IdTipoDocumentoSunat === VALE) {
         const NoValidoStyle = new Style(10, "bold", 1);
