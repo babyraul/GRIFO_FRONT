@@ -186,9 +186,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
-    if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
+    if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
@@ -236,9 +236,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     ];
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
-    if (Venta.Redondeo > 0) totales.push(TotalRedondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
     if (Venta.Vuelto > 0) totales.push(vuelto)
+    if (Venta.Redondeo > 0) totales.push(TotalRedondeo)
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
 
