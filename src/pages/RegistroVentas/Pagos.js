@@ -552,7 +552,7 @@ class Pagos extends Component {
                     IVAP: ventaCalculada.IVAP,
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
-                    descuento: this.state.Descuento,
+                    descuento: ventaCalculada.Descuento,
                     Redondeo: totales.redondeo
                 }),
                 headers: {

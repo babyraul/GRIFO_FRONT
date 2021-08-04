@@ -231,23 +231,23 @@ class DetalleRegistroVenta extends Component {
                             readOnly
                         />
                     </div>
-                    {/*<div className="form-group ml-5 mr-5">*/}
-                    {/*    <label className="">Descuento</label>*/}
-                    {/*    <input*/}
-                    {/*        type="text"*/}
-                    {/*        name="Nombre"*/}
-                    {/*        value={*/}
-                    {/*            venta.DescuentoTotal &&*/}
-                    {/*            venta.DescuentoTotal.toLocaleString("en", {*/}
-                    {/*                minimumFractionDigits: 2,*/}
-                    {/*                maximumFractionDigits: 2*/}
-                    {/*            })*/}
-                    {/*        }*/}
-                    {/*        className="input__linea"*/}
-                    {/*        required*/}
-                    {/*        readOnly*/}
-                    {/*    />*/}
-                    {/*</div>*/}
+                    <div className="form-group ml-5 mr-5">
+                        <label className="">Descuento</label>
+                        <input
+                            type="text"
+                            name="Nombre"
+                            value={
+                                venta.DescuentoTotal &&
+                                venta.DescuentoTotal.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                })
+                            }
+                            className="input__linea"
+                            required
+                            readOnly
+                        />
+                    </div>
                     <div className="form-group ml-5 mr-5">
                         <label className="">Vuelto</label>
                         <input
