@@ -24,15 +24,14 @@ class PreventaModalDescuentos extends React.Component {
 
                     <label className="mr-1">Descuento</label>
                     <input
-                        type="number"
+                        type="text"
                         readOnly={this.props.load}
                         disabled={this.props.load}
                         step="1"
                         min="0"
-                        max="999999.999999"
+                        onClick={e => e.target.select()}
                         value={this.props.ItemDescuento.Descuento}
                         onChange={e => this.props.DescuentoChange(e, this.props.ItemDescuento)}
-                        onClick={e => e.target.select()}
                         onBlur={e => this.props.onBlurDescuento(e, this.props.ItemDescuento)}
                     />
                 </div>

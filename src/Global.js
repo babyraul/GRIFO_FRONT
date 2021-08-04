@@ -197,8 +197,8 @@ export function getApiDniStrategies() {
 
 export function calcularTotales(items) {
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0) / 1.18
-    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.Total).reduce((a, b) => a + b, 0);
-    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.Cantidad * 0.3).reduce((a, b) => a + b, 0);
 

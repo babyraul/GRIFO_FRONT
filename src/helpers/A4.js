@@ -333,7 +333,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
         observacionesSectionHeight
             ? (LetrasSection.y =
-            pageHeight - observacionesSectionHeight - 8)
+                pageHeight - observacionesSectionHeight - 8)
             : (LetrasSection.y = pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
     }
 
