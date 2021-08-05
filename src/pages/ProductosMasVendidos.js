@@ -226,7 +226,7 @@ class ProductosMasVendidos extends Component {
     }
 
     async fetchVentasProducto(idProd) {
-        let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}`);
+        let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}/${this.state.idSucursal}`);
         let data = await res.json();
         return data.ventas;
     }
