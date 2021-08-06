@@ -164,7 +164,8 @@ export default class DetallesProductoPreventa extends React.Component {
                                                            onClick={e => e.target.select()}
                                                            readOnly={this.props.load}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
-                                                           value={det.Total} className="inputPrecioVentaDet"/> :
+                                                           value={extractTwoDecimalsForNumber(det.Total)}
+                                                           className="inputPrecioVentaDet"/> :
                                                     extractTwoDecimalsForNumber(det.Total)
                                                 }
                                             </div>

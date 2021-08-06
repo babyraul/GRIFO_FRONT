@@ -41,7 +41,6 @@ import {
 } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {
-    calcTotalDetVenta,
     setPreciosYDescuento,
     setValorUnitario
 } from "../../helpers/calcularVenta.js";
@@ -118,7 +117,9 @@ class PreVentaEdit extends React.Component {
             searchDisabled: false,
             load: false,
             redondeo: 0,
-            afectsIgv: []
+            afectsIgv: [],
+            canUpdatePrice: true,
+            canUpdateTotal: false,
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
@@ -148,12 +149,18 @@ class PreVentaEdit extends React.Component {
         this.onBlurDescuento = this.onBlurDescuento.bind(this);
         this.removeDetVenta = this.removeDetVenta.bind(this);
         this.updateTipoDoc = this.updateTipoDoc.bind(this);
+        this.checkCanUpdatePrice = this.checkCanUpdatePrice.bind(this);
+        this.checkCanUpdateTotal = this.checkCanUpdateTotal.bind(this);
+        this.onChangeTotal = this.onChangeTotal.bind(this);
+        this.onBlurTotal = this.onBlurTotal.bind(this);
     }
 
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getRUSS()
         await this.fetchTipoAfectsGratuitas();
+        await this.checkCanUpdatePrice();
+        await this.checkCanUpdateTotal();
         this.getPreventaById(IdPreventa)
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
@@ -170,6 +177,18 @@ class PreVentaEdit extends React.Component {
                     })
             })
     };
+
+    async checkCanUpdatePrice() {
+        let res = await fetch('/api/preVentas/check-can-update-price');
+        if (!res.ok)
+            this.setState({canUpdatePrice: false})
+    }
+
+    async checkCanUpdateTotal() {
+        let res = await fetch('/api/preVentas/check-can-update-total');
+        if (res.ok)
+            this.setState({canUpdateTotal: true})
+    }
 
     async fetchTipoAfectsGratuitas() {
         try {
@@ -1451,6 +1470,27 @@ class PreVentaEdit extends React.Component {
         return stock.stock;
     }
 
+    onChangeTotal(e, item) {
+        const listaItems = [...this.state.detalles]
+        const key = listaItems.indexOf(item)
+        const value = isNumber(e.target.value) ? e.target.value : 0;
+
+        listaItems[key].Cantidad = value / listaItems[key].PrecioVenta
+        listaItems[key].Total = value
+        listaItems[key].Descuento = 0
+        this.setState({detalles: listaItems})
+    }
+
+    async onBlurTotal(e, item) {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        await this.montoTotalDetalle(this.state.detalles)
+        await this.ActualizarPreventaMontoInDB();
+        await this.ActualizarDetallePreventa(item);
+        this.getProductos(tipoStock, this.state.buscar);
+        this.setState({load: false});
+    }
+
     render() {
         const productos = this.state.dataProductos.productos;
 
@@ -1555,6 +1595,10 @@ class PreVentaEdit extends React.Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurInputPrecio}
+                                canUpdatePrice={this.state.canUpdatePrice}
+                                canUpdateTotal={this.state.canUpdateTotal}
+                                onChangeTotal={this.onChangeTotal}
+                                onBlurTotal={this.onBlurTotal}
                             />
                         </div>
 

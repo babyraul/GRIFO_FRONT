@@ -1390,7 +1390,7 @@ class PreVentaAdd extends React.Component {
     onChangeTotal(e, item) {
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-        const value = e.target.value;
+        const value = isNumber(e.target.value) ? e.target.value : 0;
 
         listaItems[key].Cantidad = value / listaItems[key].PrecioVenta
         listaItems[key].Total = value
