@@ -111,7 +111,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     step="1"
                                                     min="1"
                                                     name="Cantidad"
-                                                    value={det.Cantidad}
+                                                    value={extractTwoDecimalsForNumber(det.Cantidad, 6)}
                                                     className="inputCantidadDet"
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}
                                                     onBlur={e => this.props.onBlurInputCantidad(e, det)}
@@ -156,9 +156,18 @@ export default class DetallesProductoPreventa extends React.Component {
                                             </div>
 
 
-                                            <div className="itemTotal">
-                                                {det.Simbolo}
-                                                {extractTwoDecimalsForNumber(det.Total)}
+                                            <div className="inputDet">
+                                                {this.props.canUpdateTotal ?
+                                                    <input type="number"
+                                                           onChange={e => this.props.onChangeTotal(e, det)}
+                                                           onBlur={e => this.props.onBlurTotal(e, det)}
+                                                           onClick={e => e.target.select()}
+                                                           readOnly={this.props.load}
+                                                           style={{backgroundColor: "#034b2f", color: "white"}}
+                                                           value={extractTwoDecimalsForNumber(det.Total)}
+                                                           className="inputPrecioVentaDet"/> :
+                                                    extractTwoDecimalsForNumber(det.Total)
+                                                }
                                             </div>
 
                                             <div>
