@@ -119,6 +119,7 @@ class PreVentaAdd extends React.Component {
             afectsIgv: [],
             aliasPlaceholder: 'Alias (Opcional)',
             canUpdatePrice: true,
+            canUpdateTotal: false,
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -150,11 +151,15 @@ class PreVentaAdd extends React.Component {
         this.fetchConfigAlias = this.fetchConfigAlias.bind(this);
         this.removeDetVenta = this.removeDetVenta.bind(this);
         this.checkCanUpdatePrice = this.checkCanUpdatePrice.bind(this);
+        this.checkCanUpdateTotal = this.checkCanUpdateTotal.bind(this);
+        this.onChangeTotal = this.onChangeTotal.bind(this);
+        this.onBlurTotal = this.onBlurTotal.bind(this);
     }
 
     async componentDidMount() {
         await this.verificarTurno();
         await this.checkCanUpdatePrice();
+        await this.checkCanUpdateTotal();
         await this.fetchTipoAfectsGratuitas();
         this.getRUSS();
         this.getAlmacenes()
@@ -178,6 +183,12 @@ class PreVentaAdd extends React.Component {
         let res = await fetch('/api/preVentas/check-can-update-price');
         if (!res.ok)
             this.setState({canUpdatePrice: false})
+    }
+
+    async checkCanUpdateTotal() {
+        let res = await fetch('/api/preVentas/check-can-update-total');
+        if (res.ok)
+            this.setState({canUpdateTotal: true})
     }
 
     async fetchConfigAlias() {
@@ -660,7 +671,7 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(targetItem)
         this.setState({detalles: dets})
-        this.montoTotalDetalle(dets)
+        await this.montoTotalDetalle(dets)
         this.getProductos(tipoStock)
         this.setState({load: false, buscar: ''});
     }
@@ -678,7 +689,7 @@ class PreVentaAdd extends React.Component {
         detsVenta.splice(detsVenta.indexOf(item), 1)
         this.setState({detalles: detsVenta})
 
-        this.montoTotalDetalle(detsVenta)
+        await this.montoTotalDetalle(detsVenta)
         await this.ActualizarPreventaMontoInDB();
         await this.RemoveDetallePreVenta(item)
         await this.ActualizarStockComprometidoPreventa(item, 0 - item.Cantidad)
@@ -703,7 +714,7 @@ class PreVentaAdd extends React.Component {
 
         items[i].Total = items[i].Cantidad * items[i].PrecioVenta;
         this.setState({detalles: items})
-        this.montoTotalDetalle(items)
+        await this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(item)
         await this.ActualizarStockComprometidoPreventa(item, 1)
@@ -724,7 +735,7 @@ class PreVentaAdd extends React.Component {
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta
 
             this.setState({detalles: items})
-            this.montoTotalDetalle(items)
+            await this.montoTotalDetalle(items)
             await this.ActualizarPreventaMontoInDB();
             await this.ActualizarDetallePreventa(item)
             await this.ActualizarStockComprometidoPreventa(item, -1)
@@ -776,7 +787,7 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    InputCantidadDetalleChange = (event, item) => {
+    InputCantidadDetalleChange = async (event, item) => {
         const items = [...this.state.detalles]
         const i = items.indexOf(item)
         const {value} = event.target;
@@ -786,7 +797,7 @@ class PreVentaAdd extends React.Component {
 
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
             this.setState({detalles: items});
-            this.montoTotalDetalle(items);
+            await this.montoTotalDetalle(items);
         } else
             notificationCantidadNegativa()
     }
@@ -928,7 +939,7 @@ class PreVentaAdd extends React.Component {
         } else {
             this.setState({load: true});
             const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-            this.montoTotalDetalle(this.state.detalles)
+            await this.montoTotalDetalle(this.state.detalles)
             await this.ActualizarPreventaMontoInDB();
             await this.ActualizarDetallePreventa(item);
             this.getProductos(tipoStock, this.state.buscar);
@@ -1361,7 +1372,7 @@ class PreVentaAdd extends React.Component {
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
         }
 
-        this.montoTotalDetalle(items)
+        await this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(items[i])
         await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock), true)
@@ -1374,6 +1385,27 @@ class PreVentaAdd extends React.Component {
         let stockRes = await fetch(`/api/preVentas/check-stock?${query}`)
         let stock = await stockRes.json();
         return stock.stock;
+    }
+
+    onChangeTotal(e, item) {
+        const listaItems = [...this.state.detalles]
+        const key = listaItems.indexOf(item)
+        const value = e.target.value;
+
+        listaItems[key].Cantidad = value / listaItems[key].PrecioVenta
+        listaItems[key].Total = value
+        listaItems[key].Descuento = 0
+        this.setState({detalles: listaItems})
+    }
+
+    async onBlurTotal(e, item) {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        await this.montoTotalDetalle(this.state.detalles)
+        await this.ActualizarPreventaMontoInDB();
+        await this.ActualizarDetallePreventa(item);
+        this.getProductos(tipoStock, this.state.buscar);
+        this.setState({load: false});
     }
 
     render() {
@@ -1487,6 +1519,9 @@ class PreVentaAdd extends React.Component {
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
                                 canUpdatePrice={this.state.canUpdatePrice}
+                                canUpdateTotal={this.state.canUpdateTotal}
+                                onChangeTotal={this.onChangeTotal}
+                                onBlurTotal={this.onBlurTotal}
                             />
                         </div>
 
