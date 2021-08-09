@@ -20,7 +20,6 @@ import "../Plantillas/Estilos.css"
 import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
-import {COD_TIPO_AFECTACION, decimalAdjust, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
 import CreditForm from "./CreditForm";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -69,7 +68,6 @@ class MovimientoAlmacenLista extends React.Component {
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
         this.loadMovsAlmacenHandler = this.loadMovsAlmacenHandler.bind(this);
         this.onChangeSucursal = this.onChangeSucursal.bind(this);
-        this.getIdAlmacen = this.getIdAlmacen.bind(this);
     }
 
     componentDidMount() {
@@ -272,7 +270,6 @@ class MovimientoAlmacenLista extends React.Component {
     ClickProcesarMA = (reg) => {
         this.setState({selectedMov: reg, showModalProcesar: true})
     }
-
 
     ProcesarMA = async (reg) => {
         try {
@@ -562,7 +559,7 @@ class MovimientoAlmacenLista extends React.Component {
     async getSucursales() {
         const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
-        let idSucursal = this.state.FiltrarSucursal ? data[0].IdSucursal : this.state.idSucursal;
+        let idSucursal = this.state.idSucursal;
         let almacen = await this.getAlmacen(idSucursal)
         await this.listaMovimientosAlmacenPorAlmacen(almacen.IdAlmacen);
         this.setState({
@@ -583,10 +580,6 @@ class MovimientoAlmacenLista extends React.Component {
         let idSucursal = e.target.value;
         let almacen = await this.getAlmacen(idSucursal);
         this.setState({almacen: almacen, idSucursal: idSucursal, IdAlmacen: almacen.IdAlmacen})
-    }
-
-    getIdAlmacen() {
-
     }
 
     render() {
