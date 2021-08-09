@@ -409,7 +409,7 @@ class OrdenCompraLista extends React.Component {
 
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
-        if (this.state.data[1].length === 0 || this.state.data[1] === undefined) {
+        if ( this.state.data[1] && (this.state.data[1].length === 0 || this.state.data[1] === undefined)) {
             return (
                 <div className="card text-center">
                     <div className="body p-4">
