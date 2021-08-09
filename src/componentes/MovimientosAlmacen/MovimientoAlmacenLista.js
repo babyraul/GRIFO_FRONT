@@ -286,6 +286,7 @@ class MovimientoAlmacenLista extends React.Component {
                     IdMovimientoAlmacen: reg.IdMovimientoAlmacen,
                     IdTipoStock: parseInt(reg.IdTipoDocumentoSunat) === 1 ? 2 : 1,
                     IdTipoMovimientoAlmacen: reg.IdTipoMovimientoAlmacen,
+                    IdAlmacen: reg.IdAlmacen
                 })
             };
             const res = await fetch(`/api/movimientosalmacen/actualizarstocks/`, config);
