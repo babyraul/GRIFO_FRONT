@@ -1,20 +1,20 @@
 import React from 'react';
 import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
-import { BotonGuardarLetras, BotonCancelar } from "../Plantillas/Botones";
+import {BotonGuardarLetras, BotonCancelar} from "../Plantillas/Botones";
 
-class VehiculosAdd extends React.Component{
+class VehiculosAdd extends React.Component {
 
-    constructor(){
+    constructor() {
         super()
-        this.state={
-            Placa:"",
-            Modelo:"",
-            FechaRevisionTecnica:"PUBLICO",
-            FechaSOAT:"",
-            EmpresaSOAT:"",
-            NumeroSOAT:"",
-            Estado:""
+        this.state = {
+            Placa: "",
+            Modelo: "",
+            FechaRevisionTecnica: "PUBLICO",
+            FechaSOAT: "",
+            EmpresaSOAT: "",
+            NumeroSOAT: "",
+            Estado: ""
         }
         this.newVehiculo = this.newVehiculo.bind(this)
     }
@@ -31,38 +31,38 @@ class VehiculosAdd extends React.Component{
         // console.log(e.target.name, e.target.value)
     };
 
-    newVehiculo = () => {
-        try{
-        // console.log("Registrado")
-        fetch('/api/vehiculos/add',{
-                method:'POST',
-                body:JSON.stringify({
+    newVehiculo(e) {
+        e.preventDefault();
+        try {
+            fetch('/api/vehiculos/add', {
+                method: 'POST',
+                body: JSON.stringify({
                     Placa: this.state.Placa,
                     Modelo: this.state.Modelo,
                     FechaRevisionTecnica: this.state.FechaRevisionTecnica,
-                    FechaSOAT:this.state.FechaSOAT,
-                    EmpresaSOAT:this.state.EmpresaSOAT,
-                    NumeroSOAT:this.state.NumeroSOAT
+                    FechaSOAT: this.state.FechaSOAT,
+                    EmpresaSOAT: this.state.EmpresaSOAT,
+                    NumeroSOAT: this.state.NumeroSOAT
                 }),
-                headers:{
-                    'Accept':'application/json',
-                    'Content-Type':'application/json'
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
                 }
             })
-            .then(res => res.json())
-            .then(data => console.log(data))
-            .catch(err => console.log(err));
+                .then(res => res.json())
+                .then(data => console.log(data))
+                .catch(err => console.log(err));
             this.props.history.goBack()
         } catch (error) {
             this.setState({
-              loading: false,
-              error: error
+                loading: false,
+                error: error
             });
-          }
+        }
     }
 
-    render(){
-        return(
+    render() {
+        return (
             <React.Fragment>
                 <div className="ml-4 mt-4">
                     <BotonCancelar to="/vehiculos"/>
@@ -72,22 +72,16 @@ class VehiculosAdd extends React.Component{
                         <div className="AlmacenBoton">
                             <BotonGuardarLetras type="submit"/>
                         </div>
-                        
-                    <VehiculosForm
-                        state={this.state}
-                        handleChangeUnicos={this.handleChangeUnicos}
-                    />
-                    {/* <div align="center">
-                        <Link className="btn btn-secondary m-3" to="/vehiculos">
-                            Volver
-                        </Link>
-                        <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                        </div> */}
+
+                        <VehiculosForm
+                            state={this.state}
+                            handleChangeUnicos={this.handleChangeUnicos}
+                        />
                     </div>
                 </form>
             </React.Fragment>
         )
-        
+
     }
 
 }
