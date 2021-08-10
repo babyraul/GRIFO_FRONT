@@ -292,7 +292,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
-    const tmpObs = Venta.Proceso === 'Vales' ? '' : Venta.Observacion;
+    const tmpObs = Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
     (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
 
@@ -329,14 +329,14 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection = new Section(
             doc,
             9.5,
-            LetrasSection.y + 50,
+            LetrasSection.y + AliasSection.y - 69,
             FirmaStyle,
             70
         );
         const FirmaSection1 = new Section(
             doc,
             18,
-            LetrasSection.y + 54,
+            LetrasSection.y + AliasSection.y - 66,
             FirmaStyle,
             72
         );
@@ -344,7 +344,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection2 = new Section(
             doc,
             15,
-            LetrasSection.y + 56,
+            LetrasSection.y + AliasSection.y - 62,
             FirmaStyle,
             60
         );
@@ -352,7 +352,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection3 = new Section(
             doc,
             24,
-            LetrasSection.y + 58,
+            LetrasSection.y + AliasSection.y - 58,
             FirmaStyle,
             60
         );
