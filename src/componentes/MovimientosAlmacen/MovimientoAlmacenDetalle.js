@@ -15,6 +15,10 @@ function MovimientoAlmacenDetalle(props) {
                     accessor: "NomProducto"
                 },
                 {
+                    Header: "Tipo Transacción",
+                    accessor: "tipoTransaccion"
+                },
+                {
                     Header: "Precio con IGV/EXO/INA",
                     accessor: "Precio",
                     Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
