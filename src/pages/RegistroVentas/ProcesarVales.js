@@ -570,7 +570,8 @@ class ProcesarVales extends Component {
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
         let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
-        const Stock = await this.getStock(item, itemFounded ? itemFounded.Cantidad + 1 : 1);
+        const _stock = await this.getStock(item, itemFounded ? itemFounded.Cantidad + 1 : 1);
+        const Stock = _stock.stock
 
         if (this.state.VenderConStock && Stock < 0) {
             notificationStock0(item)
@@ -637,8 +638,7 @@ class ProcesarVales extends Component {
     async getStock(item, variacion) {
         const query = `idPres=${item.IdPresentacion}&idTipoStock=${item.IdTipoStock}&variacion=${variacion}`
         let stockRes = await fetch(`/api/gestionPreProcesarVales/check-stock?${query}`)
-        let stock = await stockRes.json();
-        return stock.stock;
+        return await stockRes.json();
     }
 
     async ActualizarStockValePreProcesarVale(item, variacionStock, setAll = false) {
@@ -829,7 +829,8 @@ class ProcesarVales extends Component {
         this.setState({load: true});
         const items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const Stock = await this.getStock(items[i], Number(items[i].Cantidad) + 1);
+        const _stock = await this.getStock(items[i], Number(items[i].Cantidad) + 1);
+        const Stock = _stock.stock;
 
         if (this.state.VenderConStock && Stock < 0) {
             notificationStock0(item)
@@ -1238,7 +1239,6 @@ class ProcesarVales extends Component {
         }
     }
 
-
     async getVenta(IdRegistroVenta) {
         try {
             const response = await fetch(`/api/ventas/get/${IdRegistroVenta}`);
@@ -1495,7 +1495,8 @@ class ProcesarVales extends Component {
         const i = items.indexOf(item)
         const {value} = e.target;
         let variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? parseInt(value) : value;
-        const Stock = await this.getStock(item, variacionStock);
+        const _stock = await this.getStock(item, variacionStock);
+        const Stock = _stock.stock
 
         variacionStock = this.state.VenderConStock ? (Stock >= 0 ? variacionStock : 1) : variacionStock;
 
