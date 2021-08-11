@@ -308,7 +308,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const ObservacionesStyle = new Style(9, "normal");
     const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13), ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
 
-    const tmpObs = Venta.Proceso === 'Vales' ? '' : Venta.Observacion;
+    const tmpObs = Venta.Observacion;
 
     let observacionesSectionHeight;
     let observaciones;

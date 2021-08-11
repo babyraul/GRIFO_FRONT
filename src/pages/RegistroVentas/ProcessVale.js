@@ -311,7 +311,7 @@ export default class ProcessVale extends React.Component {
                 Exportacion: 0.0,
                 Total: this.state.totalMonto,
                 Vuelto: 0,
-                Observacion: `GENERADO DE LOS VALES: ${this.state.ventas.map(v => v.IdVale).join(',')}`,
+                Observacion: `GENERADO DE: ${this.state.ventas.map(v => `${v.Serie}-${v.NumeroComprobante}-${v.aliasPlaca && v.aliasPlaca.length ? v.aliasPlaca : "Sin placa"}\n`).join(' ')}`,
                 IGV: this.state.IGVPreventa,
                 ISC: 0,
                 Gratuitas: this.state.Gratuitas,
