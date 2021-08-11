@@ -355,6 +355,7 @@ class ProcesarVales extends Component {
                     checked: dp.Gratuito === 1,
                     IdUnidad: dp.IdUnidad,
                     oldPrecios: [],
+                    oldCants: [dp.Cantidad]
                 }))
                 this.montoTotalDetalle(detsProd)
                 this.setState({detalles: detsProd})
@@ -581,6 +582,7 @@ class ProcesarVales extends Component {
 
         if (itemFounded) {
             itemFounded.Cantidad++;
+            itemFounded.oldCants.push(itemFounded.Cantidad)
             FindPrecioPorMayor([], itemFounded)
             itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta;
         } else {
@@ -598,7 +600,8 @@ class ProcesarVales extends Component {
                 precioMayor: getPrecioPorMayor([], dp),
                 checked: _.isNumber(dp.checked) ? dp.checked : 0,
                 oldPrecios: dp.oldPrecios,
-                initialAfectGrat: item.IdAfectacionIgv
+                initialAfectGrat: item.IdAfectacionIgv,
+                oldCants: dp.oldCants,
             }))
             FindPrecioPorMayor([], item)
             tmpDetails.push({
@@ -615,6 +618,7 @@ class ProcesarVales extends Component {
                 precioMayor: getPrecioPorMayor([], item),
                 checked: _.isNumber(item.checked) ? item.checked : 0,
                 oldPrecios: [item.PrecioVenta],
+                oldCants: [0],
                 initialAfectGrat: item.IdAfectacionIgv
             })
         }
@@ -839,6 +843,7 @@ class ProcesarVales extends Component {
         }
 
         items[i].Cantidad++
+        items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
 
 
@@ -861,6 +866,7 @@ class ProcesarVales extends Component {
 
         if (items[i].Cantidad > 1) {
             items[i].Cantidad--
+            items[i].oldCants.push(items[i].Cantidad)
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta
 
             this.setState({detalles: items})
@@ -1502,17 +1508,18 @@ class ProcesarVales extends Component {
 
         if (Stock < 0 && this.state.VenderConStock) {
             notificationStock0(item)
-            items[i].Cantidad = 1;
+            items[i].Cantidad = items[i].oldCants[items[i].oldCants.length - 1];
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
         } else {
+            items[i].oldCants.push(variacionStock)
             items[i].Cantidad = variacionStock;
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
+            await this.ActualizarStockValePreProcesarVale(items[i], -Number(items[i].Cantidad))
+            await this.ActualizarPreProcesarValesMontoInDB();
+            await this.ActualizarDetallePreProcesarVales(items[i])
         }
 
         this.montoTotalDetalle(items)
-        await this.ActualizarPreProcesarValesMontoInDB();
-        await this.ActualizarDetallePreProcesarVales(items[i])
-        await this.ActualizarStockValePreProcesarVale(items[i], -Number(variacionStock))
         this.getProductosPorProcesar(this.state.buscar);
         this.setState({load: false});
     }
@@ -1696,6 +1703,7 @@ class ProcesarVales extends Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
+                                noneBg={true}
                             />
 
 
