@@ -570,7 +570,7 @@ class ProcesarVales extends Component {
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
         let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
-        const _stock = await this.getStock(item, itemFounded ? itemFounded.Cantidad + 1 : 1);
+        const _stock = await this.getStock(item, itemFounded ? 1 : 1);
         const Stock = _stock.stock
 
         if (this.state.VenderConStock && Stock < 0) {
@@ -603,9 +603,9 @@ class ProcesarVales extends Component {
             FindPrecioPorMayor([], item)
             tmpDetails.push({
                 ...item,
-                Cantidad: 1,
+                Cantidad: 0,
                 PrecioVenta: item.PrecioVenta,
-                Total: item.PrecioVenta,
+                Total: 0,
                 IdDetallePreventa: "",
                 Tributos: item.Tributos,
                 PrecioEspecial: FindPrecioEspecial([], item),
@@ -766,7 +766,7 @@ class ProcesarVales extends Component {
                     let index = detsItem.indexOf(detsItem);
                     detsItem[index] = item
                     this.setState({detalles: detsItem})
-                    await this.ActualizarStockValePreProcesarVale(item, -1)
+                    await this.ActualizarStockValePreProcesarVale(item, 0)
                 } else
                     await this.generarOtraVenta(this.state.newPreProcesarValeId);
             }
@@ -821,7 +821,7 @@ class ProcesarVales extends Component {
         this.montoTotalDetalle(detsVenta)
         await this.ActualizarPreProcesarValesMontoInDB();
         await this.RemoveDetallePreProcesarVale(item)
-        await this.ActualizarStockValePreProcesarVale(item, 0 + item.Cantidad)
+        await this.ActualizarStockValePreProcesarVale(item, item.Cantidad)
     }
 
     async AgregarCantidadDet(item) {
@@ -829,7 +829,7 @@ class ProcesarVales extends Component {
         this.setState({load: true});
         const items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const _stock = await this.getStock(items[i], Number(items[i].Cantidad) + 1);
+        const _stock = await this.getStock(items[i], 1);
         const Stock = _stock.stock;
 
         if (this.state.VenderConStock && Stock < 0) {
@@ -1512,7 +1512,7 @@ class ProcesarVales extends Component {
         this.montoTotalDetalle(items)
         await this.ActualizarPreProcesarValesMontoInDB();
         await this.ActualizarDetallePreProcesarVales(items[i])
-        await this.ActualizarStockValePreProcesarVale(items[i], -Number(variacionStock) + 1)
+        await this.ActualizarStockValePreProcesarVale(items[i], -Number(variacionStock))
         this.getProductosPorProcesar(this.state.buscar);
         this.setState({load: false});
     }
