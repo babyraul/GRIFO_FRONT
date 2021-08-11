@@ -20,6 +20,8 @@ import {
 } from "../Plantillas/Botones";
 import Notify from '../Notify';
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales';
+import {convertStrToJson} from "../../Global";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -48,21 +50,21 @@ class Empresas extends React.Component {
             loading: true,
             error: null,
             statusModal: false,
-            extImg: 'png'
+            extImg: 'png',
+            isLoading: false
         }
         this.obtenerGuiasRemision = this.obtenerGuiasRemision.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this)
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
+        this.sendGuiaSunat = this.sendGuiaSunat.bind(this)
     }
 
     componentDidMount() {
         this.getInfoSucursal()
         this.obtenerGuiasRemision()
-        this.intervalo = setInterval(this.obtenerGuiasRemision, 1500);
     }
 
     componentWillUnmount() {
-        clearInterval(this.intervalo);
     }
 
     obtenerGuiasRemision = async () => {
@@ -601,6 +603,7 @@ class Empresas extends React.Component {
         }
 
     }
+
     obtenerNombreUbigeo = async (IdUbigeo) => {
         this.setState({loading: true, error: null});
         try {
@@ -618,6 +621,7 @@ class Empresas extends React.Component {
             });
         }
     }
+
     obtenerNombreUbigeoSalida = async (IdUbigeo) => {
         this.setState({loading: true, error: null});
         try {
@@ -635,6 +639,7 @@ class Empresas extends React.Component {
             });
         }
     }
+
     obtenerNombreUbigeoLlegada = async (IdUbigeo) => {
         this.setState({loading: true, error: null});
         try {
@@ -686,6 +691,7 @@ class Empresas extends React.Component {
             });
         }
     }
+
     verificarSerie = async () => {
         //Valido
         // this.setState({ loading: true, error: null });
@@ -707,13 +713,33 @@ class Empresas extends React.Component {
         // this.props.history.push('/GuiaRemision')
     }
 
+    async sendGuiaSunat(guia) {
+        const willDelete = await swal({
+            title: "Enviar a operadro",
+            text: "¿Está seguro de realizar el envío?",
+            icon: "warning",
+            buttons: true,
+            closeOnClickOutside: false
+        });
+        if (willDelete) {
+            this.setState({isLoading: true})
+            let res = await fetch(`/api/guiaRemision/send-guia?idGuia=${guia.IdGuiaRemision}`)
+            if (res.ok) {
+                let data = await res.json();
+                let a = data.ok ? notificarMsg("Se ha enviado con éxito la guía de remisión.") :
+                    notificarError("No se puedo enviar la guía de remisión");
+                await this.obtenerGuiasRemision();
+            } else
+                notificarError("No se pudo enviar la guía de remisión. Ah ocurrido un error.")
+            this.setState({isLoading: false})
+        }
+    }
 
     render() {
-        if (this.state.loading === false && this.state.dataGuia.length == 0) {
+        if (this.state.loading === false && this.state.dataGuia.length === 0) {
             return <PageLoading/>;
         }
         const dataExport = this.getDataExportExcel(this.state.data.GuiasRemision)
-        // console.log(dataExport)
         return (
             <React.Fragment>
                 <img hidden id='barcode'/>
@@ -745,20 +771,6 @@ class Empresas extends React.Component {
                                     </ExcelSheet>
                                 </ExcelFile>
                             </div>
-                            {/* <label className="m-3"> Retenedor: </label>
-                                <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
-                                    <option value="" defaultValue>Seleccionar</option>
-                                    <option value="Activo">Activo</option>
-                                    <option value="Inactivo">Inactivo</option>
-                                </select>
-
-                                <label className="m-3"> Percepcion: </label>
-                                <select onChange={this.PercepcionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
-                                    <option value="" defaultValue>Seleccionar</option>
-                                    <option value="Activo">Activo</option>
-                                    <option value="Inactivo">Inactivo</option>
-                                </select> */}
-                            <br></br>
                             <ReactTable
                                 data={this.state.data.GuiasRemision}
                                 filterable
@@ -773,26 +785,49 @@ class Empresas extends React.Component {
                                                 width: 180,
                                                 filterable: false,
                                                 Cell: (f) => {
+                                                    let resEnvioOp = convertStrToJson(f.original.resOperador);
+
+                                                    let xml = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
+                                                    let cdrZip = resEnvioOp.cdrZip ? resEnvioOp.cdrZip : null;
+
                                                     return (
                                                         <React.Fragment>
                                                             <div align="center">
-                                                                {/* <BotonEditar Revisar que no esta funcionando
-                                                  to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
-                                                  title="Editar"
-                                                  className="mr-2"
-                                                 /> */}
                                                                 <BotonPDFpequeno
-                                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                                     title="Guardar PDF"
                                                                     onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
                                                                     className="mr-2"
                                                                 />
                                                                 <BotonDelete
-                                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                                     title="Eliminar Guia de Remisión"
                                                                     onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
                                                                     className="mr-2"
-                                                                /></div>
+                                                                />
+                                                                <button
+                                                                    className="btn btn-primary fas fa-file-import"
+                                                                    title="Enviar a Operador"
+                                                                    disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                    onClick={() => this.sendGuiaSunat(f.original)}
+                                                                />
+                                                                {xml ? (
+                                                                    <a
+                                                                        className="btn btn-outline-success fas fa-download ml-1 "
+                                                                        target="blank"
+                                                                        href={xml}
+                                                                        title={`Descargar XML`}
+                                                                    />
+                                                                ) : null}
+
+                                                                {cdrZip ? (
+                                                                    <a
+                                                                        className="btn btn-outline-success fas fa-file-archive ml-1"
+                                                                        target="blank"
+                                                                        href={cdrZip}
+                                                                        title="Descargar CDR"
+                                                                    />
+                                                                ) : null}
+
+                                                            </div>
                                                         </React.Fragment>
                                                     );
                                                 },
@@ -800,7 +835,6 @@ class Empresas extends React.Component {
                                             {
                                                 Header: "Guía",
                                                 id: "SerieNumeroComprobante",
-                                                accessor: "SerieNumeroComprobante",
                                                 width: 150,
                                                 accessor: d => d.SerieNumeroComprobante,
                                                 filterMethod: (filter, rows) =>
@@ -810,7 +844,6 @@ class Empresas extends React.Component {
                                             {
                                                 Header: "Motivo",
                                                 id: "MotivoDeTraslado",
-                                                accessor: "MotivoDeTraslado",
                                                 width: 200,
                                                 accessor: d => d.MotivoDeTraslado,
                                                 filterMethod: (filter, rows) =>
@@ -820,7 +853,6 @@ class Empresas extends React.Component {
                                             {
                                                 Header: "Inicio de traslado",
                                                 id: "FechaInicioTraslado",
-                                                accessor: "FechaInicioTraslado",
                                                 width: 150,
                                                 accessor: d => d.FechaInicioTraslado,
                                                 filterMethod: (filter, rows) =>
@@ -830,7 +862,6 @@ class Empresas extends React.Component {
                                             {
                                                 Header: "Vehiculo",
                                                 id: "Vehiculo",
-                                                accessor: "Vehiculo",
                                                 width: 100,
                                                 accessor: d => d.Vehiculo,
                                                 filterMethod: (filter, rows) =>
@@ -840,7 +871,6 @@ class Empresas extends React.Component {
                                             {
                                                 Header: "Transportista",
                                                 id: "Transportista",
-                                                accessor: "Transportista",
                                                 width: 100,
                                                 accessor: d => d.Transportista,
                                                 filterMethod: (filter, rows) =>
@@ -850,7 +880,6 @@ class Empresas extends React.Component {
                                             {
                                                 Header: "Direccion de Llegada",
                                                 id: "DireccionLlegada",
-                                                accessor: "DireccionLlegada",
                                                 width: 200,
                                                 accessor: d => d.DireccionLlegada,
                                                 filterMethod: (filter, rows) =>
@@ -871,6 +900,27 @@ class Empresas extends React.Component {
                                 ofText='de'
                                 rowsText='filas'
                                 pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                                SubComponent={row => {
+                                    let resEnvioOp = convertStrToJson(row.original.resOperador);
+
+                                    if (Object.keys(resEnvioOp).length) {
+                                        if (resEnvioOp.ok)
+                                            return (
+                                                <div className="alert alert-success p-3" width="70%">
+                                                    {resEnvioOp.estadoCdr ? `Código: ${resEnvioOp.estadoCdr.estado} :::::: Descripción: ${resEnvioOp.estadoCdr.observaciones.join(',')} ` : ``}
+                                                </div>
+                                            )
+                                        else
+                                            return (
+                                                <div className="alert alert-danger p-3" width="70%">
+                                                    {resEnvioOp.error ? `Código: ${resEnvioOp.error.codigo} :::::: Descripción: ${resEnvioOp.error.mensaje} ` : ``}
+                                                </div>
+                                            )
+
+                                    } else
+                                        return null
+
+                                }}
                             />
 
                         </div>

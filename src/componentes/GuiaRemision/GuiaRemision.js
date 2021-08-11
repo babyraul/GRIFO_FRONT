@@ -94,7 +94,8 @@ class GuiaRemision extends React.Component {
             IdTipoDocumentoSunat: '',
             ventasBF: [],
             loading: false,
-            error: null
+            error: null,
+            numContenedor: null
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -899,7 +900,8 @@ class GuiaRemision extends React.Component {
                             Peso: this.state.Peso,
                             ComentarioAdicional: this.state.ComentarioAdicional,
                             numYCorrelativo: this.state.numYCorrelativoRV,
-                            IdAlmacenSalida: this.state.IdAlmacen
+                            IdAlmacenSalida: this.state.IdAlmacen,
+                            numContenedor: this.state.numContenedor
                         }),
                         headers: {
                             Accept: "application/json",
@@ -947,7 +949,8 @@ class GuiaRemision extends React.Component {
                             Peso: this.state.Peso,
                             ComentarioAdicional: this.state.ComentarioAdicional,
                             numYCorrelativo: this.state.numYCorrelativoRV,
-                            IdAlmacenSalida: this.state.IdAlmacen
+                            IdAlmacenSalida: this.state.IdAlmacen,
+                            numContenedor: this.state.numContenedor
                         }),
                         headers: {
                             Accept: "application/json",
@@ -1550,6 +1553,18 @@ class GuiaRemision extends React.Component {
                                        type="text"
                                        value={this.state.ComentarioAdicional}
                                        onChange={this.handleChangeUnicos}
+                                />
+                            </div>
+                        </div>
+                        <div className="almacenDiv">
+                            <b className="ml-4">Número de contenedor (solo si es importación)</b>
+                            <div className="input__Almacen">
+                                <input required
+                                       name="ComentarioAdicional"
+                                       className="input__linea col-10"
+                                       type="text"
+                                       value={this.state.numContenedor}
+                                       onChange={e => this.setState({numContenedor: e.target.value})}
                                 />
                             </div>
                         </div>
