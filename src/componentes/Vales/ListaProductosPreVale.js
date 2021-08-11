@@ -30,8 +30,7 @@ class ListaProductoPreVale extends React.Component {
                                             key={`prod-${p.IdProducto}-${p.IdPresentacion}`}
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                         >
-                                            <td style={{fontSize: "14px"}}
-                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}>
+                                            <td style={{fontSize: "14px"}}>
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
                                             <td bgcolor={"#01a59c"}

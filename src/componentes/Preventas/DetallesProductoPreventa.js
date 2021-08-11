@@ -44,7 +44,7 @@ export default class DetallesProductoPreventa extends React.Component {
                             return (
                                 <tr
                                     key={`det-${det.IdPresentacion}`}
-                                    bgcolor={det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
+                                    bgcolor={this.props.noneBg ? null : det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
                                 >
