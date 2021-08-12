@@ -587,12 +587,12 @@ class OrdenCompraEditar extends React.Component {
 
     listaDetalleOC = async () => {
         this.setState({loading: true, error: null});
+        const idOrden = this.props.itemordencompra.idordencompra ? this.props.itemordencompra.idordencompra
+            : this.state.form.IdOrdenCompra;
+
         try {
-            // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-            //;
-            const response = await fetch(`/api/ordenescompra/detalleoc/${this.state.form.IdOrdenCompra}`, []);
+            const response = await fetch(`/api/ordenescompra/detalleoc/${idOrden}`);
             const data = await response.json();
-            // console.log(data[1]);
             this.setState({
                 loading: false,
                 dataDetalleOC: data[1],
