@@ -385,13 +385,13 @@ export function getDataExportExcel(data, titulo) {
                         }
                     }/*,{}*/,
                     {
-                        value: row.Serie,
+                        value: row.Serie || "",
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}}
                         }
                     },
                     {
-                        value: row.NumeroComprobante,
+                        value: row.NumeroComprobante || "",
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}}
                         }
