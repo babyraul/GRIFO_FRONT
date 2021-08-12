@@ -196,29 +196,30 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
 
                                 {
-                                    this.props.form.EsCompraLocal &&
-                                    <div className="input-group col-md-3">
-                                        <label> Nro Orden Compra</label>
-                                        <div className="input-group">
-                                            <input name="NroDocumentoSunat"
-                                                   className="form-control"
-                                                   onChange={this.props.handleChangeForm}
-                                                   type="text"
-                                                   value={this.props.form.NroOrdenCompra}
-                                                   disabled
-                                            />
-                                            <div className="form-group-append mb-3">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-secondary "
-                                                    onClick={this.handleOpenModalLOC}
-                                                    title='buscar orden de compra'
-                                                >
-                                                    <i className="fas fa-search"/>
-                                                </button>
+                                    this.props.form.EsCompraLocal ?
+                                        <div className="input-group col-md-3">
+                                            <label> Nro Orden Compra</label>
+                                            <div className="input-group">
+                                                <input name="NroDocumentoSunat"
+                                                       className="form-control"
+                                                       onChange={this.props.handleChangeForm}
+                                                       type="text"
+                                                       value={this.props.form.NroOrdenCompra}
+                                                       disabled
+                                                />
+                                                <div className="form-group-append mb-3">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-secondary "
+                                                        onClick={this.handleOpenModalLOC}
+                                                        title='buscar orden de compra'
+                                                    >
+                                                        <i className="fas fa-search"/>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                        : null
                                 }
 
                             </div>
