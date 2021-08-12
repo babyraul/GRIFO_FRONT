@@ -128,7 +128,7 @@ export default class TurnoCierre extends React.Component {
     }
 
     async calcularTotales() {
-        let [entradas, salidas] = this.calcularMovsCaja();
+        let [entradas, salidas, salidasComprobante] = this.calcularMovsCaja();
         let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
@@ -166,7 +166,8 @@ export default class TurnoCierre extends React.Component {
                 totalOkCredito: decimalAdjust('floor', totalOkCredito, -2),
                 totalBadCredito: decimalAdjust('floor', totalBadCredito, -2),
                 totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
-                totalEfectBad: decimalAdjust('floor', totalEfectBad, -2)
+                totalEfectBad: decimalAdjust('floor', totalEfectBad, -2),
+                salidasComprobante: salidasComprobante,
             }
         })
     }
@@ -210,8 +211,9 @@ export default class TurnoCierre extends React.Component {
     calcularMovsCaja() {
         let movCajas = this.props.movsCaja;
         let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        let salidasComprobante = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => s.Observacion.includes('comprobante')).map(m => m.Monto).reduce((a, b) => a + b, 0);
         let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        return [entradas, salidas];
+        return [entradas, salidas, salidasComprobante];
     }
 
     handleChange(e) {
@@ -239,6 +241,7 @@ export default class TurnoCierre extends React.Component {
             mtoTotalCreditoSis: this.state.MontoFinalCreditoSistema,
             saldo: this.state.Saldo,
             salidas: this.state.totales.salidas,
+            salidasComprobante: this.state.totales.salidasComprobante
         };
 
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
@@ -254,7 +257,7 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
 
-        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial - totales.salidas
+        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial - totales.salidas + totales.salidasComprobante
 
         if (this.state.isLoading)
             return (
