@@ -173,9 +173,8 @@ class MovimientoAlmacenLista extends React.Component {
             const rpta = await response.json();
             this.setState({
                 itemordencompra: {
-                    idordencompra: rpta[0][0][0].estado
+                    idordencompra: rpta.respuesta
                 },
-                idMovAlmacen: rpta[0][0][0].estado
             })
         } catch (error) {
             this.setState({

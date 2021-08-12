@@ -66,13 +66,17 @@ class OrdenCompraLista extends React.Component {
 
     }
 
-    cambiarAccion = (a) => {
+    cambiarAccion = (a, idOrdenCompra = null) => {
         this.setState({
-            accion: a
+            accion: a,
+            itemordencompra: idOrdenCompra ? {
+                ...this.state.itemordencompra,
+                idordencompra: idOrdenCompra
+            } : {...this.state.itemordencompra}
         })
     }
     handleClickEditar = async (reg) => {
-        console.log('ingreso')
+        ('ingreso')
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -116,7 +120,7 @@ class OrdenCompraLista extends React.Component {
             const rpta = await response.json();
             this.setState({
                 itemordencompra: {
-                    idordencompra: rpta[0][0][0].estado
+                    idordencompra: rpta.respuesta
                 }
             })
         } catch (error) {
@@ -135,7 +139,7 @@ class OrdenCompraLista extends React.Component {
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
             const response = await fetch(`/api/ordenescompra/list/suc`, []);
             const data = await response.json();
-            //console.log(response.headers);
+            //(response.headers);
             this.setState({
                 loading: false,
                 data: data,
@@ -175,7 +179,7 @@ class OrdenCompraLista extends React.Component {
 
     eliminarOC = async (reg) => {
         var id = reg.IdOrdenCompra
-        console.log(reg);
+        (reg);
         try {
             if (id) {
                 const response = await fetch(`/api/ordenescompra/delete/${id}`, {
@@ -196,7 +200,7 @@ class OrdenCompraLista extends React.Component {
                     this.listaOrdenesCompraPorSucursal();
                 }
                 //
-                console.log(rpta);
+                (rpta);
             }
         } catch (error) {
             this.setState({
@@ -235,7 +239,6 @@ class OrdenCompraLista extends React.Component {
     }
 
     handleOpenModal = (e) => {
-        console.log("Nombre Proveedor: ", e.target.value);
         this.setState({
             modalIsOpen: true,
             accion: 'Nuevo',
@@ -409,7 +412,7 @@ class OrdenCompraLista extends React.Component {
 
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
-        if ( this.state.data[1] && (this.state.data[1].length === 0 || this.state.data[1] === undefined)) {
+        if (this.state.data[1] && (this.state.data[1].length === 0 || this.state.data[1] === undefined)) {
             return (
                 <div className="card text-center">
                     <div className="body p-4">
@@ -477,16 +480,6 @@ class OrdenCompraLista extends React.Component {
                                                             title="Editar"
                                                         />
 
-                                                        {/* <BotonProcesarPequeno
-                                                                id={f.value}
-                                                                value={f.original.RazonSocial}
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleClickProcesarOC(f.original)
-                                                                    }
-                                                                }
-                                                                title="Procesar Orden de Compra"
-                                                            />             */}
                                                         <BotonPDFpequeno
                                                             className="mr-2"
                                                             onClick={
@@ -785,7 +778,7 @@ class OrdenCompraLista extends React.Component {
 
                         />
                         {
-                            this.state.modalIsOpen && this.state.accion == 'Editar' ?
+                            this.state.modalIsOpen && this.state.accion === 'Editar' ?
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                        title={`MODIFICAR: ${this.state.nroOC_Seleccionado}`}>
                                     <OrdenCompraEditar
