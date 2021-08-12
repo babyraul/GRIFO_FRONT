@@ -70,7 +70,7 @@ class OrdenCompraEditar extends React.Component {
     }
 
     inicio = async () => {
-        if (this.props.accion == 'Editar')
+        if (this.props.accion === 'Editar')
             await this.traerOrdenCompraPorId();
         await this.listaAlmacenes();
         await this.listaMonedas();
@@ -78,9 +78,9 @@ class OrdenCompraEditar extends React.Component {
     }
 
     calcularTotales(items, incIGV) {
-        // //
+        let lista = []
         if (incIGV) {
-            var lista = items.map(item => {
+            lista = items.map(item => {
                 const {
                     Cantidad,
                     PrecioReferencial,
@@ -96,7 +96,7 @@ class OrdenCompraEditar extends React.Component {
                 })
             })
         } else {
-            var lista = items.map(item => {
+            lista = items.map(item => {
                 const {
                     Cantidad,
                     PrecioReferencial,
@@ -151,7 +151,7 @@ class OrdenCompraEditar extends React.Component {
         //
         // 1. validar datos de oc (IdProveedor, IdAlmacen, FechaEmision, FechaEntrega)
         if (this.state.form.IdProveedor && this.state.form.IdAlmacen != '0') {
-            if (this.props.accion == 'Nuevo') {
+            if (this.props.accion === 'Nuevo') {
                 await this.crearOrdenCompra();
                 await this.props.listaOrdenesCompraPorSucursal();
                 //
@@ -162,7 +162,7 @@ class OrdenCompraEditar extends React.Component {
 
         } else {
             // 3. alerta de información incompleta
-            const r = this.props.accion == 'Nuevo' ? "Crear" : "Actualizar";
+            const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";
             swal({
                 title: 'Atención.!',
                 text: `No se puede ${r} la Orden de Compra, información incompleta...`,
@@ -176,9 +176,11 @@ class OrdenCompraEditar extends React.Component {
         //
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/ordenescompra/item/${this.props.itemordencompra.idordencompra}`);
+            const idOrdenCompra = this.props.itemordencompra.idordencompra ?
+                this.props.itemordencompra.idordencompra : this.state.form.IdOrdenCompra;
+
+            const response = await fetch(`/api/ordenescompra/item/${idOrdenCompra}`);
             const regoc = await response.json();
-            console.log(regoc);
             this.setState({
                 loading: false,
                 form: {
@@ -228,9 +230,6 @@ class OrdenCompraEditar extends React.Component {
                     FechaRegistro: this.formatDate(this.state.form.FechaRegistro, 'yyyy-mm-dd'),
                     FechaEmision: this.formatDate(this.state.form.FechaEmision, 'yyyy-mm-dd'),
                     FechaEntrega: this.formatDate(this.state.form.FechaEntrega, 'yyyy-mm-dd'),
-                    // FechaRegistro: this.formatDate(this.state.form.FechaRegistro,'yyyy-mm-dd'),
-                    // FechaEmision: this.formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
-                    // FechaEntrega: this.formatDate(this.state.form.FechaEntrega,'yyyy-mm-dd'),
                     Serie: this.state.form.Serie,
                     Numero: this.state.form.NroOC,
                     IdMoneda: this.state.form.IdMoneda,
@@ -252,16 +251,16 @@ class OrdenCompraEditar extends React.Component {
             //
             const response = await fetch(`/api/ordenescompra/add/`, config);
             const rpta = await response.json();
-            if (parseInt(rpta.respuesta) != -1) // creó correctamente
+
+            if (parseInt(rpta.respuesta) !== -1) // creó correctamente
             {
                 this.setState({
                     form: {
                         ...this.state.form,
                         IdOrdenCompra: rpta.respuesta,
-                        // accion: 'Editar'
                     }
                 })
-                await this.props.cambiarAccion('Editar');
+                await this.props.cambiarAccion('Editar', rpta.respuesta);
                 await this.props.listaOrdenesCompraPorSucursal();
                 //
                 swal({
@@ -324,7 +323,7 @@ class OrdenCompraEditar extends React.Component {
             const rpta = await res.json()
 
 
-            if (parseInt(rpta.respuesta) != -1) // actualizó correctamente
+            if (parseInt(rpta.respuesta) !== -1) // actualizó correctamente
             {
                 await this.props.listaOrdenesCompraPorSucursal();
                 swal({
@@ -588,12 +587,12 @@ class OrdenCompraEditar extends React.Component {
 
     listaDetalleOC = async () => {
         this.setState({loading: true, error: null});
+        const idOrden = this.props.itemordencompra.idordencompra ? this.props.itemordencompra.idordencompra
+            : this.state.form.IdOrdenCompra;
+
         try {
-            // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-            //;
-            const response = await fetch(`/api/ordenescompra/detalleoc/${this.state.form.IdOrdenCompra}`, []);
+            const response = await fetch(`/api/ordenescompra/detalleoc/${idOrden}`);
             const data = await response.json();
-            // console.log(data[1]);
             this.setState({
                 loading: false,
                 dataDetalleOC: data[1],

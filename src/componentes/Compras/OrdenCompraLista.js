@@ -18,11 +18,12 @@ import ModalPDF from './Reportes/modalPDF';
 import VisorPDF from './Reportes/visorPDF'
 import ReporteOC from './Reportes/RptOC'
 import "../Plantillas/Estilos.css"
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 class OrdenCompraLista extends React.Component {
 
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             buscar: "",
             modalIsOpen: false,
@@ -45,7 +46,8 @@ class OrdenCompraLista extends React.Component {
             },
 
             caboc: {},
-            detoc: []
+            detoc: [],
+            extImg: 'png',
         }
     }
 
@@ -66,13 +68,18 @@ class OrdenCompraLista extends React.Component {
 
     }
 
-    cambiarAccion = (a) => {
+    cambiarAccion = (a, idOrdenCompra = null) => {
         this.setState({
-            accion: a
+            accion: a,
+            itemordencompra: idOrdenCompra ? {
+                ...this.state.itemordencompra,
+                idordencompra: idOrdenCompra
+            } : {...this.state.itemordencompra}
         })
     }
+
     handleClickEditar = async (reg) => {
-        console.log('ingreso')
+        ('ingreso')
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -116,7 +123,7 @@ class OrdenCompraLista extends React.Component {
             const rpta = await response.json();
             this.setState({
                 itemordencompra: {
-                    idordencompra: rpta[0][0][0].estado
+                    idordencompra: rpta.respuesta
                 }
             })
         } catch (error) {
@@ -128,17 +135,14 @@ class OrdenCompraLista extends React.Component {
     };
 
     listaOrdenesCompraPorSucursal = async () => {
-        // //
-        // e.preventDefault();
         this.setState({loading: true, error: null});
         try {
-            // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-            const response = await fetch(`/api/ordenescompra/list/suc`, []);
+            const response = await fetch(`/api/ordenescompra/list/suc`);
             const data = await response.json();
-            //console.log(response.headers);
             this.setState({
                 loading: false,
                 data: data,
+                extImg: data.extImg
             });
         } catch (error) {
             this.setState({
@@ -175,7 +179,7 @@ class OrdenCompraLista extends React.Component {
 
     eliminarOC = async (reg) => {
         var id = reg.IdOrdenCompra
-        console.log(reg);
+        (reg);
         try {
             if (id) {
                 const response = await fetch(`/api/ordenescompra/delete/${id}`, {
@@ -253,12 +257,14 @@ class OrdenCompraLista extends React.Component {
             modalIsOpen: false
         })
     }
+
     handleCloseModalPDF = (e) => {
         //
         this.setState({
             modalIsOpenPDF: false
         })
     }
+
     handleOpenModalPDF = async (reg) => {
         await this.cabeceraOC(reg.IdOrdenCompra)
         await this.detalleOC(reg.IdOrdenCompra)
@@ -324,7 +330,6 @@ class OrdenCompraLista extends React.Component {
         }
     }
 
-    // ENVIAR CORREO
     async handleEnviarCorreo(data) {
         console.log(data)
         if (data.CorreoProveedor) {
@@ -353,7 +358,8 @@ class OrdenCompraLista extends React.Component {
     }
 
     async crearPDFOC() {
-        return <ReporteOC itemordencompra={this.state.itemordencompra} caboc={this.state.caboc}
+        return <ReporteOC extImg={this.state.extImg} itemordencompra={this.state.itemordencompra}
+                          caboc={this.state.caboc}
                           detoc={this.state.detoc}/>
     }
 
@@ -372,18 +378,21 @@ class OrdenCompraLista extends React.Component {
             // enviar blob
             let form = new FormData();
             form.append('pdf', blob, 'mi.pdf');
-            form.append('data', JSON.stringify({tipo: 'OC', data: data}));
+            form.append('idOrden', data.IdOrdenCompra);
+            form.append('email', data.CorreoProveedor);
             let config = {
                 method: 'POST',
                 body: form
             }
 
-            const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-            const rpta = res.ok;
+            const res = await fetch(`/api/ordenescompra/send`, config);
 
-            if (rpta) {
+            if (res.ok) {
                 console.log("correo enviado safisfactoriamente...")
                 return true;
+            } else {
+                notificarError("No se pudo enviar el correo")
+                return false;
             }
 
         } catch (error) {
@@ -392,24 +401,17 @@ class OrdenCompraLista extends React.Component {
         }
     }
 
-
     render() {
 
-        /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
-        /* ================================================== */
         if (this.state.error) {
             return `Error: ${this.state.error.message}`;
         }
 
-        /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
-        /* ================================================== */
         if (this.state.loading === true && this.state.data[1] === undefined) {
             return <PageLoading/>;
         }
 
-        /* SI LA DATA AUN ESTA VACIA */
-        /* ================================================== */
-        if ( this.state.data[1] && (this.state.data[1].length === 0 || this.state.data[1] === undefined)) {
+        if (this.state.data[1] && (this.state.data[1].length === 0 || this.state.data[1] === undefined)) {
             return (
                 <div className="card text-center">
                     <div className="body p-4">
@@ -431,7 +433,6 @@ class OrdenCompraLista extends React.Component {
                 </div>
             );
         } else {
-
             return (
                 <div className="m-5">
                     <div align="right" className="mr-4 mb-2">
@@ -444,8 +445,7 @@ class OrdenCompraLista extends React.Component {
                     </div>
                     <div>
                         <ReactTable
-                            //  width='100%'
-                            data={this.state.data[1]}
+                            data={this.state.data.ordenesCompra[1]}
                             filterable
                             defaultFilterMethod={(filter, row) =>
                                 String(row[filter.id]) === filter.value}
@@ -468,7 +468,7 @@ class OrdenCompraLista extends React.Component {
                                                             className="mr-2"
                                                             id={f.value}
                                                             value={f.original.RazonSocial}
-                                                            hidden={f.original.Estado == 'Atendida' || f.original.Estado == 'Parcial' || f.original.Estado == 'Anulada' ? true : false}
+                                                            hidden={f.original.Estado === 'Atendida' || f.original.Estado === 'Parcial' || f.original.Estado === 'Anulada'}
                                                             onClick={
                                                                 () => {
                                                                     this.handleClickEditar(f.original)
@@ -477,16 +477,6 @@ class OrdenCompraLista extends React.Component {
                                                             title="Editar"
                                                         />
 
-                                                        {/* <BotonProcesarPequeno
-                                                                id={f.value}
-                                                                value={f.original.RazonSocial}
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleClickProcesarOC(f.original)
-                                                                    }
-                                                                }
-                                                                title="Procesar Orden de Compra"
-                                                            />             */}
                                                         <BotonPDFpequeno
                                                             className="mr-2"
                                                             onClick={
@@ -506,14 +496,14 @@ class OrdenCompraLista extends React.Component {
                                                                 }
                                                             }
                                                         >
-                                                            {<i className="fas fa-envelope-open-text"></i>}
+                                                            {<i className="fas fa-envelope-open-text"/>}
                                                         </button>
 
                                                         <BotonDelete
                                                             className="mr-2"
                                                             id={f.value}
                                                             value={f.original.RazonSocial}
-                                                            hidden={f.original.Estado == 'Atendida' || f.original.Estado == 'Parcial' || f.original.Estado == 'Anulada' ? true : false}
+                                                            hidden={f.original.Estado === 'Atendida' || f.original.Estado === 'Parcial' || f.original.Estado === 'Anulada'}
                                                             onClick={
                                                                 () => {
                                                                     this.handleClickEliminarOC(f.original)
@@ -522,14 +512,6 @@ class OrdenCompraLista extends React.Component {
                                                             title="Anular"
                                                         />
 
-                                                        {/* <BotonDelete
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleOpenModalPDF(f.original)
-                                                                    }
-                                                                }
-                                                            /> */}
-                                                        {/* <PDF/> */}
                                                     </div>
                                                 )
                                             },
@@ -785,7 +767,7 @@ class OrdenCompraLista extends React.Component {
 
                         />
                         {
-                            this.state.modalIsOpen && this.state.accion == 'Editar' ?
+                            this.state.modalIsOpen && this.state.accion === 'Editar' ?
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                        title={`MODIFICAR: ${this.state.nroOC_Seleccionado}`}>
                                     <OrdenCompraEditar
@@ -817,6 +799,7 @@ class OrdenCompraLista extends React.Component {
                                       title="Visor PDF">
                                 <VisorPDF fileName={`${this.state.nroOC_Seleccionado}.pdf`}>
                                     <ReporteOC itemordencompra={this.state.itemordencompra} caboc={this.state.caboc}
+                                               extImg={this.state.extImg}
                                                detoc={this.state.detoc}/>
                                 </VisorPDF>
                             </ModalPDF>
