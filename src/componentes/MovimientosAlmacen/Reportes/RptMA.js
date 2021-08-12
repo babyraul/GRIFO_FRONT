@@ -287,7 +287,7 @@ function RptMA(props) {
             maximumFractionDigits: 2
         }
     );
-    
+
     const urlImage = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabma.RucEmpresa}/Img/logo_${props.cabma.RucEmpresa}.${props.extImg}`;
 
     return (
@@ -323,8 +323,6 @@ function RptMA(props) {
                                 <Text style={Estilos.cell}>{props.cabma.NroDocumentoSunat}</Text>
                             </View>
                             <View style={Estilos.body_oc_info_c3}>
-                                <Text style={Estilos.cell_etiqueta}>Tipo Transacción:</Text>
-                                <Text style={Estilos.cell}>{props.cabma.NomTipoTransaccion}</Text>
                                 <Text style={Estilos.cell_etiqueta}>Nro Orden Compra:</Text>
                                 <Text style={Estilos.cell}>{props.cabma.NroOrdenCompra}</Text>
                             </View>

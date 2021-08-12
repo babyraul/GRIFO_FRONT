@@ -679,7 +679,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                         className="mr-2"
                                                         id={f.value}
                                                         value={f.original.RazonSocial}
-                                                        disabled={f.original.Estado == 'Procesado' ? true : false}
+                                                        disabled={f.original.Estado === 'Procesado' ? true : false}
                                                         onClick={
                                                             () => {
                                                                 this.handleClickEditar(f.original)
@@ -701,7 +701,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                     <BotonProcesarPequeno
                                                         className="mr-2"
                                                         title="procesar"
-                                                        hidden={f.original.Estado === 'Procesado' || f.original.Total <= 0}
+                                                        hidden={f.original.Estado === 'Procesado' || f.original.cantMovs <= 0}
                                                         onClick={
                                                             () => {
                                                                 this.ClickProcesarMA(f.original)

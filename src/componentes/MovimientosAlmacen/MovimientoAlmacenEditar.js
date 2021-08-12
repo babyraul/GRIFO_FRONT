@@ -669,6 +669,12 @@ class MovimientoAlmacenEditar extends React.Component {
             const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
             const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
+
+            console.log("itemmovimientoalmacen ", this.props.itemmovimientoalmacen)
+
+            const isTotalZero = String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION)
+                || String(this.state.form.IdTipoMovimientoAlmacen) === "2";
+
             const config = {
                 method: 'POST',
                 headers: {
@@ -687,7 +693,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     Cantidad: this.state.form.Cantidad,
                     Precio: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precio,
                     precioUnidadDolar: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precioDolar,
-                    Total: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : (this.state.form.Cantidad * precio).toFixed(6),
+                    Total: isTotalZero ? 0 : (this.state.form.Cantidad * precio).toFixed(6),
                     idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen
                 })
             };
