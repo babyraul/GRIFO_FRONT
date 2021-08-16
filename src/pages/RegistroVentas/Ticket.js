@@ -225,7 +225,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let total = String(decimalAdjust('floor', Venta.Total + Venta.descItems, -2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
@@ -333,18 +333,22 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
         doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
 
+
+        const footerDescY = LetrasSection.y + AliasSection.y;
+
+
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
             doc,
             9.5,
-            LetrasSection.y + AliasSection.y - 64,
+            footerDescY >= 200 ? footerDescY - 71 : footerDescY - 58,
             FirmaStyle,
             70
         );
         const FirmaSection1 = new Section(
             doc,
             18,
-            LetrasSection.y + AliasSection.y - 61,
+            footerDescY >= 200 ? footerDescY - 68 : footerDescY - 55,
             FirmaStyle,
             72
         );
@@ -352,7 +356,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection2 = new Section(
             doc,
             15,
-            LetrasSection.y + AliasSection.y - 58,
+            footerDescY >= 200 ? footerDescY - 65 : footerDescY - 52,
             FirmaStyle,
             60
         );
@@ -360,7 +364,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection3 = new Section(
             doc,
             24,
-            LetrasSection.y + AliasSection.y - 55,
+            footerDescY >= 200 ? footerDescY - 62 : footerDescY - 49,
             FirmaStyle,
             60
         );

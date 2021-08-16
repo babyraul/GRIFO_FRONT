@@ -18,6 +18,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         }
     })
 
+    Venta.descItems = DetalleVentaFormateado.map(d => d.Descuento).reduce((a, b) => a + b, 0);
 
     let doc = new jsPDF({});
 
@@ -231,6 +232,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+    if (Venta.descItems > 0) totalesTitle.push("DESC. ITEMS:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
@@ -262,9 +264,10 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let total = String(decimalAdjust('floor', Venta.Total + Venta.descItems, -2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
+    let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
 
     let vuelto
     if (Venta.Vuelto > 0) {
@@ -283,6 +286,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
+    if (Venta.descItems > 0) totales.push(descItems)
     if (Venta.Vuelto > 0) totales.push(vuelto)
     if (Venta.Redondeo > 0) totales.push(TotalRedondeo)
 
