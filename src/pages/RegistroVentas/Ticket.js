@@ -14,9 +14,12 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             ...producto,
             NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${producto.PrecioVenta}`,
             PrecioVenta: producto.PrecioVenta,
-            Importe: decimalAdjust('floor', producto.Importe, -2)
+            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Descuento: producto.Descuento ? producto.Descuento : 0,
         };
     });
+
+    Venta.descItems = DetalleVentaFormateado.map(d => d.Descuento).reduce((a, b) => a + b, 0);
 
 
     const mmPageSize = [80, 3276];
@@ -157,8 +160,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         rowPageBreak: "avoid",
         columnStyles: {
             NombreProductoUnidadPrecio: {columnWidth: 41},
-            Cantidad: {columnWidth: 16},
-            Importe: {columnWidth: 15, halign: "right"}
+            Cantidad: {columnWidth: 5},
+            Importe: {columnWidth: 5, halign: "right"},
+            Descuento: {columnWidth: 5, halign: "right"}
         },
         styles: {
             overflow: "linebreak",
@@ -167,8 +171,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             halign: "left"
         },
         columns: [
-            {header: "DESCRIPCIÓN", dataKey: "NombreProductoUnidadPrecio"},
-            {header: "CANTIDAD", dataKey: "Cantidad"},
+            {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
+            {header: "CANT", dataKey: "Cantidad"},
+            {header: "DESC", dataKey: "Descuento"},
             {header: "TOTAL", dataKey: "Importe"}
         ],
         theme: "plain"
@@ -187,6 +192,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+    if (Venta.descItems > 0) totalesTitle.push("DESC. ITEMS:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
@@ -222,6 +228,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let total = String(decimalAdjust('floor', Venta.Total, -2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
+    let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
     let vuelto
     if (Venta.Vuelto > 0) {
         if (Venta.Redondeo > 0)
@@ -237,6 +244,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
+    if (Venta.descItems > 0) totales.push(descItems)
     if (Venta.Vuelto > 0) totales.push(vuelto)
     if (Venta.Redondeo > 0) totales.push(TotalRedondeo)
 
@@ -319,24 +327,24 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         );
         const imgQR = await loadImagePublic(QR);
 
-        doc.addImage(imgQR, "PNG", 4, AliasSection.y - 5);
+        doc.addImage(imgQR, "PNG", 4, LetrasSection.y + 1);
         const logom = loadImagePublic("/mifacturaperu.png");
         const logoMFP = await logom;
 
-        doc.addImage(logoMFP, "PNG", 47, AliasSection.y + 5, 30, 21);
+        doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
             doc,
             9.5,
-            LetrasSection.y + AliasSection.y - 79,
+            LetrasSection.y + AliasSection.y - 64,
             FirmaStyle,
             70
         );
         const FirmaSection1 = new Section(
             doc,
             18,
-            LetrasSection.y + AliasSection.y - 76,
+            LetrasSection.y + AliasSection.y - 61,
             FirmaStyle,
             72
         );
@@ -344,7 +352,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection2 = new Section(
             doc,
             15,
-            LetrasSection.y + AliasSection.y - 73,
+            LetrasSection.y + AliasSection.y - 58,
             FirmaStyle,
             60
         );
@@ -352,7 +360,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection3 = new Section(
             doc,
             24,
-            LetrasSection.y + AliasSection.y - 70,
+            LetrasSection.y + AliasSection.y - 55,
             FirmaStyle,
             60
         );
