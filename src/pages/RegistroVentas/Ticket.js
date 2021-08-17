@@ -334,21 +334,20 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
 
 
-        const footerDescY = LetrasSection.y + AliasSection.y;
-
+        const footerDescY = LetrasSection.y + 43;
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
             doc,
             9.5,
-            footerDescY >= 200 ? footerDescY - 71 : footerDescY - 58,
+            footerDescY,
             FirmaStyle,
             70
         );
         const FirmaSection1 = new Section(
             doc,
             18,
-            footerDescY >= 200 ? footerDescY - 68 : footerDescY - 55,
+            footerDescY + 3,
             FirmaStyle,
             72
         );
@@ -356,7 +355,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection2 = new Section(
             doc,
             15,
-            footerDescY >= 200 ? footerDescY - 65 : footerDescY - 52,
+            footerDescY + 6,
             FirmaStyle,
             60
         );
@@ -364,7 +363,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection3 = new Section(
             doc,
             24,
-            footerDescY >= 200 ? footerDescY - 62 : footerDescY - 49,
+            footerDescY + 9,
             FirmaStyle,
             60
         );
