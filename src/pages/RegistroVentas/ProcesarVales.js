@@ -180,6 +180,7 @@ class ProcesarVales extends Component {
         this.handleOpenModalDescuento = this.handleOpenModalDescuento.bind(this);
         this.updateGratuitoWrapper = this.updateGratuitoWrapper.bind(this);
         this.onChangeAfectGratuita = this.onChangeAfectGratuita.bind(this);
+        this.setAfectsIgv = this.setAfectsIgv.bind(this);
     }
 
     componentDidMount = async () => {
@@ -1378,11 +1379,24 @@ class ProcesarVales extends Component {
         });
     }
 
-    handleOpenModalDescuento(item) {
+    async handleOpenModalDescuento(item) {
         this.setState({
-            statusModalDescuento: true,
+            load: true,
             ItemDescuento: item
         })
+
+        await this.setAfectsIgv(item.IdGrupoClasificacionIgv)
+
+        this.setState({
+            load: false,
+            statusModalDescuento: true,
+        })
+    }
+
+    async setAfectsIgv(idAfect) {
+        let res = await fetch(`/api/preVentas/free-afects?idGrupoIgv=${idAfect}`)
+        if (res.ok)
+            this.setState({afectsIgv: await res.json()})
     }
 
     handleOnCloseModalDescuento = () => {
