@@ -153,6 +153,7 @@ class PreVentaEdit extends React.Component {
         this.checkCanUpdateTotal = this.checkCanUpdateTotal.bind(this);
         this.onChangeTotal = this.onChangeTotal.bind(this);
         this.onBlurTotal = this.onBlurTotal.bind(this);
+        this.setAfectsIgv = this.setAfectsIgv.bind(this);
     }
 
     componentDidMount = async () => {
@@ -508,11 +509,24 @@ class PreVentaEdit extends React.Component {
         });
     }
 
-    handleOpenModalDescuento(item) {
+    async handleOpenModalDescuento(item) {
         this.setState({
-            statusModalDescuento: true,
+            load: true,
             ItemDescuento: item
         })
+
+        await this.setAfectsIgv(item.IdGrupoClasificacionIgv)
+
+        this.setState({
+            load: false,
+            statusModalDescuento: true,
+        })
+    }
+
+    async setAfectsIgv(idAfect) {
+        let res = await fetch(`/api/preVentas/free-afects?idGrupoIgv=${idAfect}`)
+        if (res.ok)
+            this.setState({afectsIgv: await res.json()})
     }
 
     handleOnCloseModal() {
