@@ -5,7 +5,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
-import {convertStrToJson} from "../../Global";
+import {convertStrToJson, decimalAdjust} from "../../Global";
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -91,6 +91,10 @@ function getDataExportExcel(dataSet) {
                 },
                 {
                     title: "ICBPER",
+                    width: {wpx: 100}
+                },
+                {
+                    title: "DESC. ITEMS.",
                     width: {wpx: 100}
                 },
                 {
@@ -244,7 +248,13 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.Total || 0.0,
+                        value: row.descItems,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Total,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -641,6 +651,27 @@ const RegistrosVentasUI = props => {
                                     }
                                 },
                                 {
+                                    Header: "Desc. Items.",
+                                    id: "descItems",
+                                    accessor: d => decimalAdjust('floor', d.descItems, -2),
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["descItems"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: "right",
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
                                     Header: "Total",
                                     id: "Total",
                                     accessor: d => d.Total.toLocaleString("en", {
@@ -824,30 +855,6 @@ const RegistrosVentasUI = props => {
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
                                             keys: ["ICBPER"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                textAlign: "right",
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Descuento",
-                                    id: "DescuentoTotal",
-                                    accessor: d => d.DescuentoTotal.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    }),
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["DescuentoTotal"]
                                         }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
