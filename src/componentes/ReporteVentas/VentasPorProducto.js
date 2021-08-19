@@ -364,6 +364,7 @@ class VentasPorProducto extends React.Component {
         let data = [...this.state.dataVentas.items]
 
         data.forEach(i => {
+            i['Precio'] = i.Precio - i.descItems
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
             i['totalUtilidad'] = Number(i.Cantidad * (i.Precio - i.PrecioCostoConIgv)).toFixed(6)
             i['Total'] = Number(i.Cantidad * i.Precio).toFixed(6)
