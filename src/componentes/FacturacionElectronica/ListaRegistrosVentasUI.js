@@ -364,6 +364,7 @@ const RegistrosVentasUI = props => {
                     </div>
 
                     <div className="p-1">
+
                         <ExcelFile
                             element={
                                 <button
@@ -377,12 +378,12 @@ const RegistrosVentasUI = props => {
                             filename="ReporteVentas"
 
                         >
-                            <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
+                            <ExcelSheet dataSet={dataExport} name="Ventas"/>
                         </ExcelFile>
                     </div>
                 </div>
                 <div className="row">
-                    <div className="col-7">
+                    <div className="col-6">
                         Sucursal:
                         <SelectSucursal
                             id={props.IdSucursal}
@@ -391,7 +392,7 @@ const RegistrosVentasUI = props => {
                             disabled={props.FiltrarSucursal}
                         />
                     </div>
-                    <div className="col-5 mt-3">
+                    <div className="col-3 mt-3">
                         <input
                             name="fechaBusqueda"
                             disabled={table.isLoading}
@@ -400,6 +401,12 @@ const RegistrosVentasUI = props => {
                             value={props.fechaBusqueda}
                             type="date"
                         />
+                    </div>
+                    <div className="col-3 mt-3">
+                        <button disabled={props.IsLoading} onClick={props.onReportHandler}
+                                className="btn btn-outline-primary">
+                            {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
+                        </button>
                     </div>
 
                 </div>

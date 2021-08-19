@@ -55,6 +55,7 @@ class RegistrosVentas extends Component {
         this.setTablaVentasState = this.setTablaVentasState.bind(this)
         this.onFilterVentas = this.onFilterVentas.bind(this)
         this.handlefechaBusquedaChange = this.handlefechaBusquedaChange.bind(this);
+        this.onReportHanler = this.onReportHanler.bind(this);
     }
 
     async componentDidMount() {
@@ -148,20 +149,6 @@ class RegistrosVentas extends Component {
 
     }
 
-    async getVentas2(fechaBusqueda, IdSucursal) {
-        await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
-            .then(response => response.json())
-            .then(async ventas => {
-                    this.setState({
-                        ventas: ventas.respuesta,
-                        isLoading: false,
-                        mostrarBotonesImpresion: ventas.respuesta.length > 0
-                    })
-
-                }
-            )
-            .catch(error => this.setState({error, isLoading: false}));
-    }
 
     async getPLE(Mes, Year) {
         try {
@@ -176,12 +163,18 @@ class RegistrosVentas extends Component {
 
     async getReportePLE2(fechaBusqueda) {
         try {
+            this.setState({isLoading: true, mostrarBotonesImpresion: false})
             const response = await fetch(
                 `/api/ventas/ple2/reporte2/${fechaBusqueda}`
             );
             const reportePLE = await response.json();
-            this.setState({reportePLE: reportePLE.respuesta, isLoading: false});
-
+            this.setState({
+                reportePLE: reportePLE.respuesta,
+                isLoading: false,
+                mostrarBotonesImpresion: reportePLE.respuesta.length > 0
+            });
+            if (reportePLE.respuesta.length === 0)
+                notificarMsg("No existen datos para la fecha seleccionada.")
             return reportePLE;
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -591,7 +584,6 @@ class RegistrosVentas extends Component {
         if (ventas) {
             this.setState({
                 ventas: ventas.ventas,
-                mostrarBotonesImpresion: ventas.ventas.length > 0
             })
             this.setTablaVentasState({pages: ventas.pages || "0"})
         } else
@@ -608,6 +600,18 @@ class RegistrosVentas extends Component {
                 }
             }
         })
+    }
+
+    async onReportHanler() {
+        const willGenerate = await swal({
+            title: `Reporte de excel de todas las ventas en la fecha ${moment(this.state.fechaBusqueda).format('DD-MM-YYYY')}`,
+            text: "Esto va a tomar un tiempo acorde a la cantidad de ventas realizadas, ¿está seguro?",
+            icon: "info",
+            buttons: true,
+            closeOnClickOutside: false
+        });
+        if (willGenerate)
+            this.getReportePLE2(this.state.fechaBusqueda);
     }
 
     render() {
@@ -632,6 +636,7 @@ class RegistrosVentas extends Component {
                         SucursalChange={this.SucursalChange}
                         FiltrarSucursal={this.state.FiltrarSucursal}
                         IdSucursal={this.state.IdSucursal}
+                        onReportHandler={this.onReportHanler}
                     />
                 </div>
             </>
