@@ -333,6 +333,7 @@ function getCEAnulacion(row) {
 
 const RegistrosVentasUI = props => {
     let ventas = [...props.ventas];
+    const table = props.tableInfo;
 
     if (props.reportePLE) {
         var dataExport = getDataExportExcel(props.reportePLE);
@@ -350,13 +351,6 @@ const RegistrosVentasUI = props => {
             >
                 <div className="d-flex justify-content-end">
                     <div className="p-1">
-                        <input
-                            name="fechaBusqueda"
-                            onChange={props.handlefechaBusquedaChange}
-                            value={props.fechaBusqueda}
-                            className="input__linea"
-                            type="date"
-                        />
                     </div>
                     <div className="p-1">
                         <button
@@ -397,15 +391,27 @@ const RegistrosVentasUI = props => {
                             disabled={props.FiltrarSucursal}
                         />
                     </div>
+                    <div className="col-5 mt-3">
+                        <input
+                            name="fechaBusqueda"
+                            disabled={table.isLoading}
+                            className="form-control"
+                            onChange={props.handlefechaBusquedaChange}
+                            value={props.fechaBusqueda}
+                            type="date"
+                        />
+                    </div>
+
                 </div>
 
                 <ReactTable
                     id="ventas"
                     data={ventas}
-                    filterable
+                    loading={table.isLoading}
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value
                     }
+                    onFetchData={(state, instance) => props.onFilterVentas(state, instance)}
                     columns={[
                         {
                             columns: [
@@ -872,6 +878,10 @@ const RegistrosVentasUI = props => {
                             ]
                         },
                     ]}
+                    manual={true}
+                    filterable={true}
+                    sortable={true}
+                    pages={table.pages}
                     defaultPageSize={10}
                     className="-striped -highlight"
                     previousText="Anterior"
@@ -881,9 +891,9 @@ const RegistrosVentasUI = props => {
                     ofText="de"
                     rowsText="filas"
                     pageText="Página"
-                    pageSizeOptions={[10, 20, 25, 50, 100]}
+                    pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                     SubComponent={row => {
-                        if (row.original.EstadoCE && row.original.EstadoCE != 'Pendiente') {
+                        if (row.original.EstadoCE && row.original.EstadoCE !== 'Pendiente') {
                             if (row.original.EstadoCE === 'Aceptado') {
                                 return (
                                     <div className="alert alert-success p-3" width="70%">

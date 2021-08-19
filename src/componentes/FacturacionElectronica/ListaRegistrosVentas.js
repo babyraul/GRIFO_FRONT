@@ -7,8 +7,10 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import VentaService from "../../services/VentaService";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import PageLoading from "../PageLoading";
 
 class RegistrosVentas extends Component {
+
     constructor(props) {
         super(props);
         this.state = {
@@ -30,10 +32,11 @@ class RegistrosVentas extends Component {
             FiltrarSucursal: false,
 
             mostrarBotonesImpresion: false,
-            fechaBusqueda: null,
+            fechaBusqueda: moment(new Date()).format('YYYY-MM-DD'),
             disableAnularBtn: false,
             extImg: 'png',
             isLoading: false,
+            table: {},
         };
         this.ventaService = new VentaService();
         this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -49,18 +52,21 @@ class RegistrosVentas extends Component {
         this.traerFechaBase = this.traerFechaBase.bind(this);
         this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
         this.onRegresarStock = this.onRegresarStock.bind(this);
+        this.setTablaVentasState = this.setTablaVentasState.bind(this)
+        this.onFilterVentas = this.onFilterVentas.bind(this)
+        this.handlefechaBusquedaChange = this.handlefechaBusquedaChange.bind(this);
     }
 
-    componentDidMount() {
+    async componentDidMount() {
         const Fecha = new Date();
-        this.traerFechaBase()
+        await this.traerFechaBase()
 
         this.setState({
             Mes: Fecha.getMonth(),
-            Year: Fecha.getFullYear()
+            Year: Fecha.getFullYear(),
         });
-        this.DatosUser();
-        this.getRUC();
+        await this.DatosUser();
+        await this.getRUC();
     }
 
     traerFechaBase = async () => {
@@ -118,6 +124,8 @@ class RegistrosVentas extends Component {
             })
 
             await this.ValidarRol()
+            await this.onFilterVentas(this.state.table)
+
         } catch (error) {
         }
     }
@@ -147,9 +155,9 @@ class RegistrosVentas extends Component {
                     this.setState({
                         ventas: ventas.respuesta,
                         isLoading: false,
-                        mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false
+                        mostrarBotonesImpresion: ventas.respuesta.length > 0
                     })
-                    await this.getReportePLE2(fechaBusqueda);
+
                 }
             )
             .catch(error => this.setState({error, isLoading: false}));
@@ -184,9 +192,9 @@ class RegistrosVentas extends Component {
         try {
             const response = await fetch(`/api/ventas/ruc`);
             const Ruc = await response.json();
-            this.setState({Ruc: Ruc.respuesta[0].Ruc, isLoading: false});
+            this.setState({Ruc: Ruc.respuesta[0].Ruc});
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({error});
         }
     }
 
@@ -254,16 +262,15 @@ class RegistrosVentas extends Component {
         }
     }
 
-    handlefechaBusquedaChange = async (e) => {
-
+    async handlefechaBusquedaChange(e) {
         let fechaBusqueda = e.target.value
-        this.setState({
+        await this.setState({
             fechaBusqueda: fechaBusqueda,
             ventas: [],
             mostrarBotonesImpresion: false
         });
-        await this.getReportePLE2(fechaBusqueda);
-        await this.getVentas2(fechaBusqueda, this.state.IdSucursal);
+
+        this.onFilterVentas(this.state.table)
     }
 
     handleVerVenta(IdRegistroVentas) {
@@ -275,7 +282,8 @@ class RegistrosVentas extends Component {
     handleEnviarVenta(IdRegistroVentas) {
         return async () => {
             await this.sendxml(IdRegistroVentas);
-            await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+
+            await this.onFilterVentas(this.state.table)
         };
     }
 
@@ -318,7 +326,8 @@ class RegistrosVentas extends Component {
 
             let rpta = await enviaremail(data, docpdf);
 
-            await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+            await this.onFilterVentas(this.state.table)
+
             if (rpta) {
                 swal({
                     title: 'El correo fue enviado con éxito...! ',
@@ -371,13 +380,15 @@ class RegistrosVentas extends Component {
                 if (rpta.ok) {
                     if (!rpta.regresoStock)
                         await this.RestarMontoComoMovimientoSalida(objAnular);
-                    await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
 
                     swal({
                         title: `Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
                         text: `Nro Ticket de Anulación: ${rpta.ticket}`,
                         icon: 'success'
                     })
+
+                    await this.onFilterVentas(this.state.table)
+
                 } else {
                     swal({
                         title: 'Anulación de Comprobante Fallida...!',
@@ -445,19 +456,16 @@ class RegistrosVentas extends Component {
     }
 
     TraerSucursales = async () => {
-        this.setState({loading: true, error: null});
+        this.setState({error: null});
         try {
             const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
             const dataSuc = await response.json();
             this.setState({
-                loading: false,
                 dataSucursales: dataSuc,
             });
-            await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
 
         } catch (error) {
             this.setState({
-                loading: false,
                 error: error,
             });
         }
@@ -469,12 +477,7 @@ class RegistrosVentas extends Component {
             ventas: [],
         })
 
-        this.getVentas2(this.state.fechaBusqueda, parseInt(e.target.value));
-
-        this.intervalId = setInterval(
-            this.getVentas2(this.state.fechaBusqueda, parseInt(e.target.value)
-            ), 5000);
-
+        this.onFilterVentas(this.state.table)
     }
 
     handleSavePDFList = async (vEntas) => {
@@ -564,11 +567,47 @@ class RegistrosVentas extends Component {
             let res = await this.ventaService.restarStock(venta);
             if (res) {
                 notificarMsg('Se ha restaurado el stock con éxito')
-                await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+
+                await this.onFilterVentas(this.state.table)
             } else
                 notificarError('No se ha podido restaurar el stock')
             this.setState({isLoading: false})
         }
+    }
+
+    async onFilterVentas(state, instance) {
+
+        const params = {
+            page: state.page,
+            pageSize: state.pageSize,
+            sorted: state.sorted,
+            filtered: state.filtered
+        }
+        this.setTablaVentasState({isLoading: true, ...params})
+
+        let ventas = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.ventaService.filterVentasCe(params,
+            {idSucursal: this.state.IdSucursal, fecha: this.state.fechaBusqueda})
+
+        if (ventas) {
+            this.setState({
+                ventas: ventas.ventas,
+                mostrarBotonesImpresion: ventas.ventas.length > 0
+            })
+            this.setTablaVentasState({pages: ventas.pages || "0"})
+        } else
+            notificarError("No se ha podido filtrar las ventas")
+        this.setTablaVentasState({isLoading: false})
+    }
+
+    setTablaVentasState(newState) {
+        this.setState((localState, props) => {
+            return {
+                table: {
+                    ...localState.table,
+                    ...newState
+                }
+            }
+        })
     }
 
     render() {
@@ -577,6 +616,8 @@ class RegistrosVentas extends Component {
                 <div>
                     <RegistrosVentasUI
                         {...this.state}
+                        tableInfo={this.state.table}
+                        onFilterVentas={this.onFilterVentas}
                         onRegresarStock={this.onRegresarStock}
                         handlefechaBusquedaChange={this.handlefechaBusquedaChange}
                         disableAnularBtn={this.state.disableAnularBtn}
