@@ -173,8 +173,10 @@ class StockInicialSC extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
+
+            await this.getProductos()
             this.setState({disableButton: false})
-            window.location.reload()
+
         } catch (error) {
             this.setState({
                 isloading: false,
