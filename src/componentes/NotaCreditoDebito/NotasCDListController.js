@@ -1,6 +1,9 @@
 import React from "react"
 import NotasCDList from './NotasCDList'
 import swal from "sweetalert"
+import moment from "moment";
+import {convertObjToQueryParams} from "../../helpers/utils";
+import {isValidDate} from "../../helpers/validators";
 
 class NotasCDListController extends React.Component {
 
@@ -18,8 +21,11 @@ class NotasCDListController extends React.Component {
             Venta: [],
             DetallesVenta: [],
             extImg: 'png',
+            fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+            fechaFin: moment(new Date()).format('YYYY-MM-DD')
         }
         this.sendxml = this.sendxml.bind(this);
+        this.onChangeFecha = this.onChangeFecha.bind(this);
     }
 
     async componentDidMount() {
@@ -29,8 +35,7 @@ class NotasCDListController extends React.Component {
     }
 
     getTipos = async (tipo) => {
-        //
-        tipo = -1 // todos
+        tipo = -1
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/notascd/listtipo/${tipo}`);
@@ -48,7 +53,8 @@ class NotasCDListController extends React.Component {
 
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/notascd/list/${idemp}`);
+            const queryParams = {fechaInicio: this.state.fechaInicio, fechaFin: this.state.fechaFin}
+            const response = await fetch(`/api/notascd/list/${idemp}?${convertObjToQueryParams(queryParams)}`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -119,6 +125,15 @@ class NotasCDListController extends React.Component {
             .catch(error => this.setState({error, isLoading: false}));
     }
 
+    async onChangeFecha(e) {
+        await this.setState({
+            [e.target.getAttribute('name')]: isValidDate(e.target.value) ? e.target.value
+                : this.state[e.target.getAttribute('name')]
+        })
+
+        await this.getListaNotasCD(1)
+    }
+
     render() {
 
         return (
@@ -132,6 +147,9 @@ class NotasCDListController extends React.Component {
                     loading={this.state.loading}
                     error={this.state.error}
                     extImg={this.state.extImg}
+                    fechaInicio={this.state.fechaInicio}
+                    fechaFin={this.state.fechaFin}
+                    onChangeFecha={this.onChangeFecha}
                 />
             </div>
         )
