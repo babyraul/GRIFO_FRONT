@@ -11,7 +11,6 @@ import {
     FindPrecioMenor,
     GetPrecioCosto, getPrecioPorMayor
 } from "../../componentes/Preventas/PreciosPreventa";
-import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import printTicket from "./Ticket";
 import Modal from "../../componentes/Modal";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";

@@ -12,6 +12,8 @@ export default class FiltroReportDocSunat extends React.Component {
         }
         this.searchDocs = this.searchDocs.bind(this);
         this.onChangeTipoDoc = this.onChangeTipoDoc.bind(this);
+        this.onChangeEmpresa = this.onChangeEmpresa.bind(this);
+        this.searchEmpresas = this.searchEmpresas.bind(this);
     }
 
     searchDocs(query) {
@@ -28,11 +30,34 @@ export default class FiltroReportDocSunat extends React.Component {
         });
     }
 
+    searchEmpresas(query) {
+        return new Promise((resolve, reject) => {
+            this.setState({isLoading: true});
+            fetch(`/api/reportes/empresas?search=${query}`)
+                .then(r => r.json())
+                .then(docs => {
+                    resolve(docs.map(d => {
+                        return {...d, value: d.IdEmpresa, label: `${d.Ruc}-${d.RazonSocial}`}
+                    }))
+                }).catch(reject)
+                .finally(() => this.setState({isLoading: false}))
+        });
+    }
+
     onChangeTipoDoc(e) {
         this.setState({
             payload: {
                 ...this.state.payload,
                 idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : []
+            }
+        })
+    }
+
+    onChangeEmpresa(e) {
+        this.setState({
+            payload: {
+                ...this.state.payload,
+                idEmpresa: e ? e.IdEmpresa : null
             }
         })
     }
@@ -94,6 +119,18 @@ export default class FiltroReportDocSunat extends React.Component {
                             isClearable={true}
                             isLoading={this.state.isLoading}
                             isMulti
+                        />
+                    </div>
+                    <div className="col-sm-auto">
+                        Empresa
+                    </div>
+                    <div className="col-sm">
+                        <AsyncSelect
+                            defaultOptions={true}
+                            onChange={this.onChangeEmpresa}
+                            loadOptions={this.searchEmpresas}
+                            isClearable={true}
+                            isLoading={this.state.isLoading}
                         />
                     </div>
                     <div className="col-sm-auto">
