@@ -60,7 +60,6 @@ class Productos extends React.Component {
         };
     }
 
-
     async deleteProducto(IdProducto) {
         await fetch(`/api/productos/delete/${IdProducto}`, {
             method: "POST",

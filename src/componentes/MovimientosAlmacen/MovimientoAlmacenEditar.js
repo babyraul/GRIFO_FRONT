@@ -305,7 +305,7 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     isValidNroDocSunat(nroDoc, nroSerie) {
-        let nroDocRegex = /[0-9a-fA-F]{4}$/g;
+        let nroDocRegex = /[0-9a-fA-T]{4}$/g;
         let nroSerieRegex = /^[0-9]{1,7}$/;
         return (nroDocRegex.test(String(nroSerie)) && nroSerieRegex.test(String(nroDoc)));
     }

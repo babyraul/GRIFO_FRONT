@@ -14,9 +14,12 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             ...producto,
             NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${producto.PrecioVenta}`,
             PrecioVenta: producto.PrecioVenta,
-            Importe: decimalAdjust('floor', producto.Importe, -2)
+            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Descuento: producto.Descuento ? producto.Descuento : 0,
         };
     });
+
+    Venta.descItems = DetalleVentaFormateado.map(d => d.Descuento).reduce((a, b) => a + b, 0);
 
 
     const mmPageSize = [80, 3276];
@@ -157,8 +160,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         rowPageBreak: "avoid",
         columnStyles: {
             NombreProductoUnidadPrecio: {columnWidth: 41},
-            Cantidad: {columnWidth: 16},
-            Importe: {columnWidth: 15, halign: "right"}
+            Cantidad: {columnWidth: 5},
+            Importe: {columnWidth: 5, halign: "right"},
+            Descuento: {columnWidth: 5, halign: "right"}
         },
         styles: {
             overflow: "linebreak",
@@ -167,8 +171,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             halign: "left"
         },
         columns: [
-            {header: "DESCRIPCIÓN", dataKey: "NombreProductoUnidadPrecio"},
-            {header: "CANTIDAD", dataKey: "Cantidad"},
+            {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
+            {header: "CANT", dataKey: "Cantidad"},
+            {header: "DESC", dataKey: "Descuento"},
             {header: "TOTAL", dataKey: "Importe"}
         ],
         theme: "plain"
@@ -187,17 +192,18 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+    if (Venta.descItems > 0) totalesTitle.push("DESC. ITEMS:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
-    if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
+    totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let ImpuestosTitle = [];
 
-        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
         if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
         if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
         if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
         if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
         if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
         if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
@@ -219,9 +225,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let total = String(decimalAdjust('floor', Venta.Total + Venta.descItems, -2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
+    let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
     let vuelto
     if (Venta.Vuelto > 0) {
         if (Venta.Redondeo > 0)
@@ -237,17 +244,18 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
+    if (Venta.descItems > 0) totales.push(descItems)
     if (Venta.Vuelto > 0) totales.push(vuelto)
-    if (Venta.Redondeo > 0) totales.push(TotalRedondeo)
+    totales.push(TotalRedondeo)
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
 
         let Impuestos = [];
 
-        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
         if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
         if (Venta.Inafectas > 0) Impuestos.push(inafectas)
         if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
+        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
         if (Venta.IGV > 0) Impuestos.push(igv)
         if (Venta.ICBPER > 0) Impuestos.push(icbper)
         if (Venta.ISC > 0) Impuestos.push(isc)
@@ -319,24 +327,27 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         );
         const imgQR = await loadImagePublic(QR);
 
-        doc.addImage(imgQR, "PNG", 4, AliasSection.y - 5);
+        doc.addImage(imgQR, "PNG", 4, LetrasSection.y + 1);
         const logom = loadImagePublic("/mifacturaperu.png");
         const logoMFP = await logom;
 
-        doc.addImage(logoMFP, "PNG", 47, AliasSection.y + 5, 30, 21);
+        doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
+
+
+        const footerDescY = LetrasSection.y + 45;
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
             doc,
             9.5,
-            LetrasSection.y + AliasSection.y - 79,
+            footerDescY,
             FirmaStyle,
             70
         );
         const FirmaSection1 = new Section(
             doc,
             18,
-            LetrasSection.y + AliasSection.y - 76,
+            footerDescY + 3,
             FirmaStyle,
             72
         );
@@ -344,7 +355,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection2 = new Section(
             doc,
             15,
-            LetrasSection.y + AliasSection.y - 73,
+            footerDescY + 6,
             FirmaStyle,
             60
         );
@@ -352,7 +363,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         const FirmaSection3 = new Section(
             doc,
             24,
-            LetrasSection.y + AliasSection.y - 70,
+            footerDescY + 9,
             FirmaStyle,
             60
         );

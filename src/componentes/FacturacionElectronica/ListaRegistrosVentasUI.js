@@ -5,7 +5,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
-import {convertStrToJson} from "../../Global";
+import {convertStrToJson, decimalAdjust} from "../../Global";
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -91,6 +91,10 @@ function getDataExportExcel(dataSet) {
                 },
                 {
                     title: "ICBPER",
+                    width: {wpx: 100}
+                },
+                {
+                    title: "DESC. ITEMS.",
                     width: {wpx: 100}
                 },
                 {
@@ -244,7 +248,13 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.Total || 0.0,
+                        value: row.descItems,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Total,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -323,6 +333,7 @@ function getCEAnulacion(row) {
 
 const RegistrosVentasUI = props => {
     let ventas = [...props.ventas];
+    const table = props.tableInfo;
 
     if (props.reportePLE) {
         var dataExport = getDataExportExcel(props.reportePLE);
@@ -340,13 +351,6 @@ const RegistrosVentasUI = props => {
             >
                 <div className="d-flex justify-content-end">
                     <div className="p-1">
-                        <input
-                            name="fechaBusqueda"
-                            onChange={props.handlefechaBusquedaChange}
-                            value={props.fechaBusqueda}
-                            className="input__linea"
-                            type="date"
-                        />
                     </div>
                     <div className="p-1">
                         <button
@@ -360,6 +364,7 @@ const RegistrosVentasUI = props => {
                     </div>
 
                     <div className="p-1">
+
                         <ExcelFile
                             element={
                                 <button
@@ -373,12 +378,12 @@ const RegistrosVentasUI = props => {
                             filename="ReporteVentas"
 
                         >
-                            <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
+                            <ExcelSheet dataSet={dataExport} name="Ventas"/>
                         </ExcelFile>
                     </div>
                 </div>
                 <div className="row">
-                    <div className="col-7">
+                    <div className="col-6">
                         Sucursal:
                         <SelectSucursal
                             id={props.IdSucursal}
@@ -387,15 +392,33 @@ const RegistrosVentasUI = props => {
                             disabled={props.FiltrarSucursal}
                         />
                     </div>
+                    <div className="col-3 mt-3">
+                        <input
+                            name="fechaBusqueda"
+                            disabled={table.isLoading}
+                            className="form-control"
+                            onChange={props.handlefechaBusquedaChange}
+                            value={props.fechaBusqueda}
+                            type="date"
+                        />
+                    </div>
+                    <div className="col-3 mt-3">
+                        <button disabled={props.IsLoading} onClick={props.onReportHandler}
+                                className="btn btn-outline-primary">
+                            {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
+                        </button>
+                    </div>
+
                 </div>
 
                 <ReactTable
                     id="ventas"
                     data={ventas}
-                    filterable
+                    loading={table.isLoading}
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value
                     }
+                    onFetchData={(state, instance) => props.onFilterVentas(state, instance)}
                     columns={[
                         {
                             columns: [
@@ -641,6 +664,27 @@ const RegistrosVentasUI = props => {
                                     }
                                 },
                                 {
+                                    Header: "Desc. Items.",
+                                    id: "descItems",
+                                    accessor: d => decimalAdjust('floor', d.descItems, -2),
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["descItems"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: "right",
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
                                     Header: "Total",
                                     id: "Total",
                                     accessor: d => d.Total.toLocaleString("en", {
@@ -838,33 +882,13 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-                                {
-                                    Header: "Descuento",
-                                    id: "DescuentoTotal",
-                                    accessor: d => d.DescuentoTotal.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    }),
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["DescuentoTotal"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                textAlign: "right",
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
                             ]
                         },
                     ]}
+                    manual={true}
+                    filterable={true}
+                    sortable={true}
+                    pages={table.pages}
                     defaultPageSize={10}
                     className="-striped -highlight"
                     previousText="Anterior"
@@ -874,9 +898,9 @@ const RegistrosVentasUI = props => {
                     ofText="de"
                     rowsText="filas"
                     pageText="Página"
-                    pageSizeOptions={[10, 20, 25, 50, 100]}
+                    pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                     SubComponent={row => {
-                        if (row.original.EstadoCE && row.original.EstadoCE != 'Pendiente') {
+                        if (row.original.EstadoCE && row.original.EstadoCE !== 'Pendiente') {
                             if (row.original.EstadoCE === 'Aceptado') {
                                 return (
                                     <div className="alert alert-success p-3" width="70%">

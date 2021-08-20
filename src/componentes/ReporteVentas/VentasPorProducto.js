@@ -19,6 +19,7 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class VentasPorProducto extends React.Component {
+
     constructor(props) {
         super(props)
         this.state = {
@@ -240,6 +241,10 @@ class VentasPorProducto extends React.Component {
                     {
                         title: `UTILIDAD`,
                         width: {wpx: 100}
+                    },
+                    {
+                        title: `DESC. ITEM.`,
+                        width: {wpx: 100}
                     }
                 ],
                 data: dataSet.map(row => {
@@ -309,6 +314,12 @@ class VentasPorProducto extends React.Component {
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
+                        },
+                        {
+                            value: row.descItems,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
                         }
                     ];
                 })
@@ -353,6 +364,7 @@ class VentasPorProducto extends React.Component {
         let data = [...this.state.dataVentas.items]
 
         data.forEach(i => {
+            i['Precio'] = i.Precio - i.descItems
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
             i['totalUtilidad'] = Number(i.Cantidad * (i.Precio - i.PrecioCostoConIgv)).toFixed(6)
             i['Total'] = Number(i.Cantidad * i.Precio).toFixed(6)
@@ -552,7 +564,7 @@ class VentasPorProducto extends React.Component {
                                                 Header: "Cliente",
                                                 id: "RazonSocial",
                                                 headerClassName: "",
-                                                width: 300,
+                                                width: 100,
                                                 accessor: d => d.RazonSocial,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["RazonSocial"]}),
@@ -656,6 +668,16 @@ class VentasPorProducto extends React.Component {
                                                 accessor: d => d.totalUtilidad,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["totalUtilidad"]}),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Desc. Item.",
+                                                id: "descItems",
+                                                headerClassName: "",
+                                                width: 80,
+                                                accessor: d => d.descItems,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {keys: ["descItems"]}),
                                                 filterAll: true
                                             },
                                         ]
