@@ -27,7 +27,7 @@ export default class VehiculoAddForm extends React.Component {
         this.setState({isLoading: false})
 
         if (res.ok)
-            this.props.onSaveHandler()
+            this.props.onSaveVehiculo(await res.json())
         else if (res.status === 422) {
             let msg = await res.json()
             notificarError(msg.msg)
@@ -39,22 +39,26 @@ export default class VehiculoAddForm extends React.Component {
         const {payload, isLoading} = this.state;
 
         return (
-            <div className="row">
-                <div className="col-sm form-group">
-                    <label>Placa</label>
-                    <input type="text" className="form-control" value={payload.Placa} onChange={e => {
-                        this.setState({
-                            payload: {
-                                ...payload,
-                                Placa: e.target.value,
-                            }
-                        })
-                    }}/>
+            <div style={{width: "200px"}}>
+                <div className="row">
+                    <div className="col-sm form-group">
+                        <label>Placa</label>
+                        <input type="text" className="form-control mr-3 ml-3" value={payload.Placa} onChange={e => {
+                            this.setState({
+                                payload: {
+                                    ...payload,
+                                    Placa: e.target.value,
+                                }
+                            })
+                        }}/>
+                    </div>
+
                 </div>
+
                 <div className="row">
                     <div className="col-sm form-group">
                         <label>Modelo</label>
-                        <input type="text" className="form-control" value={payload.Modelo} onChange={e => {
+                        <input type="text" className="form-control mr-3 ml-3" value={payload.Modelo} onChange={e => {
                             this.setState({
                                 payload: {
                                     ...payload,
@@ -64,8 +68,9 @@ export default class VehiculoAddForm extends React.Component {
                         }}/>
                     </div>
                 </div>
+
                 <div className="row">
-                    <div className="col-sm">
+                    <div className="col-sm ml-3 mb-3">
                         <button disabled={isLoading}
                                 onClick={this.saveVehiculo} className="btn btn-outline-primary">
                             Registrar
