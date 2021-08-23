@@ -9,6 +9,8 @@ import "react-moment";
 import moment from "moment";
 import {BotonGuardarLetras, BotonAdd, BotonCancelar} from "../Plantillas/Botones";
 import PageLoading from '../PageLoading';
+import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
+import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
 
 class GuiaRemision extends React.Component {
 
@@ -95,7 +97,10 @@ class GuiaRemision extends React.Component {
             ventasBF: [],
             loading: false,
             error: null,
-            numContenedor: null
+            numContenedor: null,
+            isOpenModalVehiculo: false,
+            isEmpleado: false,
+            isOpenModalTrans: false,
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -104,6 +109,8 @@ class GuiaRemision extends React.Component {
         this.obtenerV = this.obtenerV.bind(this)
         this.getUbigeoByCodigoUbigeo = this.getUbigeoByCodigoUbigeo.bind(this)
         this.cargarUbigeoAlmacen = this.cargarUbigeoAlmacen.bind(this)
+        this.onSaveVehiculo = this.onSaveVehiculo.bind(this)
+        this.onSaveTransportista = this.onSaveTransportista.bind(this)
     }
 
     componentDidMount = async () => {
@@ -441,15 +448,12 @@ class GuiaRemision extends React.Component {
     }
 
     getVehiculos = async () => {
-        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/vehiculos/');
             const data = await response.json();
             this.setState({
-                // loading: false,
                 dataVehiculos: data
             })
-            // console.log(data)
         } catch (error) {
             this.setState({loading: false, error: error})
         }
@@ -979,6 +983,16 @@ class GuiaRemision extends React.Component {
         }
     }
 
+    async onSaveVehiculo(data) {
+        await this.getVehiculos()
+        this.setState({IdVehiculo: data.data.IdVehiculo, isOpenModalVehiculo: false})
+    }
+
+    async onSaveTransportista(data) {
+        await this.getTransportistas();
+        this.setState({IdTransportista: data.IdTransportista, isOpenModalTrans: false})
+    }
+
     render() {
         if (this.state.loading === false && this.state.Serie === '') {
             return <PageLoading/>;
@@ -1290,7 +1304,7 @@ class GuiaRemision extends React.Component {
                         </div>
                         <div className="almacenDiv">
                             <b className="ml-4">Vehículo: </b>
-                            <div className="input__Almacen col-9">
+                            <div className="input__Almacen col-8">
                                 <SelectSearch
                                     isDisabled
                                     name="IdVehiculo"
@@ -1301,10 +1315,16 @@ class GuiaRemision extends React.Component {
                                     placeholder="Seleccionar Vehiculo"
                                     required
                                 />
+                                <button onClick={() => this.setState({isOpenModalVehiculo: true})}
+                                        style={{height: "50px"}} className="ml-2 mr-2 boton__verdeClaro"
+                                        name="docOrigen" type="button">
+                                    <i className="fas fa-plus"/>
+                                </button>
                             </div>
                         </div>
                         <div className="almacenDiv">
-                            <b className="col-3">Conductor: </b>
+                            <b className="col-3">Conductor </b> <br/>
+
                             <div className="input__Almacen col-9">
                                 <SelectSearch
                                     name="IdTransportista"
@@ -1315,7 +1335,15 @@ class GuiaRemision extends React.Component {
                                     placeholder="Seleccionar Piloto"
                                     required
                                 />
+
+                                <button onClick={() => this.setState({isOpenModalTrans: true})}
+                                        style={{height: "50px"}} className="ml-2 mr-2 boton__verdeClaro"
+                                        name="docOrigen" type="button">
+                                    <i className="fas fa-plus"/>
+                                </button>
+
                             </div>
+
                         </div>
                         <div className="row form-group col-12">
                             <div className="input__Almacen col-9">
@@ -1573,6 +1601,16 @@ class GuiaRemision extends React.Component {
                         </div>
                     </div>
                 </form>
+
+                <Modal title="Agregar vehículo" onClose={() => this.setState({isOpenModalVehiculo: false})}
+                       isOpen={this.state.isOpenModalVehiculo}>
+                    <VehiculoAddForm onSaveVehiculo={this.onSaveVehiculo}/>
+                </Modal>
+
+                <Modal title="Agregar transportista" onClose={() => this.setState({isOpenModalTrans: false})}
+                       isOpen={this.state.isOpenModalTrans}>
+                    <AddTransportistaForm onSaveTransportista={this.onSaveTransportista}/>
+                </Modal>
             </React.Fragment>
         )
 
