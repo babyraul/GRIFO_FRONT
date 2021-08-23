@@ -22,7 +22,7 @@ export default class ReporteComprasCont extends React.Component {
             <div>
                 <button onClick={this.lmao}>lmao</button>
 
-                <table id="table-to-xls" hidden={true} data-cols-width="14,14,14,14,14,14">
+                <table id="table-to-xls" hidden={true} data-cols-width="14,14,14,15,15,15,16,16,16,20,20">
                     <tr>
                         <td data-f-bold={true}>FORMATO 14.1: REGISTRO DE VENTA E INGRESOS</td>
                     </tr>
@@ -40,7 +40,7 @@ export default class ReporteComprasCont extends React.Component {
                         <td>lmao</td>
                     </tr>
                     <tr></tr>
-                    <tr data-height="100">
+                    <tr data-height="114">
                         <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3} data-a-wrap={true}>
                             NÚMERO CORRELATIVO DEL REGISTRO O CÓDIGO ÚNICO DE LA OPERACIÓN
                         </td>
@@ -56,10 +56,10 @@ export default class ReporteComprasCont extends React.Component {
                         <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={3}>
                             INFORMACIÓN DEL CLIENTE
                         </td>
-                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3} data-a-wrap={true}>
                             VALOR FACTURADO DE LA EXPORTACIÓN
                         </td>
-                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3} data-a-wrap={true}>
                             BASE IMPONIBLE DE LA OPERACIÓN GRAVADA
                         </td>
                         <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={2}>
@@ -84,7 +84,7 @@ export default class ReporteComprasCont extends React.Component {
                             REFERENCIA DEL COMPROBANTE DE PAGO O DOCUMENTO ORIGINAL QUE SE MODIFICA
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-height="35">
                         <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={2} data-a-wrap={true}>
                             TIPO (TABLA 10)
                         </td>
@@ -94,10 +94,10 @@ export default class ReporteComprasCont extends React.Component {
                         <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={2}>
                             NÚMERO
                         </td>
-                        <td data-f-bold={true} colSpan={2}>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={2}>
                             DOCUMENTO DE IDENTIDAD
                         </td>
-                        <td data-f-bold={true} rowSpan={2}>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={2} data-a-wrap={true}>
                             APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL
                         </td>
                         <td data-f-bold={true} rowSpan={2}>
@@ -119,11 +119,11 @@ export default class ReporteComprasCont extends React.Component {
                             N° DEL COMPROBANTE DE PAGO O DOCUMENTO
                         </td>
                     </tr>
-                    <tr>
-                        <td data-f-bold={true}>
+                    <tr data-height="35">
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true}>
                             TIPO (TABLA 2)
                         </td>
-                        <td data-f-bold={true}>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true}>
                             NÚMERO
                         </td>
                     </tr>
