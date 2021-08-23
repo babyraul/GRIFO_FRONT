@@ -4,6 +4,7 @@ import FiltroReportDocSunat from "../ReporteDocSunat/FiltroReportDocSunat";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import {convertObjToQueryParams} from "../../helpers/utils";
+import {isValidDate} from "../../helpers/validators";
 
 export default class ReporteVentasCont extends React.Component {
 
@@ -11,40 +12,50 @@ export default class ReporteVentasCont extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            dataReport: {},
+            dataReport: {ventas: [], empresa: {}},
         }
         this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
+        this.exportData = this.exportData.bind(this);
     }
 
 
     async onFilterPressedHandler(params) {
 
-        if (params.idEmpresa) {
-            const ventas = await this.fetchVentas(params);
+        if (isValidDate(params.fechaInicio) && isValidDate(params.fechaFin))
+            params.idEmpresa ? await this.doReport(params) : notificarError("Debe seleccionar una empresa")
 
-            await this.setState({
-                dataReport: {
-                    empresa: params._empresa,
-                    periodo: moment(params.fechaInicio).format('MMM-YYY'),
-                    ventas: ventas ? ventas : []
-                }
-            })
-
-            if (ventas) {
-                const tablaVentas = document.getElementById('tabla-ventas')
-
-                TableToExcel.convert(tablaVentas, {
-                    name: `reporte_ventas_${params.fechaInicio || ""}_${params.fechaFin || ""}.xlsx`, sheet: {
-                        name: "REPORTE_VENTAS"
-                    }
-                })
-            }
-
-        } else
-            notificarError("Debe seleccionar una empresa")
+        else
+            notificarError("Las fechas ingresadas son incorrectas.")
 
     }
 
+    async doReport(params) {
+        const ventas = await this.fetchVentas(params);
+
+        await this.setState({
+            dataReport: {
+                fechaInicio: params.fechaInicio,
+                empresa: params._empresa,
+                periodo: moment(params.fechaInicio).format('MMM-YY'),
+                ventas: ventas ? ventas : [],
+                fileName: `reporte_ventas_${params.fechaInicio || ""}_${params.fechaFin || ""}.xlsx`
+            },
+            isLoading: true,
+        })
+
+        this.setState({isLoading: false})
+    }
+
+
+    async exportData() {
+        const tablaVentas = document.getElementById('tabla-ventas')
+
+        TableToExcel.convert(tablaVentas, {
+            name: this.state.dataReport.fileName, sheet: {
+                name: "REPORTE_VENTAS"
+            }
+        })
+    }
 
     async fetchVentas(params) {
         let res = await fetch(`/api/contable/reporte-ventas?${convertObjToQueryParams(params)}`)
@@ -55,6 +66,7 @@ export default class ReporteVentasCont extends React.Component {
     }
 
     render() {
+        const data = this.state.dataReport;
 
         return (
             <div className="container mt-3">
@@ -64,8 +76,24 @@ export default class ReporteVentasCont extends React.Component {
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat customQueryParams={{isForContador: "1"}} isLoading={this.state.isLoading}
+                <FiltroReportDocSunat isLoading={this.state.isLoading}
                                       onFilterPressed={this.onFilterPressedHandler}/>
+
+                {this.state.isLoading ? (
+                    <div className="d-flex justify-content-center">
+                        <div className="spinner-border" role="status"/>
+                    </div>
+                ) : null}
+
+
+                {data.ventas.length ?
+                    <button onClick={this.exportData} className="boton__verdeOscuro mt-3" style={{float: "right"}}>
+                        <i className="fas fa-file-excel"/>
+                    </button> :
+                    <div className="alert alert-info mt-3">
+                        No se han encontrado registros.
+                    </div>}
+
 
                 <table id="tabla-ventas" hidden={true}
                        data-cols-width="14,14,14,15,15,15,16,16,16,20,20,20,20,20,20,20,20,20,15,15,15,20">
@@ -75,15 +103,15 @@ export default class ReporteVentasCont extends React.Component {
                     <tr></tr>
                     <tr>
                         <td data-f-bold={true}>PERIODO:</td>
-                        <td>periodo xd</td>
+                        <td>{data.periodo}</td>
                     </tr>
                     <tr>
                         <td data-f-bold={true}>RUC:</td>
-                        <td>ruc xd</td>
+                        <td>{data.empresa.Ruc}</td>
                     </tr>
                     <tr>
                         <td data-f-bold={true}>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</td>
-                        <td>lmao</td>
+                        <td>{data.empresa.RazonSocial}</td>
                     </tr>
                     <tr></tr>
                     <tr data-height="114">
@@ -174,14 +202,76 @@ export default class ReporteVentasCont extends React.Component {
                         </td>
                     </tr>
 
-                    <tr>
-                        <td>
-                            hola
-                        </td>
-                        <td>
-                            mundo
-                        </td>
-                    </tr>
+                    {data.ventas.map((v, i) =>
+                        <tr key={`row_data_${i}`}>
+                            <td>
+                                {`00${i + 1}-${moment(data.fechaInicio).format('MM-YYYY')}`}
+                            </td>
+                            <td>
+                                {moment(v.fechaEmision).format("DD/MM/YYYY")}
+                            </td>
+                            <td>
+                                {v.fechaPago ? moment(v.fechaPago).format("DD/MM/YYYY") : ""}
+                            </td>
+                            <td>
+                                {v.codigo}
+                            </td>
+                            <td>
+                                {v.serie}
+                            </td>
+                            <td>
+                                {v.numero}
+                            </td>
+                            <td>
+                                {Number(v.codDocCliente) > 10 ? v.codDocCliente : `0${v.codDocCliente}`}
+                            </td>
+                            <td>
+                                {v.numDocCliente}
+                            </td>
+                            <td>
+                                {v.razonSocial}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {v.gravadas}
+                            </td>
+                            <td>
+                                {v.exoneradas}
+                            </td>
+                            <td>
+                                {v.inafectas}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {v.igv}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {v.total}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {v.fechaDocAfectado ? moment(v.fechaDocAfectado).format("DD/MM/YYYY") : ""}
+                            </td>
+                            <td>
+                                {v.codDocAfectado ? v.codDocAfectado : ""}
+                            </td>
+                            <td>
+                                {v.serieDocAfectado ? v.serieDocAfectado : ""}
+                            </td>
+                            <td>
+                                {v.numDocAfectado ? v.numDocAfectado : ""}
+                            </td>
+                        </tr>
+                    )}
 
                 </table>
             </div>
