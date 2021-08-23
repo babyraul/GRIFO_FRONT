@@ -23,14 +23,20 @@ export default class AddTransportistaForm extends React.Component {
 
     async searchPerson() {
         this.setState({isLoading: true})
-        let dniObj = getApiDniStrategies()[0]
-        let data = await dniObj.getData(this.state.payload.DNI, dniObj.url);
+        let dniObj = getApiDniStrategies()[1]
+        let data;
+        try {
+            data = await dniObj.getData(this.state.payload.DNI, dniObj.url);
+        } catch (e) {
+            data = {}
+        }
+
         this.setState({
             isLoading: false,
             payload: {
                 ...this.state.payload,
-                Nombres: `${data.nombres[0] ? data.nombres[0] : ''} ${data.nombres[1] ? data.nombres[1] : ''}`,
-                Apellidos: `${data.apPaterno ? data.apPaterno : ''} ${data.apMaterno ? data.apMaterno : ''}`,
+                Nombres: data.nombres ? `${data.nombres[0] ? data.nombres[0] : ''} ${data.nombres[1] ? data.nombres[1] : ''}` : "no se encontró",
+                Apellidos: data.apPaterno && data.apMaterno ? `${data.apPaterno ? data.apPaterno : ''} ${data.apMaterno ? data.apMaterno : ''}` : "no se encontró",
             }
         })
     }
@@ -61,8 +67,9 @@ export default class AddTransportistaForm extends React.Component {
         const {payload, isLoading} = this.state;
 
         return (
-            <>
-                <div className="row">
+            <div style={{width: "550px"}}>
+
+                <div className="row mr-3 ml-3">
                     <div className="col-sm form-group">
                         <label>DNI</label>
                         <input disabled={isLoading} type="text" className="form-control" value={payload.DNI}
@@ -71,29 +78,30 @@ export default class AddTransportistaForm extends React.Component {
                                        payload: {
                                            ...payload,
                                            DNI: e.target.value,
-                                           correo: `${e.target.value}@test.com`,
+                                           Correo: `${e.target.value}@test.com`,
                                        }
                                    })
                                }}/>
                     </div>
-                    <div className="col-sm">
+                    <div className="col-sm mt-4">
                         <button disabled={isLoading} onClick={this.searchPerson}
-                                className="btn btn-outline-secondary">Buscar
+                                className="btn btn-outline-secondary">
+                            Buscar
                         </button>
                     </div>
                 </div>
 
-                <div className="row">
+                <div className="row mt-3 mr-3 ml-3">
                     <div className="col-sm">
-                        <input type="text" className="form-control" value={payload.Nombres} readOnly={true}/>
+                        <label>Nombres: {payload.Nombres}</label>
                     </div>
                     <div className="col-sm">
-                        <input type="text" className="form-control" value={payload.Apellidos} readOnly={true}/>
+                        <label>Apellidos: {payload.Apellidos}</label>
                     </div>
                 </div>
 
-                <div className="row">
-                    <div className="col-sm form-control">
+                <div className="row mt-3 mr-3 ml-3">
+                    <div className="col-sm form-group">
                         <label>Número de licencia</label>
                         <input type="text" className="form-control" value={payload.NumeroLicencia} onChange={e => {
                             this.setState({
@@ -105,7 +113,7 @@ export default class AddTransportistaForm extends React.Component {
                         }}/>
                     </div>
 
-                    <div className="col-sm form-control">
+                    <div className="col-sm form-group">
                         <label>Categoría</label>
                         <select id="Categoria" value={payload.Categoria} className="form-control"
                                 onChange={e => {
@@ -130,12 +138,15 @@ export default class AddTransportistaForm extends React.Component {
                     </div>
                 </div>
 
-                <div className="row">
+                <div className="row mt-3 mr-3 ml-3 mb-3">
                     <div className="col-sm">
-                        <button disabled={isLoading} className="btn btn-outline-primary">Registrar</button>
+                        <button onClick={this.saveTransportista} disabled={isLoading}
+                                className="btn btn-outline-primary">Registrar
+                        </button>
                     </div>
                 </div>
-            </>
+
+            </div>
         )
     }
 

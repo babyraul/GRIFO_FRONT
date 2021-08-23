@@ -110,6 +110,7 @@ class GuiaRemision extends React.Component {
         this.getUbigeoByCodigoUbigeo = this.getUbigeoByCodigoUbigeo.bind(this)
         this.cargarUbigeoAlmacen = this.cargarUbigeoAlmacen.bind(this)
         this.onSaveVehiculo = this.onSaveVehiculo.bind(this)
+        this.onSaveTransportista = this.onSaveTransportista.bind(this)
     }
 
     componentDidMount = async () => {
@@ -989,7 +990,7 @@ class GuiaRemision extends React.Component {
 
     async onSaveTransportista(data) {
         await this.getTransportistas();
-        // this.setState({IdTransportista: data.data.IdTransportista, isOpenModalTrans: false})
+        this.setState({IdTransportista: data.IdTransportista, isOpenModalTrans: false})
     }
 
     render() {
