@@ -128,7 +128,11 @@ const ValesUI = props => {
         <>
             <div className="container mt-5">
                 <div className="row mb-3" align="right">
-                    <div className="col-12">
+                    <div className="col-sm">
+                        {props.hasEditPerm ? (<button
+                            onClick={props.onProcesarVales}
+                            className="btn btn-outline-primary">Procesar vales
+                        </button>) : null}
 
                         <button
                             className="boton__Rojo mr-2"
@@ -169,7 +173,7 @@ const ValesUI = props => {
                                 {
                                     Header: "Opciones",
                                     id: "IdVale",
-                                    width: 107,
+                                    width: 150,
                                     accessor: d => d.IdVale,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -177,9 +181,21 @@ const ValesUI = props => {
                                         }),
                                     Cell: f => {
                                         return (
-                                            <div align="center">
+                                            <div>
+
+                                                {props.hasEditPerm ? (
+                                                    f.original.Estado === 'PENDIENTE' && f.original.showCheck ? (
+                                                        <div className="btn btn-outline-dark">
+                                                            <input className={"mr-1"} type="checkbox"
+                                                                   checked={f.original.isChecked}
+                                                                   onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+                                                        </div>
+                                                    ) : null
+                                                ) : null}
+
+
                                                 <button
-                                                    className="boton__outline-pequeno--c"
+                                                    className="boton__outline-pequeno--c ml-1"
                                                     onClick={props.handleVerVale(f.original.IdVale)}
                                                     title="Ver detalle del Vale"
                                                 >

@@ -1,14 +1,11 @@
 import React from "react"
 import NotasCDList from './NotasCDList'
-import PageLoading from '../PageLoading'
 import swal from "sweetalert"
-import {pdf, PDFDownloadLink, Document, Page, BlobProvider} from '@react-pdf/renderer'
-import FileSaver from "file-saver"
 
 class NotasCDListController extends React.Component {
 
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             loading: true,
             error: null,
@@ -20,14 +17,15 @@ class NotasCDListController extends React.Component {
 
             Venta: [],
             DetallesVenta: [],
-
+            extImg: 'png',
         }
+        this.sendxml = this.sendxml.bind(this);
     }
 
     async componentDidMount() {
-        //
         await this.getTipos(1)
         await this.getListaNotasCD(1)
+
     }
 
     getTipos = async (tipo) => {
@@ -38,7 +36,8 @@ class NotasCDListController extends React.Component {
             const response = await fetch(`/api/notascd/listtipo/${tipo}`);
             const data = await response.json();
             this.setState({
-                dataTipoNCD: data
+                dataTipoNCD: data.tipos,
+                extImg: data.extImg
             });
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -60,26 +59,27 @@ class NotasCDListController extends React.Component {
         }
     }
 
-    async sendxml(IdRegistroVentas) {
-
+    async sendxml(IdRegistroVentas, idNc) {
         try {
-            const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
+            const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}?idNc=${idNc}`);
             const rpta = await response.json();
 
-            if (rpta.success) {
+            if (rpta.ok) {
                 await this.getListaNotasCD(IdRegistroVentas)
-                if (rpta.message.envioOPER.message.codigo === '0') {
+                if (rpta.observaciones.length === 0) {
                     swal({
                         title: 'Envío Correcto',
                         text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
                         icon: 'success'
                     })
+                    this.getListaNotasCD();
                 } else {
                     swal({
                         title: 'Se envió con errores',
                         text: `El Operador indica Nota de Crédito con errores, verifique el código`,
                         icon: 'warning'
                     })
+                    this.getListaNotasCD();
                 }
             } else {
                 swal({
@@ -88,9 +88,8 @@ class NotasCDListController extends React.Component {
                     icon: 'warning'
                 })
             }
-
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({isLoading: false});
         }
     }
 
@@ -98,7 +97,7 @@ class NotasCDListController extends React.Component {
         await fetch(`/api/ventas/get/${IdRegistroVenta}`)
             .then(response => response.json())
             .then(Venta => {
-                    // console.log("Aqui debe legar los telefonos", Venta)
+                    //
                     this.setState({
                         Venta: Venta.respuesta[0],
                         isLoading: false
@@ -132,6 +131,7 @@ class NotasCDListController extends React.Component {
                     sendxml={this.sendxml}
                     loading={this.state.loading}
                     error={this.state.error}
+                    extImg={this.state.extImg}
                 />
             </div>
         )

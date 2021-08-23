@@ -5,8 +5,8 @@ import swal from "sweetalert";
 import {getApiDniStrategies} from "../../Global";
 
 class ClientesNuevo extends React.Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             loading: false,
             error: null,
@@ -159,17 +159,17 @@ class ClientesNuevo extends React.Component {
                     respuestaInsert: rpta[0][0].estado,
                 });
 
-                if (this.state.respuestaInsert == 'Insertado') {
+                if (this.state.respuestaInsert === 'Insertado') {
                     if (this.props.sw) {
                         this.props.listaClientes();
                     } else {
-                        this.props.AsignarValorDoc(this.state.form);
+                        this.props.AsignarValorDoc({...this.state.form});
                     }
                     this.props.onClose();
                 }
 
-
             } catch (error) {
+                console.log("error ", error)
                 this.setState({
                     loading: false,
                     error: error,
@@ -180,7 +180,7 @@ class ClientesNuevo extends React.Component {
     };
 
     handleChange = (e) => {
-        if (e.target.name == "NroTipoDocumento" && /[a-zA-Z]/.test(e.target.value)) {
+        if (e.target.name === "NroTipoDocumento" && /[a-zA-Z]/.test(e.target.value)) {
 
         } else {
             this.setState({
@@ -205,7 +205,7 @@ class ClientesNuevo extends React.Component {
 
     handleChangeRegion = (e) => {
         const dataP = this.state.data.results.filter((item) => {
-            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia != "00"
+            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia !== "00"
         });
         // console.log(dataP);
         this.setState({
@@ -223,7 +223,7 @@ class ClientesNuevo extends React.Component {
 
     handleChangeProvincia = (e) => {
         const dataD = this.state.data.results.filter((item) => {
-            return item.CodRegion === this.state.form.Region && item.CodProvincia === e.target.value && item.CodDistrito != "00"
+            return item.CodRegion === this.state.form.Region && item.CodProvincia === e.target.value && item.CodDistrito !== "00"
         });
         this.setState({
             datadist: dataD,

@@ -22,7 +22,8 @@ class StockInicial extends React.Component {
             error: null,
             IdProducto: null,
             stockInicial: "",
-            disableButton: false
+            disableButton: false,
+            idSucursal: null,
         }
         this.handleChange = this.handleChange.bind(this)
         this.getProductos = this.getProductos.bind(this)
@@ -43,7 +44,8 @@ class StockInicial extends React.Component {
 
             this.setState({
                 isLoading: false,
-                data: data
+                data: data,
+                idSucursal: data.idSucursal
             });
         } catch (error) {
             this.setState({isLoading: false, error: error});
@@ -76,8 +78,8 @@ class StockInicial extends React.Component {
                         FechaMovimiento: moment(new Date()).format("YYYY-MM-DD"),
                         Glosa: "Stock Inicial",
                         IdTipoTransaccionAlmacen: 16,
-                        IdAlmacen: null,
-                        IdTipoDocumentoSunat: null,
+                        IdAlmacen: this.state.idSucursal,
+                        IdTipoDocumentoSunat: 48,
                         NroDocumentoSunat: null,
                         IdOrdenCompra: null,
                         NroOrdenCompra: null,
@@ -118,6 +120,7 @@ class StockInicial extends React.Component {
                     Cantidad: parseFloat(item.Stock),
                     Precio: parseFloat(item.Precio),
                     Total: parseFloat(item.Precio) * parseFloat(item.Stock),
+                    idTipoTransaccion: 16
                 })
             };
             const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
@@ -172,8 +175,9 @@ class StockInicial extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
+
+            await this.getProductos()
             this.setState({disableButton: false})
-            window.location.reload()
         } catch (error) {
             this.setState({
                 isloading: false,

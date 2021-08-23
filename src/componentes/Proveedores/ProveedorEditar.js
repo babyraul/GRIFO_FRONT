@@ -3,7 +3,7 @@ import ProveedorForm from './ProveedorForm';
 import swal from "sweetalert";
 
 class ProveedorEditar extends React.Component{
-    
+
     constructor(){
         super();
         this.state = {
@@ -156,7 +156,7 @@ class ProveedorEditar extends React.Component{
     * ******************************************************************/
     TraerProveedor = async () =>{
         this.setState({loading:true, error:null});
-        
+
         debugger;
 
         try {
@@ -190,14 +190,14 @@ class ProveedorEditar extends React.Component{
                 }
             });
             await this.listaUbigeos();
-            await this.CargarProvincias(regprov[0][0].Ubigeo.substr(0,2)); 
-            await this.CargarDistritos(regprov[0][0].Ubigeo.substr(2,2)); 
+            await this.CargarProvincias(regprov[0][0].Ubigeo.substr(0,2));
+            await this.CargarDistritos(regprov[0][0].Ubigeo.substr(2,2));
             this.setState({
                 form:{
                     ... this.state.form,
                     Distrito: regprov[0][0].Ubigeo.substr(4,2)
-                },                    
-                
+                },
+
             });
             //console.log(regcli.results[0]);
 
@@ -214,7 +214,7 @@ class ProveedorEditar extends React.Component{
             FUNCION: ACTUALIZA UN PROVEEDOR
     * ******************************************************************/
     ActualizarProveedor = async () => {
-        
+
         debugger;
 
         this.setState({ loading: true, error: null });
@@ -250,7 +250,7 @@ class ProveedorEditar extends React.Component{
             const rpta = await response.json();
             // console.log(rpta);
 
-            
+
             this.setState({loading:false});
             console.log(config);
 
@@ -280,7 +280,7 @@ class ProveedorEditar extends React.Component{
     * ******************************************************************/
     TraerClientePorRUC_API = async (ruc) => {
         try {
-            debugger;
+
             const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
             const prov = await response.json();
 

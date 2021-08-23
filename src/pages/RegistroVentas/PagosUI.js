@@ -3,7 +3,7 @@ import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import {
-    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO
+    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -32,6 +32,7 @@ function getDetallesPago(
     return Pagos.map((pago, index) => {
         return (
             <DetallePago
+                key={`pay_${index}`}
                 IdTipoPago={pago.IdTipoPago}
                 Monto={pago.Monto}
                 Referencia={pago.Referencia}
@@ -57,17 +58,20 @@ function getDetallesPago(
 }
 
 const PagosUI = props => {
+
+    let disableCredit = props.Pagos.length ? props.Pagos.find(p => p.IdTipoPago !== PAGO_CREDITO) : false;
+
     return (
         <>
-            <div className="pagos__container" tabindex="-1">
+            <div className="pagos__container" tabIndex="-1">
                 <div className="pagos">
                     <div className="preventa__container_data">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
                             <BotonCancelar
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
-                                tabindex="0"
-                            ></BotonCancelar>
+                                tabIndex="0"
+                            />
                             <button
                                 type="button"
                                 className="boton__verdeClaro ml-1"
@@ -87,7 +91,7 @@ const PagosUI = props => {
                                 title="Datos del Cliente"
                                 width="40px"
                                 height="50px"
-                                tabindex="0"
+                                tabIndex="0"
                             />
                             <div className="preventa__cliente--contenido">
                                 <p>{props.preventa.Alias}</p>
@@ -99,7 +103,7 @@ const PagosUI = props => {
                         </div>
                         <div className="preventa__carrito">
                             <ReactTable
-                                tabindex="0"
+                                tabIndex="0"
                                 id="table-productos-to-xls"
                                 data={props.detallePreventa}
                                 filterable
@@ -139,10 +143,7 @@ const PagosUI = props => {
                                             {
                                                 Header: "Precio",
                                                 id: "PrecioVenta",
-                                                accessor: d => "S/ " + d.PrecioVenta.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                }),
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.PrecioVenta, -2)}`,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["PrecioVenta"]
@@ -155,6 +156,26 @@ const PagosUI = props => {
                                                         }
                                                     };
                                                 }
+                                            },
+                                            {
+                                                Header: "Descuento",
+                                                id: "Descuento",
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Descuento, -2)}`,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Descuento"]
+                                                    }),
+                                                filterAll: true,
+                                            },
+                                            {
+                                                Header: "Total",
+                                                id: "Total",
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Total, -2)}`,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Total"]
+                                                    }),
+                                                filterAll: true,
                                             }
                                         ]
                                     }
@@ -178,7 +199,7 @@ const PagosUI = props => {
                         <div className="pagos__tipo--comprobante">
                             <button
                                 type="button"
-                                tabindex="0"
+                                tabIndex="0"
                                 className={
                                     props.TipoComprobante === FACTURA
                                         ? "pagos__tipo--comprobante--item--active"
@@ -193,7 +214,7 @@ const PagosUI = props => {
                             </button>
                             <button
                                 type="button"
-                                tabindex="0"
+                                tabIndex="0"
                                 className={
                                     props.TipoComprobante === BOLETA
                                         ? "pagos__tipo--comprobante--item--active"
@@ -208,7 +229,7 @@ const PagosUI = props => {
                             </button>
                             <button
                                 type="button"
-                                tabindex="0"
+                                tabIndex="0"
                                 className={
                                     props.TipoComprobante === VALE
                                         ? "pagos__tipo--comprobante--item--active"
@@ -247,8 +268,8 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Efectivo"
-                                    tabindex="1"
-                                    disabled={props.PagoEfectivoUnico}
+                                    tabIndex="1"
+                                    disabled={props.PagoEfectivoUnico || props.creditoSelected}
                                     autoFocus
                                 />
                             </div>
@@ -261,7 +282,8 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Mastercard"
-                                    tabindex="1"
+                                    disabled={props.creditoSelected}
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -272,8 +294,9 @@ const PagosUI = props => {
                                     onClick={props.handleTipoPago(VISA)}
                                     data-toggle="tooltip"
                                     data-placement="bottom"
+                                    disabled={props.creditoSelected}
                                     title="Visa"
-                                    tabindex="1"
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -285,7 +308,8 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="American Express"
-                                    tabindex="1"
+                                    disabled={props.creditoSelected}
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -297,7 +321,8 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Otros métodos de pago"
-                                    tabindex="1"
+                                    disabled={props.creditoSelected}
+                                    tabIndex="1"
                                 />
                             </div>
                             <div className="pagos__methods">
@@ -309,29 +334,30 @@ const PagosUI = props => {
                                     data-toggle="tooltip"
                                     data-placement="bottom"
                                     title="Crédito"
-                                    tabindex="1"
+                                    disabled={disableCredit}
+                                    tabIndex="1"
                                 />
                             </div>
                         </div>
                         <div className="info__input__container">
-                            <div className="input__container">
-                                <label>Descuento</label>
-                                <input
-                                    className="input"
-                                    aria-label="Soles"
-                                    placeholder="0.00"
-                                    value={props.Descuento}
-                                    onChange={props.handleDescuento}
-                                    type="number"
-                                    onFocus={e => e.target.select()}
-                                    tabindex="0"
-                                />
-                            </div>
+                            {/*<div className="input__container">*/}
+                            {/*    <label>Descuento</label>*/}
+                            {/*    <input*/}
+                            {/*        className="input"*/}
+                            {/*        aria-label="Soles"*/}
+                            {/*        placeholder="0.00"*/}
+                            {/*        value={props.Descuento || "0"}*/}
+                            {/*        onChange={props.handleDescuento}*/}
+                            {/*        type="number"*/}
+                            {/*        onFocus={e => e.target.select()}*/}
+                            {/*        tabIndex="0"*/}
+                            {/*    />*/}
+                            {/*</div>*/}
                             <div className="input__container">
                                 <label>Vuelto</label>
                                 <input
                                     className="input"
-                                    tabindex="0"
+                                    tabIndex="0"
                                     aria-label="Soles"
                                     placeholder="0.00"
                                     readOnly
@@ -352,7 +378,7 @@ const PagosUI = props => {
                                     placeholder=""
                                     value={props.Observaciones}
                                     onChange={props.handleObservaciones}
-                                    tabindex="0"
+                                    tabIndex="0"
                                 />
                             </div>
                         </div>
@@ -365,40 +391,28 @@ const PagosUI = props => {
                             <strong>
                                 {props.TotalGravadas > 0 &&
                                 "Gravado S/ " +
-                                props.TotalGravadas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalGravadas}
                             </strong>
                         </p>
                         <p value={props.TotalInafectas}>
                             <strong>
                                 {props.TotalInafectas > 0 &&
                                 "Inafecto S/ " +
-                                props.TotalInafectas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalInafectas}
                             </strong>
                         </p>
                         <p value={props.TotalExoneradas}>
                             <strong>
                                 {props.TotalExoneradas > 0 &&
                                 "Exonerado S/ " +
-                                props.TotalExoneradas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalExoneradas}
                             </strong>
                         </p>
                         <p value={props.Gratuitas}>
                             <strong>
                                 {props.Gratuitas > 0 &&
                                 "Gratuito S/ " +
-                                props.Gratuitas.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.Gratuitas}
                             </strong>
                         </p>
 
@@ -406,40 +420,21 @@ const PagosUI = props => {
                             <strong>
                                 {props.TotalICBPER > 0 &&
                                 "ICBPER S/ " +
-                                props.TotalICBPER.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalICBPER}
                             </strong>
                         </p>
                         <p value={props.TotalIGV}>
                             <strong>
                                 {props.TotalIGV > 0 &&
                                 "IGV S/ " +
-                                props.TotalIGV.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                props.TotalIGV}
                             </strong>
                         </p>
                         <p>
                             <strong>
-                                {props.ISC > 0 &&
-                                "ISC S/ " +
-                                props.ISC.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
-                            </strong>
-                        </p>
-                        <p>
-                            <strong>
-                                {props.IVAP > 0 &&
-                                "IVAP S/ " +
-                                props.IVAP.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                {props.redondeo > 0 &&
+                                "Redondeo S/ " +
+                                decimalAdjust('floor', props.redondeo, -2)}
                             </strong>
                         </p>
                     </div>
@@ -468,21 +463,22 @@ const PagosUI = props => {
                             </strong>
                         </p>
 
-                        <button
-                            className="pagos__boton"
-                            onClick={props.handlePagar}
-                            tabindex="3"
-                            hidden={
-                                props.detallePreventa.lenght = 0 ?
-                                    true : false
-                            }
-                            disabled={
-                                props.TotalPagado >= props.Total && props.ClickPagar == true ?
-                                    false : true
-                            }
-                        >
-                            PAGAR
-                        </button>
+                        {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
+                            <button
+                                className="pagos__boton"
+                                onClick={props.handlePagar}
+                                tabIndex="3"
+                                hidden={
+                                    !props.detallePreventa.length
+                                }
+                                disabled={
+                                    !(props.TotalPagado >= props.Total && props.ClickPagar)
+                                }
+                            >
+                                PAGAR
+                            </button>
+                        )}
+
                         {props.Venta && (
 
                             <>
@@ -491,17 +487,17 @@ const PagosUI = props => {
                                     onClick={() =>
                                         props.printTicketVenta(props.Venta, props.DetallesVenta)
                                     }
-                                    tabindex="4"
+                                    tabIndex="4"
                                 >
-                                    Ticket <i className="fas fa-print"></i>
+                                    Ticket <i className="fas fa-print"/>
                                 </button>
                                 <LinkButton
-                                    onClick={() => printA4(props.DetallesVenta, props.Venta)}
+                                    onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                     className="boton__verdeOscuro--letras ml-1"
                                     to="/gestionpreventas"
-                                    tabindex="5"
+                                    tabIndex="5"
                                 >
-                                    A4 <i class="fas fa-print"></i>
+                                    A4 <i className="fas fa-print"/>
                                 </LinkButton>
                             </>
                         )}

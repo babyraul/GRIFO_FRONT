@@ -22,8 +22,8 @@ const DetallePagoUI = props => {
 
         <>
             <div>
-                <div class="detalle__pago">
-                    <div class="items__detalle__pago">
+                <div className="detalle__pago">
+                    <div className="items__detalle__pago">
                         {props.IdTipoPago === EFECTIVO && (
                             <input
                                 type="image"

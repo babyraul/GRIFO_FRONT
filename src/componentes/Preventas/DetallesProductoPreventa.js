@@ -3,12 +3,16 @@ import $ from "jquery";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
 import {TIPO_STOCK} from "../../Global";
+import _ from 'lodash';
 
 
 export default class DetallesProductoPreventa extends React.Component {
 
     constructor(props) {
         super(props);
+        this.state = {
+            cantidadInput: 1
+        }
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
@@ -19,6 +23,8 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     render() {
+        let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
+
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito">
                 <table className="table table-hover">
@@ -38,7 +44,7 @@ export default class DetallesProductoPreventa extends React.Component {
                             return (
                                 <tr
                                     key={`det-${det.IdPresentacion}`}
-                                    bgcolor={det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
+                                    bgcolor={this.props.noneBg ? null : det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
                                 >
@@ -47,7 +53,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>
                                                     {
-                                                        det.EsFacturable ? `${det.descripcion} ${det.unidadMedida}`
+                                                        String(det.EsFacturable) === "1" ? `${det.descripcion} ${det.unidadMedida}`
                                                             :
                                                             (
                                                                 <strong>
@@ -60,7 +66,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     }
 
                                                 </div>
-                                                <div className="tdDivDetallePreventaPrecios">
+                                                <div>
                                                     {this.props.venderConListaPrecios === 1 ?
                                                         (
                                                             <select
@@ -92,52 +98,81 @@ export default class DetallesProductoPreventa extends React.Component {
                                             </div>
                                         </div>
 
-                                        <div className="tdDetallePreventa">
+                                        <div className="tdDetallePreventa" key={`div-det-${det.id}`}>
 
                                             <div className="inputDet">
                                                 <input
+                                                    onClick={(e) => {
+                                                        e.target.select()
+                                                    }}
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
-                                                    step="any"
+                                                    step="1"
                                                     min="1"
-                                                    max="999999.999999"
                                                     name="Cantidad"
+                                                    value={extractTwoDecimalsForNumber(det.Cantidad, 6)}
                                                     className="inputCantidadDet"
-                                                    value={det.Cantidad}
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}
-                                                    onFocus={e => this.props.setActiveInput(e, det, "Cantidad")} //cuando esta focus
+                                                    onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                 />
                                             </div>
+                                            <div className="inputDet">
+                                                {canUpdatePrice ? (
+
+                                                    <input
+                                                        onClick={(e) => {
+                                                            e.target.select()
+                                                        }}
+                                                        readOnly={this.props.load}
+                                                        type="number"
+                                                        style={{backgroundColor: "#01a59c", color: "white"}}
+                                                        step="1"
+                                                        min="0"
+                                                        value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                        onChange={e => this.props.InputPrecioVentaChange(e, det)}
+                                                        name="PrecioVenta"
+                                                        className="inputPrecioVentaDet"
+                                                        onBlur={e => this.props.onBlurPrecioVenta(e, det)}
+                                                    />
+
+                                                ) : (
+
+                                                    <input
+                                                        onClick={(e) => {
+                                                            e.target.select()
+                                                        }}
+                                                        readOnly={true}
+                                                        type="number"
+                                                        style={{backgroundColor: "#01a59c", color: "white"}}
+                                                        step="1"
+                                                        min="0"
+                                                        disabled={true}
+                                                        value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                        name="PrecioVenta"
+                                                        className="inputPrecioVentaDet"
+                                                    />
+                                                )}
+                                            </div>
+
 
                                             <div className="inputDet">
-                                                <input
-                                                    readOnly={this.props.load}
-                                                    type="number"
-                                                    style={{backgroundColor: "#01a59c", color: "white"}}
-                                                    step="any"
-                                                    min="0"
-                                                    value={extractTwoDecimalsForNumber(det.PrecioVenta)}
-                                                    onChange={e => this.props.InputPrecioVentaChange(e, det)}
-                                                    name="PrecioVenta"
-                                                    className="inputPrecioVentaDet"
-                                                    onFocus={e => this.props.setActiveInput(e, det, "PrecioVenta")}
-                                                    onBlur={() => this.props.FindPrecioCosto(det)}
-                                                />
-                                            </div>
-
-                                            <div className="itemTotal">
-                                                {det.Simbolo}
-                                                {(det.Total)
-                                                    .toLocaleString('en-GB', {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2
-                                                    })}
+                                                {this.props.canUpdateTotal ?
+                                                    <input type="number"
+                                                           onChange={e => this.props.onChangeTotal(e, det)}
+                                                           onBlur={e => this.props.onBlurTotal(e, det)}
+                                                           onClick={e => e.target.select()}
+                                                           readOnly={this.props.load}
+                                                           style={{backgroundColor: "#034b2f", color: "white"}}
+                                                           value={extractTwoDecimalsForNumber(det.Total)}
+                                                           className="inputPrecioVentaDet"/> :
+                                                    extractTwoDecimalsForNumber(det.Total)
+                                                }
                                             </div>
 
                                             <div>
 
-                                                <div className="tdDivDetallePreventa">
+                                                <div>
                                                     <BotonMenosPequeño
                                                         disabled={this.props.load}
                                                         className="ml-2"

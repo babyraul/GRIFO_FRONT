@@ -9,7 +9,7 @@ import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
-import {formatDate} from "../../Global";
+import {decimalAdjust, ESTADO_CE} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -27,26 +27,25 @@ class ReporteVentas extends Component {
             ReporteVentasModalidadPago: [],
             IdCliente: null,
             ModalidadPago: null,
-            FechaInicio: formatDate(new Date(), 'yyyy-mm-dd'),
-            FechaFin: formatDate(new Date(), 'yyyy-mm-dd'),
-            TipoReporte: "VentaRango",
+            FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+            FechaFin: moment(new Date()).format('YYYY-MM-DD'),
+            TipoReporte: "Sucursal",
             Clientes: [],
             Credito: false,
             Contado: true,
             listaSucursales: [],
             ReporteVentasSucursal: [],
-            IdSucursal: null
+            IdSucursal: -1,
+            FiltrarSucursal: false,
+            user: {},
+            totalAceptados: 0,
+            totalAnulados: 0
         };
 
         this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
-
         this.getReporteTotalVentas = this.getReporteTotalVentas.bind(this);
-        this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(
-            this
-        );
-        this.getReporteVentasModalidadPago = this.getReporteVentasModalidadPago.bind(
-            this
-        );
+        this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(this);
+        this.getReporteVentasModalidadPago = this.getReporteVentasModalidadPago.bind(this);
         this.handleTipoReporte = this.handleTipoReporte.bind(this);
         this.getClientes = this.getClientes.bind(this);
         this.listClientes = this.listClientes.bind(this);
@@ -61,27 +60,55 @@ class ReporteVentas extends Component {
         this.getReporteVentasSucursal = this.getReporteVentasSucursal.bind(this);
         this.handleSelectSucursal = this.handleSelectSucursal.bind(this);
         this.listSucursales = this.listSucursales.bind(this);
+        this.ValidarRol = this.ValidarRol.bind(this);
+        this.DatosUser = this.DatosUser.bind(this);
     }
 
 
     componentDidMount() {
-        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-        this.getReporteVentasRango(Inicio, Fin);
+        this.DatosUser();
         this.getClientes();
-        this.getSucursales();
+    }
+
+    async DatosUser() {
+        try {
+            const response = await fetch(`/api/configFactElectronica/User`);
+            const data = await response.json();
+            this.setState({
+                IdSucursal: data.objuser.IdSucursal,
+                user: data.objuser
+            })
+            await this.ValidarRol()
+        } catch (error) {
+        }
+    }
+
+    async ValidarRol() {
+        try {
+            const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
+            const data = await response.json();
+            this.setState({
+                FiltrarSucursal: true
+            })
+        } catch (error) {
+            this.setState({
+                FiltrarSucursal: false
+            })
+        }
+        await this.getSucursales();
     }
 
     async getSucursales() {
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch("/api/ventas/reporte/sucursal/listado");
+            const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
             const data = await response.json();
             this.setState({
                 loading: false,
-                listaSucursales: data.sucursales
+                listaSucursales: data
             });
 
+            await this.getReporteVentasSucursal(this.state.FechaInicio, this.state.FechaFin, this.state.IdSucursal)
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -96,16 +123,19 @@ class ReporteVentas extends Component {
         });
     }
 
-
     async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
         try {
             const response = await fetch(
                 `/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`
             );
             const ReporteVentasSucursal = await response.json();
+            const datos = ReporteVentasSucursal.respuesta;
+
             this.setState({
-                ReporteVentasSucursal: ReporteVentasSucursal.respuesta,
-                isLoading: false
+                ReporteVentasSucursal: datos,
+                isLoading: false,
+                totalAnulados: datos.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: datos.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
@@ -125,13 +155,13 @@ class ReporteVentas extends Component {
     }
 
     async getReporteVentasRango(Inicio, Fin) {
+        let idSucursal = this.getIdSucursal();
         try {
             const response = await fetch(
-                `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
+                `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
             );
             const ReporteVentasRango = await response.json();
-            console.log(ReporteVentasRango)
-            //
+
             this.setState({
                 ReporteVentasRango: ReporteVentasRango.respuesta,
                 isLoading: false
@@ -178,9 +208,10 @@ class ReporteVentas extends Component {
     }
 
     async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
+        let idSucursal = this.getIdSucursal();
         try {
             const response = await fetch(
-                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}`
+                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
             );
             const ReporteVentasClienteRango = await response.json();
             this.setState({
@@ -196,9 +227,10 @@ class ReporteVentas extends Component {
     }
 
     async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
+        let idSucursal = this.getIdSucursal();
         try {
             const response = await fetch(
-                `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}`
+                `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
             );
             const ReporteVentasModalidadPago = await response.json();
             this.setState({
@@ -214,7 +246,9 @@ class ReporteVentas extends Component {
 
     async getClientes() {
         try {
-            const response = await fetch(`/api/clientes/emp/`);
+            const response = await fetch(
+                `/api/clientes/emp/`
+            );
             const Clientes = await response.json();
             this.setState({
                 Clientes: Clientes[1],
@@ -367,25 +401,55 @@ class ReporteVentas extends Component {
         var pageWidth =
             doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(14);
-        doc.text(`REPORTE DE VENTAS`, 80, 10);
+        doc.text(
+            `REPORTE DE VENTAS`
+
+            , 80, 10);
 
         Inicio == Fin ?
-            doc.text(`PERIODO: ${Inicio}`, 40, 20) :
-            doc.text(`PERIODO: ${Inicio} - ${Fin}`, 40, 20);
+            doc.text(
+                `PERIODO: ${Inicio}`
+
+                , 40, 20) :
+            doc.text(
+                `PERIODO: ${Inicio} - ${Fin}`
+
+                , 40, 20);
         // console.log(this.state.ReporteVentasClienteRango[0].RazonSocial)
         // //
         this.state.TipoReporte == "Cliente" && this.state.IdCliente != null && this.state.ReporteVentasClienteRango.length > 0 ?
-            doc.text(`CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`, 130, 20) :
-            doc.text(``, 130, 20)
+            doc.text(
+                `CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`
+
+                , 130, 20) :
+            doc.text(
+                ``
+
+                , 130, 20)
 
         this.state.TipoReporte == "Modalidad" ?
-            this.state.Credito == true ? doc.text(`MODALIDAD DE PAGO: CRÉDITO`, 130, 20) : doc.text(`MODALIDAD DE PAGO: CONTADO`, 130, 20)
-            : doc.text(``, 130, 20)
+            this.state.Credito == true ? doc.text(
+                `MODALIDAD DE PAGO: CRÉDITO`
+
+                , 130, 20) : doc.text(
+                `MODALIDAD DE PAGO: CONTADO`
+
+                , 130, 20)
+            : doc.text(
+                ``
+
+                , 130, 20)
         // console.log(this.state.ReporteVentasSucursal[0])
         // //
         this.state.TipoReporte == "Sucursal" && this.state.IdSucursal != null ?
-            doc.text(`SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`, 130, 20) :
-            doc.text(``, 130, 20)
+            doc.text(
+                `SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`
+
+                , 130, 20) :
+            doc.text(
+                ``
+
+                , 130, 20)
 
         console.log(Reporte)
         doc.autoTable({
@@ -395,183 +459,137 @@ class ReporteVentas extends Component {
             styles: {lineWidth: 0.5},
 
             head: [
-
                 [
-                    // {
-                    //   content:
-                    //     "CUO",
-                    //   colSpan: 1,
-                    //   rowSpan : 2,
-                    //   styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
-                    // },
                     {
                         content: "FECHA DE EMISIÓN",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
-                    // {
-                    //   content: "FECHA DE VENCIMIENTO Y/O PAGO",
-                    //   colSpan: 1,
-                    //   rowSpan : 2,
-                    //   styles: { halign: "center", valign: "middle", cellWidth: 32 }
-                    // },
                     {
                         content: "TIPO DE COMPROBANTE",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "SERIE",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "NUMERO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "TIPO CLIENTE",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "NRO. CLIENTE",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "RAZÓN SOCIAL",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
 
                     {
                         content: "MODALIDAD DE PAGO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
 
                     {
                         content: "CANTIDAD DE DÍAS",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "FECHA DE PAGO DEL CRÉDITO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "ESTADO DEL COMPROBANTE",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "EXPORTACIÓN",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "GRAVADAS",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "EXONERADAS",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "INAFECTAS",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "ISC",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "IGV Y/O IPM",
-                        // rowSpan : 2,
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
-                    // {
-                    //   content: "ISC",
-                    //   colSpan: 1,
-                    //   rowSpan : 2,
-                    //   styles: { halign: "center", valign: "middle" }
-                    // },
                     {
                         content: "ICBPER",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "TOTAL",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
                         content: "REDONDEO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
                         content: "TOTAL REDONDEO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
                         content: "TIPO DE CAMBIO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "FECHA COMPROBANTE MODIFICADO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "CODIGO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "SERIE",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                     {
                         content: "NUMERO",
                         colSpan: 1,
-                        // rowSpan : 2,
                         styles: {halign: "center", valign: "middle"}
                     },
                 ]
@@ -584,24 +602,12 @@ class ReporteVentas extends Component {
                     halign: "right",
                     valign: "middle"
                 },
-                // CodigoUnicoOperacion: {
-                //   cellWidth: 20,
-                //   halign: "right",
-                //   valign: "middle",
-                //   overflow: "linebreak"
-                // },
                 FechaEmision: {
                     cellWidth: 20,
                     halign: "right",
                     valign: "middle",
                     overflow: "linebreak"
                 },
-                // FechaVencimiento: {
-                //   cellWidth: 28,
-                //   halign: "right",
-                //   valign: "middle",
-                //   overflow: "linebreak"
-                // },
                 TipoComprobante: {
                     cellWidth: 20,
                     halign: "right"
@@ -714,9 +720,7 @@ class ReporteVentas extends Component {
                 }
             },
             columns: [
-                // { header: "CUO", dataKey: "CodigoUnicoOperacion" },
                 {header: "EMISIÓN", dataKey: "FechaEmision"},
-                // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
                 {header: "TIPO COMPROB.", dataKey: "TipoComprobante"},
                 {header: "SERIE", dataKey: "Serie"},
                 {header: "NÚMERO", dataKey: "NumeroComprobante"},
@@ -764,9 +768,18 @@ class ReporteVentas extends Component {
         doc.setFontSize(12);
         doc.setFontStyle("bold")
         doc.setFontType("bold");
-        doc.text(`TOTAL DE VENTAS:         S/. ${this.state.ReporteTotalVentas}`, 15, finalTable + 10) //pageWidth -90
-        doc.text(`TOTAL PAGADO:              S/. ${this.state.ReporteTotalPagadoVentas}`, 15, finalTable + 20) //pageWidth -90
-        doc.text(`TOTAL DE REDONDEO:   S/.   ${this.state.ReporteTotalRedondeos}`, 15, finalTable + 30) //pageWidth -90
+        doc.text(
+            `TOTAL DE VENTAS:         S/. ${this.state.ReporteTotalVentas}`
+
+            , 15, finalTable + 10) //pageWidth -90
+        doc.text(
+            `TOTAL PAGADO:              S/. ${this.state.ReporteTotalPagadoVentas}`
+
+            , 15, finalTable + 20) //pageWidth -90
+        doc.text(
+            `TOTAL DE REDONDEO:   S/.   ${this.state.ReporteTotalRedondeos}`
+
+            , 15, finalTable + 30) //pageWidth -90
         doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
@@ -778,18 +791,10 @@ class ReporteVentas extends Component {
         return [
             {
                 columns: [
-                    // {
-                    //   title: "CodigoUnicoOperacion",
-                    //   width: { wpx: 90 }
-                    // },
                     {
                         title: "Fecha Emision",
                         width: {wpx: 100}
                     },
-                    // {
-                    //   title: "FechaVencimiento",
-                    //   width: { wpx: 100 }
-                    // },
                     {
                         title: "Tipo Comprobante",
                         width: {wpx: 100}
@@ -866,40 +871,16 @@ class ReporteVentas extends Component {
                         title: "Total Redondeado",
                         width: {wpx: 100}
                     },
-                    // {
-                    //   title: "CodigoTipoComprobanteModificado",
-                    //   width: { wpx: 100 }
-                    // },
-                    // {
-                    //   title: "SerieComprobanteModificado",
-                    //   width: { wpx: 100 }
-                    // },
-                    // {
-                    //   title: "NumeroComprobanteModificado",
-                    //   width: { wpx: 100 }
-                    // }
                 ],
 
                 data: dataSet.map(row => {
                     return [
-                        // {
-                        //   value: row.CodigoUnicoOperacion,
-                        //   style: {
-                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                        //   }
-                        // },
                         {
                             value: row.FechaEmision,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
-                        // {
-                        //   value: row.FechaVencimiento,
-                        //   style: {
-                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                        //   }
-                        // },
                         {
                             value: row.TipoComprobante,
                             style: {
@@ -1014,24 +995,6 @@ class ReporteVentas extends Component {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         }
-                        // {
-                        //   value: row.CodigoTipoComprobanteModificado,
-                        //   style: {
-                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                        //   }
-                        // },
-                        // {
-                        //   value: row.SerieComprobanteModificado,
-                        //   style: {
-                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                        //   }
-                        // },
-                        // {
-                        //   value: row.NumeroComprobanteModificado,
-                        //   style: {
-                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                        //   }
-                        // }
                     ];
                 })
             },
@@ -1079,8 +1042,20 @@ class ReporteVentas extends Component {
     }
 
     onClickDetalleVenta(props) {
-        this.props.history.push(`/detalleregistroventas/${props.original.IdRegistroVenta}`);
-        return <Redirect to={`/detalleregistroventas/${props.original.IdRegistroVenta}`}/>
+        this.props.history.push(
+            `/detalleregistroventas/${props.original.IdRegistroVenta}`
+        );
+        return <Redirect to={
+
+            `/detalleregistroventas/${props.original.IdRegistroVenta}`
+
+        }/>
+    }
+
+    getIdSucursal() {
+        if (this.state.FiltrarSucursal)
+            return null;
+        return this.state.IdSucursal;
     }
 
     render() {
@@ -1123,7 +1098,7 @@ class ReporteVentas extends Component {
                     title="Lista de Ventas"
                     tabindex="0"
                     className="mt-5 ml-5"
-                ></BotonCancelar>
+                />
                 <h4 className="mt-5" align="center">
                     Selecciona las opciones del reporte personalizado de Ventas
                 </h4>
@@ -1153,20 +1128,22 @@ class ReporteVentas extends Component {
                     className="d-flex justify-content-center"
                 >
                     <div className="pagos__tipo--comprobante" style={{width: "50%"}}>
-                        <button
-                            type="button"
-                            className={
-                                this.state.TipoReporte === "VentaRango"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
-                            }
-                            value={this.state.TipoReporte}
-                            onClick={() => {
-                                this.handleTipoReporte("VentaRango");
-                            }}
-                        >
-                            Todas las Ventas
-                        </button>
+                        {this.state.FiltrarSucursal ? (
+                            <button
+                                type="button"
+                                className={
+                                    this.state.TipoReporte === "VentaRango"
+                                        ? "pagos__tipo--comprobante--item--active"
+                                        : "pagos__tipo--comprobante--item"
+                                }
+                                value={this.state.TipoReporte}
+                                onClick={() => {
+                                    this.handleTipoReporte("VentaRango");
+                                }}
+                            >
+                                Todas las Ventas
+                            </button>
+                        ) : null}
                         <button
                             type="button"
                             className={
@@ -1218,7 +1195,11 @@ class ReporteVentas extends Component {
                                 <div className="d-flex justify-content-between">
                                     <h4 className="align-self-center">
                                         {" "}
-                                        Total Ventas: {TotalVentasRango}
+                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                    </h4>
+                                    <h4 className="align-self-center">
+                                        {" "}
+                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
                                     </h4>
                                     <h4 className="align-self-center">
                                         {" "}
@@ -1235,7 +1216,7 @@ class ReporteVentas extends Component {
                                             onClick={() => this.handleSavePDF(Reporte)}
                                             title="Descarga reporte mensual de Ventas en PDF"
                                         >
-                                            {<i className="fas fa-file-pdf"></i>}
+                                            <i className="fas fa-file-pdf"/>
                                         </button>
                                         <ExcelFile
                                             element={
@@ -1243,7 +1224,7 @@ class ReporteVentas extends Component {
                                                     className="boton__verdeOscuro ml-2"
                                                     title="Descarga reporte de Ventas en EXCEL"
                                                 >
-                                                    <i className="fas fa-file-excel"></i>
+                                                    <i className="fas fa-file-excel"/>
                                                 </button>
                                             }
                                             filename="ReporteVentas"
@@ -1251,7 +1232,7 @@ class ReporteVentas extends Component {
                                             <ExcelSheet
                                                 dataSet={dataExport}
                                                 name="Ventas"
-                                            ></ExcelSheet>
+                                            />
                                         </ExcelFile>
                                     </div>
                                 </div>
@@ -1274,15 +1255,18 @@ class ReporteVentas extends Component {
                         {OpcionFiltro === "Sucursal" && (
                             <>
                                 <h4>Selecciona la Sucursal</h4>
-                                <SelectSearch
-                                    name="IdSucursal"
-                                    value={this.state.IdSucursal}
-                                    onChange={this.handleSelectSucursal}
-                                    options={this.listSucursales(this.state.listaSucursales)}
-                                    className="select-search-box"
-                                    placeholder="Selecciona"
-                                    required
-                                />
+                                {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                    <SelectSearch
+                                        name="IdSucursal"
+                                        value={this.state.IdSucursal}
+                                        onChange={this.handleSelectSucursal}
+                                        options={this.listSucursales(this.state.listaSucursales)}
+                                        className="select-search-box"
+                                        placeholder="Selecciona"
+                                        required
+                                    /> :
+                                    <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
+
                             </>
                         )}
                         {OpcionFiltro === "Modalidad" && (
@@ -1328,6 +1312,7 @@ class ReporteVentas extends Component {
                             </>
                         )}
 
+
                         <ReactTable
                             id="ventas"
                             data={Reporte}
@@ -1341,8 +1326,8 @@ class ReporteVentas extends Component {
                                     width: 50,
                                     Cell: props => (
                                         <span onClick={() => this.onClickDetalleVenta(props)}>
-                                            <i className="fas fa-money-check"/>
-                                        </span>
+                                                    <i className="fas fa-money-check"/>
+                                                </span>
                                     )
                                 },
                                 {
@@ -1380,6 +1365,71 @@ class ReporteVentas extends Component {
                                             getProps: (state, rowInfo, column) => {
                                                 return {
                                                     style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Serie",
+                                            id: "Serie",
+                                            accessor: d => d.Serie,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Serie"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Numero Comprobante",
+                                            id: "NumeroComprobante",
+                                            accessor: d => d.NumeroComprobante,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["NumeroComprobante"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Total",
+                                            id: "Total",
+                                            accessor: d =>
+                                                d.Total.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Total"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
                                                         background:
                                                             rowInfo && rowInfo.row.Estado === "ANULADA"
                                                                 ? "#ffcccc"
@@ -1525,46 +1575,6 @@ class ReporteVentas extends Component {
                                             }
                                         },
                                         {
-                                            Header: "Serie",
-                                            id: "Serie",
-                                            accessor: d => d.Serie,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {
-                                                    keys: ["Serie"]
-                                                }),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        background:
-                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                ? "#ffcccc"
-                                                                : null
-                                                    }
-                                                };
-                                            }
-                                        },
-                                        {
-                                            Header: "Numero Comprobante",
-                                            id: "NumeroComprobante",
-                                            accessor: d => d.NumeroComprobante,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {
-                                                    keys: ["NumeroComprobante"]
-                                                }),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        background:
-                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                ? "#ffcccc"
-                                                                : null
-                                                    }
-                                                };
-                                            }
-                                        },
-                                        {
                                             Header: "Moneda",
                                             id: "Abreviatura",
                                             accessor: d => d.Abreviatura,
@@ -1576,31 +1586,6 @@ class ReporteVentas extends Component {
                                             getProps: (state, rowInfo, column) => {
                                                 return {
                                                     style: {
-                                                        background:
-                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                ? "#ffcccc"
-                                                                : null
-                                                    }
-                                                };
-                                            }
-                                        },
-                                        {
-                                            Header: "Total",
-                                            id: "Total",
-                                            accessor: d =>
-                                                d.Total.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                }),
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {
-                                                    keys: ["Total"]
-                                                }),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        textAlign: "right",
                                                         background:
                                                             rowInfo && rowInfo.row.Estado === "ANULADA"
                                                                 ? "#ffcccc"
@@ -1788,11 +1773,12 @@ class ReporteVentas extends Component {
                                         {
                                             Header: "Descuento",
                                             id: "DescuentoTotal",
-                                            accessor: d =>
-                                                d.DescuentoTotal.toLocaleString("en", {
+                                            accessor: d => {
+                                                return d.DescuentoTotal ? d.DescuentoTotal.toLocaleString("en", {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2
-                                                }),
+                                                }) : "0";
+                                            },
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {
                                                     keys: ["DescuentoTotal"]

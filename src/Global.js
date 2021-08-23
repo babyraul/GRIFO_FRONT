@@ -1,4 +1,6 @@
 //Impuestos
+import {extractTwoDecimalsForNumber} from "./helpers/calcularVenta";
+
 export const IGV = 0.18
 export const ICBPER = 0.30;
 export const IVAP = 0.04;
@@ -67,10 +69,12 @@ export const TIPO_MOV_CAJA = {
 export const ESTADO_CE = {
     ACEPTADO: "Aceptado",
     ANULADO: "Anulado",
+    PENDIENTE: "Pendiente",
+    RECHAZADO: "Rechazado",
 }
 
 export const TIPOS_DOC_SUNAT = {
-    OTROS: 0
+    OTROS: -1
 }
 
 export const COD_TIPO_AFECTACION = {
@@ -182,13 +186,61 @@ export function getApiDniStrategies() {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
                 return {
-                    "nombres": data.nombres.split(' '),
-                    "apPaterno": data.apellido_paterno,
-                    "apMaterno": data.apellido_materno,
+                    "nombres": data.data.nombres.split(' '),
+                    "apPaterno": data.data.apellido_paterno,
+                    "apMaterno": data.data.apellido_materno,
                 };
             }
         },
     ];
+}
+
+
+export function calcularTotales(items) {
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0) / 1.18
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.Cantidad * 0.3).reduce((a, b) => a + b, 0);
+
+    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    const redondeo = Math.abs(total - totalRedondeado);
+
+    return {
+        gravados,
+        exonerados,
+        inafectos,
+        gratuitos,
+        icbper,
+        total,
+        totalRedondeado,
+        redondeo
+    }
+}
+
+export function calculateCotizaciones(items) {
+    let esFree = (x) => x.Gratuito === "1" || x.Gratuito === 1 || x.Gratuito === true;
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0) / 1.18
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.total).reduce((a, b) => a + b, 0);
+    const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
+    const icbper = items.filter(i => String(i.idAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.cantidad * 0.3).reduce((a, b) => a + b, 0);
+
+    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    const redondeo = Math.abs(total - totalRedondeado);
+
+    return {
+        gravados,
+        exonerados,
+        inafectos,
+        gratuitos,
+        icbper,
+        total,
+        totalRedondeado,
+        redondeo
+    }
 }
 
 export const NUMBER_KEYS = {
@@ -200,10 +252,17 @@ export const ESTADO_VENTA = {
     ANULADA: "ANULADA",
 };
 
+export const ESTADO_VALE = {
+    PENDIENTE: "PENDIENTE",
+    PROCESADO: "PROCESADO",
+    ANULADO: "ANULADO",
+};
+
 export const TIPO_STOCK = {
     CON_COMPROBANTE: 1,
     SIN_COMPROBANTE: 2,
     CON_COMPROBANTE_PREVENTA: 3,
+    STOCK_COMPROMETIDO_VALE: 4,
     SIN_COMPROBANTE_PREVENTA: 5,
 }
 
@@ -212,3 +271,22 @@ export const ESTADO_PREVENTA = {
     CANCELADA: "CANCELADA",
     GENERADO: "GENERADO"
 };
+
+export function convertStrToJson(str) {
+    try {
+        return JSON.parse(str);
+    } catch (e) {
+        return {};
+    }
+}
+
+export const AFECTACION_ICBPER_ID = '19';
+
+export const ID_TIPO_MOV_ALMACEN = {
+    INGRESO: 1,
+    SALIDA: 2
+};
+
+export const ID_TIPO_TRANSACCION = {
+    ID_BONIFICACION: 7
+}

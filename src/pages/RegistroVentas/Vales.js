@@ -1,19 +1,21 @@
 import React, {Component} from "react";
 import ValesUI from "./ValesUI";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
 import moment from "moment";
+import AsyncSelect from 'react-select/async';
+import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 
 class Vales extends Component {
+
     constructor(props) {
         super(props);
         this.state = {
             vales: [],
+            cliente: {},
             IdVale: null,
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
+            hasEditPerm: false,
         };
 
         this.getVales = this.getVales.bind(this);
@@ -22,10 +24,28 @@ class Vales extends Component {
         this.anularValeHandler = this.anularValeHandler.bind(this);
         this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
         this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
+        this.onChangeCliente = this.onChangeCliente.bind(this);
+        this.onCheckVale = this.onCheckVale.bind(this);
+        this.onProcesarVales = this.onProcesarVales.bind(this);
+        this.fetchHasPerm = this.fetchHasPerm.bind(this);
     }
 
-    componentDidMount() {
+    onChangeCliente(test) {
+        this.getVales(this.state.fechaInicio, this.state.fechaFin, test.value)
+        this.setState({
+            cliente: test
+        })
+    }
+
+    async componentDidMount() {
+        await this.fetchHasPerm();
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
+    }
+
+    async fetchHasPerm() {
+        let res = await fetch('/api/vales/has-edit-perm')
+        if (res.ok)
+            this.setState({hasEditPerm: true})
     }
 
     async anularValeHandler(idVale) {
@@ -35,14 +55,33 @@ class Vales extends Component {
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
 
+    searchClients(query) {
+        return new Promise((resolve, reject) => {
+            fetch(`/api/clientes/buscar/?query=${query}`)
+                .then(r => r.json())
+                .then(clientes => {
+                    const mappedClientes = clientes.map(c => {
+                        return {
+                            label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
+                            value: c.IdCliente
+                        }
+                    });
+                    resolve(mappedClientes)
+                }).catch(reject)
+        })
+    }
 
-    getVales(fechaInicio, fechaFin) {
+    getVales(fechaInicio, fechaFin, idCliente) {
+        const queryIdCliente = idCliente ? `&idCliente=${idCliente}` : '';
         this.setState({isLoading: true})
-        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`)
+        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}`)
             .then(response => response.json())
             .then(vales => {
                     this.setState({
-                        vales: vales.respuesta,
+                        vales: vales.respuesta.map(v => {
+
+                            return {...v, isChecked: false}
+                        }),
                         isLoading: false
                     })
                 }
@@ -93,12 +132,27 @@ class Vales extends Component {
 
     onChangeFechaInicioHandler(e) {
         this.setState({fechaInicio: e.target.value});
-        this.getVales(e.target.value, this.state.fechaFin);
+        this.getVales(e.target.value, this.state.fechaFin, this.state.cliente.value);
     }
 
     onChangeFechaFinHandler(e) {
         this.setState({fechaFin: e.target.value});
-        this.getVales(this.state.fechaInicio, e.target.value);
+        this.getVales(this.state.fechaInicio, e.target.value, this.state.cliente.value);
+    }
+
+    onCheckVale(e, idVale) {
+        let tmpVales = [...this.state.vales];
+        let vale = tmpVales.find(v => String(v.IdVale) === String(idVale));
+        vale.isChecked = !vale.isChecked;
+        this.setState({vales: tmpVales});
+    }
+
+    onProcesarVales() {
+        const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
+        if (idsVales.length)
+            return this.props.history.push(`/vales/procesar/${idsVales.join(',')}`)
+        else
+            notificarError("Debe seleccionar vales a procesar")
     }
 
     render() {
@@ -144,6 +198,20 @@ class Vales extends Component {
                         </div>
 
                     </div>
+                    <div className="row">
+                        <div className="col-sm-auto">
+                            Cliente
+                        </div>
+                        <div className="col-sm">
+                            <AsyncSelect
+                                defaultOptions={true}
+                                onChange={this.onChangeCliente}
+                                value={this.state.cliente}
+                                loadOptions={this.searchClients}
+                                isClearable={true}
+                            />
+                        </div>
+                    </div>
                 </div>
                 {this.state.isLoading ? (
                     <div className="d-flex justify-content-center">
@@ -153,8 +221,10 @@ class Vales extends Component {
                 ) : <ValesUI
                     {...this.state}
                     handleVerVale={this.handleVerVale}
+                    onProcesarVales={this.onProcesarVales}
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
+                    onCheckVale={this.onCheckVale}
                 />}
 
             </div>

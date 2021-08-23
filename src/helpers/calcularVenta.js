@@ -1,4 +1,10 @@
-import {ICBPER as TasaICBPERGlobal, IGV as TasaIGVGlobal, IVAP as TasaIVAPGlobal, TRIBUTO} from "../Global";
+import {
+    decimalAdjust,
+    ICBPER as TasaICBPERGlobal,
+    IGV as TasaIGVGlobal,
+    IVAP as TasaIVAPGlobal,
+    TRIBUTO
+} from "../Global";
 
 export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const item = {..._item};
@@ -8,7 +14,7 @@ export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = Ta
                 if (!('PrecioConIVAP' in item)) {
                     if (!('PrecioVenta' in item)) {
                         console.warn(item);
-                        throw new Error("No hay ningún precio para calcular");
+
                     }
                     item.PrecioConIVAP = item.Tributos.includes(TRIBUTO.ICBPER)
                         ? item.PrecioVenta - TasaICBPER
@@ -69,9 +75,8 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
     }
 }
 
-export function extractTwoDecimalsForNumber(number) {
+export function extractTwoDecimalsForNumber(number, cant = 2) {
     if (number) {
-        const cant = 2
         let numberStr = number.toString()
         if (numberStr.includes('.')) {
             let indexOfPoint = numberStr.indexOf('.');
@@ -83,8 +88,6 @@ export function extractTwoDecimalsForNumber(number) {
 
             decimalPart = decimalPart.substr(0, cant);
 
-            if (decimalPart.endsWith("9") || decimalPart.endsWith("99"))
-                return Number(Number(normalPart + "." + decimalPart).toFixed(1));
             return Number(normalPart + "." + decimalPart);
         }
         return Number(numberStr)
@@ -92,12 +95,6 @@ export function extractTwoDecimalsForNumber(number) {
     return number;
 }
 
-function numbersFactory(cant, number) {
-    let str = "";
-    for (let i = 0; i < cant; i++)
-        str += number
-    return str;
-}
 
 export const getDescuentoSI = (item, TasaIGV = TasaIGVGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const {
@@ -139,23 +136,23 @@ export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaIC
 
     if (BaseImponible < 0) {
         console.warn(item);
-        throw new Error(`BaseImponible es negativa: ${BaseImponible}`);
+
     }
     if (ISC < 0) {
         console.warn(item);
-        throw new Error(`ISC es negativo: ${ISC}`);
+
     }
     if (IGV < 0) {
         console.warn(item);
-        throw new Error(`IGV es negativo: ${IGV}`);
+
     }
     if (IVAP < 0) {
         console.warn(item);
-        throw new Error(`IVAP es negativo: ${IVAP}`);
+
     }
     if (ICBPER < 0) {
         console.warn(item);
-        throw new Error(`ICBPER es negativo: ${ICBPER}`);
+
     }
 
     item = setPreciosYDescuento(item, TasaIGV, TasaICBPER, TasaIVAP)
@@ -197,28 +194,20 @@ export const calcularVentaNormalizada = Venta => {
 
         SumatoriaDescuentos += item.DescuentoSI;
 
-        /************************
-         * TRIBUTOS PRINCIPALES *
-         ************************/
         if (item.Tributos.includes(TRIBUTO.IGV)
             || item.Tributos.includes(TRIBUTO.IVAP)) SumatoriaGravadas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.INAFECTO)) SumatoriaInafectas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) {
             console.warn(item);
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
         } else if (item.Tributos.includes(TRIBUTO.GRATUITO)) {
             console.warn(item);
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "gratuito"`);
         } else if (item.Tributos.includes(TRIBUTO.OTROS)) {
             console.warn(item);
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
         } else if (item.Tributos.length === 0) {
             console.warn(item);
-            throw new Error(`El item no tiene tributos"`);
         } else {
             console.warn(item);
-            throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
         }
 
         SumatoriaIGV += item.IGV
@@ -265,6 +254,12 @@ export const calcularVentaNormalizada = Venta => {
     };
 }
 
+export function calcTotalDetVenta(cantidad, precio, descuento = 0, decimales = -3) {
+    let prVenta = -decimalAdjust('floor', precio, -2);
+    let total = Math.abs(decimalAdjust('floor', cantidad * prVenta, decimales));
+    return decimalAdjust('floor', total - descuento, decimales);
+}
+
 export const calcularVenta = _Venta => {
     const Venta = {..._Venta};
 
@@ -276,7 +271,7 @@ export const calcularVenta = _Venta => {
         const item = {..._item};
 
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC) {
-            throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
+
         }
 
         if (!('DescuentoSI' in item)) {
@@ -303,3 +298,66 @@ export const calcularVenta = _Venta => {
 }
 
 export default calcularVenta;
+
+
+export function extractDecimals(number, cant, roundNumber = null) {
+    if (number) {
+        let numberStr = String(number);
+        let point = numberStr.indexOf('.');
+        if (point !== -1) {
+            let enteroPart = numberStr.substr(0, point);
+            let decimalPart = numberStr.substr(point + 1, numberStr.length);
+            decimalPart = decimalPart.length <= cant ? decimalPart : `${decimalPart}${numbersFactory(cant - decimalPart.length, "0")}`
+            decimalPart = decimalPart.substr(0, cant);
+            let lastNumber = Number(decimalPart.slice(-1));
+            decimalPart = roundNumber ? (lastNumber === roundNumber ? `${lastNumber}${lastNumber + 1 > 9 ? "0" : lastNumber}` : decimalPart) : decimalPart;
+            return Number(`${enteroPart}.${decimalPart}`);
+        }
+        return number;
+    }
+    return number;
+}
+
+
+export function lmao(number, cant = 6) {
+    if (number) {
+        let numberStr = String(number);
+        let point = numberStr.indexOf('.');
+        if (point !== -1) {
+            let decimalPart = numberStr.substr(point + 1, numberStr.length);
+            let enteroPart = numberStr.substr(0, point);
+
+            decimalPart = decimalPart.length <= cant ? decimalPart : `${decimalPart}${numbersFactory(cant - decimalPart.length, "0")}`
+
+            let percent = Number(decimalAdjust('floor', numberCount(decimalPart) / decimalPart.length, -1));
+
+            let applyNine = percent >= 0.6;
+
+            decimalPart = applyNine ? setCharAt(decimalPart, decimalPart.length - 1, "9") : decimalPart;
+
+            return Number(`${enteroPart}.${decimalPart}`).toFixed(cant);
+        }
+        return number;
+    }
+    return number;
+}
+
+function setCharAt(str, index, chr) {
+    if (index > str.length - 1) return str;
+    return str.substring(0, index) + chr + str.substring(index + 1);
+}
+
+function numberCount(str, number = "9") {
+    let cont = 0;
+    for (let i = 0; i < str.length; i++)
+        if (str[i] === number)
+            cont++;
+    return cont;
+}
+
+function numbersFactory(cant, number) {
+    let str = "";
+    for (let i = 0; i < cant; i++)
+        str += number
+    return str;
+}

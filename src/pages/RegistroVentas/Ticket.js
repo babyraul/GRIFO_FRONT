@@ -1,28 +1,25 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "./ClasesImpresion";
-import {VALE} from "../../Global";
+import {decimalAdjust, VALE} from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
 
-async function printTicket(DetallesVenta, Venta) {
-
+async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Importe: producto.Importe.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })
+            NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${producto.PrecioVenta}`,
+            PrecioVenta: producto.PrecioVenta,
+            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Descuento: producto.Descuento ? producto.Descuento : 0,
         };
     });
+
+    Venta.descItems = DetalleVentaFormateado.map(d => d.Descuento).reduce((a, b) => a + b, 0);
 
 
     const mmPageSize = [80, 3276];
@@ -41,7 +38,7 @@ async function printTicket(DetallesVenta, Venta) {
     const pageWidth =
         doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-    const logoP = loadLogoByRUC(Venta.Ruc, 'logo');
+    const logoP = loadLogoByRUC(Venta.Ruc, 'logo', extImg);
     const logo = await logoP;
     doc.addImage(logo, "PNG", 25, 1, 30, 19);
 
@@ -163,8 +160,9 @@ async function printTicket(DetallesVenta, Venta) {
         rowPageBreak: "avoid",
         columnStyles: {
             NombreProductoUnidadPrecio: {columnWidth: 41},
-            Cantidad: {columnWidth: 16},
-            Importe: {columnWidth: 15, halign: "right"}
+            Cantidad: {columnWidth: 5},
+            Importe: {columnWidth: 5, halign: "right"},
+            Descuento: {columnWidth: 5, halign: "right"}
         },
         styles: {
             overflow: "linebreak",
@@ -173,8 +171,9 @@ async function printTicket(DetallesVenta, Venta) {
             halign: "left"
         },
         columns: [
-            {header: "DESCRIPCIÓN", dataKey: "NombreProductoUnidadPrecio"},
-            {header: "CANTIDAD", dataKey: "Cantidad"},
+            {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
+            {header: "CANT", dataKey: "Cantidad"},
+            {header: "DESC", dataKey: "Descuento"},
             {header: "TOTAL", dataKey: "Importe"}
         ],
         theme: "plain"
@@ -192,18 +191,19 @@ async function printTicket(DetallesVenta, Venta) {
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
-    if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+    if (Venta.descItems > 0) totalesTitle.push("DESC. ITEMS:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
+    totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let ImpuestosTitle = [];
 
-        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
         if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
         if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
         if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
         if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
         if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
         if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
@@ -217,100 +217,45 @@ async function printTicket(DetallesVenta, Venta) {
     totalesTittleSection.write(totalesTitle);
 
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
-    let gravadas =
-        Venta.Gravadas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let exoneradas =
-        Venta.Exoneradas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let inafectas =
-        Venta.Inafectas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let gratuitas =
-        Venta.Gratuitas.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let igv =
-        Venta.IGV.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let icbper =
-        Venta.ICBPER.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let isc =
-        Venta.ISC.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let ivap =
-        Venta.IVAP.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let total =
-        Venta.Total.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-
-    let Redondeo =
-        "- " + (Venta.Redondeo).toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-    let TotalRedondeo =
-        Venta.TotalRedondeo.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
+    let gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    let exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
+    let inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
+    let gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));
+    let igv = String(decimalAdjust('floor', Venta.IGV, -2));
+    let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
+    let isc = String(decimalAdjust('floor', Venta.ISC, -2));
+    let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
+    let total = String(decimalAdjust('floor', Venta.Total + Venta.descItems, -2));
+    let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
+    let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
+    let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
     let vuelto
     if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0) {
-            vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) || "0.00";
-        } else {
-            vuelto = (Venta.Vuelto).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) || "0.00";
-        }
+        if (Venta.Redondeo > 0)
+            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
+        else
+            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
     }
-    let descuento =
-        Venta.DescuentoTotal.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }) || "0.00";
-
+    let descuento = String(Venta.DescuentoTotal);
 
     let totales = [
         `${total}`
     ];
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
-    if (Venta.Redondeo > 0) totales.push(TotalRedondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
+    if (Venta.descItems > 0) totales.push(descItems)
     if (Venta.Vuelto > 0) totales.push(vuelto)
+    totales.push(TotalRedondeo)
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
 
         let Impuestos = [];
 
-        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
         if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
         if (Venta.Inafectas > 0) Impuestos.push(inafectas)
         if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
+        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
         if (Venta.IGV > 0) Impuestos.push(igv)
         if (Venta.ICBPER > 0) Impuestos.push(icbper)
         if (Venta.ISC > 0) Impuestos.push(isc)
@@ -355,8 +300,9 @@ async function printTicket(DetallesVenta, Venta) {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
+    const tmpObs = Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-    Venta.Alias && AliasSection.write(`${Venta.Alias ? 'ALIAS: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + Venta.Observacion.toUpperCase() : ''}`);
+    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let QR = await QRCode.toDataURL(
@@ -381,24 +327,27 @@ async function printTicket(DetallesVenta, Venta) {
         );
         const imgQR = await loadImagePublic(QR);
 
-        doc.addImage(imgQR, "PNG", 4, AliasSection.y);
+        doc.addImage(imgQR, "PNG", 4, LetrasSection.y + 1);
         const logom = loadImagePublic("/mifacturaperu.png");
         const logoMFP = await logom;
 
-        doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 11, 30, 21);
+        doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
+
+
+        const footerDescY = LetrasSection.y + 45;
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
             doc,
-            9,
-            LetrasSection.y + 50,
+            9.5,
+            footerDescY,
             FirmaStyle,
             70
         );
         const FirmaSection1 = new Section(
             doc,
             18,
-            LetrasSection.y + 54,
+            footerDescY + 3,
             FirmaStyle,
             72
         );
@@ -406,7 +355,7 @@ async function printTicket(DetallesVenta, Venta) {
         const FirmaSection2 = new Section(
             doc,
             15,
-            LetrasSection.y + 56,
+            footerDescY + 6,
             FirmaStyle,
             60
         );
@@ -414,7 +363,7 @@ async function printTicket(DetallesVenta, Venta) {
         const FirmaSection3 = new Section(
             doc,
             24,
-            LetrasSection.y + 58,
+            footerDescY + 9,
             FirmaStyle,
             60
         );
@@ -451,8 +400,6 @@ async function printTicket(DetallesVenta, Venta) {
 
     doc.autoPrint();
     printBlob(doc.output("bloburl"));
-
-    // doc.save(nombreArchivo + ".pdf");
 }
 
 export default printTicket;

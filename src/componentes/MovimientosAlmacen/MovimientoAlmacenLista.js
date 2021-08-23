@@ -13,7 +13,6 @@ import {
     BotonPDFpequeno
 } from '../Plantillas/Botones';
 import swal from "sweetalert";
-import SelectAlmacenes from "./selectAlmacenes";
 import ModalPDF from '../Compras/Reportes/modalPDF';
 import VisorPDF from '../Compras/Reportes/visorPDF'
 import ReporteMA from './Reportes/RptMA'
@@ -21,7 +20,7 @@ import "../Plantillas/Estilos.css"
 import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
-import {COD_TIPO_AFECTACION, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import CreditForm from "./CreditForm";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -59,6 +58,11 @@ class MovimientoAlmacenLista extends React.Component {
             idSucursal: 0,
             IdAlmacen: 0,
             idMovAlmacen: 0,
+            FiltrarSucursal: false,
+            user: {},
+            extImg: 'png',
+            showModalProcesar: false,
+            selectedMov: null,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -71,6 +75,37 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     inicio = async () => {
+        this.DatosUser();
+        // await this.getSucursales();
+    }
+
+    async DatosUser() {
+        try {
+            const response = await fetch(`/api/configFactElectronica/User`);
+            const data = await response.json();
+            this.setState({
+                idSucursal: data.objuser.IdSucursal,
+                IdAlmacen: data.objuser.IdSucursal,
+                user: data.objuser,
+                extImg: data.extImg
+            })
+            await this.ValidarRol()
+        } catch (error) {
+        }
+    }
+
+    async ValidarRol() {
+        try {
+            const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
+            const data = await response.json();
+            this.setState({
+                FiltrarSucursal: true
+            })
+        } catch (error) {
+            this.setState({
+                FiltrarSucursal: false
+            })
+        }
         await this.getSucursales();
     }
 
@@ -81,18 +116,8 @@ class MovimientoAlmacenLista extends React.Component {
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
 
-    componentWillUnmount() {
-        clearInterval(this.intervalId);
-    }
-
-    async getAlmacen(idSucursal) {
-        const response = await fetch(`/api/almacenes/AlmacenBySucursal?idSucursal=${idSucursal}`);
-        const data = await response.json();
-        return data.results[0];
-    }
-
     handleClickNuevo = async (e) => {
-        window.sessionStorage.clear();
+        window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -148,9 +173,8 @@ class MovimientoAlmacenLista extends React.Component {
             const rpta = await response.json();
             this.setState({
                 itemordencompra: {
-                    idordencompra: rpta[0][0][0].estado
+                    idordencompra: rpta.respuesta
                 },
-                idMovAlmacen: rpta[0][0][0].estado
             })
         } catch (error) {
             this.setState({
@@ -165,20 +189,13 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/movimientosalmacen/list/${id || "0"}/${this.state.fechaInicio}/${this.state.fechaFin}`);
             const data = await response.json();
-
-            const movsOtros = data[1].filter(m => String(m.CodTipoDocSunat) === String(TIPOS_DOC_SUNAT.OTROS))
-
-            const total = this.calcularTotal([...data[1]])
-            const totalOtros = this.calcularTotal(movsOtros);
-
-            const newData = await this.calcularOperacionesDeAfectacion(data)
-
+            let res = data[1];
             this.setState({
                 loading: false,
-                dataLista: newData,
-                dataExcel: this.getDataMovsExportExcel([...newData[1]]),
-                totalConComprobante: Number(total - totalOtros),
-                totalSinComprobante: Number(totalOtros)
+                dataLista: [1, res.movs],
+                dataExcel: this.getDataMovsExportExcel(res.movs),
+                totalConComprobante: Number(res.totalConComprobante),
+                totalSinComprobante: Number(res.totalSinComprobante)
             });
         } catch (error) {
             this.setState({
@@ -186,36 +203,6 @@ class MovimientoAlmacenLista extends React.Component {
                 error: error,
             });
         }
-    }
-
-    async calcularOperacionesDeAfectacion(data) {
-        let newData = [...data];
-        for (let i = 0; i < newData[1].length; i++) {
-            let mtoIfafectoBonificacion = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_BONIFICACION);
-            let mtoIfafectoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_ONEROSA);
-
-            let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
-            let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
-
-            newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
-            newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
-            
-            let tmpTotal = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
-            let base = tmpTotal / 1.18;
-            let igv = base * 0.18;
-            newData[1][i]['Total'] = base + igv + newData[1][i]['totalExoneradas'] + newData[1][i]['totalInafectos'];
-        }
-        return newData;
-    }
-
-    async fetchMonto(idMov, codTipo) {
-        let res = await fetch(`/api/movimientosalmacen/sum-movs-tipo-afectacion/${idMov}/${codTipo}`)
-        let data = await res.json()
-        return data[0][0].total === null ? 0 : data[0][0].total;
-    }
-
-    calcularTotal(datos) {
-        return datos.map(m => Number(m.Total)).reduce((a, b) => a + b, 0);
     }
 
     handleInput = (e) => {
@@ -280,23 +267,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ClickProcesarMA = (reg) => {
-        swal({
-            title: 'Atención...! ',
-            text: `Está seguro de Procesar?`,
-            icon: 'info',
-            buttons: [
-                'No',
-                'Si'
-            ],
-        }).then((isConfirm) => {
-            if (isConfirm) {
-                this.ProcesarMA(reg)
-            } else {
-                swal({
-                    title: 'No hacer nada'
-                })
-            }
-        })
+        this.setState({selectedMov: reg, showModalProcesar: true})
     }
 
     ProcesarMA = async (reg) => {
@@ -309,8 +280,9 @@ class MovimientoAlmacenLista extends React.Component {
                 },
                 body: JSON.stringify({
                     IdMovimientoAlmacen: reg.IdMovimientoAlmacen,
-                    IdTipoStock: parseInt(reg.IdTipoDocumentoSunat) == 1 ? 2 : 1, //IdTipoDocumentoSunat = 1 vale de retiro
+                    IdTipoStock: parseInt(reg.IdTipoDocumentoSunat) === 1 ? 2 : 1,
                     IdTipoMovimientoAlmacen: reg.IdTipoMovimientoAlmacen,
+                    IdAlmacen: reg.IdAlmacen
                 })
             };
             const res = await fetch(`/api/movimientosalmacen/actualizarstocks/`, config);
@@ -324,6 +296,7 @@ class MovimientoAlmacenLista extends React.Component {
                     text: `Se procesó correctamente...`,
                     icon: 'success'
                 })
+                this.setState({showModalProcesar: false})
             } else {
                 swal({
                     title: 'Atención..!',
@@ -338,8 +311,6 @@ class MovimientoAlmacenLista extends React.Component {
                 error: error,
             });
         }
-
-
     }
 
     handleOpenModal = (e) => {
@@ -355,12 +326,15 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleCloseModal = (e) => {
+        window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
-            modalIsOpen: false
+            modalIsOpen: false,
+            showModalProcesar: false
         })
     }
 
     handleCloseModalPDF = (e) => {
+        window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpenPDF: false
         })
@@ -416,7 +390,6 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/movimientosalmacen/detallema/${idma}`);
             const data = await response.json();
-            console.log("detalle", data[1])
             this.setState({
                 detma: data[1]
             })
@@ -490,31 +463,31 @@ class MovimientoAlmacenLista extends React.Component {
                             }
                         },
                         {
-                            value: row.NomTipoMovimiento,
+                            value: row.NomTipoMovimiento || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Numero,
+                            value: row.Numero || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.FechaMovimiento,
+                            value: row.FechaMovimiento || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.NroDocumentoSunat,
+                            value: row.NroDocumentoSunat || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.DescTipoDocSunat,
+                            value: row.DescTipoDocSunat || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -544,7 +517,7 @@ class MovimientoAlmacenLista extends React.Component {
                             }
                         },
                         {
-                            value: row.NomTipoTransaccion,
+                            value: row.NomTipoTransaccion || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -574,17 +547,19 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     loadMovsAlmacenHandler(e) {
-        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && Object.keys(this.state.almacen)
+        let idAlmacen = Object.keys(this.state.almacen).length ? this.state.almacen.IdSucursal : this.state.IdAlmacen;
+        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && idAlmacen;
         if (!fechasCorrectas && !moment(this.state.fechaInicio).isAfter(this.state.fechaFin))
             Notify("Las fechas ingresadas son incorrectas", 'error')
         else
-            this.listaMovimientosAlmacenPorAlmacen(this.state.almacen.IdSucursal);
+            this.listaMovimientosAlmacenPorAlmacen(idAlmacen);
     }
 
     async getSucursales() {
-        const response = await fetch("/api/movimientosAlmacen/SucursalEmpresa");
+        const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
-        let almacen = await this.getAlmacen(data[0].IdSucursal)
+        let idSucursal = this.state.idSucursal;
+        let almacen = await this.getAlmacen(idSucursal)
         await this.listaMovimientosAlmacenPorAlmacen(almacen.IdAlmacen);
         this.setState({
             sucursales: data,
@@ -592,6 +567,12 @@ class MovimientoAlmacenLista extends React.Component {
             loading: false,
             IdAlmacen: almacen.IdAlmacen
         })
+    }
+
+    async getAlmacen(idSucursal) {
+        const response = await fetch(`/api/almacenes/AlmacenBySucursal?idSucursal=${idSucursal}`);
+        const data = await response.json();
+        return data.results[0];
     }
 
     async onChangeSucursal(e) {
@@ -613,11 +594,16 @@ class MovimientoAlmacenLista extends React.Component {
                 <div className="row">
 
                     <div className="col-sm-6">
-                        <label htmlFor="sucursales">Seleccione una sucursal</label>
-                        <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
-                                onChange={this.onChangeSucursal}>
-                            {[...this.state.sucursales].map(s => (<option value={s.IdSucursal}>{s.Nombre}</option>))}
-                        </select>
+                        {this.state.FiltrarSucursal ? (
+                            <>
+                                <label htmlFor="sucursales">Seleccione una sucursal</label>
+                                <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
+                                        onChange={this.onChangeSucursal}>
+                                    {[...this.state.sucursales].map((s, i) => (
+                                        <option key={i} value={s.IdSucursal}>{s.Nombre}</option>))}
+                                </select>
+                            </>
+                        ) : (<label>{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}
                     </div>
 
                     <div className="col-sm-6 mt-4">
@@ -693,7 +679,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                         className="mr-2"
                                                         id={f.value}
                                                         value={f.original.RazonSocial}
-                                                        disabled={f.original.Estado == 'Procesado' ? true : false}
+                                                        disabled={f.original.Estado === 'Procesado' ? true : false}
                                                         onClick={
                                                             () => {
                                                                 this.handleClickEditar(f.original)
@@ -702,16 +688,6 @@ class MovimientoAlmacenLista extends React.Component {
                                                         title="Editar"
                                                     />
 
-                                                    {/* <BotonProcesarPequeno
-                                                                id={f.value}
-                                                                value={f.original.RazonSocial}
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleClickProcesarOC(f.original)
-                                                                    }
-                                                                }
-                                                                title="Procesar Orden de Compra"
-                                                            />             */}
                                                     <BotonPDFpequeno
                                                         className="mr-2"
                                                         onClick={
@@ -725,7 +701,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                     <BotonProcesarPequeno
                                                         className="mr-2"
                                                         title="procesar"
-                                                        hidden={f.original.Estado == 'Procesado' ? true : false}
+                                                        hidden={f.original.Estado === 'Procesado' || f.original.cantMovs <= 0}
                                                         onClick={
                                                             () => {
                                                                 this.ClickProcesarMA(f.original)
@@ -736,7 +712,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                         id={f.value}
                                                         className="mr-2"
                                                         value={f.original.RazonSocial}
-                                                        hidden={f.original.Estado == 'Procesado' ? true : false}
+                                                        hidden={f.original.Estado === 'Procesado'}
                                                         onClick={
                                                             () => {
                                                                 this.ClickAnularMA(f.original)
@@ -744,8 +720,6 @@ class MovimientoAlmacenLista extends React.Component {
                                                         }
                                                         title="Anular"
                                                     />
-
-                                                    {/* <PDF/> */}
                                                 </div>
                                             )
                                         },
@@ -981,7 +955,7 @@ class MovimientoAlmacenLista extends React.Component {
 
                     />
                     {
-                        this.state.modalIsOpen && this.state.accion == 'Editar' ?
+                        this.state.modalIsOpen && this.state.accion === 'Editar' ?
                             <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                    title={`MODIFICAR: ${this.state.itemmovimientoalmacen.nroserie}`}>
                                 <MovimientoAlmacenEditar
@@ -1014,11 +988,18 @@ class MovimientoAlmacenLista extends React.Component {
                         <ModalPDF isOpen={this.state.modalIsOpenPDF} onClose={this.handleCloseModalPDF} width='900px'
                                   title="Visor PDF">
                             <VisorPDF fileName={`${this.state.nroMA_Seleccionado}.pdf`}>
-                                <ReporteMA itemma={this.state.itemmovimientoalmacen} cabma={this.state.cabma}
+                                <ReporteMA extImg={this.state.extImg} itemma={this.state.itemmovimientoalmacen}
+                                           cabma={this.state.cabma}
                                            detma={this.state.detma}/>
                             </VisorPDF>
                         </ModalPDF>
                     }
+
+                    <Modal
+                        title={`Procesar ${this.state.selectedMov ? this.state.selectedMov.NroDocumentoSunat || "" : ""}`}
+                        isOpen={this.state.showModalProcesar} onClose={this.handleCloseModal}>
+                        <CreditForm onSubmit={this.ProcesarMA} selectedMov={this.state.selectedMov}/>
+                    </Modal>
                 </div>
 
             </div>
