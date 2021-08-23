@@ -275,7 +275,6 @@ class RegistrosVentas extends Component {
     handleEnviarVenta(IdRegistroVentas) {
         return async () => {
             await this.sendxml(IdRegistroVentas);
-
             await this.onFilterVentas(this.state.table)
         };
     }
@@ -304,6 +303,7 @@ class RegistrosVentas extends Component {
                     icon: 'success'
                 })
             }
+            this.setState({isLoading: false});
         } catch (error) {
             this.setState({error, isLoading: false});
         }
