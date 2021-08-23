@@ -6,10 +6,12 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.10.2",
     "@jinlie/table-to-excel": "^1.0.4",
+    "@linways/table-to-excel": "^1.0.4",
     "@react-pdf/renderer": "^2.0.4",
     "bootstrap": "^4.3.1",
     "cheerio": "^1.0.0-rc.3",
     "contatrib-utils": "file:../utils",
+    "exceljs": "^4.3.0",
     "file-saver": "^2.0.2",
     "firebase": "^6.6.0",
     "html2canvas": "^1.0.0-rc.5",

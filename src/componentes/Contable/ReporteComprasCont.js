@@ -1,8 +1,5 @@
 import React from "react";
-import ReactHTMLTableToExcel from 'react-html-to-excel';
-import * as FileSaver from 'file-saver';
-
-import * as XLSX from 'xlsx'
+import TableToExcel from "@linways/table-to-excel";
 
 export default class ReporteComprasCont extends React.Component {
 
@@ -13,46 +10,121 @@ export default class ReporteComprasCont extends React.Component {
 
     lmao() {
         const table = document.getElementById('table-to-xls')
-        let file = XLSX.utils.table_to_book(table, {sheet: "hoja 1"})
-        console.log(file)
-        XLSX.write(file, {bookType: 'xlsx', bookSST: true, type: 'base64'})
-        XLSX.writeFile(file, 'file.xlsx')
+        TableToExcel.convert(table, {
+            name: "asdasd.xlsx", sheet: {
+                name: "sheet 1"
+            }
+        })
     }
 
     render() {
         return (
             <div>
                 <button onClick={this.lmao}>lmao</button>
-                {/*<ReactHTMLTableToExcel*/}
-                {/*    id="test-table-xls-button"*/}
-                {/*    className="download-table-xls-button"*/}
-                {/*    table="table-to-xls"*/}
-                {/*    filename="tablexls"*/}
-                {/*    sheet="tablexls"*/}
-                {/*    buttonText="Download as XLS"/>*/}
 
-
-                <table id="table-to-xls" hidden={true}>
+                <table id="table-to-xls" hidden={true} data-cols-width="14,14,14,14,14,14">
                     <tr>
-                        <td width="500px">FORMATO 14.1: REGISTRO DE VENTA E INGRESOS</td>
+                        <td data-f-bold={true}>FORMATO 14.1: REGISTRO DE VENTA E INGRESOS</td>
                     </tr>
                     <tr></tr>
                     <tr>
-                        <td>PERIODO:</td>
+                        <td data-f-bold={true}>PERIODO:</td>
                         <td>periodo xd</td>
                     </tr>
                     <tr>
-                        <td>RUC:</td>
+                        <td data-f-bold={true}>RUC:</td>
                         <td>ruc xd</td>
                     </tr>
                     <tr>
-                        <td>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</td>
+                        <td data-f-bold={true}>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</td>
                         <td>lmao</td>
                     </tr>
                     <tr></tr>
-                    <tr>
-                        <td rowSpan={3}>
+                    <tr data-height="100">
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3} data-a-wrap={true}>
                             NÚMERO CORRELATIVO DEL REGISTRO O CÓDIGO ÚNICO DE LA OPERACIÓN
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3} data-a-wrap={true}>
+                            FECHA DE EMISIÓN DEL COMPROBANTE DE PAGO O DOCUMENTO
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3} data-a-wrap={true}>
+                            FECHA DE VENCIMIENTO O FECHA DE PAGO
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={3}>
+                            COMPROBANTE DE PAGO O DOCUMENTO
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={3}>
+                            INFORMACIÓN DEL CLIENTE
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            VALOR FACTURADO DE LA EXPORTACIÓN
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            BASE IMPONIBLE DE LA OPERACIÓN GRAVADA
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={2}>
+                            IMPORTE TOTAL DE LA OPERACIÓN EXONERADA O INAFECTA
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            ISC
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            IGV Y/O IPM
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            OTROS TRIBUTOS Y CARGOS QUE NO FORMAN PARTE DE LA BASE IMPONIBLE
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            IMPORTE TOTAL DEL COMPROBANTE DE PAGO
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={3}>
+                            TIPO DE CAMBIO
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} colSpan={4}>
+                            REFERENCIA DEL COMPROBANTE DE PAGO O DOCUMENTO ORIGINAL QUE SE MODIFICA
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={2} data-a-wrap={true}>
+                            TIPO (TABLA 10)
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={2} data-a-wrap={true}>
+                            N° SERIE O N° DE SERIE DE LA MAQUINA REGISTRADORA
+                        </td>
+                        <td data-a-h="center" data-a-v="middle" data-f-bold={true} rowSpan={2}>
+                            NÚMERO
+                        </td>
+                        <td data-f-bold={true} colSpan={2}>
+                            DOCUMENTO DE IDENTIDAD
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            EXONERADA
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            INAFECTA
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            FECHA
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            TIPO (TABLA(10)
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            SERIE
+                        </td>
+                        <td data-f-bold={true} rowSpan={2}>
+                            N° DEL COMPROBANTE DE PAGO O DOCUMENTO
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-f-bold={true}>
+                            TIPO (TABLA 2)
+                        </td>
+                        <td data-f-bold={true}>
+                            NÚMERO
                         </td>
                     </tr>
                 </table>
