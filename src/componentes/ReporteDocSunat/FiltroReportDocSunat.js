@@ -2,6 +2,7 @@ import moment from "moment";
 import React from "react";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {convertObjToQueryParams} from "../../helpers/utils";
+import _ from 'lodash';
 
 export default class FiltroReportDocSunat extends React.Component {
 
@@ -71,6 +72,8 @@ export default class FiltroReportDocSunat extends React.Component {
     render() {
         const {payload} = this.state;
 
+        const showDocs = !_.isUndefined(this.props.showDocs) ? Boolean(this.props.showDocs) : true;
+
         return (
             <>
                 <div className="row">
@@ -114,19 +117,24 @@ export default class FiltroReportDocSunat extends React.Component {
                     </div>
                 </div>
                 <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        Seleccione documentos
-                    </div>
-                    <div className="col-sm">
-                        <AsyncSelect
-                            defaultOptions={true}
-                            onChange={this.onChangeTipoDoc}
-                            loadOptions={this.searchDocs}
-                            isClearable={true}
-                            isLoading={this.state.isLoading}
-                            isMulti
-                        />
-                    </div>
+                    {showDocs ? (
+                        <>
+                            <div className="col-sm-auto">
+                                Seleccione documentos
+                            </div>
+                            <div className="col-sm">
+                                <AsyncSelect
+                                    defaultOptions={true}
+                                    onChange={this.onChangeTipoDoc}
+                                    loadOptions={this.searchDocs}
+                                    isClearable={true}
+                                    isLoading={this.state.isLoading}
+                                    isMulti
+                                />
+                            </div>
+                        </>
+                    ) : null}
+
                     <div className="col-sm-auto">
                         Empresa
                     </div>
