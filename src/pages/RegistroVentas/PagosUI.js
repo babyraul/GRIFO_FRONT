@@ -463,19 +463,22 @@ const PagosUI = props => {
                             </strong>
                         </p>
 
-                        <button
-                            className="pagos__boton"
-                            onClick={props.handlePagar}
-                            tabIndex="3"
-                            hidden={
-                                !props.detallePreventa.length
-                            }
-                            disabled={
-                                !(props.TotalPagado >= props.Total && props.ClickPagar === true)
-                            }
-                        >
-                            PAGAR
-                        </button>
+                        {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
+                            <button
+                                className="pagos__boton"
+                                onClick={props.handlePagar}
+                                tabIndex="3"
+                                hidden={
+                                    !props.detallePreventa.length
+                                }
+                                disabled={
+                                    !(props.TotalPagado >= props.Total && props.ClickPagar)
+                                }
+                            >
+                                PAGAR
+                            </button>
+                        )}
+
                         {props.Venta && (
 
                             <>
@@ -486,7 +489,7 @@ const PagosUI = props => {
                                     }
                                     tabIndex="4"
                                 >
-                                    Ticket <i className="fas fa-print"></i>
+                                    Ticket <i className="fas fa-print"/>
                                 </button>
                                 <LinkButton
                                     onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
@@ -494,7 +497,7 @@ const PagosUI = props => {
                                     to="/gestionpreventas"
                                     tabIndex="5"
                                 >
-                                    A4 <i class="fas fa-print"></i>
+                                    A4 <i className="fas fa-print"/>
                                 </LinkButton>
                             </>
                         )}

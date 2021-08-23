@@ -1,20 +1,22 @@
 import React, {Component} from "react";
 import PagosUI from "./PagosUI";
 import {
-    round,
     BOLETA,
+    calcularTotales,
     CARNE_EXTRANJERIA,
     CONTADO,
     CREDITO,
+    decimalAdjust as cDeficalAdjust,
     DNI,
+    ESTADO_PREVENTA,
     FACTURA,
     IVAP,
     PAGO_CREDITO,
     PASAPORTE,
-    TIPO_STOCK,
-    ESTADO_PREVENTA,
+    round,
     RUC,
-    VALE, calcularTotales, decimalAdjust as cDeficalAdjust,
+    TIPO_STOCK,
+    VALE,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -110,11 +112,11 @@ class Pagos extends Component {
     }
 
     async fetchCuentasBancarias() {
-        this.setState({loading: true});
+        this.setState({isLoading: true});
         let res = await fetch('/api/cuentas/');
         if (res.ok)
             this.setState({cuentasBancarias: await res.json()})
-        this.setState({loading: false});
+        this.setState({isLoading: false});
     }
 
     decimalAdjust(type, value, exp) {
@@ -151,7 +153,7 @@ class Pagos extends Component {
     }
 
     consultarConfiguracioImprimeA4 = async () => {
-        this.setState({loading: true, error: null});
+        this.setState({isLoading: true, error: null});
         try {
             const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
             const ImprimirA4 = await response.json();
@@ -160,24 +162,24 @@ class Pagos extends Component {
                 extImg: ImprimirA4.extImg
             })
         } catch (error) {
-            this.setState({loading: false, error: error});
+            this.setState({isLoading: false, error: error});
         }
     }
 
     verificarTurno = async () => {
-        this.setState({loading: true, error: null});
+        this.setState({isLoading: true, error: null});
         try {
             const response = await fetch(`/api/cajas/verificar/Turno`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                isLoading: false,
                 IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
             });
             if (this.state.IdTurno === null) {
                 this.props.history.push(`/AperturarTurnosMovcaja`);
             }
         } catch (error) {
-            this.setState({loading: false, error: error});
+            this.setState({isLoading: false, error: error});
         }
     };
 
@@ -472,17 +474,15 @@ class Pagos extends Component {
     }
 
     async continuePayment() {
-        this.setState({
-            BotonPagado: true,
-            loading: true,
-            error: null,
-        });
         try {
             if (this.state.TotalPagado < this.state.Total) {
                 Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
             } else {
                 this.setState({
-                    ClickPagar: false
+                    BotonPagado: true,
+                    error: null,
+                    ClickPagar: false,
+                    isLoading: true
                 })
                 const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
@@ -490,14 +490,10 @@ class Pagos extends Component {
             }
         } catch (error) {
             this.setState({
-                loading: false,
+                isLoading: false,
                 error: error,
             });
         }
-
-        this.setState({
-            loading: false,
-        });
     }
 
     async handleEnviarVenta(IdRegistroVentas) {
@@ -570,7 +566,6 @@ class Pagos extends Component {
                     "Content-Type": "application/json",
                 },
             });
-            this.setState({isLoading: false});
 
             const responseData = await response.json();
 
@@ -585,7 +580,8 @@ class Pagos extends Component {
             if (error) {
                 Notify("ERROR " + error, "error");
                 this.setState({
-                    ClickPagar: true
+                    error: error,
+                    isLoading: false,
                 })
             } else {
                 const [{IdRegistroVenta}] = table_data;
@@ -603,6 +599,9 @@ class Pagos extends Component {
 
                     ]);
 
+                    await this.handleEnviarVenta(IdRegistroVenta)
+                    await this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
+
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
                         this.props.history.push("/gestionpreventas");
@@ -610,8 +609,6 @@ class Pagos extends Component {
                         await this.printTicketVenta(Venta, DetalleVenta);
                     }
 
-                    await this.handleEnviarVenta(IdRegistroVenta)
-                    await this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
                 } else {
                     await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
 
@@ -627,12 +624,13 @@ class Pagos extends Component {
                         await this.printTicketVenta(Venta, DetalleVenta);
                     }
                 }
-
             }
+
         } catch (error) {
             console.log("error trye ", error)
             this.setState({error, isLoading: false});
         }
+
     }
 
     async saveDetalleVenta(detallesCalculados, IdRegistroVenta) {
@@ -670,11 +668,7 @@ class Pagos extends Component {
                     "Content-Type": "application/json",
                 },
             });
-            const respuesta = await response.json();
-            this.setState({
-                isLoading: false,
-            });
-            return respuesta;
+            return await response.json();
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -705,7 +699,6 @@ class Pagos extends Component {
             ];
         });
 
-
         try {
             const response = await fetch(`/api/ventas/detalles/vales/new`, {
                 method: "POST",
@@ -717,11 +710,7 @@ class Pagos extends Component {
                     "Content-Type": "application/json",
                 },
             });
-            const respuesta = await response.json();
-            this.setState({
-                isLoading: false,
-            });
-            return respuesta;
+            return await response.json();
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -733,7 +722,6 @@ class Pagos extends Component {
             const Venta = await response.json();
             this.setState({
                 Venta: Venta.respuesta[0],
-                isLoading: false,
             });
             Notify("¡CORRECTO! Venta Registrada");
             return Venta.respuesta[0];
@@ -748,7 +736,6 @@ class Pagos extends Component {
             const DetallesVenta = await response.json();
             this.setState({
                 DetallesVenta: DetallesVenta.respuesta,
-                isLoading: false,
             });
             return DetallesVenta.respuesta;
         } catch (error) {
@@ -762,7 +749,6 @@ class Pagos extends Component {
             const Venta = await response.json();
             this.setState({
                 Venta: Venta.respuesta[0],
-                isLoading: false,
             });
 
             Notify("¡CORRECTO! Venta Registrada");
@@ -779,7 +765,6 @@ class Pagos extends Component {
 
             this.setState({
                 DetallesVenta: DetallesVenta.respuesta,
-                isLoading: false,
             });
             return DetallesVenta.respuesta;
         } catch (error) {
@@ -810,7 +795,6 @@ class Pagos extends Component {
                     "Content-Type": "application/json",
                 },
             })
-                .then(this.setState({isLoading: false}))
                 .then((response) => response.json())
                 .then((responseData) => {
                     if (responseData.affectedRows === 0) {
@@ -834,7 +818,6 @@ class Pagos extends Component {
                     "Content-Type": "application/json",
                 },
             })
-                .then(this.setState({isLoading: false}))
                 .then((response) => response.json())
                 .then((responseData) => {
                     const [[table_data], [header]] = responseData;
@@ -970,7 +953,7 @@ class Pagos extends Component {
                 />
             );
         }
-        if (this.state.MostrarPagina == false) {
+        if (this.state.MostrarPagina === false) {
             return (
                 <React.Fragment>
                     <div>
