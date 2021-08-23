@@ -1,6 +1,5 @@
 import React from "react";
 import PageLoading from "../PageLoading.js";
-import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import "react-moment";
 import moment from "moment";
@@ -80,7 +79,6 @@ class Kardex extends React.Component {
         })
     }
 
-
     async getProductosById(IdProducto) {
         this.setState({isLoading: true, error: null});
         try {
@@ -104,7 +102,6 @@ class Kardex extends React.Component {
             console.log(error)
         }
     }
-
 
     async getDataEmpresa() {
         this.setState({loading: true, error: null});
@@ -171,7 +168,7 @@ class Kardex extends React.Component {
                         this.setState(this.state.dataVentas)
                     ]).then(() => this.calculoTotales())
 
-                        this.setState({displayButton: "inline"})
+                    this.setState({displayButton: "inline"})
 
                 } catch (error) {
                     this.setState({
@@ -308,7 +305,7 @@ class Kardex extends React.Component {
     render() {
         const dataExport = getDataExportExcel(
             this.state, `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`)
-        if (this.state.isLoading === true) {
+        if (this.state.isLoading === true)
             return (
                 <React.Fragment>
                     <div>
@@ -316,7 +313,7 @@ class Kardex extends React.Component {
                     </div>
                 </React.Fragment>
             )
-        } else {
+        else
             return (
                 <React.Fragment>
 
@@ -420,7 +417,7 @@ class Kardex extends React.Component {
 
                 </React.Fragment>
             )
-        }
+
     }
 }
 

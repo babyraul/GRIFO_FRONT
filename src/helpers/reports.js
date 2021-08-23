@@ -106,7 +106,6 @@ export function getConfExcelForDocReport(data) {
     ];
 }
 
-
 export function getConfExcelForMovReport(data) {
     return [
         {
@@ -224,5 +223,11 @@ export function getConfExcelForMovReport(data) {
                 ];
             })
         }
+    ]
+}
+
+export function getConfExcelForVentaReport(data) {
+    return [
+
     ]
 }

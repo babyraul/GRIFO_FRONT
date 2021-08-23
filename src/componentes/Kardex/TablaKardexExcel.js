@@ -22,8 +22,7 @@ export function getDataExportExcel(data, titulo) {
                         value: "PERIODO:",
                         style: {font: {bold: true}}
                     },
-                    `${moment(data.FechaInicio).format("DD/MM/YYYY")} - 
-                    ${moment(data.FechaFin).format("DD/MM/YYYY")}`
+                    `${moment(data.FechaInicio).format("DD/MM/YYYY")} - ${moment(data.FechaFin).format("DD/MM/YYYY")}`
                 ],
                 [
                     {
