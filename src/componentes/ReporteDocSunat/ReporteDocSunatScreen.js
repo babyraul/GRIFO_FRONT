@@ -43,7 +43,7 @@ export default class ReporteDocSunatScreen extends React.Component {
         return (
             <div className="container">
                 <div className="alert alert-warning">
-                    La duración de descarga del reporte es directamente proporcional a la cantidad de días
+                    La duración de descarga del reporte es directamente proporcional a la cantidad de días y registros
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 

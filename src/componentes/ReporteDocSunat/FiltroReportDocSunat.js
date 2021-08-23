@@ -1,6 +1,7 @@
 import moment from "moment";
 import React from "react";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import {convertObjToQueryParams} from "../../helpers/utils";
 
 export default class FiltroReportDocSunat extends React.Component {
 
@@ -19,7 +20,10 @@ export default class FiltroReportDocSunat extends React.Component {
     searchDocs(query) {
         return new Promise((resolve, reject) => {
             this.setState({isLoading: true});
-            fetch(`/api/planesSunat/tipo-docs/?query=${query}`)
+            const customQueryParams = this.props.customQueryParams;
+            const customParams = customQueryParams && Object.keys(customQueryParams).length ?
+                convertObjToQueryParams(customQueryParams) : '';
+            fetch(`/api/planesSunat/tipo-docs/?query=${query}${customParams.length ? `&${customParams}` : ''}`)
                 .then(r => r.json())
                 .then(docs => {
                     resolve(docs.map(d => {
@@ -48,7 +52,8 @@ export default class FiltroReportDocSunat extends React.Component {
         this.setState({
             payload: {
                 ...this.state.payload,
-                idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : []
+                idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : [],
+                _tipoDocs: e ? e : [],
             }
         })
     }
@@ -57,7 +62,8 @@ export default class FiltroReportDocSunat extends React.Component {
         this.setState({
             payload: {
                 ...this.state.payload,
-                idEmpresa: e ? e.IdEmpresa : null
+                idEmpresa: e ? e.IdEmpresa : null,
+                _empresa: e ? e : null,
             }
         })
     }
