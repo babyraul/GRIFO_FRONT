@@ -1,7 +1,6 @@
 import React from "react";
 import {BOLETA, calcularTotales, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO} from "../../Global";
-import {setValorUnitario} from "../../helpers/calcularVenta";
-import AsyncSelect from "react-select/async/dist/react-select.esm";
+import {extractTwoDecimalsForNumber, setValorUnitario} from "../../helpers/calcularVenta";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -188,6 +187,7 @@ export default class ProcessVale extends React.Component {
         listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
         listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
         this.setState({detalles: listaItems})
+        this.montoTotalDetalle(listaItems)
     }
 
     getItemCalculo(item) {
@@ -213,7 +213,6 @@ export default class ProcessVale extends React.Component {
             }).show()
             let precio = item.oldPrecios.reverse().find(g => Number(g) >= Number(item.PrecioCosto));
             this.precioVentaChange(precio || item.PrecioCosto, item)
-            this.montoTotalDetalle(this.state.detalles)
         }
     }
 
@@ -245,10 +244,10 @@ export default class ProcessVale extends React.Component {
         return [false, 'Debe ingresar un tipo de pago']
     }
 
-    process() {
+    async process() {
         let [isValid, msg] = this.isValid();
         if (isValid)
-            this.convertVale()
+            await this.convertVale()
         else
             notificarError(msg)
     }
@@ -554,9 +553,10 @@ export default class ProcessVale extends React.Component {
                                         </td>
                                         <td>
                                             <input disabled={isLoading}
+                                                   onClick={e => e.target.select()}
                                                    onBlur={e => this.onBlurInputPrecio(e, d)}
                                                    onChange={e => this.InputPrecioVentaChange(e, d)} type="number"
-                                                   value={decimalAdjust('floor', d.PrecioVenta, -2)}/>
+                                                   value={extractTwoDecimalsForNumber(d.PrecioVenta)}/>
                                         </td>
                                         <td>
                                             {d.Simbolo}
