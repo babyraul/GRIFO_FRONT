@@ -1,6 +1,10 @@
 import React from "react";
 import TableToExcel from "@linways/table-to-excel";
 import FiltroReportDocSunat from "../ReporteDocSunat/FiltroReportDocSunat";
+import {convertObjToQueryParams} from "../../helpers/utils";
+import {notificarError} from "../Almacenes/AlmacenNotify";
+import moment from "moment";
+import {isValidDate} from "../../helpers/validators";
 
 export default class ReporteComprasCont extends React.Component {
 
@@ -8,20 +12,69 @@ export default class ReporteComprasCont extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            dataCompras: {compras: [{a: 1}], empresa: {}}
+            dataCompras: {compras: [], empresa: {}}
         }
         this.exportData = this.exportData.bind(this);
+        this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
+    }
+
+
+    async onFilterPressedHandler(params) {
+
+        if (isValidDate(params.fechaInicio) && isValidDate(params.fechaFin))
+            params.idEmpresa ? await this.doReport(params) : notificarError("Debe seleccionar una empresa")
+
+        else
+            notificarError("Las fechas ingresadas son incorrectas.")
+
+    }
+
+    async doReport(params) {
+        const compras = await this.fetchCompras(params)
+
+        await this.setState({
+            dataCompras: {
+                fechaIncio: params.fechaInicio,
+                empresa: params._empresa,
+                periodo: moment(params.fechaInicio).format('MMM-YY'),
+                compras: compras ? compras.map(c => {
+                    const [serie, nroDoc] = this.extractSerieYDoc(c.numSerie)
+                    return {...c, serie: serie, correlativo: nroDoc}
+                }) : [],
+                fileName: `reporte_compras_${params.fechaInicio || ""}_${params.fechaFin || ""}.xlsx`
+            },
+            isLoading: true
+        })
+
+        this.setState({isLoading: false})
     }
 
     async exportData() {
         const tablaVentas = document.getElementById('tabla-compras')
 
         TableToExcel.convert(tablaVentas, {
-            //this.state.dataReport.fileName
-            name: "test.xlsx", sheet: {
+            name: this.state.dataCompras.fileName, sheet: {
                 name: "REPORTE_COMPRAS"
             }
         })
+    }
+
+    async fetchCompras(params) {
+        let res = await fetch(`/api/contable/reporte-compras?${convertObjToQueryParams(params)}`)
+        if (res.ok)
+            return await res.json()
+        notificarError("No se pudo obtener los datos")
+        return null;
+    }
+
+    extractSerieYDoc(nroDoc) {
+        let i = nroDoc.lastIndexOf('-');
+        if (i !== -1) {
+            let numDoc = nroDoc.substr(i + 1, nroDoc.length);
+            let serie = nroDoc.substr(0, i);
+            return [serie, numDoc];
+        }
+        return ["", nroDoc];
     }
 
     render() {
@@ -36,7 +89,7 @@ export default class ReporteComprasCont extends React.Component {
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat isLoading={this.state.isLoading} showDocs={false}
+                <FiltroReportDocSunat isLoading={this.state.isLoading} customQueryParams={{isForMov: "1"}}
                                       onFilterPressed={this.onFilterPressedHandler}/>
 
 
@@ -200,6 +253,96 @@ export default class ReporteComprasCont extends React.Component {
                             NÚMERO
                         </td>
                     </tr>
+
+
+                    {data.compras.map((c, i) =>
+                        <tr key={`data_row_${i}`}>
+                            <td>
+                                {`00${i + 1}-${moment(data.fechaInicio).format('MM-YYYY')}`}
+                            </td>
+                            <td>
+                                {moment(c.fechaEmision).format("DD/MM/YYYY")}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {c.codigo}
+                            </td>
+                            <td>
+                                {c.serie}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {c.correlativo}
+                            </td>
+                            <td>
+                                {c.rucProveedor ? c.tipoDocProveedor : ""}
+                            </td>
+                            <td>
+                                {c.rucProveedor ? c.rucProveedor : ""}
+                            </td>
+                            <td>
+                                {c.rucProveedor ? c.rznSocialProveedor : ""}
+                            </td>
+                            <td>
+                                {c.gravados}
+                            </td>
+                            <td>
+                                {c.igv}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {c.exonerados + c.inafectos}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {c.icbper}
+                            </td>
+                            <td>
+                                {c.total}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                        </tr>
+                    )}
 
                 </table>
 
