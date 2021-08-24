@@ -899,13 +899,12 @@ class MovimientoAlmacenLista extends React.Component {
                                     },
 
                                     {
-                                        Header: "Transacción",
-                                        id: "NomTipoTransaccion",
-                                        // accessor: "NombreCliente",
+                                        Header: "Tipo Pago",
+                                        id: "tipoPago",
                                         width: '200',
-                                        accessor: d => d.NomTipoTransaccion,
+                                        accessor: d => d.tipoPago,
                                         filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["NomTipoTransaccion"]}),
+                                            matchSorter(rows, filter.value, {keys: ["tipoPago"]}),
                                         filterAll: true,
                                         getProps: (state, rowInfo, column) => {
                                             return {
