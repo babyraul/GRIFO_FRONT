@@ -5,6 +5,7 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import {convertObjToQueryParams} from "../../helpers/utils";
 import {isValidDate} from "../../helpers/validators";
+import {decimalAdjust} from "../../Global";
 
 export default class ReporteVentasCont extends React.Component {
 
@@ -235,25 +236,25 @@ export default class ReporteVentasCont extends React.Component {
 
                             </td>
                             <td>
-                                {v.gravadas}
+                                {decimalAdjust('floor', v.gravadas, -2)}
                             </td>
                             <td>
-                                {v.exoneradas}
+                                {decimalAdjust('floor', v.exoneradas, -2)}
                             </td>
                             <td>
-                                {v.inafectas}
+                                {decimalAdjust('floor', v.inafectas, -2)}
                             </td>
                             <td>
 
                             </td>
                             <td>
-                                {v.igv}
+                                {decimalAdjust('floor', v.igv, -2)}
                             </td>
                             <td>
-                                {v.icbper}
+                                {decimalAdjust('floor', v.icbper, -2)}
                             </td>
                             <td>
-                                {v.total}
+                                {decimalAdjust('floor', v.total, -2)}
                             </td>
                             <td>
 

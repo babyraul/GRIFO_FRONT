@@ -5,6 +5,7 @@ import {convertObjToQueryParams} from "../../helpers/utils";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import {isValidDate} from "../../helpers/validators";
+import {decimalAdjust} from "../../Global";
 
 export default class ReporteComprasCont extends React.Component {
 
@@ -264,7 +265,7 @@ export default class ReporteComprasCont extends React.Component {
                                 {moment(c.fechaEmision).format("DD/MM/YYYY")}
                             </td>
                             <td>
-
+                                {c.fechaPago ? moment(c.fechaPago).format('DD/MM/YYYY') : ""}
                             </td>
                             <td>
                                 {c.codigo}
@@ -288,34 +289,10 @@ export default class ReporteComprasCont extends React.Component {
                                 {c.rucProveedor ? c.rznSocialProveedor : ""}
                             </td>
                             <td>
-                                {c.gravados}
+                                {decimalAdjust('floor', c.gravados, -2)}
                             </td>
                             <td>
-                                {c.igv}
-                            </td>
-                            <td>
-
-                            </td>
-                            <td>
-
-                            </td>
-                            <td>
-
-                            </td>
-                            <td>
-
-                            </td>
-                            <td>
-                                {c.exonerados + c.inafectos}
-                            </td>
-                            <td>
-
-                            </td>
-                            <td>
-                                {c.icbper}
-                            </td>
-                            <td>
-                                {c.total}
+                                {decimalAdjust('floor', c.igv, -2)}
                             </td>
                             <td>
 
@@ -328,6 +305,30 @@ export default class ReporteComprasCont extends React.Component {
                             </td>
                             <td>
 
+                            </td>
+                            <td>
+                                {decimalAdjust('floor', c.exonerados + c.inafectos, -2)}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {decimalAdjust('floor', c.icbper, -2)}
+                            </td>
+                            <td>
+                                {decimalAdjust('floor', c.total, -2)}
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+                                {c.tipoCambio ? decimalAdjust('floor', c.tipoCambio, -2) : ""}
                             </td>
                             <td>
 
