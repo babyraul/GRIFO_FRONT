@@ -76,7 +76,7 @@ export default class ReporteVentasCont extends React.Component {
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat customQueryParams={{isForContador: "1"}} isLoading={this.state.isLoading}
+                <FiltroReportDocSunat customQueryParams={{isForVenta: "1"}} isLoading={this.state.isLoading}
                                       onFilterPressed={this.onFilterPressedHandler}/>
 
                 {this.state.isLoading ? (
@@ -250,7 +250,7 @@ export default class ReporteVentasCont extends React.Component {
                                 {v.igv}
                             </td>
                             <td>
-
+                                {v.icbper}
                             </td>
                             <td>
                                 {v.total}

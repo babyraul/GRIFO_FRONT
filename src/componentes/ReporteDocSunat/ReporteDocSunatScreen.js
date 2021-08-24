@@ -48,7 +48,7 @@ export default class ReporteDocSunatScreen extends React.Component {
                 </div>
 
                 <FiltroReportDocSunat
-                    customQueryParams={{isForContador: "1"}}
+                    customQueryParams={{isForVenta: "1"}}
                     isLoading={this.state.isLoading} onFilterPressed={this.onFilterPressedHandler}/>
                 {this.state.isLoading ? (
                     <div className="d-flex justify-content-center">

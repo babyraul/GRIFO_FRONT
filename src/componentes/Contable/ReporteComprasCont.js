@@ -19,7 +19,7 @@ export default class ReporteComprasCont extends React.Component {
         TableToExcel.convert(tablaVentas, {
             //this.state.dataReport.fileName
             name: "test.xlsx", sheet: {
-                name: "REPORTE_VENTAS"
+                name: "REPORTE_COMPRAS"
             }
         })
     }
