@@ -14,8 +14,8 @@ export default class ReporteComprasCont extends React.Component {
         this.state = {
             isLoading: false,
             dataCompras: {compras: [], sucursales: ''},
-            sucursal: {},
-            showSucursales: true,
+            sucursal: null,
+            showSucursales: false,
         }
         this.exportData = this.exportData.bind(this);
         this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
@@ -29,11 +29,12 @@ export default class ReporteComprasCont extends React.Component {
     async setCanChangeSucursal() {
         let res = await fetch('/api/configFactElectronica/ChangeSucursal')
         this.setState({isLoading: true})
-        if (!res.ok) {
+        if (res.ok)
+            this.setState({showSucursales: true})
+        else {
             const data = await this.getSessionSucursal()
             this.setState({showSucursales: false, sucursal: data ? data.sucursal : data})
         }
-
         this.setState({isLoading: false})
     }
 
@@ -44,7 +45,6 @@ export default class ReporteComprasCont extends React.Component {
         notificarError("No se pudo obtener la sucursal en sesión")
         return null
     }
-
 
     async onFilterPressedHandler(params) {
 

@@ -14,11 +14,37 @@ export default class ReporteVentasCont extends React.Component {
         this.state = {
             isLoading: false,
             dataReport: {ventas: []},
+            sucursal: null,
+            showSucursales: false,
         }
         this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
         this.exportData = this.exportData.bind(this);
+        this.setCanChangeSucursal = this.setCanChangeSucursal.bind(this);
     }
 
+    componentDidMount() {
+        this.setCanChangeSucursal();
+    }
+
+    async setCanChangeSucursal() {
+        let res = await fetch('/api/configFactElectronica/ChangeSucursal')
+        this.setState({isLoading: true})
+        if (res.ok)
+            this.setState({showSucursales: true})
+        else {
+            const data = await this.getSessionSucursal()
+            this.setState({showSucursales: false, sucursal: data ? data.sucursal : data})
+        }
+        this.setState({isLoading: false})
+    }
+
+    async getSessionSucursal() {
+        let res = await fetch('/api/sucursales/get-session-sucursal')
+        if (res.ok)
+            return await res.json()
+        notificarError("No se pudo obtener la sucursal en sesión")
+        return null
+    }
 
     async onFilterPressedHandler(params) {
 
@@ -49,7 +75,6 @@ export default class ReporteVentasCont extends React.Component {
         this.setState({isLoading: false})
     }
 
-
     async exportData() {
         const tablaVentas = document.getElementById('tabla-ventas')
 
@@ -79,7 +104,8 @@ export default class ReporteVentasCont extends React.Component {
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat customQueryParams={{isForVenta: "1"}} isLoading={this.state.isLoading}
+                <FiltroReportDocSunat showSucursales={this.state.showSucursales} sucursal={this.state.sucursal}
+                                      customQueryParams={{isForVenta: "1"}} isLoading={this.state.isLoading}
                                       onFilterPressed={this.onFilterPressedHandler}/>
 
                 {this.state.isLoading ? (
