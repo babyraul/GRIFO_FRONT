@@ -43,11 +43,13 @@ export default class ReporteDocSunatScreen extends React.Component {
         return (
             <div className="container">
                 <div className="alert alert-warning">
-                    La duración de descarga del reporte es directamente proporcional a la cantidad de días
+                    La duración de descarga del reporte es directamente proporcional a la cantidad de días y registros
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat isLoading={this.state.isLoading} onFilterPressed={this.onFilterPressedHandler}/>
+                <FiltroReportDocSunat
+                    customQueryParams={{isForVenta: "1"}}
+                    isLoading={this.state.isLoading} onFilterPressed={this.onFilterPressedHandler}/>
                 {this.state.isLoading ? (
                     <div className="d-flex justify-content-center">
                         <div className="spinner-border" role="status"/>
