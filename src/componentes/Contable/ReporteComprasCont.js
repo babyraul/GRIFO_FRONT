@@ -23,7 +23,7 @@ export default class ReporteComprasCont extends React.Component {
     async onFilterPressedHandler(params) {
 
         if (isValidDate(params.fechaInicio) && isValidDate(params.fechaFin))
-            params.idEmpresa ? await this.doReport(params) : notificarError("Debe seleccionar una empresa")
+            params._sucursales.length ? await this.doReport(params) : notificarError("Debe seleccionar al menos una sucursal.")
 
         else
             notificarError("Las fechas ingresadas son incorrectas.")
