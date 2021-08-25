@@ -136,7 +136,7 @@ export default class FiltroReportDocSunat extends React.Component {
                     ) : null}
 
                     <div className="col-sm-auto">
-                        Empresa
+                        Sucursales
                     </div>
                     <div className="col-sm">
                         <AsyncSelect
