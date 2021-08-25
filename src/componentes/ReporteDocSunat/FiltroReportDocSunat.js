@@ -14,8 +14,8 @@ export default class FiltroReportDocSunat extends React.Component {
         }
         this.searchDocs = this.searchDocs.bind(this);
         this.onChangeTipoDoc = this.onChangeTipoDoc.bind(this);
-        this.onChangeEmpresa = this.onChangeEmpresa.bind(this);
-        this.searchEmpresas = this.searchEmpresas.bind(this);
+        this.onChangeSucursales = this.onChangeSucursales.bind(this);
+        this.searchSucursales = this.searchSucursales.bind(this);
     }
 
     searchDocs(query) {
@@ -35,14 +35,14 @@ export default class FiltroReportDocSunat extends React.Component {
         });
     }
 
-    searchEmpresas(query) {
+    searchSucursales(query) {
         return new Promise((resolve, reject) => {
             this.setState({isLoading: true});
-            fetch(`/api/reportes/empresas?search=${query}`)
+            fetch(`/api/reportes/sucursales?search=${query}`)
                 .then(r => r.json())
                 .then(docs => {
                     resolve(docs.map(d => {
-                        return {...d, value: d.IdEmpresa, label: `${d.Ruc}-${d.RazonSocial}`}
+                        return {...d, value: d.IdSucursal, label: `${d.Nombre}`}
                     }))
                 }).catch(reject)
                 .finally(() => this.setState({isLoading: false}))
@@ -59,12 +59,12 @@ export default class FiltroReportDocSunat extends React.Component {
         })
     }
 
-    onChangeEmpresa(e) {
+    onChangeSucursales(e) {
         this.setState({
             payload: {
                 ...this.state.payload,
-                idEmpresa: e ? e.IdEmpresa : null,
-                _empresa: e ? e : null,
+                idSucursales: e ? e.map(x => x.IdSucursal) : [],
+                _sucursales: e ? e : [],
             }
         })
     }
@@ -73,6 +73,7 @@ export default class FiltroReportDocSunat extends React.Component {
         const {payload} = this.state;
 
         const showDocs = !_.isUndefined(this.props.showDocs) ? Boolean(this.props.showDocs) : true;
+        const showSucursales = !_.isUndefined(this.props.showSucursales) ? Boolean(this.props.showSucursales) : true;
 
         return (
             <>
@@ -135,20 +136,32 @@ export default class FiltroReportDocSunat extends React.Component {
                         </>
                     ) : null}
 
+                    {showSucursales ?
+                        <>
+                            <div className="col-sm-auto">
+                                Sucursales
+                            </div>
+                            <div className="col-sm">
+                                <AsyncSelect
+                                    defaultOptions={true}
+                                    onChange={this.onChangeSucursales}
+                                    loadOptions={this.searchSucursales}
+                                    isClearable={true}
+                                    isLoading={this.state.isLoading}
+                                    isMulti
+                                />
+                            </div>
+                        </> : "Sucursal: " + (this.props.sucursal ? this.props.sucursal.Nombre : "Sin sucursal")
+                    }
+
+
                     <div className="col-sm-auto">
-                        Empresa
-                    </div>
-                    <div className="col-sm">
-                        <AsyncSelect
-                            defaultOptions={true}
-                            onChange={this.onChangeEmpresa}
-                            loadOptions={this.searchEmpresas}
-                            isClearable={true}
-                            isLoading={this.state.isLoading}
-                        />
-                    </div>
-                    <div className="col-sm-auto">
-                        <button onClick={() => this.props.onFilterPressed(payload)}
+                        <button onClick={() => {
+                            let tmpPayload = {...payload}
+                            tmpPayload._sucursales = showSucursales ? payload._sucursales : [this.props.sucursal]
+                            tmpPayload.idSucursales = showSucursales ? payload.idSucursales : [this.props.sucursal.IdSucursal]
+                            this.props.onFilterPressed(tmpPayload)
+                        }}
                                 className="btn btn-outline-primary" disabled={this.props.isLoading}>
                             Filtrar
                         </button>

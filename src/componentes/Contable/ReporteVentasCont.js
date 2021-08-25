@@ -13,17 +13,44 @@ export default class ReporteVentasCont extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            dataReport: {ventas: [], empresa: {}},
+            dataReport: {ventas: []},
+            sucursal: null,
+            showSucursales: false,
         }
         this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
         this.exportData = this.exportData.bind(this);
+        this.setCanChangeSucursal = this.setCanChangeSucursal.bind(this);
     }
 
+    componentDidMount() {
+        this.setCanChangeSucursal();
+    }
+
+    async setCanChangeSucursal() {
+        let res = await fetch('/api/configFactElectronica/ChangeSucursal')
+        this.setState({isLoading: true})
+        if (res.ok)
+            this.setState({showSucursales: true})
+        else {
+            const data = await this.getSessionSucursal()
+            this.setState({showSucursales: false, sucursal: data ? data.sucursal : data})
+        }
+        this.setState({isLoading: false})
+    }
+
+    async getSessionSucursal() {
+        let res = await fetch('/api/sucursales/get-session-sucursal')
+        if (res.ok)
+            return await res.json()
+        notificarError("No se pudo obtener la sucursal en sesión")
+        return null
+    }
 
     async onFilterPressedHandler(params) {
 
         if (isValidDate(params.fechaInicio) && isValidDate(params.fechaFin))
-            params.idEmpresa ? await this.doReport(params) : notificarError("Debe seleccionar una empresa")
+            params._sucursales && params._sucursales.length ? await this.doReport(params)
+                : notificarError("Debe seleccionar al menos una sucursal.")
 
         else
             notificarError("Las fechas ingresadas son incorrectas.")
@@ -36,7 +63,8 @@ export default class ReporteVentasCont extends React.Component {
         await this.setState({
             dataReport: {
                 fechaInicio: params.fechaInicio,
-                empresa: params._empresa,
+                sucursales: params._sucursales.map(s => s.Nombre).join(','),
+                ruc: params._sucursales[0].Ruc,
                 periodo: moment(params.fechaInicio).format('MMM-YY'),
                 ventas: ventas ? ventas : [],
                 fileName: `reporte_ventas_${params.fechaInicio || ""}_${params.fechaFin || ""}.xlsx`
@@ -46,7 +74,6 @@ export default class ReporteVentasCont extends React.Component {
 
         this.setState({isLoading: false})
     }
-
 
     async exportData() {
         const tablaVentas = document.getElementById('tabla-ventas')
@@ -77,7 +104,8 @@ export default class ReporteVentasCont extends React.Component {
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat customQueryParams={{isForVenta: "1"}} isLoading={this.state.isLoading}
+                <FiltroReportDocSunat showSucursales={this.state.showSucursales} sucursal={this.state.sucursal}
+                                      customQueryParams={{isForVenta: "1"}} isLoading={this.state.isLoading}
                                       onFilterPressed={this.onFilterPressedHandler}/>
 
                 {this.state.isLoading ? (
@@ -108,11 +136,11 @@ export default class ReporteVentasCont extends React.Component {
                     </tr>
                     <tr>
                         <td data-f-bold={true}>RUC:</td>
-                        <td>{data.empresa.Ruc}</td>
+                        <td>{data.ruc}</td>
                     </tr>
                     <tr>
                         <td data-f-bold={true}>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</td>
-                        <td>{data.empresa.RazonSocial}</td>
+                        <td>{data.sucursales}</td>
                     </tr>
                     <tr></tr>
                     <tr data-height="114">
