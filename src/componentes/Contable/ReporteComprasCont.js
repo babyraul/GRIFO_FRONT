@@ -13,10 +13,36 @@ export default class ReporteComprasCont extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            dataCompras: {compras: [], sucursales: ''}
+            dataCompras: {compras: [], sucursales: ''},
+            sucursal: {},
+            showSucursales: true,
         }
         this.exportData = this.exportData.bind(this);
         this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
+        this.setCanChangeSucursal = this.setCanChangeSucursal.bind(this);
+    }
+
+    componentDidMount() {
+        this.setCanChangeSucursal();
+    }
+
+    async setCanChangeSucursal() {
+        let res = await fetch('/api/configFactElectronica/ChangeSucursal')
+        this.setState({isLoading: true})
+        if (!res.ok) {
+            const data = await this.getSessionSucursal()
+            this.setState({showSucursales: false, sucursal: data ? data.sucursal : data})
+        }
+
+        this.setState({isLoading: false})
+    }
+
+    async getSessionSucursal() {
+        let res = await fetch('/api/sucursales/get-session-sucursal')
+        if (res.ok)
+            return await res.json()
+        notificarError("No se pudo obtener la sucursal en sesión")
+        return null
     }
 
 
@@ -92,7 +118,8 @@ export default class ReporteComprasCont extends React.Component {
                     comprendidos entre la fecha de inicio y fin.
                 </div>
 
-                <FiltroReportDocSunat isLoading={this.state.isLoading} customQueryParams={{isForMov: "1"}}
+                <FiltroReportDocSunat showSucursales={this.state.showSucursales} sucursal={this.state.sucursal}
+                                      isLoading={this.state.isLoading} customQueryParams={{isForMov: "1"}}
                                       onFilterPressed={this.onFilterPressedHandler}/>
 
 
