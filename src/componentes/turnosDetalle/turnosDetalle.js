@@ -488,7 +488,7 @@ class turnosDetalle extends React.Component {
                                     <div className="row mt-3">
                                         <div className="col-sm-auto" style={{color: "#01a59c"}}>
                                             Total a
-                                            entregar: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
+                                            entregar efectivo: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total ingresos
