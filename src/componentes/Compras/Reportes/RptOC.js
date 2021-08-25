@@ -7,11 +7,9 @@ import {
     Document,
     StyleSheet,
     Image,
-    PDFDownloadLink,
-    PDFViewer
 
 } from "@react-pdf/renderer";
-import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../../helpers/calcularVenta.js";
+import {calcularVenta} from "../../../helpers/calcularVenta.js";
 
 const Estilos = StyleSheet.create({
     page: {
