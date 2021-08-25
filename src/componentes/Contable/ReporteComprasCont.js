@@ -13,7 +13,7 @@ export default class ReporteComprasCont extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            dataCompras: {compras: [], empresa: {}}
+            dataCompras: {compras: [], sucursales: ''}
         }
         this.exportData = this.exportData.bind(this);
         this.onFilterPressedHandler = this.onFilterPressedHandler.bind(this);
@@ -23,7 +23,8 @@ export default class ReporteComprasCont extends React.Component {
     async onFilterPressedHandler(params) {
 
         if (isValidDate(params.fechaInicio) && isValidDate(params.fechaFin))
-            params._sucursales.length ? await this.doReport(params) : notificarError("Debe seleccionar al menos una sucursal.")
+            params._sucursales && params._sucursales.length ? await this.doReport(params)
+                : notificarError("Debe seleccionar al menos una sucursal.")
 
         else
             notificarError("Las fechas ingresadas son incorrectas.")
@@ -36,7 +37,8 @@ export default class ReporteComprasCont extends React.Component {
         await this.setState({
             dataCompras: {
                 fechaIncio: params.fechaInicio,
-                empresa: params._empresa,
+                sucursales: params._sucursales.map(s => s.Nombre).join(','),
+                ruc: params._sucursales[0].Ruc,
                 periodo: moment(params.fechaInicio).format('MMM-YY'),
                 compras: compras ? compras.map(c => {
                     const [serie, nroDoc] = this.extractSerieYDoc(c.numSerie)
@@ -124,11 +126,11 @@ export default class ReporteComprasCont extends React.Component {
                     </tr>
                     <tr>
                         <td data-f-bold={true}>RUC:</td>
-                        <td>{data.empresa.Ruc}</td>
+                        <td>{data.ruc}</td>
                     </tr>
                     <tr>
                         <td data-f-bold={true}>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</td>
-                        <td>{data.empresa.RazonSocial}</td>
+                        <td>{data.sucursales}</td>
                     </tr>
 
                     <tr>

@@ -19,7 +19,8 @@ export default class ReporteDocSunatScreen extends React.Component {
 
     onFilterPressedHandler(payload) {
         if (isValidDate(payload.fechaInicio) && isValidDate(payload.fechaFin))
-            payload._sucursales.length ? this.fetchDataReport(payload) : notificarError("Debe seleccionar al menos una sucursal.")
+            payload._sucursales && payload._sucursales.length ? this.fetchDataReport(payload)
+                : notificarError("Debe seleccionar al menos una sucursal.")
         else
             notificarError("La fechas ingresadas son incorrectas.")
     }
