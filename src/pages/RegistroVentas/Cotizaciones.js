@@ -55,7 +55,6 @@ export default class Cotizaciones extends React.Component {
         this.setState({isLoading: false});
     }
 
-
     searchClients(query) {
         return new Promise((resolve, reject) => {
             fetch(`/api/clientes/buscar/?query=${query}`)
@@ -202,7 +201,6 @@ export default class Cotizaciones extends React.Component {
         } else
             notificarError('Debe ingresar un email.')
     }
-
 
     async getDataForSend(detsProd, venta) {
         let docpdf = await crearDocPDF(detsProd, venta, this.state.extImg);

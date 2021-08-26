@@ -261,10 +261,7 @@ class NotasCDList extends React.Component {
     render() {
 
         if (this.props.error)
-            return `Error: ${this.state.error.message}`;
-
-        if (this.props.loading === true)
-            return <PageLoading/>;
+            return `Error: ${this.props.error.message}`;
 
         return (
             <div>
@@ -291,126 +288,158 @@ class NotasCDList extends React.Component {
                     </ExcelFile>
                 </div>
 
-                <ReactTable
-                    data={this.props.dataNotasCD}
-                    filterable
-                    style={{"width": "100%"}}
-                    defaultFilterMethod={(filter, row) =>
-                        String(row[filter.id]) === filter.value}
-                    columns={[
-                        {
-                            Header: "Acciones",
-                            accesor: "opciones",
-                            width: 250,
-                            Cell: f => {
-                                return (
-                                    <BotonesAccion
-                                        onclickSendSUNAT={this.handleSendSUNAT}
-                                        onclickDelete={this.handleDelete}
-                                        rowsel={f.original}
-                                        downloadPDF={this.handleOpenModalPDF}
-                                        enviarCorreo={this.handleEnviarCorreo}
-                                    />
-                                )
-                            }
-                        },
-                        {
-                            Header: "Estado",
-                            id: "Estado",
-                            accessor: d => d.Estado,
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["Estado"]}),
-                            filterAll: true
-                        },
-                        {
-                            Header: "Tipo NC",
-                            id: "DescripcionTipoNCD",
-                            accessor: d => d.DescripcionTipoNCD,
-                            filterMethod: (filter, row) =>
-                                row[filter.id].startsWith(filter.value) &&
-                                row[filter.id].endsWith(filter.value)
-                        },
-                        {
-                            Header: "Serie NC",
-                            accessor: "SerieCD",
-                            filterMethod: (filter, row) =>
-                                row[filter.id].startsWith(filter.value) &&
-                                row[filter.id].endsWith(filter.value)
-                        },
-                        {
-                            Header: "Número NC",
-                            id: "NumeroCD",
-                            accessor: d => d.NumeroCD,
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["NumeroCD"]}),
-                            filterAll: true
-                        },
-                        {
-                            Header: "Fecha Emisión",
-                            accessor: "FechaEmision"
-                        },
-                        {
-                            Header: "Serie CE",
-                            accessor: "SerieCE",
-                            filterMethod: (filter, row) =>
-                                row[filter.id].startsWith(filter.value) &&
-                                row[filter.id].endsWith(filter.value)
-                        },
-                        {
-                            Header: "Número CE",
-                            id: "NumeroCE",
-                            accessor: d => d.NumeroCE,
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["NumeroCE"]}),
-                            filterAll: true
-                        },
-                        {
-                            Header: "IGV",
-                            id: "igv",
-                            accessor: d => Number(d.igv).toFixed(2),
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["igv"]}),
-                            filterAll: true
-                        },
-                        {
-                            Header: "Base",
-                            id: "gravadas",
-                            accessor: d => Number(d.gravadas).toFixed(2),
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["gravadas"]}),
-                            filterAll: true
-                        },
-                        {
-                            Header: "ICBPER",
-                            id: "icbper",
-                            accessor: d => Number(d.icbper).toFixed(2),
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["icbper"]}),
-                            filterAll: true
-                        },
-                        {
-                            Header: "Total",
-                            id: "totalVenta",
-                            accessor: d => Number(d.totalVenta).toFixed(2),
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, {keys: ["totalVenta"]}),
-                            filterAll: true
-                        },
-                    ]}
-                    defaultPageSize={10}
-                    className="-striped -highlight"
-                    SubComponent={row => {
-                        if (row.original.Codigo) {
-                            return (
-                                <div className="alert alert-info p-3" width="70%">
-                                    {row.original.Codigo ? `Código: ${row.original.Codigo} :::::: Descripción: ${row.original.DescripcionCodigo} ` : ``}
+                <div className="row">
+                    <div className="col-sm-auto">
+                        Fecha de inicio
+                    </div>
+                    <div className="col-sm">
+                        <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
+                               name="fechaInicio"
+                               className="form-control" value={this.props.fechaInicio}/>
+                    </div>
+                    <div className="col-sm-auto">
+                        Fecha de fin
+                    </div>
+                    <div className="col-sm">
+                        <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
+                               name="fechaFin" className="form-control"
+                               value={this.props.fechaFin}/>
+                    </div>
+                </div>
+
+                <div className="row mt-5">
+                    <div className="col-sm-12">
+                        {this.props.loading ? (
+                                <div className="text-center">
+                                    <div className="spinner-border" role="status">
+                                    </div>
                                 </div>
-                            )
-                        } else {
-                            return null
+                            ) :
+
+                            <ReactTable
+                                data={this.props.dataNotasCD}
+                                filterable
+                                style={{"width": "100%"}}
+                                defaultFilterMethod={(filter, row) =>
+                                    String(row[filter.id]) === filter.value}
+                                columns={[
+                                    {
+                                        Header: "Acciones",
+                                        accesor: "opciones",
+                                        width: 250,
+                                        Cell: f => {
+                                            return (
+                                                <BotonesAccion
+                                                    onclickSendSUNAT={this.handleSendSUNAT}
+                                                    onclickDelete={this.handleDelete}
+                                                    rowsel={f.original}
+                                                    downloadPDF={this.handleOpenModalPDF}
+                                                    enviarCorreo={this.handleEnviarCorreo}
+                                                />
+                                            )
+                                        }
+                                    },
+                                    {
+                                        Header: "Estado",
+                                        id: "Estado",
+                                        accessor: d => d.Estado,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Estado"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Tipo NC",
+                                        id: "DescripcionTipoNCD",
+                                        accessor: d => d.DescripcionTipoNCD,
+                                        filterMethod: (filter, row) =>
+                                            row[filter.id].startsWith(filter.value) &&
+                                            row[filter.id].endsWith(filter.value)
+                                    },
+                                    {
+                                        Header: "Serie NC",
+                                        accessor: "SerieCD",
+                                        filterMethod: (filter, row) =>
+                                            row[filter.id].startsWith(filter.value) &&
+                                            row[filter.id].endsWith(filter.value)
+                                    },
+                                    {
+                                        Header: "Número NC",
+                                        id: "NumeroCD",
+                                        accessor: d => d.NumeroCD,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["NumeroCD"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Fecha Emisión",
+                                        accessor: "FechaEmision"
+                                    },
+                                    {
+                                        Header: "Serie CE",
+                                        accessor: "SerieCE",
+                                        filterMethod: (filter, row) =>
+                                            row[filter.id].startsWith(filter.value) &&
+                                            row[filter.id].endsWith(filter.value)
+                                    },
+                                    {
+                                        Header: "Número CE",
+                                        id: "NumeroCE",
+                                        accessor: d => d.NumeroCE,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["NumeroCE"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "IGV",
+                                        id: "igv",
+                                        accessor: d => Number(d.igv).toFixed(2),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["igv"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Base",
+                                        id: "gravadas",
+                                        accessor: d => Number(d.gravadas).toFixed(2),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["gravadas"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "ICBPER",
+                                        id: "icbper",
+                                        accessor: d => Number(d.icbper).toFixed(2),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["icbper"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Total",
+                                        id: "totalVenta",
+                                        accessor: d => Number(d.totalVenta).toFixed(2),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["totalVenta"]}),
+                                        filterAll: true
+                                    },
+                                ]}
+                                defaultPageSize={10}
+                                className="-striped -highlight"
+                                SubComponent={row => {
+                                    if (row.original.Codigo) {
+                                        return (
+                                            <div className="alert alert-info p-3" width="70%">
+                                                {row.original.Codigo ? `Código: ${row.original.Codigo} :::::: Descripción: ${row.original.DescripcionCodigo} ` : ``}
+                                            </div>
+                                        )
+                                    } else {
+                                        return null
+                                    }
+                                }}
+                            />
                         }
-                    }}
-                />
+
+                    </div>
+                </div>
 
                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                        title={`REGISTRO DE NOTA DE CRÉDITO`}>

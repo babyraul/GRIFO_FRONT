@@ -1,6 +1,8 @@
 import moment from "moment";
 import React from "react";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import {convertObjToQueryParams} from "../../helpers/utils";
+import _ from 'lodash';
 
 export default class FiltroReportDocSunat extends React.Component {
 
@@ -12,14 +14,17 @@ export default class FiltroReportDocSunat extends React.Component {
         }
         this.searchDocs = this.searchDocs.bind(this);
         this.onChangeTipoDoc = this.onChangeTipoDoc.bind(this);
-        this.onChangeEmpresa = this.onChangeEmpresa.bind(this);
-        this.searchEmpresas = this.searchEmpresas.bind(this);
+        this.onChangeSucursales = this.onChangeSucursales.bind(this);
+        this.searchSucursales = this.searchSucursales.bind(this);
     }
 
     searchDocs(query) {
         return new Promise((resolve, reject) => {
             this.setState({isLoading: true});
-            fetch(`/api/planesSunat/tipo-docs/?query=${query}`)
+            const customQueryParams = this.props.customQueryParams;
+            const customParams = customQueryParams && Object.keys(customQueryParams).length ?
+                convertObjToQueryParams(customQueryParams) : '';
+            fetch(`/api/planesSunat/tipo-docs/?query=${query}${customParams.length ? `&${customParams}` : ''}`)
                 .then(r => r.json())
                 .then(docs => {
                     resolve(docs.map(d => {
@@ -30,14 +35,14 @@ export default class FiltroReportDocSunat extends React.Component {
         });
     }
 
-    searchEmpresas(query) {
+    searchSucursales(query) {
         return new Promise((resolve, reject) => {
             this.setState({isLoading: true});
-            fetch(`/api/reportes/empresas?search=${query}`)
+            fetch(`/api/reportes/sucursales?search=${query}`)
                 .then(r => r.json())
                 .then(docs => {
                     resolve(docs.map(d => {
-                        return {...d, value: d.IdEmpresa, label: `${d.Ruc}-${d.RazonSocial}`}
+                        return {...d, value: d.IdSucursal, label: `${d.Nombre}`}
                     }))
                 }).catch(reject)
                 .finally(() => this.setState({isLoading: false}))
@@ -48,22 +53,27 @@ export default class FiltroReportDocSunat extends React.Component {
         this.setState({
             payload: {
                 ...this.state.payload,
-                idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : []
+                idsTipoDoc: e ? e.map(x => x.IdTipoDocumentoSunat) : [],
+                _tipoDocs: e ? e : [],
             }
         })
     }
 
-    onChangeEmpresa(e) {
+    onChangeSucursales(e) {
         this.setState({
             payload: {
                 ...this.state.payload,
-                idEmpresa: e ? e.IdEmpresa : null
+                idSucursales: e ? e.map(x => x.IdSucursal) : [],
+                _sucursales: e ? e : [],
             }
         })
     }
 
     render() {
         const {payload} = this.state;
+
+        const showDocs = !_.isUndefined(this.props.showDocs) ? Boolean(this.props.showDocs) : true;
+        const showSucursales = !_.isUndefined(this.props.showSucursales) ? Boolean(this.props.showSucursales) : true;
 
         return (
             <>
@@ -108,33 +118,50 @@ export default class FiltroReportDocSunat extends React.Component {
                     </div>
                 </div>
                 <div className="row mt-3">
+                    {showDocs ? (
+                        <>
+                            <div className="col-sm-auto">
+                                Seleccione documentos
+                            </div>
+                            <div className="col-sm">
+                                <AsyncSelect
+                                    defaultOptions={true}
+                                    onChange={this.onChangeTipoDoc}
+                                    loadOptions={this.searchDocs}
+                                    isClearable={true}
+                                    isLoading={this.state.isLoading}
+                                    isMulti
+                                />
+                            </div>
+                        </>
+                    ) : null}
+
+                    {showSucursales ?
+                        <>
+                            <div className="col-sm-auto">
+                                Sucursales
+                            </div>
+                            <div className="col-sm">
+                                <AsyncSelect
+                                    defaultOptions={true}
+                                    onChange={this.onChangeSucursales}
+                                    loadOptions={this.searchSucursales}
+                                    isClearable={true}
+                                    isLoading={this.state.isLoading}
+                                    isMulti
+                                />
+                            </div>
+                        </> : "Sucursal: " + (this.props.sucursal ? this.props.sucursal.Nombre : "Sin sucursal")
+                    }
+
+
                     <div className="col-sm-auto">
-                        Seleccione documentos
-                    </div>
-                    <div className="col-sm">
-                        <AsyncSelect
-                            defaultOptions={true}
-                            onChange={this.onChangeTipoDoc}
-                            loadOptions={this.searchDocs}
-                            isClearable={true}
-                            isLoading={this.state.isLoading}
-                            isMulti
-                        />
-                    </div>
-                    <div className="col-sm-auto">
-                        Empresa
-                    </div>
-                    <div className="col-sm">
-                        <AsyncSelect
-                            defaultOptions={true}
-                            onChange={this.onChangeEmpresa}
-                            loadOptions={this.searchEmpresas}
-                            isClearable={true}
-                            isLoading={this.state.isLoading}
-                        />
-                    </div>
-                    <div className="col-sm-auto">
-                        <button onClick={() => this.props.onFilterPressed(payload)}
+                        <button onClick={() => {
+                            let tmpPayload = {...payload}
+                            tmpPayload._sucursales = showSucursales ? payload._sucursales : [this.props.sucursal]
+                            tmpPayload.idSucursales = showSucursales ? payload.idSucursales : [this.props.sucursal.IdSucursal]
+                            this.props.onFilterPressed(tmpPayload)
+                        }}
                                 className="btn btn-outline-primary" disabled={this.props.isLoading}>
                             Filtrar
                         </button>
