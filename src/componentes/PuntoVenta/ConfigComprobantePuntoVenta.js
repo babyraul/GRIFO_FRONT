@@ -228,6 +228,8 @@ class ConfigComprobantePuntoVenta extends React.Component {
                                name="UltimoCorrelativo"
                                onChange={this.handleChange}/>
                     </div>
+                </div>
+                <div className="row mt-3">
                     <div className="col">
                         <textarea className="form-control" name="metadata" id="metadata" cols="10" rows="3"
                                   placeholder="Metadata"
@@ -239,7 +241,7 @@ class ConfigComprobantePuntoVenta extends React.Component {
                                 onClick={this.agregarCajaComprobanteElectronico}/>
                     </div>
                 </div>
-                <div className="row">
+                <div className="row mt-4">
                     <ReactTable
                         data={this.state.dataDocSunatPV}
                         columns={[
