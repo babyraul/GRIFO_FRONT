@@ -34,7 +34,7 @@ class ConfigPuntoVenta extends React.Component{
         this.TraerEmpresas();
         // this.intervalId = setInterval(this.SucursalChange,5000);
     }
-    
+
     componentWillUnmount(){
         clearInterval(this.intervalId);
     }
@@ -51,7 +51,7 @@ class ConfigPuntoVenta extends React.Component{
             loading: false,
             dataEmpresas: empresas
           });
-          
+
         } catch (error) {
           this.setState({ loading: false, error: error });
         }
@@ -73,7 +73,7 @@ class ConfigPuntoVenta extends React.Component{
         })
         this.TraerPuntosVenta(e.target.value);
     }
-    
+
     TraerSucursales = async (idemp)=>{
         this.setState({loading:true, error:null});
         try {
@@ -156,7 +156,7 @@ class ConfigPuntoVenta extends React.Component{
             Llama:'Comprobante',
         })
     }
-    
+
     OpenModalComprobante = (idpv,nombre,idcaja)=>{
         this.setState({
             modalIsOpen:true,
@@ -170,7 +170,7 @@ class ConfigPuntoVenta extends React.Component{
         })
     }
 
-    
+
     handleCloseModal = (e) => {
         this.setState({
             modalIsOpen:false,
@@ -196,7 +196,7 @@ class ConfigPuntoVenta extends React.Component{
         /* ================================================== */
         if(this.state.loading === true && this.state.dataPuntosVenta === undefined){
             return <PageLoading/>;
-        }        
+        }
 
         // if(this.state.dataPuntosVenta.length === 0 || this.state.dataPuntosVenta=== undefined){
         return(
@@ -208,40 +208,32 @@ class ConfigPuntoVenta extends React.Component{
                         marginBottom: 20
                     }}
             >
-                {/* <div className="row">
-                    <h1>Configuración de Puntos de Venta</h1>
-                </div>
-                <div className="row ">
-                    <div className=" col alert alert-primary" role="alert">
-                        Módulo de configuración y gestión de Puntos de Venta por Sucursal, si desea apoyo <a href="#" className="alert-link">contáctenos</a>.
-                    </div>                    
-                </div> */}
                 <div className="row">
                     <div className="col">
-                        <label for="cbEmpresa">Empresa:</label>
-                        <SelectEmpresa  
-                                id="cbEmpresa" 
+                        <label htmlFor="cbEmpresa">Empresa:</label>
+                        <SelectEmpresa
+                                id="cbEmpresa"
                                 dataEmpresas = {this.state.dataEmpresas}
                                 EmpresaChange = {this.EmpresaChange}
                         />
-                    </div>                    
+                    </div>
                     <div className="col">
-                        <label for="cbSucursal">Sucursal:</label>
-                        <SelectSucursal  
-                                id="cbSucursal" 
+                        <label htmlFor="cbSucursal">Sucursal:</label>
+                        <SelectSucursal
+                                id="cbSucursal"
                                 dataSucursales = {this.state.dataSucursales}
                                 SucursalChange = {this.SucursalChange}
                                 disabled = {true}
                         />
-                    </div>                    
+                    </div>
                 </div>
-                
+
                 <div className="row" align="right">
                     <div className="col">
                         <button  className="btn btn-outline-primary fas fa-file mt-3 mb-1 mr-3"  title="Nuevo Punto de Venta"
                                 disabled={this.state.idSucursal <= 0 ? true:false}
                                 onClick={this.handleOpenModalNuevo} />
-                    </div>                        
+                    </div>
                 </div>
                 <div className="row">
                     <div className="col" >
@@ -256,24 +248,24 @@ class ConfigPuntoVenta extends React.Component{
                                             accessor:"IdPuntoVenta",
                                             width:100,
                                             Cell: (f) => {
-                                                                
+
                                                 return (
                                                     <div align="center" >
                                                         <div>
-                                                            <button 
-                                                                id={f.value} 
+                                                            <button
+                                                                id={f.value}
                                                                 className="btn btn-outline-primary fas fa-edit mr-1"
                                                                 title="Editar"
-                                                                value={f.original.Nombre} 
-                                                                onClick={this.handleOpenModalEditar} 
+                                                                value={f.original.Nombre}
+                                                                onClick={this.handleOpenModalEditar}
                                                             />
-                                                            <button 
-                                                                id={f.value} 
+                                                            <button
+                                                                id={f.value}
                                                                 className="btn btn-outline-success fas fa-file-alt mr-1"
                                                                 title="Comprobantes de Pago"
-                                                                value={f.original.Nombre} 
+                                                                value={f.original.Nombre}
                                                                 idcaja={f.original.IdCaja}
-                                                                onClick={this.handleOpenModalComprobante} 
+                                                                onClick={this.handleOpenModalComprobante}
                                                             />
                                                         </div>
                                                     </div>
@@ -318,21 +310,21 @@ class ConfigPuntoVenta extends React.Component{
                             noDataText= 'No se encontraron registros'
                             pageText= 'Pág.'
                             ofText= 'de'
-                            rowsText= 'filas'    
-                            width='90%'                    
+                            rowsText= 'filas'
+                            width='90%'
                             pageSizeOptions= {[5, 10, 15, 20, 25, 50, 100]}
-                            
+
                         />
-                    </div>                    
-               
+                    </div>
+
                 </div>
                 {
                     this.state.Llama==='Nuevo' &&
                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                             title="NUEVO Punto de Venta---------------------------->"
                     >
-                        <PuntoVentaNuevo 
-                                onClose={this.handleCloseModal} 
+                        <PuntoVentaNuevo
+                                onClose={this.handleCloseModal}
                                 idSucursal={this.state.idSucursal}
                                 listarPuntosVenta = {this.TraerPuntosVenta}
                         />
@@ -343,8 +335,8 @@ class ConfigPuntoVenta extends React.Component{
                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                             title="MODIFICAR Punto de Venta---------------------------->"
                     >
-                        <PuntoVentaEditar 
-                                onClose={this.handleCloseModal} 
+                        <PuntoVentaEditar
+                                onClose={this.handleCloseModal}
                                 idSucursal={this.state.idSucursal}
                                 listarPuntosVenta = {this.TraerPuntosVenta}
                                 itemPV={this.state.itemPV}
@@ -357,15 +349,15 @@ class ConfigPuntoVenta extends React.Component{
                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                             title={"COMPROBANTE DE PUNTO DE VENTA => " + this.state.itemPV.Nombre}
                     >
-                        <ConfigComprobantePuntoVenta 
-                                onClose={this.handleCloseModal} 
+                        <ConfigComprobantePuntoVenta
+                                onClose={this.handleCloseModal}
                                 itemPV={this.state.itemPV}
                         />
                     </Modal>
                 }
             </div>
         );
-            
+
     }
 }
 

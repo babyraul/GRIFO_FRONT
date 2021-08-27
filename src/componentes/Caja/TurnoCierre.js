@@ -128,7 +128,7 @@ export default class TurnoCierre extends React.Component {
     }
 
     async calcularTotales() {
-        let [entradas, salidas, salidasComprobante] = this.calcularMovsCaja();
+        let [entradas, salidas, salidasComprobante, salidasNormales] = this.calcularMovsCaja();
         let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
@@ -136,7 +136,7 @@ export default class TurnoCierre extends React.Component {
         let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
 
         let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
-        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas);
+        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
 
         let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
         let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
@@ -168,14 +168,15 @@ export default class TurnoCierre extends React.Component {
                 totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
                 totalEfectBad: decimalAdjust('floor', totalEfectBad, -2),
                 salidasComprobante: salidasComprobante,
+                salidasNormales: salidasNormales
             }
         })
     }
 
-    async calularTotalEfectivo(anuladosTarjetas, totalIngresos) {
+    async calularTotalEfectivo(anuladosTarjetas, totalIngresos, salidasNormales) {
         const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
         const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos, totalEfectOk, totalEfectBad];
+        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos - salidasNormales, totalEfectOk, totalEfectBad];
     }
 
     async calcularTotalMaster() {
@@ -211,9 +212,10 @@ export default class TurnoCierre extends React.Component {
     calcularMovsCaja() {
         let movCajas = this.props.movsCaja;
         let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        let salidasComprobante = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => s.Observacion.includes('comprobante')).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        let salidasComprobante = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => s.Observacion.includes('del comprobante:')).map(m => m.Monto).reduce((a, b) => a + b, 0);
+        let salidasNormales = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => !s.Observacion.includes('del comprobante:')).map(m => m.Monto).reduce((a, b) => a + b, 0);
         let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        return [entradas, salidas, salidasComprobante];
+        return [entradas, salidas, salidasComprobante, salidasNormales];
     }
 
     handleChange(e) {
@@ -257,7 +259,7 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
 
-        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial - totales.salidas + totales.salidasComprobante
+        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial
 
         if (this.state.isLoading)
             return (
@@ -370,7 +372,7 @@ export default class TurnoCierre extends React.Component {
                             </div>
                             <div align="center">
                                 <label style={{color: "#01a59c"}}>
-                                    Total a entregar: {decimalAdjust('floor', totalEntregar, -6)}
+                                    Total a entregar efectivo: {decimalAdjust('floor', totalEntregar, -6)}
                                 </label>
                             </div>
                             <div className="col-3"/>

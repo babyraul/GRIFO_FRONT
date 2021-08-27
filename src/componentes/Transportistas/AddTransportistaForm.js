@@ -14,6 +14,7 @@ export default class AddTransportistaForm extends React.Component {
                 FechaIngreso: moment(new Date()).format("YYYY-MM-DD"),
                 Estado: "activo",
                 Direccion: "---------",
+                Categoria: "A-I"
             },
             isLoading: false
         }
