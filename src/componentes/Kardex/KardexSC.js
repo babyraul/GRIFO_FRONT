@@ -13,6 +13,7 @@ import 'jspdf-autotable'
 import TablaPDF from "./TablaPDF.js";
 import {getDataExportExcel} from "./TablaKardexExcel.js";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import {ID_TIPO_MOV_ALMACEN} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -198,7 +199,7 @@ class KardexSC extends React.Component {
 
             for (let i = 1; i < items.length; i++) {
 
-                if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01") {
+                if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01" || items[i].idTipoMov === ID_TIPO_MOV_ALMACEN.SALIDA) {
                     items[i].CostoUnitarioSalida = ultimoCosto
                     items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
                     items[i].CantidadSaldo = items[i - 1].CantidadSaldo - items[i].CantidadSalida

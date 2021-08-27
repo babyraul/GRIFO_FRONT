@@ -1,6 +1,4 @@
 //Impuestos
-import {extractTwoDecimalsForNumber} from "./helpers/calcularVenta";
-
 export const IGV = 0.18
 export const ICBPER = 0.30;
 export const IVAP = 0.04;
