@@ -84,7 +84,8 @@ class StockInicial extends React.Component {
                         IdOrdenCompra: null,
                         NroOrdenCompra: null,
                         Estado: "Procesado",
-                        IdProveedor: null
+                        IdProveedor: null,
+                        idTipoMov: 1
                     })
                 };
                 const responseMA = await fetch(`/api/movimientosalmacen/add/`, config);

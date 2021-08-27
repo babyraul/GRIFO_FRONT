@@ -14,6 +14,7 @@ import {getDataExportExcel} from "./TablaKardexExcel.js";
 //sunat img
 import sunat from "../images/sunat.png"
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import {ID_TIPO_MOV_ALMACEN} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -182,6 +183,64 @@ class Kardex extends React.Component {
 
     }
 
+    calculoCostos(items) {
+        if (items.length) {
+            let ultimoCosto = 0
+            items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
+            items[0].CantidadSaldo += items[0].CantidadEntrada
+            items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
+            items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
+
+            if (isNaN(items[0].CostoUnitarioSaldo))
+                items[0].CostoUnitarioSaldo = 0
+
+            ultimoCosto = items[0].CostoUnitarioSaldo
+
+            for (let i = 1; i < items.length; i++) {
+                if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01" || items[i].idTipoMov === ID_TIPO_MOV_ALMACEN.SALIDA) {
+
+                    items[i].CostoUnitarioSalida = ultimoCosto
+                    items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
+                    items[i].CantidadSaldo = items[i - 1].CantidadSaldo - items[i].CantidadSalida
+                    items[i].CostoTotalSaldo = items[i - 1].CostoTotalSaldo - items[i].CostoTotalSalida
+                    items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+
+                    if (isNaN(items[i].CostoUnitarioSaldo))
+                        items[i].CostoUnitarioSaldo = 0
+
+                    if (items[i].CostoTotalSaldo < 0)
+                        items[i].CostoTotalSaldo *= -1
+
+                    if (items[i].CostoUnitarioSaldo < 0)
+                        items[i].CostoUnitarioSaldo *= -1
+
+                } else {
+
+                    items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
+                    if (items[i - 1]) {
+                        items[i].CantidadSaldo = items[i].CantidadEntrada + items[i - 1].CantidadSaldo
+                        items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i - 1].CostoTotalSaldo
+                        items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+                    } else {
+                        items[i].CantidadSaldo = items[i].CantidadEntrada
+                        items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
+                        items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
+                    }
+                    if (isNaN(items[0].CostoUnitarioSaldo))
+                        items[0].CostoUnitarioSaldo = 0
+
+                    if (items[i].CostoTotalSaldo < 0)
+                        items[i].CostoTotalSaldo *= -1
+
+                    if (items[i].CostoUnitarioSaldo < 0)
+                        items[i].CostoUnitarioSaldo *= -1
+
+                    ultimoCosto = items[i].CostoUnitarioSaldo
+                }
+            }
+        }
+    }
+
     async handleSavePDF() {
         const doc = new jsPDF({
             orientation: 'landscape'
@@ -213,62 +272,6 @@ class Kardex extends React.Component {
         })
         doc.text(`(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.`, 10, doc.autoTable.previous.finalY + 10)
         doc.save(`${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}.pdf`)
-    }
-
-    calculoCostos(items) {
-        if (items.length) {
-            let ultimoCosto = 0
-            items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
-            items[0].CantidadSaldo += items[0].CantidadEntrada
-            items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
-            items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
-            if (isNaN(items[0].CostoUnitarioSaldo)) {
-                items[0].CostoUnitarioSaldo = 0
-            }
-            ultimoCosto = items[0].CostoUnitarioSaldo
-
-            for (let i = 1; i < items.length; i++) {
-
-                if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01") {
-                    items[i].CostoUnitarioSalida = ultimoCosto
-                    items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
-                    items[i].CantidadSaldo = items[i - 1].CantidadSaldo - items[i].CantidadSalida
-                    items[i].CostoTotalSaldo = items[i - 1].CostoTotalSaldo - items[i].CostoTotalSalida
-                    items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
-
-                    if (isNaN(items[i].CostoUnitarioSaldo)) {
-                        items[i].CostoUnitarioSaldo = 0
-                    }
-                    if (items[i].CostoTotalSaldo < 0) {
-                        items[i].CostoTotalSaldo *= -1
-                    }
-                    if (items[i].CostoUnitarioSaldo < 0) {
-                        items[i].CostoUnitarioSaldo *= -1
-                    }
-                } else {
-                    items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
-                    if (!items[i - 1]) {
-                        items[i].CantidadSaldo = items[i].CantidadEntrada
-                        items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
-                        items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
-                    } else {
-                        items[i].CantidadSaldo = items[i].CantidadEntrada + items[i - 1].CantidadSaldo
-                        items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i - 1].CostoTotalSaldo
-                        items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
-                    }
-                    if (isNaN(items[0].CostoUnitarioSaldo)) {
-                        items[0].CostoUnitarioSaldo = 0
-                    }
-                    if (items[i].CostoTotalSaldo < 0) {
-                        items[i].CostoTotalSaldo *= -1
-                    }
-                    if (items[i].CostoUnitarioSaldo < 0) {
-                        items[i].CostoUnitarioSaldo *= -1
-                    }
-                    ultimoCosto = items[i].CostoUnitarioSaldo
-                }
-            }
-        }
     }
 
     calculoTotales = () => {
