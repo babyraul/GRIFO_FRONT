@@ -673,7 +673,7 @@ class MovimientoAlmacenEditar extends React.Component {
             console.log("itemmovimientoalmacen ", this.props.itemmovimientoalmacen)
 
             const isTotalZero = String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION)
-                || String(this.state.form.IdTipoMovimientoAlmacen) === "2";
+                || String(this.state.form.IdTipoMovimientoAlmacen) || String(this.state.form.IdTipoDocumentoSunat) === "52";
 
             const config = {
                 method: 'POST',
