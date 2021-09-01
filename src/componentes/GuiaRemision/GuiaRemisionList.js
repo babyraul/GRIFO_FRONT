@@ -658,32 +658,32 @@ class Empresas extends React.Component {
         }
     }
 
-    deleteGuia = async (IdGuiaRemision) => {
-        const willDelete = await swal({
+    deleteGuia(IdGuiaRemision) {
+        swal({
             title: "¿Está seguro?",
             text: "¿Borrar Guía de Remisión?",
             icon: "warning",
             buttons: true,
             dangerMode: true,
             closeOnClickOutside: false
+        }).then(async (isConfirm) => {
+            if (isConfirm)
+                await this.EliminarGuia(IdGuiaRemision)
         });
-
-        if (willDelete) {
-            await this.EliminarGuia(IdGuiaRemision)
-        }
     }
 
-    EliminarGuia = (IdGuiaRemision) => {
+    async EliminarGuia(IdGuiaRemision) {
         // console.log(IdGuiaRemision)
         try {
-            fetch(`/api/guiaRemision/delete/${IdGuiaRemision}`, {
+            await fetch(`/api/guiaRemision/delete/${IdGuiaRemision}`, {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
             })
-                .then(() => this.obtenerGuiasRemision())
+
+            await this.obtenerGuiasRemision()
         } catch (error) {
             this.setState({
                 loading: false,
