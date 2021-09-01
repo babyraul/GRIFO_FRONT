@@ -33,6 +33,7 @@ import Modal from "../../componentes/Modal";
 import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal";
 
 class Pagos extends Component {
+
     constructor(props) {
         super(props);
         this.state = {
@@ -79,6 +80,7 @@ class Pagos extends Component {
             extImg: 'png',
             creditoSelected: false,
             cuentasBancarias: [],
+            hasPayed: false
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -487,6 +489,8 @@ class Pagos extends Component {
                 const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
                 await this.registrarVenta(ventacalculada);
+
+                this.setState({isLoading: false, hasPayed: true})
             }
         } catch (error) {
             this.setState({
@@ -569,7 +573,6 @@ class Pagos extends Component {
 
             const responseData = await response.json();
 
-
             const [[table_data], [header]] = responseData;
             let error = false;
             if (header._estado)
@@ -604,7 +607,7 @@ class Pagos extends Component {
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
-                        this.props.history.push("/gestionpreventas");
+                        // this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);
                     }
@@ -619,7 +622,7 @@ class Pagos extends Component {
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
-                        this.props.history.push("/gestionpreventas");
+                        // this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);
                     }
@@ -883,12 +886,12 @@ class Pagos extends Component {
 
     async printTicketVenta(Venta, DetalleVenta) {
         await printTicket(DetalleVenta, Venta, this.state.extImg);
-        this.props.history.push("/gestionpreventas");
+        // this.props.history.push("/gestionpreventas");
     }
 
     handlePagoEnterKeyUp(event) {
 
-        if (event.key === "Enter" && this.state.clicksEnter == 0) {
+        if (event.key === "Enter" && this.state.clicksEnter === 0) {
             this.handlePagar();
         }
         this.setState({
