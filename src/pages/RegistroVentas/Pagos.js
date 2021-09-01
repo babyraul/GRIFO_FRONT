@@ -820,13 +820,8 @@ class Pagos extends Component {
             })
                 .then((response) => response.json())
                 .then((responseData) => {
-                    const [[table_data], [header]] = responseData;
-                    let error = false;
-                    if (header._estado) error = header._estado;
-                    else if (header._estadoRegistroVentas !== true)
-                        error = header._estadoRegistroVentas;
-                    if (error) {
-                        Notify("ERROR" + error, "error");
+                    if (responseData.affectedRows === 0) {
+                        Notify("error");
                         this.setState({
                             ClickPagar: true
                         })
