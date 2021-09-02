@@ -1473,7 +1473,7 @@ class PreVentaEdit extends React.Component {
         this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(items[i])
-        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock), true)
+        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock) - 1)
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }

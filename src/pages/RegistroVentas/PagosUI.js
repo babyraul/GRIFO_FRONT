@@ -496,14 +496,13 @@ const PagosUI = props => {
                                 >
                                     Ticket <i className="fas fa-print"/>
                                 </button>
-                                <LinkButton
+                                <button
                                     onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                     className="boton__verdeOscuro--letras ml-1"
-                                    to="/gestionpreventas"
                                     tabIndex="5"
                                 >
                                     A4 <i className="fas fa-print"/>
-                                </LinkButton>
+                                </button>
                             </>
                         ) : null}
                     </div>

@@ -1369,6 +1369,7 @@ class PreVentaAdd extends React.Component {
 
     async onBlurCantidad(e, item) {
         this.setState({load: true});
+
         let items = [...this.state.detalles]
         const i = items.indexOf(item)
         const {value} = e.target;
@@ -1390,7 +1391,7 @@ class PreVentaAdd extends React.Component {
         await this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(items[i])
-        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock), true)
+        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock) - 1)
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
