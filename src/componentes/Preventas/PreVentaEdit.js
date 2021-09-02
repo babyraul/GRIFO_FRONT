@@ -53,6 +53,7 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 import {isNumber} from "../../helpers/utils";
 
 class PreVentaEdit extends React.Component {
+
     constructor(props) {
         super(props);
         this.state = {
@@ -162,7 +163,7 @@ class PreVentaEdit extends React.Component {
         await this.fetchTipoAfectsGratuitas();
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
-        this.getPreventaById(IdPreventa)
+        this.getPreventaById(IdPreventa) // forgive me Martin Fowler I won't refactor this
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
                 this.getProductos()
@@ -326,7 +327,8 @@ class PreVentaEdit extends React.Component {
             PrecioMenor: FindPrecioMenor([], dp),
             checked: dp.Gratuito === 1,
             IdUnidad: dp.IdUnidad,
-            oldPrecios: []
+            oldPrecios: [],
+            oldCants: [dp.Cantidad]
         }))
         this.setState({detalles: detsProd})
         this.montoTotalDetalle(detsProd)
@@ -826,6 +828,7 @@ class PreVentaEdit extends React.Component {
             itemFounded.Cantidad++;
             FindPrecioPorMayor([], itemFounded)
             itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta;
+            itemFounded.oldCants.push(itemFounded.Cantidad)
         } else {
             tmpDetails = detalles.map(dp => ({
                 ...dp,
@@ -858,7 +861,8 @@ class PreVentaEdit extends React.Component {
                 precioMayor: getPrecioPorMayor([], item),
                 checked: _.isNumber(item.checked) ? item.checked : 0,
                 oldPrecios: [item.PrecioVenta],
-                initialAfectGrat: item.IdAfectacionIgv
+                initialAfectGrat: item.IdAfectacionIgv,
+                oldCants: [1]
             })
         }
 
@@ -920,6 +924,7 @@ class PreVentaEdit extends React.Component {
         }
 
         items[i].Cantidad++
+        items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
         items[i].Total = items[i].Cantidad * items[i].PrecioVenta;
         this.setState({detalles: items})
@@ -941,6 +946,7 @@ class PreVentaEdit extends React.Component {
 
         if (items[i].Cantidad > 1) {
             items[i].Cantidad--
+            items[i].oldCants.push(items[i].Cantidad)
             FindPrecioPorMayor([], items[i])
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta
 
@@ -1036,7 +1042,6 @@ class PreVentaEdit extends React.Component {
             notificationCantidadNegativa()
     };
 
-
     async onBlurInputPrecio(e, item) {
         const {value} = e.target;
         if (value < item.PrecioCosto) {
@@ -1077,7 +1082,6 @@ class PreVentaEdit extends React.Component {
         this.setState({detalles: listaItems})
     }
 
-
     getItemCalculo(item) {
         return {
             "PrecioVenta": item.PrecioVenta,
@@ -1115,7 +1119,6 @@ class PreVentaEdit extends React.Component {
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
-
 
     AddDetallePreVenta = async (item) => {
         this.setState({error: null});
@@ -1470,10 +1473,14 @@ class PreVentaEdit extends React.Component {
             items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
         }
 
+        items[i].oldCants.push(items[i].Cantidad)
+        const oldCants = items[i].oldCants;
+        const cantExtraccion = oldCants[oldCants.length - 1] - (oldCants[oldCants.length - 2] ?? 0)
+
         this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(items[i])
-        await this.ActualizarStockComprometidoPreventa(items[i], Number(variacionStock) - 1)
+        await this.ActualizarStockComprometidoPreventa(items[i], Number(cantExtraccion))
         this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
