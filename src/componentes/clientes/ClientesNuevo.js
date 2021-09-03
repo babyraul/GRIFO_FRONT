@@ -299,12 +299,19 @@ class ClientesNuevo extends React.Component {
     };
 
     TraerClientePorRUC_API = async (ruc) => {
-        if (ruc.length == 11) {
+        if (ruc.length === 11) {
             try {
-                const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
+                const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
+                    method: "GET",
+                    headers: {
+                        Accept: "application/json",
+                        Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC}`
+                    }
+                });
+
                 const cliente = await response.json();
 
-                if (cliente.body[0]) {
+                if (cliente) {
                     switch (ruc.charAt(0)) {
                         case "2":
                             this.setState({
@@ -312,13 +319,13 @@ class ClientesNuevo extends React.Component {
                                     ...this.state.form,
                                     IdTipoPersona: "2",
                                     IdTipoDocumento: "6",
-                                    NroTipoDocumento: cliente.body[0].RUC,
-                                    RazonSocial: cliente.body[0].RAZON_SOCIAL,
-                                    NombreComercial: cliente.body[0].RAZON_SOCIAL,
-                                    EstadoSunat: cliente.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
-                                    Situacion: cliente.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
-                                    Direccion: cliente.body[0].DIRECCION,
-                                    Ubigeo: cliente.body[0].UBIGEO
+                                    NroTipoDocumento: cliente.ruc,
+                                    RazonSocial: cliente.razon_social,
+                                    NombreComercial: cliente.razon_social,
+                                    EstadoSunat: cliente.ESTADO === 'ACTIVO' ? 'Activo' : '',
+                                    Situacion: cliente.CONDICION_DOMICILIO === 'HABIDO' ? 'Habido' : '',
+                                    Direccion: cliente.direccion,
+                                    Ubigeo: cliente.ubigeo
                                 },
                             });
                             break;

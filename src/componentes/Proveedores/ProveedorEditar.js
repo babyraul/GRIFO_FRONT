@@ -2,9 +2,9 @@ import React from 'react';
 import ProveedorForm from './ProveedorForm';
 import swal from "sweetalert";
 
-class ProveedorEditar extends React.Component{
+class ProveedorEditar extends React.Component {
 
-    constructor(){
+    constructor() {
         super();
         this.state = {
             loading: false,
@@ -39,7 +39,8 @@ class ProveedorEditar extends React.Component{
             respuestaInsert: undefined,
         }
     }
-    componentDidMount(){
+
+    componentDidMount() {
         this.TraerProveedor();
         this.listaUbigeos();
     }
@@ -48,19 +49,19 @@ class ProveedorEditar extends React.Component{
             FUNCION: OBTIENE LA LISTA DE UBIGEOS
     * ******************************************************************/
     listaUbigeos = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
-            this.setState( { loading: false, data: data });
+            this.setState({loading: false, data: data});
 
             const dataR = await this.state.data.results.filter((item) => {
                 return item.CodProvincia === "00"
             });
-            this.setState( { datareg: dataR } );
+            this.setState({datareg: dataR});
 
         } catch (error) {
-            this.setState( { loading: false, error: error } );
+            this.setState({loading: false, error: error});
         }
     };
     /* ******************************************************************
@@ -69,29 +70,29 @@ class ProveedorEditar extends React.Component{
     handleChange = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.value,
 
             },
         });
     }
 
-   /* ******************************************************************
-            FUNCION: CONTROLA EVENTOS CHECKED
-    * ******************************************************************/
+    /* ******************************************************************
+             FUNCION: CONTROLA EVENTOS CHECKED
+     * ******************************************************************/
     handleChangeCheckBox = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.checked
 
             },
         });
     }
 
-   /* ******************************************************************
-            FUNCION: CONTROLA EVENTO CHANGE DE REGIONES
-    * ******************************************************************/
+    /* ******************************************************************
+             FUNCION: CONTROLA EVENTO CHANGE DE REGIONES
+     * ******************************************************************/
     handleChangeRegion = (e) => {
         const dataP = this.state.data.results.filter((item) => {
             return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia != "00"
@@ -100,7 +101,7 @@ class ProveedorEditar extends React.Component{
         this.setState({
             dataprov: dataP,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Ubigeo: e.target.value,
                 Region: e.target.value,
                 Provincia: null,
@@ -120,7 +121,7 @@ class ProveedorEditar extends React.Component{
         this.setState({
             datadist: dataD,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Ubigeo: `${this.state.form.Region}${e.target.value}`,
                 Provincia: e.target.value,
                 Distrito: null,
@@ -135,7 +136,7 @@ class ProveedorEditar extends React.Component{
     handleChangeDistrito = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.value,
                 Ubigeo: `${this.state.form.Region}${this.state.form.Provincia}${e.target.value}`,
 
@@ -154,8 +155,8 @@ class ProveedorEditar extends React.Component{
     /* ******************************************************************
             FUNCION: TRAE UN PROVEEDOR POR ID
     * ******************************************************************/
-    TraerProveedor = async () =>{
-        this.setState({loading:true, error:null});
+    TraerProveedor = async () => {
+        this.setState({loading: true, error: null});
 
         debugger;
 
@@ -166,12 +167,12 @@ class ProveedorEditar extends React.Component{
             console.log(regprov);
             this.setState({
                 loading: false,
-                form:{
+                form: {
                     IdProveedor: regprov[0][0].IdProveedor,
                     IdTipoProveedor: regprov[0][0].IdTipoProveedor,
                     Ruc: regprov[0][0].Ruc,
                     RazonSocial: regprov[0][0].RazonSocial || '',
-                    NombreComercial: regprov[0][0].NombreComercial ||'',
+                    NombreComercial: regprov[0][0].NombreComercial || '',
                     Ubigeo: regprov[0][0].Ubigeo || '',
                     Direccion: regprov[0][0].Direccion || '',
                     Telefono: regprov[0][0].Telefono || '',
@@ -184,24 +185,24 @@ class ProveedorEditar extends React.Component{
                     Situacion: regprov[0][0].Situacion,
                     IdEmpresa: regprov[0][0].IdEmpresa,
                     Estado: regprov[0][0].Estado,
-                    Region:regprov[0][0].Ubigeo? regprov[0][0].Ubigeo.substr(0,2):"",
-                    Provincia:regprov[0][0].Ubigeo? regprov[0][0].Ubigeo.substr(2,2):"",
-                    Distrito:regprov[0][0].Ubigeo? regprov[0][0].Ubigeo.substr(4,2):"",
+                    Region: regprov[0][0].Ubigeo ? regprov[0][0].Ubigeo.substr(0, 2) : "",
+                    Provincia: regprov[0][0].Ubigeo ? regprov[0][0].Ubigeo.substr(2, 2) : "",
+                    Distrito: regprov[0][0].Ubigeo ? regprov[0][0].Ubigeo.substr(4, 2) : "",
                 }
             });
             await this.listaUbigeos();
-            await this.CargarProvincias(regprov[0][0].Ubigeo.substr(0,2));
-            await this.CargarDistritos(regprov[0][0].Ubigeo.substr(2,2));
+            await this.CargarProvincias(regprov[0][0].Ubigeo.substr(0, 2));
+            await this.CargarDistritos(regprov[0][0].Ubigeo.substr(2, 2));
             this.setState({
-                form:{
-                    ... this.state.form,
-                    Distrito: regprov[0][0].Ubigeo.substr(4,2)
+                form: {
+                    ...this.state.form,
+                    Distrito: regprov[0][0].Ubigeo.substr(4, 2)
                 },
 
             });
             //console.log(regcli.results[0]);
 
-        }catch(error){
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -217,7 +218,7 @@ class ProveedorEditar extends React.Component{
 
         debugger;
 
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
             const config = {
                 method: 'PUT',
@@ -251,7 +252,7 @@ class ProveedorEditar extends React.Component{
             // console.log(rpta);
 
 
-            this.setState({loading:false});
+            this.setState({loading: false});
             console.log(config);
 
             /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
@@ -262,9 +263,8 @@ class ProveedorEditar extends React.Component{
             swal({
                 title: 'Atención.!',
                 text: `Item actualizado exitosamente...`,
-                icon:'success'
+                icon: 'success'
             })
-
 
 
         } catch (error) {
@@ -281,21 +281,27 @@ class ProveedorEditar extends React.Component{
     TraerClientePorRUC_API = async (ruc) => {
         try {
 
-            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
+            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC}`
+                }
+            });
             const prov = await response.json();
 
-            if (prov.body[0]) {
+            if (prov) {
 
                 this.setState({
                     form: {
-                        ... this.state.form,
-                        Ruc: prov.body[0].RUC,
-                        RazonSocial: prov.body[0].RAZON_SOCIAL,
-                        NombreComercial: prov.body[0].RAZON_SOCIAL,
-                        EstadoSunat: prov.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
-                        Situacion: prov.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
-                        Direccion: prov.body[0].DIRECCION,
-                        Ubigeo: prov.body[0].UBIGEO
+                        ...this.state.form,
+                        Ruc: prov.RUC,
+                        RazonSocial: prov.razon_social,
+                        NombreComercial: prov.razon_social,
+                        EstadoSunat: prov.ESTADO === 'ACTIVO' ? 'Activo' : '',
+                        Situacion: prov.CONDICION_DOMICILIO === 'HABIDO' ? 'Habido' : '',
+                        Direccion: prov.direccion,
+                        Ubigeo: prov.ubigeo
 
                     },
                 });
@@ -304,7 +310,7 @@ class ProveedorEditar extends React.Component{
                 await this.CargarDistritos(prov.body[0].UBIGEO.toString().substr(2, 2));
                 this.setState({
                     form: {
-                        ... this.state.form,
+                        ...this.state.form,
                         Region: this.state.form.Ubigeo.toString().substr(0, 2),
                         Provincia: this.state.form.Ubigeo.toString().substr(2, 2),
                         Distrito: this.state.form.Ubigeo.toString().substr(4, 2),
@@ -342,7 +348,7 @@ class ProveedorEditar extends React.Component{
         this.setState({
             dataprov: dataP,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Ubigeo: e.target.value,
                 Region: e.target.value,
                 Provincia: null,
@@ -362,7 +368,7 @@ class ProveedorEditar extends React.Component{
         this.setState({
             datadist: dataD,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Ubigeo: `${this.state.form.Region}${e.target.value}`,
                 Provincia: e.target.value,
                 Distrito: null,
@@ -378,7 +384,7 @@ class ProveedorEditar extends React.Component{
     handleChangeDistrito = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.value,
                 Ubigeo: `${this.state.form.Region}${this.state.form.Provincia}${e.target.value}`,
 
@@ -395,7 +401,7 @@ class ProveedorEditar extends React.Component{
         this.setState({
             dataprov: dataP,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Region: codreg,
                 Provincia: null
             },
@@ -411,7 +417,7 @@ class ProveedorEditar extends React.Component{
         this.setState({
             datadist: dataD,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Provincia: codprov,
                 Distrito: null
             },
@@ -419,8 +425,8 @@ class ProveedorEditar extends React.Component{
         });
     }
 
-    render (){
-        return(
+    render() {
+        return (
             <ProveedorForm
                 onClose={this.props.onClose}
                 onChange={this.handleChange}
