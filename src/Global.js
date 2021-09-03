@@ -201,8 +201,10 @@ export function calcularTotales(items) {
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.Cantidad * 0.3).reduce((a, b) => a + b, 0);
 
-    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
-    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    const baseConIgv = Number((gravados * 1.18).toFixed(6))
+
+    const total = baseConIgv + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
     const redondeo = Math.abs(total - totalRedondeado);
 
     return {
@@ -225,8 +227,10 @@ export function calculateCotizaciones(items) {
     const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
     const icbper = items.filter(i => String(i.idAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.cantidad * 0.3).reduce((a, b) => a + b, 0);
 
-    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
-    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    const baseConIgv = Number((gravados * 1.18).toFixed(6))
+
+    const total = baseConIgv + exonerados + inafectos + icbper;
+    const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
     const redondeo = Math.abs(total - totalRedondeado);
 
     return {
