@@ -322,8 +322,8 @@ class ClientesNuevo extends React.Component {
                                     NroTipoDocumento: cliente.ruc,
                                     RazonSocial: cliente.razon_social,
                                     NombreComercial: cliente.razon_social,
-                                    EstadoSunat: cliente.ESTADO === 'ACTIVO' ? 'Activo' : '',
-                                    Situacion: cliente.CONDICION_DOMICILIO === 'HABIDO' ? 'Habido' : '',
+                                    EstadoSunat: cliente.estado === 'ACTIVO' ? 'Activo' : '',
+                                    Situacion: cliente.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
                                     Direccion: cliente.direccion,
                                     Ubigeo: cliente.ubigeo
                                 },
@@ -351,8 +351,8 @@ class ClientesNuevo extends React.Component {
                             break;
                     }
 
-                    await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0, 2));
-                    await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2, 2));
+                    await this.CargarProvincias(cliente.ubigeo.toString().substr(0, 2));
+                    await this.CargarDistritos(cliente.ubigeo.toString().substr(2, 2));
                     this.setState({
                         form: {
                             ...this.state.form,

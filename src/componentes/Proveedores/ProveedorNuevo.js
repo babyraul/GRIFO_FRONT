@@ -257,16 +257,16 @@ class ProveedorNuevo extends React.Component {
                         Ruc: prov.RUC,
                         RazonSocial: prov.razon_social,
                         NombreComercial: prov.razon_social,
-                        EstadoSunat: prov.ESTADO === 'ACTIVO' ? 'Activo' : '',
-                        Situacion: prov.CONDICION_DOMICILIO === 'HABIDO' ? 'Habido' : '',
+                        EstadoSunat: prov.estado === 'ACTIVO' ? 'Activo' : '',
+                        Situacion: prov.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
                         Direccion: prov.direccion,
                         Ubigeo: prov.ubigeo
 
                     },
                 });
 
-                await this.CargarProvincias(prov.body[0].UBIGEO.toString().substr(0, 2));
-                await this.CargarDistritos(prov.body[0].UBIGEO.toString().substr(2, 2));
+                await this.CargarProvincias(prov.ubigeo.toString().substr(0, 2));
+                await this.CargarDistritos(prov.ubigeo.toString().substr(2, 2));
                 this.setState({
                     form: {
                         ...this.state.form,

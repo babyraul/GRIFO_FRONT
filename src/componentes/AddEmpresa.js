@@ -537,13 +537,13 @@ class AddEmpresa extends React.Component {
                     RazonSocial: empresa.razon_social,
                     Direccion: empresa.direccion,
                     NombreComercial: empresa.razon_social,
-                    ContribuyenteCondicion: empresa.CONDICION_DOMICILIO || "",
-                    ContribuyenteEstado: empresa.ESTADO || "",
+                    ContribuyenteCondicion: empresa.condicion_domicilio,
+                    ContribuyenteEstado: empresa.estado,
                     codigoUbigeo: empresa.ubigeo,
                     mostrarLogos: true
                 });
                 // console.log(this.state.Ruc)
-                this.hallarUbigeo(empresa.body[0].UBIGEO)
+                this.hallarUbigeo(empresa.ubigeo)
             } else {
                 this.setState({
                     Ruc: "",
