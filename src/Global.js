@@ -320,3 +320,16 @@ export const ID_TIPO_TRANSACCION = {
 export default function dr(n) {
     return Number(decimalAdjust('round', n, -2));
 }
+
+export function doDownload(url, filename) {
+
+    fetch(url).then(function (t) {
+        return t.blob().then((b) => {
+                let a = document.createElement("a");
+                a.href = URL.createObjectURL(b);
+                a.setAttribute("download", filename);
+                a.click();
+            }
+        );
+    });
+}
