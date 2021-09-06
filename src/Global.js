@@ -318,5 +318,5 @@ export const ID_TIPO_TRANSACCION = {
 }
 
 export default function dr(n) {
-    return Number(decimalAdjust('floor', n, -2));
+    return Number(decimalAdjust('round', n, -2));
 }
