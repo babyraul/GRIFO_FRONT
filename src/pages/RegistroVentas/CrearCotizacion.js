@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    BOLETA,
+    BOLETA, calcTotal,
     calculateCotizaciones,
     decimalAdjust,
     FACTURA,
@@ -229,7 +229,7 @@ export default class CrearCotizacion extends React.Component {
         items[i].cantidad++
         items[i].Cantidad = items[i].cantidad
         FindPrecioPorMayor([], items[i])
-        items[i].total = items[i].cantidad * items[i].precioVenta;
+        items[i].total = calcTotal(item, false, 'cantidad', 'precioVenta');
         this.setState({detalles: items})
         this.montoTotalDetalle(items)
         await this.updateDetCotizacion(item)
@@ -359,7 +359,7 @@ export default class CrearCotizacion extends React.Component {
             itemFounded.cantidad++;
             itemFounded.Cantidad = itemFounded.cantidad;
             FindPrecioPorMayor([], itemFounded)
-            itemFounded.total = itemFounded.cantidad * itemFounded.precioVenta;
+            itemFounded.total = calcTotal(itemFounded, false, 'cantidad', 'precioVenta');
         } else {
             tmpDetails = detalles.map(dp => ({
                 ...dp,
@@ -560,7 +560,7 @@ export default class CrearCotizacion extends React.Component {
         newItem.precio = precio ? precio.Precio : 0
         newItem.precioVenta = precio ? precio.Precio : 0
         newItem.valorUnitario = precio ? precio.ValorUnitario : 0;
-        newItem.total = listaItems[key].cantidad * newItem.precioVenta
+        newItem.total = calcTotal({Cantidad: listaItems[key].cantidad, PrecioVenta: newItem.precioVenta})
         listaItems[key] = newItem;
 
         this.setState({detalles: listaItems})
@@ -581,7 +581,7 @@ export default class CrearCotizacion extends React.Component {
             items[i].cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(value) : value;
             items[i].Cantidad = items[i].cantidad
             FindPrecioPorMayor([], items[i])
-            items[i].total = items[i].cantidad * items[i].precioVenta
+            items[i].total = calcTotal(items[i], false, 'cantidad', 'precioVenta')
             this.setState({detalles: items});
             this.montoTotalDetalle(items);
         } else
@@ -601,7 +601,7 @@ export default class CrearCotizacion extends React.Component {
         listaItems[key].oldPrecios.push(listaItems[key].precioVenta);
         listaItems[key].precioVenta = value
         listaItems[key].valorUnitario = setValorUnitario(itemcalculo)
-        listaItems[key].total = listaItems[key].cantidad * listaItems[key].precioVenta
+        listaItems[key].total = calcTotal(listaItems[key], false, 'cantidad', 'precioVenta')
         this.setState({detalles: listaItems})
     }
 
@@ -625,7 +625,7 @@ export default class CrearCotizacion extends React.Component {
         if (items[i].cantidad > 1) {
             items[i].cantidad--
             items[i].Cantidad = items[i].cantidad
-            items[i].total = items[i].cantidad * items[i].precioVenta
+            items[i].total = calcTotal(items[i], false, 'cantidad', 'precioVenta')
 
             this.setState({detalles: items})
             this.montoTotalDetalle(items)

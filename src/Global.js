@@ -213,7 +213,7 @@ export function calcularTotales(items) {
 
     const total = baseConIgv + exonerados + inafectos + icbper;
     const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
-    const redondeo = Math.abs(total - totalRedondeado);
+    const redondeo = Math.abs((total - totalRedondeado).toFixed(6));
 
     return {
         gravados,
@@ -247,7 +247,7 @@ export function calculateCotizaciones(items) {
 
     const total = baseConIgv + exonerados + inafectos + icbper;
     const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
-    const redondeo = Math.abs(total - totalRedondeado);
+    const redondeo = Math.abs(Number(total - totalRedondeado).toFixed(6));
 
     return {
         gravados,
@@ -259,6 +259,14 @@ export function calculateCotizaciones(items) {
         totalRedondeado,
         redondeo
     }
+}
+
+export function calcTotal(item, doDiscount = false, attrCant = 'Cantidad', attrPv = 'PrecioVenta') {
+    if (item.IdGrupoClasificacionIgv === EXONERADA || item.IdGrupoClasificacionIgv === INAFECTA)
+        return item[attrCant] * item[attrPv];
+
+    const pv = dr(item[attrPv] / 1.18)
+    return Number(pv * 1.18 * item[attrCant]) - (doDiscount ? item.Descuento : 0);
 }
 
 export const NUMBER_KEYS = {
