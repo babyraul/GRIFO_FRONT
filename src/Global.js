@@ -193,9 +193,14 @@ export function getApiDniStrategies() {
     ];
 }
 
-
 export function calcularTotales(items) {
-    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0) / 1.18
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
+        .map(i => {
+            return {...i, PrecioVenta: dr(i.PrecioVenta / 1.18)}
+        })
+        .map(i => i.PrecioVenta * i.Cantidad)
+        .reduce((a, b) => a + b, 0)
+
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
@@ -221,7 +226,15 @@ export function calcularTotales(items) {
 
 export function calculateCotizaciones(items) {
     let esFree = (x) => x.Gratuito === "1" || x.Gratuito === 1 || x.Gratuito === true;
-    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0) / 1.18
+
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i))
+        .map(i => {
+            return {...i, precioVenta: dr(i.precioVenta / 1.18)}
+        })
+        .map(i => i.precioVenta * i.cantidad)
+        .reduce((a, b) => a + b, 0)
+
+
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.total).reduce((a, b) => a + b, 0);
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
@@ -291,4 +304,8 @@ export const ID_TIPO_MOV_ALMACEN = {
 
 export const ID_TIPO_TRANSACCION = {
     ID_BONIFICACION: 7
+}
+
+export default function dr(n) {
+    return Number(decimalAdjust('floor', n, -2));
 }
