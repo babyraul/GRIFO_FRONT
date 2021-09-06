@@ -204,7 +204,10 @@ export function calcularTotales(items) {
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
-    const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.Cantidad * 0.3).reduce((a, b) => a + b, 0);
+    const icbper = items
+        .filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER))
+        .map(i => i.Cantidad * 0.3)
+        .reduce((a, b) => a + b, 0);
 
     const baseConIgv = Number((gravados * 1.18).toFixed(6))
 
