@@ -164,7 +164,9 @@ class ReporteVentas extends Component {
 
             this.setState({
                 ReporteVentasRango: ReporteVentasRango.respuesta,
-                isLoading: false
+                isLoading: false,
+                totalAnulados: ReporteVentasRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: ReporteVentasRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
@@ -211,12 +213,14 @@ class ReporteVentas extends Component {
         let idSucursal = this.getIdSucursal();
         try {
             const response = await fetch(
-                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
+                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente || "0"}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
             );
             const ReporteVentasClienteRango = await response.json();
             this.setState({
                 ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
-                isLoading: false
+                isLoading: false,
+                totalAnulados: ReporteVentasClienteRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: ReporteVentasClienteRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
@@ -235,7 +239,9 @@ class ReporteVentas extends Component {
             const ReporteVentasModalidadPago = await response.json();
             this.setState({
                 ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
-                isLoading: false
+                isLoading: false,
+                totalAnulados: ReporteVentasModalidadPago.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: ReporteVentasModalidadPago.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
             await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
             return ReporteVentasModalidadPago;
