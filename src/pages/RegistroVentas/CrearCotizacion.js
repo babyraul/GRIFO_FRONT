@@ -577,7 +577,7 @@ export default class CrearCotizacion extends React.Component {
     InputCantidadDetalleChange(event, item) {
         const items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const value = isNumber(e.target.value) ? e.target.value : 1;
+        const value = isNumber(event.target.value) ? event.target.value : 1;
         if (value >= 0) {
             items[i].cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(value) : value;
             items[i].Cantidad = items[i].cantidad
