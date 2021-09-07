@@ -1378,7 +1378,7 @@ class PreVentaAdd extends React.Component {
 
         let items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const {value} = e.target;
+        const value = isNumber(e.target.value) ? e.target.value : 1;
         let variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? parseInt(value) : value;
         const Stock = await this.getStock(item, variacionStock);
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;

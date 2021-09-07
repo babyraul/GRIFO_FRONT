@@ -36,6 +36,7 @@ import {
 import Noty from "noty";
 import moment from "moment";
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
+import {isNumber} from "../../helpers/utils";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -576,7 +577,7 @@ export default class CrearCotizacion extends React.Component {
     InputCantidadDetalleChange(event, item) {
         const items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const {value} = event.target;
+        const value = isNumber(e.target.value) ? e.target.value : 1;
         if (value >= 0) {
             items[i].cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(value) : value;
             items[i].Cantidad = items[i].cantidad

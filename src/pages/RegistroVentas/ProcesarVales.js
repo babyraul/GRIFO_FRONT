@@ -53,6 +53,7 @@ import $ from "jquery";
 import DetallesProductoPreventa from "../../componentes/Preventas/DetallesProductoPreventa";
 import Noty from "noty";
 import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
+import {isNumber} from "../../helpers/utils";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -1514,7 +1515,7 @@ class ProcesarVales extends Component {
         this.setState({load: true});
         let items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const {value} = e.target;
+        const value = isNumber(e.target.value) ? e.target.value : 1;
         let variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? parseInt(value) : value;
         const _stock = await this.getStock(item, variacionStock);
         const Stock = _stock.stock
