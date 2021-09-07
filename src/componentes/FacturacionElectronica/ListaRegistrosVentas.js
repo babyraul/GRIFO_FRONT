@@ -464,8 +464,8 @@ class RegistrosVentas extends Component {
         }
     };
 
-    SucursalChange = e => {
-        this.setState({
+    SucursalChange = async e => {
+        await this.setState({
             IdSucursal: parseInt(e.target.value),
             ventas: [],
         })
@@ -579,7 +579,7 @@ class RegistrosVentas extends Component {
         this.setTablaVentasState({isLoading: true, ...params})
 
         let ventas = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.ventaService.filterVentasCe(params,
-            {idSucursal: this.state.IdSucursal, fecha: this.state.fechaBusqueda})
+            {idSucursal: this.state.IdSucursal || "0", fecha: this.state.fechaBusqueda})
 
         if (ventas) {
             this.setState({
