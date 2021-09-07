@@ -201,6 +201,10 @@ export function calcularTotales(items) {
         .map(i => i.PrecioVenta * i.Cantidad)
         .reduce((a, b) => a + b, 0)
 
+    const descuentos = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
+        .map(i => i.Descuento)
+        .reduce((a, b) => a + b, 0);
+
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
@@ -211,8 +215,9 @@ export function calcularTotales(items) {
 
     const baseConIgv = Number((gravados * 1.18).toFixed(6))
 
-    const total = baseConIgv + exonerados + inafectos + icbper;
-    const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
+    const total = baseConIgv + exonerados + inafectos + icbper - descuentos;
+    
+    const totalRedondeado = decimalAdjust('floor', total, -1);
     const redondeo = Math.abs((total - totalRedondeado).toFixed(6));
 
     return {
