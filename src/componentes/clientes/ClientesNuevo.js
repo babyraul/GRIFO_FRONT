@@ -336,13 +336,13 @@ class ClientesNuevo extends React.Component {
                                     ...this.state.form,
                                     IdTipoPersona: "1",
                                     IdTipoDocumento: "6",
-                                    NroTipoDocumento: cliente.body[0].RUC,
-                                    RazonSocial: cliente.body[0].RAZON_SOCIAL,
-                                    NombreComercial: cliente.body[0].RAZON_SOCIAL,
-                                    EstadoSunat: cliente.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
-                                    Situacion: cliente.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
-                                    Direccion: cliente.body[0].DIRECCION,
-                                    Ubigeo: cliente.body[0].UBIGEO
+                                    NroTipoDocumento: cliente.ruc,
+                                    RazonSocial: cliente.razon_social,
+                                    NombreComercial: cliente.razon_social,
+                                    EstadoSunat: cliente.estado === 'ACTIVO' ? 'Activo' : '',
+                                    Situacion: cliente.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
+                                    Direccion: cliente.direccion,
+                                    Ubigeo: cliente.ubigeo
                                 },
                             });
                             break;
