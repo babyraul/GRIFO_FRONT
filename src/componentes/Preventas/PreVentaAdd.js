@@ -639,7 +639,7 @@ class PreVentaAdd extends React.Component {
         if (itemFounded) {
             itemFounded.Cantidad++;
             FindPrecioPorMayor([], itemFounded)
-            itemFounded.Total = calcTotal(item);
+            itemFounded.Total = calcTotal(itemFounded);
             itemFounded.oldCants.push(itemFounded.Cantidad)
         } else {
             tmpDetails = detalles.map(dp => ({

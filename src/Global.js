@@ -267,11 +267,14 @@ export function calculateCotizaciones(items) {
 }
 
 export function calcTotal(item, doDiscount = false, attrCant = 'Cantidad', attrPv = 'PrecioVenta') {
+    item[attrCant] = Number(item[attrCant])
+    item[attrPv] = Number(item[attrPv])
+
     if (item.IdGrupoClasificacionIgv === EXONERADA || item.IdGrupoClasificacionIgv === INAFECTA)
         return item[attrCant] * item[attrPv];
 
     const pv = dr(item[attrPv] / 1.18)
-    return Number(pv * 1.18 * item[attrCant]) - (doDiscount ? item.Descuento : 0);
+    return (pv * 1.18 * item[attrCant]) - (doDiscount ? item.Descuento : 0);
 }
 
 export const NUMBER_KEYS = {
