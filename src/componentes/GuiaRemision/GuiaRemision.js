@@ -1130,7 +1130,7 @@ class GuiaRemision extends React.Component {
                             </div>
                         </div>
                         <div className="almacenDiv">
-                            <b className="ml-4">Descipción del Motivo de Traslado</b>
+                            <b className="ml-4">* Descipción del Motivo de Traslado</b>
                             <div className="input__Almacen">
                                 <input required
                                        name="DescripcionMotivoTraslado"

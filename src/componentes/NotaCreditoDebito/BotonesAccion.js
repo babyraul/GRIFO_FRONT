@@ -1,6 +1,6 @@
 import React from "react"
 import "./botonesaccion.css"
-import {convertStrToJson} from "../../Global";
+import {convertStrToJson, doDownload} from "../../Global";
 
 
 const BotonesAccion = (props) => {
@@ -30,6 +30,10 @@ const BotonesAccion = (props) => {
                 title="descarga xml"
                 target="_blank"
                 href={xml}
+                onClick={e => {
+                    e.preventDefault()
+                    doDownload(xml, `${data.Ruc}-${tipoDoc}-${data.SerieCD}-${data.NumeroCE.replace(/^0+/g, '')}.xml`)
+                }}
             />
             <a
                 className="btn btn-outline-success fas fa-file-archive mr-2"
