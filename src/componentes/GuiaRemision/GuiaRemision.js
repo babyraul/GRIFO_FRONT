@@ -11,13 +11,15 @@ import {BotonGuardarLetras, BotonAdd, BotonCancelar} from "../Plantillas/Botones
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
-import {BOLETA, FACTURA, NOTA_EGRESO} from "../../Global";
+import {BOLETA, DNI, FACTURA, NOTA_EGRESO, RUC} from "../../Global";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 class GuiaRemision extends React.Component {
 
     constructor(props) {
         super(props)
         this.state = {
+            destinatario: {},
             Hoy: '',
             dataSucursal: [],
             dataMotivos: {
@@ -229,13 +231,13 @@ class GuiaRemision extends React.Component {
                         this.setState({
                             Venta: Venta.respuesta[0],
                             IdRegistroVentas: Venta.respuesta[0].IdRegistroVenta,
-                            TipoDocDestinatario: Venta.respuesta[0],
+                            TipoDocDestinatario: Venta.respuesta[0].CodigoDocumentoCliente,
                             NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
                             RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
                             isLoading: false,
                             destinatarioDisabled: true,
                             numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
-                            DireccionDeLlegada: Venta.respuesta[0].DireccionCliente
+                            DireccionDeLlegada: Venta.respuesta[0].DireccionCliente,
                         })
                         // console.log(Venta)
                         await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
@@ -268,7 +270,7 @@ class GuiaRemision extends React.Component {
     CargarProvinciasLlegada = async (codreg) => {
         // console.log("codreg",codreg)
         const dataP = await this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === codreg && item.CodDistrito === "00" && item.CodProvincia != "00"
+            return item.CodRegion === codreg && item.CodDistrito === "00" && item.CodProvincia !== "00"
         });
         // console.log(dataP);
         this.setState({
@@ -356,32 +358,6 @@ class GuiaRemision extends React.Component {
         } catch (error) {
             this.setState({loading: false, error: error})
         }
-    }
-
-    ObtenerDetalleVale = async (IdVale) => {
-        fetch(`/api/vales/detalles/${IdVale}`)
-            .then(response => response.json())
-            .then(async DetallesVenta => {
-                    await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
-                    this.setState({
-                        DetallesVentaNuevo: [],
-                        DetallesVenta: DetallesVenta.respuesta,
-                        isLoading: false
-                    })
-
-                    let detReg = DetallesVenta.respuesta.map(dp => ({
-                        ...dp,
-                        Peso: 0,
-                        Observacion: ''
-                    }))
-
-                    this.setState({
-                        DetallesVentaNuevo: detReg
-                    })
-                }
-            )
-            .catch(error => this.setState({error, isLoading: false}));
-
     }
 
     handleMonthPickerChange = async (maskedValue, selectedYear, selectedMonth) => {
@@ -819,6 +795,53 @@ class GuiaRemision extends React.Component {
         // console.log(this.state.DetallesVentaNuevo)
     }
 
+    newGuiaRemision = async (e) => {
+        e.preventDefault();
+
+        const res = await fetch("/api/guiaRemision/add", {
+            method: "POST",
+            body: JSON.stringify({
+                IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
+                IdSucursal: this.state.IdSucursal,
+                FechaEmision: this.state.FechaDeEmision,
+                FechaInicioTraslado: this.state.FechaDeInicioDeTraslado,
+                IdRegistroVenta: this.state.IdRegistroVentas,
+                IdMotivoDeTraslado: this.state.IdMotivoDeTraslado,
+                DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado,
+                IdUbigeoSalida: this.state.IdUbigeoSalida,
+                Serie: this.state.Serie,
+                NumeroComprobante: this.state.NumeroComprobante,
+                DireccionSalida: this.state.DireccionDeSalida,
+                IdUbigeoLlegada: this.state.IdUbiLlegada,
+                DireccionLLegada: this.state.DireccionDeLlegada,
+                IdVehiculo: this.state.IdVehiculo,
+                IdTransportista: this.state.IdTransportista,
+                IdCoTransportista: this.state.IdCoTransportista,
+                Peso: this.state.Peso,
+                ComentarioAdicional: this.state.ComentarioAdicional,
+                numYCorrelativo: this.state.numYCorrelativoRV,
+                IdAlmacenSalida: this.state.IdAlmacen,
+                numContenedor: this.state.numContenedor || "",
+                referenceDoc: this.getDocReference(this.state.IdTipoDocumentoSunat),
+                TipoDocDestinatario: this.state.TipoDocDestinatario ?? this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
+                NumeroDocDestinatario: this.state.NumeroDocDestinatario,
+                RazonSocialDestinatario: this.state.RazonSocialDestinatario,
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json"
+            }
+        })
+
+        const data = await res.json();
+
+        if (res.ok)
+            await this.NewDetalleGuiaRemision(data.IdGuiaRemision);
+        else
+            notificarError(data.msg)
+
+    }
+
     NewDetalleGuiaRemision = async (IdGuiaRemision) => {
         this.setState({loading: true, error: null});
         try {
@@ -846,130 +869,37 @@ class GuiaRemision extends React.Component {
                         Accept: "application/json",
                         "Content-Type": "application/json"
                     }
-                })
-                    .then(res => res.json())
-                    .then(data => console.log(data))
-                    .catch(err => console.log(err));
+                }).then(res => res.json())
             })
             Notify("Guía de Remisión registrada.", "success", 1500)
+            this.props.history.push('/GuiaRemision/List')
+
         } catch (error) {
             this.setState({
                 loading: false,
                 error: error
             });
         }
-        this.props.history.push('/GuiaRemision/List')
     }
 
-    newGuiaRemision = async (e) => {
-        e.preventDefault();
-        this.setState({loading: true, error: null});
-        if (this.state.Peso <= 0) {
-            return Notify("Debe ingresar el peso total", "warning", 1500)
-        } else if (this.state.FechaDeInicioDeTraslado == '') {
-            return Notify("Debe ingresar la fecha de inicio de traslado", "warning", 1500)
-        } else {
-            if (this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4) {
-                try {
-                    fetch("/api/guiaRemision/add", {
-                        method: "POST",
-                        body: JSON.stringify({
-                            IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
-                            IdSucursal: this.state.IdSucursal,
-                            FechaEmision: this.state.FechaDeEmision,
-                            FechaInicioTraslado: this.state.FechaDeInicioDeTraslado,
-                            IdRegistroVenta: this.state.IdRegistroVentas,
-                            IdMotivoDeTraslado: this.state.IdMotivoDeTraslado,
-                            DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado,
-                            IdUbigeoSalida: this.state.IdUbigeoSalida,
-                            Serie: this.state.Serie,
-                            NumeroComprobante: this.state.NumeroComprobante,
-                            DireccionSalida: this.state.DireccionDeSalida,
-                            IdUbigeoLlegada: this.state.IdUbiLlegada,
-                            DireccionLLegada: this.state.DireccionDeLlegada,
-                            IdVehiculo: this.state.IdVehiculo,
-                            IdTransportista: this.state.IdTransportista,
-                            IdCoTransportista: this.state.IdCoTransportista,
-                            Peso: this.state.Peso,
-                            ComentarioAdicional: this.state.ComentarioAdicional,
-                            numYCorrelativo: this.state.numYCorrelativoRV,
-                            IdAlmacenSalida: this.state.IdAlmacen,
-                            numContenedor: this.state.numContenedor
-                        }),
-                        headers: {
-                            Accept: "application/json",
-                            "Content-Type": "application/json"
-                        }
-                    })
-                        .then(res => res.json())
-                        .then(async (data) => {
-                            //   console.log(data[0][0].IdGuiaRemision)
-                            this.setState({
-                                IdGuiaRemision: data[0][0].IdGuiaRemision
-                            })
-                            await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
-                        })
-                        .then(data => console.log(data))
-                        .catch(err => console.log(err));
-
-                } catch (error) {
-                    this.setState({
-                        loading: false,
-                        error: error
-                    });
-                }
-            } else if (this.state.IdTipoDocumentoSunat == 1) {
-                try {
-                    fetch("/api/guiaRemision/add", {
-                        method: "POST",
-                        body: JSON.stringify({
-                            IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
-                            IdSucursal: this.state.IdSucursal,
-                            FechaEmision: this.state.FechaDeEmision,
-                            FechaInicioTraslado: this.state.FechaDeInicioDeTraslado,
-                            IdVale: this.state.IdVales,
-                            IdMotivoDeTraslado: this.state.IdMotivoDeTraslado,
-                            DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado,
-                            IdUbigeoSalida: this.state.IdUbigeoSalida,
-                            Serie: this.state.Serie,
-                            NumeroComprobante: this.state.NumeroComprobante,
-                            DireccionSalida: this.state.DireccionDeSalida,
-                            IdUbigeoLlegada: this.state.IdUbiLlegada,
-                            DireccionLLegada: this.state.DireccionDeLlegada,
-                            IdVehiculo: this.state.IdVehiculo,
-                            IdTransportista: this.state.IdTransportista,
-                            IdCoTransportista: this.state.IdCoTransportista,
-                            Peso: this.state.Peso,
-                            ComentarioAdicional: this.state.ComentarioAdicional,
-                            numYCorrelativo: this.state.numYCorrelativoRV,
-                            IdAlmacenSalida: this.state.IdAlmacen,
-                            numContenedor: this.state.numContenedor
-                        }),
-                        headers: {
-                            Accept: "application/json",
-                            "Content-Type": "application/json"
-                        }
-                    })
-                        .then(res => res.json())
-                        .then(async (data) => {
-                            //   console.log(data[0][0].IdGuiaRemision)
-                            this.setState({
-                                IdGuiaRemision: data[0][0].IdGuiaRemision
-                            })
-                            await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
-                        })
-                        .then(data => console.log(data))
-                        .catch(err => console.log(err));
-
-                } catch (error) {
-                    this.setState({
-                        loading: false,
-                        error: error
-                    });
-                }
+    getDocReference(tipoDoc) {
+        if (this.isVenta(tipoDoc))
+            return {
+                table: "RegistroVentas",
+                pk: "IdRegistroVenta",
+                value: this.state.IdRegistroVentas
             }
+        if (String(tipoDoc) === String(NOTA_EGRESO))
+            return {
+                table: "MovimientosAlmacen",
+                pk: "IdMovimientoAlmacen",
+                value: this.state.IdRegistroVentas
+            }
+        return {};
+    }
 
-        }
+    isVenta(tipoDoc) {
+        return String(tipoDoc) === String(BOLETA) || String(tipoDoc) === String(FACTURA);
     }
 
     async onSaveVehiculo(data) {
@@ -1000,24 +930,24 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">Ruc</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="Ruc"
-                                       className="input__linea"
-                                       disabled
-                                       type="text"
-                                       value={this.state.Ruc}
+                                <input
+                                    name="Ruc"
+                                    className="input__linea"
+                                    disabled
+                                    type="text"
+                                    value={this.state.Ruc}
                                 />
                             </div>
                         </div>
                         <div className="almacenDiv">
                             <b className="ml-4">Razón Social</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="RazonSocial"
-                                       className="input__linea "
-                                       disabled
-                                       type="text"
-                                       value={this.state.RazonSocial}
+                                <input
+                                    name="RazonSocial"
+                                    className="input__linea "
+                                    disabled
+                                    type="text"
+                                    value={this.state.RazonSocial}
                                 />
                             </div>
                         </div>
@@ -1025,24 +955,24 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">Sucursal</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="Sucursal"
-                                       className="input__linea"
-                                       disabled
-                                       type="text"
-                                       value={this.state.Sucursal}
+                                <input
+                                    name="Sucursal"
+                                    className="input__linea"
+                                    disabled
+                                    type="text"
+                                    value={this.state.Sucursal}
                                 />
                             </div>
                         </div>
                         <div className="almacenDiv">
                             <b className="ml-4">Dirección</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="Direccion"
-                                       className="input__linea"
-                                       disabled
-                                       type="text"
-                                       value={this.state.Direccion}
+                                <input
+                                    name="Direccion"
+                                    className="input__linea"
+                                    disabled
+                                    type="text"
+                                    value={this.state.Direccion}
                                 />
                             </div>
                         </div>
@@ -1051,7 +981,7 @@ class GuiaRemision extends React.Component {
                             <b className="ml-4">Fecha de Emisión </b>
                             <div className="input__Almacen">
                                 <input
-                                    required
+
                                     disabled
                                     name="FechaDeEmision"
                                     onChange={this.handleChangeUnicos}
@@ -1065,7 +995,7 @@ class GuiaRemision extends React.Component {
                             <b className="ml-4">*Fecha de Inicio de Traslado</b>
                             <div className="input__Almacen">
                                 <input
-                                    required
+
                                     name="FechaDeInicioDeTraslado"
                                     onChange={this.handleChangeUnicos}
                                     className="input__linea"
@@ -1106,11 +1036,11 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">*Motivo de Traslado</b>
                             <div className="input__Almacen">
-                                <select required
-                                        name="IdMotivoDeTraslado"
-                                        className="input__linea"
-                                        value={this.state.IdMotivoDeTraslado}
-                                        onChange={this.handleChangeUnicos}>{
+                                <select
+                                    name="IdMotivoDeTraslado"
+                                    className="input__linea"
+                                    value={this.state.IdMotivoDeTraslado}
+                                    onChange={this.handleChangeUnicos}>{
                                     this.state.dataMotivos.Motivos.map((obj) => {
                                         return <option key={obj.IdMotivoDeTraslado}
                                                        value={obj.IdMotivoDeTraslado}>{obj.Nombre}</option>
@@ -1121,12 +1051,12 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">* Descipción del Motivo de Traslado</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="DescripcionMotivoTraslado"
-                                       className="input__linea"
-                                       type="text"
-                                       value={this.state.DescripcionMotivoTraslado}
-                                       onChange={this.handleChangeUnicos}
+                                <input
+                                    name="DescripcionMotivoTraslado"
+                                    className="input__linea"
+                                    type="text"
+                                    value={this.state.DescripcionMotivoTraslado}
+                                    onChange={this.handleChangeUnicos}
                                 />
                             </div>
                         </div>
@@ -1147,7 +1077,7 @@ class GuiaRemision extends React.Component {
                             <b className="ml-4">Ubigeo de Salida</b>
                             <div className="input__Almacen col-8">
                                 <select
-                                    required
+
                                     disabled
                                     className="input__linea col-4"
                                     name="RegionSalida"
@@ -1161,7 +1091,7 @@ class GuiaRemision extends React.Component {
                                     }
                                 </select>
                                 <select
-                                    required
+
                                     disabled
                                     className="input__linea col-4"
                                     name="ProvinciaSalida"
@@ -1175,7 +1105,7 @@ class GuiaRemision extends React.Component {
                                     }
                                 </select>
                                 <select
-                                    required
+
                                     disabled
                                     className="input__linea col-4"
                                     name="DistritoSalida"
@@ -1193,13 +1123,13 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">Dirección de Salida</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="DireccionDeSalida"
-                                       className="input__linea"
-                                       type="text"
-                                       value={this.state.DireccionDeSalida}
-                                       onChange={this.handleChangeUnicos}
-                                       disabled
+                                <input
+                                    name="DireccionDeSalida"
+                                    className="input__linea"
+                                    type="text"
+                                    value={this.state.DireccionDeSalida}
+                                    onChange={this.handleChangeUnicos}
+                                    disabled
                                 />
                             </div>
                         </div>
@@ -1210,33 +1140,33 @@ class GuiaRemision extends React.Component {
                             <b className="ml-4">*Número de Documento</b>
                             <div className="input__Almacen">
 
-                                <input required
-                                       disabled={this.state.destinatarioDisabled}
-                                       name="NumeroDocDestinatario"
-                                       className="input__linea"
-                                       type="text"
-                                       value={this.state.NumeroDocDestinatario}
-                                       onChange={this.handleChangeUnicos}
+                                <input
+                                    disabled={this.state.destinatarioDisabled}
+                                    name="NumeroDocDestinatario"
+                                    className="input__linea"
+                                    type="text"
+                                    value={this.state.NumeroDocDestinatario}
+                                    onChange={this.handleChangeUnicos}
                                 />
                             </div>
                         </div>
                         <div className="almacenDiv">
                             <b className="ml-4">*Apellidos y nombres o razón social</b>
                             <div className="input__Almacen">
-                                <input required
-                                       disabled={this.state.destinatarioDisabled}
-                                       name="RazonSocialDestinatario"
-                                       className="input__linea"
-                                       type="text"
-                                       value={this.state.RazonSocialDestinatario}
-                                       onChange={this.handleChangeUnicos}
+                                <input
+                                    disabled={this.state.destinatarioDisabled}
+                                    name="RazonSocialDestinatario"
+                                    className="input__linea"
+                                    type="text"
+                                    value={this.state.RazonSocialDestinatario}
+                                    onChange={this.handleChangeUnicos}
                                 />
                             </div>
                         </div>
                         <div className="almacenDiv">
                             <b className="ml-4">*Ubigeo de Llegada</b>
                             <div className="input__Almacen col-8">
-                                <select required onChange={this.handleChangeRegionLlegada}
+                                <select onChange={this.handleChangeRegionLlegada}
                                         className="input__linea col-4" name="RegionLlegada"
                                         value={this.state.RegionLlegada}>
                                     <option value={null}>Selecccione región</option>
@@ -1247,7 +1177,7 @@ class GuiaRemision extends React.Component {
                                         })
                                     }
                                 </select>
-                                <select required onChange={this.handleChangeProvinciaLlegada}
+                                <select onChange={this.handleChangeProvinciaLlegada}
                                         className="input__linea col-4" name="ProvinciaLlegada"
                                         value={this.state.ProvinciaLlegada}>
                                     <option value={null}>Selecccione provincia</option>
@@ -1258,7 +1188,7 @@ class GuiaRemision extends React.Component {
                                         })
                                     }
                                 </select>
-                                <select required onChange={this.handleChangeDistritoLlegada}
+                                <select onChange={this.handleChangeDistritoLlegada}
                                         className="input__linea col-4" name="DistritoLlegada"
                                         value={this.state.DistritoLlegada}>
                                     <option value={null}>Selecccione distrito</option>
@@ -1274,12 +1204,12 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">*Dirección de Llegada</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="DireccionDeLlegada"
-                                       className="input__linea"
-                                       type="text"
-                                       value={this.state.DireccionDeLlegada}
-                                       onChange={this.handleChangeUnicos}
+                                <input
+                                    name="DireccionDeLlegada"
+                                    className="input__linea"
+                                    type="text"
+                                    value={this.state.DireccionDeLlegada}
+                                    onChange={this.handleChangeUnicos}
                                 />
                             </div>
                         </div>
@@ -1297,7 +1227,7 @@ class GuiaRemision extends React.Component {
                                     options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
                                     className="select-search-box"
                                     placeholder="Seleccionar Vehiculo"
-                                    required
+
                                 />
                                 <button onClick={() => this.setState({isOpenModalVehiculo: true})}
                                         style={{height: "50px"}} className="ml-2 mr-2 boton__verdeClaro"
@@ -1317,7 +1247,7 @@ class GuiaRemision extends React.Component {
                                     options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
                                     className="select-search-box"
                                     placeholder="Seleccionar Piloto"
-                                    required
+
                                 />
 
                                 <button onClick={() => this.setState({isOpenModalTrans: true})}
@@ -1386,7 +1316,7 @@ class GuiaRemision extends React.Component {
                                        name="Peso"
                                        className="input__linea col-2"
                                        value={this.state.Peso}
-                                       required
+
                                        disabled
                                 />
                             </div>
@@ -1436,24 +1366,24 @@ class GuiaRemision extends React.Component {
                         <div className="almacenDiv">
                             <b className="ml-4">Comentarios</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="ComentarioAdicional"
-                                       className="input__linea col-10"
-                                       type="text"
-                                       value={this.state.ComentarioAdicional}
-                                       onChange={this.handleChangeUnicos}
+                                <input
+                                    name="ComentarioAdicional"
+                                    className="input__linea col-10"
+                                    type="text"
+                                    value={this.state.ComentarioAdicional}
+                                    onChange={this.handleChangeUnicos}
                                 />
                             </div>
                         </div>
                         <div className="almacenDiv">
                             <b className="ml-4">Número de contenedor (solo si es importación)</b>
                             <div className="input__Almacen">
-                                <input required
-                                       name="ComentarioAdicional"
-                                       className="input__linea col-10"
-                                       type="text"
-                                       value={this.state.numContenedor}
-                                       onChange={e => this.setState({numContenedor: e.target.value})}
+                                <input
+                                    name="ComentarioAdicional"
+                                    className="input__linea col-10"
+                                    type="text"
+                                    value={this.state.numContenedor}
+                                    onChange={e => this.setState({numContenedor: e.target.value})}
                                 />
                             </div>
                         </div>
