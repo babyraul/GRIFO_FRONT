@@ -578,11 +578,9 @@ class GuiaRemision extends React.Component {
     };
 
     handleChangeUnicos = (e) => {
-        // console.log(this.state.DetallesVentaNuevo)
         this.setState({
             [e.target.name]: e.target.value,
         });
-        // console.log(e.target.name, e.target.value)
     };
 
     handleVehiculoChange(e) {
