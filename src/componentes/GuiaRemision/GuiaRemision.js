@@ -887,13 +887,15 @@ class GuiaRemision extends React.Component {
             return {
                 table: "RegistroVentas",
                 pk: "IdRegistroVenta",
-                value: this.state.IdRegistroVentas
+                value: this.state.IdRegistroVentas,
+                tipoDocAttr: "IdTipoComprobante"
             }
         if (String(tipoDoc) === String(NOTA_EGRESO))
             return {
                 table: "MovimientosAlmacen",
                 pk: "IdMovimientoAlmacen",
-                value: this.state.IdRegistroVentas
+                value: this.state.IdRegistroVentas,
+                tipoDocAttr: "IdTipoDocumentoSunat"
             }
         return {};
     }
