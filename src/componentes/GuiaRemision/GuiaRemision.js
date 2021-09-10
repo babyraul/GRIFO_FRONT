@@ -11,6 +11,7 @@ import {BotonGuardarLetras, BotonAdd, BotonCancelar} from "../Plantillas/Botones
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
+import {BOLETA, FACTURA, NOTA_EGRESO} from "../../Global";
 
 class GuiaRemision extends React.Component {
 
@@ -106,7 +107,6 @@ class GuiaRemision extends React.Component {
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
         this.gerRegistrosVentaPorTurnos = this.gerRegistrosVentaPorTurnos.bind(this)
         this.obtenerRV = this.obtenerRV.bind(this)
-        this.obtenerV = this.obtenerV.bind(this)
         this.getUbigeoByCodigoUbigeo = this.getUbigeoByCodigoUbigeo.bind(this)
         this.cargarUbigeoAlmacen = this.cargarUbigeoAlmacen.bind(this)
         this.onSaveVehiculo = this.onSaveVehiculo.bind(this)
@@ -165,23 +165,19 @@ class GuiaRemision extends React.Component {
             IdTipoDocumentoSunat: e.value,
         })
 
-        if (String(e.value) === "2" || String(e.value) === "4")
+        if (String(e.value) === String(BOLETA) || String(e.value) === String(FACTURA))
             await this.gerRegistrosVentaPorTurnos(this.state.Mes, this.state.Year);
-        else if (String(e.value) === "1")
-            await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
+        else if (String(e.value) === String(NOTA_EGRESO))
+            await this.getNotasEgreso(this.state.Mes, this.state.Year, e.value);
 
     }
 
-    gerValesPorTurnos = async (Mes, Year) => {
-        await fetch(`/api/guiaRemision/Vlista/${Mes + 1}/${Year}`)
-            .then(response => response.json())
-            .then(ventas => {
-                    this.setState({
-                        ventas: ventas.respuesta
-                    })
-                }
-            )
-            .catch(error => this.setState({error, isLoading: false}));
+    async getNotasEgreso(month, year, tipoDoc) {
+        const res = await fetch(`/api/guiaRemision/notas?month=${month}&year=${year}&tipoDoc=${tipoDoc}`);
+        const dataRes = await res.json();
+        this.setState({
+            ventas: dataRes
+        })
     }
 
     ListaTipoDocSunat = (TipoDocumentoSunat) => {
@@ -210,67 +206,47 @@ class GuiaRemision extends React.Component {
         }
     }
 
-    obtenerRV = (IdRegistroVentas) => {
+    obtenerRV = (IdRegistroVentas, data) => {
         // console.log(IdRegistroVentas)
         this.handleOnCloseModal()
-        this.ObtenerVenta(IdRegistroVentas)
-        this.ObtenerDetalleVenta(IdRegistroVentas)
+        this.ObtenerVenta(IdRegistroVentas, data)
+        this.ObtenerDetalleVenta(IdRegistroVentas, data)
     }
 
-    obtenerV = (IdVales) => {
-        // console.log(IdVales)
-        this.handleOnCloseModal()
-        this.ObtenerVale(IdVales)
-        this.ObtenerDetalleVale(IdVales)
-    }
-
-    ObtenerVale = async (IdVales) => {
-        await fetch(`/api/vales/get/${IdVales}`)
-            .then(response => response.json())
-            .then(async Venta => {
-                    // console.log(Venta)
-                    this.setState({
-                        Venta: Venta.respuesta[0],
-                        IdVales: Venta.respuesta[0].IdVale,
-                        TipoDocDestinatario: Venta.respuesta[0],
-                        NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                        RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
-                        isLoading: false,
-                        destinatarioDisabled: true,
-                        numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
-                        DireccionDeLlegada: Venta.respuesta[0].DireccionCliente
-                    })
-                    await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
-                    // console.log(this.state.numYCorrelativoRV)
-                }
-            )
-            .catch(error => this.setState({error, isLoading: false}));
-    }
-
-    ObtenerVenta = async (IdRegistroVentas) => {
-        await fetch(`/api/ventas/get/${IdRegistroVentas}`)
-            .then(response => response.json())
-            .then(async Venta => {
-                    this.setState({
-                        Venta: Venta.respuesta[0],
-                        IdRegistroVentas: Venta.respuesta[0].IdRegistroVenta,
-                        TipoDocDestinatario: Venta.respuesta[0],
-                        NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                        RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
-                        isLoading: false,
-                        destinatarioDisabled: true,
-                        numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
-                        DireccionDeLlegada: Venta.respuesta[0].DireccionCliente
-                    })
-                    // console.log(Venta)
-                    await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
-                }
-            )
-            .catch(error => this.setState({error, isLoading: false}));
+    ObtenerVenta = async (IdRegistroVentas, data) => {
+        if (String(this.state.IdTipoDocumentoSunat) === String(NOTA_EGRESO)) {
+            await this.setState({
+                Venta: data,
+                IdRegistroVentas: data.IdRegistroVenta,
+                isLoading: false,
+                destinatarioDisabled: false,
+                numYCorrelativoRV: data.numSerie
+            })
+        } else if (String(this.state.IdTipoDocumentoSunat) === String(BOLETA) || String(this.state.IdTipoDocumentoSunat) === String(FACTURA)) {
+            await fetch(`/api/ventas/get/${IdRegistroVentas}`)
+                .then(response => response.json())
+                .then(async Venta => {
+                        this.setState({
+                            Venta: Venta.respuesta[0],
+                            IdRegistroVentas: Venta.respuesta[0].IdRegistroVenta,
+                            TipoDocDestinatario: Venta.respuesta[0],
+                            NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
+                            RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
+                            isLoading: false,
+                            destinatarioDisabled: true,
+                            numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
+                            DireccionDeLlegada: Venta.respuesta[0].DireccionCliente
+                        })
+                        // console.log(Venta)
+                        await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
+                    }
+                )
+                .catch(error => this.setState({error, isLoading: false}));
+        }
     }
 
     getUbigeoByCodigoUbigeo = async (Ubigeo) => {
-        const UbigeoLlegada = await this.state.dataUbigeos.results.filter((item) => {
+        const UbigeoLlegada = this.state.dataUbigeos.results.filter((item) => {
             return item.Ubigeo === Ubigeo
         });
         // console.log(UbigeoLlegada[0].IdUbigeo)
@@ -320,32 +296,49 @@ class GuiaRemision extends React.Component {
         });
     };
 
-    ObtenerDetalleVenta = async (IdRegistroVentas) => {
-        fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
-            .then(response => response.json())
-            .then(async DetallesVenta => {
-                    console.log(DetallesVenta)
-                    await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
-                    //Debo mandarlo al back para que el mysql pueda traer el IdAlmacn, guardarlo y actualizar el ubigeo copiarlo abajo en detalle vale
-                    // ok bro, pero no vuelvas a comentar
-                    this.setState({
-                        DetallesVentaNuevo: [],
-                        DetallesVenta: DetallesVenta.respuesta,
-                        isLoading: false
-                    })
+    ObtenerDetalleVenta = async (IdRegistroVentas, data) => {
 
-                    let detReg = DetallesVenta.respuesta.map(dp => ({
-                        ...dp,
-                        Peso: 0,
-                        Observacion: ''
-                    }))
+        if (String(this.state.IdTipoDocumentoSunat) === String(NOTA_EGRESO)) {
+            const res = await fetch(`/api/movimientosAlmacen/detallemovimiento/list/${IdRegistroVentas}`)
+            const resData = await res.json();
+            const movs = resData[1];
 
-                    this.setState({
-                        DetallesVentaNuevo: detReg
-                    })
-                }
-            )
-            .catch(error => this.setState({error, isLoading: false}));
+            await this.cargarUbigeoAlmacen(data.IdAlmacen)
+
+            this.setState({
+                DetallesVentaNuevo: movs.map(m => {
+                    return {...m, Peso: 0, Observacion: ''}
+                }),
+                IdAlmacen: data.IdAlmacen
+            })
+
+        } else if (String(this.state.IdTipoDocumentoSunat) === String(BOLETA) || String(this.state.IdTipoDocumentoSunat) === String(FACTURA)) {
+            fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
+                .then(response => response.json())
+                .then(async DetallesVenta => {
+
+                        await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
+
+                        this.setState({
+                            DetallesVentaNuevo: [],
+                            DetallesVenta: DetallesVenta.respuesta,
+                            isLoading: false
+                        })
+
+                        let detReg = DetallesVenta.respuesta.map(dp => ({
+                            ...dp,
+                            Peso: 0,
+                            Observacion: ''
+                        }))
+
+                        this.setState({
+                            DetallesVentaNuevo: detReg
+                        })
+                    }
+                )
+                .catch(error => this.setState({error, isLoading: false}));
+        }
+
 
     }
 
@@ -353,9 +346,6 @@ class GuiaRemision extends React.Component {
         try {
             const response = await fetch(`/api/guiaRemision/AlmacenPorStock/${IdStock}`);
             const data = await response.json();
-
-            // console.log(data.Almacen[0].IdAlmacen)
-            // await this.obtenerAlmacenDelDocumento(data.Almacen[0].IdAlmacen)
 
             this.setState({
                 // loading: false,
@@ -399,13 +389,12 @@ class GuiaRemision extends React.Component {
             Year: selectedYear,
             Mes: selectedMonth
         });
-        // console.log(selectedYear, selectedMonth)
-        if (this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4) {
+        if (String(this.state.IdTipoDocumentoSunat) === String(FACTURA) ||
+            String(this.state.IdTipoDocumentoSunat) === String(BOLETA)) {
             await this.gerRegistrosVentaPorTurnos(selectedMonth, selectedYear);
-        } else if (this.state.IdTipoDocumentoSunat == 1) {
-            await this.gerValesPorTurnos(selectedMonth, selectedYear);
+        } else if (String(this.state.IdTipoDocumentoSunat) === String(NOTA_EGRESO)) {
+            await this.getNotasEgreso(selectedMonth, selectedYear, NOTA_EGRESO);
         }
-
     }
 
     gerRegistrosVentaPorTurnos = async (Mes, Year) => {
@@ -753,10 +742,10 @@ class GuiaRemision extends React.Component {
     }
 
     async handleOpenModal() {
-        // await this.gerRegistrosVentaPorTurnos(this.state.Mes, this.state.Year);
         if (this.state.IdTipoDocumentoSunat === null || this.state.IdTipoDocumentoSunat === '') {
             return Notify("Debes seleccionar primero un tipo de documento de origen", "warning", 2000)
         } else {
+
             this.setState({
                 statusModal: true
             });
@@ -1215,16 +1204,11 @@ class GuiaRemision extends React.Component {
                             </div>
                         </div>
                         <div className="row form-group col-12">
-                            <b className="ml-4">DESTINATARIO</b>
+                            <b className="ml-4">*DESTINATARIO</b>
                         </div>
                         <div className="almacenDiv">
-                            <b className="ml-4">Número de Documento</b>
+                            <b className="ml-4">*Número de Documento</b>
                             <div className="input__Almacen">
-                                {/* <label className="col-2" >Tipo de Documento</label>
-                                                <select className="btn btn-outline-dark dropdown-toggle col-3" name="TipoDocDestinatario" onChange={this.handleChangeUnicos} aria-haspopup="true" aria-expanded="false" >
-                                                    <option value="RUC" defaultValue>RUC</option>
-                                                    <option value="DNI">DNI</option>
-                                                </select> */}
 
                                 <input required
                                        disabled={this.state.destinatarioDisabled}
@@ -1237,7 +1221,7 @@ class GuiaRemision extends React.Component {
                             </div>
                         </div>
                         <div className="almacenDiv">
-                            <b className="ml-4">Apellidos y nombres o razón social</b>
+                            <b className="ml-4">*Apellidos y nombres o razón social</b>
                             <div className="input__Almacen">
                                 <input required
                                        disabled={this.state.destinatarioDisabled}
@@ -1382,14 +1366,14 @@ class GuiaRemision extends React.Component {
                         <Modal
                             isOpen={this.state.statusModal}
                             onClose={this.handleOnCloseModal}
-                            title="VENTAS"
+                            title="Datos"
                         >
                             <RegistroVentaList
                                 state={this.state}
                                 handleMonthPickerChange={this.handleMonthPickerChange}
                                 obtenerRV={this.obtenerRV}
-                                obtenerV={this.obtenerV}
                             />
+
                         </Modal>
                         <div className="row form-group col-12">
                             <b className="col-2">PRODUCTOS</b>
@@ -1447,129 +1431,6 @@ class GuiaRemision extends React.Component {
                                     })}
                                     </tbody>
                                 </table>
-                                {/* <ReactTable
-                                                    id="table-productos-venta"
-                                                    data={this.state.DetallesVentaNuevo}
-                                                    filterable
-                                                    defaultFilterMethod={(filter, row) =>
-                                                    String(row[filter.id]) === filter.value
-                                                    }
-                                                    columns={[
-                                                    {
-                                                        columns: [
-                                                        {
-                                                            Header: "Cantidad",
-                                                            id: "Cantidad",
-                                                            accessor: d => d.Cantidad,
-                                                            filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
-                                                            filterAll: true
-                                                        },
-                                                        {
-                                                            Header: "Nombre Producto",
-                                                            id: "NombreProducto",
-                                                            accessor: d => d.NombreProducto,
-                                                            filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {
-                                                                keys: ["NombreProducto"]
-                                                            }),
-                                                            filterAll: true
-                                                        },
-                                                        {
-                                                            Header: "Precio",
-                                                            id: "PrecioVenta",
-                                                            accessor: d =>
-                                                            d.PrecioVenta.toLocaleString("en", {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2
-                                                            }),
-                                                            filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {
-                                                                keys: ["PrecioVenta"]
-                                                            }),
-                                                            style: {
-                                                            textAlign: "right"
-                                                            },
-                                                            filterAll: true
-                                                        },
-                                                        {
-                                                            Header: "Importe",
-                                                            id: "Importe",
-                                                            accessor: d =>
-                                                            d.Importe.toLocaleString("en", {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2
-                                                            }),
-                                                            filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {
-                                                                keys: ["Importe"]
-                                                            }),
-                                                            style: {
-                                                            textAlign: "right"
-                                                            },
-                                                            filterAll: true
-                                                        },
-                                                        {
-                                                            Header: "Peso",
-                                                            id: "Peso",
-                                                            accessor: d => d.Peso,
-                                                            filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {
-                                                                keys: ["Peso"]
-                                                            }),
-                                                            Cell: f => {
-                                                                return (
-                                                                  <div align="center">
-                                                                    <input
-                                                                        type="text"
-                                                                        name="Peso"
-                                                                        value={f.original.Peso}
-                                                                        onChange={(e) => this.handleChangePeso(
-                                                                            e,f
-                                                                      )}
-
-                                                                    >
-
-                                                                    </input>
-                                                                  </div>
-                                                                );
-                                                            },
-                                                            style: {
-                                                            textAlign: "right"
-                                                            },
-                                                            filterAll: true
-                                                        },
-                                                        {
-                                                            Header: "Observacion",
-                                                            id: "Observacion",
-                                                            accessor: d =>
-                                                            d.Observacion.toLocaleString("en", {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2
-                                                            }),
-                                                            filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {
-                                                                keys: ["Observacion"]
-                                                            }),
-                                                            style: {
-                                                            textAlign: "right"
-                                                            },
-                                                            filterAll: true
-                                                        }
-                                                        ]
-                                                    }
-                                                    ]}
-                                                    defaultPageSize={5}
-                                                    className="-striped -highlight"
-                                                    previousText="Anterior"
-                                                    nextText="Siguiente"
-                                                    noDataText="No se encontraron registros"
-                                                    loadingText="Cargando..."
-                                                    ofText="de"
-                                                    rowsText="filas"
-                                                    pageText="Página"
-                                                    pageSizeOptions={[5,10, 20, 25, 50, 100]}
-                                                /> */}
                             </div>
                         </div>
                         <div className="almacenDiv">
