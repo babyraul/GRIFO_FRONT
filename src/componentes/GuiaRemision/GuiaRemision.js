@@ -1083,8 +1083,8 @@ class GuiaRemision extends React.Component {
                                     disabled
                                     className="input__linea col-4"
                                     name="RegionSalida"
-                                    value={this.state.RegionSalida}>
-                                    <option value={null}>Selecccione región</option>
+                                    value={this.state.RegionSalida || ""}>
+                                    <option value={""}>Selecccione región</option>
                                     {
                                         this.state.dataregSalida.map((item) => {
                                             return <option key={item.IdUbigeo}
@@ -1097,8 +1097,8 @@ class GuiaRemision extends React.Component {
                                     disabled
                                     className="input__linea col-4"
                                     name="ProvinciaSalida"
-                                    value={this.state.ProvinciaSalida}>
-                                    <option value={null}>Selecccione provincia</option>
+                                    value={this.state.ProvinciaSalida || ""}>
+                                    <option value={""}>Selecccione provincia</option>
                                     {
                                         this.state.dataprovSalida.map((item) => {
                                             return <option key={item.IdUbigeo}
@@ -1107,12 +1107,11 @@ class GuiaRemision extends React.Component {
                                     }
                                 </select>
                                 <select
-
                                     disabled
                                     className="input__linea col-4"
                                     name="DistritoSalida"
-                                    value={this.state.DistritoSalida}>
-                                    <option value={null}>Selecccione distrito</option>
+                                    value={this.state.DistritoSalida || ""}>
+                                    <option value={""}>Selecccione distrito</option>
                                     {
                                         this.state.datadistSalida.map((item) => {
                                             return <option key={item.IdUbigeo}
@@ -1181,8 +1180,8 @@ class GuiaRemision extends React.Component {
                                 </select>
                                 <select onChange={this.handleChangeProvinciaLlegada}
                                         className="input__linea col-4" name="ProvinciaLlegada"
-                                        value={this.state.ProvinciaLlegada}>
-                                    <option value={null}>Selecccione provincia</option>
+                                        value={this.state.ProvinciaLlegada || ""}>
+                                    <option value={""}>Selecccione provincia</option>
                                     {
                                         this.state.dataprovLlegada.map((item) => {
                                             return <option key={item.IdUbigeo}
@@ -1384,7 +1383,7 @@ class GuiaRemision extends React.Component {
                                     name="ComentarioAdicional"
                                     className="input__linea col-10"
                                     type="text"
-                                    value={this.state.numContenedor}
+                                    value={this.state.numContenedor || ""}
                                     onChange={e => this.setState({numContenedor: e.target.value})}
                                 />
                             </div>
