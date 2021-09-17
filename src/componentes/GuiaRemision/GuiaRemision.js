@@ -821,7 +821,7 @@ class GuiaRemision extends React.Component {
                 IdAlmacenSalida: this.state.IdAlmacen,
                 numContenedor: this.state.numContenedor || "",
                 referenceDoc: this.getDocReference(this.state.IdTipoDocumentoSunat),
-                TipoDocDestinatario: this.state.TipoDocDestinatario ?? this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
+                TipoDocDestinatario: this.state.TipoDocDestinatario && this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
                 NumeroDocDestinatario: this.state.NumeroDocDestinatario,
                 RazonSocialDestinatario: this.state.RazonSocialDestinatario,
             }),
