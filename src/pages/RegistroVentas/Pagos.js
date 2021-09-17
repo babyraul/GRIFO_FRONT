@@ -488,6 +488,10 @@ class Pagos extends Component {
                 })
                 const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
+                ventacalculada.Items = this.state.detallePreventa.map(d => {
+                    return {...d, Total: d.Total}
+                })
+
                 await this.registrarVenta(ventacalculada);
 
                 this.setState({isLoading: false, hasPayed: true})
