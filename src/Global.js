@@ -16,6 +16,7 @@ export const FACTURA = 2;
 export const BOLETA = 4;
 export const VALE = 1;
 export const NOTA_DE_CREDITO = 8;
+export const NOTA_EGRESO = 53;
 
 //TIPOS PAGO
 export const EFECTIVO = 1;
@@ -216,7 +217,7 @@ export function calcularTotales(items) {
     const baseConIgv = Number((gravados * 1.18).toFixed(6))
 
     const total = baseConIgv + exonerados + inafectos + icbper - descuentos;
-    
+
     const totalRedondeado = decimalAdjust('floor', total, -1);
     const redondeo = Math.abs((total - totalRedondeado).toFixed(6));
 

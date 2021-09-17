@@ -11,8 +11,8 @@ import PageLoading from '../PageLoading';
 
 class GuiaRemisionEdit extends React.Component {
 
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             dataSucursal: [],
             dataMotivos: {

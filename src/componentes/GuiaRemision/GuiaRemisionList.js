@@ -226,11 +226,13 @@ class Empresas extends React.Component {
         let logoP = await loadLogoByRUC(this.state.dataSucursal[0].Ruc, "logo", this.state.extImg);
         let logo = await logoP;
 
-        const nombreArchivo = this.state.dataGuia.GuiaRemision[0].SerieGR + "-" + this.state.dataGuia.GuiaRemision[0].NumeroComprobanteGR;
+        const guia = this.state.dataGuia.guia;
+
+        const nombreArchivo = guia.SerieGR + "-" + guia.NumeroComprobanteGR;
         let seNum = nombreArchivo.slice(1, -8)
         // console.log(seNum)
 
-        JsBarcode("#barcode", `${seNum + this.state.dataGuia.GuiaRemision[0].NumeroComprobanteGR}`, {
+        JsBarcode("#barcode", `${seNum + guia.NumeroComprobanteGR}`, {
             format: "itf",
         });
         const codBar = document.querySelector('img#barcode');
@@ -261,7 +263,7 @@ class Empresas extends React.Component {
         doc.setFontType("bold");
         doc.setFontSize(14);
         doc.text(
-            `     ${this.state.dataGuia.GuiaRemision[0].SerieGR.toUpperCase() + " - Nº " + this.state.dataGuia.GuiaRemision[0].NumeroComprobanteGR}`,
+            `     ${guia.SerieGR.toUpperCase() + " - Nº " + guia.NumeroComprobanteGR}`,
             141,
             27
         );
@@ -300,7 +302,7 @@ class Empresas extends React.Component {
             EmpresaTittleStyle,
             0
         );
-        EmpresaTittleSection.write(`${moment(this.state.dataGuia.GuiaRemision[0].FechaEmision).format("DD/MM/YYYY")}                                        ${moment(this.state.dataGuia.GuiaRemision[0].FechaInicioTraslado).format("DD/MM/YYYY")}`, EmpresaTittleStyle);
+        EmpresaTittleSection.write(`${moment(guia.FechaEmision).format("DD/MM/YYYY")}                                        ${moment(guia.FechaInicioTraslado).format("DD/MM/YYYY")}`, EmpresaTittleStyle);
         //eMPIEZAN LOS DATOS DOMICILIO PARTIDA LLEGADA DESTINATARIO Y UNIDAD DE TRANSPORTE
         x = x - 1
         y = y + 9
@@ -327,7 +329,7 @@ class Empresas extends React.Component {
             DomicilioStyle,
             80
         );
-        DomicilioSection.write(`DIRECCION: ${this.state.dataGuia.GuiaRemision[0].DireccionSalida}`, DomicilioStyle)
+        DomicilioSection.write(`DIRECCION: ${guia.DireccionSalida}`, DomicilioStyle)
         DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigSalida[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigSalida[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigSalida[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
 
         DomicilioStyle = new Style(9, "", 1.5);
@@ -338,7 +340,7 @@ class Empresas extends React.Component {
             DomicilioStyle,
             80
         );
-        DomicilioSection.write(`DIRECCION: ${this.state.dataGuia.GuiaRemision[0].DireccionLlegada.toUpperCase()}`, DomicilioStyle)
+        DomicilioSection.write(`DIRECCION: ${guia.DireccionLlegada.toUpperCase()}`, DomicilioStyle)
         DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
         y = y + 33
         //Cuadrados con una linea separadora -> domicilio de partida, llegada
@@ -366,9 +368,9 @@ class Empresas extends React.Component {
             90
         );
         destinatarioTransporteSection.write(`APELLIDOS Y NOMBRES O RAZON SOCIAL: `, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(` ${this.state.dataGuia.GuiaRemision[0].Cliente.toUpperCase()}`, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`RUC: ${this.state.dataGuia.GuiaRemision[0].NroTipoDocumento.length == 8 ? "-" : this.state.dataGuia.GuiaRemision[0].NroTipoDocumento} `, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`TIPO DOCUMENTO IDENTIDAD:  ${this.state.dataGuia.GuiaRemision[0].TipoDocumentoCliente.toUpperCase()}    Nº ${this.state.dataGuia.GuiaRemision[0].NroTipoDocumento.toUpperCase()}`, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(` ${guia.Cliente.toUpperCase()}`, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(`RUC: ${guia.NroTipoDocumento.length == 8 ? "-" : guia.NroTipoDocumento} `, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(`TIPO DOCUMENTO IDENTIDAD:  ${guia.TipoDocumentoCliente.toUpperCase()}    Nº ${guia.NroTipoDocumento.toUpperCase()}`, destinatarioTransporteStyle)
 
         destinatarioTransporteStyle = new Style(9, "", 1.5);
         destinatarioTransporteSection = new Section(
@@ -379,10 +381,10 @@ class Empresas extends React.Component {
             80
         );
 
-        destinatarioTransporteSection.write(`VEHICULO MARCA Y PLACA Nº: ${this.state.dataGuia.GuiaRemision[0].Vehiculo ? this.state.dataGuia.GuiaRemision[0].Vehiculo.toUpperCase() : "-"} `, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`CERTIFICADO DE INSCRIPCION: ${this.state.dataGuia.GuiaRemision[0].certificadoInscripcion ? this.state.dataGuia.GuiaRemision[0].certificadoInscripcion.toUpperCase() : "-"}`, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 1 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia1 ? this.state.dataGuia.GuiaRemision[0].NumeroLicencia1.toUpperCase() : "-"}`, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia2 ? this.state.dataGuia.GuiaRemision[0].NumeroLicencia2.toUpperCase() : "-"}`, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(`VEHICULO MARCA Y PLACA Nº: ${guia.Vehiculo ? guia.Vehiculo.toUpperCase() : "-"} `, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(`CERTIFICADO DE INSCRIPCION: ${guia.certificadoInscripcion ? guia.certificadoInscripcion.toUpperCase() : "-"}`, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 1 Nº ${guia.NumeroLicencia1 ? guia.NumeroLicencia1.toUpperCase() : "-"}`, destinatarioTransporteStyle)
+        destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${guia.NumeroLicencia2 ? guia.NumeroLicencia2.toUpperCase() : "-"}`, destinatarioTransporteStyle)
 
         y = y + 37
         // doc.rect(x, y, 192, 127)
@@ -403,7 +405,7 @@ class Empresas extends React.Component {
         const startYTabla = Math.max(TransporteSection.y, TransporteSection.y);
         doc.setFontSize(8);
         doc.autoTable({
-            body: this.state.dataGuia.GuiaRemision,
+            body: this.state.dataGuia.dets,
             bodyStyles: {fontSize: 7},
             headStyles: {fontSize: 8},
             startY: y,
@@ -446,7 +448,7 @@ class Empresas extends React.Component {
             PiePagStyle,
             60
         );
-        PiePagSection.write(`TOTAL ITEMS: ${this.state.dataGuia.GuiaRemision.length}     PESO: ${this.state.dataGuia.GuiaRemision[0].PesoTotal} Kg`, PiePagStyle)
+        PiePagSection.write(`TOTAL ITEMS: ${this.state.dataGuia.dets.length}     PESO: ${guia.PesoTotal} Kg`, PiePagStyle)
         if (pageHeight - finalTable < 54) { //50 es el tamaño del pie de pagina
             // console.log(pageHeight, " - ",finalTable)
             doc.addPage();
@@ -491,8 +493,8 @@ class Empresas extends React.Component {
             PiePagStyle,
             60
         );
-        PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].IdMotivoDeTraslado} - ${this.state.dataGuia.GuiaRemision[0].NombreMotivoTraslado}`, PiePagStyle)
-        PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].DescripcionMotivoTraslado}`, PiePagStyle)
+        PiePagSection.write(`${guia.IdMotivoDeTraslado} - ${guia.NombreMotivoTraslado}`, PiePagStyle)
+        PiePagSection.write(`${guia.DescripcionMotivoTraslado}`, PiePagStyle)
 
         doc.line(x + 5, pageHeight - 36, x + 55, pageHeight - 36)
         PiePagSection = new Section(
@@ -528,15 +530,10 @@ class Empresas extends React.Component {
             PiePagStyle,
             0
         );
-        if (this.state.dataGuia.GuiaRemision[0].IdTipoDocumentoSunat == 1) {
-            PiePagSection.write(`TIPO: VALE`, PiePagStyle)
-        } else if (this.state.dataGuia.GuiaRemision[0].IdTipoDocumentoSunat == 2) {
-            PiePagSection.write(`TIPO: FACTURA`, PiePagStyle)
-        } else if (this.state.dataGuia.GuiaRemision[0].IdTipoDocumentoSunat == 4) {
-            PiePagSection.write(`TIPO: BOLETA`, PiePagStyle)
-        }
 
-        PiePagSection.write(`Nº: ${this.state.dataGuia.GuiaRemision[0].numYCorrelativo}`, PiePagStyle)
+        PiePagSection.write(`TIPO: ${guia.tipo}`, PiePagStyle)
+
+        PiePagSection.write(`Nº: ${guia.numYCorrelativo}`, PiePagStyle)
 
         //Motivos de Traslado contenido
 
@@ -550,8 +547,8 @@ class Empresas extends React.Component {
             PiePagStyle,
             60
         );
-        // console.log(this.state.dataGuia.GuiaRemision[0])
-        PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].ComentarioAdicional}`, PiePagStyle)
+        // console.log(guia)
+        PiePagSection.write(`${guia.ComentarioAdicional}`, PiePagStyle)
 
 
         // doc.autoP brint();
@@ -568,11 +565,10 @@ class Empresas extends React.Component {
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataGuia: data
+                dataGuia: data,
             })
-            console.log(data)
-            await this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
-            await this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
+            await this.obtenerNombreUbigeoSalida(data.guia.IdUbigeoSalida);
+            await this.obtenerNombreUbigeoLlegada(data.guia.IdUbigeoLlegada)
         } catch (error) {
             this.setState({loading: false, error: error})
         }
@@ -736,9 +732,9 @@ class Empresas extends React.Component {
     }
 
     render() {
-        if (this.state.loading === false && this.state.dataGuia.length === 0) {
+        if (this.state.loading === false && this.state.dataGuia.length === 0)
             return <PageLoading/>;
-        }
+
         const dataExport = this.getDataExportExcel(this.state.data.GuiasRemision)
         return (
             <React.Fragment>

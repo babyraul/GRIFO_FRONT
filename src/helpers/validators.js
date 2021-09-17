@@ -10,6 +10,7 @@ export function isValidDate(str) {
     return parsed.toString() !== "Invalid Date";
 }
 
+
 export function showErrorMsg(msg, time = 2000) {
     new Noty({
         type: "warning",
