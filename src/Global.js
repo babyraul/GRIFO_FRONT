@@ -219,7 +219,7 @@ export function calcularTotales(items) {
     const total = baseConIgv + exonerados + inafectos + icbper - descuentos;
 
     const totalRedondeado = decimalAdjust('floor', total, -1);
-    const redondeo = Math.abs((total - totalRedondeado).toFixed(6));
+    const redondeo = Math.abs((total - totalRedondeado).toFixed(12));
 
     return {
         gravados,
@@ -253,7 +253,7 @@ export function calculateCotizaciones(items) {
 
     const total = baseConIgv + exonerados + inafectos + icbper;
     const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
-    const redondeo = Math.abs(Number(total - totalRedondeado).toFixed(6));
+    const redondeo = Math.abs(Number(total - totalRedondeado).toFixed(12));
 
     return {
         gravados,
@@ -326,8 +326,8 @@ export const ID_TIPO_TRANSACCION = {
     ID_BONIFICACION: 7
 }
 
-export default function dr(n) {
-    return Number(decimalAdjust('round', n, -2));
+export default function dr(n, type = 'floor', places = 13, fix = 12) {
+    return Number(Number(decimalAdjust(type, n, places * -1)).toFixed(fix));
 }
 
 export function doDownload(url, filename) {
