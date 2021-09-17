@@ -344,6 +344,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             FirmaStyle,
             70
         );
+
         const FirmaSection1 = new Section(
             doc,
             18,
@@ -368,6 +369,17 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             60
         );
 
+
+        const firmaMtoSunat = new Style(6, "bold", 2);
+        const FirmaSection4 = new Section(
+            doc,
+            9.5,
+            footerDescY + 12,
+            firmaMtoSunat,
+            60
+        );
+
+
         FirmaSection.write(
             `REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`
         );
@@ -378,6 +390,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
+        FirmaSection4.write(
+            `ENCUENTRAME EN SUNAT CON EL MONTO: ${totales[0]}`
+        )
 
     }
 
