@@ -274,8 +274,8 @@ export function calcTotal(item, doDiscount = false, attrCant = 'Cantidad', attrP
     if (item.IdGrupoClasificacionIgv === EXONERADA || item.IdGrupoClasificacionIgv === INAFECTA)
         return item[attrCant] * item[attrPv];
 
-    const pv = dr(item[attrPv] / 1.18)
-    return (pv * 1.18 * item[attrCant]) - (doDiscount ? item.Descuento : 0);
+    const pv = (item[attrPv] / 1.18)
+    return dr((pv * 1.18 * item[attrCant]) - (doDiscount ? item.Descuento : 0), 'floor', 13, 6);
 }
 
 export const NUMBER_KEYS = {
