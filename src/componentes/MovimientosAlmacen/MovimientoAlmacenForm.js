@@ -77,11 +77,12 @@ class MovimientoAlmacenForm extends React.Component {
             num: infoSerie && this.props.accion !== "Editar" && tipoDoc.canEditSerie ? Number(infoSerie[2]) + 1 : this.props.form.NroDocumentoSunat
         }
 
-        const isEgreso = String(this.props.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA);
+        const isEgreso = String(this.props.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA)
+            || String(this.props.form.IdTipoDocumentoSunat) === "52";
 
         return (
             <div>
-                <hr width="1080px"></hr>
+                <hr width="1080px"/>
                 <form>
 
                     <ul className="nav nav-tabs" id="pills-tab" role="tablist">

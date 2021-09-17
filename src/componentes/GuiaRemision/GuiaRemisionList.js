@@ -20,7 +20,7 @@ import {
 } from "../Plantillas/Botones";
 import Notify from '../Notify';
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales';
-import {convertStrToJson} from "../../Global";
+import {convertStrToJson, doDownload} from "../../Global";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -658,32 +658,32 @@ class Empresas extends React.Component {
         }
     }
 
-    deleteGuia = async (IdGuiaRemision) => {
-        const willDelete = await swal({
+    deleteGuia(IdGuiaRemision) {
+        swal({
             title: "¿Está seguro?",
             text: "¿Borrar Guía de Remisión?",
             icon: "warning",
             buttons: true,
             dangerMode: true,
             closeOnClickOutside: false
+        }).then(async (isConfirm) => {
+            if (isConfirm)
+                await this.EliminarGuia(IdGuiaRemision)
         });
-
-        if (willDelete) {
-            await this.EliminarGuia(IdGuiaRemision)
-        }
     }
 
-    EliminarGuia = (IdGuiaRemision) => {
+    async EliminarGuia(IdGuiaRemision) {
         // console.log(IdGuiaRemision)
         try {
-            fetch(`/api/guiaRemision/delete/${IdGuiaRemision}`, {
+            await fetch(`/api/guiaRemision/delete/${IdGuiaRemision}`, {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
             })
-                .then(() => this.obtenerGuiasRemision())
+
+            await this.obtenerGuiasRemision()
         } catch (error) {
             this.setState({
                 loading: false,
@@ -815,6 +815,10 @@ class Empresas extends React.Component {
                                                                         target="blank"
                                                                         href={xml}
                                                                         title={`Descargar XML`}
+                                                                        onClick={e => {
+                                                                            e.preventDefault();
+                                                                            doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
+                                                                        }}
                                                                     />
                                                                 ) : null}
 

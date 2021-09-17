@@ -5,7 +5,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
-import {convertStrToJson, decimalAdjust} from "../../Global";
+import {convertStrToJson, decimalAdjust, doDownload} from "../../Global";
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -461,6 +461,10 @@ const RegistrosVentasUI = props => {
                                                     target="blank"
                                                     href={xml}
                                                     title={`Descargar XML`}
+                                                    onClick={e => {
+                                                        e.preventDefault();
+                                                        doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
+                                                    }}
                                                 >
                                                 </a>
                                                 <a
@@ -524,6 +528,10 @@ const RegistrosVentasUI = props => {
                                                         target="blank"
                                                         href={resAnulacionSunat.xmlFirmado}
                                                         title="XML Baja"
+                                                        onClick={e => {
+                                                            e.preventDefault();
+                                                            doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
+                                                        }}
                                                     >
                                                     </a>) : null
                                                 }

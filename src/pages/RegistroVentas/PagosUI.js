@@ -72,16 +72,18 @@ const PagosUI = props => {
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
                             />
-                            <button
-                                type="button"
-                                className="boton__verdeClaro ml-1"
-                                title="Editar Preventa"
-                                onClick={() =>
-                                    props.setRedirect("/preVentas/edit/" + props.IdPreventa)
-                                }
-                            >
-                                <i className="fa fa-edit"></i>
-                            </button>
+                            {props.isLoading ? null :
+                                props.hasPayed ? null : <button
+                                    type="button"
+                                    className="boton__verdeClaro ml-1"
+                                    title="Editar Preventa"
+                                    onClick={() =>
+                                        props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+                                    }
+                                >
+                                    <i className="fa fa-edit"/>
+                                </button>
+                            }
                         </div>
                         <div className="preventa__cliente">
                             <input
@@ -464,7 +466,11 @@ const PagosUI = props => {
                         </p>
 
                         {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
-                            <button
+                            props.hasPayed ? <BotonCancelar
+                                to="/gestionpreventas"
+                                title="Lista de Preventas Pendientes"
+                                tabIndex="0"
+                            /> : <button
                                 className="pagos__boton"
                                 onClick={props.handlePagar}
                                 tabIndex="3"
@@ -479,8 +485,7 @@ const PagosUI = props => {
                             </button>
                         )}
 
-                        {props.Venta && (
-
+                        {props.Venta && props.hasPayed ? (
                             <>
                                 <button
                                     className="boton__verdeClaro--letras ml-1 ml-5"
@@ -491,16 +496,15 @@ const PagosUI = props => {
                                 >
                                     Ticket <i className="fas fa-print"/>
                                 </button>
-                                <LinkButton
+                                <button
                                     onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                     className="boton__verdeOscuro--letras ml-1"
-                                    to="/gestionpreventas"
                                     tabIndex="5"
                                 >
                                     A4 <i className="fas fa-print"/>
-                                </LinkButton>
+                                </button>
                             </>
-                        )}
+                        ) : null}
                     </div>
                 </div>
             </div>

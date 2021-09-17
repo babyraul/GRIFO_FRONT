@@ -516,9 +516,6 @@ class OrdenCompraEditar extends React.Component {
                         //     title:'Llamar nuevo proveedor'
                         // })
                     } else {
-                        swal({
-                            title: 'No hacer nada'
-                        })
                     }
                 })
             }

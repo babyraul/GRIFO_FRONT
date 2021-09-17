@@ -1,6 +1,7 @@
 import React, {Component} from "react";
 import swal from "sweetalert";
 import {
+    calcTotal,
     calcularTotales,
     CONTADO,
     decimalAdjust,
@@ -52,6 +53,7 @@ import $ from "jquery";
 import DetallesProductoPreventa from "../../componentes/Preventas/DetallesProductoPreventa";
 import Noty from "noty";
 import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
+import {isNumber} from "../../helpers/utils";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -488,7 +490,7 @@ class ProcesarVales extends Component {
         listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
         listaItems[key].PrecioVenta = value
         listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-        listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
+        listaItems[key].Total = calcTotal(listaItems[key]) - listaItems[key].Descuento
         this.setState({detalles: listaItems})
     }
 
@@ -585,7 +587,7 @@ class ProcesarVales extends Component {
             itemFounded.Cantidad++;
             itemFounded.oldCants.push(itemFounded.Cantidad)
             FindPrecioPorMayor([], itemFounded)
-            itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta;
+            itemFounded.Total = calcTotal(itemFounded);
         } else {
             tmpDetails = detalles.map(dp => ({
                 ...dp,
@@ -848,7 +850,7 @@ class ProcesarVales extends Component {
         FindPrecioPorMayor([], items[i])
 
 
-        items[i].Total = items[i].Cantidad * items[i].PrecioVenta;
+        items[i].Total = calcTotal(items[i]);
         this.setState({detalles: items})
         this.montoTotalDetalle(items)
         await this.ActualizarPreProcesarValesMontoInDB();
@@ -868,7 +870,7 @@ class ProcesarVales extends Component {
         if (items[i].Cantidad > 1) {
             items[i].Cantidad--
             items[i].oldCants.push(items[i].Cantidad)
-            items[i].Total = items[i].Cantidad * items[i].PrecioVenta
+            items[i].Total = calcTotal(items[i])
 
             this.setState({detalles: items})
             this.montoTotalDetalle(items)
@@ -889,7 +891,7 @@ class ProcesarVales extends Component {
             items[i].Cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(value) : value;
             FindPrecioPorMayor([], items[i])
 
-            items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
             this.setState({detalles: items});
             this.montoTotalDetalle(items);
         } else
@@ -1494,7 +1496,7 @@ class ProcesarVales extends Component {
         newItem.Precio = precio ? precio.Precio : 0
         newItem.PrecioVenta = precio ? precio.Precio : 0
         newItem.ValorUnitario = precio ? precio.ValorUnitario : 0;
-        newItem.Total = listaItems[key].Cantidad * newItem.PrecioVenta
+        newItem.Total = calcTotal({Cantidad: listaItems[key].Cantidad, PrecioVenta: newItem.PrecioVenta})
         newItem.PrecioReferencial = parseFloat(newItem.PrecioVenta)
 
         listaItems[key] = newItem;
@@ -1513,7 +1515,7 @@ class ProcesarVales extends Component {
         this.setState({load: true});
         let items = [...this.state.detalles]
         const i = items.indexOf(item)
-        const {value} = e.target;
+        const value = isNumber(e.target.value) ? e.target.value : 1;
         let variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? parseInt(value) : value;
         const _stock = await this.getStock(item, variacionStock);
         const Stock = _stock.stock
@@ -1523,11 +1525,11 @@ class ProcesarVales extends Component {
         if (Stock < 0 && this.state.VenderConStock) {
             notificationStock0(item)
             items[i].Cantidad = items[i].oldCants[items[i].oldCants.length - 1];
-            items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
         } else {
             items[i].oldCants.push(variacionStock)
             items[i].Cantidad = variacionStock;
-            items[i].Total = items[i].Cantidad * items[i].PrecioVenta - items[i].Descuento
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
             await this.ActualizarStockValePreProcesarVale(items[i], -Number(items[i].Cantidad))
             await this.ActualizarPreProcesarValesMontoInDB();
             await this.ActualizarDetallePreProcesarVales(items[i])
@@ -1569,13 +1571,13 @@ class ProcesarVales extends Component {
         if (listaItems[key].Gratuito === 0) {
             if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
-                listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
+                listaItems[key].Total = calcTotal(listaItems[key]) - listaItems[key].Descuento
                 this.setState({detalles: listaItems})
                 await this.montoTotalDetalle(listaItems)
             } else {
                 if (variacionDescuento <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
-                    listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - value
+                    listaItems[key].Total = calcTotal(listaItems[key]) - value
                     this.setState({detalles: listaItems})
                     await this.montoTotalDetalle(listaItems)
                 } else {

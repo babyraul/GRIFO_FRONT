@@ -5,7 +5,7 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import {convertObjToQueryParams} from "../../helpers/utils";
 import {isValidDate} from "../../helpers/validators";
-import {decimalAdjust} from "../../Global";
+import {decimalAdjust, ESTADO_CE} from "../../Global";
 
 export default class ReporteVentasCont extends React.Component {
 
@@ -264,25 +264,25 @@ export default class ReporteVentasCont extends React.Component {
 
                             </td>
                             <td>
-                                {decimalAdjust('floor', v.gravadas, -2)}
+                                {decimalAdjust('floor', v.estadoCe === ESTADO_CE.ACEPTADO ? v.gravadas : 0, -2)}
                             </td>
                             <td>
-                                {decimalAdjust('floor', v.exoneradas, -2)}
+                                {decimalAdjust('floor', v.estadoCe === ESTADO_CE.ACEPTADO ? v.exoneradas : 0, -2)}
                             </td>
                             <td>
-                                {decimalAdjust('floor', v.inafectas, -2)}
+                                {decimalAdjust('floor', v.estadoCe === ESTADO_CE.ACEPTADO ? v.inafectas : 0, -2)}
                             </td>
                             <td>
 
                             </td>
                             <td>
-                                {decimalAdjust('floor', v.igv, -2)}
+                                {decimalAdjust('floor', v.estadoCe === ESTADO_CE.ACEPTADO ? v.igv : 0, -2)}
                             </td>
                             <td>
-                                {decimalAdjust('floor', v.icbper, -2)}
+                                {decimalAdjust('floor', v.estadoCe === ESTADO_CE.ACEPTADO ? v.icbper : 0, -2)}
                             </td>
                             <td>
-                                {decimalAdjust('floor', v.total, -2)}
+                                {decimalAdjust('floor', v.estadoCe === ESTADO_CE.ACEPTADO ? v.total : 0, -2)}
                             </td>
                             <td>
 
