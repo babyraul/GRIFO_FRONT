@@ -232,7 +232,6 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
-    if (Venta.descItems > 0) totalesTitle.push("DESC. ITEMS:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
@@ -240,6 +239,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         const ImpuestosTitle = [];
 
+        if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
         if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
         if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
         if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
@@ -286,13 +286,13 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
-    if (Venta.descItems > 0) totales.push(descItems)
     if (Venta.Vuelto > 0) totales.push(vuelto)
     totales.push(TotalRedondeo)
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let Impuestos = [];
 
+        if (Venta.descItems > 0) Impuestos.push(descItems)
         if (Venta.Gravadas > 0) Impuestos.push(gravadas)
         if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
         if (Venta.Inafectas > 0) Impuestos.push(inafectas)
@@ -361,7 +361,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const logoMFP = await logom;
 
     doc.addImage(logoMFP, "PNG", 10, pageHeight - 19.5, 23, 15);
-    doc.text( `ENCUENTRAME EN SUNAT COMO: ${totales[0]}`, 34, pageHeight - 12);
+    doc.text(`ENCUENTRAME EN SUNAT COMO: ${decimalAdjust('floor', Venta.Total, -2)}`, 34, pageHeight - 12);
     doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 34, pageHeight - 8);
     LetrasSection.write(letras);
     observaciones && ObservacionesSection.write(observaciones);

@@ -192,14 +192,13 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
-    if (Venta.descItems > 0) totalesTitle.push("DESC. ITEMS:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let ImpuestosTitle = [];
-
+        if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
         if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
         if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
         if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
@@ -244,7 +243,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     if (Venta.Redondeo > 0) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
-    if (Venta.descItems > 0) totales.push(descItems)
     if (Venta.Vuelto > 0) totales.push(vuelto)
     totales.push(TotalRedondeo)
 
@@ -252,6 +250,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
         let Impuestos = [];
 
+        if (Venta.descItems > 0) Impuestos.push(descItems)
         if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
         if (Venta.Inafectas > 0) Impuestos.push(inafectas)
         if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
@@ -391,7 +390,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
         FirmaSection4.write(
-            `ENCUENTRAME EN SUNAT CON EL MONTO: ${totales[0]}`
+            `ENCUENTRAME EN SUNAT CON EL MONTO: ${decimalAdjust('floor', Venta.Total, -2)}`
         )
 
     }

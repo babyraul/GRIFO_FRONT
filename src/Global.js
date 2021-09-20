@@ -199,16 +199,21 @@ export function calcularTotales(items) {
         .map(i => {
             return {...i, PrecioVenta: dr(i.PrecioVenta / 1.18)}
         })
-        .map(i => i.PrecioVenta * i.Cantidad)
+        .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / 1.18))
         .reduce((a, b) => a + b, 0)
 
-    const descuentos = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
-        .map(i => i.Descuento)
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito)
+        .map(i => i.Total)
         .reduce((a, b) => a + b, 0);
 
-    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
-    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
-    const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito)
+        .map(i => i.Total)
+        .reduce((a, b) => a + b, 0);
+
+    const gratuitos = items.filter(i => i.Gratuito)
+        .map(i => i.Total)
+        .reduce((a, b) => a + b, 0);
+
     const icbper = items
         .filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER))
         .map(i => i.Cantidad * 0.3)
@@ -216,7 +221,7 @@ export function calcularTotales(items) {
 
     const baseConIgv = Number((gravados * 1.18).toFixed(6))
 
-    const total = baseConIgv + exonerados + inafectos + icbper - descuentos;
+    const total = baseConIgv + exonerados + inafectos + icbper;
 
     const totalRedondeado = decimalAdjust('floor', total, -1);
     const redondeo = Math.abs((total - totalRedondeado).toFixed(12));
