@@ -700,6 +700,7 @@ class PreVentaEdit extends React.Component {
                             filtroTipoStock: 1,
                             checkfiltroTipoStock: true
                         });
+                        this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
                     } else {
                         notificationFacturaRUC()
                     }
@@ -716,8 +717,8 @@ class PreVentaEdit extends React.Component {
                         filtroTipoStock: 1,
                         checkfiltroTipoStock: true
                     });
+                    this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
                 }
-
                 break;
             default:
                 let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);

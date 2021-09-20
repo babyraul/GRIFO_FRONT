@@ -488,6 +488,7 @@ class PreVentaAdd extends React.Component {
                 detalle.IdTipoStock === 2
             )
         })
+
         switch (IdTipoDocumentoSunat) {
             case 2:
                 if (prodVale.length > 0) {
@@ -495,11 +496,12 @@ class PreVentaAdd extends React.Component {
                 } else {
                     if (this.state.Documento.length === 11 && this.state.IdCliente !== 0) {
                         let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
-                        this.setState({
+                        await this.setState({
                             IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                             filtroTipoStock: 1,
                             checkfiltroTipoStock: true
                         });
+                        this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
                     } else {
                         notificationFacturaRUC()
                     }
@@ -510,11 +512,12 @@ class PreVentaAdd extends React.Component {
                     notificationProdValeInDetalle()
                 } else {
                     let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
-                    this.setState({
+                    await this.setState({
                         IdTipoDocumentoSunat: ok ? IdTipoDocumentoSunat : this.state.IdTipoDocumentoSunat,
                         filtroTipoStock: 1,
                         checkfiltroTipoStock: true
                     });
+                    this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
                 }
                 break;
             default:
