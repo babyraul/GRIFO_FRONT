@@ -291,17 +291,17 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const AliasStyle = new Style(8, "normal", 1);
     const AliasSection = new Section(
         doc,
-        22,
+        5,
         LetrasSection.y + 1,
         AliasStyle,
-        40
+        75
     );
     doc.setDrawColor(0, 0, 0);
     doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
     const tmpObs = Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
+    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let QR = await QRCode.toDataURL(
@@ -326,14 +326,14 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         );
         const imgQR = await loadImagePublic(QR);
 
-        doc.addImage(imgQR, "PNG", 4, LetrasSection.y + 1);
+        doc.addImage(imgQR, "PNG", 4, AliasSection.y +1);
         const logom = loadImagePublic("/mifacturaperu.png");
         const logoMFP = await logom;
 
-        doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
+        doc.addImage(logoMFP, "PNG", 47, AliasSection.y + 7, 30, 21);
 
 
-        const footerDescY = LetrasSection.y + 45;
+        const footerDescY = AliasSection.y + 43;
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
