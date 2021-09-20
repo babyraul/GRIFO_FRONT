@@ -216,7 +216,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     totalesTittleSection.write(totalesTitle);
 
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
-    let gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    let gravadas = Venta.Gravadas.toFixed(2);
     let exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
     let inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
     let gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));

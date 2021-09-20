@@ -256,7 +256,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         totalesTittleSection.getHeight(totalesTitle) + 17;
     totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
 
-    const gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    const gravadas = Venta.Gravadas.toFixed(2);
     const exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
     const inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
     const gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));
