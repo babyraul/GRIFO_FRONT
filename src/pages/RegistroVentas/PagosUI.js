@@ -393,7 +393,7 @@ const PagosUI = props => {
                             <strong>
                                 {props.TotalGravadas > 0 &&
                                 "Gravado S/ " +
-                                props.TotalGravadas}
+                                Number(props.TotalGravadas).toFixed(2)}
                             </strong>
                         </p>
                         <p value={props.TotalInafectas}>
@@ -429,7 +429,7 @@ const PagosUI = props => {
                             <strong>
                                 {props.TotalIGV > 0 &&
                                 "IGV S/ " +
-                                props.TotalIGV}
+                                Number(props.TotalIGV).toFixed(2)}
                             </strong>
                         </p>
                         <p>
