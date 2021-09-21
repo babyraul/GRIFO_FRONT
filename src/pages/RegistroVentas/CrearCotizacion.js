@@ -172,10 +172,10 @@ export default class CrearCotizacion extends React.Component {
         const itemsTmp = [...items];
         const totales = calculateCotizaciones(itemsTmp);
         this.setState({
-            Gravado: decimalAdjust('floor', totales.gravados, -2),
+            Gravado: totales.gravados,
             Inafecto: decimalAdjust('floor', totales.inafectos, -2),
             Exonerado: decimalAdjust('floor', totales.exonerados, -2),
-            IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            IGVPreventa: totales.gravados * 0.18,
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: decimalAdjust('floor', totales.total, -2),
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
@@ -856,7 +856,7 @@ export default class CrearCotizacion extends React.Component {
                                 <p>
                                     Gravado{" "}
                                     <strong>
-                                        {this.state.Gravado}
+                                        {Number(this.state.Gravado).toFixed(2)}
                                     </strong>
                                 </p>
                                 : null
@@ -901,7 +901,7 @@ export default class CrearCotizacion extends React.Component {
                                 <p>
                                     IGV{" "}
                                     <strong>
-                                        {this.state.IGVPreventa}
+                                        {Number(this.state.IGVPreventa).toFixed(2)}
                                     </strong>
                                 </p>
                                 : null

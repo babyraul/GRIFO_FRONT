@@ -216,15 +216,15 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     totalesTittleSection.write(totalesTitle);
 
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
-    let gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    let gravadas = Venta.Gravadas.toFixed(2);
     let exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
     let inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
     let gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));
-    let igv = String(decimalAdjust('floor', Venta.IGV, -2));
+    let igv = Venta.IGV.toFixed(2);
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total + Venta.descItems, -2));
+    let total = String(decimalAdjust('floor', Venta.Total, -2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
@@ -291,17 +291,17 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const AliasStyle = new Style(8, "normal", 1);
     const AliasSection = new Section(
         doc,
-        22,
+        5,
         LetrasSection.y + 1,
         AliasStyle,
-        40
+        75
     );
     doc.setDrawColor(0, 0, 0);
     doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
     const tmpObs = Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
+    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let QR = await QRCode.toDataURL(
@@ -326,14 +326,14 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         );
         const imgQR = await loadImagePublic(QR);
 
-        doc.addImage(imgQR, "PNG", 4, LetrasSection.y + 1);
+        doc.addImage(imgQR, "PNG", 4, AliasSection.y +1);
         const logom = loadImagePublic("/mifacturaperu.png");
         const logoMFP = await logom;
 
-        doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 10, 30, 21);
+        doc.addImage(logoMFP, "PNG", 47, AliasSection.y + 7, 30, 21);
 
 
-        const footerDescY = LetrasSection.y + 45;
+        const footerDescY = AliasSection.y + 43;
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(

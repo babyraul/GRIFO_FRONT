@@ -256,15 +256,15 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         totalesTittleSection.getHeight(totalesTitle) + 17;
     totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
 
-    const gravadas = String(decimalAdjust('floor', Venta.Gravadas, -2));
+    const gravadas = Venta.Gravadas.toFixed(2);
     const exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
     const inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
     const gratuitas = String(decimalAdjust('floor', Venta.Gratuitas, -2));
-    let igv = String(decimalAdjust('floor', Venta.IGV, -2));
+    let igv = Venta.IGV.toFixed(2);
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total + Venta.descItems, -2));
+    let total = String(decimalAdjust('floor', Venta.Total, -2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))

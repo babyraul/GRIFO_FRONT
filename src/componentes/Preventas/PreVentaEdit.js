@@ -342,10 +342,10 @@ class PreVentaEdit extends React.Component {
         console.log("totales ", totales)
 
         this.setState({
-            Gravado: decimalAdjust('floor', totales.gravados, -2),
+            Gravado: totales.gravados,
             Inafecto: decimalAdjust('floor', totales.inafectos, -2),
             Exonerado: decimalAdjust('floor', totales.exonerados, -2),
-            IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            IGVPreventa: totales.gravados * 0.18,
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: totales.totalRedondeado,
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
@@ -700,6 +700,7 @@ class PreVentaEdit extends React.Component {
                             filtroTipoStock: 1,
                             checkfiltroTipoStock: true
                         });
+                        this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
                     } else {
                         notificationFacturaRUC()
                     }
@@ -716,8 +717,8 @@ class PreVentaEdit extends React.Component {
                         filtroTipoStock: 1,
                         checkfiltroTipoStock: true
                     });
+                    this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
                 }
-
                 break;
             default:
                 let ok = await this.updateTipoDoc(IdTipoDocumentoSunat);
@@ -1674,7 +1675,7 @@ class PreVentaEdit extends React.Component {
                                 <p>
                                     Gravado{" "}
                                     <strong>
-                                        {this.state.Gravado}
+                                        {Number(this.state.Gravado).toFixed(2)}
                                     </strong>
                                 </p>
                                 : null
@@ -1719,7 +1720,7 @@ class PreVentaEdit extends React.Component {
                                 <p>
                                     IGV{" "}
                                     <strong>
-                                        {this.state.IGVPreventa}
+                                        {Number(this.state.IGVPreventa).toFixed(2)}
                                     </strong>
                                 </p>
                                 : null
