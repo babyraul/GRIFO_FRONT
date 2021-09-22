@@ -122,6 +122,7 @@ class PreVentaAdd extends React.Component {
             aliasPlaceholder: 'Alias (Opcional)',
             canUpdatePrice: true,
             canUpdateTotal: false,
+            cleanSearch: false,
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -164,23 +165,29 @@ class PreVentaAdd extends React.Component {
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
         await this.fetchTipoAfectsGratuitas();
-        this.getRUSS();
-        this.getAlmacenes()
-            .then(() => {
-                this.getProductos();
-            })
-
-        this.getConfigVendeConStock();
-        this.getConfigBoletasRuc();
-        this.getConfigVendeConListaPrecios();
-        this.fetchConfigAlias();
-
-
+        await this.getRUSS();
+        await this.getAlmacenes();
+        await this.getConfigVendeConStock();
+        await this.getConfigBoletasRuc();
+        await this.getConfigVendeConListaPrecios();
+        await this.fetchConfigAlias();
+        await this.checkConfSearchProds();
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
-
         ]).then(() => this.NewPreVenta())
+        this.getProductos();
     };
+
+    async checkConfSearchProds() {
+        this.setState({load: true})
+        const res = await fetch(`/api/preVentas/getConfEmpresa/${52}`);
+        if (res.ok) {
+            let data = await res.json();
+            this.setState({cleanSearch: String(data[0].Estado) === "1"})
+        } else
+            notificarError('No se pudo cargar la conf para alias');
+        this.setState({load: false})
+    }
 
     async checkCanUpdatePrice() {
         let res = await fetch('/api/preVentas/check-can-update-price');
@@ -691,10 +698,9 @@ class PreVentaAdd extends React.Component {
 
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(targetItem)
-        this.setState({detalles: dets})
         await this.montoTotalDetalle(dets)
-        this.getProductos(tipoStock)
-        this.setState({load: false, buscar: ''});
+        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar})
+        this.getProductos(tipoStock, this.state.buscar)
     }
 
     async RemoveProductoInList(item) {
@@ -1360,9 +1366,9 @@ class PreVentaAdd extends React.Component {
             const productos = this.state.dataProductos.productos;
             if (productos.length === 1) {
                 this.AddProductoInList(productos[0])
-                this.setState({buscar: "",})
+                this.setState({buscar: this.state.cleanSearch ? "" : this.state.buscar,})
             } else {
-                this.setState({buscar: "",})
+                this.setState({buscar: this.state.cleanSearch ? "" : this.state.buscar,})
                 notificationNoHayProducto()
             }
             this.getProductos(tipoStock, this.state.buscar);
