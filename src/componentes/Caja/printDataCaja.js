@@ -218,9 +218,11 @@ export const handleSavePDF = async (data) => {
     DatosNumberSection.write(` `);
 
     let efectivoCaja = data.MontoInicial + totalEntradas - totalSalidas;
+    let efectivoReal = data.MontoInicial + totalEntradas - data.totales.salidasNormales
 
-    DatosTextoSection.write(`${efectivoCaja !== 0 ? "EFECTIVO EN CAJA   " + infoPdf[0][0][0].Simbolo : ''}`);
-    DatosNumberSection.write(`${efectivoCaja !== 0 ? (efectivoCaja) : ''}`);
+
+    DatosTextoSection.write(`${efectivoReal !== 0 ? "EFECTIVO EN CAJA   " + infoPdf[0][0][0].Simbolo : ''}`);
+    DatosNumberSection.write(`${efectivoReal !== 0 ? (efectivoReal) : ''}`);
 
 
     const MFisicoTitleStyle = new Style(10, "bold", 1, 'center');
@@ -320,8 +322,8 @@ export const handleSavePDF = async (data) => {
     DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + infoPdf[0][0][0].Simbolo : ''}`);
     DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? (MontoTotalFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${efectivoCaja !== 0 ? "Efectivo                      " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${efectivoCaja !== 0 ? (efectivoCaja) : ''}`);
+    DiferenciaTextoSection.write(`${efectivoReal !== 0 ? "Efectivo                      " + infoPdf[0][0][0].Simbolo : ''}`);
+    DiferenciaNumberSection.write(`${efectivoReal !== 0 ? (efectivoReal) : ''}`);
 
     DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? "T. Mastercard             " + infoPdf[0][0][0].Simbolo : ''}`);
     DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? (data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) : ''}`);
