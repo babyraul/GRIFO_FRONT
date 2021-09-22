@@ -21,6 +21,15 @@ export function isNumber(str) {
     return !_.isNaN(Number(str));
 }
 
+export async function safe(func, defaultReturn = {}) {
+    try {
+        if (func.constructor.name === "AsyncFunction")
+            return await func();
+        return func();
+    } catch (e) {
+        return defaultReturn;
+    }
+}
 
 function Unidades(num) {
 
