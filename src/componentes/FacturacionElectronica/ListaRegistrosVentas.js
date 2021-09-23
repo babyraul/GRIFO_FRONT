@@ -348,7 +348,7 @@ class RegistrosVentas extends Component {
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
-        if (diferencia > 1) {
+        if (diferencia >= 6) {
             swal({
                 title: `Anulación de Comprobante`,
                 text: `El Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}, tiene Fecha de Emisión ${objAnular.items[0].FechaEmision} y supera el período de envío dentro de los (6) días.`,
