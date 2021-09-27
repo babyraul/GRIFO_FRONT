@@ -696,13 +696,8 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(targetItem)
         await this.montoTotalDetalle(dets)
-<<<<<<< HEAD
-        this.setState({load: false, buscar: '', detalles: dets});
-        this.getProductos(tipoStock)
-=======
         this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar})
         this.getProductos(tipoStock, this.state.buscar)
->>>>>>> a289b85f5c83e4a8da30a903ff6b2042c18d948b
     }
 
     async RemoveProductoInList(item) {
