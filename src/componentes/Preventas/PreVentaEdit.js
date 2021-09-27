@@ -121,6 +121,7 @@ class PreVentaEdit extends React.Component {
             afectsIgv: [],
             canUpdatePrice: true,
             canUpdateTotal: false,
+            cleanSearch: false,
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
@@ -163,6 +164,8 @@ class PreVentaEdit extends React.Component {
         await this.fetchTipoAfectsGratuitas();
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
+        await this.checkConfSearchProds();
+
         this.getPreventaById(IdPreventa) // forgive me Martin Fowler I won't refactor this
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
@@ -179,6 +182,16 @@ class PreVentaEdit extends React.Component {
                     })
             })
     };
+
+    async checkConfSearchProds() {
+        this.setState({load: true})
+        const res = await fetch(`/api/preVentas/getConfEmpresa/${52}`);
+        if (res.ok) {
+            let data = await res.json();
+            this.setState({cleanSearch: String(data[0].Estado) === "1"})
+        } else notificarError('No se pudo cargar la conf para alias');
+        this.setState({load: false})
+    }
 
     async checkCanUpdatePrice() {
         let res = await fetch('/api/preVentas/check-can-update-price');
@@ -779,37 +792,6 @@ class PreVentaEdit extends React.Component {
         this.setState({load: false});
     }
 
-    StockDisponible = producto => {
-        const listaProducto = this.state.dataProductos.productos
-        if (producto.IdTipoStock == 1) {
-
-            const findStockComprometidoPreVentaCC = listaProducto.find(findItem => {
-                return (findItem.IdProducto == producto.IdProducto &&
-                    findItem.IdPresentacion == producto.IdPresentacion
-                    && findItem.IdAlmacen == producto.IdAlmacen
-                    && findItem.IdTipoStock == 3 && findItem.IdPrecioPlantilla == 2)
-            })
-            return (((producto.Stock / producto.TipoCambio) -
-                (findStockComprometidoPreVentaCC.Stock / producto.TipoCambio)))
-        } else {
-            if (producto.IdTipoStock == 2) {
-                const findStockComprometidoPreVentaSC = listaProducto.find(findItem => {
-                    return (findItem.IdProducto == producto.IdProducto &&
-                        findItem.IdPresentacion == producto.IdPresentacion
-                        && findItem.IdAlmacen == producto.IdAlmacen
-                        && findItem.IdTipoStock == 5 && findItem.IdPrecioPlantilla == 2)
-                });
-                /**ESTE IF Y SU ELSE ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
-                if (findStockComprometidoPreVentaSC) {
-                    return (((producto.Stock / producto.TipoCambio) -
-                        (findStockComprometidoPreVentaSC.Stock / producto.TipoCambio)))
-                } else {
-                    return ((producto.Stock / producto.TipoCambio))
-                }
-            }
-        }
-    }
-
     AddProductoInList = async (item) => {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({load: true});
@@ -877,10 +859,9 @@ class PreVentaEdit extends React.Component {
 
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(targetItem)
-        this.setState({detalles: dets})
-        this.montoTotalDetalle(dets)
-        this.getProductos(tipoStock)
-        this.setState({load: false, buscar: ''});
+        await this.montoTotalDetalle(dets)
+        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar})
+        this.getProductos(tipoStock, this.state.buscar)
     }
 
     async updateTipoDoc(idTipoDoc) {
@@ -1433,12 +1414,12 @@ class PreVentaEdit extends React.Component {
             if (productos.length === 1) {
                 this.AddProductoInList(productos[0])
                 this.setState({
-                    buscar: "",
+                    buscar: this.state.cleanSearch ? "" : this.state.buscar,
                     searchDisabled: false
                 })
             } else {
                 this.setState({
-                    buscar: "",
+                    buscar: this.state.cleanSearch ? "" : this.state.buscar,
                     searchDisabled: false
                 })
                 notificationNoHayProducto()
