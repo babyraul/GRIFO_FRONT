@@ -132,8 +132,6 @@ class ReporteVentas extends Component {
             this.setState({
                 ReporteVentasSucursal: datos,
                 isLoading: false,
-                totalAnulados: datos.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
-                totalAceptados: datos.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
@@ -158,8 +156,6 @@ class ReporteVentas extends Component {
             this.setState({
                 ReporteVentasRango: ReporteVentasRango.respuesta,
                 isLoading: false,
-                totalAnulados: ReporteVentasRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
-                totalAceptados: ReporteVentasRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
@@ -196,6 +192,8 @@ class ReporteVentas extends Component {
                     minimumFractionDigits: 4,
                     maximumFractionDigits: 4
                 }),
+                totalAnulados: Ventas.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -212,8 +210,6 @@ class ReporteVentas extends Component {
             this.setState({
                 ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
                 isLoading: false,
-                totalAnulados: ReporteVentasClienteRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
-                totalAceptados: ReporteVentasClienteRango.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
 
             await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
@@ -233,9 +229,8 @@ class ReporteVentas extends Component {
             this.setState({
                 ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
                 isLoading: false,
-                totalAnulados: ReporteVentasModalidadPago.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
-                totalAceptados: ReporteVentasModalidadPago.respuesta.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
+
             await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
             return ReporteVentasModalidadPago;
         } catch (error) {
@@ -366,7 +361,6 @@ class ReporteVentas extends Component {
 
                 , 130, 20)
 
-        console.log(Reporte)
         doc.autoTable({
             startY: 30,
             body: Reporte,
