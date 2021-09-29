@@ -1488,11 +1488,32 @@ class PreVentaEdit extends React.Component {
     async onBlurTotal(e, item) {
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        await this.montoTotalDetalle(this.state.detalles)
+        let items = [...this.state.detalles]
+        const i = items.indexOf(item)
+
+        const value = isNumber(items[i].Cantidad) ? items[i].Cantidad : 1;
+
+        let variacionStock = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(value) : value;
+        const Stock = await this.getStock(items[i], variacionStock);
+        variacionStock = this.state.VenderConStock ? (Stock >= 0 ? variacionStock : 1) : variacionStock;
+
+        if (Stock < 0 && this.state.VenderConStock) {
+            notificationStock0(item)
+            items[i].Cantidad = 1;
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
+        } else
+            items[i].Cantidad = variacionStock;
+
+        items[i].oldCants.push(items[i].Cantidad)
+        const oldCants = items[i].oldCants;
+        const cantExtraccion = oldCants[oldCants.length - 1] - (oldCants[oldCants.length - 2] ?? 0)
+
+        await this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
-        await this.ActualizarDetallePreventa(item);
-        this.getProductos(tipoStock, this.state.buscar);
+        await this.ActualizarDetallePreventa(items[i]);
+        await this.ActualizarStockComprometidoPreventa(items[i], Number(cantExtraccion))
         this.setState({load: false});
+        this.getProductos(tipoStock, this.state.buscar);
     }
 
     render() {
