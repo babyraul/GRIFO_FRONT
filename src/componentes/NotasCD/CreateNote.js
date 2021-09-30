@@ -196,5 +196,26 @@ export default class CreateNote extends React.Component {
                     })}/>
                 </div>
             )
+        if (tipo === "NC" && ["02"].includes(reason.CodigoTipoNCD))
+            return (
+                <div className="form-group">
+                    <label>Seleccione venta modificada</label>
+                    <InvoicePicker onChangeInvoice={e => {
+                        this.setState((state, props) => {
+                            return {
+                                payload: {
+                                    ...state.payload,
+                                    relDocs: e.map(r => {
+                                        return {
+                                            tipoDoc: r.Codigo,
+                                            numDoc: Number(r.NumeroComprobante),
+                                        }
+                                    })
+                                }
+                            }
+                        })
+                    }}/>
+                </div>
+            )
     }
 }
