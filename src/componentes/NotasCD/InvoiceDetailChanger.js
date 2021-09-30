@@ -49,53 +49,61 @@ export default class InvoiceDetailChanger extends React.Component {
     }
 
     render() {
-        const {items} = this.state;
+        const {items, isLoading} = this.state;
 
         return (
             <>
-                <table className="table table-hover">
-                    <thead>
-                    <tr>
-                        <td>Nombre</td>
-                        <td>Cantidad</td>
-                        <td>Descuento</td>
-                        <td>Opciones</td>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {items.map(i => (
-                        <tr key={`tr-item-${i.idDetVenta}`}>
-                            <td>
-                                <input onClick={e => e.target.select()}
-                                       name="descripcion"
-                                       className="form-control"
-                                       onChange={e => this.onChangeAttr(e, i.idDetVenta)}
-                                       type="text" value={i.descripcion}/>
-                            </td>
-                            <td>
-                                <input onClick={e => e.target.select()}
-                                       onChange={e => this.onChangeAttr(e, i.idDetVenta)}
-                                       name="cantidad"
-                                       className="form-control"
-                                       type="number" value={i.cantidad}/>
-                            </td>
-                            <td>
-                                <input onClick={e => e.target.select()}
-                                       name="descuento"
-                                       onChange={e => this.onChangeAttr(e, i.idDetVenta)}
-                                       className="form-control"
-                                       type="number" value={i.descuento}/>
-                            </td>
-                            <td>
-                                <button onClick={() => this.removeItem(i)}
-                                        className="btn btn-outline-danger">
-                                    Quitar
-                                </button>
-                            </td>
+                {isLoading ?
+                    <div className="d-flex justify-content-center">
+                        <div className="spinner-border" role="status">
+                        </div>
+                    </div>
+                    :
+                    <table className="table table-hover">
+                        <thead>
+                        <tr>
+                            <td>Nombre</td>
+                            <td>Cantidad</td>
+                            <td>Descuento</td>
+                            <td>Opciones</td>
                         </tr>
-                    ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                        {items.map(i => (
+                            <tr key={`tr-item-${i.idDetVenta}`}>
+                                <td>
+                                    <input onClick={e => e.target.select()}
+                                           name="descripcion"
+                                           className="form-control"
+                                           onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                           type="text" value={i.descripcion}/>
+                                </td>
+                                <td>
+                                    <input onClick={e => e.target.select()}
+                                           onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                           name="cantidad"
+                                           className="form-control"
+                                           type="number" value={i.cantidad}/>
+                                </td>
+                                <td>
+                                    <input onClick={e => e.target.select()}
+                                           name="descuento"
+                                           onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                           className="form-control"
+                                           type="number" value={i.descuento}/>
+                                </td>
+                                <td>
+                                    <button onClick={() => this.removeItem(i)}
+                                            className="btn btn-outline-danger">
+                                        Quitar
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                }
+
             </>
         )
     }
