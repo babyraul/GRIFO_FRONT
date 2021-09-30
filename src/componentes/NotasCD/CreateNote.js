@@ -17,7 +17,14 @@ export default class CreateNote extends React.Component {
 
 
     saveNote() {
-        console.log(this.state.payload)
+        fetch("/api/notascd/add/v2", {
+            method: "post",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(this.state.payload)
+        })
     }
 
     render() {
@@ -130,7 +137,7 @@ export default class CreateNote extends React.Component {
 
                     <div className="row">
                         <div className="col-sm">
-                            {payload._reason ? this.getComponent(payload._reason, payload.IdRegistroVenta, payload.Tipo) : null}
+                            {payload._reason ? this.getComponent(payload) : null}
                         </div>
                     </div>
                 </div>
@@ -167,11 +174,12 @@ export default class CreateNote extends React.Component {
         )
     }
 
-    getComponent(reason, invoiceId, tipo) {
-        const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && tipo === "NC";
-        const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && tipo === "ND";
+    getComponent(payload) {
+        let reason = payload._reason
+        const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && payload.Tipo === "NC";
+        const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && payload.Tipo === "ND";
         if (isGoodForNc || isGoodForNb)
-            return <InvoiceDetailChanger invoiceId={invoiceId} onChangeItems={items =>
+            return <InvoiceDetailChanger invoiceId={payload.IdRegistroVenta} onChangeItems={items =>
                 this.setState((state, props) => {
                     return {
                         payload: {
@@ -181,22 +189,25 @@ export default class CreateNote extends React.Component {
                     }
                 })
             }/>
-        if (tipo === "ND" && ["01", "03"].includes(reason.CodigoTipoNCD))
+        if (payload.Tipo === "ND" && ["01", "03"].includes(reason.CodigoTipoNCD))
             return (
                 <div className="form-group">
                     <label>Penalidad/interés</label>
-                    <input type="number" className="form-control" onChange={e => this.setState((state, props) => {
-                        const {value} = e.target;
-                        return {
-                            payload: {
-                                ...state.payload,
-                                interes: value
-                            }
-                        }
-                    })}/>
+                    <input type="number" className="form-control"
+                           onChange={e => {
+                               const {value} = e.target;
+                               this.setState((state, props) => {
+                                   return {
+                                       payload: {
+                                           ...state.payload,
+                                           interes: value
+                                       }
+                                   }
+                               })
+                           }}/>
                 </div>
             )
-        if (tipo === "NC" && ["02"].includes(reason.CodigoTipoNCD))
+        if (payload.Tipo === "NC" && ["02"].includes(reason.CodigoTipoNCD))
             return (
                 <div className="form-group">
                     <label>Seleccione venta modificada</label>
@@ -217,5 +228,25 @@ export default class CreateNote extends React.Component {
                     }}/>
                 </div>
             )
+        if (payload.Tipo === "NC" && ["04"].includes(reason.CodigoTipoNCD))
+            return (
+                <div className="form-group">
+                    <label>Descuento global</label>
+                    <input type="number" className="form-control"
+                           onChange={e => {
+                               const {value} = e.target;
+                               this.setState((state, props) => {
+                                   return {
+                                       payload: {
+                                           ...state.payload,
+                                           descuento: value
+                                       }
+                                   }
+                               })
+                           }}/>
+                </div>
+            )
+
+        return null
     }
 }

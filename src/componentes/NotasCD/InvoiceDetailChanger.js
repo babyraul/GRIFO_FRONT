@@ -23,7 +23,10 @@ export default class InvoiceDetailChanger extends React.Component {
             .then(d => d.map(d => {
                 return {...d, descuento: 0, descripcion: d.nombre}
             }))
-            .then(x => this.setState({items: x}))
+            .then(x => {
+                this.setState({items: x})
+                return x;
+            }).then(y => this.onChange(y))
             .finally(() => this.setState({isLoading: false}))
             .catch(() => notificarError("Ha ocurrido un error al momento de obtener los items"))
     }
@@ -73,28 +76,28 @@ export default class InvoiceDetailChanger extends React.Component {
                         {items.map(i => (
                             <tr key={`tr-item-${i.idDetVenta}`}>
                                 <td>
-                                    <input onClick={e => e.target.select()}
+                                    <input
                                            name="descripcion"
                                            className="form-control"
                                            onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                            type="text" value={i.descripcion}/>
                                 </td>
                                 <td>
-                                    <input onClick={e => e.target.select()}
+                                    <input
                                            onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                            name="cantidad"
                                            className="form-control"
                                            type="number" value={i.cantidad}/>
                                 </td>
                                 <td>
-                                    <input onClick={e => e.target.select()}
+                                    <input
                                            onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                            name="precio"
                                            className="form-control"
                                            type="number" value={i.precio}/>
                                 </td>
                                 <td>
-                                    <input onClick={e => e.target.select()}
+                                    <input
                                            name="descuento"
                                            onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                            className="form-control"
