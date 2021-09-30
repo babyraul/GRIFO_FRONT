@@ -11,6 +11,7 @@ export default class NoteReasonPicker extends React.Component {
             isLoading: true
         }
         this.searchReasons = this.searchReasons.bind(this)
+        this.onChangeReason = this.onChangeReason.bind(this)
     }
 
     searchReasons(query) {
@@ -47,6 +48,7 @@ export default class NoteReasonPicker extends React.Component {
                     isClearable={true}
                     isLoading={this.state.isLoading}
                     isMulti={this.isMulti()}
+                    placeholder="Seleccionar"
                 />
             </>
         )

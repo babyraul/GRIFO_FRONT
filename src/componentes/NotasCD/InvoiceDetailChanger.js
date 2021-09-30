@@ -1,0 +1,102 @@
+import React from "react";
+import {notificarError} from "../Almacenes/AlmacenNotify";
+
+export default class InvoiceDetailChanger extends React.Component {
+
+    constructor(props) {
+        super(props);
+        this.state = {
+            isLoading: false,
+            items: []
+        }
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (this.props.invoiceId && prevProps.invoiceId !== this.props.invoiceId)
+            this.fetchInvoice()
+    }
+
+    fetchInvoice() {
+        this.setState({isLoading: true, items: []})
+        fetch(`/api/preVentas/get-items?idVenta=${this.props.invoiceId}`)
+            .then(r => r.json())
+            .then(d => d.map(d => {
+                return {...d, descuento: 0, descripcion: d.nombre}
+            }))
+            .then(x => this.setState({items: x}))
+            .finally(() => this.setState({isLoading: false}))
+            .catch(() => notificarError("Ha ocurrido un error al momento de obtener los items"))
+    }
+
+    onChangeAttr(e, id) {
+        const items = [...this.state.items];
+        let item = items.find(i => String(i.idDetVenta) === String(id))
+        item[e.target.getAttribute('name')] = e.target.value;
+        this.setState({items: items})
+        this.onChange(items)
+    }
+
+    removeItem(e, item) {
+        const items = [...this.state.items];
+        const i = items.indexOf(item);
+        items.splice(i, 1);
+        this.setState({items: items})
+        this.onChange(items)
+    }
+
+    onChange(items) {
+        this.props.onChangeItems(items)
+    }
+
+    render() {
+        const {items} = this.state;
+
+        return (
+            <>
+                <table className="table table-hover">
+                    <thead>
+                    <tr>
+                        <td>Nombre</td>
+                        <td>Cantidad</td>
+                        <td>Descuento</td>
+                        <td>Opciones</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {items.map(i => (
+                        <tr key={`tr-item-${i.idDetVenta}`}>
+                            <td>
+                                <input onClick={e => e.target.select()}
+                                       name="descripcion"
+                                       className="form-control"
+                                       onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                       type="text" value={i.descripcion}/>
+                            </td>
+                            <td>
+                                <input onClick={e => e.target.select()}
+                                       onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                       name="cantidad"
+                                       className="form-control"
+                                       type="number" value={i.cantidad}/>
+                            </td>
+                            <td>
+                                <input onClick={e => e.target.select()}
+                                       name="descuento"
+                                       onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                       className="form-control"
+                                       type="number" value={i.descuento}/>
+                            </td>
+                            <td>
+                                <button onClick={() => this.removeItem(i)}
+                                        className="btn btn-outline-danger">
+                                    Quitar
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </>
+        )
+    }
+}

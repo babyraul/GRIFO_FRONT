@@ -1,8 +1,8 @@
 import React from "react";
-import AsyncSelect from "react-select/async/dist/react-select.esm";
 import NoteReasonPicker from "../shared/NoteReasonPicker";
 import Modal from "../Modal";
 import InvoicePicker from "../shared/InvoicePicker";
+import InvoiceDetailChanger from "./InvoiceDetailChanger";
 
 export default class CreateNote extends React.Component {
 
@@ -14,6 +14,20 @@ export default class CreateNote extends React.Component {
         }
     }
 
+    getComponent(reason, invoiceId) {
+        if (["03", "05", "07"].includes(reason.CodigoTipoNCD)) {
+            return <InvoiceDetailChanger invoiceId={invoiceId} onChangeItems={items =>
+                this.setState((state, props) => {
+                    return {
+                        payload: {
+                            ...state.payload,
+                            items: items
+                        }
+                    }
+                })
+            }/>
+        }
+    }
 
     render() {
         const {payload, showInvoiceModal} = this.state;
@@ -24,39 +38,41 @@ export default class CreateNote extends React.Component {
                         <div className="col-sm">
                             <div className="form-group">
                                 <label>Tipo de comprobante</label>
-                                <select className="form-control" value={payload.idTipoDoc || ""} onChange={e =>
-                                    this.setState((state, props) => {
-                                        return {
-                                            payload: {
-                                                ...state.payload,
-                                                idTipoDoc: e.target.value,
-                                                Tipo: e.target.value === "8" ? 'NC' : 'ND'
-                                            }
-                                        }
-                                    })
-                                }>
+                                <select className="form-control" value={payload.idTipoDoc || ""}
+                                        onChange={e => {
+                                            const value = e.target.value;
+                                            this.setState((state, props) => {
+                                                return {
+                                                    payload: {
+                                                        ...state.payload,
+                                                        idTipoDoc: value,
+                                                        Tipo: value.length ? (value === "8" ? 'NC' : 'ND') : ""
+                                                    }
+                                                }
+                                            })
+                                        }}>
                                     <option value="">Seleccionar</option>
                                     <option value="8">01 - Nota de Crédito</option>
                                     <option value="9">02 - Nota de Débito</option>
                                 </select>
                             </div>
                         </div>
-
                         <div className="col-sm">
                             <div className="form-group">
                                 <label>Motivo</label>
-                                <NoteReasonPicker queryParams={{noteType: payload.Tipo === 'NC' ? '1' : '2'}}
-                                                  onChageReason={r => {
-                                                      this.setState((state, props) => {
-                                                          return {
-                                                              payload: {
-                                                                  ...state.payload,
-                                                                  IdTipoNCD: r.length ? r[0].IdTipoNCD : null,
-                                                                  _reason: r.length ? r[0] : null
-                                                              }
-                                                          }
-                                                      })
-                                                  }}
+                                <NoteReasonPicker
+                                    queryParams={{noteType: payload.Tipo ? (payload.Tipo === 'NC' ? '1' : '2') : ""}}
+                                    onChangeReason={r => {
+                                        this.setState((state, props) => {
+                                            return {
+                                                payload: {
+                                                    ...state.payload,
+                                                    IdTipoNCD: r.length ? r[0].IdTipoNCD : null,
+                                                    _reason: r.length ? r[0] : null
+                                                }
+                                            }
+                                        })
+                                    }}
                                 />
                             </div>
                         </div>
@@ -103,10 +119,11 @@ export default class CreateNote extends React.Component {
                                 <label>Descripción</label>
                                 <textarea
                                     onChange={e => {
+                                        const value = e.target.value;
                                         this.setState((state, props) => {
                                             return {
                                                 ...state.payload,
-                                                Descripcion: e.target.value
+                                                Descripcion: value
                                             }
                                         })
                                     }}
@@ -115,6 +132,11 @@ export default class CreateNote extends React.Component {
                         </div>
                     </div>
 
+                    <div className="row">
+                        <div className="col-sm">
+                            {payload._reason ? this.getComponent(payload._reason, payload.IdRegistroVenta) : null}
+                        </div>
+                    </div>
                 </div>
 
                 <Modal title="Buscar venta" isOpen={showInvoiceModal}

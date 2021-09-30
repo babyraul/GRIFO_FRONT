@@ -48,6 +48,7 @@ export default class InvoicePicker extends React.Component {
                     isLoading={this.state.isLoading}
                     loadOptions={this.searchInvoices}
                     isMulti={this.isMulti()}
+                    placeholder="Seleccionar"
                 />
             </>
         );
