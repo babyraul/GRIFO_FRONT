@@ -126,6 +126,7 @@ import ReporteMovAlmacen from "./pages/ReporteMovAlmacen";
 import PagoMovs from "./pages/PagoMovs";
 import ReporteComprasCont from "./componentes/Contable/ReporteComprasCont";
 import ReporteVentasCont from "./componentes/Contable/ReporteVentasCont";
+import CreateNote from "./componentes/NotasCD/CreateNote";
 
 
 const Sesion = ({children}) => {
@@ -262,7 +263,7 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
-
+                        <RouterConLogin path="/crear-nota" component={CreateNote}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

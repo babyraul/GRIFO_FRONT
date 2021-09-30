@@ -2,8 +2,6 @@ import React from "react"
 import ModalNCD from "../clientes/ClienteModal";
 import ListaRVSearch from "./NotasCDListRVSearch"
 import Select from "react-select";
-import _ from 'lodash';
-
 
 class NotasCDForm extends React.Component {
 

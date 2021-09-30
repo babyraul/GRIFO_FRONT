@@ -1,0 +1,152 @@
+import React from "react";
+import AsyncSelect from "react-select/async/dist/react-select.esm";
+import NoteReasonPicker from "../shared/NoteReasonPicker";
+import Modal from "../Modal";
+import InvoicePicker from "../shared/InvoicePicker";
+
+export default class CreateNote extends React.Component {
+
+    constructor(props) {
+        super(props);
+        this.state = {
+            payload: {},
+            showInvoiceModal: false,
+        }
+    }
+
+
+    render() {
+        const {payload, showInvoiceModal} = this.state;
+        return (
+            <>
+                <div className="mx-3">
+                    <div className="row">
+                        <div className="col-sm">
+                            <div className="form-group">
+                                <label>Tipo de comprobante</label>
+                                <select className="form-control" value={payload.idTipoDoc || ""} onChange={e =>
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                idTipoDoc: e.target.value,
+                                                Tipo: e.target.value === "8" ? 'NC' : 'ND'
+                                            }
+                                        }
+                                    })
+                                }>
+                                    <option value="">Seleccionar</option>
+                                    <option value="8">01 - Nota de Crédito</option>
+                                    <option value="9">02 - Nota de Débito</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="col-sm">
+                            <div className="form-group">
+                                <label>Motivo</label>
+                                <NoteReasonPicker queryParams={{noteType: payload.Tipo === 'NC' ? '1' : '2'}}
+                                                  onChageReason={r => {
+                                                      this.setState((state, props) => {
+                                                          return {
+                                                              payload: {
+                                                                  ...state.payload,
+                                                                  IdTipoNCD: r.length ? r[0].IdTipoNCD : null,
+                                                                  _reason: r.length ? r[0] : null
+                                                              }
+                                                          }
+                                                      })
+                                                  }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="row">
+                        {payload._venta ? (
+                            <>
+                                <div className="col-sm">
+                                    <div className="form-group">
+                                        <label>Serie</label>
+                                        <input className="form-control" type="text" value={payload._venta.Serie}
+                                               readOnly/>
+                                    </div>
+                                </div>
+
+                                <div className="col-sm">
+                                    <div className="form-group">
+                                        <label>Correlativo</label>
+                                        <input className="form-control" type="text"
+                                               value={payload._venta.NumeroComprobante} readOnly/>
+                                    </div>
+                                </div>
+                            </>
+                        ) : null}
+
+                        <div className="col-sm">
+                            <div className="form-group mt-4">
+                                <label>{payload._venta ? "" : "->"}</label>
+                                <button className="btn btn-link" onClick={() => {
+                                    this.setState({
+                                        showInvoiceModal: true
+                                    })
+                                }}>
+                                    {payload._venta ? "Seleccionar otra" : "Buscar venta"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="row">
+                        <div className="col-sm">
+                            <div className="form-group">
+                                <label>Descripción</label>
+                                <textarea
+                                    onChange={e => {
+                                        this.setState((state, props) => {
+                                            return {
+                                                ...state.payload,
+                                                Descripcion: e.target.value
+                                            }
+                                        })
+                                    }}
+                                    cols="30" rows="5" className="form-control">{payload.Descripcion}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <Modal title="Buscar venta" isOpen={showInvoiceModal}
+                       onClose={() => this.setState({showInvoiceModal: false})}>
+                    <div style={{width: "550px", height: "400px"}} className="mx-3 mt-3">
+                        <div className="row">
+                            <div className="col-sm-10">
+                                <InvoicePicker onChangeInvoice={e => {
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                IdRegistroVenta: e.length ? e[0].IdRegistroVenta : null,
+                                                _venta: e.length ? e[0] : null
+                                            }
+                                        }
+                                    })
+                                }}/>
+                            </div>
+                            <div className="col-sm-2">
+                                <button className="btn btn-outline-primary"
+                                        onClick={() => this.setState({showInvoiceModal: false})}>
+                                    Ok
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </Modal>
+            </>
+        )
+    }
+
+}
