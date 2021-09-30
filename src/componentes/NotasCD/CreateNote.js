@@ -12,21 +12,12 @@ export default class CreateNote extends React.Component {
             payload: {},
             showInvoiceModal: false,
         }
+        this.saveNote = this.saveNote.bind(this)
     }
 
-    getComponent(reason, invoiceId) {
-        if (["03", "05", "07"].includes(reason.CodigoTipoNCD)) {
-            return <InvoiceDetailChanger invoiceId={invoiceId} onChangeItems={items =>
-                this.setState((state, props) => {
-                    return {
-                        payload: {
-                            ...state.payload,
-                            items: items
-                        }
-                    }
-                })
-            }/>
-        }
+
+    saveNote() {
+        console.log(this.state.payload)
     }
 
     render() {
@@ -122,19 +113,24 @@ export default class CreateNote extends React.Component {
                                         const value = e.target.value;
                                         this.setState((state, props) => {
                                             return {
-                                                ...state.payload,
-                                                Descripcion: value
+                                                payload: {
+                                                    ...state.payload,
+                                                    Descripcion: value
+                                                }
                                             }
                                         })
                                     }}
                                     cols="30" rows="5" className="form-control">{payload.Descripcion}</textarea>
                             </div>
                         </div>
+                        <div className="col-sm">
+                            <button onClick={this.saveNote} className="btn btn-outline-primary mt-5">Guardar</button>
+                        </div>
                     </div>
 
                     <div className="row">
                         <div className="col-sm">
-                            {payload._reason ? this.getComponent(payload._reason, payload.IdRegistroVenta) : null}
+                            {payload._reason ? this.getComponent(payload._reason, payload.IdRegistroVenta, payload.Tipo) : null}
                         </div>
                     </div>
                 </div>
@@ -171,4 +167,34 @@ export default class CreateNote extends React.Component {
         )
     }
 
+    getComponent(reason, invoiceId, tipo) {
+        const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && tipo === "NC";
+        const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && tipo === "ND";
+        if (isGoodForNc || isGoodForNb)
+            return <InvoiceDetailChanger invoiceId={invoiceId} onChangeItems={items =>
+                this.setState((state, props) => {
+                    return {
+                        payload: {
+                            ...state.payload,
+                            items: items
+                        }
+                    }
+                })
+            }/>
+        if (tipo === "ND" && ["01", "03"].includes(reason.CodigoTipoNCD))
+            return (
+                <div className="form-group">
+                    <label>Penalidad/interés</label>
+                    <input type="number" className="form-control" onChange={e => this.setState((state, props) => {
+                        const {value} = e.target;
+                        return {
+                            payload: {
+                                ...state.payload,
+                                interes: value
+                            }
+                        }
+                    })}/>
+                </div>
+            )
+    }
 }

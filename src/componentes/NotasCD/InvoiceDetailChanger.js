@@ -64,6 +64,7 @@ export default class InvoiceDetailChanger extends React.Component {
                         <tr>
                             <td>Nombre</td>
                             <td>Cantidad</td>
+                            <td>Precio</td>
                             <td>Descuento</td>
                             <td>Opciones</td>
                         </tr>
@@ -84,6 +85,13 @@ export default class InvoiceDetailChanger extends React.Component {
                                            name="cantidad"
                                            className="form-control"
                                            type="number" value={i.cantidad}/>
+                                </td>
+                                <td>
+                                    <input onClick={e => e.target.select()}
+                                           onChange={e => this.onChangeAttr(e, i.idDetVenta)}
+                                           name="precio"
+                                           className="form-control"
+                                           type="number" value={i.precio}/>
                                 </td>
                                 <td>
                                     <input onClick={e => e.target.select()}
