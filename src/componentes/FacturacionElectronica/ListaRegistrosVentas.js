@@ -37,6 +37,7 @@ class RegistrosVentas extends Component {
             extImg: 'png',
             isLoading: false,
             table: {},
+            isActiveTurn: false,
         };
         this.ventaService = new VentaService();
         this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -121,7 +122,8 @@ class RegistrosVentas extends Component {
 
             this.setState({
                 IdSucursal: data.objuser.IdSucursal,
-                extImg: data.extImg
+                extImg: data.extImg,
+                isActiveTurn: data.isActiveTurn
             })
 
             await this.ValidarRol()
