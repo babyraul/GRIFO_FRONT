@@ -3,6 +3,7 @@ import NoteReasonPicker from "../shared/NoteReasonPicker";
 import Modal from "../Modal";
 import InvoicePicker from "../shared/InvoicePicker";
 import InvoiceDetailChanger from "./InvoiceDetailChanger";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 export default class CreateNote extends React.Component {
 
@@ -25,6 +26,15 @@ export default class CreateNote extends React.Component {
             },
             body: JSON.stringify(this.state.payload)
         })
+            .then(async res => [await res.json(), res.status])
+            .then(data => {
+                const [res, status] = data;
+                if (status === 204)
+                    notificarMsg("ok")
+                if (status === 422)
+                    notificarError(res.msg)
+            })
+            .catch(() => notificarError("Ha ocurrido un error"))
     }
 
     render() {
