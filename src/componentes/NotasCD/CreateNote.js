@@ -14,6 +14,7 @@ export default class CreateNote extends React.Component {
             showInvoiceModal: false,
         }
         this.saveNote = this.saveNote.bind(this)
+        this.sendSunat = this.sendSunat.bind(this)
     }
 
 
@@ -29,12 +30,29 @@ export default class CreateNote extends React.Component {
             .then(async res => [await res.json(), res.status])
             .then(data => {
                 const [res, status] = data;
-                if (status === 204)
+                if (status === 200) {
                     notificarMsg("ok")
+                    return [true, res]
+                }
                 if (status === 422)
                     notificarError(res.msg)
+
+                return [false, res]
             })
-            .catch(() => notificarError("Ha ocurrido un error"))
+            .then(this.sendSunat)
+            .catch((err) => notificarError(`Ha ocurrido un error ${err}`))
+    }
+
+    sendSunat(res) {
+        const [ok, data] = res;
+        if (ok) {
+            this.setState({isLoading: true})
+            fetch(`/api/configFactElectronica/ce/enviarnc/${data.IdRegistroVenta}?idNc=${data.IdNotasCD}`)
+                .then(async res => [await res.json(), res.status])
+                .then(r => {
+                    console.log("r ", r)
+                }).catch(e => notificarError(`Error ${e}`))
+        }
     }
 
     render() {
@@ -229,7 +247,7 @@ export default class CreateNote extends React.Component {
                                     relDocs: e.map(r => {
                                         return {
                                             tipoDoc: r.Codigo,
-                                            numDoc: Number(r.NumeroComprobante),
+                                            numDoc: `${r.Serie}-${Number(r.NumeroComprobante)}`,
                                         }
                                     })
                                 }
