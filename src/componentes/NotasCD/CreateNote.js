@@ -4,6 +4,7 @@ import Modal from "../Modal";
 import InvoicePicker from "../shared/InvoicePicker";
 import InvoiceDetailChanger from "./InvoiceDetailChanger";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import swal from "sweetalert";
 
 export default class CreateNote extends React.Component {
 
@@ -49,8 +50,27 @@ export default class CreateNote extends React.Component {
             this.setState({isLoading: true})
             fetch(`/api/configFactElectronica/ce/enviarnc/${data.IdRegistroVenta}?idNc=${data.IdNotasCD}`)
                 .then(async res => [await res.json(), res.status])
-                .then(r => {
-                    console.log("r ", r)
+                .then(res => {
+                    const [data, status] = res
+                    if (data.ok && status === 200) {
+                        let a = data.observaciones && data.observaciones.length ? swal({
+                            title: 'Se envió con errores',
+                            text: `El Operador indica Nota de Crédito con errores, verifique el código`,
+                            icon: 'warning'
+                        }) : swal({
+                            title: 'Envío Correcto',
+                            text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
+                            icon: 'success'
+                        })
+                    } else {
+                        swal({
+                            title: 'Error de Envío',
+                            text: `La Nota de Crédito no fué enviada al Operador`,
+                            icon: 'warning'
+                        })
+                    }
+
+                    this.props.history.push("/ListaNotasCD")
                 }).catch(e => notificarError(`Error ${e}`))
         }
     }
@@ -61,9 +81,15 @@ export default class CreateNote extends React.Component {
             <>
                 <div className="mx-3">
                     <div className="row">
+                        <div className="col-sm-auto">
+                            <a href="#" onClick={e => {
+                                e.preventDefault();
+                                this.props.history.goBack()
+                            }}>Regresar</a>
+                        </div>
                         <div className="col-sm">
                             <div className="form-group">
-                                <label>Tipo de comprobante</label>
+                                <label>Tipo de nota</label>
                                 <select className="form-control" value={payload.idTipoDoc || ""}
                                         onChange={e => {
                                             const value = e.target.value;
@@ -133,7 +159,7 @@ export default class CreateNote extends React.Component {
                                         showInvoiceModal: true
                                     })
                                 }}>
-                                    {payload._venta ? "Seleccionar otra" : "Buscar venta"}
+                                    {payload._venta ? "Seleccionar otro documento" : "Seleccionar documento a afectar"}
                                 </button>
                             </div>
                         </div>
