@@ -17,8 +17,9 @@ export function isUndefinedOrNull(p) {
 }
 
 export function isNumber(str) {
-    let n = Number(str);
-    return _.isNumber(n);
+    let s = String(str)
+    let n = Number(s && s.length ? s : "null");
+    return _.isNumber(n) && !_.isNaN(n);
 }
 
 
