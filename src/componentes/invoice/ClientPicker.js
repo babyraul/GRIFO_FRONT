@@ -4,6 +4,7 @@ import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from "../clientes/ClientesNuevo";
 import Modal from "../Modal";
 import ModalBuscarCliente from "../Preventas/ModalBuscarCliente";
+import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 
 export default class ClientPicker extends React.Component {
 
@@ -11,7 +12,9 @@ export default class ClientPicker extends React.Component {
         super(props);
         this.state = {
             showAddClient: false,
-            showSearchClient: false
+            showSearchClient: false,
+            doc: "",
+            isLoading: false
         }
         this.onSelectClient = this.onSelectClient.bind(this)
     }
@@ -19,6 +22,27 @@ export default class ClientPicker extends React.Component {
     onSelectClient(c) {
         this.setState({showAddClient: false, showSearchClient: false})
         this.props.onSelectClient(c)
+    }
+
+    onSearchChange(e) {
+        const val = e.target.value;
+        this.setState({
+            doc: val
+        })
+        if (val.length === 8 || val.length === 11)
+            this.fetchClient(val)
+    }
+
+    fetchClient(val) {
+        pfetch({
+            fetch: {
+                url: `/api/preVentas/traerCliente/${val}`,
+                method: "GET",
+                headers: defaultGetHeaders()
+            },
+            before: () => this.setState({isLoading: true}),
+
+        })
     }
 
     render() {
@@ -35,10 +59,19 @@ export default class ClientPicker extends React.Component {
                     title="Buscar Cliente en la lista"
                 />
 
+                <input
+                    className="DocClientePreventa mr-2"
+                    style={{width: "30%"}}
+                    onChange={this.onSearchChange}
+                    type="text"
+                    value={this.state.doc}
+                    placeholder="DNI/RUC"
+                    disabled={this.state.isLoading}
+                />
+
                 <ModalCliente isOpen={this.state.showAddClient}
                               onClose={() => this.setState({showAddClient: false})}
                               title="NUEVO CLIENTE">
-
                     <ClienteNuevo onClose={() => this.setState({showAddClient: false})}
                                   AsignarValorDoc={this.onSelectClient}
                     />
