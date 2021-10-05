@@ -1628,7 +1628,6 @@ class PreVentaAdd extends React.Component {
                     </div>
 
 
-
                     <div className="totals__container">
                         <div className="totals__container--item">
                             {parseFloat(this.state.Gravado) > 0 ?

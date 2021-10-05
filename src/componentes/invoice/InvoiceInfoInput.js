@@ -7,8 +7,14 @@ export default class InvoiceInfoInput extends React.Component {
         this.state = {
             text: ""
         }
+        this.onChangeInfo = this.onChangeInfo.bind(this)
     }
 
+    onChangeInfo(e) {
+        const val = e.target.value
+        this.setState({text: val})
+        this.props.onChangeInfo(val)
+    }
 
     render() {
         return (
@@ -18,13 +24,13 @@ export default class InvoiceInfoInput extends React.Component {
                             style={{width: "500px", borderColor: "#01a59c", borderWidth: "3px", borderTopColor: "#01a59c"}}
                             placeholder={this.props.placeholder}
                             name="Alias"
-                            onChange={e => this.setState({text: e.target.value})}>{this.state.text}</textarea>
+                            onChange={this.onChangeInfo}>{this.state.text}</textarea>
                     )
                     : (<input
                         hidden={Boolean(this.props.hideAlias)}
                         className={this.props.aliasClass || "inputAlias"}
                         name="Alias"
-                        onChange={e => this.setState({text: e.target.value})}
+                        onChange={this.onChangeInfo}
                         type="text"
                         value={this.state.text}
                         style={this.props.aliasStyle || {}}

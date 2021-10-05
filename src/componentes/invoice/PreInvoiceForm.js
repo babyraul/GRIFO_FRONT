@@ -26,11 +26,13 @@ export default class PreInvoiceForm extends React.Component {
                     <div className="preventa__cliente mt-1">
 
                         <ClientPicker onSelectClient={(c) => console.log(c)}/>
-                        <InvoiceInfoInput placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
+
+                        <InvoiceInfoInput onChangeInfo={e => console.log(e)}
+                                          placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
 
-                    <ProductPicker/>
+                    <ProductPicker onSelectItem={e => console.log(e)}/>
 
 
                 </div>

@@ -18,6 +18,7 @@ export default class ProductPicker extends React.Component {
         this.timer = null
         this.onChangeOtherStock = this.onChangeOtherStock.bind(this)
         this.onKeyUpSearch = this.onKeyUpSearch.bind(this)
+        this.onChangeSearch = this.onChangeSearch.bind(this)
     }
 
     componentDidMount() {
@@ -25,24 +26,19 @@ export default class ProductPicker extends React.Component {
     }
 
     onKeyUpSearch(e) {
-        clearTimeout(this.timer)
-        this.timer = setTimeout(this.doSearch, 5000)
-
-        // const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        // if (e.key === "Enter" && this.state.prods.length === 1) {
-        //     console.log("lmao")
-        // }
-        // if (e.shiftKey && e.key === "Enter" || this.state.search.length === 0) {
-        //     this.fetchProds(tipoStock, this.state.search)
-        // }
+        if (e.key === "Enter" && this.state.prods.length === 1)
+            this.onClickItem({...this.state.prods[0]})
     }
 
-    onKeyDownSearch(e) {
-        clearTimeout(this.timer)
+    onClickItem(e) {
+        this.props.onSelectItem(e)
     }
 
-    doSearch() {
-
+    onChangeSearch(e) {
+        const val = e.target.value
+        const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.setState({search: val})
+        this.fetchProds(tipoStock, val)
     }
 
     fetchProds(idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '') {
@@ -87,10 +83,9 @@ export default class ProductPicker extends React.Component {
                         type="text"
                         placeholder="Buscar Producto"
                         className="input__linea mr-2"
-                        onKeyUp={this.onKeyUpSearch}
                         value={this.state.search}
-                        onKeyDown={this.onKeyDownSearch}
-                        onChange={e => this.setState({search: e.target.value})}
+                        onKeyUp={this.onKeyUpSearch}
+                        onChange={this.onChangeSearch}
                     />
 
                     <label className="mr-2 mt-1">Stock con Comprobante</label>
@@ -121,8 +116,7 @@ export default class ProductPicker extends React.Component {
                     <ListaProductosPreventa
                         load={this.state.isLoading}
                         productos={this.state.prods}
-                        AddProductoInList={() => {
-                        }}
+                        AddProductoInList={this.onClickItem}
                         checkedTipoStock={this.state.isStockGood}
                     />
 
