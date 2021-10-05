@@ -139,6 +139,7 @@ class NotasCDListController extends React.Component {
         return (
             <div className="container mt-3 w-80">
                 <NotasCDList
+                    history={this.props.history}
                     IdTipoNCD={this.state.IdTipoNCD}
                     dataTipoNCD={this.state.dataTipoNCD}
                     dataNotasCD={this.state.dataNotasCD}
