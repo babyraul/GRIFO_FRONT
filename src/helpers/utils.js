@@ -31,6 +31,8 @@ export async function safe(func, defaultReturn = {}) {
     }
 }
 
+
+
 function Unidades(num) {
 
     switch (num) {
@@ -220,3 +222,4 @@ function NumeroALetras(num, centavos) {
     else
         return Millones(data.enteros) + " " + data.letrasMonedaPlural + " " + data.letrasCentavos;
 }//NumeroALetras()
+

@@ -126,6 +126,7 @@ import ReporteMovAlmacen from "./pages/ReporteMovAlmacen";
 import PagoMovs from "./pages/PagoMovs";
 import ReporteComprasCont from "./componentes/Contable/ReporteComprasCont";
 import ReporteVentasCont from "./componentes/Contable/ReporteVentasCont";
+import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
 
 const Sesion = ({children}) => {
@@ -262,6 +263,7 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
+                        <RouterConLogin path="/create-invoice" component={PreInvoiceScreen}/>
 
                     </Switch>
                 </Sesion>
