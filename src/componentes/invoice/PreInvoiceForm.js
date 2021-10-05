@@ -3,6 +3,7 @@ import DocTypeSelector from "./DocTypeSelector";
 import BuscarClientePorDoc from "../Preventas/BuscarClientePorDoc";
 import ClientPicker from "./ClientPicker";
 import InvoiceInfoInput from "./InvoiceInfoInput";
+import ProductPicker from "./ProductPicker";
 
 
 export default class PreInvoiceForm extends React.Component {
@@ -20,17 +21,17 @@ export default class PreInvoiceForm extends React.Component {
             <div className="preventa">
                 <div className="encabezado">
 
-                    <div>
+                    <DocTypeSelector onChange={(d) => console.log(d)}/>
 
-                        <DocTypeSelector onChange={(d) => console.log(d)}/>
+                    <div className="preventa__cliente mt-1">
 
                         <ClientPicker onSelectClient={(c) => console.log(c)}/>
-
                         <InvoiceInfoInput placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
-
                     </div>
 
-                    
+
+                    <ProductPicker/>
+
 
                 </div>
 
