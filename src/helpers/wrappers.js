@@ -12,11 +12,11 @@ export function pfetch(conf) {
         .then(res => {
             const [data, status] = res;
             if (status === 200)
-                conf.then(data)
+                data.then(r => conf.then(r))
             if (status === 422)
-                conf.formErrors(data)
+                data.then(r => conf.formErrors(r))
             if (status === 500)
-                conf.error(data)
+                data.then(r => conf.error(r))
         })
         .catch(err => conf.error(err))
         .finally(() => conf.finally())

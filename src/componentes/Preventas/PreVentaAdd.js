@@ -1495,7 +1495,6 @@ class PreVentaAdd extends React.Component {
                                 {this.getBotonTipoComprobante(VALE, "Vale")}
                             </div>
 
-
                             <BuscarClientePorDoc
                                 goBack={this.props.history.goBack}
                                 DocChange={this.DocChange}
@@ -1539,6 +1538,7 @@ class PreVentaAdd extends React.Component {
                                     </div>
                                 </label>
                             </div>
+
                             <div className="form-group encabezadoPV">
 
                                 <div className="preventa__tipo--comprobante">

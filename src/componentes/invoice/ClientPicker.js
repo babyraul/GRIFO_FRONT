@@ -5,6 +5,7 @@ import ClienteNuevo from "../clientes/ClientesNuevo";
 import Modal from "../Modal";
 import ModalBuscarCliente from "../Preventas/ModalBuscarCliente";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 export default class ClientPicker extends React.Component {
 
@@ -17,6 +18,7 @@ export default class ClientPicker extends React.Component {
             isLoading: false
         }
         this.onSelectClient = this.onSelectClient.bind(this)
+        this.onSearchChange = this.onSearchChange.bind(this)
     }
 
     onSelectClient(c) {
@@ -41,13 +43,15 @@ export default class ClientPicker extends React.Component {
                 headers: defaultGetHeaders()
             },
             before: () => this.setState({isLoading: true}),
-
+            then: (d) => this.onSelectClient(d[0]),
+            error: () => notificarError("No se pudo buscar al cliente"),
+            finally: () => this.setState({isLoading: false})
         })
     }
 
     render() {
         return (
-            <div>
+            <>
                 <BotonAddCliente
                     onClick={() => this.setState({showAddClient: true})}
                     title="Nuevo Cliente"
@@ -84,7 +88,7 @@ export default class ClientPicker extends React.Component {
                     />
                 </Modal>
 
-            </div>
+            </>
         );
     }
 
