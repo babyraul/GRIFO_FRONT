@@ -32,7 +32,7 @@ const botonGenerator = (defaultClasses, defaultChildren=undefined, title=undefin
 }
 
 export const BotonGuardar = botonGenerator(
-                                            "boton__verdeClaro",
+                                            "boton__verdeclaro",
                                             (<i className="far fa-save" />),
                                             "Guardar"
                                           );
@@ -69,7 +69,7 @@ export const BotonCancelarLetras = botonGenerator (
 export const BotonCancelarSinLetras = botonGenerator (
                                                     "boton__amarillo--letras",
                                                     (<span></span>),
-                                                    
+
                                                   );
 
 export const BotonCerrarCajaLetras = botonGenerator (

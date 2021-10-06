@@ -35,8 +35,8 @@ export default class DocTypeSelector extends React.Component {
                         type="button"
                         className={
                             d.isActive
-                                ? "preventa__tipo--comprobante--item--active"
-                                : "preventa__tipo--comprobante--item"
+                                ? "preventa__tipo--comprobante--item--active2"
+                                : "preventa__tipo--comprobante--item2"
                         }
                         value={d.key}
                         onClick={this.onSelect}
@@ -47,5 +47,4 @@ export default class DocTypeSelector extends React.Component {
             </div>
         );
     }
-
 }

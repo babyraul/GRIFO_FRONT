@@ -19,6 +19,7 @@ export default class ProductPicker extends React.Component {
         this.onChangeOtherStock = this.onChangeOtherStock.bind(this)
         this.onKeyUpSearch = this.onKeyUpSearch.bind(this)
         this.onChangeSearch = this.onChangeSearch.bind(this)
+        this.onClickItem = this.onClickItem.bind(this)
     }
 
     componentDidMount() {

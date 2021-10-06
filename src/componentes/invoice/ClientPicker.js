@@ -58,14 +58,14 @@ export default class ClientPicker extends React.Component {
                 />
 
                 <BotonSearchCliente
-                    className="ml-2 mr-2"
+                    className="ml-2"
                     onClick={() => this.setState({showSearchClient: true})}
                     title="Buscar Cliente en la lista"
                 />
 
                 <input
-                    className="DocClientePreventa mr-2"
-                    style={{width: "30%"}}
+                    className="ml-3 form-control"
+                    style={{width: "67%", display: "inline"}}
                     onChange={this.onSearchChange}
                     type="text"
                     value={this.state.doc}

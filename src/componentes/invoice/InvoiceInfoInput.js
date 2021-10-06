@@ -21,14 +21,13 @@ export default class InvoiceInfoInput extends React.Component {
             <>
                 {this.props.aliasAsText ? (
                         <textarea
-                            style={{width: "500px", borderColor: "#01a59c", borderWidth: "3px", borderTopColor: "#01a59c"}}
                             placeholder={this.props.placeholder}
                             name="Alias"
                             onChange={this.onChangeInfo}>{this.state.text}</textarea>
                     )
                     : (<input
                         hidden={Boolean(this.props.hideAlias)}
-                        className={this.props.aliasClass || "inputAlias"}
+                        className={this.props.aliasClass || "form-control mt-2"}
                         name="Alias"
                         onChange={this.onChangeInfo}
                         type="text"
