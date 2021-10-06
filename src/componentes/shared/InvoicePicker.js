@@ -43,6 +43,7 @@ export default class InvoicePicker extends React.Component {
         return (
             <>
                 <AsyncSelect
+                    defaultOptions={true}
                     onChange={this.onChangeInvoice}
                     isClearable={true}
                     isLoading={this.state.isLoading}

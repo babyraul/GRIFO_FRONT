@@ -79,16 +79,15 @@ export default class CreateNote extends React.Component {
         const {payload, showInvoiceModal} = this.state;
         return (
             <>
-                <div className="mx-3">
+                <div className="container">
                     <div className="row">
-                        <div className="col-sm-auto">
+                        <div className="col-sm">
                             <a href="#" onClick={e => {
                                 e.preventDefault();
                                 this.props.history.goBack()
                             }}>Regresar</a>
-                        </div>
-                        <div className="col-sm">
-                            <div className="form-group">
+
+                            <div className="form-group mt-3">
                                 <label>Tipo de nota</label>
                                 <select className="form-control" value={payload.idTipoDoc || ""}
                                         onChange={e => {
@@ -108,8 +107,7 @@ export default class CreateNote extends React.Component {
                                     <option value="9">02 - Nota de Débito</option>
                                 </select>
                             </div>
-                        </div>
-                        <div className="col-sm">
+
                             <div className="form-group">
                                 <label>Motivo</label>
                                 <NoteReasonPicker
@@ -184,9 +182,6 @@ export default class CreateNote extends React.Component {
                                     cols="30" rows="5" className="form-control">{payload.Descripcion}</textarea>
                             </div>
                         </div>
-                        <div className="col-sm">
-                            <button onClick={this.saveNote} className="btn btn-outline-primary mt-5">Guardar</button>
-                        </div>
                     </div>
 
                     <div className="row">
@@ -194,6 +189,13 @@ export default class CreateNote extends React.Component {
                             {payload._reason ? this.getComponent(payload) : null}
                         </div>
                     </div>
+
+                    <div className="row">
+                        <div className="col-sm">
+                            <button onClick={this.saveNote} className="btn btn-outline-primary">Guardar</button>
+                        </div>
+                    </div>
+
                 </div>
 
                 <Modal title="Buscar venta" isOpen={showInvoiceModal}
