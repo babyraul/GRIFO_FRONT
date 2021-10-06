@@ -22,10 +22,12 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 
 export default class PreInvoiceSubForm extends React.Component {
 
-
     constructor(props) {
         super(props);
-        this.state = {payload: {detalles: []}, afectsIgv: []}
+        this.state = {
+            payload: {detalles: []},
+            afectsIgv: []
+        }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this)
         this.onSelectItem = this.onSelectItem.bind(this)
         this.onDeleteItem = this.onDeleteItem.bind(this)
@@ -159,12 +161,15 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     updateDetalles(items, additional = {}) {
-        this.setState({
-            payload: {
-                detalles: items
-            },
-            ...additional
-        })
+        this.setState((state, props) => {
+            return {
+                payload: {
+                    ...state.payload,
+                    detalles: items
+                },
+                ...additional
+            }
+        }, this.onChange)
     }
 
     onShowModalDescuento(item) {
@@ -186,7 +191,7 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     onChangeAfectFree(e, item) {
-        let items = [...this.state.detalles];
+        let items = [...this.state.payload.detalles];
         let i = items.indexOf(item);
         const val = e.target.value
 
@@ -203,6 +208,10 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateDetalles(items)
     }
 
+    onChange() {
+        this.props.onChange({...this.state.payload})
+    }
+
     render() {
         const {conf} = this.props
         const {payload, afectsIgv} = this.state
@@ -211,14 +220,40 @@ export default class PreInvoiceSubForm extends React.Component {
             <>
                 <div className="encabezado">
 
-                    <DocTypeSelector onChange={(d) => console.log(d)}/>
+                    <DocTypeSelector onChange={d => {
+                        this.setState((state, props) => {
+                            return {
+                                payload: {
+                                    ...state.payload,
+                                    _docType: d
+                                }
+                            }
+                        }, this.onChange)
+                    }}/>
 
                     <div className="preventa__cliente mt-1">
 
-                        <ClientPicker onSelectClient={(c) => console.log(c)}/>
+                        <ClientPicker onSelectClient={c => {
+                            this.setState((state, props) => {
+                                return {
+                                    payload: {
+                                        ...state.payload,
+                                        _client: c
+                                    }
+                                }
+                            }, this.onChange)
+                        }}/>
 
-                        <InvoiceInfoInput onChangeInfo={e => console.log(e)}
-                                          placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
+                        <InvoiceInfoInput onChangeInfo={e => {
+                            this.setState((state, props) => {
+                                return {
+                                    payload: {
+                                        ...state.payload,
+                                        alias: e
+                                    }
+                                }
+                            }, this.onChange)
+                        }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
                     <ProductPicker onSelectItem={this.onSelectItem}/>

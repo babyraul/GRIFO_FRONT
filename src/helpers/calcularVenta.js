@@ -90,7 +90,7 @@ export function extractTwoDecimalsForNumber(number, cant = 2) {
 
             return Number(normalPart + "." + decimalPart);
         }
-        return Number(numberStr)
+        return numberStr
     }
     return number;
 }
