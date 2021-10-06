@@ -8,6 +8,7 @@ import ProductDetail from "./ProductDetail";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
+import PreInvoiceSubForm from "./PreInvoiceSubForm";
 
 
 export default class PreInvoiceForm extends React.Component {
@@ -25,69 +26,7 @@ export default class PreInvoiceForm extends React.Component {
 
         return (
             <div className="preventa">
-                <div className="encabezado">
-
-                    <DocTypeSelector onChange={(d) => console.log(d)}/>
-
-                    <div className="preventa__cliente mt-1">
-
-                        <ClientPicker onSelectClient={(c) => console.log(c)}/>
-
-                        <InvoiceInfoInput onChangeInfo={e => console.log(e)}
-                                          placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
-                    </div>
-
-                    <ProductPicker/>
-
-                </div>
-
-
-                <div className="preventa__container_data">
-
-                    <div className="preventa__cliente2">
-                        {
-                            "CLIENTE NO REGISTRADO"
-                        }
-                    </div>
-
-                    <DetallesProductoPreventa
-                        load={this.state.isLoading}
-                        detalles={payload.items}
-                        onSecretKeyPress={this.onSecretKeyPress}
-                        venderConListaPrecios={conf.canSeePrices}
-                        PrecioChange={this.onSelectPrice}
-                        InputCantidadDetalleChange={this.onChangeCantidad}
-                        InputPrecioVentaChange={this.onPriceChange}
-                        RestarCantidadDet={this.onSubstractQuantity}
-                        AgregarCantidadDet={this.onAddQuantity}
-                        RemoveProductoInList={this.onDeleteItem}
-                        handleOpenModalDescuento={() => this.setState({showDiscountModal: true})}
-                        onBlurInputCantidad={() => {
-                        }}
-                        onBlurPrecioVenta={() => {
-                        }}
-                        canUpdatePrice={conf.canUpdatePrice}
-                        canUpdateTotal={conf.canUpdateTotal}
-                        onChangeTotal={this.onChangeTotal}
-                        onBlurTotal={() => {
-                        }}
-                    />
-
-                </div>
-
-
-                <Modal isOpen={this.state.showDiscountModal}
-                       onClose={() => this.setState({showDiscountModal: false})}>
-                    <PreventaModalDescuentos
-                        load={this.state.isLoading}
-                        ItemDescuento={this.state.selectedItem}
-                        DescuentoChange={this.onChangeDiscount}
-                        onBlurDescuento={() => {
-                        }}
-                        afectsIgv={this.state.afectsIgv}
-                        onChangeCheckBoxGratuito={this.onChangeAfectGratuita}
-                    />
-                </Modal>
+                <PreInvoiceSubForm conf={conf}/>
 
             </div>
         );
