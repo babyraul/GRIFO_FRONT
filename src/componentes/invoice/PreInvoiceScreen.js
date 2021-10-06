@@ -3,7 +3,6 @@ import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import PreInvoiceForm from "./PreInvoiceForm";
 import _ from "lodash";
-import DocTypeSelector from "./DocTypeSelector";
 
 export default class PreInvoiceScreen extends React.Component {
     constructor(props) {
@@ -40,7 +39,7 @@ export default class PreInvoiceScreen extends React.Component {
             </div>
 
         return (
-            <div className="mx-3 my-3">
+            <div className="preventa__container">
                 <PreInvoiceForm conf={this.state.conf}/>
             </div>
         );

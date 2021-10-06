@@ -15,7 +15,7 @@ export default class PreInvoiceForm extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            payload: {}
+            payload: {items: []}
         }
     }
 
@@ -24,99 +24,72 @@ export default class PreInvoiceForm extends React.Component {
         const {payload} = this.state;
 
         return (
-            // background-color: #01a59c;
-            <div className="row">
-                <div className="col-sm-6">
+            <div className="preventa">
+                <div className="encabezado">
 
-                    <div className="row">
-                        <div className="col-sm">
-                            <DocTypeSelector onChange={(d) => console.log(d)}/>
-                        </div>
+                    <DocTypeSelector onChange={(d) => console.log(d)}/>
+
+                    <div className="preventa__cliente mt-1">
+
+                        <ClientPicker onSelectClient={(c) => console.log(c)}/>
+
+                        <InvoiceInfoInput onChangeInfo={e => console.log(e)}
+                                          placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
-                    <div className="row">
-                        <div className="col-sm">
-                            <ClientPicker onSelectClient={(c) => console.log(c)}/>
-                        </div>
-                        <div className="col-sm">
-                            <InvoiceInfoInput onChangeInfo={e => console.log(e)}
-                                              placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
-                        </div>
+                    <ProductPicker/>
+
+                </div>
+
+
+                <div className="preventa__container_data">
+
+                    <div className="preventa__cliente2">
+                        {
+                            "CLIENTE NO REGISTRADO"
+                        }
                     </div>
 
+                    <DetallesProductoPreventa
+                        load={this.state.isLoading}
+                        detalles={payload.items}
+                        onSecretKeyPress={this.onSecretKeyPress}
+                        venderConListaPrecios={conf.canSeePrices}
+                        PrecioChange={this.onSelectPrice}
+                        InputCantidadDetalleChange={this.onChangeCantidad}
+                        InputPrecioVentaChange={this.onPriceChange}
+                        RestarCantidadDet={this.onSubstractQuantity}
+                        AgregarCantidadDet={this.onAddQuantity}
+                        RemoveProductoInList={this.onDeleteItem}
+                        handleOpenModalDescuento={() => this.setState({showDiscountModal: true})}
+                        onBlurInputCantidad={() => {
+                        }}
+                        onBlurPrecioVenta={() => {
+                        }}
+                        canUpdatePrice={conf.canUpdatePrice}
+                        canUpdateTotal={conf.canUpdateTotal}
+                        onChangeTotal={this.onChangeTotal}
+                        onBlurTotal={() => {
+                        }}
+                    />
 
                 </div>
-                <div className="col-sm-6">
 
-                </div>
+
+                <Modal isOpen={this.state.showDiscountModal}
+                       onClose={() => this.setState({showDiscountModal: false})}>
+                    <PreventaModalDescuentos
+                        load={this.state.isLoading}
+                        ItemDescuento={this.state.selectedItem}
+                        DescuentoChange={this.onChangeDiscount}
+                        onBlurDescuento={() => {
+                        }}
+                        afectsIgv={this.state.afectsIgv}
+                        onChangeCheckBoxGratuito={this.onChangeAfectGratuita}
+                    />
+                </Modal>
+
             </div>
-
-
-            // <div className="preventa">
-            //     <div className="encabezado">
-            //
-            //
-            //
-            //         <div className="preventa__cliente mt-1">
-            //
-            //
-            //             <InvoiceInfoInput onChangeInfo={e => console.log(e)}
-            //                               placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
-            //         </div>
-            //
-            //     </div>
-            //
-            //     <ProductPicker/>
-            //
-            //
-            //     <div className="preventa__container_data">
-            //
-            //         <div className="preventa__cliente2">
-            //             {
-            //                 "CLIENTE NO REGISTRADO"
-            //             }
-            //         </div>
-            //
-            //         <DetallesProductoPreventa
-            //             load={this.state.isLoading}
-            //             detalles={payload.items}
-            //             onSecretKeyPress={this.onSecretKeyPress}
-            //             venderConListaPrecios={conf.canSeePrices}
-            //             PrecioChange={this.onSelectPrice}
-            //             InputCantidadDetalleChange={this.onChangeCantidad}
-            //             InputPrecioVentaChange={this.onPriceChange}
-            //             RestarCantidadDet={this.onSubstractQuantity}
-            //             AgregarCantidadDet={this.onAddQuantity}
-            //             RemoveProductoInList={this.onDeleteItem}
-            //             handleOpenModalDescuento={() => this.setState({showDiscountModal: true})}
-            //             onBlurInputCantidad={() => {
-            //             }}
-            //             onBlurPrecioVenta={() => {
-            //             }}
-            //             canUpdatePrice={conf.canUpdatePrice}
-            //             canUpdateTotal={conf.canUpdateTotal}
-            //             onChangeTotal={this.onChangeTotal}
-            //             onBlurTotal={() => {
-            //             }}
-            //         />
-            //
-            //     </div>
-            //
-            //
-            //     <Modal isOpen={this.state.showDiscountModal}
-            //            onClose={() => this.setState({showDiscountModal: false})}>
-            //         <PreventaModalDescuentos
-            //             load={this.state.isLoading}
-            //             ItemDescuento={this.state.selectedItem}
-            //             DescuentoChange={this.onChangeDiscount}
-            //             onBlurDescuento={() => {
-            //             }}
-            //             afectsIgv={this.state.afectsIgv}
-            //             onChangeCheckBoxGratuito={this.onChangeAfectGratuita}
-            //         />
-            //     </Modal>
-            //
-            // </div>
         );
     }
 
