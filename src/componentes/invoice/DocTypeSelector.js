@@ -17,6 +17,10 @@ export default class DocTypeSelector extends React.Component {
         this.onSelect = this.onSelect.bind(this)
     }
 
+    componentDidMount() {
+        this.props.onChange(this.state.docs.find(d => d.isActive))
+    }
+
     onSelect(e) {
         const value = e.target.getAttribute('value')
         const tmpDocs = this.state.docs.map(d => {

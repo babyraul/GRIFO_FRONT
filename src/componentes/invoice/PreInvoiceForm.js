@@ -11,6 +11,7 @@ export default class PreInvoiceForm extends React.Component {
             totales: {},
         }
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
+        this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
     }
 
     onChangeSubForm(data) {
@@ -36,9 +37,13 @@ export default class PreInvoiceForm extends React.Component {
         })
     }
 
+    onAddPreInvoice() {
+        console.log(this.state.payload)
+    }
+
     render() {
         const {conf} = this.props;
-        const {payload, totales} = this.state;
+        const {totales} = this.state;
 
         return (
             <>
@@ -119,8 +124,8 @@ export default class PreInvoiceForm extends React.Component {
                     <div className="totals__container--item">
 
                         <button
+                            onClick={this.onAddPreInvoice}
                             className="generar__boton btn btn-success"
-                            type="submit"
                         >
                             Generar
                         </button>

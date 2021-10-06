@@ -31,6 +31,13 @@ export default class PreInvoiceScreen extends React.Component {
         })
     }
 
+    clarifyPayload(payload) {
+        return {
+            IdTipoDocumentoSunat: payload._docType.key,
+
+        }
+    }
+
     render() {
         if (this.state.isLoading || _.isNull(this.state.conf))
             return <div className="d-flex justify-content-center">
