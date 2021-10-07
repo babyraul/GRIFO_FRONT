@@ -7,7 +7,7 @@ export default class InvoiceDetailChanger extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            items: []
+            items: props.items ? props.items : []
         }
     }
 

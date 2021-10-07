@@ -51,7 +51,7 @@ export default class NoteReasonPicker extends React.Component {
             <>
                 <select onChange={this.onChangeReason} multiple={this.isMulti()} className="form-control"
                         disabled={this.state.isLoading}>
-                    <option value="">Seleccionar</option>
+                    <option value="">{this.props.placeholder}</option>
                     {this.state.reasons.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
             </>

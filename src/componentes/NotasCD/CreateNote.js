@@ -13,13 +13,35 @@ export default class CreateNote extends React.Component {
         this.state = {
             payload: {},
             showInvoiceModal: false,
+            isLoading: false
         }
+        this.isUpdate = Boolean(this.props.match.params.noteId)
+        this.noteId = this.props.match.params.noteId
         this.saveNote = this.saveNote.bind(this)
-        this.sendSunat = this.sendSunat.bind(this)
     }
 
+    componentDidMount() {
+        if (this.isUpdate)
+            this.fetchNote(this.noteId)
+    }
+
+    fetchNote(id) {
+        this.setState({isLoading: true})
+        fetch(`/api/notascd/note/?noteId=${id}`)
+            .then(async res => [await res.json(), res.status])
+            .then(data => {
+                const [res, status] = data;
+                if (status === 404)
+                    this.props.history.push("/not-found")
+                if (status === 200)
+                    this.setState({payload: res})
+            })
+            .catch(() => notificarError("No se pudo obtener el registro"))
+            .finally(() => this.setState({isLoading: false}))
+    }
 
     saveNote() {
+        this.setState({isLoading: true})
         fetch("/api/notascd/add/v2", {
             method: "post",
             headers: {
@@ -40,39 +62,13 @@ export default class CreateNote extends React.Component {
 
                 return [false, res]
             })
-            .then(this.sendSunat)
-            .catch((err) => notificarError(`Ha ocurrido un error ${err}`))
-    }
-
-    sendSunat(res) {
-        const [ok, data] = res;
-        if (ok) {
-            this.setState({isLoading: true})
-            fetch(`/api/configFactElectronica/ce/enviarnc/${data.IdRegistroVenta}?idNc=${data.IdNotasCD}`)
-                .then(async res => [await res.json(), res.status])
-                .then(res => {
-                    const [data, status] = res
-                    if (data.ok && status === 200) {
-                        let a = data.observaciones && data.observaciones.length ? swal({
-                            title: 'Se envió con errores',
-                            text: `El Operador indica Nota de Crédito con errores, verifique el código`,
-                            icon: 'warning'
-                        }) : swal({
-                            title: 'Envío Correcto',
-                            text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
-                            icon: 'success'
-                        })
-                    } else {
-                        swal({
-                            title: 'Error de Envío',
-                            text: `La Nota de Crédito no fué enviada al Operador`,
-                            icon: 'warning'
-                        })
-                    }
-
+            .then((res) => {
+                const [ok, data] = res
+                if (ok)
                     this.props.history.push("/ListaNotasCD")
-                }).catch(e => notificarError(`Error ${e}`))
-        }
+            })
+            .catch((err) => notificarError(`Ha ocurrido un error ${err}`))
+            .finally(() => this.setState({isLoading: false}))
     }
 
     render() {
@@ -81,12 +77,18 @@ export default class CreateNote extends React.Component {
             <>
                 <div className="container">
                     <div className="row">
-                        <div className="col-sm">
+                        <div className="col-sm-auto">
                             <a href="#" onClick={e => {
                                 e.preventDefault();
                                 this.props.history.goBack()
                             }}>Regresar</a>
-
+                        </div>
+                        <div className="col-sm">
+                            <h3>{this.isUpdate ? "Editar nota" : "Crear nota"}</h3>
+                        </div>
+                    </div>
+                    <div className="row">
+                        <div className="col-sm">
                             <div className="form-group mt-3">
                                 <label>Tipo de nota</label>
                                 <select className="form-control" value={payload.idTipoDoc || ""}
@@ -109,8 +111,11 @@ export default class CreateNote extends React.Component {
                             </div>
 
                             <div className="form-group">
-                                <label>Motivo</label>
+                                <label>
+                                    {payload._reason ? `Motivo seleccionado: ${payload._reason.DescripcionTipoNCD}` : "Motivo"}
+                                </label>
                                 <NoteReasonPicker
+                                    placeholder={payload._reason ? "Seleccionar otro" : "Seleccionar"}
                                     queryParams={{noteType: payload.Tipo ? (payload.Tipo === 'NC' ? '1' : '2') : ""}}
                                     onChangeReason={r => {
                                         this.setState((state, props) => {
@@ -179,7 +184,8 @@ export default class CreateNote extends React.Component {
                                             }
                                         })
                                     }}
-                                    cols="30" rows="5" className="form-control">{payload.Descripcion}</textarea>
+                                    cols="30" rows="5" className="form-control"
+                                    value={payload.Descripcion}>{payload.Descripcion}</textarea>
                             </div>
                         </div>
                     </div>
@@ -192,7 +198,10 @@ export default class CreateNote extends React.Component {
 
                     <div className="row">
                         <div className="col-sm">
-                            <button onClick={this.saveNote} className="btn btn-outline-primary">Guardar</button>
+                            <button disabled={this.state.isLoading} onClick={this.saveNote}
+                                    className="btn btn-outline-primary">
+                                {this.isUpdate ? "Actualizar" : "Guardar"}
+                            </button>
                         </div>
                     </div>
 
@@ -235,7 +244,7 @@ export default class CreateNote extends React.Component {
         const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && payload.Tipo === "NC";
         const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && payload.Tipo === "ND";
         if (isGoodForNc || isGoodForNb)
-            return <InvoiceDetailChanger invoiceId={payload.IdRegistroVenta} onChangeItems={items =>
+            return <InvoiceDetailChanger items={payload.items} invoiceId={payload.IdRegistroVenta} onChangeItems={items =>
                 this.setState((state, props) => {
                     return {
                         payload: {
@@ -288,7 +297,7 @@ export default class CreateNote extends React.Component {
             return (
                 <div className="form-group">
                     <label>Descuento global</label>
-                    <input type="number" className="form-control"
+                    <input type="number" className="form-control" value={payload.descuento}
                            onChange={e => {
                                const {value} = e.target;
                                this.setState((state, props) => {
