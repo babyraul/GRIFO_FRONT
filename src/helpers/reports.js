@@ -10,6 +10,10 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 90}
                 },
                 {
+                    title: "FECHA DE PAGO",
+                    width: {wpx: 90}
+                },
+                {
                     title: "TIPO",
                 },
                 {
@@ -53,6 +57,18 @@ export function getConfExcelForDocReport(data) {
                     title: "TOTAL"
                 },
                 {
+                    title: "FECHA EMISIÓN"
+                },
+                {
+                    title: "TIPO DOC"
+                },
+                {
+                    title: "SERIE"
+                },
+                {
+                    title: "NUM"
+                },
+                {
                     title: "DESC. CONFIGURACIÓN %"
                 }
             ],
@@ -61,6 +77,9 @@ export function getConfExcelForDocReport(data) {
                 return [
                     {
                         value: moment(row.fechaEmision).format('DD-MM-YYYY'),
+                    },
+                    {
+                        value: row.fechaPago ? moment(row.fechaPago).format('DD-MM-YYYY') : "",
                     },
                     {
                         value: `0${row.codigo}`,
@@ -97,6 +116,19 @@ export function getConfExcelForDocReport(data) {
                     },
                     {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.total,
+                    },
+
+                    {
+                        value: row.fechaDocAfectado ? moment(row.fechaDocAfectado).format("DD-MM-YYYY") : "",
+                    },
+                    {
+                        value: row.codDocAfectado ? row.codDocAfectado : ""
+                    },
+                    {
+                        value: row.serieDocAfectado ? row.serieDocAfectado : ""
+                    },
+                    {
+                        value: row.numDocAfectado ? row.numDocAfectado : ""
                     },
                     {
                         value: row.discount || "0",
