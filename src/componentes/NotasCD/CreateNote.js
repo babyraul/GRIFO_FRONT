@@ -6,6 +6,8 @@ import InvoiceDetailChanger from "./InvoiceDetailChanger";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import swal from "sweetalert";
 
+let _isMounted = false
+
 export default class CreateNote extends React.Component {
 
     constructor(props) {
@@ -13,14 +15,27 @@ export default class CreateNote extends React.Component {
         this.state = {
             payload: {},
             showInvoiceModal: false,
-            isLoading: false
+            isLoading: false,
         }
         this.isUpdate = Boolean(this.props.match.params.noteId)
+        this.readOnly = Boolean(this.props.match.params.readOnly)
         this.noteId = this.props.match.params.noteId
+        Object.defineProperty(this, 'isMounted', {
+            get: () => _isMounted,
+            set: v => {
+                _isMounted = v
+            }
+        })
         this.saveNote = this.saveNote.bind(this)
+        this.sendSunat = this.sendSunat.bind(this)
+    }
+
+    componentWillUnmount() {
+        this.isMounted = false;
     }
 
     componentDidMount() {
+        this.isMounted = true;
         if (this.isUpdate)
             this.fetchNote(this.noteId)
     }
@@ -54,7 +69,7 @@ export default class CreateNote extends React.Component {
             .then(data => {
                 const [res, status] = data;
                 if (status === 200) {
-                    notificarMsg("ok")
+                    notificarMsg("Se ha realizado con éxito")
                     return [true, res]
                 }
                 if (status === 422)
@@ -68,7 +83,39 @@ export default class CreateNote extends React.Component {
                     this.props.history.push("/ListaNotasCD")
             })
             .catch((err) => notificarError(`Ha ocurrido un error ${err}`))
-            .finally(() => this.setState({isLoading: false}))
+            .finally(() => {
+                if (this.isMounted)
+                    this.setState({isLoading: false})
+            })
+    }
+
+    sendSunat() {
+        const data = this.state.payload
+        this.setState({isLoading: true})
+        fetch(`/api/configFactElectronica/ce/enviarnc/${data.IdRegistroVenta}?idNc=${data.IdNotasCD}`)
+            .then(async res => [await res.json(), res.status])
+            .then(res => {
+                const [data, status] = res
+                if (data.ok && status === 200) {
+                    let a = data.observaciones && data.observaciones.length ? swal({
+                        title: 'Se envió con errores',
+                        text: `El Operador indica Nota de Crédito con errores, verifique el código`,
+                        icon: 'warning'
+                    }) : swal({
+                        title: 'Envío Correcto',
+                        text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
+                        icon: 'success'
+                    })
+                } else {
+                    swal({
+                        title: 'Error de Envío',
+                        text: `La Nota de Crédito no fué enviada al Operador`,
+                        icon: 'warning'
+                    })
+                }
+                this.props.history.push("/ListaNotasCD")
+            }).catch(e => notificarError(`Error ${e}`))
+
     }
 
     render() {
@@ -84,14 +131,15 @@ export default class CreateNote extends React.Component {
                             }}>Regresar</a>
                         </div>
                         <div className="col-sm">
-                            <h3>{this.isUpdate ? "Editar nota" : "Crear nota"}</h3>
+                            <h3>{this.readOnly ? "Detalle de nota" : (this.isUpdate ? "Editar nota" : "Crear nota")}</h3>
                         </div>
                     </div>
                     <div className="row">
                         <div className="col-sm">
                             <div className="form-group mt-3">
                                 <label>Tipo de nota</label>
-                                <select className="form-control" value={payload.idTipoDoc || ""}
+                                <select disabled={this.readOnly} className="form-control"
+                                        value={payload.idTipoDoc || ""}
                                         onChange={e => {
                                             const value = e.target.value;
                                             this.setState((state, props) => {
@@ -115,6 +163,7 @@ export default class CreateNote extends React.Component {
                                     {payload._reason ? `Motivo seleccionado: ${payload._reason.DescripcionTipoNCD}` : "Motivo"}
                                 </label>
                                 <NoteReasonPicker
+                                    readOnly={this.readOnly}
                                     placeholder={payload._reason ? "Seleccionar otro" : "Seleccionar"}
                                     queryParams={{noteType: payload.Tipo ? (payload.Tipo === 'NC' ? '1' : '2') : ""}}
                                     onChangeReason={r => {
@@ -157,7 +206,7 @@ export default class CreateNote extends React.Component {
                         <div className="col-sm">
                             <div className="form-group mt-4">
                                 <label>{payload._venta ? "" : "->"}</label>
-                                <button className="btn btn-link" onClick={() => {
+                                <button disabled={this.readOnly} className="btn btn-link" onClick={() => {
                                     this.setState({
                                         showInvoiceModal: true
                                     })
@@ -166,6 +215,7 @@ export default class CreateNote extends React.Component {
                                 </button>
                             </div>
                         </div>
+
                     </div>
 
                     <div className="row">
@@ -173,6 +223,7 @@ export default class CreateNote extends React.Component {
                             <div className="form-group">
                                 <label>Descripción</label>
                                 <textarea
+                                    disabled={this.readOnly}
                                     onChange={e => {
                                         const value = e.target.value;
                                         this.setState((state, props) => {
@@ -192,16 +243,21 @@ export default class CreateNote extends React.Component {
 
                     <div className="row">
                         <div className="col-sm">
-                            {payload._reason ? this.getComponent(payload) : null}
+                            {payload._reason ? this.getComponent(payload, this.readOnly) : null}
                         </div>
                     </div>
 
                     <div className="row">
                         <div className="col-sm">
-                            <button disabled={this.state.isLoading} onClick={this.saveNote}
-                                    className="btn btn-outline-primary">
-                                {this.isUpdate ? "Actualizar" : "Guardar"}
-                            </button>
+                            {this.readOnly ?
+                                <button disabled={this.state.isLoading} className="btn btn-outline-primary"
+                                        onClick={this.sendSunat}>
+                                    Enviar a operador
+                                </button>
+                                : <button disabled={this.state.isLoading} onClick={this.saveNote}
+                                          className="btn btn-outline-primary">
+                                    {this.isUpdate ? "Actualizar" : "Guardar"}
+                                </button>}
                         </div>
                     </div>
 
@@ -239,12 +295,13 @@ export default class CreateNote extends React.Component {
         )
     }
 
-    getComponent(payload) {
+    getComponent(payload, readOnly) {
         let reason = payload._reason
         const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && payload.Tipo === "NC";
         const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && payload.Tipo === "ND";
         if (isGoodForNc || isGoodForNb)
-            return <InvoiceDetailChanger placeholder={"Detalles"} items={payload.items} invoiceId={payload.IdRegistroVenta}
+            return <InvoiceDetailChanger placeholder={"Detalles"} items={payload.items} readOnly={readOnly}
+                                         invoiceId={payload.IdRegistroVenta}
                                          onChangeItems={items =>
                                              this.setState((state, props) => {
                                                  return {
@@ -259,7 +316,7 @@ export default class CreateNote extends React.Component {
             return (
                 <div className="form-group">
                     <label>Penalidad/interés</label>
-                    <input type="number" className="form-control" value={payload.interes}
+                    <input type="number" className="form-control" value={payload.interes} disabled={readOnly}
                            onChange={e => {
                                const {value} = e.target;
                                this.setState((state, props) => {
@@ -276,8 +333,12 @@ export default class CreateNote extends React.Component {
         if (payload.Tipo === "NC" && ["02"].includes(reason.CodigoTipoNCD))
             return (
                 <div className="form-group">
-                    <label>Seleccione venta modificada</label>
-                    <InvoicePicker onChangeInvoice={e => {
+                    <label>
+                        {payload.relDocs && payload.relDocs.length ? (
+                            `Venta modificada seleccionada: ${payload.relDocs[0].numDoc}`
+                        ) : "Seleccione venta modificada"}
+                    </label>
+                    <InvoicePicker readOnly={readOnly} placeholder="Seleccionar otra venta" onChangeInvoice={e => {
                         this.setState((state, props) => {
                             return {
                                 payload: {

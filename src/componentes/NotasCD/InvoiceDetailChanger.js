@@ -80,6 +80,7 @@ export default class InvoiceDetailChanger extends React.Component {
                                     <td>
                                         <input
                                             name="descripcion"
+                                            disabled={this.props.readOnly}
                                             className="form-control"
                                             onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                             type="text" value={i.descripcion}/>
@@ -88,6 +89,7 @@ export default class InvoiceDetailChanger extends React.Component {
                                         <input
                                             onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                             name="cantidad"
+                                            disabled={this.props.readOnly}
                                             className="form-control"
                                             type="number" value={i.cantidad}/>
                                     </td>
@@ -95,6 +97,7 @@ export default class InvoiceDetailChanger extends React.Component {
                                         <input
                                             onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                             name="precio"
+                                            disabled={this.props.readOnly}
                                             className="form-control"
                                             type="number" value={i.precio}/>
                                     </td>
@@ -103,10 +106,11 @@ export default class InvoiceDetailChanger extends React.Component {
                                             name="descuento"
                                             onChange={e => this.onChangeAttr(e, i.idDetVenta)}
                                             className="form-control"
+                                            disabled={this.props.readOnly}
                                             type="number" value={i.descuento}/>
                                     </td>
                                     <td>
-                                        <button onClick={() => this.removeItem(i)}
+                                        <button onClick={() => this.removeItem(i)} disabled={this.props.readOnly}
                                                 className="btn btn-outline-danger">
                                             Quitar
                                         </button>

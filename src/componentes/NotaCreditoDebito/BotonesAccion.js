@@ -1,41 +1,6 @@
 import React from "react"
 import "./botonesaccion.css"
 import {convertStrToJson, doDownload} from "../../Global";
-import swal from "sweetalert";
-import {notificarError} from "../Almacenes/AlmacenNotify";
-
-
-
-// sendSunat(res) {
-//     const [ok, data] = res;
-//     if (ok) {
-//         this.setState({isLoading: true})
-//         fetch(`/api/configFactElectronica/ce/enviarnc/${data.IdRegistroVenta}?idNc=${data.IdNotasCD}`)
-//             .then(async res => [await res.json(), res.status])
-//             .then(res => {
-//                 const [data, status] = res
-//                 if (data.ok && status === 200) {
-//                     let a = data.observaciones && data.observaciones.length ? swal({
-//                         title: 'Se envió con errores',
-//                         text: `El Operador indica Nota de Crédito con errores, verifique el código`,
-//                         icon: 'warning'
-//                     }) : swal({
-//                         title: 'Envío Correcto',
-//                         text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
-//                         icon: 'success'
-//                     })
-//                 } else {
-//                     swal({
-//                         title: 'Error de Envío',
-//                         text: `La Nota de Crédito no fué enviada al Operador`,
-//                         icon: 'warning'
-//                     })
-//                 }
-//
-//                 this.props.history.push("/ListaNotasCD")
-//             }).catch(e => notificarError(`Error ${e}`))
-//     }
-// }
 
 const BotonesAccion = (props) => {
     let data = props.rowsel;
@@ -57,10 +22,10 @@ const BotonesAccion = (props) => {
                         props.onclickSendSUNAT(props.rowsel)
                     }
                 }
-                disabled={props.rowsel.Estado === 'ACEPTADA'}
+                disabled={props.rowsel.Estado !== 'PENDIENTE'}
 
             />
-            <a href="#" hidden={props.rowsel.Estado === 'ACEPTADA'} onClick={e => {
+            <a href="#" hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
                 e.preventDefault();
                 props.history.push(`/note/${props.rowsel.idNc}`)
             }}>Editar</a>

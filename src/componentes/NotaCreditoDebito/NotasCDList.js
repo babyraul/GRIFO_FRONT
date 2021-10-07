@@ -38,7 +38,8 @@ class NotasCDList extends React.Component {
     }
 
     handleSendSUNAT = async (rowsel) => {
-        await this.props.sendxml(rowsel.IdRegistroVenta, rowsel.idNc)
+        // await this.props.sendxml(rowsel.IdRegistroVenta, rowsel.idNc)
+        this.props.history.push(`/note/${rowsel.idNc}/1`)
     }
 
 

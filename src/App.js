@@ -264,7 +264,7 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
-                        <RouterConLogin path="/note/:noteId?" component={CreateNote}/>
+                        <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
 
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
