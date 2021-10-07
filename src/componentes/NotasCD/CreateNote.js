@@ -243,7 +243,7 @@ export default class CreateNote extends React.Component {
 
                     <div className="row">
                         <div className="col-sm">
-                            {payload._reason ? this.getComponent(payload, this.readOnly) : null}
+                            {payload._reason ? this.getComponent(payload) : null}
                         </div>
                     </div>
 
@@ -295,12 +295,12 @@ export default class CreateNote extends React.Component {
         )
     }
 
-    getComponent(payload, readOnly) {
+    getComponent(payload) {
         let reason = payload._reason
         const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && payload.Tipo === "NC";
         const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && payload.Tipo === "ND";
         if (isGoodForNc || isGoodForNb)
-            return <InvoiceDetailChanger placeholder={"Detalles"} items={payload.items} readOnly={readOnly}
+            return <InvoiceDetailChanger placeholder={"Detalles"} items={payload.items} readOnly={this.readOnly}
                                          invoiceId={payload.IdRegistroVenta}
                                          onChangeItems={items =>
                                              this.setState((state, props) => {
@@ -316,7 +316,7 @@ export default class CreateNote extends React.Component {
             return (
                 <div className="form-group">
                     <label>Penalidad/interés</label>
-                    <input type="number" className="form-control" value={payload.interes} disabled={readOnly}
+                    <input type="number" className="form-control" value={payload.interes} disabled={this.readOnly}
                            onChange={e => {
                                const {value} = e.target;
                                this.setState((state, props) => {
@@ -333,33 +333,35 @@ export default class CreateNote extends React.Component {
         if (payload.Tipo === "NC" && ["02"].includes(reason.CodigoTipoNCD))
             return (
                 <div className="form-group">
+                    {payload.relDocs && payload.relDocs.length ? (
+                        `Venta modificada seleccionada: ${payload.relDocs[0].numDoc}`
+                    ) : "Seleccione venta modificada"}
                     <label>
-                        {payload.relDocs && payload.relDocs.length ? (
-                            `Venta modificada seleccionada: ${payload.relDocs[0].numDoc}`
-                        ) : "Seleccione venta modificada"}
                     </label>
-                    <InvoicePicker readOnly={readOnly} placeholder="Seleccionar otra venta" onChangeInvoice={e => {
-                        this.setState((state, props) => {
-                            return {
-                                payload: {
-                                    ...state.payload,
-                                    relDocs: e.map(r => {
-                                        return {
-                                            tipoDoc: r.Codigo,
-                                            numDoc: `${r.Serie}-${Number(r.NumeroComprobante)}`,
-                                        }
-                                    })
-                                }
-                            }
-                        })
-                    }}/>
+                    <InvoicePicker readOnly={this.readOnly}
+                                   placeholder="Seleccionar otra venta"
+                                   onChangeInvoice={e => {
+                                       this.setState((state, props) => {
+                                           return {
+                                               payload: {
+                                                   ...state.payload,
+                                                   relDocs: e.map(r => {
+                                                       return {
+                                                           tipoDoc: r.Codigo,
+                                                           numDoc: `${r.Serie}-${Number(r.NumeroComprobante)}`,
+                                                       }
+                                                   })
+                                               }
+                                           }
+                                       })
+                                   }}/>
                 </div>
             )
         if (payload.Tipo === "NC" && ["04"].includes(reason.CodigoTipoNCD))
             return (
                 <div className="form-group">
                     <label>Descuento global</label>
-                    <input type="number" className="form-control" value={payload.descuento}
+                    <input type="number" className="form-control" value={payload.descuento} disabled={this.readOnly}
                            onChange={e => {
                                const {value} = e.target;
                                this.setState((state, props) => {
