@@ -244,21 +244,22 @@ export default class CreateNote extends React.Component {
         const isGoodForNc = ["03", "05", "07"].includes(reason.CodigoTipoNCD) && payload.Tipo === "NC";
         const isGoodForNb = ["02"].includes(reason.CodigoTipoNCD) && payload.Tipo === "ND";
         if (isGoodForNc || isGoodForNb)
-            return <InvoiceDetailChanger items={payload.items} invoiceId={payload.IdRegistroVenta} onChangeItems={items =>
-                this.setState((state, props) => {
-                    return {
-                        payload: {
-                            ...state.payload,
-                            items: items
-                        }
-                    }
-                })
-            }/>
+            return <InvoiceDetailChanger placeholder={"Detalles"} items={payload.items} invoiceId={payload.IdRegistroVenta}
+                                         onChangeItems={items =>
+                                             this.setState((state, props) => {
+                                                 return {
+                                                     payload: {
+                                                         ...state.payload,
+                                                         items: items
+                                                     }
+                                                 }
+                                             })
+                                         }/>
         if (payload.Tipo === "ND" && ["01", "03"].includes(reason.CodigoTipoNCD))
             return (
                 <div className="form-group">
                     <label>Penalidad/interés</label>
-                    <input type="number" className="form-control"
+                    <input type="number" className="form-control" value={payload.interes}
                            onChange={e => {
                                const {value} = e.target;
                                this.setState((state, props) => {
