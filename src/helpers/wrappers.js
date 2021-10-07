@@ -28,6 +28,13 @@ export function defaultGetHeaders() {
     }
 }
 
+export function defaultPostHeaders() {
+    return {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+}
+
 class ConfigBuilder {
 
     constructor(data) {

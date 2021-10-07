@@ -21,6 +21,10 @@ export default class ClientPicker extends React.Component {
         this.onSearchChange = this.onSearchChange.bind(this)
     }
 
+    componentDidMount() {
+        this.fetchClient("99999999")
+    }
+
     onSelectClient(c) {
         this.setState({showAddClient: false, showSearchClient: false})
         this.props.onSelectClient(c)

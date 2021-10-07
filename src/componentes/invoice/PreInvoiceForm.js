@@ -1,6 +1,8 @@
 import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
 import {calcularTotales, decimalAdjust} from "../../Global";
+import {defaultGetHeaders, defaultPostHeaders, pfetch} from "../../helpers/wrappers";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 export default class PreInvoiceForm extends React.Component {
 
@@ -21,7 +23,8 @@ export default class PreInvoiceForm extends React.Component {
             return {
                 payload: {
                     ...state.payload,
-                    ...data
+                    ...data,
+                    _totales: {...totales}
                 },
                 totales: {
                     Gravado: totales.gravados,
@@ -32,13 +35,47 @@ export default class PreInvoiceForm extends React.Component {
                     totalMonto: totales.totalRedondeado,
                     ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
                     redondeo: totales.redondeo,
-                }
+                },
             }
         })
     }
 
     onAddPreInvoice() {
         console.log(this.state.payload)
+        
+        const tmpPayload = {
+            ...this.state.payload,
+            IdTipoDocumentoSunat: this.state.payload._docType.key,
+            IdCliente: this.state.payload._client.IdCliente,
+            Total: this.state.payload._totales.totalRedondeado
+        }
+
+        Object.keys(tmpPayload).forEach(k => {
+            if (k.startsWith("_"))
+                delete tmpPayload[k]
+        })
+
+        tmpPayload.detalles = tmpPayload.detalles.map(d => {
+            delete d.oldCants
+            delete d.oldPrecios
+            delete d.precios
+            delete d.stocks
+            delete d.Tributos
+            return d
+        })
+
+        pfetch({
+            fetch: {
+                url: "/api/pre-invoice/commit/v2",
+                headers: defaultPostHeaders(),
+                method: "POST",
+                body: JSON.stringify(tmpPayload)
+            },
+            before: () => this.setState({isLoading: true}),
+            then: (d) => console.log(d),
+            catch: () => notificarError("No se pudo agregar la venta"),
+            finally: () => this.setState({isLoading: false})
+        })
     }
 
     render() {
