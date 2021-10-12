@@ -43,12 +43,14 @@ export default class InvoicePicker extends React.Component {
         return (
             <>
                 <AsyncSelect
+                    isDisabled={Boolean(this.props.readOnly)}
+                    defaultOptions={true}
                     onChange={this.onChangeInvoice}
                     isClearable={true}
                     isLoading={this.state.isLoading}
                     loadOptions={this.searchInvoices}
                     isMulti={this.isMulti()}
-                    placeholder="Seleccionar"
+                    placeholder={this.props.placeholder || "seleccionar"}
                 />
             </>
         );

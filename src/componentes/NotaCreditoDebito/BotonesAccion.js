@@ -2,7 +2,6 @@ import React from "react"
 import "./botonesaccion.css"
 import {convertStrToJson, doDownload} from "../../Global";
 
-
 const BotonesAccion = (props) => {
     let data = props.rowsel;
     const tipoDoc = data.Tipo === "NC" ? "07" : "06";
@@ -14,7 +13,7 @@ const BotonesAccion = (props) => {
     let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : oldCdrUrl;
 
     return (
-        <div className="w-100 align-content-center">
+        <div align="left">
             <button
                 className="btn btn-outline-primary fas fa-file-import mr-2"
                 title="enviar SUNAT"
@@ -23,8 +22,13 @@ const BotonesAccion = (props) => {
                         props.onclickSendSUNAT(props.rowsel)
                     }
                 }
-                disabled={props.rowsel.Estado === 'ACEPTADA'}
+                disabled={props.rowsel.Estado !== 'PENDIENTE'}
+
             />
+            <a href="#" hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
+                e.preventDefault();
+                props.history.push(`/note/${props.rowsel.idNc}`)
+            }}>Editar</a>
             <a
                 className="btn btn-outline-success fas fa-download mr-2"
                 title="descarga xml"
