@@ -334,6 +334,8 @@ function getCEAnulacion(row) {
 const RegistrosVentasUI = props => {
     let ventas = [...props.ventas];
     const table = props.tableInfo;
+    const isActiveTurn = props.isActiveTurn;
+    console.log("is activoe ", isActiveTurn)
 
     if (props.reportePLE) {
         var dataExport = getDataExportExcel(props.reportePLE);
@@ -475,14 +477,14 @@ const RegistrosVentasUI = props => {
                                                 >
                                                 </a>
 
-                                                {props.isLoading ? null : (
+                                                {props.isLoading ? null : (isActiveTurn ? (
                                                     <button
                                                         className="btn btn-outline-dark far fa-minus-square ml-1"
                                                         disabled={f.original.regresoStock || resEnvioSunat.ok}
                                                         onClick={e => props.onRegresarStock(f.original)}
                                                     >
                                                     </button>
-                                                )}
+                                                ) : null)}
 
                                                 {props.isLoading ? null : (
                                                     <button
@@ -508,19 +510,19 @@ const RegistrosVentasUI = props => {
                                                     >
                                                     </button>
                                                 )}
-                                                {props.isLoading ? null : (
-                                                    <button
-                                                        className="btn btn-danger fas fa-folder-minus ml-1"
-                                                        title="Anular Comprobante"
-                                                        disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                        hidden={f.original.EstadoCE !== "Aceptado"}
-                                                        onClick={
-                                                            () => {
-                                                                props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                                                {props.isLoading ? null : (isActiveTurn ?
+                                                        <button
+                                                            className="btn btn-danger fas fa-folder-minus ml-1"
+                                                            title="Anular Comprobante"
+                                                            disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                            hidden={f.original.EstadoCE !== "Aceptado"}
+                                                            onClick={
+                                                                () => {
+                                                                    props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                                                                }
                                                             }
-                                                        }
-                                                    >
-                                                    </button>
+                                                        >
+                                                        </button> : null
                                                 )}
                                                 {
                                                     resAnulacionSunat.xmlFirmado ? (<a

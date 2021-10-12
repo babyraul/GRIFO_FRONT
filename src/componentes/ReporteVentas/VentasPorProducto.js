@@ -39,7 +39,12 @@ class VentasPorProducto extends React.Component {
             sucursales: [],
             prod: {},
             idsTipoDoc: [],
-            load: false
+            load: false,
+            totales: {
+                cantidades: 0,
+                total: 0,
+                utilidad: 0
+            }
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
@@ -48,6 +53,7 @@ class VentasPorProducto extends React.Component {
         this.searchProductos = this.searchProductos.bind(this);
         this.onChangeTipoDoc = this.onChangeTipoDoc.bind(this);
         this.searchDocs = this.searchDocs.bind(this);
+        this.updateTotales = this.updateTotales.bind(this);
     }
 
     componentDidMount() {
@@ -126,9 +132,21 @@ class VentasPorProducto extends React.Component {
                         `/api/ventas/getVentasPorProductos/${params}?${queryParams}`
                     )
                     const items = await response.json();
+                    const prod = this.state.prod;
+                    const data = {
+                        items: items.items.map(i => {
+                            i['Precio'] = i.Precio
+                            i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
+                            i['totalUtilidad'] = Number((i.Cantidad * (i.Precio - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
+                            i['Total'] = Number((i.Cantidad * i.Precio) - i.descItems).toFixed(6)
+                            return i;
+                        })
+                    }
+                    this.updateTotales(data.items)
+
                     this.setState({
                         load: false,
-                        dataVentas: items,
+                        dataVentas: data,
                         displayButton: "inline"
                     })
                 } catch (error) {
@@ -359,16 +377,18 @@ class VentasPorProducto extends React.Component {
         });
     }
 
-    render() {
-        const prod = this.state.prod;
-        let data = [...this.state.dataVentas.items]
+    updateTotales(data) {
+        this.setState({
+            totales: {
+                cantidades: this.getSumCantidades(data),
+                total: this.getSumatoriaDeItemsPorAttr(data, 'Total'),
+                utilidad: this.getSumatoriaDeItemsPorAttr(data, 'totalUtilidad')
+            }
+        })
+    }
 
-        data.forEach(i => {
-            i['Precio'] = i.Precio
-            i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
-            i['totalUtilidad'] = Number((i.Cantidad * (i.Precio - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
-            i['Total'] = Number((i.Cantidad * i.Precio) - i.descItems).toFixed(6)
-        });
+    render() {
+        let data = this.state.dataVentas.items;
 
         const dataExport = this.getDataExportExcel(data)
         if (this.state.isLoading === true) {
@@ -530,16 +550,15 @@ class VentasPorProducto extends React.Component {
                             <div className="row mt-3">
                                 <div className="col-sm-auto">
                                     Sumatoria de cantidades
-                                    vendidas: {this.getSumCantidades(data)}
+                                    vendidas: {this.state.totales.cantidades}
                                 </div>
                                 <div className="col-sm-auto">
-                                    Sumatoria de total: {this.getSumatoriaDeItemsPorAttr(data, 'Total')}
+                                    Sumatoria de total: {this.state.totales.total}
                                 </div>
                                 <div className="col-sm-auto">
-                                    Sumatoria de utilidad: {this.getSumatoriaDeItemsPorAttr(data, 'totalUtilidad')}
+                                    Sumatoria de utilidad: {this.state.totales.utilidad}
                                 </div>
                             </div>
-
 
                             <ReactTable
                                 data={data}
@@ -547,6 +566,18 @@ class VentasPorProducto extends React.Component {
                                 defaultFilterMethod={(filter, row) =>
                                     String(row[filter.id]) === filter.value
                                 }
+                                onFilteredChange={(filters) => {
+                                    let tmpData = [...data]
+                                    for (let i = 0; i < filters.length; i++) {
+                                        if (filters[i].id === "Serie") {
+                                            let query = String(filters[i].value).split(',').map(x => x.toLowerCase())
+                                            tmpData = tmpData.filter(x => query.includes(String(x[filters[i].id]).toLowerCase()))
+                                        } else
+                                            tmpData = tmpData.filter(x => String(x[filters[i].id]).toLowerCase().includes(String(filters[i].value).toLowerCase()))
+                                    }
+
+                                    this.updateTotales(tmpData)
+                                }}
                                 columns={[
                                     {
                                         columns: [
@@ -596,8 +627,10 @@ class VentasPorProducto extends React.Component {
                                                 headerClassName: "",
                                                 width: 80,
                                                 accessor: d => d.Serie,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Serie"]}),
+                                                filterMethod: (filter, rows) => {
+                                                    let query = String(filter.value).split(',').map(x => x.toLowerCase())
+                                                    return rows.filter(x => query.includes(String(x.Serie).toLowerCase()))
+                                                },
                                                 filterAll: true
                                             },
                                             {

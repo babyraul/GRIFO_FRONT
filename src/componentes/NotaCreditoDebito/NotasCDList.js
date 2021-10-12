@@ -34,10 +34,7 @@ class NotasCDList extends React.Component {
     }
 
     handleOpenModal = (e) => {
-        this.setState({
-            modalIsOpen: true,
-            accion: 'Nuevo',
-        })
+        this.props.history.push("/crear-nota")
     }
 
     handleSendSUNAT = async (rowsel) => {

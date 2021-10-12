@@ -1,4 +1,5 @@
 import moment from "moment";
+import {ESTADO_CE} from "../Global";
 
 export function getConfExcelForDocReport(data) {
     return [
@@ -83,19 +84,19 @@ export function getConfExcelForDocReport(data) {
                         value: row.estadoCe || "",
                     },
                     {
-                        value: row.gravadas,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.gravadas,
                     },
                     {
-                        value: row.inafectas,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.inafectas,
                     },
                     {
-                        value: row.exoneradas,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.exoneradas,
                     },
                     {
-                        value: row.igv,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.igv,
                     },
                     {
-                        value: row.total,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.total,
                     },
                     {
                         value: row.discount || "0",
@@ -227,7 +228,5 @@ export function getConfExcelForMovReport(data) {
 }
 
 export function getConfExcelForVentaReport(data) {
-    return [
-
-    ]
+    return []
 }
