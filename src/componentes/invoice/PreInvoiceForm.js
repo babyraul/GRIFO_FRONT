@@ -94,7 +94,7 @@ export default class PreInvoiceForm extends React.Component {
                 body: JSON.stringify(tmpPayload)
             },
             before: () => this.setState({isLoading: true}),
-            then: () => this.goToPayment(),
+            then: (v) => this.props.onSuccessAdd(v),
             formErrors: (d) => this.showErrors(d),
             catch: () => notificarError("No se pudo agregar la venta"),
             finally: () => {
@@ -102,11 +102,6 @@ export default class PreInvoiceForm extends React.Component {
                     this.setState({isLoading: false})
             }
         })
-    }
-
-    goToPayment() {
-        notificarMsg("Se ha realizado con éxito")
-
     }
 
     showErrors(res) {

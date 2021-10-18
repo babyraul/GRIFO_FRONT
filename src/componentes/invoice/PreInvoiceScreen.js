@@ -1,6 +1,6 @@
 import React from "react";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import PreInvoiceForm from "./PreInvoiceForm";
 import _ from "lodash";
 
@@ -40,7 +40,10 @@ export default class PreInvoiceScreen extends React.Component {
 
         return (
             <div className="preventa__container">
-                <PreInvoiceForm conf={this.state.conf}/>
+                <PreInvoiceForm conf={this.state.conf} onSuccessAdd={(v) => {
+                    notificarMsg("Se ha realizado con éxito")
+                    this.props.history.push(`/pagos/${v.IdPreventa}`)
+                }}/>
             </div>
         );
     }
