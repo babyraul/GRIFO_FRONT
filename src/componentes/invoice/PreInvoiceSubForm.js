@@ -39,6 +39,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.onChangeDiscount = this.onChangeDiscount.bind(this)
         this.onChangeAfectFree = this.onChangeAfectFree.bind(this)
         this.onChangeTotal = this.onChangeTotal.bind(this)
+        this.onSelectPrice = this.onSelectPrice.bind(this)
     }
 
     onSecretKeyPress(e, item) {
@@ -259,7 +260,7 @@ export default class PreInvoiceSubForm extends React.Component {
                         }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
-                    <ProductPicker onSelectItem={this.onSelectItem}/>
+                    <ProductPicker onSelectItem={this.onSelectItem} cleanSearch={conf.cleanableSearch} />
 
                 </div>
 
@@ -273,7 +274,7 @@ export default class PreInvoiceSubForm extends React.Component {
                         load={this.state.isLoading}
                         detalles={payload.detalles}
                         onSecretKeyPress={this.onSecretKeyPress}
-                        venderConListaPrecios={conf.canSeePrices}
+                        venderConListaPrecios={Number(conf.canSeePrices)}
                         PrecioChange={this.onSelectPrice}
                         InputCantidadDetalleChange={this.onChangeCantidad}
                         InputPrecioVentaChange={this.onPriceChange}

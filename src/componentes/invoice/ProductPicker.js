@@ -33,6 +33,9 @@ export default class ProductPicker extends React.Component {
     }
 
     onClickItem(e) {
+        const cleanSearch = this.props.cleanSearch
+        if (cleanSearch)
+            this.onChangeSearch({target: {value: ''}})
         this.props.onSelectItem(e)
     }
 
