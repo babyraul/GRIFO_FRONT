@@ -266,9 +266,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 <div className="preventa__container_data">
 
                     <div className="preventa__cliente2">
-                        {
-                            "CLIENTE NO REGISTRADO"
-                        }
+                        {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                     </div>
 
                     <DetallesProductoPreventa

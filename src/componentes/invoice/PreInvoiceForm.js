@@ -3,6 +3,8 @@ import PreInvoiceSubForm from "./PreInvoiceSubForm";
 import {calcularTotales, decimalAdjust} from "../../Global";
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import _ from "lodash";
+import $ from 'jquery';
 
 export default class PreInvoiceForm extends React.Component {
 
@@ -11,6 +13,7 @@ export default class PreInvoiceForm extends React.Component {
         this.state = {
             payload: {},
             totales: {},
+            updateCont: 0,
         }
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
         this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
@@ -42,6 +45,7 @@ export default class PreInvoiceForm extends React.Component {
 
     onAddPreInvoice() {
         const copiedPayload = JSON.parse(JSON.stringify(this.state.payload))
+        $(".trDetallePreventa").removeClass("alert alert-danger")
 
         let tmpPayload = {
             ...copiedPayload,
@@ -55,14 +59,19 @@ export default class PreInvoiceForm extends React.Component {
                 delete tmpPayload[k]
         })
 
+        const needKeys = ["Cantidad", "Total", "IdStock", "IdPresentacion", "IdAfectacionIgv", "Descuento",
+            "PrecioReferencial", "PrecioVenta", "TipoCambio", "IdAlmacen", "ValorUnitario", "Precio", "Gratuito",
+            "IdProducto", "IdTipoStock", "EsFacturable"]
+
         tmpPayload.detalles = tmpPayload.detalles.map(d => {
-            delete d.oldCants
-            delete d.oldPrecios
-            delete d.precios
-            delete d.stocks
-            delete d.Tributos
+            const allKeys = Object.keys(d);
+            const deleteKeys = _.difference(allKeys, needKeys);
+            for (let i = 0; i < deleteKeys.length; i++)
+                delete d[deleteKeys[i]]
             return d
         })
+
+        console.log(tmpPayload)
 
         pfetch({
             fetch: {
@@ -72,10 +81,25 @@ export default class PreInvoiceForm extends React.Component {
                 body: JSON.stringify(tmpPayload)
             },
             before: () => this.setState({isLoading: true}),
-            then: (d) => console.log(d),
+            then: (d) => this.goToPayment(d),
+            formErrors: (d) => this.showErrors(d),
             catch: () => notificarError("No se pudo agregar la venta"),
             finally: () => this.setState({isLoading: false})
         })
+    }
+
+    goToPayment(data) {
+
+    }
+
+    showErrors(res) {
+        const error = _.isObject(res.data) ? res.data : {msg: res.data}
+        notificarError(error.msg)
+        if (error.pos)
+            $(`tr#det-${error.pos}`)
+                .addClass("alert alert-danger")
+                .focus()
+
     }
 
     render() {
@@ -86,7 +110,6 @@ export default class PreInvoiceForm extends React.Component {
             <>
                 <div className="preventa">
                     <PreInvoiceSubForm onChange={this.onChangeSubForm} conf={conf}/>
-
                 </div>
 
                 <div className="totals__container">
