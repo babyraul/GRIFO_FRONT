@@ -52,75 +52,75 @@ export default class PreInvoiceSubForm extends React.Component {
 
     onChangeCantidad(e, item) {
         const items = [...this.state.payload.detalles]
-        const i = items.indexOf(item)
+        const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value;
         items[i].Cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(val) : val;
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i]) - items[i].Descuento
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
     onPriceChange(e, item) {
         const items = [...this.state.payload.detalles]
         const val = e.target.value;
-        const i = items.indexOf(item);
+        const i = items.indexOfObject(item, 'IdPresentacion');
         items[i].oldPrecios.push(items[i].PrecioVenta);
         items[i].PrecioVenta = val
         items[i].Total = calcTotal(items[i]) - items[i].Descuento
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
     onAddQuantity(item) {
         const items = [...this.state.payload.detalles]
-        const i = items.indexOf(item)
+        const i = items.indexOfObject(item, 'IdPresentacion')
         items[i].Cantidad++
         items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i])
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
     onSubstractQuantity(item) {
         const items = [...this.state.payload.detalles]
-        const i = items.indexOf(item)
+        const i = items.indexOfObject(item, 'IdPresentacion')
         items[i].Cantidad--
         items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i])
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
     onDeleteItem(item) {
         let items = [...this.state.payload.detalles];
-        items.splice(items.indexOf(item), 1)
-        this.updateDetalles(items)
+        items.splice(items.indexOfObject(item, 'IdPresentacion'), 1)
+        this.updateState(items)
     }
 
     onChangeDiscount(e, item) {
         const items = [...this.state.payload.detalles]
-        const i = items.indexOf(item)
+        const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value
         if (Number(items[i].Gratuito) === 0) {
             items[i].Descuento = val
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
-            this.updateDetalles(items, {selectedItem: items[i]})
+            this.updateState(items, {selectedItem: items[i]})
         }
     }
 
     onChangeTotal(e, item) {
         const items = [...this.state.payload.detalles]
-        const i = items.indexOf(item)
+        const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value;
 
         items[i].Cantidad = val / items[i].PrecioVenta
         items[i].Total = val
         items[i].Descuento = 0
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
     _onChangePrice(item, val, textPrice) {
         let listaItems = [...this.state.payload.detalles]
-        const i = listaItems.indexOf(item)
+        const i = listaItems.indexOfObject(item, 'IdPresentacion')
         let foundedItem = listaItems[i];
         const precio = foundedItem.precios.find(p => p.NombrePrecio.includes(textPrice));
 
@@ -130,16 +130,19 @@ export default class PreInvoiceSubForm extends React.Component {
         foundedItem.Total = calcTotal({Cantidad: listaItems[i].Cantidad, PrecioVenta: foundedItem.PrecioVenta})
         foundedItem.PrecioReferencial = parseFloat(foundedItem.PrecioVenta)
 
-        this.updateDetalles(listaItems)
+        this.updateState(listaItems)
     }
 
     onSelectItem(item) {
         $("#InputBuscarProd").focus();
         let items = [...this.state.payload.detalles];
-        let itemFounded = items.find(i => (i.IdPresentacion === item.IdPresentacion));
-        if (itemFounded)
-            this.onChangeCantidad({target: {value: itemFounded.Cantidad + 1}}, itemFounded)
-        else {
+        const i = items.indexOfObject(item, 'IdPresentacion')
+
+        if (i !== -1) {
+            items[i].Cantidad++;
+            FindPrecioPorMayor([], items[i])
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
+        } else {
             FindPrecioPorMayor([], item)
             items.push({
                 ...item,
@@ -157,10 +160,10 @@ export default class PreInvoiceSubForm extends React.Component {
                 oldCants: [1]
             })
         }
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
-    updateDetalles(items, additional = {}) {
+    updateState(items, additional = {}) {
         this.setState((state, props) => {
             return {
                 payload: {
@@ -192,7 +195,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
     onChangeAfectFree(e, item) {
         let items = [...this.state.payload.detalles];
-        let i = items.indexOf(item);
+        let i = items.indexOfObject(item, 'IdPresentacion');
         const val = e.target.value
 
         const checked = String(val) !== "-1";
@@ -205,7 +208,7 @@ export default class PreInvoiceSubForm extends React.Component {
         } else
             items[i].IdAfectacionIgv = items[i].initialAfectGrat
 
-        this.updateDetalles(items)
+        this.updateState(items)
     }
 
     onChange() {

@@ -129,6 +129,16 @@ import ReporteVentasCont from "./componentes/Contable/ReporteVentasCont";
 import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
 
+Array.prototype.indexOfObject = function (searchElement, key) {
+    let a = this;
+    for (let i = 0; i < a.length; i++) {
+        if (String(a[i][key]) === String(searchElement[key]))
+            return i
+    }
+    return -1;
+}
+
+
 const Sesion = ({children}) => {
     useGetSesion();
     return <>{children}</>

@@ -1,7 +1,7 @@
 import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
 import {calcularTotales, decimalAdjust} from "../../Global";
-import {defaultGetHeaders, defaultPostHeaders, pfetch} from "../../helpers/wrappers";
+import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 
 export default class PreInvoiceForm extends React.Component {
@@ -41,13 +41,13 @@ export default class PreInvoiceForm extends React.Component {
     }
 
     onAddPreInvoice() {
-        console.log(this.state.payload)
-        
-        const tmpPayload = {
-            ...this.state.payload,
-            IdTipoDocumentoSunat: this.state.payload._docType.key,
-            IdCliente: this.state.payload._client.IdCliente,
-            Total: this.state.payload._totales.totalRedondeado
+        const copiedPayload = JSON.parse(JSON.stringify(this.state.payload))
+
+        let tmpPayload = {
+            ...copiedPayload,
+            IdTipoDocumentoSunat: copiedPayload._docType.key,
+            IdCliente: copiedPayload._client.IdCliente,
+            Total: copiedPayload._totales.totalRedondeado
         }
 
         Object.keys(tmpPayload).forEach(k => {
