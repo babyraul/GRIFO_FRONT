@@ -117,7 +117,8 @@ export default class PreInvoiceForm extends React.Component {
                 .addClass("alert alert-danger")
                 .focus()
 
-        $("#BtnReloadProds").click();
+        if (error.msg.includes("stock"))
+            $("#BtnReloadProds").click();
     }
 
     render() {
