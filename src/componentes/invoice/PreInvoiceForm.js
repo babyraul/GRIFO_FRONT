@@ -6,6 +6,8 @@ import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
 import $ from 'jquery';
 
+let _isMounted = false;
+
 export default class PreInvoiceForm extends React.Component {
 
     constructor(props) {
@@ -14,8 +16,22 @@ export default class PreInvoiceForm extends React.Component {
             payload: {},
             totales: {},
         }
+        Object.defineProperty(this, 'isMounted', {
+            get: () => _isMounted,
+            set: v => {
+                _isMounted = v
+            }
+        })
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
         this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
+    }
+
+    componentDidMount() {
+        this.isMounted = true
+    }
+
+    componentWillUnmount() {
+        this.isMounted = false
     }
 
     onChangeSubForm(data) {
@@ -70,11 +86,9 @@ export default class PreInvoiceForm extends React.Component {
             return d
         })
 
-        console.log(tmpPayload)
-
         pfetch({
             fetch: {
-                url: "/api/pre-invoice/commit/v2",
+                url: "/api/pre-invoice/add/v2",
                 headers: defaultPostHeaders(),
                 method: "POST",
                 body: JSON.stringify(tmpPayload)
@@ -83,12 +97,16 @@ export default class PreInvoiceForm extends React.Component {
             then: () => this.goToPayment(),
             formErrors: (d) => this.showErrors(d),
             catch: () => notificarError("No se pudo agregar la venta"),
-            finally: () => this.setState({isLoading: false})
+            finally: () => {
+                if (this.isMounted)
+                    this.setState({isLoading: false})
+            }
         })
     }
 
     goToPayment() {
         notificarMsg("Se ha realizado con éxito")
+
     }
 
     showErrors(res) {
