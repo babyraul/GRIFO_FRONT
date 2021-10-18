@@ -7,7 +7,6 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import VentaService from "../../services/VentaService";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
-import PageLoading from "../PageLoading";
 
 class RegistrosVentas extends Component {
 
