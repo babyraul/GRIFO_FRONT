@@ -273,7 +273,7 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
-                        <RouterConLogin path="/create-invoice" component={PreInvoiceScreen}/>
+                        <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
 
                     </Switch>
                 </Sesion>
