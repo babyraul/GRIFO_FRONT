@@ -2,7 +2,7 @@ import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
 import {calcularTotales, decimalAdjust} from "../../Global";
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
 import $ from 'jquery';
 
@@ -13,7 +13,6 @@ export default class PreInvoiceForm extends React.Component {
         this.state = {
             payload: {},
             totales: {},
-            updateCont: 0,
         }
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
         this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
@@ -81,25 +80,26 @@ export default class PreInvoiceForm extends React.Component {
                 body: JSON.stringify(tmpPayload)
             },
             before: () => this.setState({isLoading: true}),
-            then: (d) => this.goToPayment(d),
+            then: () => this.goToPayment(),
             formErrors: (d) => this.showErrors(d),
             catch: () => notificarError("No se pudo agregar la venta"),
             finally: () => this.setState({isLoading: false})
         })
     }
 
-    goToPayment(data) {
-
+    goToPayment() {
+        notificarMsg("Se ha realizado con éxito")
     }
 
     showErrors(res) {
-        const error = _.isObject(res.data) ? res.data : {msg: res.data}
+        const error = _.isObject(res.data) ? res.data : {msg: res.data, pos: -1}
         notificarError(error.msg)
-        if (error.pos)
+        if (error.pos !== -1)
             $(`tr#det-${error.pos}`)
                 .addClass("alert alert-danger")
                 .focus()
 
+        $("#BtnReloadProds").click();
     }
 
     render() {

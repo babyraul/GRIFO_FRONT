@@ -20,6 +20,7 @@ export default class ProductPicker extends React.Component {
         this.onKeyUpSearch = this.onKeyUpSearch.bind(this)
         this.onChangeSearch = this.onChangeSearch.bind(this)
         this.onClickItem = this.onClickItem.bind(this)
+        this.reloadProds = this.reloadProds.bind(this)
     }
 
     componentDidMount() {
@@ -75,6 +76,12 @@ export default class ProductPicker extends React.Component {
         this.fetchProds(checked ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE)
     }
 
+    reloadProds() {
+        const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const search = this.state.search
+        this.fetchProds(tipoStock, search)
+    }
+
     render() {
         return (
             <>
@@ -121,6 +128,9 @@ export default class ProductPicker extends React.Component {
                         checkedTipoStock={this.state.isStockGood}
                     />
 
+                    <button id={"BtnReloadProds"} hidden className="btn btn-primary" onClick={this.reloadProds}>
+                        reload
+                    </button>
                 </div>
 
             </>
