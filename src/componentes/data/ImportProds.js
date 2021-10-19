@@ -1,0 +1,87 @@
+import React from "react";
+import EmpresaPicker from "./EmpresaPicker";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+
+export default class ImportProds extends React.Component {
+
+    constructor(props) {
+        super(props);
+        this.state = {
+            payload: {},
+            isLoading: false
+        }
+        this.onSendImport = this.onSendImport.bind(this)
+    }
+
+    onSendImport(e) {
+        const payload = this.state.payload
+        const data = new FormData()
+        data.append('idEmpresa', payload.idEmpresa)
+        data.append('prods', payload.prods, 'prods.csv')
+        this.setState({isLoading: true})
+        fetch("/api/master/prods/import", {
+            method: "post",
+            body: data,
+        })
+            .then(async res => [await res.json(), res.status])
+            .then(d => {
+                const [data, status] = d
+                if (status === 200)
+                    notificarMsg("Se ha realizado con éxito")
+            })
+            .catch(() => notificarError("No se pudo realizar la importación"))
+            .finally(() => this.setState({isLoading: false}))
+    }
+
+    render() {
+        return (
+            <div className="container">
+                <div className="row">
+                    <div className="col-sm">
+                        <EmpresaPicker onSelectEmpresa={(e) => {
+                            this.setState((state, props) => {
+                                return {
+                                    payload: {
+                                        ...state.payload,
+                                        _empresa: e,
+                                        idEmpresa: e ? e.IdEmpresa : null,
+                                    }
+                                }
+                            })
+                        }}/>
+                    </div>
+                </div>
+
+                <div className="row">
+                    <div className="col-sm">
+                        <div className="form-group">
+                            <label>Archivo CSV</label>
+                            <input type="file" className="form-control" onChange={e => {
+                                const target = e.target;
+                                this.setState((state, props) => {
+                                    return {
+                                        payload: {
+                                            ...state.payload,
+                                            prods: target.files.length ? target.files[0] : null,
+                                        }
+                                    }
+                                })
+                            }}/>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="row">
+                    <div className="col-sm">
+                        <button disabled={this.state.isLoading} className="btn btn-outline-primary"
+                                onClick={this.onSendImport}>
+                            Importar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        )
+    }
+
+}
