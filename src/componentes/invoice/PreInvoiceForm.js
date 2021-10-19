@@ -118,7 +118,7 @@ export default class PreInvoiceForm extends React.Component {
 
     render() {
         const {conf} = this.props;
-        const {totales} = this.state;
+        const {totales, isLoading} = this.state;
 
         return (
             <>
@@ -198,10 +198,11 @@ export default class PreInvoiceForm extends React.Component {
                     <div className="totals__container--item">
 
                         <button
+                            disabled={isLoading}
                             onClick={this.onAddPreInvoice}
                             className="generar__boton btn btn-success"
                         >
-                            Generar
+                            {isLoading ? 'Cargando' : 'Generar'}
                         </button>
 
                     </div>
