@@ -30,7 +30,6 @@ export default class Cotizaciones extends React.Component {
             selectedCot: {},
             email: "",
             cuentasBancarias: [],
-            showExtraInfo: false,
         }
 
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -93,12 +92,7 @@ export default class Cotizaciones extends React.Component {
         const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}&idCliente=${idCliente}&estado=GENERADO`;
         let resCotizaciones = await fetch(`/api/cotizaciones/?${query}`);
         let data = await resCotizaciones.json();
-        this.setState({
-            isLoading: false,
-            cotizaciones: data.cots,
-            extImg: data.extImg,
-            showExtraInfo: data.showExtraInfo
-        })
+        this.setState({isLoading: false, cotizaciones: data.cots, extImg: data.extImg})
     }
 
     onDetalleCotizacion(cotizacion) {
@@ -209,10 +203,7 @@ export default class Cotizaciones extends React.Component {
     }
 
     async getDataForSend(detsProd, venta) {
-        let docpdf = await crearDocPDF(detsProd, venta, {
-            extImg: this.state.extImg,
-            showExtraInfo: this.state.showExtraInfo
-        });
+        let docpdf = await crearDocPDF(detsProd, venta, this.state.extImg);
         let blob = await docpdf.output('blob');
         let data = new FormData();
         data.append('email', this.state.email);

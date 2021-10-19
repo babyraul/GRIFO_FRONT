@@ -266,6 +266,7 @@ function App() {
 
                         <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
 
+
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>

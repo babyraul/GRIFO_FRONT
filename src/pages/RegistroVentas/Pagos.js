@@ -37,7 +37,6 @@ class Pagos extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            showExtraInfo: false,
             preventa: {},
             detallePreventa: [],
             IdPreventa: this.props.match.params.IdPreventa,
@@ -81,8 +80,7 @@ class Pagos extends Component {
             extImg: 'png',
             creditoSelected: false,
             cuentasBancarias: [],
-            hasPayed: false,
-            showPlusInfo: false,
+            hasPayed: false
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -113,7 +111,6 @@ class Pagos extends Component {
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
         this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
-
     }
 
     async fetchCuentasBancarias() {
@@ -164,8 +161,7 @@ class Pagos extends Component {
             const ImprimirA4 = await response.json();
             this.setState({
                 ImprimirA4: ImprimirA4.ImprimirA4[0],
-                extImg: ImprimirA4.extImg,
-                showExtraInfo: ImprimirA4.showExtraInfo
+                extImg: ImprimirA4.extImg
             })
         } catch (error) {
             this.setState({isLoading: false, error: error});
@@ -517,11 +513,7 @@ class Pagos extends Component {
             `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
         );
         const dataCorreo = await response.json();
-        var docpdf = await crearDocPDF(DetalleVenta, Venta, {
-            extImg: this.state.extImg,
-            cuentasBancarias: this.state.cuentasBancarias,
-            showExtraInfo: this.state.showExtraInfo,
-        });
+        var docpdf = await crearDocPDF(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
         await enviaremail(dataCorreo.data[0], docpdf);
     }
 
