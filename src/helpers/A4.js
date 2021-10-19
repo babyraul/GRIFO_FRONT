@@ -7,7 +7,10 @@ import moment from "moment";
 import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales";
 import printBlob from "./printBlob";
 
-export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) {
+export async function crearDocPDF(DetallesVenta, Venta, conf) {
+    let extImg = conf.extImg || "png"
+    let cuentasBancarias = conf.cuentasBancarias || []
+    let showExtraInfo = Boolean(conf.showExtraInfo)
 
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
@@ -379,8 +382,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     return doc;
 }
 
-const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) => {
-    const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
+const printA4 = async (DetallesVenta, Venta, conf) => {
+    const doc = await crearDocPDF(DetallesVenta, Venta, conf)
     doc.autoPrint();
     const bloburl = doc.output("bloburl");
     printBlob(bloburl)

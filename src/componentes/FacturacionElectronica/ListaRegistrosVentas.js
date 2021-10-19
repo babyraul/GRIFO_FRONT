@@ -37,6 +37,7 @@ class RegistrosVentas extends Component {
             isLoading: false,
             table: {},
             isActiveTurn: false,
+            showExtraInfo: false,
         };
         this.ventaService = new VentaService();
         this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -122,7 +123,8 @@ class RegistrosVentas extends Component {
             this.setState({
                 IdSucursal: data.objuser.IdSucursal,
                 extImg: data.extImg,
-                isActiveTurn: data.isActiveTurn
+                isActiveTurn: data.isActiveTurn,
+                showExtraInfo: data.showExtraInfo
             })
 
             await this.ValidarRol()
@@ -316,7 +318,10 @@ class RegistrosVentas extends Component {
         if (data.CorreoElectronico) {
             await this.getVenta(data.IdRegistroVenta);
             await this.getDetalleVenta(data.IdRegistroVenta);
-            var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta, this.state.extImg);
+            var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta, {
+                extImg: this.state.extImg,
+                showExtraInfo: this.state.showExtraInfo
+            });
 
             let rpta = await enviaremail(data, docpdf);
 
