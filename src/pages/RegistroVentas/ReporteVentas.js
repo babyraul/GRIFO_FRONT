@@ -1260,6 +1260,17 @@ class ReporteVentas extends Component {
                                 defaultFilterMethod={(filter, row) =>
                                     String(row[filter.id]) === filter.value
                                 }
+                                onFilteredChange={(filters) => {
+                                    let tmpData = [...Reporte]
+                                    for (let i = 0; i < filters.length; i++) {
+                                        if (filters[i].id === "Serie") {
+                                            let query = String(filters[i].value).split(',').map(x => x.toLowerCase())
+                                            tmpData = tmpData.filter(x => query.includes(String(x[filters[i].id]).toLowerCase()))
+                                        } else
+                                            tmpData = tmpData.filter(x => String(x[filters[i].id]).toLowerCase().includes(String(filters[i].value).toLowerCase()))
+                                    }
+                                    this.getReporteTotalVentas(tmpData);
+                                }}
                                 columns={[
                                     {
                                         Header: "Info",
