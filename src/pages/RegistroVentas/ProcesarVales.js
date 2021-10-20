@@ -147,7 +147,9 @@ class ProcesarVales extends Component {
             load: false,
             redondeo: 0,
             afectsIgv: [],
-            VenderConStock: true
+            VenderConStock: true,
+            canUpdatePrice: true,
+            canUpdateTotal: false,
         };
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -183,9 +185,13 @@ class ProcesarVales extends Component {
         this.updateGratuitoWrapper = this.updateGratuitoWrapper.bind(this);
         this.onChangeAfectGratuita = this.onChangeAfectGratuita.bind(this);
         this.setAfectsIgv = this.setAfectsIgv.bind(this);
+        this.onChangeTotal = this.onChangeTotal.bind(this);
+        this.onBlurTotal = this.onBlurTotal.bind(this);
     }
 
     componentDidMount = async () => {
+        await this.checkCanUpdatePrice();
+        await this.checkCanUpdateTotal();
         this.asignarTurno();
         this.getRUSS();
         this.fetchTipoAfectsGratuitas();
@@ -198,6 +204,18 @@ class ProcesarVales extends Component {
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreProcesarVales())
+    }
+
+    async checkCanUpdatePrice() {
+        let res = await fetch('/api/preVentas/check-can-update-price');
+        if (!res.ok)
+            this.setState({canUpdatePrice: false})
+    }
+
+    async checkCanUpdateTotal() {
+        let res = await fetch('/api/preVentas/check-can-update-total');
+        if (res.ok)
+            this.setState({canUpdateTotal: true})
     }
 
     async fetchTipoAfectsGratuitas() {
@@ -1639,6 +1657,27 @@ class ProcesarVales extends Component {
         }
     }
 
+
+    onChangeTotal(e, item) {
+        const listaItems = [...this.state.detalles]
+        const key = listaItems.indexOf(item)
+        const value = isNumber(e.target.value) ? e.target.value : 0;
+
+        listaItems[key].Cantidad = value / listaItems[key].PrecioVenta
+        listaItems[key].Total = value
+        listaItems[key].Descuento = 0
+        this.setState({detalles: listaItems})
+    }
+
+    async onBlurTotal(e, item) {
+        this.setState({load: true});
+        await this.montoTotalDetalle(this.state.detalles)
+        await this.ActualizarPreProcesarValesMontoInDB();
+        await this.ActualizarDetallePreProcesarVales(item);
+        this.getProductosPorProcesar()
+        this.setState({load: false});
+    }
+
     render() {
         const productos = this.state.dataProductos.productosVale;
 
@@ -1719,7 +1758,11 @@ class ProcesarVales extends Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
+                                canUpdatePrice={this.state.canUpdatePrice}
+                                canUpdateTotal={this.state.canUpdateTotal}
                                 noneBg={true}
+                                onChangeTotal={this.onChangeTotal}
+                                onBlurTotal={this.onBlurTotal}
                             />
 
 

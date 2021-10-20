@@ -34,15 +34,14 @@ class NotasCDList extends React.Component {
     }
 
     handleOpenModal = (e) => {
-        this.setState({
-            modalIsOpen: true,
-            accion: 'Nuevo',
-        })
+        this.props.history.push("/note")
     }
 
     handleSendSUNAT = async (rowsel) => {
-        await this.props.sendxml(rowsel.IdRegistroVenta, rowsel.idNc)
+        // await this.props.sendxml(rowsel.IdRegistroVenta, rowsel.idNc)
+        this.props.history.push(`/note/${rowsel.idNc}/1`)
     }
+
 
     handleDelete = (e) => {
         swal({
@@ -325,11 +324,17 @@ class NotasCDList extends React.Component {
                                 columns={[
                                     {
                                         Header: "Acciones",
-                                        accesor: "opciones",
-                                        width: 250,
+                                        id: "idNc",
+                                        accessor: d => d.idNc,
+                                        width: 350,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["idNc"]
+                                            }),
                                         Cell: f => {
                                             return (
                                                 <BotonesAccion
+                                                    history={this.props.history}
                                                     onclickSendSUNAT={this.handleSendSUNAT}
                                                     onclickDelete={this.handleDelete}
                                                     rowsel={f.original}

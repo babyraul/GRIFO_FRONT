@@ -7,7 +7,6 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import VentaService from "../../services/VentaService";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
-import PageLoading from "../PageLoading";
 
 class RegistrosVentas extends Component {
 
@@ -37,6 +36,7 @@ class RegistrosVentas extends Component {
             extImg: 'png',
             isLoading: false,
             table: {},
+            isActiveTurn: false,
         };
         this.ventaService = new VentaService();
         this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -121,7 +121,8 @@ class RegistrosVentas extends Component {
 
             this.setState({
                 IdSucursal: data.objuser.IdSucursal,
-                extImg: data.extImg
+                extImg: data.extImg,
+                isActiveTurn: data.isActiveTurn
             })
 
             await this.ValidarRol()
@@ -348,7 +349,7 @@ class RegistrosVentas extends Component {
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
-        if (diferencia > 1) {
+        if (diferencia >= 6) {
             swal({
                 title: `Anulación de Comprobante`,
                 text: `El Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}, tiene Fecha de Emisión ${objAnular.items[0].FechaEmision} y supera el período de envío dentro de los (6) días.`,

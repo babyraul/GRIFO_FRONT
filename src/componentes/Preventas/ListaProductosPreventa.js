@@ -21,10 +21,16 @@ class ListaProductosPreventa extends React.Component {
                             <tbody>
                             {
                                 this.props.productos.map(p => {
-                                    const stock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
-                                        p.stock - p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA).Stock :
-                                        p.stock - p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).Stock;
+                                    const preVentaStock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
+                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA).Stock :
+                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).Stock;
 
+                                    const currentStock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
+                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE).Stock :
+                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE).Stock;
+
+                                    const stock = (currentStock - preVentaStock) / p.TipoCambio;
+                                    
                                     return (
                                         <tr onClick={() => this.props.AddProductoInList(p)}
                                             className="prodPreventaTr"

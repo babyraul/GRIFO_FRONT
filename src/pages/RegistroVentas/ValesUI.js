@@ -235,49 +235,31 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
+                                    Header: "Número Documento",
+                                    id: "NroTipoDocumento",
+                                    accessor: d => d.NroTipoDocumento,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["NroTipoDocumento"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
                                     Header: "Fecha",
                                     id: "fecha",
                                     accessor: d => d.FechaEmision,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Modalidad Pago",
-                                    id: "IdModalidadPago",
-                                    accessor: d => d.IdModalidadPago,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["IdModalidadPago"]}),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Estado",
-                                    id: "Estado",
-                                    accessor: d => d.Estado,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Estado"]
-                                        }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
                                         return {
@@ -329,13 +311,35 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
-                                    Header: "Número Documento",
-                                    id: "NroTipoDocumento",
-                                    accessor: d => d.NroTipoDocumento,
+                                    Header: "Total",
+                                    id: "Total",
+                                    accessor: d => d.Total.toLocaleString("en", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }),
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
-                                            keys: ["NroTipoDocumento"]
+                                            keys: ["Total"]
                                         }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: "right",
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Modalidad Pago",
+                                    id: "IdModalidadPago",
+                                    accessor: d => d.IdModalidadPago,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["IdModalidadPago"]}),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
                                         return {
@@ -349,12 +353,12 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
-                                    Header: "Razón Social",
-                                    id: "RazonSocial",
-                                    accessor: d => d.RazonSocial,
+                                    Header: "Estado",
+                                    id: "Estado",
+                                    accessor: d => d.Estado,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
-                                            keys: ["RazonSocial"]
+                                            keys: ["Estado"]
                                         }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
@@ -380,30 +384,6 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Total",
-                                    id: "Total",
-                                    accessor: d => d.Total.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    }),
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Total"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                textAlign: "right",
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"

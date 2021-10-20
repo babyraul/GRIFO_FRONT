@@ -27,7 +27,7 @@ export default class ReporteDocSunatScreen extends React.Component {
 
     async fetchDataReport(payload) {
         this.setState({isLoading: true, dataReporte: []})
-        let res = await fetch(`/api/reportes/docs-sunat?${convertObjToQueryParams(payload)}`)
+        let res = await fetch(`/api/reportes/docs-sunat/v2?${convertObjToQueryParams(payload)}`)
         if (res.ok) {
             let data = await res.json();
             this.setState({dataReporte: data})
