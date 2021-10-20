@@ -5,6 +5,7 @@ import ReactTable from "react-table";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -129,6 +130,10 @@ const ValesUI = props => {
             <div className="container mt-5">
                 <div className="row mb-3" align="right">
                     <div className="col-sm">
+                        <label className="mr-2">
+                            Total: {extractTwoDecimalsForNumber(props.total, 6)}
+                        </label>
+
                         <button
                             onClick={props.onSelectAllVales}
                             className="mr-2 btn btn-outline-secondary">
@@ -172,6 +177,17 @@ const ValesUI = props => {
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value
                     }
+                    onFilteredChange={(filters) => {
+                        let tmpData = [...props.vales]
+                        for (let i = 0; i < filters.length; i++) {
+                            if (filters[i].id === "Serie") {
+                                let query = String(filters[i].value).split(',').map(x => x.toLowerCase())
+                                tmpData = tmpData.filter(x => query.includes(String(x[filters[i].id]).toLowerCase()))
+                            } else
+                                tmpData = tmpData.filter(x => String(x[filters[i].id]).toLowerCase().includes(String(filters[i].value).toLowerCase()))
+                        }
+                        props.reCalculateVales(tmpData);
+                    }}
                     columns={[
                         {
                             columns: [

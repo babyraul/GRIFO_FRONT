@@ -16,6 +16,7 @@ class Vales extends Component {
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
             hasEditPerm: false,
+            total: 0
         };
 
         this.getVales = this.getVales.bind(this);
@@ -29,6 +30,7 @@ class Vales extends Component {
         this.onProcesarVales = this.onProcesarVales.bind(this);
         this.fetchHasPerm = this.fetchHasPerm.bind(this);
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
+        this.reCalculateVales = this.reCalculateVales.bind(this)
     }
 
     onChangeCliente(test) {
@@ -80,9 +82,9 @@ class Vales extends Component {
             .then(vales => {
                     this.setState({
                         vales: vales.respuesta.map(v => {
-
                             return {...v, isChecked: false}
                         }),
+                        total: vales.respuesta.map(v => v.Total).reduce((a, b) => a + b, 0),
                         isLoading: false
                     })
                 }
@@ -149,7 +151,7 @@ class Vales extends Component {
     }
 
     onSelectAllVales() {
-        let tmpVales = [...this.state.vales].filter(v => !v.isChecked).map(v => {
+        let tmpVales = [...this.state.vales].map(v => {
             return {
                 ...v,
                 isChecked: true
@@ -164,6 +166,12 @@ class Vales extends Component {
             return this.props.history.push(`/vales/procesar/${idsVales.join(',')}`)
         else
             notificarError("Debe seleccionar vales a procesar")
+    }
+
+    reCalculateVales(vales) {
+        this.setState({
+            total: vales.map(v => v.Total).reduce((a, b) => a + b, 0)
+        })
     }
 
     render() {
@@ -237,6 +245,7 @@ class Vales extends Component {
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
                     onCheckVale={this.onCheckVale}
+                    reCalculateVales={this.reCalculateVales}
                 />}
 
             </div>
