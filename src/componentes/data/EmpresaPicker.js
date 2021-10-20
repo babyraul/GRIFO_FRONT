@@ -9,6 +9,7 @@ export default class EmpresaPicker extends React.Component {
             empresas: [],
             isLoading: false,
         }
+        this.onSelectEmpresa = this.onSelectEmpresa.bind(this)
     }
 
     componentDidMount() {
@@ -29,7 +30,8 @@ export default class EmpresaPicker extends React.Component {
     }
 
     onSelectEmpresa(e) {
-        const empresa = this.state.empresas.find(e => String(e.IdEmpresa) === String(e.target.value))
+        const value = e.target.value;
+        const empresa = this.state.empresas.find(e => String(e.ID) === String(value))
         this.props.onSelectEmpresa(empresa)
     }
 
@@ -39,7 +41,7 @@ export default class EmpresaPicker extends React.Component {
         return (
             <div className={this.props.divClass || "form-group"}>
                 <label>Seleccione empresa</label>
-                <select className="form-control" onChange={e => this.props.onSelectEmpresa(e.target.value)}>
+                <select className="form-control" onChange={this.onSelectEmpresa}>
                     <option value="">Selecciona una empresa</option>
                     {this.state.empresas.map(e => <option key={e.ID}
                                                           value={e.ID}>{e.RazonSocial}</option>)}

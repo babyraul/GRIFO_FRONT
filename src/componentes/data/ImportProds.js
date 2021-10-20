@@ -1,6 +1,8 @@
 import React from "react";
 import EmpresaPicker from "./EmpresaPicker";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import SucursalPicker from "../ReporteMovAlmacen/SucursalPicker";
+import AsyncSucursalPicker from "../Sucursales/AsyncSucursalPicker";
 
 export default class ImportProds extends React.Component {
 
@@ -17,7 +19,10 @@ export default class ImportProds extends React.Component {
         const payload = this.state.payload
         const data = new FormData()
         data.append('idEmpresa', payload.idEmpresa)
-        data.append('prods', payload.prods, 'prods.csv')
+        data.append('idSucursal', payload.idSucursal)
+        if (payload.prods)
+            data.append('prods', payload.prods, 'prods.csv')
+
         this.setState({isLoading: true})
         fetch("/api/master/prods/import", {
             method: "post",
@@ -28,6 +33,8 @@ export default class ImportProds extends React.Component {
                 const [data, status] = d
                 if (status === 200)
                     notificarMsg("Se ha realizado con éxito")
+                if (status === 422)
+                    notificarError(data.msg)
             })
             .catch(() => notificarError("No se pudo realizar la importación"))
             .finally(() => this.setState({isLoading: false}))
@@ -44,7 +51,24 @@ export default class ImportProds extends React.Component {
                                     payload: {
                                         ...state.payload,
                                         _empresa: e,
-                                        idEmpresa: e ? e.IdEmpresa : null,
+                                        idEmpresa: e ? e.ID : null,
+                                    }
+                                }
+                            })
+                        }}/>
+                    </div>
+                </div>
+
+
+                <div className="row">
+                    <div className="col-sm">
+                        <AsyncSucursalPicker filterAll={true} onChangeSucursales={(e) => {
+                            this.setState((state, props) => {
+                                return {
+                                    payload: {
+                                        ...state.payload,
+                                        _sucursal: e,
+                                        idSucursal: e ? e.IdSucursal : null,
                                     }
                                 }
                             })
