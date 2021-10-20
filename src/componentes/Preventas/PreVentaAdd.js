@@ -1460,39 +1460,12 @@ class PreVentaAdd extends React.Component {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         await this.getTotales(this.state.detalles)
         await this.ActualizarPreventaMontoInDB();
-        await this.ActualizarDetallePreventa(items[i]);
-        await this.ActualizarStockComprometidoPreventa(items[i], Number(cantExtraccion))
+        await this.ActualizarDetallePreventa(item);
+        await this.ActualizarStockComprometidoPreventa(item, Number(2))
         this.setState({load: false});
         this.getProductos(tipoStock, this.state.buscar);
     }
 
-    async onBlurCantidad(e, item) {
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        let items = [...this.state.detalles]
-        const i = items.indexOf(item)
-        items[i].Cantidad = isNumber(e.target.value) ? e.target.value : 1;
-        items[i].oldCants.push(items[i].Cantidad)
-        const oldCants = items[i].oldCants;
-        const cantExtraccion = oldCants[oldCants.length - 1] - (oldCants[oldCants.length - 2] ?? 0)
-
-
-        const totales = this.getTotales(items);
-        this.setState({load: true})
-        const res = await this.commit(items[i], cantExtraccion, totales)
-        this.setState({load: false})
-
-        const isOk = res.isOk && !res.needReset
-        if (isOk)
-            this.getProductos(tipoStock, this.state.buscar)
-        else {
-            items[i].Cantidad = items[i].oldCants[-2];
-            items[i].Total = calcTotal(items[i]) - items[i].Descuento
-            this._updateState(items, totales)
-        }
-
-        if (res.needReset)
-            await this.generarOtraVenta(this.state.newPreventaId)
-    }
 
     async onBlurPrecioVenta(e, item) {
         const {value} = e.target;

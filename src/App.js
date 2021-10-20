@@ -128,6 +128,10 @@ import ReporteComprasCont from "./componentes/Contable/ReporteComprasCont";
 import ReporteVentasCont from "./componentes/Contable/ReporteVentasCont";
 import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
+import CreateNote from "./componentes/NotasCD/CreateNote";
+import NotFound404 from "./componentes/NotFound404";
+
+
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -137,8 +141,6 @@ Array.prototype.indexOfObject = function (searchElement, key) {
     }
     return -1;
 }
-import CreateNote from "./componentes/NotasCD/CreateNote";
-import NotFound404 from "./componentes/NotFound404";
 
 
 const Sesion = ({children}) => {
@@ -278,7 +280,7 @@ function App() {
                         <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
-                        
+
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
