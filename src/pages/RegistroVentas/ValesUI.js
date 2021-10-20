@@ -129,9 +129,15 @@ const ValesUI = props => {
             <div className="container mt-5">
                 <div className="row mb-3" align="right">
                     <div className="col-sm">
+                        <button
+                            onClick={props.onSelectAllVales}
+                            className="mr-2 btn btn-outline-secondary">
+                            Seleccionar todos
+                        </button>
+
                         {props.hasEditPerm ? (<button
                             onClick={props.onProcesarVales}
-                            className="btn btn-outline-primary">Procesar vales
+                            className="mr-2 btn btn-outline-primary">Procesar vales
                         </button>) : null}
 
                         <button

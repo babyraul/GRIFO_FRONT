@@ -28,6 +28,7 @@ class Vales extends Component {
         this.onCheckVale = this.onCheckVale.bind(this);
         this.onProcesarVales = this.onProcesarVales.bind(this);
         this.fetchHasPerm = this.fetchHasPerm.bind(this);
+        this.onSelectAllVales = this.onSelectAllVales.bind(this)
     }
 
     onChangeCliente(test) {
@@ -147,6 +148,16 @@ class Vales extends Component {
         this.setState({vales: tmpVales});
     }
 
+    onSelectAllVales() {
+        let tmpVales = [...this.state.vales].filter(v => !v.isChecked).map(v => {
+            return {
+                ...v,
+                isChecked: true
+            }
+        })
+        this.setState({vales: tmpVales})
+    }
+
     onProcesarVales() {
         const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
         if (idsVales.length)
@@ -220,6 +231,7 @@ class Vales extends Component {
                     </div>
                 ) : <ValesUI
                     {...this.state}
+                    onSelectAllVales={this.onSelectAllVales}
                     handleVerVale={this.handleVerVale}
                     onProcesarVales={this.onProcesarVales}
                     handleAnularVale={this.anularValeHandler}
