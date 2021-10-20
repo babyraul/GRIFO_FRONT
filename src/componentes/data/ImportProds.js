@@ -10,7 +10,8 @@ export default class ImportProds extends React.Component {
         super(props);
         this.state = {
             payload: {},
-            isLoading: false
+            isLoading: false,
+            msg: ""
         }
         this.onSendImport = this.onSendImport.bind(this)
     }
@@ -23,7 +24,7 @@ export default class ImportProds extends React.Component {
         if (payload.prods)
             data.append('prods', payload.prods, 'prods.csv')
 
-        this.setState({isLoading: true})
+        this.setState({isLoading: true, msg: ""})
         fetch("/api/master/prods/import", {
             method: "post",
             body: data,
@@ -31,8 +32,10 @@ export default class ImportProds extends React.Component {
             .then(async res => [await res.json(), res.status])
             .then(d => {
                 const [data, status] = d
-                if (status === 200)
-                    notificarMsg("Se ha realizado con éxito")
+                if (status === 200) {
+                    notificarMsg(data.msg)
+                    this.setState({msg: data.msg})
+                }
                 if (status === 422)
                     notificarError(data.msg)
             })
@@ -43,6 +46,13 @@ export default class ImportProds extends React.Component {
     render() {
         return (
             <div className="container">
+                <div className="row mt-2">
+                    {this.state.msg.length ? (
+                        <div className=" col-sm alert alert-info">
+                            {this.state.msg}
+                        </div>
+                    ) : null}
+                </div>
                 <div className="row">
                     <div className="col-sm">
                         <EmpresaPicker onSelectEmpresa={(e) => {
