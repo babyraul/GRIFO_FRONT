@@ -13,7 +13,6 @@ import {
     IVAP,
     PAGO_CREDITO,
     PASAPORTE,
-    round,
     RUC,
     TIPO_STOCK,
     VALE,
@@ -109,7 +108,6 @@ class Pagos extends Component {
         this.onKeyUpModalCuotasCredito = this.onKeyUpModalCuotasCredito.bind(this);
         this.onAceptarCuotasCredito = this.onAceptarCuotasCredito.bind(this);
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
-        this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
     }
 
@@ -134,24 +132,6 @@ class Pagos extends Component {
         value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
         value = value.toString().split('e');
         return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
-    }
-
-    VerificarRedondeo = (VentaCalculada) => {
-        let totalUnDecimal = this.decimalAdjust('floor', VentaCalculada.Total, -1)
-        this.state.Pagos.map((pago) => {
-            if (pago.IdTipoPago == 1 && this.state.Pagos.length == 1) {
-
-                if ((round(VentaCalculada.Total, 2) * 100) % 10 == 0) {
-
-                } else {
-
-                    this.setState({
-                        Redondeo: round(round(VentaCalculada.Total, 2) - totalUnDecimal.toFixed(1), 2)
-                    })
-                }
-            }
-        })
-
     }
 
     consultarConfiguracioImprimeA4 = async () => {
@@ -200,7 +180,7 @@ class Pagos extends Component {
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
-                return round(pago.Monto, 2);
+                return cDeficalAdjust('floor', pago.Monto, -2);
             } else {
                 return 0.0;
             }
@@ -209,7 +189,7 @@ class Pagos extends Component {
         let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
         this.setState({
-            TotalPagado: round(pagado.reduce(reducer_pagos, 0), 2),
+            TotalPagado: cDeficalAdjust('floor', pagado.reduce(reducer_pagos, 0), -2),
         });
     }
 
@@ -217,7 +197,7 @@ class Pagos extends Component {
         if (this.state.TotalPagado > this.state.Total) {
             let vuelto = this.state.TotalPagado - this.state.Total;
             this.setState({
-                Vuelto: round(vuelto, 2),
+                Vuelto: cDeficalAdjust('floor', vuelto, -2),
             });
         } else {
             this.setState({
@@ -529,7 +509,6 @@ class Pagos extends Component {
     }
 
     async registrarVenta(ventaCalculada) {
-        await this.VerificarRedondeo(ventaCalculada);
         const totales = calcularTotales([...this.state.detallePreventa]);
 
         try {
@@ -606,8 +585,8 @@ class Pagos extends Component {
 
                     ]);
 
-                    await this.handleEnviarVenta(IdRegistroVenta)
-                    await this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
+                    this.handleEnviarVenta(IdRegistroVenta)
+                    this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
