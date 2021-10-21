@@ -260,7 +260,7 @@ export default class PreInvoiceSubForm extends React.Component {
                         }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
-                    <ProductPicker onSelectItem={this.onSelectItem} cleanSearch={conf.cleanableSearch} />
+                    <ProductPicker onSelectItem={this.onSelectItem} cleanSearch={conf.cleanableSearch}/>
 
                 </div>
 
