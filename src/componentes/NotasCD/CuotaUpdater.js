@@ -8,7 +8,7 @@ export default class CuotaUpdater extends React.Component {
         this.state = {
             cuotas: props.cuotas || [],
             loading: false,
-            total: 0
+            total: props.cuotas ? props.cuotas.map(d => Number(d.monto)).reduce((a, b) => a + b, 0) : 0
         }
         this.onChangeCuota = this.onChangeCuota.bind(this)
     }
@@ -19,7 +19,8 @@ export default class CuotaUpdater extends React.Component {
     }
 
     componentDidMount() {
-        this.fetchCuotas(this.props.idVenta)
+        if (!Boolean(this.props.disabled))
+            this.fetchCuotas(this.props.idVenta)
     }
 
     onChangeCuota(e) {
@@ -53,7 +54,8 @@ export default class CuotaUpdater extends React.Component {
         return (
             <div className={this.props.className || ""}>
                 <label>Total de venta: {this.state.total}</label> <br/>
-                <label>Total de cuotas: {this.state.cuotas.map(c => Number(c.monto)).reduce((a, b) => a + b, 0)}</label> <br/>
+                <label>Total de cuotas: {this.state.cuotas.map(c => Number(c.monto)).reduce((a, b) => a + b, 0)}</label>
+                <br/>
                 <table className="table table-hover">
                     <thead>
                     <tr>
