@@ -11,11 +11,12 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     const extraConf = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraConf ? extraConf.showExtraInfo : false;
+    const showTwoDecimals = extraConf ? extraConf.showTwoDecimals : false;
 
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta,
+            PrecioVenta: showTwoDecimals ? Number(decimalAdjust('floor', producto.PrecioVenta, -2)) : producto.PrecioVenta,
             Importe: decimalAdjust('floor', producto.Importe, -2),
             Descuento: producto.Descuento
         }

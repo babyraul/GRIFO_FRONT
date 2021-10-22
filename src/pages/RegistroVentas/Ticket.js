@@ -11,12 +11,14 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
+    const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
+
 
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
             ...producto,
-            NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${producto.PrecioVenta}`,
-            PrecioVenta: producto.PrecioVenta,
+            NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta}`,
+            PrecioVenta: showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta,
             Importe: decimalAdjust('floor', producto.Importe, -2),
             Descuento: producto.Descuento ? producto.Descuento : 0,
         };
