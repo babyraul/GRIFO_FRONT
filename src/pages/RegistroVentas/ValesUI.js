@@ -137,7 +137,7 @@ const ValesUI = props => {
                         <button
                             onClick={props.onSelectAllVales}
                             className="mr-2 btn btn-outline-secondary">
-                            Seleccionar todos
+                            Seleccionar todos los pendiente
                         </button>
 
                         {props.hasEditPerm ? (<button

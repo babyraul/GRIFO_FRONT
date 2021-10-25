@@ -154,7 +154,7 @@ class Vales extends Component {
         let tmpVales = [...this.state.vales].map(v => {
             return {
                 ...v,
-                isChecked: true
+                isChecked: v.Estado === 'PENDIENTE'
             }
         })
         this.setState({vales: tmpVales})
@@ -239,6 +239,7 @@ class Vales extends Component {
                     </div>
                 ) : <ValesUI
                     {...this.state}
+                    history={this.props.history}
                     onSelectAllVales={this.onSelectAllVales}
                     handleVerVale={this.handleVerVale}
                     onProcesarVales={this.onProcesarVales}

@@ -488,7 +488,10 @@ export default class ProcessVale extends React.Component {
             <div className="container">
                 <div className="row mt-3">
                     <div className="col-sm-auto">
-                        <a href="/vales">Regresar</a>
+                        <a href="#" onClick={e => {
+                            e.preventDefault()
+                            this.props.history.push("/vales")
+                        }}>Regresar</a>
                     </div>
                     <div className="col-sm-auto">
                         <h5>Documento a emitir: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : ''}</h5>
