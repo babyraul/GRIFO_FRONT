@@ -9,10 +9,14 @@ import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) {
 
+    const extraConf = JSON.parse(window.localStorage.getItem('extraConf'))
+    const showExtraInfo = extraConf ? extraConf.showExtraInfo : false;
+    const showTwoDecimals = extraConf ? extraConf.showTwoDecimals : false;
+
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta,
+            PrecioVenta: showTwoDecimals ? Number(decimalAdjust('floor', producto.PrecioVenta, -2)) : producto.PrecioVenta,
             Importe: decimalAdjust('floor', producto.Importe, -2),
             Descuento: producto.Descuento
         }
@@ -230,10 +234,10 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
 
-    if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+    if (Venta.Redondeo > 0 && showExtraInfo) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
-    totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
+    if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
@@ -284,10 +288,10 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         `${total}`
     ];
 
-    if (Venta.Redondeo > 0) totales.push(Redondeo)
+    if (Venta.Redondeo > 0 && showExtraInfo) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
     if (Venta.Vuelto > 0) totales.push(vuelto)
-    totales.push(TotalRedondeo)
+    if (showExtraInfo) totales.push(TotalRedondeo)
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let Impuestos = [];
