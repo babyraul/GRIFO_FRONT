@@ -54,7 +54,8 @@ export default class FormPagoMov extends React.Component {
                 estado: 'PAGADO',
                 totalPagado: p.totalPagado,
                 observacion: p.observacion || "",
-                numMov: p.numMov || ""
+                numMov: p.numMov || "",
+                fechaPago: p.fechaPago,
             })
         })
         let json = await res.json();
@@ -80,7 +81,7 @@ export default class FormPagoMov extends React.Component {
                 estado: "PENDIENTE",
                 idTipoPago: CREDITO,
                 monto: this.state.restante,
-                wasFromMov: false,
+                wasFromMov: false
             })
         })
         let json = await res.json()
@@ -136,6 +137,7 @@ export default class FormPagoMov extends React.Component {
                 <div className="row">
                     <div className="col-sm-12">
                         <TablaPagoMovComponent pagos={pagos} onProcesar={this.onProcesarHanler}
+                                               fechaEditable={true}
                                                readOnly={false}
                                                onChangeFields={this.onChangeFields}
                                                isLoading={this.state.isLoading}
