@@ -1,4 +1,5 @@
 import React from "react";
+import PresentacionPicker from "../PresentacionePicker";
 
 
 export default class UpdateCostJobForm extends React.Component {
@@ -12,6 +13,7 @@ export default class UpdateCostJobForm extends React.Component {
     }
 
     render() {
+        const {payload, isLoading} = this.state
         return (
             <>
                 <div className="row">
@@ -68,9 +70,35 @@ export default class UpdateCostJobForm extends React.Component {
 
                 <div className="row">
                     <div className="col-sm">
-                        <div className="form-group">
+                        <PresentacionPicker onChangePresentacion={(ids) => {
+                            console.log(ids)
+                        }}/>
+                    </div>
+                </div>
 
-                        </div>
+                <div className="row">
+                    <div className="col-sm">
+                        <table className="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre</th>
+                                <th>Precio inicial</th>
+                                <th>Precio final</th>
+                                <th>Quitar</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {(payload.items || []).map((d, i) => <tr key={d.value}>
+                                <td>{i + 1}</td>
+                                <td>{d.label}</td>
+                                <td>{d.precios[0].Precio}</td>
+                                <td>
+                                    <input type="number" value={d.precio}/>
+                                </td>
+                            </tr>)}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
