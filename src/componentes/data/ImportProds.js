@@ -1,7 +1,6 @@
 import React from "react";
 import EmpresaPicker from "./EmpresaPicker";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
-import SucursalPicker from "../ReporteMovAlmacen/SucursalPicker";
 import AsyncSucursalPicker from "../Sucursales/AsyncSucursalPicker";
 
 export default class ImportProds extends React.Component {
