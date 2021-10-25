@@ -130,6 +130,7 @@ class ProductosMasVendidos extends Component {
                 {header: "NOMBRE PRODUCTO", dataKey: "nombreProducto"},
                 {header: "FECHA DE VENTA", dataKey: "fechaVenta"},
                 {header: "CANTIDAD", dataKey: "cantidad"},
+                {header: "PRECIO VENTA", dataKey: "precioVenta"},
             ]
         });
         doc.setFontSize(10);
@@ -159,6 +160,10 @@ class ProductosMasVendidos extends Component {
                         title: "Cantidad",
                         width: {wpx: 100}
                     },
+                    {
+                        title: "Precio venta",
+                        width: {wpx: 100}
+                    },
                 ],
 
                 data: dataSet.map(row => {
@@ -183,6 +188,12 @@ class ProductosMasVendidos extends Component {
                         },
                         {
                             value: row.cantidad,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.precioVenta,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -218,7 +229,8 @@ class ProductosMasVendidos extends Component {
                     nombreProducto: prods[i].Nombre,
                     descripcion: prods[i].Descripcion,
                     fechaVenta: moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss'),
-                    cantidad: ventas[j].Cantidad
+                    cantidad: ventas[j].Cantidad,
+                    precioVenta: ventas[j].precioVenta,
                 })
             }
         }

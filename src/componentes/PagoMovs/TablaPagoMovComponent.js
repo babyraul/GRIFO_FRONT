@@ -5,7 +5,7 @@ import {decimalAdjust} from "../../Global";
 export default class TablaPagoMovComponent extends React.Component {
 
     render() {
-        const {pagos, onProcesar, onEliminar, readOnly, onChangeFields, isLoading} = this.props;
+        const {pagos, onProcesar, onEliminar, readOnly, onChangeFields, isLoading, fechaEditable} = this.props;
 
         return (
             <table className="table table-hover">
@@ -23,13 +23,17 @@ export default class TablaPagoMovComponent extends React.Component {
                 </thead>
                 <tbody>
 
-
                 {pagos.map((p, i) => {
                     if (p.estado === "PENDIENTE" && !readOnly)
                         return (
                             <tr key={`pago-${p.id}`}>
                                 <td>
-                                    {moment(p.fechaPago).format('DD-MM-YYYY')}
+                                    {Boolean(fechaEditable) ?
+                                        <input name="fechaPago" type="date"
+                                               onChange={(e) => onChangeFields(e, p)}
+                                               value={moment(p.fechaPago).format('YYYY-MM-DD')}/> :
+                                        `${moment(p.fechaPago).format('DD/MM/YYYY')}`
+                                    }
                                 </td>
                                 <td>{i + 1}</td>
                                 <td>
