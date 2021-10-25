@@ -1,5 +1,6 @@
 import React from "react";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import _ from "lodash";
 
 export default class PresentacionPicker extends React.Component {
     constructor(props) {
@@ -14,7 +15,7 @@ export default class PresentacionPicker extends React.Component {
     async searchProds(search) {
         return new Promise((resolve, reject) => {
             this.setState({isLoading: true});
-            fetch(`/api/presentaciones/search?search=${search}`)
+            fetch(`/api/presentaciones/query?search=${search}`)
                 .then(r => r.json())
                 .then(prod => {
                     resolve(prod.map(d => {
@@ -26,8 +27,7 @@ export default class PresentacionPicker extends React.Component {
     }
 
     onChangePresentacion(e) {
-        let ids = e ? e.map(x => x.IdPresentacion) : [];
-        this.props.onChangePresentacion(ids)
+        this.props.onChangePresentacion(_.isObject(e) ? [e] : e)
     }
 
     render() {
