@@ -1,7 +1,6 @@
 import React from "react";
 import ReactTable from "react-table";
-import {notificarError} from "../Almacenes/AlmacenNotify";
-import matchSorter from "match-sorter";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import {convertCronToDate} from "../../helpers/utils";
 
@@ -20,6 +19,7 @@ export default class JobList extends React.Component {
             }
         }
         this.fetchJobs = this.fetchJobs.bind(this)
+        this.onDeletingJob = this.onDeletingJob.bind(this)
     }
 
     setTableState(newTableState) {
@@ -67,6 +67,25 @@ export default class JobList extends React.Component {
             .finally(() => this.setTableState({isLoading: false}))
     }
 
+    onDeletingJob(e) {
+        const id = e.target.getAttribute('data-job-id')
+        this.setTableState({isLoading: true})
+        fetch(`/api/jobs/delete/${id}`, {
+            method: "DELETE",
+        })
+            .then(async res => [await res.json(), res.status])
+            .then(d => {
+                const [data, status] = d
+                if (status === 200) {
+                    notificarMsg("Se ha eliminado con éxito")
+                    this.fetchJobs(this.state.table, null)
+                } else
+                    notificarError("No se pudo eliminar el job")
+            })
+            .catch(() => notificarError("No se pudo eliminar el job"))
+    }
+
+
     render() {
         const {jobs, table} = this.state
         return (
@@ -104,8 +123,8 @@ export default class JobList extends React.Component {
                                                 return <div>
                                                     {f.original.id}
                                                     {f.original.isActive ?
-                                                        <button
-                                                            className="btn btn-outline-danger">Eliminar</button> : ""}
+                                                        <button onClick={this.onDeletingJob} data-job-id={f.original.id}
+                                                                className="btn btn-outline-danger ml-2">Eliminar</button> : ""}
                                                 </div>
                                             }
                                         },
@@ -113,12 +132,12 @@ export default class JobList extends React.Component {
                                             Header: "Nombre",
                                             id: "name",
                                             width: 90,
-                                            Cell: f => f.original.name || "",
+                                            Cell: f => f.original.name,
                                         },
                                         {
                                             Header: "Programado",
                                             id: "schedule",
-                                            width: 100,
+                                            width: 180,
                                             Cell: f => moment(convertCronToDate(f.original.schedule)).format("DD/MM/YYYY HH:mm")
                                         },
                                         {
@@ -131,11 +150,11 @@ export default class JobList extends React.Component {
                                             Header: "Estado de ejecución",
                                             id: "state",
                                             width: 150,
-                                            accessor: d => d.state,
+                                            Cell: f => f.original.state
                                         },
                                         {
-                                            Header: "Estado en cola",
-                                            id: "state",
+                                            Header: "Estado en cola (1 o 0)",
+                                            id: "isActive",
                                             width: 150,
                                             Cell: f => f.original.isActive ? "En cola" : "Fuera de cola"
                                         },
@@ -143,7 +162,7 @@ export default class JobList extends React.Component {
                                             Header: "Resultado de ejecución",
                                             id: "executionResult",
                                             width: 150,
-                                            accessor: d => d.executionResult,
+                                            accessor: d => d.executionResult || "",
                                         },
                                         {
                                             Header: "Fecha de creado",

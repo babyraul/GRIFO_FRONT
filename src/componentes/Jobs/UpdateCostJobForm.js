@@ -60,7 +60,7 @@ export default class UpdateCostJobForm extends React.Component {
                     precios: payload.selectedProd.precios,
                     idPresentacion: payload.selectedProd.IdPresentacion,
                     idPrecio: payload.selectedProd.precios[0].IdPrecio,
-                    precioInicial: payload.selectedProd.precios[0].Precio,
+                    precioInicial: payload.selectedProd.precios[0].normalPrice,
                     precioFinal: 0
                 })
                 return {
@@ -89,7 +89,7 @@ export default class UpdateCostJobForm extends React.Component {
                 <div className="row mt-2">
                     <div className="col-sm">
                         <div className="form-group">
-                            <label>Fecha de inicio</label>
+                            <label>Fecha de inicio*</label>
                             <input onChange={e => {
                                 const value = e.target.value
                                 this.setState((state, props) => {
@@ -119,7 +119,7 @@ export default class UpdateCostJobForm extends React.Component {
                 <div className="row">
                     <div className="col-sm">
                         <div className="form-group">
-                            <label>Fecha de fin</label>
+                            <label>Fecha de fin*</label>
                             <input onChange={e => {
                                 const value = e.target.value
                                 this.setState((state, props) => {
@@ -148,7 +148,26 @@ export default class UpdateCostJobForm extends React.Component {
 
                 <div className="row">
                     <div className="col-sm">
-                        <PresentacionPicker onChangePresentacion={prods => this.setState((state, props) => {
+                        <div className="form-group">
+                            <label>Nombre</label>
+                            <input type="text" className="form-control" value={payload.name} onChange={e => {
+                                const value = e.target.value
+                                this.setState((state, props) => {
+                                    return {
+                                        payload: {
+                                            ...state.payload,
+                                            name: value
+                                        }
+                                    }
+                                })
+                            }}/>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="row">
+                    <div className="col-sm">
+                        <PresentacionPicker required onChangePresentacion={prods => this.setState((state, props) => {
                             return {
                                 payload: {
                                     ...state.payload,
@@ -163,6 +182,8 @@ export default class UpdateCostJobForm extends React.Component {
                         </button>
                     </div>
                 </div>
+
+
 
                 <div className="row">
                     <div className="col-sm">
@@ -181,7 +202,7 @@ export default class UpdateCostJobForm extends React.Component {
                                 <td>{i + 1}</td>
                                 <td>{d.label}</td>
                                 <td>
-                                    {d.precios[0].Precio}
+                                    {d.precios[0].normalPrice}
                                 </td>
                                 <td>
                                     <input onChange={this.onChangePrecio} data-id-prod={d.idPresentacion} type="number"

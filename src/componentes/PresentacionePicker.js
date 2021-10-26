@@ -33,7 +33,7 @@ export default class PresentacionPicker extends React.Component {
     render() {
         return (
             <div className={this.props.className || "form-group"}>
-                <label>Seleccione el producto</label>
+                <label>Seleccione el producto {Boolean(this.props.required) ? "*" : ""}</label>
                 <AsyncSelect
                     defaultOptions={true}
                     onChange={this.onChangePresentacion}

@@ -2,6 +2,8 @@ import React from "react";
 import UpdateCostJobForm from "./UpdateCostJobForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
+let _isMounted = false
+
 export default class JobScreen extends React.Component {
 
     constructor(props) {
@@ -9,7 +11,23 @@ export default class JobScreen extends React.Component {
         this.state = {
             isLoading: false
         }
+        Object.defineProperty(this, 'isMounted', {
+            set(v) {
+                _isMounted = v
+            },
+            get() {
+                return _isMounted
+            }
+        })
         this.addJob = this.addJob.bind(this)
+    }
+
+    componentDidMount() {
+        this.isMounted = true
+    }
+
+    componentWillUnmount() {
+        this.isMounted = false
     }
 
     addJob(payload) {
@@ -18,7 +36,7 @@ export default class JobScreen extends React.Component {
         tmpPayload.fechaFin = `${tmpPayload.fechaFin} ${tmpPayload.horaFin}`;
         (tmpPayload.items || []).forEach(i => delete i.precios);
         this.setState({isLoading: true})
-        fetch('/api/jobs/', {
+        fetch('/api/jobs/add', {
             method: "POST",
             body: JSON.stringify(tmpPayload),
             headers: {
@@ -28,13 +46,18 @@ export default class JobScreen extends React.Component {
             .then(async res => [await res.json(), res.status])
             .then(d => {
                 const [data, status] = d
-                if (status === 200)
-                    notificarMsg("Valid")
+                if (status === 200) {
+                    notificarMsg("Se agregó con éxito")
+                    this.props.history.push("/jobs/")
+                }
                 if (status === 422)
                     notificarError(data.msg)
             })
             .catch(() => notificarError("Ha ocurrido un error al momento de agregar"))
-            .finally(() => this.setState({isLoading: false}))
+            .finally(() => {
+                if (this.isMounted)
+                    this.setState({isLoading: false})
+            })
 
     }
 
