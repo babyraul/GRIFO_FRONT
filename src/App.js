@@ -130,6 +130,7 @@ import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
 import CreateNote from "./componentes/NotasCD/CreateNote";
 import NotFound404 from "./componentes/NotFound404";
+import ImportProds from "./componentes/data/ImportProds";
 
 
 
@@ -280,6 +281,8 @@ function App() {
                         <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
+                        
+                        <RouterConLogin path="/import/prods" component={ImportProds}/>
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
