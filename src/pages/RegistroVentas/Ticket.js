@@ -298,7 +298,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         doc,
         5,
         LetrasSection.y + 1,
-        AliasStyle,
+        new Style(9, "bold", 1),
         75
     );
     doc.setDrawColor(0, 0, 0);
