@@ -78,6 +78,15 @@ export default class UpdateCostJobForm extends React.Component {
         return (
             <>
                 <div className="row">
+                    <div className="col-sm-auto">
+                        <button className="btn btn-link" onClick={() => this.props.onRegresar()}>Regresar</button>
+                    </div>
+                    <div className="col-sm">
+                        <h3>Crear trabajo programado - Actualizar costo</h3>
+                    </div>
+                </div>
+
+                <div className="row mt-2">
                     <div className="col-sm">
                         <div className="form-group">
                             <label>Fecha de inicio</label>
@@ -162,8 +171,8 @@ export default class UpdateCostJobForm extends React.Component {
                             <tr>
                                 <th>#</th>
                                 <th>Nombre</th>
-                                <th>Precio inicial</th>
-                                <th>Precio final</th>
+                                <th>Precio inicial (SIN IGV)</th>
+                                <th>Precio final (SIN IGV)</th>
                                 <th>Quitar</th>
                             </tr>
                             </thead>

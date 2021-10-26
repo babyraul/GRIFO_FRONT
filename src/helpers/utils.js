@@ -212,3 +212,9 @@ function NumeroALetras(num, centavos) {
     else
         return Millones(data.enteros) + " " + data.letrasMonedaPlural + " " + data.letrasCentavos;
 }//NumeroALetras()
+
+
+export function convertCronToDate(cron) {
+    const [minute, hour, day, month, monthDay, year] = cron.split(" ")
+    return new Date(year, month, day, hour, minute, 0, 0)
+}

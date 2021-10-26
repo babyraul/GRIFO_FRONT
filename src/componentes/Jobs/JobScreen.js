@@ -41,7 +41,9 @@ export default class JobScreen extends React.Component {
     render() {
         return (
             <div className="container">
-                <UpdateCostJobForm isLoading={this.state.isLoading} onAgregar={this.addJob}/>
+                <UpdateCostJobForm onRegresar={() => this.props.history.push("/jobs/")}
+                                   isLoading={this.state.isLoading}
+                                   onAgregar={this.addJob}/>
             </div>
         );
     }

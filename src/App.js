@@ -129,6 +129,7 @@ import ReporteVentasCont from "./componentes/Contable/ReporteVentasCont";
 import CreateNote from "./componentes/NotasCD/CreateNote";
 import NotFound404 from "./componentes/NotFound404";
 import JobScreen from "./componentes/Jobs/JobScreen";
+import JobList from "./componentes/Jobs/JobList";
 
 
 const Sesion = ({children}) => {
@@ -268,7 +269,9 @@ function App() {
                         <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
 
                         <RouterConLogin path="/jobs/add" component={JobScreen}/>
-            
+
+                        <RouterConLogin path="/jobs" component={JobList}/>
+
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
