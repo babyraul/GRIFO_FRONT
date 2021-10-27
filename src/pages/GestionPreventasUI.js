@@ -130,7 +130,7 @@ const GestionPreventasUI = props => {
                 <div className="d-flex justify-content-between mb-1">
                     <LinkButton
                         className="boton__verdeClaro--letras alingn-self-center ml-1"
-                        to="/preVentas/add"
+                        to="/pre-invoice/add"
                     >
                         <i className="fas fa-plus"/> Nueva Preventa
                     </LinkButton>
@@ -240,6 +240,7 @@ const GestionPreventasUI = props => {
                                     id: "Codigo",
                                     width: 150,
                                     accessor: d => d.Codigo,
+                                    Cell: f => `PV-${f.original.IdPreventa}`,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["Codigo"]}),
                                     filterAll: true

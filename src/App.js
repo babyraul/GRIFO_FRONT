@@ -126,9 +126,22 @@ import ReporteMovAlmacen from "./pages/ReporteMovAlmacen";
 import PagoMovs from "./pages/PagoMovs";
 import ReporteComprasCont from "./componentes/Contable/ReporteComprasCont";
 import ReporteVentasCont from "./componentes/Contable/ReporteVentasCont";
+import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
+
 import CreateNote from "./componentes/NotasCD/CreateNote";
 import NotFound404 from "./componentes/NotFound404";
 import ImportProds from "./componentes/data/ImportProds";
+
+
+
+Array.prototype.indexOfObject = function (searchElement, key) {
+    let a = this;
+    for (let i = 0; i < a.length; i++) {
+        if (String(a[i][key]) === String(searchElement[key]))
+            return i
+    }
+    return -1;
+}
 
 
 const Sesion = ({children}) => {
@@ -265,8 +278,10 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
-                        <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
+                        <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
 
+                        <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
+                        
                         <RouterConLogin path="/import/prods" component={ImportProds}/>
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>

@@ -333,6 +333,26 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
+                                    Header: "Alias/Placa",
+                                    id: "Alias",
+                                    accessor: d => d.Alias,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Alias"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
                                     Header: "Total",
                                     id: "Total",
                                     accessor: d => d.Total.toLocaleString("en", {

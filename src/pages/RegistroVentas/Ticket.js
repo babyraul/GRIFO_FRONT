@@ -151,8 +151,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.autoTable({
         body: DetalleVentaFormateado,
         bodyStyles: {
-            fontSize: 7,
-            fontStyle: "bold"
+            fontSize: 9,
+            fontStyle: "normal"
         },
         headStyles: {fontSize: 6.9},
         startY: clienteSection.y - 2,
@@ -298,7 +298,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         doc,
         5,
         LetrasSection.y + 1,
-        AliasStyle,
+        new Style(9, "bold", 1),
         75
     );
     doc.setDrawColor(0, 0, 0);

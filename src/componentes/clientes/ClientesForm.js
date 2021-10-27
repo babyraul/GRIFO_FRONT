@@ -26,26 +26,26 @@ class ClientesForm extends React.Component {
                            href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos
                             Generales</a>
                     </li>
-                    <li className="nav-item">
-                        <a className="nav-link text-secondary" id="pills-ubigeo-tab" data-toggle="pill"
-                           href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación
-                            y Contacto</a>
-                    </li>
-                    <li className="nav-item">
-                        <a className="nav-link text-secondary" id="pills-profile-tab" data-toggle="pill"
-                           href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Condiciones
-                            de Contribuyente</a>
-                    </li>
-                    <li className="nav-item">
-                        <a className="nav-link text-secondary" id="pills-contact-tab" data-toggle="pill"
-                           href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Créditos
-                            y Formas de Pago</a>
-                    </li>
-                    <li className="nav-item">
-                        <a className="nav-link text-secondary" id="pills-estado-tab" data-toggle="pill"
-                           href="#pills-estado" role="tab" aria-controls="pills-estado"
-                           aria-selected="false">Estados</a>
-                    </li>
+                    {/*<li className="nav-item">*/}
+                    {/*    <a className="nav-link text-secondary" id="pills-ubigeo-tab" data-toggle="pill"*/}
+                    {/*       href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación*/}
+                    {/*        y Contacto</a>*/}
+                    {/*</li>*/}
+                    {/*<li className="nav-item">*/}
+                    {/*    <a className="nav-link text-secondary" id="pills-profile-tab" data-toggle="pill"*/}
+                    {/*       href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Condiciones*/}
+                    {/*        de Contribuyente</a>*/}
+                    {/*</li>*/}
+                    {/*<li className="nav-item">*/}
+                    {/*    <a className="nav-link text-secondary" id="pills-contact-tab" data-toggle="pill"*/}
+                    {/*       href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Créditos*/}
+                    {/*        y Formas de Pago</a>*/}
+                    {/*</li>*/}
+                    {/*<li className="nav-item">*/}
+                    {/*    <a className="nav-link text-secondary" id="pills-estado-tab" data-toggle="pill"*/}
+                    {/*       href="#pills-estado" role="tab" aria-controls="pills-estado"*/}
+                    {/*       aria-selected="false">Estados</a>*/}
+                    {/*</li>*/}
                 </ul>
                 <div className="tab-content" id="pills-tabContent">
                     <div className="tab-pane fade show active p-3" id="pills-home" role="tabpanel"
@@ -208,206 +208,210 @@ class ClientesForm extends React.Component {
 
 
                     </div>
-                    <div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel"
-                         aria-labelledby="pills-ubigeo-tab">
-                        <div className="form-group">
-                            <label>Región</label>
-                            <select onChange={this.props.onChangeRegion}
-                                    className="form-control custom-select col-3 m-2" name="Region"
-                                    value={this.props.formValues.Region}>
-                                <option value={null}>selecccione región</option>
-                                {
-                                    this.props.datareg.map((item) => {
-                                        return <option key={item.IdUbigeo}
-                                                       value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                    })
-                                }
-                            </select>
-                            <label>Provincia</label>
-                            <select onChange={this.props.onChangeProvincia}
-                                    className="form-control custom-select col-3 m-2" name="Provincia"
-                                    value={this.props.formValues.Provincia}>
-                                <option value={null}>selecccione provincia</option>
-                                {
-                                    this.props.dataprov.map((item) => {
-                                        return <option key={item.IdUbigeo}
-                                                       value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                    })
-                                }
-                            </select>
-                            <label>Distrito</label>
-                            <select onChange={this.props.onChangeDistrito}
-                                    className="form-control custom-select col-3 m-2" name="Distrito"
-                                    value={this.props.formValues.Distrito}>
-                                <option value={null}>selecccione distrito</option>
-                                {
-                                    this.props.datadist.map((item) => {
-                                        return <option key={item.IdUbigeo}
-                                                       value={item.CodDistrito}> {item.NombreUbigeo} </option>
-                                    })
-                                }
-                            </select>
-                        </div>
-                        <div className="form-group row">
-                            <div className="col-12">
-                                <label>Dirección</label>
-                                <textarea onChange={this.props.onChange}
-                                          className="form-control text-uppercase input__linea" type="text"
-                                          name="Direccion"
-                                          value={this.props.formValues.Direccion}/>
-                            </div>
-                        </div>
 
-                        <div className="form-group row">
-                            <div className="col-3">
-                                <label>Telefono</label>
-                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
-                                       name="Telefono"
-                                       value={this.props.formValues.Telefono}/>
-                            </div>
-                            <div className="col-3">
-                                <label>Celular</label>
-                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
-                                       name="Celular"
-                                       value={this.props.formValues.Celular}/>
-                            </div>
-                            <div className="col-6">
-                                <label>Correo Electrónico</label>
+                    {/*<div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel"*/}
+                    {/*     aria-labelledby="pills-ubigeo-tab">*/}
+                    {/*    <div className="form-group">*/}
+                    {/*        <label>Región</label>*/}
+                    {/*        <select onChange={this.props.onChangeRegion}*/}
+                    {/*                className="form-control custom-select col-3 m-2" name="Region"*/}
+                    {/*                value={this.props.formValues.Region}>*/}
+                    {/*            <option value={null}>selecccione región</option>*/}
+                    {/*            {*/}
+                    {/*                this.props.datareg.map((item) => {*/}
+                    {/*                    return <option key={item.IdUbigeo}*/}
+                    {/*                                   value={item.CodRegion}> {item.NombreUbigeo} </option>*/}
+                    {/*                })*/}
+                    {/*            }*/}
+                    {/*        </select>*/}
+                    {/*        <label>Provincia</label>*/}
+                    {/*        <select onChange={this.props.onChangeProvincia}*/}
+                    {/*                className="form-control custom-select col-3 m-2" name="Provincia"*/}
+                    {/*                value={this.props.formValues.Provincia}>*/}
+                    {/*            <option value={null}>selecccione provincia</option>*/}
+                    {/*            {*/}
+                    {/*                this.props.dataprov.map((item) => {*/}
+                    {/*                    return <option key={item.IdUbigeo}*/}
+                    {/*                                   value={item.CodProvincia}> {item.NombreUbigeo} </option>*/}
+                    {/*                })*/}
+                    {/*            }*/}
+                    {/*        </select>*/}
+                    {/*        <label>Distrito</label>*/}
+                    {/*        <select onChange={this.props.onChangeDistrito}*/}
+                    {/*                className="form-control custom-select col-3 m-2" name="Distrito"*/}
+                    {/*                value={this.props.formValues.Distrito}>*/}
+                    {/*            <option value={null}>selecccione distrito</option>*/}
+                    {/*            {*/}
+                    {/*                this.props.datadist.map((item) => {*/}
+                    {/*                    return <option key={item.IdUbigeo}*/}
+                    {/*                                   value={item.CodDistrito}> {item.NombreUbigeo} </option>*/}
+                    {/*                })*/}
+                    {/*            }*/}
+                    {/*        </select>*/}
+                    {/*    </div>*/}
+                    {/*    <div className="form-group row">*/}
+                    {/*        <div className="col-12">*/}
+                    {/*            <label>Dirección</label>*/}
+                    {/*            <textarea onChange={this.props.onChange}*/}
+                    {/*                      className="form-control text-uppercase input__linea" type="text"*/}
+                    {/*                      name="Direccion"*/}
+                    {/*                      value={this.props.formValues.Direccion}/>*/}
+                    {/*        </div>*/}
+                    {/*    </div>*/}
 
-                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
-                                       name="CorreoElectronico" placeholder="nombre@ejemplo.com"
-                                       value={this.props.formValues.CorreoElectronico}/>
-                            </div>
-                        </div>
-                        <div className="form-group row">
-                            <div className="col-12">
-                                <label>Persona Contacto</label>
-                                <input onChange={this.props.onChange}
-                                       className="form-control text-uppercase input__linea" type="text"
-                                       name="PersonaContacto"
-                                       value={this.props.formValues.PersonaContacto}/>
-                            </div>
-                        </div>
+                    {/*    <div className="form-group row">*/}
+                    {/*        <div className="col-3">*/}
+                    {/*            <label>Telefono</label>*/}
+                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
+                    {/*                   name="Telefono"*/}
+                    {/*                   value={this.props.formValues.Telefono}/>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="col-3">*/}
+                    {/*            <label>Celular</label>*/}
+                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
+                    {/*                   name="Celular"*/}
+                    {/*                   value={this.props.formValues.Celular}/>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="col-6">*/}
+                    {/*            <label>Correo Electrónico</label>*/}
 
-                    </div>
-                    <div className="tab-pane fade p-3" id="pills-profile" role="tabpanel"
-                         aria-labelledby="pills-profile-tab">
-                        <div className="form-group col-center">
-                            <div className="form-check m-3">
-                                <input onChange={this.props.onChangeCheckBox} className="form-check-input"
-                                       type="checkbox" name="BuenContribuyente"
-                                       checked={this.props.formValues.BuenContribuyente} id="BuenContribuyente"/>
-                                <label className="form-check-label" htmlFor="BuenContribuyente">Buen
-                                    Contribuyente</label>
-                            </div>
-                            <div className="form-check m-3">
-                                <input onChange={this.props.onChangeCheckBox} className="form-check-input"
-                                       type="checkbox" name="AgentePercepcion"
-                                       checked={this.props.formValues.AgentePercepcion} id="AgentePercepcion"/>
-                                <label className="form-check-label" htmlFor="AgentePercepcion">Agente Percepción</label>
-                            </div>
-                            <div className="form-check m-3">
-                                <input onChange={this.props.onChangeCheckBox} className="form-check-input"
-                                       type="checkbox" name="AgenteRetencion"
-                                       checked={this.props.formValues.AgenteRetencion} id="AgenteRetencion"/>
-                                <label className="form-check-label" htmlFor="AgenteRetencion">Agente Retención</label>
-                            </div>
-                            <div className="form-check m-3">
-                                <input onChange={this.props.onChangeCheckBox} className="form-check-input"
-                                       type="checkbox" name="Prico"
-                                       checked={this.props.formValues.Prico} id="Prico"/>
-                                <label className="form-check-label" htmlFor="Prico">Prico</label>
-                            </div>
-                            <div className="form-check m-3">
-                                <input onChange={this.props.onChangeCheckBox} className="form-check-input"
-                                       type="checkbox" name="DAOT"
-                                       checked={this.props.formValues.DAOT} id="DAOT"/>
-                                <label className="form-check-label" htmlFor="DAOT">DAOT</label>
-                            </div>
-                        </div>
-                        <div className="form-group row">
-                            <div className="col-6 m-3">
-                                <label>CIIU</label>
-                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
-                                       name="CIIU"
-                                       value={this.props.formValues.CIIU}/>
-                            </div>
-                        </div>
+                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
+                    {/*                   name="CorreoElectronico" placeholder="nombre@ejemplo.com"*/}
+                    {/*                   value={this.props.formValues.CorreoElectronico}/>*/}
+                    {/*        </div>*/}
+                    {/*    </div>*/}
+                    {/*    <div className="form-group row">*/}
+                    {/*        <div className="col-12">*/}
+                    {/*            <label>Persona Contacto</label>*/}
+                    {/*            <input onChange={this.props.onChange}*/}
+                    {/*                   className="form-control text-uppercase input__linea" type="text"*/}
+                    {/*                   name="PersonaContacto"*/}
+                    {/*                   value={this.props.formValues.PersonaContacto}/>*/}
+                    {/*        </div>*/}
+                    {/*    </div>*/}
 
-                    </div>
+                    {/*</div>*/}
 
-                    <div className="tab-pane fade p-3" id="pills-contact" role="tabpanel"
-                         aria-labelledby="pills-contact-tab">
-                        <div className="form-group row">
-                            <div className="col-3">
-                                <label>Tipo Moneda</label>
-                                <select onChange={this.props.onChange} className="form-control custom-select "
-                                        name="IdTipoMoneda"
-                                        value={this.props.formValues.IdTipoMoneda}>
-                                    <option>seleccionar</option>
-                                    {
-                                        this.props.dataMoneda.results.map((item) => {
-                                            return <option key={item.IdMoneda}
-                                                           value={item.IdMoneda}> {item.Nombre} </option>
-                                        })
-                                    }
-                                </select>
-                            </div>
-                            <div className="col-6">
-                                <label>Línea de Crédito</label>
-                                <input type="number" min="0" max="100000000" step="0.03"
-                                       onChange={this.props.onChange} className="form-control input__linea"
-                                       name="LineaCredito"
-                                       value={this.props.formValues.LineaCredito}/>
-                            </div>
-                            <div className="col-3">
-                                <label>Forma de Pago</label>
-                                <select onChange={this.props.onChange} className="form-control custom-select"
-                                        name="FormaPago"
-                                        value={this.props.formValues.FormaPago}>
-                                    <option value={null}>seleccionar</option>
-                                    <option value="Contado">Contado</option>
-                                    <option value="Credito">Crédito</option>
-                                </select>
-                            </div>
+                    {/*<div className="tab-pane fade p-3" id="pills-profile" role="tabpanel"*/}
+                    {/*     aria-labelledby="pills-profile-tab">*/}
+                    {/*    <div className="form-group col-center">*/}
+                    {/*        <div className="form-check m-3">*/}
+                    {/*            <input onChange={this.props.onChangeCheckBox} className="form-check-input"*/}
+                    {/*                   type="checkbox" name="BuenContribuyente"*/}
+                    {/*                   checked={this.props.formValues.BuenContribuyente} id="BuenContribuyente"/>*/}
+                    {/*            <label className="form-check-label" htmlFor="BuenContribuyente">Buen*/}
+                    {/*                Contribuyente</label>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="form-check m-3">*/}
+                    {/*            <input onChange={this.props.onChangeCheckBox} className="form-check-input"*/}
+                    {/*                   type="checkbox" name="AgentePercepcion"*/}
+                    {/*                   checked={this.props.formValues.AgentePercepcion} id="AgentePercepcion"/>*/}
+                    {/*            <label className="form-check-label" htmlFor="AgentePercepcion">Agente Percepción</label>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="form-check m-3">*/}
+                    {/*            <input onChange={this.props.onChangeCheckBox} className="form-check-input"*/}
+                    {/*                   type="checkbox" name="AgenteRetencion"*/}
+                    {/*                   checked={this.props.formValues.AgenteRetencion} id="AgenteRetencion"/>*/}
+                    {/*            <label className="form-check-label" htmlFor="AgenteRetencion">Agente Retención</label>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="form-check m-3">*/}
+                    {/*            <input onChange={this.props.onChangeCheckBox} className="form-check-input"*/}
+                    {/*                   type="checkbox" name="Prico"*/}
+                    {/*                   checked={this.props.formValues.Prico} id="Prico"/>*/}
+                    {/*            <label className="form-check-label" htmlFor="Prico">Prico</label>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="form-check m-3">*/}
+                    {/*            <input onChange={this.props.onChangeCheckBox} className="form-check-input"*/}
+                    {/*                   type="checkbox" name="DAOT"*/}
+                    {/*                   checked={this.props.formValues.DAOT} id="DAOT"/>*/}
+                    {/*            <label className="form-check-label" htmlFor="DAOT">DAOT</label>*/}
+                    {/*        </div>*/}
+                    {/*    </div>*/}
+                    {/*    <div className="form-group row">*/}
+                    {/*        <div className="col-6 m-3">*/}
+                    {/*            <label>CIIU</label>*/}
+                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
+                    {/*                   name="CIIU"*/}
+                    {/*                   value={this.props.formValues.CIIU}/>*/}
+                    {/*        </div>*/}
+                    {/*    </div>*/}
 
-                        </div>
-                    </div>
-                    <div className="tab-pane fade p-3" id="pills-estado" role="tabpanel"
-                         aria-labelledby="pills-estado-tab">
-                        <div className="form-group row">
-                            <div className="col-4">
-                                <label>Estado SUNAT</label>
-                                <select onChange={this.props.onChange} className="form-control custom-select "
-                                        name="EstadoSunat"
-                                        value={this.props.formValues.EstadoSunat}>
-                                    <option value={null}>seleccionar</option>
-                                    <option value="Activo">Activo</option>
-                                    <option value="Inactivo">Inactivo</option>
-                                </select>
-                            </div>
-                            <div className="col-4">
-                                <label>Condición Domicilio SUNAT</label>
-                                <select onChange={this.props.onChange} className="form-control custom-select "
-                                        name="Situacion"
-                                        value={this.props.formValues.Situacion}>
-                                    <option value={null}>seleccionar</option>
-                                    <option value="Habido">Habido</option>
-                                    <option value="No Habido">No Habido</option>
-                                </select>
-                            </div>
-                            <div className="col-4">
-                                <label>Estado Sistema</label>
-                                <select onChange={this.props.onChange} className="form-control custom-select "
-                                        name="Estado"
-                                        value={this.props.formValues.Estado}>
-                                    <option value="Activo" selected>Activo</option>
-                                    <option value="Inactivo">Inactivo</option>
-                                </select>
-                            </div>
+                    {/*</div>*/}
 
-                        </div>
-                    </div>
+                    {/*<div className="tab-pane fade p-3" id="pills-contact" role="tabpanel"*/}
+                    {/*     aria-labelledby="pills-contact-tab">*/}
+                    {/*    <div className="form-group row">*/}
+                    {/*        <div className="col-3">*/}
+                    {/*            <label>Tipo Moneda</label>*/}
+                    {/*            <select onChange={this.props.onChange} className="form-control custom-select "*/}
+                    {/*                    name="IdTipoMoneda"*/}
+                    {/*                    value={this.props.formValues.IdTipoMoneda}>*/}
+                    {/*                <option>seleccionar</option>*/}
+                    {/*                {*/}
+                    {/*                    this.props.dataMoneda.results.map((item) => {*/}
+                    {/*                        return <option key={item.IdMoneda}*/}
+                    {/*                                       value={item.IdMoneda}> {item.Nombre} </option>*/}
+                    {/*                    })*/}
+                    {/*                }*/}
+                    {/*            </select>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="col-6">*/}
+                    {/*            <label>Línea de Crédito</label>*/}
+                    {/*            <input type="number" min="0" max="100000000" step="0.03"*/}
+                    {/*                   onChange={this.props.onChange} className="form-control input__linea"*/}
+                    {/*                   name="LineaCredito"*/}
+                    {/*                   value={this.props.formValues.LineaCredito}/>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="col-3">*/}
+                    {/*            <label>Forma de Pago</label>*/}
+                    {/*            <select onChange={this.props.onChange} className="form-control custom-select"*/}
+                    {/*                    name="FormaPago"*/}
+                    {/*                    value={this.props.formValues.FormaPago}>*/}
+                    {/*                <option value={null}>seleccionar</option>*/}
+                    {/*                <option value="Contado">Contado</option>*/}
+                    {/*                <option value="Credito">Crédito</option>*/}
+                    {/*            </select>*/}
+                    {/*        </div>*/}
+
+                    {/*    </div>*/}
+                    {/*</div>*/}
+
+                    {/*<div className="tab-pane fade p-3" id="pills-estado" role="tabpanel"*/}
+                    {/*     aria-labelledby="pills-estado-tab">*/}
+                    {/*    <div className="form-group row">*/}
+                    {/*        <div className="col-4">*/}
+                    {/*            <label>Estado SUNAT</label>*/}
+                    {/*            <select onChange={this.props.onChange} className="form-control custom-select "*/}
+                    {/*                    name="EstadoSunat"*/}
+                    {/*                    value={this.props.formValues.EstadoSunat}>*/}
+                    {/*                <option value={null}>seleccionar</option>*/}
+                    {/*                <option value="Activo">Activo</option>*/}
+                    {/*                <option value="Inactivo">Inactivo</option>*/}
+                    {/*            </select>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="col-4">*/}
+                    {/*            <label>Condición Domicilio SUNAT</label>*/}
+                    {/*            <select onChange={this.props.onChange} className="form-control custom-select "*/}
+                    {/*                    name="Situacion"*/}
+                    {/*                    value={this.props.formValues.Situacion}>*/}
+                    {/*                <option value={null}>seleccionar</option>*/}
+                    {/*                <option value="Habido">Habido</option>*/}
+                    {/*                <option value="No Habido">No Habido</option>*/}
+                    {/*            </select>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="col-4">*/}
+                    {/*            <label>Estado Sistema</label>*/}
+                    {/*            <select onChange={this.props.onChange} className="form-control custom-select "*/}
+                    {/*                    name="Estado"*/}
+                    {/*                    value={this.props.formValues.Estado}>*/}
+                    {/*                <option value="Activo" selected>Activo</option>*/}
+                    {/*                <option value="Inactivo">Inactivo</option>*/}
+                    {/*            </select>*/}
+                    {/*        </div>*/}
+
+                    {/*    </div>*/}
+                    {/*</div>*/}
+
                 </div>
                 <div className="form-row justify-content-center" align="center">
                     <BotonCancelarSinLetras type="button" onClick={this.props.onClose}

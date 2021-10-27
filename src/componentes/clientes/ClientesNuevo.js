@@ -61,8 +61,8 @@ class ClientesNuevo extends React.Component {
     }
 
     componentDidMount() {
-        this.listaUbigeos();
-        this.listaMonedas();
+        // this.listaUbigeos();
+        // this.listaMonedas();
     }
 
     listaUbigeos = async () => {
