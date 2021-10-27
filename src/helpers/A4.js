@@ -112,7 +112,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     clienteSection.write(`FECHA DE EMISIÓN    : ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
     clienteSection.write(`TIPO MONEDA             : ${Venta.Abreviatura}`, clienteStyle);
     if (Venta.aliasPlaca)
-        clienteSection.write(`ALIAS/PLACA               : ${Venta.aliasPlaca}`, clienteStyle);
+        clienteSection.write(`ALIAS/PLACA          : ${Venta.aliasPlaca}`, new Style(9, "bold", 1.5));
 
 
     const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;

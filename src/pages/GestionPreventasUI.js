@@ -240,6 +240,7 @@ const GestionPreventasUI = props => {
                                     id: "Codigo",
                                     width: 150,
                                     accessor: d => d.Codigo,
+                                    Cell: f => `PV-${f.original.IdPreventa}`,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["Codigo"]}),
                                     filterAll: true
