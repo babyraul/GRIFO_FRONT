@@ -45,7 +45,7 @@ class TablaStockInicial extends React.Component {
                         id: "Precio",
                         // accessor: "Precio",
                         headerClassName: "",
-                        width: 150,
+                        width: 200,
                         accessor: d => d.Precio,
                         Cell: this.props.renderEditable
                     },
