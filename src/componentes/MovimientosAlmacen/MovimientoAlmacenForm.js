@@ -109,15 +109,8 @@ class MovimientoAlmacenForm extends React.Component {
                             <div className="form-row">
                                 <div className="form-group col-md-2">
                                     <label htmlFor="FechaMovimiento">Fecha Movimiento</label>
-                                    <DatePicker
-                                        id="FechaMovimiento"
-                                        name="FechaMovimiento"
-                                        className="form-control"
-                                        showPopperArrow={true}
-                                        selected={this.props.form.FechaMovimiento}
-                                        onChange={this.props.handleChangeFechaMovimiento}
-                                        dateFormat="dd-MM-yyyy"
-                                    />
+                                    <input type="date" value={this.props.form.FechaMovimiento} className="form-control"
+                                           onChange={this.props.handleChangeFechaMovimiento}/>
                                 </div>
                                 <div className="form-group col-md-2">
                                     <label htmlFor="IdTipoMovimientoAlmacen">Tipo Movimiento</label>

@@ -2,11 +2,8 @@ import React from "react";
 import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
-
-import {calcTotalDetVenta, extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {
     calcularTotales,
-    COD_TIPO_AFECTACION,
     decimalAdjust,
     EXONERADA,
     ID_TIPO_TRANSACCION,
@@ -242,7 +239,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     ...this.state.form,
                     IdMovimientoAlmacen: obj[1][0].IdMovimientoAlmacen,
                     NroMA: obj[1][0].Numero,
-                    FechaMovimiento: new Date(obj[1][0].FechaMovimiento + "T00:00:00.000-05:00"),
+                    FechaMovimiento: moment(obj[1][0].FechaMovimiento).format("YYYY-MM-DD"),
                     IdTipoMovimientoAlmacen: obj[1][0].IdTipoMovimientoAlmacen,
                     IdAlmacen: obj[1][0].IdAlmacen,
                     IdTipoDocumentoSunat: obj[1][0].IdTipoDocumentoSunat,
@@ -323,7 +320,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 body: JSON.stringify({
                     IdMovimientoAlmacen: 1,
                     Numero: '',
-                    FechaRegistro: moment(this.state.form.FechaActual).format('YYYY-MM-DD'),
+                    FechaRegistro: moment(this.state.form.FechaActual).format('YYYY-MM-DD HH:mm'),
                     FechaMovimiento: moment(this.state.form.FechaMovimiento).format('YYYY-MM-DD'),
                     Glosa: this.state.form.Glosa,
                     IdAlmacen: this.props.IdAlmacen,
@@ -449,7 +446,6 @@ class MovimientoAlmacenEditar extends React.Component {
             form: {
                 ...this.state.form,
                 FechaMovimiento: date,
-
             },
         });
     }
