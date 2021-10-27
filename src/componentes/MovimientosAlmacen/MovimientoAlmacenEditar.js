@@ -239,7 +239,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     ...this.state.form,
                     IdMovimientoAlmacen: obj[1][0].IdMovimientoAlmacen,
                     NroMA: obj[1][0].Numero,
-                    FechaMovimiento: moment(obj[1][0].FechaMovimiento).format("YYYY-MM-DD"),
+                    FechaMovimiento: obj[1][0].FechaMovimiento,
                     IdTipoMovimientoAlmacen: obj[1][0].IdTipoMovimientoAlmacen,
                     IdAlmacen: obj[1][0].IdAlmacen,
                     IdTipoDocumentoSunat: obj[1][0].IdTipoDocumentoSunat,
@@ -321,7 +321,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdMovimientoAlmacen: 1,
                     Numero: '',
                     FechaRegistro: moment(this.state.form.FechaActual).format('YYYY-MM-DD HH:mm'),
-                    FechaMovimiento: moment(this.state.form.FechaMovimiento).format('YYYY-MM-DD'),
+                    FechaMovimiento: `${moment(this.state.form.FechaMovimiento).format("YYYY-MM-DD")} ${moment(new Date()).format("HH:mm")}`,
                     Glosa: this.state.form.Glosa,
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
@@ -390,7 +390,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 },
                 body: JSON.stringify({
                     IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
-                    FechaMovimiento: moment(this.state.form.FechaMovimiento).format('YYYY-MM-DD'),
+                    FechaMovimiento: `${moment(this.state.form.FechaMovimiento).format("YYYY-MM-DD")} ${moment(new Date()).format("HH:mm")}`,
                     Glosa: this.state.form.Glosa,
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
@@ -442,10 +442,11 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeFechaMovimiento = (date) => {
+        const value = date.target.value
         this.setState({
             form: {
                 ...this.state.form,
-                FechaMovimiento: date,
+                FechaMovimiento: value,
             },
         });
     }
@@ -665,8 +666,6 @@ class MovimientoAlmacenEditar extends React.Component {
             const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
             const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
 
-
-            console.log("itemmovimientoalmacen ", this.props.itemmovimientoalmacen)
 
             const isTotalZero = String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION)
                 || String(this.state.form.IdTipoMovimientoAlmacen) === "2" || String(this.state.form.IdTipoDocumentoSunat) === "52";

@@ -15,6 +15,7 @@ import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import moment from "moment";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -109,7 +110,9 @@ class MovimientoAlmacenForm extends React.Component {
                             <div className="form-row">
                                 <div className="form-group col-md-2">
                                     <label htmlFor="FechaMovimiento">Fecha Movimiento</label>
-                                    <input type="date" value={this.props.form.FechaMovimiento} className="form-control"
+                                    <input type="date"
+                                           value={moment(this.props.form.FechaMovimiento).format("YYYY-MM-DD")}
+                                           className="form-control"
                                            onChange={this.props.handleChangeFechaMovimiento}/>
                                 </div>
                                 <div className="form-group col-md-2">

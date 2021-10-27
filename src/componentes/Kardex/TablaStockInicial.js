@@ -41,11 +41,11 @@ class TablaStockInicial extends React.Component {
                         filterAll: true
                     },
                     {
-                        Header: "Precio Costo",
+                        Header: "Precio Costo con IGV",
                         id: "Precio",
                         // accessor: "Precio",
                         headerClassName: "",
-                        width: 100,
+                        width: 150,
                         accessor: d => d.Precio,
                         Cell: this.props.renderEditable
                     },
