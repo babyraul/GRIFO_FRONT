@@ -99,9 +99,6 @@ export function FindPrecioPorMayor(listaProducto, item) {
     const precioMayor = item.precios.find(findItem => {
         return (findItem.IdPrecioPlantilla === PRECIO_MAYOR)
     })
-    const price = item.precios.find(findItem => {
-        return (findItem.IdPrecioPlantilla === PRECIO_COSTO)
-    })
 
     if (item.Cantidad >= precioMayor.CantidadPrecio && precioMayor.CantidadPrecio !== 0) {
         item.Precio = precioMayor.Precio
@@ -110,20 +107,13 @@ export function FindPrecioPorMayor(listaProducto, item) {
         item.precioVenta = precioMayor.Precio
         item.ValorUnitario = precioMayor.ValorUnitario
         item.valorUnitario = precioMayor.ValorUnitario
-    } else if (item.Cantidad >= precioMenor.CantidadPrecio && precioMenor.CantidadPrecio !== 0) {
+    } else {
         item.Precio = precioMenor.Precio
         item.precio = precioMenor.Precio
         item.PrecioVenta = precioMenor.Precio
         item.precioVenta = precioMenor.Precio
         item.ValorUnitario = precioMenor.ValorUnitario
         item.valorUnitario = precioMenor.ValorUnitario
-    } else {
-        item.Precio = price.Precio
-        item.precio = price.Precio
-        item.PrecioVenta = price.Precio
-        item.precioVenta = price.Precio
-        item.ValorUnitario = price.ValorUnitario
-        item.valorUnitario = price.ValorUnitario
     }
 }
 

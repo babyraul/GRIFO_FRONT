@@ -36,7 +36,7 @@ export default class ProductPicker extends React.Component {
         const cleanSearch = this.props.cleanSearch
         if (cleanSearch)
             this.onChangeSearch({target: {value: ''}})
-        this.props.onSelectItem(e)
+        this.props.onSelectItem({...e})
     }
 
     onChangeSearch(e) {
@@ -67,6 +67,7 @@ export default class ProductPicker extends React.Component {
             return {
                 ...d,
                 Precio: itemCalculado.PrecioVenta,
+                PrecioReferencial: itemCalculado.PrecioVenta,
                 Gratuito: parseInt(d.Gratuito)
             }
         })
