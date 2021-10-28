@@ -116,7 +116,7 @@ const GestionPreventasUI = props => {
     let tienePermisoCaja = props.tienePermisoCaja;
 
     const onClickEditPreventa = (e, id) => {
-        let btnPreventa = document.querySelector("#BtnEditarPreventa");
+        let btnPreventa = document.querySelector(`#BtnEditarPreventa-${id}`);
         window.sessionStorage.setItem('tienePermisoCaja', tienePermisoCaja);
         btnPreventa.click();
     }
@@ -185,7 +185,7 @@ const GestionPreventasUI = props => {
                                     Cell: f => {
                                         return (
                                             <div align="center">
-                                                <BotonEditar hidden id={"BtnEditarPreventa"}
+                                                <BotonEditar hidden id={`BtnEditarPreventa-${f.original.IdPreventa}`}
                                                              to={"/preVentas/edit/" + f.original.IdPreventa}
                                                 />
 
