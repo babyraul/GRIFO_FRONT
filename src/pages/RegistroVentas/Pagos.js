@@ -178,7 +178,7 @@ class Pagos extends Component {
                 IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
             });
             if (this.state.IdTurno === null) {
-                this.props.history.push(`/AperturarTurnosMovcaja`);
+                this.props.history.push(`/gestionpreventas`);
             }
         } catch (error) {
             this.setState({isLoading: false, error: error});
