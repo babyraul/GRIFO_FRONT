@@ -190,7 +190,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, finalTable, 76, finalTable);
 
-    const totalesStyle = new Style(8, "bold", 1.15, "right");
+    const totalesStyle = new Style(10, "bold", 1.15, "right");
     const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
