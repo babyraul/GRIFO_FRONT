@@ -330,25 +330,25 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
 
     const LetrasStyle = new Style(9, "bold");
-    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13), LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
+    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.y + 5 , LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
 
     let LetrasSectionHeight;
     let letras;
+    let obsHeight;
     if (Venta.Letras) {
         letras = `SON: ${Venta.Letras}\nMODALIDAD DE PAGO: ${Venta.IdModalidadPago}` //salto de linea jspdf text
         if (Venta.IdModalidadPago === "CRÉDITO") {
             letras = letras + `\nCANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}\nFECHA DE PAGO: ${Venta.FechaPago}`
         }
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
-        observacionesSectionHeight
-            ? (LetrasSection.y =
-                pageHeight - observacionesSectionHeight - 8)
-            : (LetrasSection.y = pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
+        obsHeight = observacionesSectionHeight
+            ? (pageHeight - observacionesSectionHeight - 8)
+            : (pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
     }
 
     const maxHeightFooter = Math.max(
         imgQRmmHeight - 4,
-        observacionesSectionHeight || 0,
+        observacionesSectionHeight,
         totalesTitleSectionHeight,
         totalesMontoHeight,
         LetrasSectionHeight

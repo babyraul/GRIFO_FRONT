@@ -252,7 +252,7 @@ const Estilos = StyleSheet.create({
 function RptNC(props) {
 
     const moneda = props.cabnc.SimboloMoneda;
-    
+
     const logoUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabnc.RucEmpresa}/Img/logo_${props.cabnc.RucEmpresa}.${props.extImg}`;
 
     return (
@@ -308,10 +308,6 @@ function RptNC(props) {
                                 <Text style={Estilos.cell_etiqueta}>Fecha Emisión:</Text>
                                 <Text style={Estilos.cell}>{`${props.cabnc.FechaEmisionRV}`}</Text>
                             </View>
-                            {/* <View style={Estilos.body_oc_info_c2}>
-                                <Text style={Estilos.cell_etiqueta}>Tipo Cambio:</Text>
-                                <Text style={Estilos.cell}>3.55</Text>
-                            </View>*/}
                             <View style={Estilos.body_oc_info_c2}>
                                 <Text style={Estilos.cell_etiqueta}>RUC / DNI:</Text>
                                 <Text style={Estilos.cell}>{props.cabnc.RucCliente}</Text>
