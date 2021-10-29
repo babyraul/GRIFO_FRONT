@@ -198,7 +198,7 @@ const GestionPreventasUI = props => {
                                                                 f.original.IdPreventa
                                                             )}
                                                         >
-                                                            {<i className="fas fa-cash-register"></i>}
+                                                            {<i className="fas fa-cash-register"/>}
                                                         </button>
 
                                                     ) :
@@ -218,7 +218,7 @@ const GestionPreventasUI = props => {
                                                         f.original.IdPreventa
                                                     )}
                                                 >
-                                                    {<i className="fas fa-trash-alt"></i>}
+                                                    {<i className="fas fa-trash-alt"/>}
                                                 </button>
                                             </div>
                                         );
