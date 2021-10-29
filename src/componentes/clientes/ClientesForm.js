@@ -55,7 +55,7 @@ class ClientesForm extends React.Component {
                                 <label>Tipo de Cliente</label>
                                 <select onChange={this.props.onChange} className="form-control" name="IdTipoCliente"
                                         value={this.props.formValues.IdTipoCliente}
-                                        disabled={this.props.accion === "Actualizar Cliente" ? true : false}
+                                    // disabled={this.props.accion === "Actualizar Cliente" ? true : false}
                                 >
                                     <option>seleccionar</option>
                                     <option value="1">Nacional</option>
@@ -66,7 +66,7 @@ class ClientesForm extends React.Component {
                                 <label>Tipo Persona</label>
                                 <select onChange={this.props.onChange} className="form-control" name="IdTipoPersona"
                                         value={this.props.formValues.IdTipoPersona}
-                                        disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
+                                    // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
                                 >
                                     <option>seleccionar</option>
                                     {this.props.formValues.IdTipoCliente == "1" && <option value="1">Natural</option>}
@@ -82,7 +82,8 @@ class ClientesForm extends React.Component {
                                     this.props.onChange(e);
                                 }} className="form-control" name="IdTipoDocumento"
                                         value={this.props.formValues.IdTipoDocumento}
-                                        disabled={this.props.accion === 'Actualizar Cliente' ? true : false}>
+                                    // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
+                                >
                                     <option>Seleccionar</option>
                                     {this.props.formValues.IdTipoPersona == "1" && <option value="1">DNI</option>}
                                     {this.props.formValues.IdTipoPersona == "1" &&
@@ -99,21 +100,21 @@ class ClientesForm extends React.Component {
                                     <input autoFocus onChange={this.props.onChange}
                                            className="form-control input__linea" type="text" name="NroTipoDocumento"
                                            value={this.props.formValues.NroTipoDocumento}
-                                           disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
+                                        // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
                                     />
                                     <div className="input-group-append">
                                         {
                                             this.props.formValues.IdTipoDocumento == "1" &&
                                             <button type="submit" className="btn btn-outline-secondary"
                                                     onClick={this.props.onSubmitDNI}
-                                                    disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
+                                                // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
                                             >DNI</button>
                                         }
                                         {
                                             this.props.formValues.IdTipoDocumento == "6" &&
                                             <button type="submit" className="btn btn-outline-secondary"
                                                     onClick={this.props.onSubmitRUC}
-                                                    disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
+                                                // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
                                             >RUC</button>
                                         }
                                     </div>
@@ -150,7 +151,7 @@ class ClientesForm extends React.Component {
                                         <input onChange={this.props.onChange} className="form-control input__linea"
                                                type="text" name="RazonSocial"
                                                value={this.props.formValues.RazonSocial}
-                                               disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
+                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
 
@@ -160,7 +161,7 @@ class ClientesForm extends React.Component {
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="NombreComercial"
                                                value={this.props.formValues.NombreComercial}
-                                               disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
+                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
                                 </div>
@@ -172,7 +173,7 @@ class ClientesForm extends React.Component {
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="ApellidoPaterno"
                                                value={this.props.formValues.ApellidoPaterno}
-                                               disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
+                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
                                     <div className="form-group mr-2">
@@ -181,7 +182,7 @@ class ClientesForm extends React.Component {
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="ApellidoMaterno"
                                                value={this.props.formValues.ApellidoMaterno}
-                                               disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
+                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
                                     <div className="form-group mr-2">
@@ -190,7 +191,7 @@ class ClientesForm extends React.Component {
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="PrimerNombre"
                                                value={this.props.formValues.PrimerNombre}
-                                               disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
+                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
                                     <div className="form-group mr-2">
@@ -199,7 +200,7 @@ class ClientesForm extends React.Component {
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="SegundoNombre"
                                                value={this.props.formValues.SegundoNombre}
-                                               disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
+                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
 
                                         />
                                     </div>
