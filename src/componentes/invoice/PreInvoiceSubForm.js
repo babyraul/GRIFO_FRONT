@@ -6,7 +6,7 @@ import ProductPicker from "./ProductPicker";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
-import {calcTotal, NUMBER_KEYS, TIPO_STOCK} from "../../Global";
+import {BOLETA, calcTotal, FACTURA, NUMBER_KEYS} from "../../Global";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -224,16 +224,18 @@ export default class PreInvoiceSubForm extends React.Component {
             <>
                 <div className="encabezado">
 
-                    <DocTypeSelector onChange={d => {
-                        this.setState((state, props) => {
-                            return {
-                                payload: {
-                                    ...state.payload,
-                                    _docType: d
-                                }
-                            }
-                        }, this.onChange)
-                    }}/>
+                    <DocTypeSelector value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
+                                     onChange={d => {
+                                         this.setState((state, props) => {
+                                             return {
+                                                 payload: {
+                                                     ...state.payload,
+                                                     _docType: d,
+                                                     IdTipoDocumentoSunat: d ? d.key : d,
+                                                 }
+                                             }
+                                         }, this.onChange)
+                                     }}/>
 
                     <div className="preventa__cliente mt-1">
 
@@ -242,6 +244,7 @@ export default class PreInvoiceSubForm extends React.Component {
                                 return {
                                     payload: {
                                         ...state.payload,
+                                        IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
                                         _client: c
                                     }
                                 }
