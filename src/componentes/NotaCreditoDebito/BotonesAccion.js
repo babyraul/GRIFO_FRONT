@@ -15,7 +15,8 @@ const BotonesAccion = (props) => {
     return (
         <div align="left">
             <button
-                className="btn btn-outline-primary fas fa-file-import mr-2"
+                className="btn btn-outline-primary fas fa-cloud-upload-alt mr-2"
+
                 title="enviar SUNAT"
                 onClick={
                     () => {
@@ -25,7 +26,7 @@ const BotonesAccion = (props) => {
                 disabled={props.rowsel.Estado !== 'PENDIENTE'}
 
             />
-            <a href="#" hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
+            <a href="#" className="ml-1 mr-1" hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
                 e.preventDefault();
                 props.history.push(`/note/${props.rowsel.idNc}`)
             }}>Editar</a>
