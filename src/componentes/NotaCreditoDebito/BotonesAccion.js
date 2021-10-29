@@ -26,12 +26,12 @@ const BotonesAccion = (props) => {
                 disabled={props.rowsel.Estado !== 'PENDIENTE'}
 
             />
-            <a href="#" className="ml-1 mr-1" hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
+            <a href="#"  hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
                 e.preventDefault();
                 props.history.push(`/note/${props.rowsel.idNc}`)
             }}>Editar</a>
             <a
-                className="btn btn-outline-success fas fa-download mr-2"
+                className="btn btn-outline-success fas fa-download mr-2 ml-1"
                 title="descarga xml"
                 target="_blank"
                 href={xml}
