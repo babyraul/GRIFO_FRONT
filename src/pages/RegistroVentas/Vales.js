@@ -4,6 +4,7 @@ import jsPDF from "jspdf";
 import moment from "moment";
 import AsyncSelect from 'react-select/async';
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
+import swal from "sweetalert";
 
 class Vales extends Component {
 
@@ -51,11 +52,23 @@ class Vales extends Component {
             this.setState({hasEditPerm: true})
     }
 
-    async anularValeHandler(idVale) {
-        this.setState({isLoading: true});
-        let res = await fetch(`/api/vales/anular-vale/${idVale}`)
-        let json = await res.json();
-        this.getVales(this.state.fechaInicio, this.state.fechaFin);
+    async anularValeHandler(vale) {
+        swal({
+            title: "Anular vale",
+            text: `¿Está seguro de anular el vale: ${vale.Serie}-${vale.NumeroComprobante}?`,
+            icon: 'error',
+            buttons: [
+                'No',
+                'Si'
+            ],
+        }).then(async r => {
+            if (r) {
+                this.setState({isLoading: true});
+                let res = await fetch(`/api/vales/anular-vale/${vale.IdVale}`)
+                let json = await res.json();
+                this.getVales(this.state.fechaInicio, this.state.fechaFin);
+            }
+        })
     }
 
     searchClients(query) {

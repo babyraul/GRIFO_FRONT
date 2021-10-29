@@ -26,11 +26,11 @@ class ClientesForm extends React.Component {
                            href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos
                             Generales</a>
                     </li>
-                    {/*<li className="nav-item">*/}
-                    {/*    <a className="nav-link text-secondary" id="pills-ubigeo-tab" data-toggle="pill"*/}
-                    {/*       href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación*/}
-                    {/*        y Contacto</a>*/}
-                    {/*</li>*/}
+                    <li className="nav-item">
+                        <a className="nav-link text-secondary" id="pills-ubigeo-tab" data-toggle="pill"
+                           href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación
+                            y Contacto</a>
+                    </li>
                     {/*<li className="nav-item">*/}
                     {/*    <a className="nav-link text-secondary" id="pills-profile-tab" data-toggle="pill"*/}
                     {/*       href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Condiciones*/}
@@ -210,88 +210,88 @@ class ClientesForm extends React.Component {
 
                     </div>
 
-                    {/*<div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel"*/}
-                    {/*     aria-labelledby="pills-ubigeo-tab">*/}
-                    {/*    <div className="form-group">*/}
-                    {/*        <label>Región</label>*/}
-                    {/*        <select onChange={this.props.onChangeRegion}*/}
-                    {/*                className="form-control custom-select col-3 m-2" name="Region"*/}
-                    {/*                value={this.props.formValues.Region}>*/}
-                    {/*            <option value={null}>selecccione región</option>*/}
-                    {/*            {*/}
-                    {/*                this.props.datareg.map((item) => {*/}
-                    {/*                    return <option key={item.IdUbigeo}*/}
-                    {/*                                   value={item.CodRegion}> {item.NombreUbigeo} </option>*/}
-                    {/*                })*/}
-                    {/*            }*/}
-                    {/*        </select>*/}
-                    {/*        <label>Provincia</label>*/}
-                    {/*        <select onChange={this.props.onChangeProvincia}*/}
-                    {/*                className="form-control custom-select col-3 m-2" name="Provincia"*/}
-                    {/*                value={this.props.formValues.Provincia}>*/}
-                    {/*            <option value={null}>selecccione provincia</option>*/}
-                    {/*            {*/}
-                    {/*                this.props.dataprov.map((item) => {*/}
-                    {/*                    return <option key={item.IdUbigeo}*/}
-                    {/*                                   value={item.CodProvincia}> {item.NombreUbigeo} </option>*/}
-                    {/*                })*/}
-                    {/*            }*/}
-                    {/*        </select>*/}
-                    {/*        <label>Distrito</label>*/}
-                    {/*        <select onChange={this.props.onChangeDistrito}*/}
-                    {/*                className="form-control custom-select col-3 m-2" name="Distrito"*/}
-                    {/*                value={this.props.formValues.Distrito}>*/}
-                    {/*            <option value={null}>selecccione distrito</option>*/}
-                    {/*            {*/}
-                    {/*                this.props.datadist.map((item) => {*/}
-                    {/*                    return <option key={item.IdUbigeo}*/}
-                    {/*                                   value={item.CodDistrito}> {item.NombreUbigeo} </option>*/}
-                    {/*                })*/}
-                    {/*            }*/}
-                    {/*        </select>*/}
-                    {/*    </div>*/}
-                    {/*    <div className="form-group row">*/}
-                    {/*        <div className="col-12">*/}
-                    {/*            <label>Dirección</label>*/}
-                    {/*            <textarea onChange={this.props.onChange}*/}
-                    {/*                      className="form-control text-uppercase input__linea" type="text"*/}
-                    {/*                      name="Direccion"*/}
-                    {/*                      value={this.props.formValues.Direccion}/>*/}
-                    {/*        </div>*/}
-                    {/*    </div>*/}
+                    <div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel"
+                         aria-labelledby="pills-ubigeo-tab">
+                        <div className="form-group">
+                            <label>Región</label>
+                            <select onChange={this.props.onChangeRegion}
+                                    className="form-control custom-select col-3 m-2" name="Region"
+                                    value={this.props.formValues.Region}>
+                                <option value={null}>selecccione región</option>
+                                {
+                                    this.props.datareg.map((item) => {
+                                        return <option key={item.IdUbigeo}
+                                                       value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                    })
+                                }
+                            </select>
+                            <label>Provincia</label>
+                            <select onChange={this.props.onChangeProvincia}
+                                    className="form-control custom-select col-3 m-2" name="Provincia"
+                                    value={this.props.formValues.Provincia}>
+                                <option value={null}>selecccione provincia</option>
+                                {
+                                    this.props.dataprov.map((item) => {
+                                        return <option key={item.IdUbigeo}
+                                                       value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                    })
+                                }
+                            </select>
+                            <label>Distrito</label>
+                            <select onChange={this.props.onChangeDistrito}
+                                    className="form-control custom-select col-3 m-2" name="Distrito"
+                                    value={this.props.formValues.Distrito}>
+                                <option value={null}>selecccione distrito</option>
+                                {
+                                    this.props.datadist.map((item) => {
+                                        return <option key={item.IdUbigeo}
+                                                       value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                    })
+                                }
+                            </select>
+                        </div>
+                        <div className="form-group row">
+                            <div className="col-12">
+                                <label>Dirección</label>
+                                <textarea onChange={this.props.onChange}
+                                          className="form-control text-uppercase input__linea" type="text"
+                                          name="Direccion"
+                                          value={this.props.formValues.Direccion}/>
+                            </div>
+                        </div>
 
-                    {/*    <div className="form-group row">*/}
-                    {/*        <div className="col-3">*/}
-                    {/*            <label>Telefono</label>*/}
-                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
-                    {/*                   name="Telefono"*/}
-                    {/*                   value={this.props.formValues.Telefono}/>*/}
-                    {/*        </div>*/}
-                    {/*        <div className="col-3">*/}
-                    {/*            <label>Celular</label>*/}
-                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
-                    {/*                   name="Celular"*/}
-                    {/*                   value={this.props.formValues.Celular}/>*/}
-                    {/*        </div>*/}
-                    {/*        <div className="col-6">*/}
-                    {/*            <label>Correo Electrónico</label>*/}
+                        <div className="form-group row">
+                            <div className="col-3">
+                                <label>Telefono</label>
+                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
+                                       name="Telefono"
+                                       value={this.props.formValues.Telefono}/>
+                            </div>
+                            <div className="col-3">
+                                <label>Celular</label>
+                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
+                                       name="Celular"
+                                       value={this.props.formValues.Celular}/>
+                            </div>
+                            <div className="col-6">
+                                <label>Correo Electrónico</label>
 
-                    {/*            <input onChange={this.props.onChange} className="form-control input__linea" type="text"*/}
-                    {/*                   name="CorreoElectronico" placeholder="nombre@ejemplo.com"*/}
-                    {/*                   value={this.props.formValues.CorreoElectronico}/>*/}
-                    {/*        </div>*/}
-                    {/*    </div>*/}
-                    {/*    <div className="form-group row">*/}
-                    {/*        <div className="col-12">*/}
-                    {/*            <label>Persona Contacto</label>*/}
-                    {/*            <input onChange={this.props.onChange}*/}
-                    {/*                   className="form-control text-uppercase input__linea" type="text"*/}
-                    {/*                   name="PersonaContacto"*/}
-                    {/*                   value={this.props.formValues.PersonaContacto}/>*/}
-                    {/*        </div>*/}
-                    {/*    </div>*/}
+                                <input onChange={this.props.onChange} className="form-control input__linea" type="text"
+                                       name="CorreoElectronico" placeholder="nombre@ejemplo.com"
+                                       value={this.props.formValues.CorreoElectronico}/>
+                            </div>
+                        </div>
+                        <div className="form-group row">
+                            <div className="col-12">
+                                <label>Persona Contacto</label>
+                                <input onChange={this.props.onChange}
+                                       className="form-control text-uppercase input__linea" type="text"
+                                       name="PersonaContacto"
+                                       value={this.props.formValues.PersonaContacto}/>
+                            </div>
+                        </div>
 
-                    {/*</div>*/}
+                    </div>
 
                     {/*<div className="tab-pane fade p-3" id="pills-profile" role="tabpanel"*/}
                     {/*     aria-labelledby="pills-profile-tab">*/}

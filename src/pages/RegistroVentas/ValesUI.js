@@ -227,7 +227,7 @@ const ValesUI = props => {
                                                     f.original.Estado === "PENDIENTE" ?
                                                         (<button
                                                             className="btn btn-outline-danger ml-1 fas fa-folder-minus"
-                                                            onClick={() => props.handleAnularVale(f.original.IdVale)}
+                                                            onClick={() => props.handleAnularVale(f.original)}
                                                             title="Anular vale"
                                                         >
                                                         </button>) : null
