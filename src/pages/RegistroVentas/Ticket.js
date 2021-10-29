@@ -152,7 +152,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         body: DetalleVentaFormateado,
         bodyStyles: {
             fontSize: 9,
-            fontStyle: "normal"
+            fontStyle: "normal",
+            cellPadding: 1
         },
         headStyles: {fontSize: 6.9},
         startY: clienteSection.y - 2,
@@ -160,11 +161,11 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         margin: {
             right: 3,
             left: 3,
-            bottom: 1
+            // bottom: 1
         },
         rowPageBreak: "avoid",
         columnStyles: {
-            NombreProductoUnidadPrecio: {columnWidth: 41},
+            NombreProductoUnidadPrecio: {columnWidth: 41, fontSize: 7},
             Cantidad: {columnWidth: 5},
             Importe: {columnWidth: 5, halign: "right"},
             Descuento: {columnWidth: 5, halign: "right"}
@@ -190,7 +191,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, finalTable, 76, finalTable);
 
-    const totalesStyle = new Style(8, "bold", 1.15, "right");
+    const totalesStyle = new Style(10, "bold", 1.15, "right");
     const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
