@@ -35,7 +35,7 @@ class Vales extends Component {
     }
 
     onChangeCliente(test) {
-        this.getVales(this.state.fechaInicio, this.state.fechaFin, test.value)
+        this.getVales(this.state.fechaInicio, this.state.fechaFin, test ? test.value : test)
         this.setState({
             cliente: test
         })
