@@ -23,6 +23,11 @@ export default class DocTypeSelector extends React.Component {
             this.props.onChange(this.state.docs.find(d => String(d.key) === String(this.props.value)))
     }
 
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (String(prevProps.value) !== String(this.props.value))
+            this.props.onChange(this.state.docs.find(d => String(d.key) === String(this.props.value)))
+    }
+
     onSelect(e) {
         const value = e.target.getAttribute('value')
         const tmpDocs = this.state.docs
