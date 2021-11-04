@@ -391,7 +391,7 @@ const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = 
         const bloburl = doc.output("bloburl");
         printBlob(bloburl)
     } else
-        doc.save()
+        doc.save(`${Venta.Serie}-${Venta.NumeroComprobante}.pdf`)
 
 }
 

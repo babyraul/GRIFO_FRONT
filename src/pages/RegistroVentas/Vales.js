@@ -19,6 +19,7 @@ class Vales extends Component {
             hasEditPerm: false,
             total: 0,
             totalPendientes: 0,
+            totalSelected: 0
         };
 
         this.getVales = this.getVales.bind(this);
@@ -100,6 +101,7 @@ class Vales extends Component {
                         }),
                         total: vales.respuesta.map(v => v.Total).reduce((a, b) => a + b, 0),
                         totalPendientes: vales.respuesta.filter(v => v.Estado === 'PENDIENTE').map(v => v.Total).reduce((a, b) => a + b, 0),
+                        totalSelected: vales.respuesta.filter(v => Boolean(v.isChecked)).map(v => v.Total).reduce((a, b) => a + b, 0),
                         isLoading: false
                     })
                 }
@@ -162,7 +164,10 @@ class Vales extends Component {
         let tmpVales = [...this.state.vales];
         let vale = tmpVales.find(v => String(v.IdVale) === String(idVale));
         vale.isChecked = !vale.isChecked;
-        this.setState({vales: tmpVales});
+        this.setState({
+            vales: tmpVales,
+            totalSelected: tmpVales.filter(v => v.isChecked).map(v => v.Total).reduce((a, b) => a + b, 0),
+        });
     }
 
     onSelectAllVales() {
@@ -172,7 +177,10 @@ class Vales extends Component {
                 isChecked: v.Estado === 'PENDIENTE'
             }
         })
-        this.setState({vales: tmpVales})
+        this.setState({
+            vales: tmpVales,
+            totalSelected: tmpVales.filter(v => v.isChecked).map(v => v.Total).reduce((a, b) => a + b, 0),
+        })
     }
 
     onProcesarVales() {
@@ -187,6 +195,7 @@ class Vales extends Component {
         this.setState({
             total: vales.map(v => v.Total).reduce((a, b) => a + b, 0),
             totalPendientes: vales.filter(v => v.Estado === 'PENDIENTE').map(v => v.Total).reduce((a, b) => a + b, 0),
+            totalSelected: vales.filter(v => v.isChecked).map(v => v.Total).reduce((a, b) => a + b, 0),
         })
     }
 
