@@ -17,7 +17,8 @@ class Vales extends Component {
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
             hasEditPerm: false,
-            total: 0
+            total: 0,
+            totalPendientes: 0,
         };
 
         this.getVales = this.getVales.bind(this);
@@ -98,6 +99,7 @@ class Vales extends Component {
                             return {...v, isChecked: false}
                         }),
                         total: vales.respuesta.map(v => v.Total).reduce((a, b) => a + b, 0),
+                        totalPendientes: vales.respuesta.filter(v => v.Estado === 'PENDIENTE').map(v => v.Total).reduce((a, b) => a + b, 0),
                         isLoading: false
                     })
                 }
@@ -183,7 +185,8 @@ class Vales extends Component {
 
     reCalculateVales(vales) {
         this.setState({
-            total: vales.map(v => v.Total).reduce((a, b) => a + b, 0)
+            total: vales.map(v => v.Total).reduce((a, b) => a + b, 0),
+            totalPendientes: vales.filter(v => v.Estado === 'PENDIENTE').map(v => v.Total).reduce((a, b) => a + b, 0),
         })
     }
 
