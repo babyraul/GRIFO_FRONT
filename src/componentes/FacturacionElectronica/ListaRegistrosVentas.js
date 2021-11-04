@@ -109,9 +109,6 @@ class RegistrosVentas extends Component {
         })
     }
 
-    componentWillUnmount() {
-        clearInterval(this.intervalId);
-    }
 
     async DatosUser() {
         try {
@@ -437,17 +434,12 @@ class RegistrosVentas extends Component {
             .catch(error => this.setState({error, isLoading: false}));
     }
 
-    handleDescargarPDF(IdRegistroVenta) {
-        return async () => {
-            await this.DescargarPDF(IdRegistroVenta);
-        }
-    }
-
-    async DescargarPDF(IdRegistroVenta) {
+    async handleDescargarPDF(IdRegistroVenta, doPrint) {
         await this.getVenta(IdRegistroVenta);
         await this.getDetalleVenta(IdRegistroVenta);
-        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg);
+        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg, [], doPrint);
     }
+
 
     TraerSucursales = async () => {
         this.setState({error: null});
@@ -630,7 +622,7 @@ class RegistrosVentas extends Component {
                         pdfViewer={this.handleSavePDFList}
                         handleEnviarVenta={this.handleEnviarVenta}
                         handleDescargarXML={this.handleDescargarXML}
-                        handleDescargarPDF={this.handleDescargarPDF}
+                        onDownloadPdf={this.handleDescargarPDF}
                         handleEnviarAnulacion={this.handleEnviarAnulacion}
                         handleEnviarCorreo={this.handleEnviarCorreo}
                         dataSucursales={this.state.dataSucursales}

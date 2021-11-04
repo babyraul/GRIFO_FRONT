@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "../pages/RegistroVentas/ClasesImpresion";
-import {decimalAdjust, VALE} from "../Global";
+import {decimalAdjust, doDownload, VALE} from "../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales";
@@ -384,11 +384,15 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     return doc;
 }
 
-const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) => {
+const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = [], doPrint = true) => {
     const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
-    doc.autoPrint();
-    const bloburl = doc.output("bloburl");
-    printBlob(bloburl)
+    if (doPrint) {
+        doc.autoPrint();
+        const bloburl = doc.output("bloburl");
+        printBlob(bloburl)
+    } else
+        doc.save()
+
 }
 
 export default printA4;
