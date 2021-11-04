@@ -134,18 +134,20 @@ const ValesUI = props => {
                             Total de seleccionados: {extractTwoDecimalsForNumber(props.totalSelected, 6)}
                         </label>
                     </div>
-                </div>
-                <div className="row mb-3" align="right">
-                    <div className="col-sm">
+                    <div className="col-sm-auto">
                         <label className="mr-2">
                             <strong>Total de
                                 pendientes: {extractTwoDecimalsForNumber(props.totalPendientes, 6)}</strong>
                         </label>
-
+                    </div>
+                    <div className="col-sm-auto">
                         <label className="mr-2">
                             Total de todos los vales: {extractTwoDecimalsForNumber(props.total, 6)}
                         </label>
-
+                    </div>
+                </div>
+                <div className="row mb-3" align="right">
+                    <div className="col-sm">
                         <button
                             onClick={props.onSelectAllVales}
                             className="mr-2 btn btn-outline-secondary">
