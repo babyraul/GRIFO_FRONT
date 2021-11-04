@@ -589,10 +589,10 @@ class Pagos extends Component {
                     this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
 
                     if (this.state.ImprimirA4.Estado === 1) {
-                        await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
+                        // await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
                         // this.props.history.push("/gestionpreventas");
                     } else {
-                        await this.printTicketVenta(Venta, DetalleVenta);
+                        // await this.printTicketVenta(Venta, DetalleVenta);
                     }
 
                 } else {
@@ -604,10 +604,10 @@ class Pagos extends Component {
                     ]);
 
                     if (this.state.ImprimirA4.Estado === 1) {
-                        await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
+                        // await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
                         // this.props.history.push("/gestionpreventas");
                     } else {
-                        await this.printTicketVenta(Venta, DetalleVenta);
+                        // await this.printTicketVenta(Venta, DetalleVenta);
                     }
                 }
             }
