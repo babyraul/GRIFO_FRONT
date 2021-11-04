@@ -203,20 +203,20 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
-        let ImpuestosTitle = [];
-        if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
-        if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXO:  " + `${Venta.Simbolo}`)
-        if (Venta.Inafectas > 0) ImpuestosTitle.push("INA:  " + `${Venta.Simbolo}`)
-        if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
-        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
-        if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
-        if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
-        if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
-        if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
+    let ImpuestosTitle = [];
+    if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
+    if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXO:  " + `${Venta.Simbolo}`)
+    if (Venta.Inafectas > 0) ImpuestosTitle.push("INA:  " + `${Venta.Simbolo}`)
+    if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
+    if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
+    if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
 
-        totalesTitle = [...ImpuestosTitle, ...totalesTitle];
-    }
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
+    // }
 
     totalesTittleSection.y = finalTable + 1;
 
@@ -253,23 +253,23 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     if (Venta.Vuelto > 0) totales.push(vuelto)
     if (showExtraInfo) totales.push(TotalRedondeo)
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
 
-        let Impuestos = [];
+    let Impuestos = [];
 
-        if (Venta.descItems > 0) Impuestos.push(descItems)
-        if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
-        if (Venta.Inafectas > 0) Impuestos.push(inafectas)
-        if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
-        if (Venta.IGV > 0) Impuestos.push(igv)
-        if (Venta.ICBPER > 0) Impuestos.push(icbper)
-        if (Venta.ISC > 0) Impuestos.push(isc)
-        if (Venta.IVAP > 0) Impuestos.push(ivap)
+    if (Venta.descItems > 0) Impuestos.push(descItems)
+    if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
+    if (Venta.Inafectas > 0) Impuestos.push(inafectas)
+    if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
+    if (Venta.IGV > 0) Impuestos.push(igv)
+    if (Venta.ICBPER > 0) Impuestos.push(icbper)
+    if (Venta.ISC > 0) Impuestos.push(isc)
+    if (Venta.IVAP > 0) Impuestos.push(ivap)
 
 
-        totales = [...Impuestos, ...totales];
-    }
+    totales = [...Impuestos, ...totales];
+    // }
 
     totalesMontoSection.y = finalTable + 1;
 

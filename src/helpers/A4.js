@@ -241,21 +241,21 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
-        const ImpuestosTitle = [];
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const ImpuestosTitle = [];
 
-        if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
-        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
-        if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
-        if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
-        if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
-        if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
-        if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
-        if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
-        if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
+    if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
+    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
+    if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
+    if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
+    if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
 
-        totalesTitle = [...ImpuestosTitle, ...totalesTitle];
-    }
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
+    // }
 
     const totalesTitleSectionHeight =
         totalesTittleSection.getHeight(totalesTitle) + 17;
@@ -294,22 +294,22 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if (Venta.Vuelto > 0) totales.push(vuelto)
     if (showExtraInfo) totales.push(TotalRedondeo)
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
-        let Impuestos = [];
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
+    let Impuestos = [];
 
-        if (Venta.descItems > 0) Impuestos.push(descItems)
-        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
-        if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
-        if (Venta.Inafectas > 0) Impuestos.push(inafectas)
-        if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-        if (Venta.IGV > 0) Impuestos.push(igv)
-        if (Venta.ICBPER > 0) Impuestos.push(icbper)
-        if (Venta.ISC > 0) Impuestos.push(isc)
-        if (Venta.IVAP > 0) Impuestos.push(ivap)
+    if (Venta.descItems > 0) Impuestos.push(descItems)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
+    if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
+    if (Venta.Inafectas > 0) Impuestos.push(inafectas)
+    if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
+    if (Venta.IGV > 0) Impuestos.push(igv)
+    if (Venta.ICBPER > 0) Impuestos.push(icbper)
+    if (Venta.ISC > 0) Impuestos.push(isc)
+    if (Venta.IVAP > 0) Impuestos.push(ivap)
 
 
-        totales = [...Impuestos, ...totales];
-    }
+    totales = [...Impuestos, ...totales];
+    // }
 
     const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
     totalesMontoSection.y = pageHeight - totalesMontoHeight;
@@ -330,7 +330,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
 
     const LetrasStyle = new Style(9, "bold");
-    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.y + 5 , LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
+    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.y + 5, LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
 
     let LetrasSectionHeight;
     let letras;
