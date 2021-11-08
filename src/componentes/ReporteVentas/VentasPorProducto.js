@@ -136,7 +136,7 @@ class VentasPorProducto extends React.Component {
                     const data = {
                         items: items.items.map(i => {
                             i['Precio'] = i.Precio
-                            i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
+                            i['PrecioCostoConIgv'] = i.Precio.toFixed(6)
                             i['totalUtilidad'] = Number((i.Cantidad * (i.Precio - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
                             i['Total'] = Number((i.Cantidad * i.Precio) - i.descItems).toFixed(6)
                             return i;
