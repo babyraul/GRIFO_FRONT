@@ -5,6 +5,8 @@ import InvoicePicker from "../shared/InvoicePicker";
 import InvoiceDetailChanger from "./InvoiceDetailChanger";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import swal from "sweetalert";
+import CuotaUpdater from "./CuotaUpdater";
+import moment from "moment";
 
 let _isMounted = false
 
@@ -56,6 +58,15 @@ export default class CreateNote extends React.Component {
     }
 
     saveNote() {
+
+        const tmpPayload = JSON.parse(JSON.stringify(this.state.payload))
+        Object.keys(tmpPayload).forEach(k => {
+            if (k.startsWith("_"))
+                delete tmpPayload[k]
+        })
+
+        console.log("payload ", tmpPayload)
+
         this.setState({isLoading: true})
         fetch("/api/notascd/add/v2", {
             method: "post",
@@ -63,7 +74,7 @@ export default class CreateNote extends React.Component {
                 "Accept": "application/json",
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(this.state.payload)
+            body: JSON.stringify(tmpPayload)
         })
             .then(async res => [await res.json(), res.status])
             .then(data => {
@@ -198,6 +209,14 @@ export default class CreateNote extends React.Component {
                                         <label>Correlativo</label>
                                         <input className="form-control" type="text"
                                                value={payload._venta.NumeroComprobante} readOnly/>
+                                    </div>
+                                </div>
+                                <div className="col-sm">
+                                    <div className="form-group">
+                                        <label>Fecha emisión</label>
+                                        <input className="form-control" type="text"
+                                               value={moment(payload._venta.FechaEmision).format("DD/MM/YYYY")}
+                                               readOnly/>
                                     </div>
                                 </div>
                             </>
@@ -375,6 +394,21 @@ export default class CreateNote extends React.Component {
                            }}/>
                 </div>
             )
+
+        if (payload.Tipo === "NC" && reason.CodigoTipoNCD === "13")
+            return <CuotaUpdater cuotas={payload.cuotas}
+                                 onChangeCuotas={c => {
+                                     this.setState((state, props) => {
+                                         return {
+                                             payload: {
+                                                 ...state.payload,
+                                                 cuotas: c
+                                             }
+                                         }
+                                     })
+                                 }}
+                                 idVenta={payload.IdRegistroVenta}
+                                 disabled={this.readOnly}/>
 
         return null
     }
