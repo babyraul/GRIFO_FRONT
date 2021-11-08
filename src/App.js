@@ -130,6 +130,8 @@ import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
 import CreateNote from "./componentes/NotasCD/CreateNote";
 import NotFound404 from "./componentes/NotFound404";
+import JobScreen from "./componentes/Jobs/JobScreen";
+import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
 
 
@@ -280,6 +282,10 @@ function App() {
 
                         <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
 
+                        <RouterConLogin path="/jobs/add" component={JobScreen}/>
+
+                        <RouterConLogin path="/jobs" component={JobList}/>
+                        
                         <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
                         
                         <RouterConLogin path="/import/prods" component={ImportProds}/>
