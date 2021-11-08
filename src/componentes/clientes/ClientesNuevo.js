@@ -61,8 +61,8 @@ class ClientesNuevo extends React.Component {
     }
 
     componentDidMount() {
-        this.listaUbigeos();
-        this.listaMonedas();
+        // this.listaUbigeos();
+        // this.listaMonedas();
     }
 
     listaUbigeos = async () => {
@@ -156,14 +156,14 @@ class ClientesNuevo extends React.Component {
                 const rpta = await response.json();
                 this.setState({
                     loading: false,
-                    respuestaInsert: rpta[0][0].estado,
+                    respuestaInsert: rpta.rpta[0][0].estado,
                 });
 
                 if (this.state.respuestaInsert === 'Insertado') {
                     if (this.props.sw) {
                         this.props.listaClientes();
                     } else {
-                        this.props.AsignarValorDoc({...this.state.form});
+                        this.props.AsignarValorDoc({...this.state.form, IdCliente: rpta.client.IdCliente});
                     }
                     this.props.onClose();
                 }

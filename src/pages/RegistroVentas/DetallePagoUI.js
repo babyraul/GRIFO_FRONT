@@ -6,7 +6,7 @@ import {
     VISA,
     AMERICAN,
     OTROS,
-    PAGO_CREDITO
+    PAGO_CREDITO, decimalAdjust
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -74,10 +74,7 @@ const DetallePagoUI = props => {
                             autoFocus
                             onFocus={props.handleFocus}
                             placeholder="Monto"
-                            value={props.Monto.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                            })}
+                            value={decimalAdjust('floor', props.Monto, -2)}
                             onChange={props.handleMontoPago}
                             tabIndex="2"
                             onKeyDown={props.handlePagoEnterKeyUp}

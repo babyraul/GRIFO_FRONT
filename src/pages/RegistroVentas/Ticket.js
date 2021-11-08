@@ -9,11 +9,16 @@ import printBlob from "../../helpers/printBlob";
 
 async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
+    const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
+    const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
+    const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
+
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
             ...producto,
-            NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${producto.PrecioVenta}`,
-            PrecioVenta: producto.PrecioVenta,
+            Cantidad: showTwoDecimals ? Number(decimalAdjust('floor', producto.Cantidad, -2)) : producto.Cantidad,
+            NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta}`,
+            PrecioVenta: showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta,
             Importe: decimalAdjust('floor', producto.Importe, -2),
             Descuento: producto.Descuento ? producto.Descuento : 0,
         };
@@ -146,8 +151,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.autoTable({
         body: DetalleVentaFormateado,
         bodyStyles: {
-            fontSize: 7,
-            fontStyle: "bold"
+            fontSize: 9,
+            fontStyle: "normal",
+            cellPadding: 1
         },
         headStyles: {fontSize: 6.9},
         startY: clienteSection.y - 2,
@@ -155,11 +161,11 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         margin: {
             right: 3,
             left: 3,
-            bottom: 1
+            // bottom: 1
         },
         rowPageBreak: "avoid",
         columnStyles: {
-            NombreProductoUnidadPrecio: {columnWidth: 41},
+            NombreProductoUnidadPrecio: {columnWidth: 41, fontSize: 7},
             Cantidad: {columnWidth: 5},
             Importe: {columnWidth: 5, halign: "right"},
             Descuento: {columnWidth: 5, halign: "right"}
@@ -185,31 +191,32 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, finalTable, 76, finalTable);
 
-    const totalesStyle = new Style(8, "bold", 1.15, "right");
+    const totalesStyle = new Style(10, "bold", 1.15, "right");
     const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
+    totalesTittleSection.paddingY = 0.5
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
 
-    if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+    if (Venta.Redondeo > 0 && showExtraInfo) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
-    totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
+    if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
-        let ImpuestosTitle = [];
-        if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
-        if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
-        if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
-        if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
-        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
-        if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
-        if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
-        if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
-        if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
+    let ImpuestosTitle = [];
+    if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
+    if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXO:  " + `${Venta.Simbolo}`)
+    if (Venta.Inafectas > 0) ImpuestosTitle.push("INA:  " + `${Venta.Simbolo}`)
+    if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
+    if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
+    if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
 
-        totalesTitle = [...ImpuestosTitle, ...totalesTitle];
-    }
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
+    // }
 
     totalesTittleSection.y = finalTable + 1;
 
@@ -241,28 +248,28 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         `${total}`
     ];
 
-    if (Venta.Redondeo > 0) totales.push(Redondeo)
+    if (Venta.Redondeo > 0 && showExtraInfo) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
     if (Venta.Vuelto > 0) totales.push(vuelto)
-    totales.push(TotalRedondeo)
+    if (showExtraInfo) totales.push(TotalRedondeo)
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
 
-        let Impuestos = [];
+    let Impuestos = [];
 
-        if (Venta.descItems > 0) Impuestos.push(descItems)
-        if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
-        if (Venta.Inafectas > 0) Impuestos.push(inafectas)
-        if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
-        if (Venta.IGV > 0) Impuestos.push(igv)
-        if (Venta.ICBPER > 0) Impuestos.push(icbper)
-        if (Venta.ISC > 0) Impuestos.push(isc)
-        if (Venta.IVAP > 0) Impuestos.push(ivap)
+    if (Venta.descItems > 0) Impuestos.push(descItems)
+    if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
+    if (Venta.Inafectas > 0) Impuestos.push(inafectas)
+    if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
+    if (Venta.IGV > 0) Impuestos.push(igv)
+    if (Venta.ICBPER > 0) Impuestos.push(icbper)
+    if (Venta.ISC > 0) Impuestos.push(isc)
+    if (Venta.IVAP > 0) Impuestos.push(ivap)
 
 
-        totales = [...Impuestos, ...totales];
-    }
+    totales = [...Impuestos, ...totales];
+    // }
 
     totalesMontoSection.y = finalTable + 1;
 
@@ -293,7 +300,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         doc,
         5,
         LetrasSection.y + 1,
-        AliasStyle,
+        new Style(9, "bold", 1),
         75
     );
     doc.setDrawColor(0, 0, 0);
@@ -326,7 +333,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         );
         const imgQR = await loadImagePublic(QR);
 
-        doc.addImage(imgQR, "PNG", 4, AliasSection.y +1);
+        doc.addImage(imgQR, "PNG", 4, AliasSection.y + 1);
         const logom = loadImagePublic("/mifacturaperu.png");
         const logoMFP = await logom;
 

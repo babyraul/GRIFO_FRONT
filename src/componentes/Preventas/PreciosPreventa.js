@@ -93,28 +93,27 @@ export function GetPrecioCosto(listaProducto, item) {
 }
 
 export function FindPrecioPorMayor(listaProducto, item) {
-    const findItemPrecioPorMenor = item.precios.find(findItem => {
+    const precioMenor = item.precios.find(findItem => {
         return (findItem.IdPrecioPlantilla === PRECIO_MENOR)
     })
-    const findItemPrecioPorMayor = item.precios.find(findItem => {
+    const precioMayor = item.precios.find(findItem => {
         return (findItem.IdPrecioPlantilla === PRECIO_MAYOR)
     })
-    if (findItemPrecioPorMayor && item.Cantidad >= findItemPrecioPorMayor.CantidadPrecio
-        && findItemPrecioPorMayor.CantidadPrecio !== 0) {
-        item.Precio = findItemPrecioPorMayor.Precio
-        item.precio = findItemPrecioPorMayor.Precio
-        item.PrecioVenta = findItemPrecioPorMayor.Precio
-        item.precioVenta = findItemPrecioPorMayor.Precio
-        item.ValorUnitario = findItemPrecioPorMayor.ValorUnitario
-        item.valorUnitario = findItemPrecioPorMayor.ValorUnitario
 
+    if (item.Cantidad >= precioMayor.CantidadPrecio && precioMayor.CantidadPrecio !== 0) {
+        item.Precio = precioMayor.Precio
+        item.precio = precioMayor.Precio
+        item.PrecioVenta = precioMayor.Precio
+        item.precioVenta = precioMayor.Precio
+        item.ValorUnitario = precioMayor.ValorUnitario
+        item.valorUnitario = precioMayor.ValorUnitario
     } else {
-        item.Precio = findItemPrecioPorMenor.Precio
-        item.precio = findItemPrecioPorMenor.Precio
-        item.PrecioVenta = findItemPrecioPorMenor.Precio
-        item.precioVenta = findItemPrecioPorMenor.Precio
-        item.ValorUnitario = findItemPrecioPorMenor.ValorUnitario
-        item.valorUnitario = findItemPrecioPorMenor.ValorUnitario
+        item.Precio = precioMenor.Precio
+        item.precio = precioMenor.Precio
+        item.PrecioVenta = precioMenor.Precio
+        item.precioVenta = precioMenor.Precio
+        item.ValorUnitario = precioMenor.ValorUnitario
+        item.valorUnitario = precioMenor.ValorUnitario
     }
 }
 

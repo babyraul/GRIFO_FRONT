@@ -84,6 +84,7 @@ export const simpleReactTableColumn = (
 };
 
 export const numberFormat = (num, n, x, s, c) => {
+    num = num ? num : 0
     /**
      * Number.prototype.format(n, x, s, c)
      *

@@ -5,6 +5,8 @@ import InvoicePicker from "../shared/InvoicePicker";
 import InvoiceDetailChanger from "./InvoiceDetailChanger";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import swal from "sweetalert";
+import CuotaUpdater from "./CuotaUpdater";
+import moment from "moment";
 
 let _isMounted = false
 
@@ -56,6 +58,13 @@ export default class CreateNote extends React.Component {
     }
 
     saveNote() {
+
+        const tmpPayload = JSON.parse(JSON.stringify(this.state.payload))
+        Object.keys(tmpPayload).forEach(k => {
+            if (k.startsWith("_"))
+                delete tmpPayload[k]
+        })
+
         this.setState({isLoading: true})
         fetch("/api/notascd/add/v2", {
             method: "post",
@@ -63,7 +72,7 @@ export default class CreateNote extends React.Component {
                 "Accept": "application/json",
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(this.state.payload)
+            body: JSON.stringify(tmpPayload)
         })
             .then(async res => [await res.json(), res.status])
             .then(data => {
@@ -79,8 +88,16 @@ export default class CreateNote extends React.Component {
             })
             .then((res) => {
                 const [ok, data] = res
-                if (ok)
-                    this.props.history.push("/ListaNotasCD")
+                if (ok) {
+                    let a = Boolean(tmpPayload.sendOp) ? this.setState((state, props) => {
+                        return {
+                            payload: {
+                                ...state.payload,
+                                IdNotasCD: data.IdNotasCD
+                            }
+                        }
+                    }, this.sendSunat) : this.props.history.push("/ListaNotasCD")
+                }
             })
             .catch((err) => notificarError(`Ha ocurrido un error ${err}`))
             .finally(() => {
@@ -200,6 +217,14 @@ export default class CreateNote extends React.Component {
                                                value={payload._venta.NumeroComprobante} readOnly/>
                                     </div>
                                 </div>
+                                <div className="col-sm">
+                                    <div className="form-group">
+                                        <label>Fecha emisión</label>
+                                        <input className="form-control" type="text"
+                                               value={moment(payload._venta.FechaEmision).format("DD/MM/YYYY")}
+                                               readOnly/>
+                                    </div>
+                                </div>
                             </>
                         ) : null}
 
@@ -247,7 +272,30 @@ export default class CreateNote extends React.Component {
                         </div>
                     </div>
 
-                    <div className="row">
+                    {this.readOnly || this.isUpdate ? null : (
+                        <div className="row">
+                            <div className="col-sm">
+                                <div className="form-check">
+                                    <input className="form-check-input" onChange={e => {
+                                        const checked = e.target.checked;
+                                        this.setState((state, props) => {
+                                            return {
+                                                payload: {
+                                                    ...state.payload,
+                                                    sendOp: Boolean(checked)
+                                                }
+                                            }
+                                        })
+                                    }} type="checkbox" checked={Boolean(payload.sendOp)} id="flexCheckDefault"/>
+                                    <label className="form-check-label" htmlFor="flexCheckDefault">
+                                        ¿Enviar a operador?
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="row mt-3">
                         <div className="col-sm">
                             {this.readOnly ?
                                 <button disabled={this.state.isLoading} className="btn btn-outline-primary"
@@ -375,6 +423,21 @@ export default class CreateNote extends React.Component {
                            }}/>
                 </div>
             )
+
+        if (payload.Tipo === "NC" && reason.CodigoTipoNCD === "13")
+            return <CuotaUpdater cuotas={payload.cuotas}
+                                 onChangeCuotas={c => {
+                                     this.setState((state, props) => {
+                                         return {
+                                             payload: {
+                                                 ...state.payload,
+                                                 cuotas: c
+                                             }
+                                         }
+                                     })
+                                 }}
+                                 idVenta={payload.IdRegistroVenta}
+                                 disabled={this.readOnly}/>
 
         return null
     }

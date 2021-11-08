@@ -648,19 +648,9 @@ class VentasPorProducto extends React.Component {
                                                 id: "Cantidad",
                                                 headerClassName: "",
                                                 width: 55,
-                                                accessor: d => d.Cantidad,
+                                                accessor: d => (d.Cantidad * d.TipoCambio),
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["Cantidad"]}),
-                                                filterAll: true
-                                            },
-                                            {
-                                                Header: "Unidad Medida",
-                                                id: "unidad",
-                                                headerClassName: "",
-                                                width: 55,
-                                                accessor: d => d.unidad,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["unidad"]}),
                                                 filterAll: true
                                             },
                                             {

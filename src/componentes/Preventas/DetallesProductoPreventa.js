@@ -40,9 +40,10 @@ export default class DetallesProductoPreventa extends React.Component {
                     </thead>
                     <tbody id="IdDetProductoCarrito">
                     {
-                        this.props.detalles.map(det => {
+                        this.props.detalles.map((det, i) => {
                             return (
                                 <tr
+                                    id={`det-${i}`}
                                     key={`det-${det.IdPresentacion}`}
                                     bgcolor={this.props.noneBg ? null : det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
                                     className="trDetallePreventa"

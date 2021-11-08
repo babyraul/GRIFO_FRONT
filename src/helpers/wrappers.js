@@ -5,6 +5,36 @@ export async function cfetch(config) {
     return null;
 }
 
+export function pfetch(conf) {
+    conf.before()
+    fetch(conf.fetch.url, {...conf.fetch})
+        .then(res => [res.json(), res.status])
+        .then(res => {
+            const [data, status] = res;
+            if (status === 200)
+                data.then(r => conf.then(r))
+            if (status === 422)
+                data.then(r => conf.formErrors(r))
+            if (status === 500)
+                data.then(r => conf.error(r))
+        })
+        .catch(err => conf.error(err))
+        .finally(() => conf.finally())
+}
+
+export function defaultGetHeaders() {
+    return {
+        "Accept": "application/json",
+    }
+}
+
+export function defaultPostHeaders() {
+    return {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+}
+
 class ConfigBuilder {
 
     constructor(data) {
