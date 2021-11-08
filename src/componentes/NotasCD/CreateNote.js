@@ -65,8 +65,6 @@ export default class CreateNote extends React.Component {
                 delete tmpPayload[k]
         })
 
-        console.log("payload ", tmpPayload)
-
         this.setState({isLoading: true})
         fetch("/api/notascd/add/v2", {
             method: "post",
@@ -90,8 +88,16 @@ export default class CreateNote extends React.Component {
             })
             .then((res) => {
                 const [ok, data] = res
-                if (ok)
-                    this.props.history.push("/ListaNotasCD")
+                if (ok) {
+                    let a = Boolean(tmpPayload.sendOp) ? this.setState((state, props) => {
+                        return {
+                            payload: {
+                                ...state.payload,
+                                IdNotasCD: data.IdNotasCD
+                            }
+                        }
+                    }, this.sendSunat) : this.props.history.push("/ListaNotasCD")
+                }
             })
             .catch((err) => notificarError(`Ha ocurrido un error ${err}`))
             .finally(() => {
@@ -266,7 +272,30 @@ export default class CreateNote extends React.Component {
                         </div>
                     </div>
 
-                    <div className="row">
+                    {this.readOnly || this.isUpdate ? null : (
+                        <div className="row">
+                            <div className="col-sm">
+                                <div className="form-check">
+                                    <input className="form-check-input" onChange={e => {
+                                        const checked = e.target.checked;
+                                        this.setState((state, props) => {
+                                            return {
+                                                payload: {
+                                                    ...state.payload,
+                                                    sendOp: Boolean(checked)
+                                                }
+                                            }
+                                        })
+                                    }} type="checkbox" checked={Boolean(payload.sendOp)} id="flexCheckDefault"/>
+                                    <label className="form-check-label" htmlFor="flexCheckDefault">
+                                        ¿Enviar a operador?
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="row mt-3">
                         <div className="col-sm">
                             {this.readOnly ?
                                 <button disabled={this.state.isLoading} className="btn btn-outline-primary"

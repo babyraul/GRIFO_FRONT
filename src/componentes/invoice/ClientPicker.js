@@ -27,7 +27,11 @@ export default class ClientPicker extends React.Component {
 
     onSelectClient(c) {
         this.setState({showAddClient: false, showSearchClient: false})
-        this.props.onSelectClient(c)
+        let cli = {...c}
+        if (Object.keys(cli).length) {
+            cli.RazonSocial = cli.RazonSocial && cli.RazonSocial.length ? cli.RazonSocial : `${cli.PrimerNombre} ${cli.SegundoNombre} ${cli.ApellidoPaterno} ${cli.ApellidoMaterno}`
+            this.props.onSelectClient(cli)
+        }
     }
 
     onSearchChange(e) {

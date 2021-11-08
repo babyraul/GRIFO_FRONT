@@ -1,44 +1,51 @@
 import React from "react";
 import {BOLETA, FACTURA, VALE} from "../../Global";
 
-const docs = [
-    {key: FACTURA, isActive: false, name: "Factura"},
-    {key: BOLETA, isActive: true, name: "Boleta"},
-    {key: VALE, isActive: false, name: "Vale"}
+const _docs = [
+    {key: FACTURA, name: "Factura"},
+    {key: BOLETA, name: "Boleta"},
+    {key: VALE, name: "Vale"}
 ]
+
 
 export default class DocTypeSelector extends React.Component {
 
     constructor(props) {
         super(props);
         this.state = {
-            docs: docs
+            docs: _docs
         }
         this.onSelect = this.onSelect.bind(this)
     }
 
     componentDidMount() {
-        this.props.onChange(this.state.docs.find(d => d.isActive))
+        if (this.props.value)
+            this.props.onChange(this.state.docs.find(d => String(d.key) === String(this.props.value)))
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (String(prevProps.value) !== String(this.props.value))
+            this.props.onChange(this.state.docs.find(d => String(d.key) === String(this.props.value)))
     }
 
     onSelect(e) {
         const value = e.target.getAttribute('value')
-        const tmpDocs = this.state.docs.map(d => {
-            return {...d, isActive: String(d.key) === String(value)}
-        })
-        this.setState({docs: tmpDocs})
-        this.props.onChange(tmpDocs.find(d => d.isActive))
+        const tmpDocs = this.state.docs
+        this.props.onChange(tmpDocs.find(d => String(d.key) === String(value)))
     }
 
     render() {
+        const docs = this.state.docs
+        const value = this.props.value;
+
         return (
             <div className="preventa__tipo--comprobante">
-                {this.state.docs.map(d =>
+                {docs.map(d =>
                     <button
                         key={d.key}
                         type="button"
                         className={
-                            d.isActive
+                            (String(value) === String(d.key))
                                 ? "preventa__tipo--comprobante--item--active2"
                                 : "preventa__tipo--comprobante--item2"
                         }

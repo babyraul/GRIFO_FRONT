@@ -585,8 +585,8 @@ class Pagos extends Component {
 
                     ]);
 
-                    this.handleEnviarVenta(IdRegistroVenta)
-                    this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
+                    await this.handleEnviarVenta(IdRegistroVenta)
+                    await this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);

@@ -1752,20 +1752,6 @@ class PreVentaEdit extends React.Component {
                                     Generar
                                 </button>
                             )}
-                            {
-                                this.props.location.from ? null :
-                                    <button
-                                        disabled={this.state.load}
-                                        className="cancelar__boton btn btn-danger ml-1"
-                                        onClick={this.handleOnDeletePreventa(
-                                            this.state.detalles,
-                                            this.state.IdPreventa
-                                        )}
-                                    >
-                                        Cancelar
-                                    </button>
-                            }
-
                         </div>
                     </div>
                 </div>
