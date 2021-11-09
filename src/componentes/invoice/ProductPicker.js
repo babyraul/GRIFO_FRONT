@@ -17,36 +17,40 @@ export default class ProductPicker extends React.Component {
         }
         this.timer = null
         this.onChangeOtherStock = this.onChangeOtherStock.bind(this)
-        this.onKeyUpSearch = this.onKeyUpSearch.bind(this)
         this.onChangeSearch = this.onChangeSearch.bind(this)
         this.onClickItem = this.onClickItem.bind(this)
         this.reloadProds = this.reloadProds.bind(this)
+        this.onSubmitSearch = this.onSubmitSearch.bind(this)
     }
 
     componentDidMount() {
         this.fetchProds()
     }
 
-    onKeyUpSearch(e) {
-        if (e.key === "Enter" && this.state.prods.length === 1)
-            this.onClickItem({...this.state.prods[0]})
-    }
-
     onClickItem(e) {
         const cleanSearch = this.props.cleanSearch
-        if (cleanSearch && this.state.search && this.state.search.length)
-            this.onChangeSearch({target: {value: ''}})
+        if (cleanSearch && this.state.search && this.state.search.length) {
+            this.onChangeSearch({target: {value: ""}})
+            this.fetchProds(this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE, '')
+        }
         this.props.onSelectItem({...e})
     }
 
     onChangeSearch(e) {
         const val = e.target.value
-        const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({search: val})
-        this.fetchProds(tipoStock, val)
     }
 
-    fetchProds(idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '') {
+    onSubmitSearch(e) {
+        e.preventDefault();
+        const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.fetchProds(tipoStock, this.state.search, () => {
+            if (this.state.prods.length === 1)
+                this.onClickItem({...this.state.prods[0]})
+        })
+    }
+
+    fetchProds(idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '', callback = null) {
         pfetch({
                 fetch: {
                     url: `/api/preVentas/?search=${query}&idTipoStock=${idTipoStock}`,
@@ -54,14 +58,14 @@ export default class ProductPicker extends React.Component {
                     headers: defaultGetHeaders()
                 },
                 before: () => this.setState({isLoading: true}),
-                then: p => this._setProds(p),
+                then: p => this._setProds(p, callback),
                 error: () => notificarError("No se pudo cargar los productos"),
                 finally: () => this.setState({isLoading: false})
             }
         )
     }
 
-    _setProds(prods) {
+    _setProds(prods, callback = null) {
         const newProds = prods.productos.map(d => {
             const itemCalculado = setPreciosYDescuento(d)
             return {
@@ -71,7 +75,7 @@ export default class ProductPicker extends React.Component {
                 Gratuito: parseInt(d.Gratuito)
             }
         })
-        this.setState({prods: newProds})
+        this.setState({prods: newProds}, callback)
     }
 
     onChangeOtherStock(e) {
@@ -91,14 +95,15 @@ export default class ProductPicker extends React.Component {
             <>
                 <div className="PreVBuscarProducto">
 
-                    <input
-                        type="text"
-                        placeholder="Buscar Producto"
-                        className="input__linea mr-2"
-                        value={this.state.search}
-                        onKeyUp={this.onKeyUpSearch}
-                        onChange={this.onChangeSearch}
-                    />
+                    <form style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
+                        <input
+                            type="text"
+                            placeholder="Buscar Producto"
+                            className="input__linea mr-2"
+                            value={this.state.search}
+                            onChange={this.onChangeSearch}
+                        />
+                    </form>
 
                     <label className="mr-2 mt-1">Stock con Comprobante</label>
                     <label className="checkbox-togglePreventa">
