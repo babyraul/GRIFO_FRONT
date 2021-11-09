@@ -1,12 +1,9 @@
 import "react-moment";
 import moment from "moment";
+import {decimalAdjust} from "../../Global";
 
 export function getDataExportExcel(data, titulo) {
-    const zero = Number(0).toLocaleString("en", {
-        minimumFractionDigits: 6,
-        maximumFractionDigits: 6
-    });
-
+    const {dataKardex} = data
 
     return [
         {
@@ -363,17 +360,14 @@ export function getDataExportExcel(data, titulo) {
                 ]
         },
         {
-            // xSteps: 1, // Will start putting cell with 1 empty cell on left most
-            // ySteps: 5, //will put space of 5 rows,
             ySteps: -1,
             columns: [],
-            data: data.dataVentas.items.map(row => {
+            data: dataKardex.items.map(row => {
                 return [
                     {
                         value: moment(row.FechaEmision).format("DD/MM/YYYY"),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}}
-                            //font:{color:{ rgb: "2E2EFE" }} color de  letra
                         }
                     },
                     {
@@ -382,7 +376,7 @@ export function getDataExportExcel(data, titulo) {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "center"}
                         }
-                    }/*,{}*/,
+                    },
                     {
                         value: row.Serie || "",
                         style: {
@@ -399,96 +393,68 @@ export function getDataExportExcel(data, titulo) {
                         value: row.TipoOperacion,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
-                            //   border: {top:{style: "thin", color: "#2E2EFE" }}
                             alignment: {horizontal: "center"}
 
                         }
                     },
                     {
-                        value: row.CantidadEntrada.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.isIn ? row.cantidad : 0,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CostoUnitarioEntrada.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.isIn ? decimalAdjust('floor', row.costoUnitario, -6) : 0,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CostoTotalEntrada.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.isIn ? decimalAdjust('floor', row.total, -6) : 0,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CantidadSalida.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.isIn ? 0 : row.cantidad,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: isNaN(row.CostoUnitarioSalida) ? zero : row.CostoUnitarioSalida.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.isIn ? 0 : decimalAdjust('floor', row.costoUnitario, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: isNaN(row.CostoTotalSalida) ? zero : row.CostoTotalSalida.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.isIn ? 0 : decimalAdjust('floor', row.total, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: row.CantidadSaldo.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: row.cantidadTotal,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: isNaN(row.CostoUnitarioSaldo) ? zero : row.CostoUnitarioSaldo.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: decimalAdjust('floor', row.costoUnitarioTotal, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: isNaN(row.CostoTotalSaldo) ? zero : row.CostoTotalSaldo.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: decimalAdjust('floor', row.costoTotal, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
@@ -511,40 +477,28 @@ export function getDataExportExcel(data, titulo) {
                         }
                     },
                     {
-                        value: data.TotalCantidadEntradas.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: dataKardex.cantidadTotalEntradas,
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     }, null,
                     {
-                        value: data.TotalCostoTotalEntradas.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: decimalAdjust('floor', dataKardex.costoTotalEntradas, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     },
                     {
-                        value: data.TotalCantidadSalidas.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: decimalAdjust('floor', dataKardex.cantidadTotalSalidas, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
                         }
                     }, null,
                     {
-                        value: isNaN(data.TotalCostoTotalSalidas) ? zero : data.TotalCostoTotalSalidas.toLocaleString("en", {
-                            minimumFractionDigits: 6,
-                            maximumFractionDigits: 6
-                        }),
+                        value: decimalAdjust('floor', dataKardex.costoTotalSalidas, -6),
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "right"}
