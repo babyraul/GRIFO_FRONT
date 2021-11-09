@@ -15,6 +15,7 @@ import {getDataExportExcel} from "./TablaKardexExcel.js";
 import sunat from "../images/sunat.png"
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {ID_TIPO_MOV_ALMACEN} from "../../Global";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -22,14 +23,15 @@ const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 class Kardex extends React.Component {
     constructor(props) {
         super(props)
+        const now = moment(new Date()).format("YYYY-MM-DD")
         this.state = {
             dataProductos: [],
             isLoading: false,
             error: null,
             IdProducto: null,
             nombreProducto: "",
-            FechaInicio: "",
-            FechaFin: "",
+            FechaInicio: now,
+            FechaFin: now,
             dataVentas: {
                 items: []
             },
@@ -50,7 +52,8 @@ class Kardex extends React.Component {
             TotalCostoUnitarioSaldo: 0,
             TotalCostoTotalSaldo: 0,
             displayButton: "none",
-            prod: {}
+            prod: {},
+            hasStockInicial: false,
         }
 
         this.FechaChange = this.FechaChange.bind(this)
@@ -86,14 +89,18 @@ class Kardex extends React.Component {
             await fetch(`/api/kardex/InfoProducto/${IdProducto}`)
                 .then(res => res.json())
                 .then(data => {
-                    //console.log(data)
+                    if (!data.hasStockInicial)
+                        notificarError("El producto no tiene compras registradas o stock inicial")
+
                     this.setState({
                         isLoading: false,
-                        CodigoExistencia: data[0].CodigoExistencia,
-                        CodigoUnidad: data[0].CodigoUnidad,
-                        Descripcion: data[0].Descripcion,
-                        CodigoProducto: data[0].CodigoProducto
+                        CodigoExistencia: data.CodigoExistencia,
+                        CodigoUnidad: data.CodigoUnidad,
+                        Descripcion: data.Descripcion,
+                        CodigoProducto: data.CodigoProducto,
+                        hasStockInicial: data.hasStockInicial
                     })
+
                 });
         } catch (error) {
             this.setState({
@@ -353,6 +360,7 @@ class Kardex extends React.Component {
                             <BotonLetras
                                 className="mr-4 ml-2"
                                 type="button"
+                                disabled={!this.state.hasStockInicial}
                                 onClick={() => this.GetKardex()}
                             >
                                 Cargar
