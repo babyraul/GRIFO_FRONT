@@ -101,17 +101,17 @@ export function FindPrecioPorMayor(listaProducto, item) {
     })
 
     if (item.Cantidad >= precioMayor.CantidadPrecio && precioMayor.CantidadPrecio !== 0) {
-        item.Precio = precioMayor.Precio
-        item.precio = precioMayor.Precio
-        item.PrecioVenta = precioMayor.Precio
-        item.precioVenta = precioMayor.Precio
+        item.Precio = Number(Number(precioMayor.Precio).toFixed(6))
+        item.precio = Number(Number(precioMayor.Precio).toFixed(6))
+        item.PrecioVenta = Number(Number(precioMayor.Precio).toFixed(6))
+        item.precioVenta = Number(Number(precioMayor.Precio).toFixed(6))
         item.ValorUnitario = precioMayor.ValorUnitario
         item.valorUnitario = precioMayor.ValorUnitario
     } else {
-        item.Precio = precioMenor.Precio
-        item.precio = precioMenor.Precio
-        item.PrecioVenta = precioMenor.Precio
-        item.precioVenta = precioMenor.Precio
+        item.Precio = Number(Number(precioMenor.Precio).toFixed(6))
+        item.precio = Number(Number(precioMenor.Precio).toFixed(6))
+        item.PrecioVenta = Number(Number(precioMenor.Precio).toFixed(6))
+        item.precioVenta = Number(Number(precioMenor.Precio).toFixed(6))
         item.ValorUnitario = precioMenor.ValorUnitario
         item.valorUnitario = precioMenor.ValorUnitario
     }
