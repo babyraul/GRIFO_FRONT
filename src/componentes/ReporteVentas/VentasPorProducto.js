@@ -132,13 +132,12 @@ class VentasPorProducto extends React.Component {
                         `/api/ventas/getVentasPorProductos/${params}?${queryParams}`
                     )
                     const items = await response.json();
-                    const prod = this.state.prod;
                     const data = {
                         items: items.items.map(i => {
-                            i['Precio'] = i.Precio
-                            i['PrecioCostoConIgv'] = i.Precio.toFixed(6)
-                            i['totalUtilidad'] = Number((i.Cantidad * (i.Precio - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
-                            i['Total'] = Number((i.Cantidad * i.Precio) - i.descItems).toFixed(6)
+                            i['PrecioVenta'] = i.Precio
+                            i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * 1.18;
+                            i['totalUtilidad'] = Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
+                            i['Total'] = Number((i.Cantidad * i.PrecioVenta) - i.descItems).toFixed(6)
                             return i;
                         })
                     }
@@ -654,7 +653,7 @@ class VentasPorProducto extends React.Component {
                                                 filterAll: true
                                             },
                                             {
-                                                Header: "Precio",
+                                                Header: "Precio Venta",
                                                 id: "Precio",
                                                 headerClassName: "",
                                                 width: 100,
@@ -674,7 +673,7 @@ class VentasPorProducto extends React.Component {
                                                 filterAll: true
                                             },
                                             {
-                                                Header: "Precio costo",
+                                                Header: "Precio costo con IGV",
                                                 id: "PrecioCostoConIgv",
                                                 headerClassName: "",
                                                 width: 100,
