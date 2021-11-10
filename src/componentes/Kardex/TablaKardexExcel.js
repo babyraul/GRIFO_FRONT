@@ -371,7 +371,7 @@ export function getDataExportExcel(data, titulo) {
                         }
                     },
                     {
-                        value: row.TipoDocumento,
+                        value: row.TipoDocumento || "-",
                         style: {
                             fill: {patternType: "none", fgColor: {rgb: "F6F8FA"}},
                             alignment: {horizontal: "center"}

@@ -172,11 +172,6 @@ class Kardex extends React.Component {
                         dataKardex: data
                     }, () => console.log(this.state.dataKardex))
 
-                    // await Promise.all([
-                    //     this.calculoCostos(this.state.dataVentas.items),
-                    //     this.setState(this.state.dataVentas)
-                    // ]).then(() => this.calculoTotales())
-
                     this.setState({displayButton: "inline",})
 
                 } catch (error) {
@@ -288,20 +283,6 @@ class Kardex extends React.Component {
                         <div className="kardex">
 
                             <div className="reporteVentasProd">
-                                <div className="KardexDocumento mb-4">
-                                    <b className="ml-4">*Fecha Inicio</b>
-                                    <div className="input__KardexDivSmall">
-                                        <input
-                                            className="FechaInicio input__linea"
-                                            name="FechaInicio"
-                                            onChange={this.FechaChange}
-                                            type="date"
-                                            value={this.state.FechaInicio}
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
                                 <div className="KardexDocumento mb-4">
                                     <b className="ml-4">*Fecha Fin</b>
                                     <div className="input__KardexDivSmall">
