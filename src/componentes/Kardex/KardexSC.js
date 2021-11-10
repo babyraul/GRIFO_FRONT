@@ -23,14 +23,15 @@ const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 class KardexSC extends React.Component {
     constructor(props) {
         super(props)
+        const now = moment(new Date()).format("YYYY-MM-DD")
         this.state = {
             dataProductos: [],
             isLoading: false,
             error: null,
             IdProducto: null,
             nombreProducto: "",
-            FechaInicio: "",
-            FechaFin: moment(new Date()).format("YYYY-MM-DD"),
+            FechaInicio: now,
+            FechaFin: now,
             dataVentas: {
                 items: []
             },
