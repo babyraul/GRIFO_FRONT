@@ -237,23 +237,9 @@ class Pagos extends Component {
                 preventa: preventa.respuesta[0],
                 isLoading: false,
                 TipoComprobante:
-                    preventa.respuesta[0].TipoDocumentoCliente === RUC &&
                     preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
                         ? FACTURA
-                        : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-                        preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
-                            ? BOLETA
-                            : preventa.respuesta[0].TipoDocumentoCliente === RUC &&
-                            preventa.respuesta[0].IdTipoDocumentoSunat === VALE
-                                ? VALE
-                                : preventa.respuesta[0].TipoDocumentoCliente ===
-                                CARNE_EXTRANJERIA ||
-                                preventa.respuesta[0].TipoDocumentoCliente === PASAPORTE
-                                    ? preventa.respuesta[0].IdTipoDocumentoSunat
-                                    : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-                                    preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
-                                        ? preventa.respuesta[0].IdTipoDocumentoSunat
-                                        : null,
+                        : (preventa.respuesta[0].IdTipoDocumentoSunat === VALE ? VALE : BOLETA)
             });
         } catch (error) {
             this.setState({error, isLoading: false});
