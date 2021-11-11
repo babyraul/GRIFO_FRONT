@@ -312,11 +312,7 @@ class Kardex extends React.Component {
 
 
                     <TablaPDF
-                        data={this.state.dataVentas.items}
-                        TotalCantidadEntradas={this.state.TotalCantidadEntradas}
-                        TotalCostoTotalEntradas={this.state.TotalCostoTotalEntradas}
-                        TotalCantidadSalidas={this.state.TotalCantidadSalidas}
-                        TotalCostoTotalSalidas={this.state.TotalCostoTotalSalidas}
+                        dataKardex={this.state.dataKardex}
                     />
 
                 </React.Fragment>

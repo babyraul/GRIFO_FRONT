@@ -1,6 +1,5 @@
 import React from "react";
 import PageLoading from "../PageLoading.js";
-import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import "react-moment";
 import moment from "moment";
@@ -13,7 +12,6 @@ import 'jspdf-autotable'
 import TablaPDF from "./TablaPDF.js";
 import {getDataExportExcel} from "./TablaKardexExcel.js";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
-import {ID_TIPO_MOV_ALMACEN} from "../../Global";
 import {calculateKardex} from "contatrib-utils";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 
@@ -308,11 +306,7 @@ class KardexSC extends React.Component {
                     </div>
 
                     <TablaPDF
-                        data={this.state.dataVentas.items}
-                        TotalCantidadEntradas={this.state.TotalCantidadEntradas}
-                        TotalCostoTotalEntradas={this.state.TotalCostoTotalEntradas}
-                        TotalCantidadSalidas={this.state.TotalCantidadSalidas}
-                        TotalCostoTotalSalidas={this.state.TotalCostoTotalSalidas}
+                        dataKardex={this.state.dataKardex}
                     />
 
                 </React.Fragment>
