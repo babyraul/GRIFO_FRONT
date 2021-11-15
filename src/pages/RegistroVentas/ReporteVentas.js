@@ -1428,6 +1428,26 @@ class ReporteVentas extends Component {
                                                 }
                                             },
                                             {
+                                                Header: "Tipo Pago",
+                                                id: "tipoPagos",
+                                                accessor: d => d.tipoPagos,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["tipoPagos"]
+                                                    }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background:
+                                                                rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                    ? "#ffcccc"
+                                                                    : null
+                                                        }
+                                                    };
+                                                }
+                                            },
+                                            {
                                                 Header: "EstadoCE",
                                                 id: "EstadoCE",
                                                 accessor: d => d.EstadoCE,
