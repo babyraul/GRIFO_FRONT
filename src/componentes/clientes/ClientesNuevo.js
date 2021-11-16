@@ -312,44 +312,20 @@ class ClientesNuevo extends React.Component {
                 const cliente = await response.json();
 
                 if (cliente) {
-                    switch (ruc.charAt(0)) {
-                        case "2":
-                            this.setState({
-                                form: {
-                                    ...this.state.form,
-                                    IdTipoPersona: "2",
-                                    IdTipoDocumento: "6",
-                                    NroTipoDocumento: cliente.ruc,
-                                    RazonSocial: cliente.razon_social,
-                                    NombreComercial: cliente.razon_social,
-                                    EstadoSunat: cliente.estado === 'ACTIVO' ? 'Activo' : '',
-                                    Situacion: cliente.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
-                                    Direccion: cliente.direccion,
-                                    Ubigeo: cliente.ubigeo
-                                },
-                            });
-                            break;
-
-                        case "1":
-                            this.setState({
-                                form: {
-                                    ...this.state.form,
-                                    IdTipoPersona: "1",
-                                    IdTipoDocumento: "6",
-                                    NroTipoDocumento: cliente.ruc,
-                                    RazonSocial: cliente.razon_social,
-                                    NombreComercial: cliente.razon_social,
-                                    EstadoSunat: cliente.estado === 'ACTIVO' ? 'Activo' : '',
-                                    Situacion: cliente.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
-                                    Direccion: cliente.direccion,
-                                    Ubigeo: cliente.ubigeo
-                                },
-                            });
-                            break;
-
-                        default:
-                            break;
-                    }
+                    this.setState({
+                        form: {
+                            ...this.state.form,
+                            IdTipoPersona: "2",
+                            IdTipoDocumento: "6",
+                            NroTipoDocumento: cliente.ruc,
+                            RazonSocial: cliente.razon_social,
+                            NombreComercial: cliente.razon_social,
+                            EstadoSunat: cliente.estado === 'ACTIVO' ? 'Activo' : '',
+                            Situacion: cliente.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
+                            Direccion: cliente.direccion,
+                            Ubigeo: cliente.ubigeo
+                        },
+                    })
 
                     await this.CargarProvincias(cliente.ubigeo.toString().substr(0, 2));
                     await this.CargarDistritos(cliente.ubigeo.toString().substr(2, 2));
