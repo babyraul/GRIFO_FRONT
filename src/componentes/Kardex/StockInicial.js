@@ -11,6 +11,7 @@ import moment from "moment";
 import TablaStockInicial from "./TablaStockInicial.js";
 import sunat from "../images/sunat.png"
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import {decimalAdjust} from "../../Global";
 
 class StockInicial extends React.Component {
     constructor(props) {
@@ -68,7 +69,13 @@ class StockInicial extends React.Component {
                 const [data, status] = d
                 if (status === 200) {
                     this.setState({
-                        data: data.productos,
+                        data: data.productos.map(p => {
+                            return {
+                                ...p,
+                                Precio: Boolean(p.afectacionFree) ? p.Precio :
+                                    Number(Number(p.Precio * 1.18).toFixed(6))
+                            }
+                        }),
                         idSucursal: data.idSucursal
                     })
                     this.setTableState({pages: data.pages})
