@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "../pages/RegistroVentas/ClasesImpresion";
-import {decimalAdjust, VALE} from "../Global";
+import {decimalAdjust, doDownload, VALE} from "../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales";
@@ -9,10 +9,15 @@ import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) {
 
+    const extraConf = JSON.parse(window.localStorage.getItem('extraConf'))
+    const showExtraInfo = extraConf ? extraConf.showExtraInfo : false;
+    const showTwoDecimals = extraConf ? extraConf.showTwoDecimals : false;
+
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
             ...producto,
-            PrecioVenta: producto.PrecioVenta,
+            Cantidad: showTwoDecimals ? Number(decimalAdjust('floor', producto.Cantidad, -2)) : producto.Cantidad,
+            PrecioVenta: showTwoDecimals ? Number(decimalAdjust('floor', producto.PrecioVenta, -2)) : producto.PrecioVenta,
             Importe: decimalAdjust('floor', producto.Importe, -2),
             Descuento: producto.Descuento
         }
@@ -107,7 +112,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     clienteSection.write(`FECHA DE EMISIÓN    : ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
     clienteSection.write(`TIPO MONEDA             : ${Venta.Abreviatura}`, clienteStyle);
     if (Venta.aliasPlaca)
-        clienteSection.write(`ALIAS/PLACA               : ${Venta.aliasPlaca}`, clienteStyle);
+        clienteSection.write(`ALIAS/PLACA          : ${Venta.aliasPlaca}`, new Style(9, "bold", 1.5));
 
 
     const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
@@ -230,27 +235,27 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
 
-    if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+    if (Venta.Redondeo > 0 && showExtraInfo) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
-    totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
+    if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
 
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
-        const ImpuestosTitle = [];
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const ImpuestosTitle = [];
 
-        if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
-        if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
-        if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
-        if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
-        if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
-        if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
-        if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
-        if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
-        if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
+    if (Venta.descItems > 0) ImpuestosTitle.push("TOTAL DESC.:  " + `${Venta.Simbolo}`)
+    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXONERADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
+    if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
+    if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
+    if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
 
-        totalesTitle = [...ImpuestosTitle, ...totalesTitle];
-    }
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
+    // }
 
     const totalesTitleSectionHeight =
         totalesTittleSection.getHeight(totalesTitle) + 17;
@@ -284,27 +289,27 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         `${total}`
     ];
 
-    if (Venta.Redondeo > 0) totales.push(Redondeo)
+    if (Venta.Redondeo > 0 && showExtraInfo) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
     if (Venta.Vuelto > 0) totales.push(vuelto)
-    totales.push(TotalRedondeo)
+    if (showExtraInfo) totales.push(TotalRedondeo)
 
-    if (Venta.IdTipoDocumentoSunat !== VALE) {
-        let Impuestos = [];
+    // if (Venta.IdTipoDocumentoSunat !== VALE) {
+    let Impuestos = [];
 
-        if (Venta.descItems > 0) Impuestos.push(descItems)
-        if (Venta.Gravadas > 0) Impuestos.push(gravadas)
-        if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
-        if (Venta.Inafectas > 0) Impuestos.push(inafectas)
-        if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-        if (Venta.IGV > 0) Impuestos.push(igv)
-        if (Venta.ICBPER > 0) Impuestos.push(icbper)
-        if (Venta.ISC > 0) Impuestos.push(isc)
-        if (Venta.IVAP > 0) Impuestos.push(ivap)
+    if (Venta.descItems > 0) Impuestos.push(descItems)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
+    if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
+    if (Venta.Inafectas > 0) Impuestos.push(inafectas)
+    if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
+    if (Venta.IGV > 0) Impuestos.push(igv)
+    if (Venta.ICBPER > 0) Impuestos.push(icbper)
+    if (Venta.ISC > 0) Impuestos.push(isc)
+    if (Venta.IVAP > 0) Impuestos.push(ivap)
 
 
-        totales = [...Impuestos, ...totales];
-    }
+    totales = [...Impuestos, ...totales];
+    // }
 
     const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
     totalesMontoSection.y = pageHeight - totalesMontoHeight;
@@ -325,25 +330,25 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
 
     const LetrasStyle = new Style(9, "bold");
-    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13), LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
+    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.getHeight(observaciones) + ObservacionesSection.y + 3.5, LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
 
     let LetrasSectionHeight;
     let letras;
+    let obsHeight;
     if (Venta.Letras) {
         letras = `SON: ${Venta.Letras}\nMODALIDAD DE PAGO: ${Venta.IdModalidadPago}` //salto de linea jspdf text
         if (Venta.IdModalidadPago === "CRÉDITO") {
             letras = letras + `\nCANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}\nFECHA DE PAGO: ${Venta.FechaPago}`
         }
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
-        observacionesSectionHeight
-            ? (LetrasSection.y =
-                pageHeight - observacionesSectionHeight - 8)
-            : (LetrasSection.y = pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
+        obsHeight = observacionesSectionHeight
+            ? (pageHeight - observacionesSectionHeight - 8)
+            : (pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
     }
 
     const maxHeightFooter = Math.max(
         imgQRmmHeight - 4,
-        observacionesSectionHeight || 0,
+        observacionesSectionHeight,
         totalesTitleSectionHeight,
         totalesMontoHeight,
         LetrasSectionHeight
@@ -379,11 +384,15 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     return doc;
 }
 
-const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) => {
+const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = [], doPrint = true) => {
     const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
-    doc.autoPrint();
-    const bloburl = doc.output("bloburl");
-    printBlob(bloburl)
+    if (doPrint) {
+        doc.autoPrint();
+        const bloburl = doc.output("bloburl");
+        printBlob(bloburl)
+    } else
+        doc.save(`${Venta.Serie}-${Venta.NumeroComprobante}.pdf`)
+
 }
 
 export default printA4;

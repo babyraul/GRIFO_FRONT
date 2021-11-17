@@ -335,7 +335,6 @@ const RegistrosVentasUI = props => {
     let ventas = [...props.ventas];
     const table = props.tableInfo;
     const isActiveTurn = props.isActiveTurn;
-    console.log("is activoe ", isActiveTurn)
 
     if (props.reportePLE) {
         var dataExport = getDataExportExcel(props.reportePLE);
@@ -490,9 +489,9 @@ const RegistrosVentasUI = props => {
                                                     <button
                                                         className="btn btn-outline-danger fas fa-file-pdf ml-1"
                                                         title="Imprimir PDF"
-                                                        onClick={
-                                                            props.handleDescargarPDF(f.original.IdRegistroVenta)
-                                                        }
+                                                        onClick={e => {
+                                                            props.onDownloadPdf(f.original.IdRegistroVenta, true)
+                                                        }}
                                                     >
                                                     </button>
                                                 )}
@@ -910,23 +909,19 @@ const RegistrosVentasUI = props => {
                     pageText="Página"
                     pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                     SubComponent={row => {
-                        if (row.original.EstadoCE && row.original.EstadoCE !== 'Pendiente') {
-                            if (row.original.EstadoCE === 'Aceptado') {
-                                return (
-                                    <div className="alert alert-success p-3" width="70%">
-                                        {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} ` : ``}
-                                    </div>
-                                )
-                            } else {
-                                return (
-                                    <div className="alert alert-danger p-3" width="70%">
-                                        {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} ` : ``}
-                                    </div>
-                                )
-                            }
-                        } else {
-                            return null
-                        }
+                        return (
+                            <>
+                                <div
+                                    className={row.original.EstadoCE === 'Aceptado' ? "alert alert-success p-3" : "alert alert-danger p-3"}
+                                    width="70%">
+                                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE || "-1"} :::::: Descripción: ${row.original.DescripcionCE || ""} ` : ``}
+                                </div>
+                                <a href="#" onClick={e => {
+                                    e.preventDefault();
+                                    props.onDownloadPdf(row.original.IdRegistroVenta, false)
+                                }}>Descargar PDF</a>
+                            </>
+                        )
                     }}
                 />
             </div>

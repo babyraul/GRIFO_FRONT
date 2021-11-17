@@ -74,8 +74,8 @@ class StockInicial extends React.Component {
                     body: JSON.stringify({
                         IdMovimientoAlmacen: 1,
                         Numero: "",
-                        FechaRegistro: moment(new Date()).format("YYYY-MM-DD"),
-                        FechaMovimiento: moment(new Date()).format("YYYY-MM-DD"),
+                        FechaRegistro: moment(new Date()).format("YYYY-MM-DD HH:mm"),
+                        FechaMovimiento: moment(new Date()).format("YYYY-MM-DD HH:mm"),
                         Glosa: "Stock Inicial",
                         IdTipoTransaccionAlmacen: 16,
                         IdAlmacen: this.state.idSucursal,

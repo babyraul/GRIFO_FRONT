@@ -1,5 +1,5 @@
 import moment from "moment";
-import {ESTADO_CE} from "../Global";
+import {decimalAdjust, ESTADO_CE} from "../Global";
 
 export function getConfExcelForDocReport(data) {
     return [
@@ -103,19 +103,19 @@ export function getConfExcelForDocReport(data) {
                         value: row.estadoCe || "",
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.gravadas,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.gravadas, -2),
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.inafectas,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.inafectas, -2),
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.exoneradas,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.exoneradas, -2),
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.igv,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.igv, -2),
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.total,
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.total, -2),
                     },
 
                     {
@@ -133,6 +133,7 @@ export function getConfExcelForDocReport(data) {
                     {
                         value: row.discount || "0",
                     }
+
                 ];
             })
         }

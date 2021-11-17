@@ -1,7 +1,7 @@
 import React from 'react'
 
-function SucursalesLista(props){
-    return(
+function SucursalesLista(props) {
+    return (
         <div>
             <select
                 required
@@ -9,25 +9,26 @@ function SucursalesLista(props){
                 aria-haspopup="true"
                 name="sucursal"
                 id={props.id}
+                value={props.id || ""}
                 onChange={props.SucursalChange}
                 disabled={props.disabled || props.disabled === true ? false : true}
             >
-                <option>Seleccionar Sucursal...</option>
+                <option value={""}>Seleccionar Sucursal...</option>
                 {props.dataSucursales.map(sucursal => {
-                  return (
-                    <option
-                      key={sucursal.IdSucursal}
-                      value={sucursal.IdSucursal}
-                      title={sucursal.Nombre}
-                      selected={props.id === parseInt(sucursal.IdSucursal) ? true : false}
-                    >
-                      {sucursal.Nombre}
-                    </option>
-                  );
+                    return (
+                        <option
+                            key={sucursal.IdSucursal}
+                            value={sucursal.IdSucursal}
+                            title={sucursal.Nombre}
+                        >
+                            {sucursal.Nombre}
+                        </option>
+                    );
                 })}
             </select>
         </div>
 
     )
 }
+
 export default SucursalesLista

@@ -430,15 +430,14 @@ class NotasCDList extends React.Component {
                                 defaultPageSize={10}
                                 className="-striped -highlight"
                                 SubComponent={row => {
-                                    if (row.original.Codigo) {
-                                        return (
+                                    return (
+                                        <>
                                             <div className="alert alert-info p-3" width="70%">
-                                                {row.original.Codigo ? `Código: ${row.original.Codigo} :::::: Descripción: ${row.original.DescripcionCodigo} ` : ``}
+                                                {row.original.Codigo ? `Código: ${row.original.Codigo || "-1"} :::::: Descripción: ${row.original.DescripcionCodigo || ""} ` : ``}
                                             </div>
-                                        )
-                                    } else {
-                                        return null
-                                    }
+                                        </>
+                                    )
+
                                 }}
                             />
                         }

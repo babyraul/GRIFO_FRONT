@@ -5,6 +5,7 @@ import ReactTable from "react-table";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -127,11 +128,35 @@ const ValesUI = props => {
     return (
         <>
             <div className="container mt-5">
+                <div className="row">
+                    <div className="col-sm-auto">
+                        <label className="mr-2">
+                            Total de seleccionados: {extractTwoDecimalsForNumber(props.totalSelected, 6)}
+                        </label>
+                    </div>
+                    <div className="col-sm-auto">
+                        <label className="mr-2">
+                            <strong>Total de
+                                pendientes: {extractTwoDecimalsForNumber(props.totalPendientes, 6)}</strong>
+                        </label>
+                    </div>
+                    <div className="col-sm-auto">
+                        <label className="mr-2">
+                            Total de todos los vales: {extractTwoDecimalsForNumber(props.total, 6)}
+                        </label>
+                    </div>
+                </div>
                 <div className="row mb-3" align="right">
                     <div className="col-sm">
+                        <button
+                            onClick={props.onSelectAllVales}
+                            className="mr-2 btn btn-outline-secondary">
+                            Seleccionar todos los pendiente
+                        </button>
+
                         {props.hasEditPerm ? (<button
                             onClick={props.onProcesarVales}
-                            className="btn btn-outline-primary">Procesar vales
+                            className="mr-2 btn btn-outline-primary">Procesar vales
                         </button>) : null}
 
                         <button
@@ -166,6 +191,17 @@ const ValesUI = props => {
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value
                     }
+                    onFilteredChange={(filters) => {
+                        let tmpData = [...props.vales]
+                        for (let i = 0; i < filters.length; i++) {
+                            if (filters[i].id === "Serie") {
+                                let query = String(filters[i].value).split(',').map(x => x.toLowerCase())
+                                tmpData = tmpData.filter(x => query.includes(String(x[filters[i].id]).toLowerCase()))
+                            } else
+                                tmpData = tmpData.filter(x => String(x[filters[i].id]).toLowerCase().includes(String(filters[i].value).toLowerCase()))
+                        }
+                        props.reCalculateVales(tmpData);
+                    }}
                     columns={[
                         {
                             columns: [
@@ -205,7 +241,7 @@ const ValesUI = props => {
                                                     f.original.Estado === "PENDIENTE" ?
                                                         (<button
                                                             className="btn btn-outline-danger ml-1 fas fa-folder-minus"
-                                                            onClick={() => props.handleAnularVale(f.original.IdVale)}
+                                                            onClick={() => props.handleAnularVale(f.original)}
                                                             title="Anular vale"
                                                         >
                                                         </button>) : null
@@ -297,6 +333,26 @@ const ValesUI = props => {
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
                                             keys: ["NumeroComprobante"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Alias/Placa",
+                                    id: "Alias",
+                                    accessor: d => d.Alias,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Alias"]
                                         }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {

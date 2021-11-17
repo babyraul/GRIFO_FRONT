@@ -116,7 +116,7 @@ const GestionPreventasUI = props => {
     let tienePermisoCaja = props.tienePermisoCaja;
 
     const onClickEditPreventa = (e, id) => {
-        let btnPreventa = document.querySelector("#BtnEditarPreventa");
+        let btnPreventa = document.querySelector(`#BtnEditarPreventa-${id}`);
         window.sessionStorage.setItem('tienePermisoCaja', tienePermisoCaja);
         btnPreventa.click();
     }
@@ -130,7 +130,7 @@ const GestionPreventasUI = props => {
                 <div className="d-flex justify-content-between mb-1">
                     <LinkButton
                         className="boton__verdeClaro--letras alingn-self-center ml-1"
-                        to="/preVentas/add"
+                        to="/pre-invoice/add"
                     >
                         <i className="fas fa-plus"/> Nueva Preventa
                     </LinkButton>
@@ -185,7 +185,7 @@ const GestionPreventasUI = props => {
                                     Cell: f => {
                                         return (
                                             <div align="center">
-                                                <BotonEditar hidden id={"BtnEditarPreventa"}
+                                                <BotonEditar hidden id={`BtnEditarPreventa-${f.original.IdPreventa}`}
                                                              to={"/preVentas/edit/" + f.original.IdPreventa}
                                                 />
 
@@ -198,7 +198,7 @@ const GestionPreventasUI = props => {
                                                                 f.original.IdPreventa
                                                             )}
                                                         >
-                                                            {<i className="fas fa-cash-register"></i>}
+                                                            {<i className="fas fa-cash-register"/>}
                                                         </button>
 
                                                     ) :
@@ -218,7 +218,7 @@ const GestionPreventasUI = props => {
                                                         f.original.IdPreventa
                                                     )}
                                                 >
-                                                    {<i className="fas fa-trash-alt"></i>}
+                                                    {<i className="fas fa-trash-alt"/>}
                                                 </button>
                                             </div>
                                         );
@@ -240,6 +240,7 @@ const GestionPreventasUI = props => {
                                     id: "Codigo",
                                     width: 150,
                                     accessor: d => d.Codigo,
+                                    Cell: f => `PV-${f.original.IdPreventa}`,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["Codigo"]}),
                                     filterAll: true
@@ -248,6 +249,7 @@ const GestionPreventasUI = props => {
                                 {
                                     Header: "Alias",
                                     id: "Alias",
+                                    width: 200,
                                     accessor: d => d.Alias,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
