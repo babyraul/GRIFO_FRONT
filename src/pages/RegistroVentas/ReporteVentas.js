@@ -180,20 +180,11 @@ class ReporteVentas extends Component {
 
 
             this.setState({
-                ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
-                    minimumFractionDigits: 4,
-                    maximumFractionDigits: 4
-                }),
-                ReporteTotalRedondeos: ReporteTotalRedondeos.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }),
-                ReporteTotalPagadoVentas: ReporteTotalPagadoVentas.toLocaleString("en", {
-                    minimumFractionDigits: 4,
-                    maximumFractionDigits: 4
-                }),
-                totalAnulados: Ventas.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
-                totalAceptados: Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                ReporteTotalVentas: Number(Number(ReporteTotalVentas).toFixed(6)),
+                ReporteTotalRedondeos: Number(Number(ReporteTotalRedondeos).toFixed(6)),
+                ReporteTotalPagadoVentas: Number(Number(ReporteTotalPagadoVentas).toFixed(6)),
+                totalAnulados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
+                totalAceptados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
             });
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -404,13 +395,11 @@ class ReporteVentas extends Component {
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
-
                     {
                         content: "MODALIDAD DE PAGO",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
-
                     {
                         content: "CANTIDAD DE DÍAS",
                         colSpan: 1,
@@ -423,6 +412,11 @@ class ReporteVentas extends Component {
                     },
                     {
                         content: "ESTADO DEL COMPROBANTE",
+                        colSpan: 1,
+                        styles: {halign: "center", valign: "middle"}
+                    },
+                    {
+                        content: "TIPOS DE PAGO",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
@@ -566,6 +560,12 @@ class ReporteVentas extends Component {
                     valign: "middle",
                     overflow: "linebreak"
                 },
+                tipoPagos: {
+                    cellWidth: 40,
+                    halign: "left",
+                    // valign: "middle",
+                    overflow: "linebreak"
+                },
 
                 Exportacion: {
                     cellWidth: 20,
@@ -643,6 +643,7 @@ class ReporteVentas extends Component {
                 {header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito"},
                 {header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago"},
                 {header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE"},
+                {header: "TIPOS DE PAGO", dataKey: "tipoPagos"},
                 {header: "EXPORTACIÓN", dataKey: "Exportacion"},
                 {header: "GRAVADAS", dataKey: "Gravadas"},
                 {header: "EXONERADAS", dataKey: "Exoneradas"},
@@ -673,7 +674,6 @@ class ReporteVentas extends Component {
             ]
         });
         let finalTable = doc.autoTable.previous.finalY;
-        console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
         doc.setFontSize(12);
         doc.setFontStyle("bold")
         doc.setFontType("bold");
@@ -726,6 +726,10 @@ class ReporteVentas extends Component {
                     },
                     {
                         title: "Estado",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Tipos de pago",
                         width: {wpx: 300}
                     },
                     {
@@ -822,6 +826,12 @@ class ReporteVentas extends Component {
                         },
                         {
                             value: row.EstadoCE || "",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.tipoPagos || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
