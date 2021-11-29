@@ -330,7 +330,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
 
     const LetrasStyle = new Style(9, "bold");
-    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.getHeight(observaciones) + ObservacionesSection.y + 1, LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
+    const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.getHeight(observaciones) + ObservacionesSection.y + 3.5, LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
 
     let LetrasSectionHeight;
     let letras;
