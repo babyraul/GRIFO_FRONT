@@ -1,5 +1,5 @@
 import React from 'react';
-import {defaultGetHeaders} from "../helpers/wrappers";
+import {defaultGetHeaders, pfetch} from "../helpers/wrappers";
 import {notificarError} from "./Almacenes/AlmacenNotify";
 
 export default class PriceConsulter extends React.Component {
