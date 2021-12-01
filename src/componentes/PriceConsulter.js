@@ -121,9 +121,13 @@ export default class PriceConsulter extends React.Component {
                                 {prods.length === 1 ? (
                                     <div className="row py-lg-5">
                                         <div className="col-lg-6 col-md-8 mx-auto">
-                                            <h3 className="fw-light">{prods[0].descripcion}</h3>
-                                            <h1>
-                                                {prods[0].precio} S./
+                                            <h3 className="fw-light" style={{textAlign: "center"}}>{prods[0].descripcion}</h3>
+                                            <h1 className="generar__boton" style={{
+                                                textAlign: "center",
+                                                backgroundColor: "#01a59c",
+                                                color: "white"
+                                            }}>
+                                                {prods[0].precio.toFixed(6)} S./
                                             </h1>
                                         </div>
                                     </div>
