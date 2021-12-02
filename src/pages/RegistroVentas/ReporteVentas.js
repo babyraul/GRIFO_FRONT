@@ -1817,7 +1817,7 @@ class ReporteVentas extends Component {
                                             Pagos
                                             <ul>
                                                 {tipoPagos.map((t, i) =>
-                                                    <li key={i}>{t.tipo}:{decimalAdjust('floor', t.monto, -6)}</li>)}
+                                                    <li key={i}>{t.tipo}: {decimalAdjust('floor', t.monto, -6)} S./</li>)}
                                             </ul>
                                         </>
                                     )
