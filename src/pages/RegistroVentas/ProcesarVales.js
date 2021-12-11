@@ -1475,7 +1475,7 @@ class ProcesarVales extends Component {
     async handleEnterKeyUp(e) {
         if (e.key === "Enter") {
             await this.getProductosPorProcesar(this.state.buscar);
-            const productos = this.state.dataProductos.productos;
+            const productos = this.state.dataProductos.productos || [];
             if (productos.length === 1) {
                 this.AddProductoInList(productos[0])
                 this.setState({buscar: "",})
@@ -1548,11 +1548,11 @@ class ProcesarVales extends Component {
             items[i].oldCants.push(variacionStock)
             items[i].Cantidad = variacionStock;
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
-            await this.ActualizarStockValePreProcesarVale(items[i], -Number(items[i].Cantidad))
+            const _cant = items[i].oldCants[items[i].oldCants.length - 2] - items[i].Cantidad
+            await this.ActualizarStockValePreProcesarVale(items[i], Number(_cant))
             await this.ActualizarPreProcesarValesMontoInDB();
             await this.ActualizarDetallePreProcesarVales(items[i])
         }
-
         this.montoTotalDetalle(items)
         this.getProductosPorProcesar(this.state.buscar);
         this.setState({load: false});
