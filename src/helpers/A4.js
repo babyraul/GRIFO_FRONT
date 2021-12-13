@@ -12,6 +12,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const extraConf = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraConf ? extraConf.showExtraInfo : false;
     const showTwoDecimals = extraConf ? extraConf.showTwoDecimals : false;
+    const hasRetencion = Number(Venta.retencion) > 0
 
     const DetalleVentaFormateado = DetallesVenta.map((producto) => {
         return {
@@ -239,6 +240,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
+    if (hasRetencion) totalesTitle.push("IMP. NETO: " + `${Venta.Simbolo}`)
 
 
     // if (Venta.IdTipoDocumentoSunat !== VALE) {
@@ -273,6 +275,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
+    const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
+    const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
 
     let vuelto
     if (Venta.Vuelto > 0) {
@@ -293,6 +297,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
     if (Venta.Vuelto > 0) totales.push(vuelto)
     if (showExtraInfo) totales.push(TotalRedondeo)
+    if (hasRetencion > 0) totales.push(importeNeto)
 
     // if (Venta.IdTipoDocumentoSunat !== VALE) {
     let Impuestos = [];
@@ -317,11 +322,12 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const ObservacionesStyle = new Style(9, "normal");
     const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13), ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
 
-    const tmpObs = Venta.Observacion;
+    Venta.Observacion = (Venta.Observacion ? Venta.Observacion : "") + (hasRetencion ? `-RETENCIÓN EN CUOTAS DEL ${Venta.retencion} %` : "")
+    const tmpObs = Venta.Observacion
 
     let observacionesSectionHeight;
     let observaciones;
-    if (Venta.Observacion) {
+    if (Venta.Observacion && Venta.Observacion.length) {
         observaciones = `OBSERVACIONES: ${tmpObs}`;
         observacionesSectionHeight =
             ObservacionesSection.getHeight(observaciones) + 17;

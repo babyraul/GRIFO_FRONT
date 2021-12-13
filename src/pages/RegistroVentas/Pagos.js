@@ -767,7 +767,8 @@ class Pagos extends Component {
                 pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
                 pago.Referencia,
                 pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD"),
-                true
+                true,
+                pago.descuento
             ];
         });
         if (this.state.TipoComprobante !== VALE) {
@@ -906,6 +907,7 @@ class Pagos extends Component {
                 Referencia: null,
                 FechaPago: initialDate,
                 PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+                descuento: data.descuento
             })
             initialDate = moment(initialDate).add(data.cantDias, 'days');
         }
