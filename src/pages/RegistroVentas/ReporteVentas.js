@@ -1011,7 +1011,7 @@ class ReporteVentas extends Component {
     }
 
     extractTiposPagos(tipoPagos) {
-        tipoPagos = tipoPagos.split(",")
+        tipoPagos = tipoPagos && tipoPagos.length ? tipoPagos.split(",") : ""
         const tipos = []
         for (let i = 0; i < tipoPagos.length; i += 2) {
             tipos.push({
