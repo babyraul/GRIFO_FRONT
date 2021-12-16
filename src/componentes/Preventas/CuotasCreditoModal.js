@@ -5,7 +5,8 @@ export class CuotasCreditoModal extends React.Component {
         super(props);
         this.state = {
             cantCuotas: 0,
-            cantDias: 0
+            cantDias: 0,
+            descuento: 0
         }
         this.onClickAceptar = this.onClickAceptar.bind(this);
     }
@@ -33,6 +34,15 @@ export class CuotasCreditoModal extends React.Component {
                         <input
                             onChange={(e) => this.setState({cantDias: e.target.value})}
                             type="number" min={1} max={999} className="form-control" id="cantDias"/>
+                    </div>
+                </div>
+
+                <div className="row">
+                    <div className="col-sm-12">
+                        <label htmlFor="cantDias">Retención %(Ej: 10)</label>
+                        <input
+                            onChange={(e) => this.setState({descuento: e.target.value})}
+                            type="number" min={1} className="form-control" id="retencion"/>
                     </div>
                 </div>
 
