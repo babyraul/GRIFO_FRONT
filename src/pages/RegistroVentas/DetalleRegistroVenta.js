@@ -131,7 +131,7 @@ class DetalleRegistroVenta extends Component {
             .catch(error => this.setState({error, isLoading: false}));
     }
 
-    getVentaJSX(venta) {
+    getVentaJSX(venta, descTotal) {
         if (venta) {
             return (
                 <div className="container mt-5 ml-5 mr-5">
@@ -243,13 +243,12 @@ class DetalleRegistroVenta extends Component {
                         />
                     </div>
                     <div className="form-group ml-5 mr-5">
-                        <label className="">Descuento</label>
+                        <label className="">Descuento total (items)</label>
                         <input
                             type="text"
                             name="Nombre"
                             value={
-                                venta.DescuentoTotal &&
-                                venta.DescuentoTotal.toLocaleString("en", {
+                                Number(descTotal).toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                 })
@@ -630,7 +629,7 @@ class DetalleRegistroVenta extends Component {
     }
 
     render() {
-
+        const descTotal = this.state.DetallesVenta.map(d => d.Descuento).reduce((a, b) => a + b, 0)
         return (
             <>
                 <div className="detalles__venta">
@@ -730,7 +729,7 @@ class DetalleRegistroVenta extends Component {
                             role="tabpanel"
                             aria-labelledby="pills-home-tab"
                         >
-                            <div>{this.getVentaJSX(this.state.Venta)}</div>
+                            <div>{this.getVentaJSX(this.state.Venta, descTotal)}</div>
                         </div>
                         <div
                             class="tab-pane fade"
