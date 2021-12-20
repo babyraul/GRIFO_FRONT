@@ -10,7 +10,7 @@ import {
     INAFECTA
 } from "../../Global";
 import {isNumber} from "../../helpers/utils";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import _ from "lodash";
 
@@ -293,11 +293,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 await this.actualizarMovimientoAlmacen();
         } else {
             const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";
-            swal({
-                title: 'Atención.!',
-                text: `No se puede ${r} el registro de Movimiento de Almacén, información incompleta o errónea...`,
-                icon: 'error'
-            })
+            notificarError(`No se puede ${r} el registro de Movimiento de Almacén, información incompleta o errónea...`)
         }
     }
 
@@ -352,20 +348,13 @@ class MovimientoAlmacenEditar extends React.Component {
                     await this.listaDetalleMovimientoAlmacen(rpta[0][0][0].estado)
                     await this.props.cambiarAccion('Editar');
 
-                    swal({
-                        title: 'Atención..!',
-                        text: `Movimiento de Almacen creado, registre su detalle...`,
-                        icon: 'success'
-                    })
+
+                    notificarMsg("Movimiento de Almacen creado, registre su detalle...")
 
                     await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
 
                 } else {
-                    swal({
-                        title: 'Atención..!',
-                        text: `Error al Crear registro Movimiento Almacén...`,
-                        icon: 'error'
-                    })
+                    notificarError("Error al Crear registro Movimiento Almacén...")
                 }
             } else
                 notificarError(rpta.respuesta)
@@ -408,18 +397,10 @@ class MovimientoAlmacenEditar extends React.Component {
 
             if (rpta.respuesta) // actualizó correctamente
             {
-                swal({
-                    title: 'Atención..!',
-                    text: `Se Actualizó correctamente el Movimiento de Almacèn...`,
-                    icon: 'success'
-                })
+                notificarMsg("Se Actualizó correctamente el Movimiento de Almacén...")
                 await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
             } else {
-                swal({
-                    title: 'Atención..!',
-                    text: `Error al Actualizar el Movimiento de Almacèn: ${rpta.msg}`,
-                    icon: 'error'
-                })
+                notificarError(`Error al Actualizar el Movimiento de Almacèn: ${rpta.msg}`)
             }
             this.props.onClose();
 
@@ -628,11 +609,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 if (rpta) {
                     this.setState({activeItems: true})
                     await this.listaDetalleMovimientoAlmacen();
-                    swal({
-                        title: 'Atención...! ',
-                        text: `Item eliminado correctamente...`,
-                        icon: 'success'
-                    })
+                    notificarMsg("Item eliminado correctamente...")
                 }
 
             }
@@ -649,18 +626,9 @@ class MovimientoAlmacenEditar extends React.Component {
         const prod = this.state.prod;
 
         if (!this.state.form.IdProducto || _.isNull(prod)) {
-            swal({
-                title: 'Atención...! ',
-                text: `Elija un Producto...`,
-                icon: 'error'
-            })
-
+            notificarError(`Elija un Producto...`)
         } else if (parseFloat(this.state.form.Cantidad) <= 0 || parseFloat(this.state.form.Precio) <= 0) {
-            swal({
-                title: 'Atención...! ',
-                text: `Verifique valores de Precio y Cantidad...`,
-                icon: 'error'
-            })
+            notificarError(`Verifique valores de Precio y Cantidad...`)
         } else {
 
             const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
@@ -699,17 +667,9 @@ class MovimientoAlmacenEditar extends React.Component {
                 if (rpta[0][0][0].estado === 'Insertado') {
                     this.setState({activeItems: true, prod: null})
                     await this.listaDetalleMovimientoAlmacen()
-                    swal({
-                        title: 'Atención...! ',
-                        text: `Item agregado con éxito...`,
-                        icon: 'success'
-                    })
+                    notificarMsg("Item agregado con éxito...")
                 } else if (rpta[0][0][0].estado === 'Duplicado') {
-                    swal({
-                        title: 'Atención...! ',
-                        text: `El item elegido ya está en lista...`,
-                        icon: 'error'
-                    })
+                    notificarError(`El item elegido ya está en lista...`)
                 }
             } else {
                 notificarError(rpta.msg)

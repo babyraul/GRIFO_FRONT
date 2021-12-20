@@ -150,7 +150,7 @@ class ProveedorNuevo extends React.Component {
 
     handleSubmit = async () => {
         // e.preventDefault();
-        debugger;
+
         this.crearProveedor();
     }
 
@@ -159,9 +159,6 @@ class ProveedorNuevo extends React.Component {
             FUNCION: CREA UN NUEVO PROVEEDOR
     * ******************************************************************/
     crearProveedor = async () => {
-
-        debugger;
-
         this.setState({loading: true, error: null});
         try {
             const config = {
@@ -190,11 +187,10 @@ class ProveedorNuevo extends React.Component {
                     Estado: this.state.form.Estado
                 })
             };
-            debugger;
+
             const response = await fetch(`/api/proveedores/add/`, config);
             const rpta = await response.json();
 
-            debugger;
 
             this.setState({
                 loading: false,
@@ -204,7 +200,6 @@ class ProveedorNuevo extends React.Component {
             // console.log(this.state.respuestaInsert);
             if (this.state.respuestaInsert != -1) // no es duplicado
             {
-                debugger
                 this.setState({
                     form: {
                         ...this.state.form,
@@ -254,7 +249,7 @@ class ProveedorNuevo extends React.Component {
                 this.setState({
                     form: {
                         ...this.state.form,
-                        Ruc: prov.RUC,
+                        Ruc: prov.ruc,
                         RazonSocial: prov.razon_social,
                         NombreComercial: prov.razon_social,
                         EstadoSunat: prov.estado === 'ACTIVO' ? 'Activo' : '',

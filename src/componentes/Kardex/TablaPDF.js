@@ -1,14 +1,12 @@
 import React from 'react';
 import "react-moment";
 import moment from "moment";
+import {decimalAdjust} from "../../Global";
 
 class TablaPDF extends React.Component {
     render() {
-        const kardex = this.props.data
-        const zero = Number(0).toLocaleString("en", {
-            minimumFractionDigits: 6,
-            maximumFractionDigits: 6
-        });
+        const {dataKardex} = this.props
+
         return (
             <React.Fragment>
                 <table id="tableKardex" className="table" hidden>
@@ -73,67 +71,40 @@ class TablaPDF extends React.Component {
                     </thead>
 
                     <tbody>
-                    {kardex.map((item, i) => {
+                    {dataKardex.items.map((item, i) => {
                         return (
                             <tr key={i}>
                                 <td>{moment(item.FechaEmision).format("DD/MM/YYYY")}</td>
-                                <td>{item.TipoDocumento}</td>
-                                <td>{item.Serie}</td>
-                                <td>{item.NumeroComprobante}</td>
+                                <td>{item.TipoDocumento || ""}</td>
+                                <td>{item.Serie || ""}</td>
+                                <td>{item.NumeroComprobante || ""}</td>
                                 <td>{item.TipoOperacion}</td>
                                 <td>
-                                    {isNaN(item.CantidadEntrada) ? zero : item.CantidadEntrada.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.isIn ? item.cantidad : 0}
                                 </td>
                                 <td>
-                                    {isNaN(item.CostoUnitarioEntrada) ? zero : item.CostoUnitarioEntrada.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.isIn ? decimalAdjust('floor', item.costoUnitario, -6) : 0}
                                 </td>
                                 <td>
-                                    {isNaN(item.CostoTotalEntrada) ? zero : item.CostoTotalEntrada.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.isIn ? decimalAdjust('floor', item.total, -6) : 0}
                                 </td>
                                 <td>
-                                    {isNaN(item.CantidadSalida) ? zero : item.CantidadSalida.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.isIn ? 0 : item.cantidad}
                                 </td>
                                 <td>
-                                    {isNaN(item.CostoUnitarioSalida) ? zero : item.CostoUnitarioSalida.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.isIn ? 0 : decimalAdjust('floor', item.costoUnitario, -6)}
                                 </td>
                                 <td>
-                                    {isNaN(item.CostoTotalSalida) ? zero : item.CostoTotalSalida.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.isIn ? 0 : decimalAdjust('floor', item.total, -6)}
                                 </td>
                                 <td>
-                                    {isNaN(item.CantidadSaldo) ? zero : item.CantidadSaldo.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {item.cantidadTotal}
                                 </td>
                                 <td>
-                                    {isNaN(item.CostoUnitarioSaldo) ? zero : item.CostoUnitarioSaldo.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {decimalAdjust('floor', item.costoUnitarioTotal, -6)}
                                 </td>
                                 <td>
-                                    {isNaN(item.CostoTotalSaldo) ? zero : item.CostoTotalSaldo.toLocaleString("en", {
-                                        minimumFractionDigits: 6,
-                                        maximumFractionDigits: 6
-                                    })}
+                                    {decimalAdjust('floor', item.costoTotal, -6)}
                                 </td>
                             </tr>
                         )
@@ -141,30 +112,18 @@ class TablaPDF extends React.Component {
                     <tr>
                         <th colSpan="5">TOTALES</th>
                         <td>
-                            {isNaN(this.props.TotalCantidadEntradas) ? zero : this.props.TotalCantidadEntradas.toLocaleString("en", {
-                                minimumFractionDigits: 6,
-                                maximumFractionDigits: 6
-                            })}
+                            {dataKardex.cantidadTotalEntradas}
                         </td>
                         <td></td>
                         <td>
-                            {isNaN(this.props.TotalCostoTotalEntradas) ? zero : this.props.TotalCostoTotalEntradas.toLocaleString("en", {
-                                minimumFractionDigits: 6,
-                                maximumFractionDigits: 6
-                            })}
+                            {decimalAdjust('floor', dataKardex.costoTotalEntradas || "0", -6)}
                         </td>
                         <td>
-                            {isNaN(this.props.TotalCantidadSalidas) ? zero : this.props.TotalCantidadSalidas.toLocaleString("en", {
-                                minimumFractionDigits: 6,
-                                maximumFractionDigits: 6
-                            })}
+                            {decimalAdjust('floor', dataKardex.cantidadTotalSalidas || "0", -6)}
                         </td>
                         <td></td>
                         <td>
-                            {isNaN(this.props.TotalCostoTotalSalidas) ? zero : this.props.TotalCostoTotalSalidas.toLocaleString("en", {
-                                minimumFractionDigits: 6,
-                                maximumFractionDigits: 6
-                            })}
+                            {decimalAdjust('floor', dataKardex.costoTotalSalidas || "0", -6)}
                         </td>
                         <td></td>
                         <td></td>
