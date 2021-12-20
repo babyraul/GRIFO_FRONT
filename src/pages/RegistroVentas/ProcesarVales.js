@@ -1213,7 +1213,8 @@ class ProcesarVales extends Component {
                 else if (header._estadoRegistroVentas !== true)
                     error = header._estadoRegistroVentas;
                 if (error) {
-                    swal("ERROR", error, "error");
+                    window.localStorage.removeItem('idPreVale')
+                    swal("ERROR", error, "error").then(() => window.location.reload());
                 } else {
                     const [{IdRegistroVenta}] = table_data;
 
@@ -1231,7 +1232,9 @@ class ProcesarVales extends Component {
             })
             .catch(error => {
                 console.log(error);
-            });
+                window.localStorage.clear()
+                window.location.reload()
+            })
     }
 
     async estadoPreVale(idPreVale) {
