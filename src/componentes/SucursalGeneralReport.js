@@ -12,13 +12,13 @@ export class SucursalGeneralReport extends Component {
         this.state = {
             payload: {},
             isLoading: false,
-            totales: {}
+            totales: []
         }
         this.fetchReport = this.fetchReport.bind(this)
     }
 
     fetchReport() {
-        const query = convertObjToQueryParams(this.payload)
+        const query = convertObjToQueryParams(this.state.payload)
         pfetch({
             fetch: {
                 url: `/api/ventas/general-sucursal?${query}`,
@@ -109,6 +109,25 @@ export class SucursalGeneralReport extends Component {
                                 className="btn btn-outline-primary">
                             {this.state.isLoading ? 'Cargando' : "Generar"}
                         </button>
+                    </div>
+                </div>
+
+                <div className="row mt-3">
+                    <div className="col-sm-12">
+                        <table className="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>Sucursal</th>
+                                <th>Total S./</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {this.state.totales.map((t, i) => <tr key={i}>
+                                <td>{t.nombre}</td>
+                                <td>{t.total}</td>
+                            </tr>)}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
