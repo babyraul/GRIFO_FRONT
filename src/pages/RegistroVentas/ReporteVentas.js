@@ -1148,6 +1148,15 @@ class ReporteVentas extends Component {
                         >
                             Por Sucursal
                         </button>
+                        <button
+                            type="button"
+                            className={"pagos__tipo--comprobante--item"}
+                            onClick={() => {
+                                this.props.history.push("/registrosventas/reportes/sucursales");
+                            }}
+                        >
+                            General de sucursales
+                        </button>
                     </div>
                 </div>
 
