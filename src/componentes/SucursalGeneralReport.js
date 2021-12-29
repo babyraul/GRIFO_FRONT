@@ -12,7 +12,8 @@ export class SucursalGeneralReport extends Component {
         this.state = {
             payload: {},
             isLoading: false,
-            totales: []
+            totales: [],
+            msg: null
         }
         this.fetchReport = this.fetchReport.bind(this)
     }
@@ -24,8 +25,8 @@ export class SucursalGeneralReport extends Component {
                 url: `/api/ventas/general-sucursal?${query}`,
                 headers: defaultGetHeaders(),
             },
-            before: () => this.setState({isLoading: true}),
-            then: (d) => this.setState({totales: d}),
+            before: () => this.setState({isLoading: true, msg: null}),
+            then: (d) => this.setState({totales: d, msg: d && d.length ? null : "No se han encontrado resultados."}),
             formErrors: (d) => notificarError(d.msg),
             catch: () => notificarError("No se pudo extraer el reporte"),
             finally: () => this.setState({isLoading: false})
@@ -104,11 +105,14 @@ export class SucursalGeneralReport extends Component {
                     </div>
                 </div>
                 <div className="row mt-3">
-                    <div className="col-sm">
+                    <div className="col-sm-auto">
                         <button onClick={this.fetchReport} disabled={this.state.isLoading}
                                 className="btn btn-outline-primary">
                             {this.state.isLoading ? 'Cargando' : "Generar"}
                         </button>
+                    </div>
+                    <div className="col-sm-auto">
+                        {this.state.msg ? this.state.msg : null}
                     </div>
                 </div>
 
