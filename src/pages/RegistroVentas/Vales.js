@@ -34,6 +34,7 @@ class Vales extends Component {
         this.fetchHasPerm = this.fetchHasPerm.bind(this);
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
         this.reCalculateVales = this.reCalculateVales.bind(this)
+        this.goToPreventa = this.goToPreventa.bind(this)
     }
 
     onChangeCliente(test) {
@@ -199,6 +200,10 @@ class Vales extends Component {
         })
     }
 
+    goToPreventa(idPreventa) {
+        this.props.history.push(`/pre-invoice/add/${idPreventa}`)
+    }
+
     render() {
         const styleCalendar = {
             border: "0.5px solid #acacac",
@@ -264,6 +269,7 @@ class Vales extends Component {
                     </div>
                 ) : <ValesUI
                     {...this.state}
+                    goToPreventa={this.goToPreventa}
                     history={this.props.history}
                     onSelectAllVales={this.onSelectAllVales}
                     handleVerVale={this.handleVerVale}
