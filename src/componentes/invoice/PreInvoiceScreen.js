@@ -9,7 +9,8 @@ export default class PreInvoiceScreen extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            conf: null
+            conf: null,
+            preventaId: !_.isNaN(Number(props.match.params.id)) ? props.match.params.id : null
         }
     }
 
@@ -40,7 +41,7 @@ export default class PreInvoiceScreen extends React.Component {
 
         return (
             <div className="preventa__container">
-                <PreInvoiceForm conf={this.state.conf} onSuccessAdd={(v) => {
+                <PreInvoiceForm preventaId={this.state.preventaId} conf={this.state.conf} onSuccessAdd={(v) => {
                     notificarMsg("Se ha realizado con éxito")
                     this.props.history.push(`/pagos/${v.IdPreventa}`)
                 }}/>

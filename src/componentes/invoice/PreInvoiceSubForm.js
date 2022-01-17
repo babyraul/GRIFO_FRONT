@@ -6,7 +6,7 @@ import ProductPicker from "./ProductPicker";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
-import {BOLETA, calcTotal, FACTURA, NUMBER_KEYS} from "../../Global";
+import {BOLETA, calcTotal, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -40,6 +40,31 @@ export default class PreInvoiceSubForm extends React.Component {
         this.onChangeAfectFree = this.onChangeAfectFree.bind(this)
         this.onChangeTotal = this.onChangeTotal.bind(this)
         this.onSelectPrice = this.onSelectPrice.bind(this)
+    }
+
+    componentDidMount() {
+        if (this.props.preventaId)
+            this.fetchPreventa(this.props.preventaId)
+    }
+
+    fetchPreventa(id) {
+        fetch(`/api/gestionPreventas/detallepreventa/${id}`)
+            .then(async res => {
+                return [await res.json(), res.status]
+            })
+            .then(d => {
+                const [data, status] = d
+                if (status === 200) {
+                    this.updateState(data.respuesta.map(d => {
+                        return {
+                            ...d,
+                            oldPrecios: [],
+                            oldCants: [],
+                            PrecioCosto: d.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO).Precio
+                        }
+                    }))
+                }
+            })
     }
 
     onSecretKeyPress(e, item) {
