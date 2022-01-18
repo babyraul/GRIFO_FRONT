@@ -12,6 +12,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
+    const hasRetencion = Number(Venta.retencion) > 0
 
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
@@ -201,6 +202,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
+    if (hasRetencion) totalesTitle.push("IMP. NETO: " + `${Venta.Simbolo}`)
 
 
     // if (Venta.IdTipoDocumentoSunat !== VALE) {
@@ -235,7 +237,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
-    let vuelto
+    const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
+    const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
+
+    let vuelto;
     if (Venta.Vuelto > 0) {
         if (Venta.Redondeo > 0)
             vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
@@ -252,6 +257,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
     if (Venta.Vuelto > 0) totales.push(vuelto)
     if (showExtraInfo) totales.push(TotalRedondeo)
+    if (hasRetencion > 0) totales.push(importeNeto)
 
     // if (Venta.IdTipoDocumentoSunat !== VALE) {
 
@@ -306,9 +312,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     doc.setDrawColor(0, 0, 0);
     doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
+    Venta.Observacion = (Venta.Observacion ? Venta.Observacion : "") + (hasRetencion ? `-RETENCIÓN EN CUOTAS DEL ${Venta.retencion} %` : "")
     const tmpObs = Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n${Venta.Observacion ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
+    (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n${Venta.Observacion && Venta.Observacion.length ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let QR = await QRCode.toDataURL(
