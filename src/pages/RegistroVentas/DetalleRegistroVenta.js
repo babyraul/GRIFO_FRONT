@@ -9,7 +9,6 @@ import matchSorter from "match-sorter";
 import "react-moment";
 import moment from "moment";
 import {BotonCancelar2} from "../../componentes/Plantillas/Botones";
-import {BotonLetras} from "../../componentes/Plantillas/Botones";
 
 class DetalleRegistroVenta extends Component {
     constructor(props) {
@@ -672,6 +671,15 @@ class DetalleRegistroVenta extends Component {
                             title="Haz click para imprimir"
                         >
                             Imprimir Ticket {<i className="fas fa-print"></i>}
+                        </button>
+                        <button
+                            className="btn btn-outline-secondary ml-1 mr-1"
+                            onClick={e => {
+                                e.preventDefault()
+                                this.props.history.push(`/pre-invoice/add/${this.state.Venta.IdProceso}`)
+                            }}
+                        >
+                            Cargar como preventa
                         </button>
                     </div>
 

@@ -221,7 +221,7 @@ const ValesUI = props => {
 
                                                 {props.hasEditPerm ? (
                                                     f.original.Estado === 'PENDIENTE' && f.original.showCheck ? (
-                                                        <div className="btn btn-outline-dark">
+                                                        <div className="btn">
                                                             <input className={"mr-1"} type="checkbox"
                                                                    checked={f.original.isChecked}
                                                                    onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
@@ -229,6 +229,13 @@ const ValesUI = props => {
                                                     ) : null
                                                 ) : null}
 
+
+                                                <button onClick={(e) => {
+                                                    e.preventDefault()
+                                                    props.goToPreventa(f.original.IdPreventa)
+                                                }} className="btn btn-light">
+                                                    <i className="fas fa-clone"/>
+                                                </button>
 
                                                 <button
                                                     className="boton__outline-pequeno--c ml-1"

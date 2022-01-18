@@ -2,7 +2,7 @@ import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
 import {calcularTotales, decimalAdjust} from "../../Global";
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
-import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
 import $ from 'jquery';
 
@@ -123,7 +123,7 @@ export default class PreInvoiceForm extends React.Component {
         return (
             <>
                 <div className="preventa">
-                    <PreInvoiceSubForm onChange={this.onChangeSubForm} conf={conf}/>
+                    <PreInvoiceSubForm preventaId={this.props.preventaId} onChange={this.onChangeSubForm} conf={conf}/>
                 </div>
 
                 <div className="totals__container">

@@ -280,7 +280,7 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
-                        <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
+                        <RouterConLogin path="/pre-invoice/add/:id?" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/jobs/add" component={JobScreen}/>
 
