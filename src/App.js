@@ -133,6 +133,7 @@ import NotFound404 from "./componentes/NotFound404";
 import JobScreen from "./componentes/Jobs/JobScreen";
 import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
+import PriceConsulter from "./componentes/PriceConsulter";
 import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
 
 
@@ -293,6 +294,8 @@ function App() {
                         <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}/>
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
+
+                        <RouterConLogin path="/price-consulter" component={PriceConsulter}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>
