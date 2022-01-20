@@ -4,6 +4,7 @@ import {defaultGetHeaders, pfetch} from "../helpers/wrappers";
 import moment from "moment";
 import {convertObjToQueryParams} from "../helpers/utils";
 import {notificarError} from "./Almacenes/AlmacenNotify";
+import {decimalAdjust} from "../Global";
 
 export class SucursalGeneralReport extends Component {
 
@@ -26,7 +27,10 @@ export class SucursalGeneralReport extends Component {
                 headers: defaultGetHeaders(),
             },
             before: () => this.setState({isLoading: true, msg: null}),
-            then: (d) => this.setState({totales: d, msg: d && d.length ? null : "No se han encontrado resultados."}),
+            then: (d) => {
+                d = d.filter(x => x.sucursal !== "-")
+                this.setState({totales: d, msg: d && d.length ? null : "No se han encontrado resultados."})
+            },
             formErrors: (d) => notificarError(d.msg),
             catch: () => notificarError("No se pudo extraer el reporte"),
             finally: () => this.setState({isLoading: false})
@@ -41,7 +45,7 @@ export class SucursalGeneralReport extends Component {
                         <button onClick={() => this.props.history.goBack()} className="btn btn-link">Regresar</button>
                     </div>
                     <div className="col-sm-auto">
-                        <h3>Reporte de totales por sucursal - aceptadas</h3>
+                        <h3>Reporte de totales por sucursal</h3>
                     </div>
                 </div>
                 <div className="row mt-3">
@@ -93,7 +97,7 @@ export class SucursalGeneralReport extends Component {
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm">
-                        <SucursalPicker showDefaultOption={false} multiple={true}
+                        <SucursalPicker selectAll={true} showDefaultOption={false} multiple={true}
                                         onChangeSucursal={e => this.setState((state) => {
                                             return {
                                                 payload: {
@@ -122,13 +126,19 @@ export class SucursalGeneralReport extends Component {
                             <thead>
                             <tr>
                                 <th>Sucursal</th>
-                                <th>Total S./</th>
+                                <th>Total aceptados S./</th>
+                                <th>Total anulados S./</th>
+                                <th>Total pagado S./</th>
+                                <th>Total redondeo S./</th>
                             </tr>
                             </thead>
                             <tbody>
                             {this.state.totales.map((t, i) => <tr key={i}>
-                                <td>{t.nombre}</td>
-                                <td>{t.total}</td>
+                                <td>{t.sucursal}</td>
+                                <td>{decimalAdjust('floor', t.totalAceptados, -6)}</td>
+                                <td>{decimalAdjust('floor', t.totalAnulados, -6)}</td>
+                                <td>{decimalAdjust('floor', t.totalPagados, -6)}</td>
+                                <td>{decimalAdjust('floor', t.totalRedondeos, -6)}</td>
                             </tr>)}
                             </tbody>
                         </table>

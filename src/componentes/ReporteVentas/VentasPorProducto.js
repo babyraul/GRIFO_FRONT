@@ -136,7 +136,7 @@ class VentasPorProducto extends React.Component {
                         items: items.items.map(i => {
                             i['PrecioVenta'] = i.Precio
                             i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * 1.18;
-                            i['totalUtilidad'] = Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
+                            i['totalUtilidad'] = Boolean(i.esFree) ? 0 : Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
                             i['Total'] = Number((i.Cantidad * i.PrecioVenta) - i.descItems).toFixed(6)
                             return i;
                         })
@@ -701,6 +701,16 @@ class VentasPorProducto extends React.Component {
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["descItems"]}),
                                                 filterAll: true
+                                            },
+                                            {
+                                                Header: "¿Es Gratuito?",
+                                                id: "esFree",
+                                                width: 80,
+                                                filterable: false,
+                                                accessor: d => d.esFree ? "Sí" : "No",
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {keys: ["esFree"]}),
+                                                filterAll: false
                                             },
                                         ]
                                     }
