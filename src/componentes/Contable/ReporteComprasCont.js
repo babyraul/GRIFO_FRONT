@@ -1,7 +1,7 @@
 import React from "react";
 import TableToExcel from "@linways/table-to-excel";
 import FiltroReportDocSunat from "../ReporteDocSunat/FiltroReportDocSunat";
-import {convertObjToQueryParams} from "../../helpers/utils";
+import {convertObjToQueryParams, formatCorrelativo} from "../../helpers/utils";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import {isValidDate} from "../../helpers/validators";
@@ -306,7 +306,7 @@ export default class ReporteComprasCont extends React.Component {
 
                             </td>
                             <td>
-                                {c.correlativo}
+                                {formatCorrelativo(c.correlativo)}
                             </td>
                             <td>
                                 {c.rucProveedor ? c.tipoDocProveedor : ""}

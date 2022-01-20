@@ -10,50 +10,45 @@ import moment from "moment";
 class TablaStockInicial extends React.Component {
 
     render() {
+        const {data, table, onFetchData} = this.props
+
         return (
             <ReactTable
-                data={this.props.data}
-                filterable
-                defaultFilterMethod={(filter, row) =>
-                    String(row[filter.id]) === filter.value
-                }
+                data={data}
+                pages={table.pages}
+                loading={table.isLoading}
+                manual={true}
+                filterable={true}
+                sortable={true}
+                onFetchData={(state, instance) => onFetchData(state, instance)}
                 columns={[
                     {
                         Header: "Código",
                         id: "Codigo",
-                        // accessor: "Codigo",
                         headerClassName: "",
                         width: 100,
                         accessor: d => d.Codigo,
-                        filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, {keys: ["Codigo"]}),
-                        filterAll: true
                     },
                     {
                         Header: "Nombre",
                         id: "Nombre",
-                        // accessor: "Nombre",
                         headerClassName: "",
                         width: 300,
                         accessor: d => d.Nombre,
-                        filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, {keys: ["Nombre"]}),
-                        filterAll: true
                     },
                     {
                         Header: "Precio Costo con IGV",
                         id: "Precio",
-                        // accessor: "Precio",
                         headerClassName: "",
                         width: 200,
                         accessor: d => d.Precio,
-                        Cell: this.props.renderEditable
+                        Cell: this.props.renderEditable,
+                        filterable: false,
                     },
                     {
                         filterable: false,
                         Header: "Cantidad",
                         id: "Stock",
-                        // accessor: "Stock",
                         headerClassName: "",
                         width: 100,
                         accessor: d => d.Stock,
@@ -83,18 +78,15 @@ class TablaStockInicial extends React.Component {
                         }
                     }
                 ]}
-                defaultPageSize={50}
-                //pageSize={10}
-                className="-striped -highlight"
-                // Text de paginación
+                defaultPageSize={10}
                 previousText="Anterior"
                 nextText="Siguiente"
-                loadingText="Cargando..."
                 noDataText="No se encontraron registros"
-                pageText="Página"
+                loadingText="Cargando..."
                 ofText="de"
                 rowsText="filas"
-                pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                pageText="Página"
+                pageSizeOptions={[10, 20, 25, 50, 100]}
             />
         )
     }

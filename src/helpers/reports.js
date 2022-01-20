@@ -82,7 +82,7 @@ export function getConfExcelForDocReport(data) {
                         value: row.fechaPago ? moment(row.fechaPago).format('DD-MM-YYYY') : "",
                     },
                     {
-                        value: `0${row.codigo}`,
+                        value: `${row.codigo}`,
                     },
                     {
                         value: row.serie || "",

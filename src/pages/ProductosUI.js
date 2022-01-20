@@ -26,6 +26,10 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 80}
                 },
                 {
+                    title: "Código de barras",
+                    width: {wpx: 80}
+                },
+                {
                     title: "Nombre",
                     width: {wpx: 250}
                 },
@@ -87,6 +91,12 @@ function getDataExportExcel(dataSet) {
                 return [
                     {
                         value: row.codigo,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.CodigoBarra || "",
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }

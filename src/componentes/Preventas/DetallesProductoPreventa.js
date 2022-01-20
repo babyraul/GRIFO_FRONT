@@ -112,7 +112,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     step="1"
                                                     min="1"
                                                     name="Cantidad"
-                                                    value={extractTwoDecimalsForNumber(det.Cantidad, 6)}
+                                                    value={det.Cantidad}
                                                     className="inputCantidadDet"
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}
                                                     onBlur={e => this.props.onBlurInputCantidad(e, det)}
@@ -130,7 +130,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         style={{backgroundColor: "#01a59c", color: "white"}}
                                                         step="1"
                                                         min="0"
-                                                        value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                        value={det.PrecioVenta}
                                                         onChange={e => this.props.InputPrecioVentaChange(e, det)}
                                                         name="PrecioVenta"
                                                         className="inputPrecioVentaDet"
@@ -149,7 +149,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         step="1"
                                                         min="0"
                                                         disabled={true}
-                                                        value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                        value={det.PrecioVenta}
                                                         name="PrecioVenta"
                                                         className="inputPrecioVentaDet"
                                                     />

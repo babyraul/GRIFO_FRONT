@@ -127,7 +127,7 @@ export default function defaultTemplate(Estilos, props, {logoUrl, relDocs}) {
                                         </View>
                                         <View style={[Estilos.tableCol, {width: "12%"}]}>
                                             <Text
-                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{numberFormat(item.TotalGravada, 2, 3, ',', '.')}</Text>
+                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{numberFormat(item.Cantidad * item.PrecioConIGV, 2, 3, ',', '.')}</Text>
                                         </View>
                                     </View>
                                 )

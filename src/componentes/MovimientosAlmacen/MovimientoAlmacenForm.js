@@ -137,7 +137,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <label htmlFor="IdTipoDocumentoSunat">Documento Asociado</label>
                                     <select className="selectpicker form-control"
                                             id="IdTipoDocumentoSunat"
-                                            value={this.props.form.IdTipoDocumentoSunat}
+                                            value={this.props.form.IdTipoDocumentoSunat || ""}
                                             onChange={this.props.handleChangeTipoDocumentoSunat}
                                     >
                                         {this.props.dataTipoDocumentoSunat.map(item => {
@@ -201,7 +201,7 @@ class MovimientoAlmacenForm extends React.Component {
                                                        className="form-control"
                                                        onChange={this.props.handleChangeForm}
                                                        type="text"
-                                                       value={this.props.form.NroOrdenCompra}
+                                                       value={this.props.form.NroOrdenCompra || ""}
                                                        disabled
                                                 />
                                                 <div className="form-group-append mb-3">
@@ -226,7 +226,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <label htmlFor="IdTipoTransaccionAlmacen">Proveedor</label>
                                     <select className="selectpicker form-control"
                                             id="IdProveedor"
-                                            value={this.props.form.IdProveedor}
+                                            value={this.props.form.IdProveedor || ""}
                                             onChange={this.props.handleChangeProveedor}
                                     >
                                         <option
@@ -272,7 +272,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <textarea type="text"
                                               name="Glosa"
                                               className="form-control"
-                                              value={this.props.form.Glosa}
+                                              value={this.props.form.Glosa || ""}
                                               onChange={this.props.handleChangeForm}
                                     />
                                 </div>
