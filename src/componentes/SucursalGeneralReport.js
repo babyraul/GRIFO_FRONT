@@ -45,7 +45,7 @@ export class SucursalGeneralReport extends Component {
                         <button onClick={() => this.props.history.goBack()} className="btn btn-link">Regresar</button>
                     </div>
                     <div className="col-sm-auto">
-                        <h3>Reporte de totales por sucursal - aceptadas</h3>
+                        <h3>Reporte de totales por sucursal</h3>
                     </div>
                 </div>
                 <div className="row mt-3">
