@@ -251,6 +251,7 @@ function RptNC(props) {
     const moneda = props.cabnc.SimboloMoneda;
     const logoUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabnc.RucEmpresa}/Img/logo_${props.cabnc.RucEmpresa}.${props.extImg}`;
     const relDocs = JSON.parse(props.cabnc.relDocs)
+    const tipo = props.cabnc.Tipo === "ND" ? "Nota de Débito" : "Nota de Crédito"
 
     if (Object.keys(note).length)
         return (
@@ -263,7 +264,7 @@ function RptNC(props) {
                         </View>
                         <View style={Estilos.emp_info}>
                             <Text
-                                style={Estilos.emp_info_title}>{`Nota de Crédito N° ${props.cabnc.SerieCD}-${props.cabnc.NumeroCD}`}</Text>
+                                style={Estilos.emp_info_title}>{`${tipo} N° ${props.cabnc.SerieCD}-${props.cabnc.NumeroCD}`}</Text>
                             <Text
                                 style={Estilos.emp_info_detalle}>{`Principal:  ${props.cabnc.NombreEmpresa} :: ${props.cabnc.DireccionEmpresa}`}</Text>
                             <Text
