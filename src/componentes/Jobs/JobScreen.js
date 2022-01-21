@@ -1,6 +1,7 @@
 import React from "react";
 import UpdateCostJobForm from "./UpdateCostJobForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import {decimalAdjust} from "../../Global";
 
 let _isMounted = false
 
@@ -34,7 +35,19 @@ export default class JobScreen extends React.Component {
         const tmpPayload = JSON.parse(JSON.stringify(payload))
         tmpPayload.fechaInicio = `${tmpPayload.fechaInicio} ${tmpPayload.horaInicio}`
         tmpPayload.fechaFin = `${tmpPayload.fechaFin} ${tmpPayload.horaFin}`;
-        (tmpPayload.items || []).forEach(i => delete i.precios);
+        tmpPayload.items = tmpPayload.items && tmpPayload.items.length ? tmpPayload.items.map(i => {
+            const precioMenorFinal = Boolean(i.afectacionFree) ? i.precioMenorFinal : i.precioMenorFinal / 1.18
+            const precioMayorFinal = Boolean(i.afectacionFree) ? i.precioMayorFinal : i.precioMayorFinal / 1.18
+            return {
+                ...i,
+                precioMenorFinal: decimalAdjust("floor", precioMenorFinal, -6),
+                precioMayorFinal: decimalAdjust("floor", precioMayorFinal, -6)
+            }
+        }) : []
+        tmpPayload.items.forEach(i => {
+            delete i.precios
+        });
+
         this.setState({isLoading: true})
         fetch('/api/jobs/add', {
             method: "POST",

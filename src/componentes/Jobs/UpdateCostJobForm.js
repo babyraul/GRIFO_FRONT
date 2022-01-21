@@ -1,6 +1,6 @@
 import React from "react";
 import PresentacionPicker from "../PresentacionePicker";
-import {PRECIO_MAYOR, PRECIO_MENOR} from "../../Global";
+import {decimalAdjust, PRECIO_MAYOR, PRECIO_MENOR} from "../../Global";
 
 
 export default class UpdateCostJobForm extends React.Component {
@@ -71,7 +71,9 @@ export default class UpdateCostJobForm extends React.Component {
 
                     idPrecioMayor: precioMayor.IdPrecio,
                     precioMayorInicial: precioMayor.normalPrice,
-                    precioMayorFinal: 0
+                    precioMayorFinal: 0,
+
+                    afectacionFree: payload.selectedProd.afectacionFree
                 })
                 return {
                     payload: {
@@ -200,10 +202,10 @@ export default class UpdateCostJobForm extends React.Component {
                             <tr>
                                 <th>#</th>
                                 <th>Nombre</th>
-                                <th>Precio menor inicial (SIN IGV)</th>
-                                <th>Precio menor final (SIN IGV)</th>
-                                <th>Precio mayor inicial (SIN IGV)</th>
-                                <th>Precio mayor final (SIN IGV)</th>
+                                <th>Precio menor inicial (sin IGV)</th>
+                                <th>Precio menor final (con IGV)</th>
+                                <th>Precio mayor inicial (sin IGV)</th>
+                                <th>Precio mayor final (con IGV)</th>
                                 <th>Quitar</th>
                             </tr>
                             </thead>
