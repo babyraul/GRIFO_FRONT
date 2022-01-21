@@ -10,7 +10,7 @@ import {
 import {numberFormat} from "../../helpers/funcionesGlobales";
 
 export default function defaultTemplate(Estilos, props, {logoUrl, relDocs}) {
-
+    const tipo = props.cabnc.Tipo === "ND" ? "Nota de Débito" : "Nota de Crédito"
     const moneda = props.cabnc.SimboloMoneda;
 
     return <Document>
@@ -22,7 +22,7 @@ export default function defaultTemplate(Estilos, props, {logoUrl, relDocs}) {
                 </View>
                 <View style={Estilos.emp_info}>
                     <Text
-                        style={Estilos.emp_info_title}>{`Nota de Crédito N° ${props.cabnc.SerieCD}-${props.cabnc.NumeroCD}`}</Text>
+                        style={Estilos.emp_info_title}>{`${tipo} N° ${props.cabnc.SerieCD}-${props.cabnc.NumeroCD}`}</Text>
                     <Text
                         style={Estilos.emp_info_detalle}>{`Principal:  ${props.cabnc.NombreEmpresa} :: ${props.cabnc.DireccionEmpresa}`}</Text>
                     <Text
@@ -30,13 +30,12 @@ export default function defaultTemplate(Estilos, props, {logoUrl, relDocs}) {
                 </View>
             </View>
             <View style={Estilos.body}>
-                {/* <View style={{marginTop:5}}><Text>Datos de la Nota de Crédito:</Text></View> */}
                 <View style={Estilos.body_prov}>
                     <View style={Estilos.body_prov_info}>
                         <View style={Estilos.body_prov_info_c1}>
                             <Text style={Estilos.cell_etiqueta}>Fecha de Emisión:</Text>
                             <Text style={Estilos.cell}>{props.cabnc.FechaEmision}</Text>
-                            <Text style={Estilos.cell_etiqueta}>Tipo Nota de Crédito:</Text>
+                            <Text style={Estilos.cell_etiqueta}>Tipo {tipo}:</Text>
                             <Text style={Estilos.cell}>{props.cabnc.DescripcionTipoNCD}</Text>
                         </View>
                         <View style={Estilos.body_prov_info_c2}>
@@ -50,7 +49,7 @@ export default function defaultTemplate(Estilos, props, {logoUrl, relDocs}) {
                             alignContent: 'center',
                             fontSize: 11
                         }]}>{`${props.cabnc.RucEmpresa}`}</Text>
-                        <Text style={[Estilos.cell, {alignContent: 'center'}]}>{`Nota de Crédito:`}</Text>
+                        <Text style={[Estilos.cell, {alignContent: 'center'}]}>{`${tipo}:`}</Text>
                         <Text
                             style={[Estilos.cell, {alignContent: 'center'}]}>{`${props.cabnc.SerieCD}-${props.cabnc.NumeroCD}`}</Text>
                     </View>
@@ -73,7 +72,7 @@ export default function defaultTemplate(Estilos, props, {logoUrl, relDocs}) {
                         </View>
                     </View>
                 </View>
-                <View style={{marginTop: 5}}><Text>Detalle de la Nota de Crédito</Text></View>
+                <View style={{marginTop: 5}}><Text>Detalle de la {tipo}</Text></View>
                 <View style={Estilos.body_detalle}>
                     <View style={Estilos.table}>
                         <View style={Estilos.tableRow}>
