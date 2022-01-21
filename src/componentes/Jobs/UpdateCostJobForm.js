@@ -1,5 +1,6 @@
 import React from "react";
 import PresentacionPicker from "../PresentacionePicker";
+import {PRECIO_MAYOR, PRECIO_MENOR} from "../../Global";
 
 
 export default class UpdateCostJobForm extends React.Component {
@@ -9,6 +10,7 @@ export default class UpdateCostJobForm extends React.Component {
         this.state = {
             payload: {},
         }
+        this.acceptedPrices = [{id: PRECIO_MAYOR, label: "Precio mayor"}, {id: PRECIO_MENOR, label: "Precio menor"}]
         this.onChangePrecio = this.onChangePrecio.bind(this)
         this.onDeleteProd = this.onDeleteProd.bind(this)
         this.onGuardar = this.onGuardar.bind(this)
@@ -17,10 +19,11 @@ export default class UpdateCostJobForm extends React.Component {
 
     onChangePrecio(e) {
         const idProd = e.target.getAttribute('data-id-prod')
+        const priceAttr = e.target.getAttribute("name")
         const items = [...this.state.payload.items]
         const item = items.find(x => String(x.idPresentacion) === String(idProd))
         if (item) {
-            item.precioFinal = e.target.value
+            item[priceAttr] = e.target.value
             this.setState((state, props) => {
                 return {
                     payload: {
@@ -55,13 +58,20 @@ export default class UpdateCostJobForm extends React.Component {
             const items = payload.items || []
             const founded = items.find(i => String(i.idPresentacion) === String(payload.selectedProd.IdPresentacion))
             if (!founded) {
+                const precioMenor = payload.selectedProd.precios.find(p => p.IdPrecioPlantilla === PRECIO_MENOR)
+                const precioMayor = payload.selectedProd.precios.find(p => p.IdPrecioPlantilla === PRECIO_MAYOR)
+
                 items.push({
                     label: payload.selectedProd.label,
-                    precios: payload.selectedProd.precios,
                     idPresentacion: payload.selectedProd.IdPresentacion,
-                    idPrecio: payload.selectedProd.precios[0].IdPrecio,
-                    precioInicial: payload.selectedProd.precios[0].normalPrice,
-                    precioFinal: 0
+
+                    idPrecioMenor: precioMenor.IdPrecio,
+                    precioMenorInicial: precioMenor.normalPrice,
+                    precioMenorFinal: 0,
+
+                    idPrecioMayor: precioMayor.IdPrecio,
+                    precioMayorInicial: precioMayor.normalPrice,
+                    precioMayorFinal: 0
                 })
                 return {
                     payload: {
@@ -183,8 +193,6 @@ export default class UpdateCostJobForm extends React.Component {
                     </div>
                 </div>
 
-
-
                 <div className="row">
                     <div className="col-sm">
                         <table className="table table-hover">
@@ -192,8 +200,10 @@ export default class UpdateCostJobForm extends React.Component {
                             <tr>
                                 <th>#</th>
                                 <th>Nombre</th>
-                                <th>Precio inicial (SIN IGV)</th>
-                                <th>Precio final (SIN IGV)</th>
+                                <th>Precio menor inicial (SIN IGV)</th>
+                                <th>Precio menor final (SIN IGV)</th>
+                                <th>Precio mayor inicial (SIN IGV)</th>
+                                <th>Precio mayor final (SIN IGV)</th>
                                 <th>Quitar</th>
                             </tr>
                             </thead>
@@ -202,11 +212,22 @@ export default class UpdateCostJobForm extends React.Component {
                                 <td>{i + 1}</td>
                                 <td>{d.label}</td>
                                 <td>
-                                    {d.precios[0].normalPrice}
+                                    {d.precioMenorInicial} ->
                                 </td>
                                 <td>
-                                    <input onChange={this.onChangePrecio} data-id-prod={d.idPresentacion} type="number"
-                                           value={d.precioFinal} className="form-control"/>
+                                    <input onChange={this.onChangePrecio} data-id-prod={d.idPresentacion}
+                                           type="number"
+                                           name="precioMenorFinal"
+                                           value={d.precioMenorFinal} className="form-control"/>
+                                </td>
+                                <td>
+                                    {d.precioMayorInicial} ->
+                                </td>
+                                <td>
+                                    <input onChange={this.onChangePrecio} data-id-prod={d.idPresentacion}
+                                           type="number"
+                                           name="precioMayorFinal"
+                                           value={d.precioMayorFinal} className="form-control"/>
                                 </td>
                                 <td>
                                     <button
