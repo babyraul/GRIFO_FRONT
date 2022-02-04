@@ -21,7 +21,7 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 100}
                 },
                 {
-                    title: "Nro. Comp",
+                    title: "NRO. COMP",
                     width: {wpx: 100}
                 },
                 {
