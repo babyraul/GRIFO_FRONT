@@ -19,7 +19,12 @@ export default class PresentacionPicker extends React.Component {
                 .then(r => r.json())
                 .then(prod => {
                     resolve(prod.map(d => {
-                        return {...d, label: d.descripcion, value: d.IdPresentacion}
+                        return {
+                            ...d,
+                            label: d.descripcion,
+                            value: d.IdPresentacion,
+                            afectacionFree: Number(d.afectacionFree)
+                        }
                     }))
                 }).catch(reject)
                 .finally(() => this.setState({isLoading: false}))

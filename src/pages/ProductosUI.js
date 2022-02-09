@@ -34,6 +34,10 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 250}
                 },
                 {
+                    title: "Stock Sunat",
+                    width: {wpx: 80}
+                },
+                {
                     title: "Precio Costo sin IGV",
                     width: {wpx: 120}
                 },
@@ -77,14 +81,11 @@ function getDataExportExcel(dataSet) {
                     title: "Existencia",
                     width: {wpx: 250}
                 },
-                {
-                    title: "Stock Sunat",
-                    width: {wpx: 80}
-                },
+
                 {
                     title: "Stock",
                     width: {wpx: 80}
-                }
+                },
             ],
 
             data: dataSet.map(row => {
@@ -103,6 +104,12 @@ function getDataExportExcel(dataSet) {
                     },
                     {
                         value: row.nombre,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.StockDisponibleConComprobante,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -192,12 +199,6 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.StockDisponibleConComprobante,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
                         value: row.StockDisponibleSinComprobante,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -265,7 +266,7 @@ class ProductosUI extends React.Component {
                     <div className="ProcesarBotones">
                         <LinkButton to="/productos/new" className="boton__verdeClaro mr-2"
                                     title="Añadir Nuevo Producto">
-                            <i className="fas fa-plus"></i>
+                            <i className="fas fa-plus"/>
                         </LinkButton>
 
                         <button
@@ -274,7 +275,7 @@ class ProductosUI extends React.Component {
                             disabled={this.state.isLoading}
                             onClick={this.generarReporte}
                         >
-                            <i className="fas fa-file-excel"></i>
+                            <i className="fas fa-file-excel"/>
                         </button>
 
                         {this.state.dataProds.length ? (
@@ -364,6 +365,37 @@ class ProductosUI extends React.Component {
                                         filterAll: true
                                     },
                                     {
+                                        Header: "Stock Sunat",
+                                        id: "StockDisponibleConComprobante",
+                                        accessor: d => d.StockDisponibleConComprobante,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["StockDisponibleConComprobante"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "P. Costo con IGV",
+                                        id: "PrecioCostoConIgv",
+                                        width: 90,
+                                        accessor: d => d.PrecioCostoConIgv.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        }),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["PrecioCostoConIgv"]
+                                            }),
+                                        filterAll: true,
+                                        getProps: (state, rowInfo, column) => {
+                                            return {
+                                                style: {
+                                                    textAlign: "right"
+                                                }
+                                            };
+                                        }
+                                    },
+                                    {
                                         Header: "P. Menor con IGV", //Con IGV
                                         id: "PrecioConIgv",
                                         width: 150,
@@ -406,27 +438,6 @@ class ProductosUI extends React.Component {
                                         }
                                     },
                                     {
-                                        Header: "Cant. para Mayor",
-                                        id: "PrecioMayorCantidad",
-                                        width: 90,
-                                        accessor: d => d.PrecioMayorCantidad.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }),
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["PrecioMayorCantidad"]
-                                            }),
-                                        filterAll: true,
-                                        getProps: (state, rowInfo, column) => {
-                                            return {
-                                                style: {
-                                                    textAlign: "right"
-                                                }
-                                            };
-                                        }
-                                    },
-                                    {
                                         Header: "Moneda",
                                         id: "Abreviatura",
                                         width: 80,
@@ -457,16 +468,7 @@ class ProductosUI extends React.Component {
                                             }),
                                         filterAll: true
                                     },
-                                    {
-                                        Header: "Stock Sunat",
-                                        id: "StockDisponibleConComprobante",
-                                        accessor: d => d.StockDisponibleConComprobante,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["StockDisponibleConComprobante"]
-                                            }),
-                                        filterAll: true
-                                    },
+
                                     {
                                         Header: "Stock",
                                         id: "StockDisponibleSinComprobante",

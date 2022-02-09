@@ -672,15 +672,6 @@ class DetalleRegistroVenta extends Component {
                         >
                             Imprimir Ticket {<i className="fas fa-print"></i>}
                         </button>
-                        <button
-                            className="btn btn-outline-secondary ml-1 mr-1"
-                            onClick={e => {
-                                e.preventDefault()
-                                this.props.history.push(`/pre-invoice/add/${this.state.Venta.IdProceso}`)
-                            }}
-                        >
-                            Cargar como preventa
-                        </button>
                     </div>
 
                     <ul class="nav nav-tabs mb-3" id="pills-tab" role="tablist">

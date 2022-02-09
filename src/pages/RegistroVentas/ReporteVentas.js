@@ -1055,12 +1055,6 @@ class ReporteVentas extends Component {
         };
         return (
             <>
-                <BotonCancelar
-                    to="/registrosventas"
-                    title="Lista de Ventas"
-                    tabIndex="0"
-                    className="mt-5 ml-5"
-                />
                 <h4 className="mt-5" align="center">
                     Selecciona las opciones del reporte personalizado de Ventas
                 </h4>
@@ -1313,12 +1307,26 @@ class ReporteVentas extends Component {
                                 columns={[
                                     {
                                         Header: "Info",
-                                        width: 50,
-                                        Cell: props => (
-                                            <span onClick={() => this.onClickDetalleVenta(props)}>
+                                        width: 90,
+                                        Cell: props => {
+                                            return (
+                                                <div>
+                                                <span onClick={() => this.onClickDetalleVenta(props)}>
                                                     <i className="fas fa-money-check"/>
                                                 </span>
-                                        )
+                                                    <button
+                                                        className="ml-1 btn btn-light"
+                                                        style={{fontSize: "1rem"}}
+                                                        onClick={e => {
+                                                            e.preventDefault()
+                                                            this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
+                                                        }}
+                                                    >
+                                                        <i className="fas fa-clone"/>
+                                                    </button>
+                                                </div>
+                                            )
+                                        }
                                     },
                                     {
                                         columns: [

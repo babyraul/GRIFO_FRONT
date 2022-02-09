@@ -50,7 +50,7 @@ class turnosDetalle extends React.Component {
             datosReporte: {},
             isLoadingReporte: false,
             montoInicial: 0,
-            extImg: 'png'
+            extImg: 'png',
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -305,7 +305,8 @@ class turnosDetalle extends React.Component {
 
             let objReporte = {
                 tiposPago: [...this.state.tiposPago],
-                totalBadTarjeta: 0
+                totalBadTarjeta: 0,
+                infoComprobantes: await this.getInfoComprobantes()
             }
 
             for (let i = 0; i < objReporte.tiposPago.length; i++) {
@@ -328,6 +329,12 @@ class turnosDetalle extends React.Component {
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte});
         }
+    }
+
+    async getInfoComprobantes() {
+        const idTurno = this.state.IdTurno
+        let res = await fetch(`/api/cajas/comprobantes-emitidos?idTurno=${idTurno}`)
+        return await res.json()
     }
 
     async getTotalMovsCaja(idTurno, tipoMov) {
@@ -486,9 +493,20 @@ class turnosDetalle extends React.Component {
                             Object.keys(this.state.datosReporte).length ? (
                                 <div>
                                     <div className="row mt-3">
+                                        <div className="col-sm">
+                                            <label>Comprobantes emitidos</label> <br/>
+                                            <ul>
+                                                {this.state.datosReporte.infoComprobantes.map((d, i) => <li key={i}>
+                                                    {d.Descripcion}: {d.Serie} - {d.Primero} - {d.Ultimo}
+                                                </li>)}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div className="row mt-3">
                                         <div className="col-sm-auto" style={{color: "#01a59c"}}>
                                             Total a
-                                            entregar efectivo: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
+                                            entregar
+                                            efectivo: {decimalAdjust('floor', this.state.datosReporte.totalCaja, -2)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total ingresos

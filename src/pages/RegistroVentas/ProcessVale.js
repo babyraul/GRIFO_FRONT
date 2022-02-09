@@ -358,7 +358,7 @@ export default class ProcessVale extends React.Component {
             ];
         })
 
-        let res = await fetch(`/api/ventas/detalles/new`, {
+        let res = await fetch(`/api/ventas/detalles/new?discountStock=1`, {
             method: "POST",
             body: JSON.stringify({
                 Items: items,
@@ -381,7 +381,8 @@ export default class ProcessVale extends React.Component {
                 "PAGADO",
                 '',
                 moment(new Date()).format('YYYY-MM-DD'),
-                true
+                true,
+                0
             ]
         ]
         try {
@@ -418,7 +419,8 @@ export default class ProcessVale extends React.Component {
                 "PENDIENTE",
                 '',
                 initialDate.format('YYYY-MM-DD'),
-                true
+                true,
+                0
             ])
             initialDate = moment(initialDate).add(this.state.cantDias, 'days');
         }

@@ -230,13 +230,6 @@ const ValesUI = props => {
                                                 ) : null}
 
 
-                                                <button onClick={(e) => {
-                                                    e.preventDefault()
-                                                    props.goToPreventa(f.original.IdPreventa)
-                                                }} className="btn btn-light">
-                                                    <i className="fas fa-clone"/>
-                                                </button>
-
                                                 <button
                                                     className="boton__outline-pequeno--c ml-1"
                                                     onClick={props.handleVerVale(f.original.IdVale)}
@@ -244,6 +237,14 @@ const ValesUI = props => {
                                                 >
                                                     <i className="fas fa-money-check"/>
                                                 </button>
+
+                                                <button onClick={(e) => {
+                                                    e.preventDefault()
+                                                    props.goToPreventa(f.original.IdPreventa)
+                                                }} className="btn btn-light">
+                                                    <i className="fas fa-clone"/>
+                                                </button>
+
                                                 {
                                                     f.original.Estado === "PENDIENTE" ?
                                                         (<button
