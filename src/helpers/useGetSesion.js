@@ -17,9 +17,11 @@ const useGetSesion = async () => {
 
     // Obtener sesión
     const respuesta = await fetch("/api/auth/sesion");
-
     let sesionReceived = await respuesta.json();
-    window.localStorage.setItem('extraConf', JSON.stringify(sesionReceived.conf))
+
+    const resConfig = await fetch("/api/config/emp")
+    const config = await resConfig.json()
+    window.localStorage.setItem('extraConf', JSON.stringify(config))
 
     // Comprobar si la sesión está logueada
     const isLoggedIn = (sesionReceived.error === undefined);
