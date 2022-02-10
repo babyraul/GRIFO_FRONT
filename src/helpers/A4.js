@@ -230,7 +230,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const imgQR = await getLoadImage(QR)
     const imgQRmmHeight = imgQR.height / 3.779528 + 13;
 
-
+    if (pageHeight - finalTable <= 17)
+        doc.addPage()
     const totalesStyle = new Style(10, "bold", 1.15, 'right');
     const totalesTittleSection = new Section(doc, 130, pageHeight - (imgQR.height / 3.779528 + 13), totalesStyle, 40); //(doc, 130, 0, totalesStyle, 40)
 
