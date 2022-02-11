@@ -1351,7 +1351,11 @@ class PreVentaEdit extends React.Component {
                             }),
                             headers: {
                                 Accept: "application/json",
-                                "Content-Type": "application/json"
+                                "Content-Type": "application/json",
+                                "entity": ENTITY.PREVENTA,
+                                "action": ACTION.UPDATE,
+                                "entityId": this.state.IdPreventa,
+                                "accessCode": this.state.accessCode,
                             }
                         })
                             .then(res => res.json())
