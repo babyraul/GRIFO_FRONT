@@ -1239,7 +1239,6 @@ class PreVentaEdit extends React.Component {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
         let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
         let tipoDoc = this.state.IdTipoDocumentoSunat;
-        let estadoVenta = await this.estadoVenta(IdPreventa);
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
                 title: "Alerta de venta",
@@ -1254,32 +1253,8 @@ class PreVentaEdit extends React.Component {
                 icon: "warning",
                 buttons: "Ok"
             });
-        } else if (estadoVenta === "CANCELADA") {
-            const generarOtra = await swal({
-                title: "Ooops!",
-                text: "Al parecer se ha eliminado la preventa, ¿Desea generar una con los mismo datos?",
-                icon: "warning",
-                buttons: true,
-                dangerMode: true,
-                closeOnClickOutside: false
-            });
-            if (generarOtra) {
-                await this.clonePreventa(IdPreventa);
-            } else {
-                this.props.history.push(`/gestionpreventas`)
-            }
         } else
             await this.continueSell(IdPreventa);
-    }
-
-    async clonePreventa(idPreventa) {
-        this.setState({load: true});
-        let res = await fetch(`/api/preVentas/clone-preventa/?idPreventa=${idPreventa}`);
-        let json = await res.json();
-        if (json.idPreventa)
-            window.location.href = `/preVentas/edit/${json.idPreventa}`
-        else
-            this.props.history.push(`/gestionpreventas`)
     }
 
     async estadoVenta(idPreventa) {

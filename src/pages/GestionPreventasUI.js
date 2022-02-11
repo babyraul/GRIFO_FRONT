@@ -7,6 +7,7 @@ import "react-moment";
 import moment from "moment";
 import LinkButton from "../componentes/LinkButton";
 import {BotonEditar} from "../componentes/Plantillas/Botones";
+import {ACTION, ENTITY} from "contatrib-utils";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -116,9 +117,19 @@ const GestionPreventasUI = props => {
     let tienePermisoCaja = props.tienePermisoCaja;
 
     const onClickEditPreventa = (e, id) => {
-        let btnPreventa = document.querySelector(`#BtnEditarPreventa-${id}`);
-        window.sessionStorage.setItem('tienePermisoCaja', tienePermisoCaja);
-        btnPreventa.click();
+        if (props.conf.useAccessCode) {
+            const data = JSON.stringify({
+                action: ACTION.UPDATE,
+                entity: ENTITY.PREVENTA,
+                entityId: id,
+                redirect: `/preVentas/edit/${id}`,
+            })
+            props.history.push(`/check-access/?data=${data}`)
+        } else {
+            let btnPreventa = document.querySelector(`#BtnEditarPreventa-${id}`);
+            window.sessionStorage.setItem('tienePermisoCaja', tienePermisoCaja);
+            btnPreventa.click();
+        }
     }
 
     const dataExport = getDataExportExcel(props.preventas);
@@ -189,7 +200,7 @@ const GestionPreventasUI = props => {
                                                              to={"/preVentas/edit/" + f.original.IdPreventa}
                                                 />
 
-                                                {tienePermisoCaja ?
+                                                {false ?
                                                     (
                                                         <button
                                                             className="boton__outline-pequeno--c"

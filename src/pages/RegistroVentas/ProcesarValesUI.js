@@ -50,7 +50,6 @@ const ProcesarValesUI = props => {
                     />
 
                     {/* <Link
-              to={"/preVentas/edit/" + original.original.IdPreventa}
               className="btn btn-outline-primary"
               title="Ir a la PreVenta"
             >
@@ -117,7 +116,7 @@ const ProcesarValesUI = props => {
 
                         <button className="btn btn-outline-primary" type="submit"
                                 onClick={props.confirmarStock}>Confirmar Stock <i className="fas fa-sync"></i></button>
-                        
+
                     </div>
                 </div>
             </div>
