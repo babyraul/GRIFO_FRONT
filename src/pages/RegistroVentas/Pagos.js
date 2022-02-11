@@ -853,7 +853,7 @@ class Pagos extends Component {
                 action: ACTION.UPDATE,
                 entity: ENTITY.PREVENTA,
                 entityId: this.state.IdPreventa,
-                redirect: `/pre-invoice/edit/${this.state.IdPreventa}`,
+                redirect: `/preVentas/edit/${this.state.IdPreventa}`,
             })
             this.props.history.push(`/check-access/?data=${data}`)
         } else {

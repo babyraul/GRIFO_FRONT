@@ -89,7 +89,7 @@ export default class PreInvoiceForm extends React.Component {
         pfetch({
             fetch: {
                 url: this.props.endpointInvoice,
-                headers: defaultPostHeaders(),
+                headers: {...defaultPostHeaders(), accessCode: this.props.accessCode},
                 method: "POST",
                 body: JSON.stringify(tmpPayload)
             },
