@@ -200,7 +200,7 @@ const GestionPreventasUI = props => {
                                                              to={"/preVentas/edit/" + f.original.IdPreventa}
                                                 />
 
-                                                {false ?
+                                                {tienePermisoCaja ?
                                                     (
                                                         <button
                                                             className="boton__outline-pequeno--c"
