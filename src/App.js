@@ -294,11 +294,13 @@ function App() {
 
                         <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}/>
 
-                        <RouterConLogin path="/not-found" component={NotFound404}/>
-
                         <RouterConLogin path="/price-consulter" component={PriceConsulter}/>
 
                         <RouterConLogin path="/check-access" component={ConfirmAccess}/>
+
+                        <RouterConLogin path="/pre-invoice/edit/:id" component={PreInvoiceScreen}/>
+
+                        <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

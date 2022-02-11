@@ -10,12 +10,25 @@ export default class PreInvoiceScreen extends React.Component {
         this.state = {
             isLoading: false,
             conf: null,
-            preventaId: !_.isNaN(Number(props.match.params.id)) ? props.match.params.id : null
+            preventaId: null,
+            endpointInvoice: ""
         }
+        this.initialRoute = props.history.location
     }
 
     componentDidMount() {
+        const location = this.props.history.location.pathname
+        this.setState({
+            preventaId: !_.isNaN(Number(this.props.match.params.id)) ? this.props.match.params.id : null,
+            endpointInvoice: location.includes("/pre-invoice/edit/") ? "" : "/api/pre-invoice/add/v2"
+        })
         this.fetchConfiguration();
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (this.props.location !== this.initialRoute) {
+            window.location.reload()
+        }
     }
 
     fetchConfiguration() {
@@ -41,7 +54,9 @@ export default class PreInvoiceScreen extends React.Component {
 
         return (
             <div className="preventa__container">
-                <PreInvoiceForm preventaId={this.state.preventaId} conf={this.state.conf} onSuccessAdd={(v) => {
+                <PreInvoiceForm endpointInvoice={this.state.endpointInvoice} resetState={this.state.resetState}
+                                preventaId={this.state.preventaId}
+                                conf={this.state.conf} onSuccessAdd={(v) => {
                     notificarMsg("Se ha realizado con éxito")
                     this.props.history.push(`/pagos/${v.IdPreventa}`)
                 }}/>
