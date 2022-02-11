@@ -1,9 +1,8 @@
 import React from "react";
-import PageLoading from "../PageLoading.js";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import {BotonEditar, BotonRemovePequeño, BotonLetrasRojo} from "../Plantillas/Botones.js";
+import {BotonEditar, BotonLetrasRojo, BotonRemovePequeño} from "../Plantillas/Botones.js";
 import swal from "sweetalert";
 import {ACTION, ENTITY} from "contatrib-utils";
 

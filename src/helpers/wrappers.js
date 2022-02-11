@@ -13,10 +13,19 @@ export function pfetch(conf) {
             const [data, status] = res;
             if (status === 200)
                 data.then(r => conf.then(r))
+            if (status === 403)
+                data.then(() => {
+                    if (conf.forbidden)
+                        conf.forbidden()
+                }).catch(() => {
+                    if (conf.forbidden)
+                        conf.forbidden()
+                })
             if (status === 422)
                 data.then(r => conf.formErrors(r))
             if (status === 500)
                 data.then(r => conf.error(r))
+                    .catch((e) => conf.error(e))
         })
         .catch(err => conf.error(err))
         .finally(() => conf.finally())

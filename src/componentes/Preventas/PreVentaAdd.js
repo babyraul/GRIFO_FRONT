@@ -1466,7 +1466,6 @@ class PreVentaAdd extends React.Component {
         this.getProductos(tipoStock, this.state.buscar);
     }
 
-
     async onBlurPrecioVenta(e, item) {
         const {value} = e.target;
         if (value < item.PrecioCosto) {
@@ -1481,7 +1480,6 @@ class PreVentaAdd extends React.Component {
             this.precioVentaChange(precio || item.PrecioCosto, item)
         }
     }
-
 
     render() {
         const productos = this.state.dataProductos.productos;

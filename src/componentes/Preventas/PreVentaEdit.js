@@ -389,7 +389,7 @@ class PreVentaEdit extends React.Component {
                     "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status === 401)
+            if (res.status === 403)
                 notificarError("No tiene permiso.")
             if (res.status !== 401 && res.status > 400)
                 notificarError("Ha ocurrido un error.")
@@ -974,7 +974,7 @@ class PreVentaEdit extends React.Component {
                     "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status === 401)
+            if (res.status === 403)
                 notificarError("No tiene permiso.")
             if (res.status !== 401 && res.status > 400)
                 notificarError("Ha ocurrido un error.")
@@ -1145,7 +1145,7 @@ class PreVentaEdit extends React.Component {
                     "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status === 401)
+            if (res.status === 403)
                 notificarError("No tiene permiso.")
             if (res.status !== 401 && res.status > 400)
                 notificarError("Ha ocurrido un error.")
@@ -1184,7 +1184,7 @@ class PreVentaEdit extends React.Component {
                     "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status === 401)
+            if (res.status === 403)
                 notificarError("No tiene permiso.")
             if (res.status !== 401 && res.status > 400)
                 notificarError("Ha ocurrido un error.")
@@ -1223,7 +1223,7 @@ class PreVentaEdit extends React.Component {
                 }
             })
 
-            if (res.status === 401 || res.status === 404)
+            if (res.status === 403 || res.status === 404)
                 notificarError("No tiene permiso o el recurso no existe.")
             if (res.status !== 401 && res.status > 400)
                 notificarError("Ha ocurrido un error.")

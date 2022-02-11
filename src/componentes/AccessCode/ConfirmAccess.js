@@ -55,7 +55,8 @@ export class ConfirmAccess extends React.Component {
             },
             before: () => this.setState({isLoading: true}),
             then: () => {
-                this.props.history.push(`${params.redirect}?code=${this.state.code}`)
+                const hasAlrdyParams = params.redirect.includes("?")
+                this.props.history.push(`${params.redirect}${hasAlrdyParams ? "&" : "?"}code=${this.state.code}`)
             },
             formErrors: (d) => {
                 notificarError(d.message)

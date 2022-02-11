@@ -5,6 +5,9 @@ import moment from "moment";
 import AsyncSelect from 'react-select/async';
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 import swal from "sweetalert";
+import {ACTION, ENTITY} from "contatrib-utils";
+import {safe} from "../../helpers/utils";
+import {pfetch} from "../../helpers/wrappers";
 
 class Vales extends Component {
 
@@ -19,9 +22,9 @@ class Vales extends Component {
             hasEditPerm: false,
             total: 0,
             totalPendientes: 0,
-            totalSelected: 0
+            totalSelected: 0,
         };
-
+        this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
         this.handleVerVale = this.handleVerVale.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -45,6 +48,18 @@ class Vales extends Component {
     }
 
     async componentDidMount() {
+        const execInfo = await safe(() => {
+            let params = this.props.location.search.replace("?", "").replace("code=", "").replace("exec=", "")
+            let [exec, code] = params.split("&")
+            exec = JSON.parse(exec)
+            return [exec, code]
+        }, null)
+
+        if (execInfo && execInfo.length) {
+            let [exec, code] = execInfo
+            exec.data['accessCode'] = code
+            this[exec.method](exec.data)
+        }
         await this.fetchHasPerm();
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
@@ -56,6 +71,28 @@ class Vales extends Component {
     }
 
     async anularValeHandler(vale) {
+        if (this.conf.useAccessCode) {
+            const execInfo = {
+                method: "askForDelete",
+                data: {
+                    Serie: vale.Serie,
+                    NumeroComprobante: vale.NumeroComprobante,
+                    IdVale: vale.IdVale
+                }
+            }
+            const data = JSON.stringify({
+                action: ACTION.UPDATE,
+                entity: ENTITY.VALE,
+                entityId: vale.IdVale,
+                redirect: `/vales?exec=${JSON.stringify(execInfo)}`,
+            })
+            this.props.history.push(`/check-access/?data=${data}`)
+        } else {
+            this.askForDelete(vale);
+        }
+    }
+
+    askForDelete(vale) {
         swal({
             title: "Anular vale",
             text: `¿Está seguro de anular el vale: ${vale.Serie}-${vale.NumeroComprobante}?`,
@@ -67,9 +104,32 @@ class Vales extends Component {
         }).then(async r => {
             if (r) {
                 this.setState({isLoading: true});
-                let res = await fetch(`/api/vales/anular-vale/${vale.IdVale}`)
-                let json = await res.json();
-                this.getVales(this.state.fechaInicio, this.state.fechaFin);
+                pfetch({
+                        fetch: {
+                            url: `/api/vales/anular-vale/${vale.IdVale}`,
+                            method: "GET",
+                            headers: {
+                                Accept: "application/json",
+                                "Content-Type": "application/json",
+                                "entity": ENTITY.VALE,
+                                "action": ACTION.UPDATE,
+                                "entityId": vale.IdVale,
+                                "accessCode": vale.accessCode,
+                            }
+                        },
+                        before: () => {
+                            if (!this.state.isLoading)
+                                this.setState({isLoading: true})
+                        },
+                        then: () => this.getVales(this.state.fechaInicio, this.state.fechaFin),
+                        forbidden: () => notificarError("No tiene permiso para realizar la acción"),
+                        catch: () => notificarError("Ha ocurrido un error al momento de anular"),
+                        finally: () => {
+                            if (this.state.isLoading)
+                                this.setState({isLoading: false})
+                        }
+                    }
+                )
             }
         })
     }
