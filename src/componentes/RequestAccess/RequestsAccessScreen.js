@@ -18,6 +18,7 @@ export class RequestsAccessScreen extends React.Component {
                 pages: -1,
             },
             filterParams: {},
+            isLoading: false,
         }
         this.onResetAttempts = this.onResetAttempts.bind(this)
     }
@@ -65,26 +66,24 @@ export class RequestsAccessScreen extends React.Component {
         })
     }
 
-    onResetAttempts(e) {
-        const btn = e.target
-        const id = btn.getAttribute("data-id")
+    onResetAttempts(id) {
         pfetch({
             fetch: {
-                url: "/refresh-attempts/" + id,
+                url: "/api/config/refresh-attempts/" + id,
                 method: "POST"
             },
-            before: () => btn.disabled = true,
+            before: () => this.setState({isLoading: true}),
             then: () => {
                 notificarMsg("Se ha realizado con éxito")
                 this.onFilterAccessRequests(this.state.filterParams)
             },
-            catch: () => notificarError("Ha ocurrido un error"),
-            finally: () => btn.disabled = false,
+            error: () => notificarError("Ha ocurrido un error"),
+            finally: () => this.setState({isLoading: false}),
         })
     }
 
     render() {
-        const {accessRequests, table} = this.state
+        const {accessRequests, table, isLoading} = this.state
         return (
             <div>
                 <div className="row">
@@ -123,8 +122,8 @@ export class RequestsAccessScreen extends React.Component {
                                             filterable: false,
                                             Cell: f => {
                                                 return (
-                                                    <button title="Reiniciar intentos"
-                                                            data-id={f.original.id} onClick={this.onResetAttempts}
+                                                    <button disabled={isLoading} title="Reiniciar intentos"
+                                                            onClick={() => this.onResetAttempts(f.original.id)}
                                                             className="btn btn-outline-warning">
                                                         <i className="fas fa-redo"/>
                                                     </button>
