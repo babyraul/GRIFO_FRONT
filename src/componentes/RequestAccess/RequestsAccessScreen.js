@@ -94,7 +94,8 @@ export class RequestsAccessScreen extends React.Component {
                 <div className="row">
                     <div className="col-sm">
                         <div className="alert alert-info">
-                            El código de acceso se reinicia cada 5 minutos de ser usado
+                            El código de acceso se reinicia cada ciertos minutos de ser usado. Esto se especifica en
+                            la configuración
                         </div>
                     </div>
                 </div>
