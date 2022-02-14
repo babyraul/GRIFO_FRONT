@@ -4,15 +4,20 @@ import {numbersFactory} from "./calcularVenta";
 export function convertObjToQueryParams(obj) {
     let query = "";
     let separator = "&";
-    if (!isUndefinedOrNull(obj))
+    if (obj) {
+        const lastPos = Object.keys(obj).length - 1
         Object.keys(obj).forEach((k, i) => {
-            let isValOk = !isUndefinedOrNull(obj[k]) || _.isNumber(Number(obj[k]))
-            if (isValOk && !k.startsWith("_"))
-                query += `${k}=${obj[k]}` + (i === Object.keys(obj).length - 1 ? "" : separator)
+            const ok = (x) => {
+                x = String(x)
+                return x !== "null" && x !== "undefined" && x.length
+            }
+            if (ok(obj[k])) {
+                query += `${k}=${obj[k]}` + (i === lastPos ? "" : separator)
+            }
         });
+    }
     return query;
 }
-
 export function isUndefinedOrNull(p) {
     return _.isUndefined(p) || _.isEmpty(p) || _.isNull(p);
 }
