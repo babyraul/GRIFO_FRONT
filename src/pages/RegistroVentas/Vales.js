@@ -6,7 +6,7 @@ import AsyncSelect from 'react-select/async';
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 import swal from "sweetalert";
 import {ACTION, ENTITY} from "contatrib-utils";
-import {safe} from "../../helpers/utils";
+import {execInContext, safe} from "../../helpers/utils";
 import {pfetch} from "../../helpers/wrappers";
 
 class Vales extends Component {
@@ -48,18 +48,7 @@ class Vales extends Component {
     }
 
     async componentDidMount() {
-        const execInfo = await safe(() => {
-            let params = this.props.location.search.replace("?", "").replace("code=", "").replace("exec=", "")
-            let [exec, code] = params.split("&")
-            exec = JSON.parse(exec)
-            return [exec, code]
-        }, null)
-
-        if (execInfo && execInfo.length) {
-            let [exec, code] = execInfo
-            exec.data['accessCode'] = code
-            this[exec.method](exec.data)
-        }
+        await execInContext(this)
         await this.fetchHasPerm();
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
@@ -112,7 +101,7 @@ class Vales extends Component {
                                 Accept: "application/json",
                                 "Content-Type": "application/json",
                                 "entity": ENTITY.VALE,
-                                "action": ACTION.UPDATE,
+                                "action": ACTION.DELETE,
                                 "entityId": vale.IdVale,
                                 "accessCode": vale.accessCode,
                             }

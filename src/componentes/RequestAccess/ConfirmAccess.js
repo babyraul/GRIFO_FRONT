@@ -80,6 +80,7 @@ export class ConfirmAccess extends React.Component {
                     action: params.action,
                     entity: params.entity,
                     entityId: params.entityId,
+                    description: params.description,
                 })
             },
             before: () => this.setState({isLoading: true}),

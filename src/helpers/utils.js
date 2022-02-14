@@ -224,7 +224,6 @@ function NumeroALetras(num, centavos) {
         return Millones(data.enteros) + " " + data.letrasMonedaPlural + " " + data.letrasCentavos;
 }//NumeroALetras()
 
-
 export function convertCronToDate(cron) {
     const [minute, hour, day, month, monthDay, year] = cron.split(" ")
     return new Date(year, month, day, hour, minute, 0, 0)
@@ -234,5 +233,20 @@ export function formatCorrelativo(corr) {
     const _corr = String(corr)
     if (_corr && _corr.length < 7) {
         return numbersFactory(7 - _corr.length, "0") + _corr
+    }
+}
+
+export async function execInContext(context) {
+    const execInfo = await safe(() => {
+        let params = context.props.location.search.replace("?", "").replace("code=", "").replace("exec=", "")
+        let [exec, code] = params.split("&")
+        exec = JSON.parse(exec)
+        return [exec, code]
+    }, null)
+
+    if (execInfo && execInfo.length) {
+        let [exec, code] = execInfo
+        exec.data['accessCode'] = code
+        context[exec.method](exec.data)
     }
 }

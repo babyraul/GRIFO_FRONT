@@ -135,7 +135,7 @@ import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
 import PriceConsulter from "./componentes/PriceConsulter";
 import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
-import {ConfirmAccess} from "./componentes/AccessCode/ConfirmAccess";
+import {ConfirmAccess} from "./componentes/RequestAccess/ConfirmAccess";
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -299,6 +299,8 @@ function App() {
                         <RouterConLogin path="/check-access" component={ConfirmAccess}/>
 
                         <RouterConLogin path="/pre-invoice/edit/:id" component={PreInvoiceScreen}/>
+
+                        <RouterConLogin path="/requests-access" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>

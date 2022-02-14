@@ -854,6 +854,7 @@ class Pagos extends Component {
                 entity: ENTITY.PREVENTA,
                 entityId: this.state.IdPreventa,
                 redirect: `/preVentas/edit/${this.state.IdPreventa}`,
+                description: `Editar preventa PV-${this.state.IdPreventa}`
             })
             this.props.history.push(`/check-access/?data=${data}`)
         } else {
