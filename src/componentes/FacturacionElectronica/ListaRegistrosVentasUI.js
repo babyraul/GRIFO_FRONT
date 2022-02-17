@@ -339,6 +339,7 @@ const RegistrosVentasUI = props => {
     if (props.reportePLE) {
         var dataExport = getDataExportExcel(props.reportePLE);
     }
+
     return (
         <>
             <div

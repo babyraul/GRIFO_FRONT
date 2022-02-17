@@ -1,8 +1,5 @@
 import React, {Component} from "react";
 import GestionPreventasUI from "./GestionPreventasUI";
-import Header from "../componentes/Header";
-import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import jsPDF from "jspdf";
 import "react-moment";
@@ -18,7 +15,7 @@ class GestionPreventas extends Component {
             IdPreventa: null,
             tienePermisoCaja: false
         };
-
+        this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleProcesaPreventa = this.handleProcesaPreventa.bind(this);
         this.handleOnDeletePreventa = this.handleOnDeletePreventa.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -28,7 +25,6 @@ class GestionPreventas extends Component {
 
     componentDidMount() {
         this.getPreventas(this.state.FechaPreventas);
-        // this.intervalo = setInterval(this.getPreventas, 5000)
     }
 
     componentWillUnmount() {
@@ -151,6 +147,8 @@ class GestionPreventas extends Component {
             <div id="gestionPreventas">
                 <GestionPreventasUI
                     {...this.state}
+                    history={this.props.history}
+                    conf={this.conf}
                     handleProcesaPreventa={this.handleProcesaPreventa}
                     handleOnDeletePreventa={this.handleOnDeletePreventa}
                     pdfViewer={this.handleSavePDF}
