@@ -161,7 +161,7 @@ function App() {
                 <Sesion>
                     <Switch>
                         <Route exact path="/login" component={Login}/>
-                        <RouterConSesion exact path="/" component={Landing}/>
+                        <RouterConLogin exact path="/" component={Landing}/>
                         <RouterConLogin exact path="/usuarios" component={Usuarios}/>
                         <RouterConLogin exact path="/roles" component={Roles}/>
                         <RouterConLogin exact path="/empleados" component={Empleados}/>
