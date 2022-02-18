@@ -21,6 +21,7 @@ import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
 import CreditForm from "./CreditForm";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -245,17 +246,9 @@ class MovimientoAlmacenLista extends React.Component {
 
             if (rpta.respuesta === 'Ok') {
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
-                swal({
-                    title: 'Atención..!',
-                    text: `Se Anuló correctamente...`,
-                    icon: 'success'
-                })
+                notificarMsg("Se Anuló correctamente...")
             } else {
-                swal({
-                    title: 'Atención..!',
-                    text: `Error al Anular el Movimiento de Almacén...`,
-                    icon: 'error'
-                })
+                notificarError("Error al Anular el Movimiento de Almacén...")
             }
 
         } catch (error) {
@@ -291,18 +284,10 @@ class MovimientoAlmacenLista extends React.Component {
             if (rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
             {
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
-                swal({
-                    title: 'Atención..!',
-                    text: `Se procesó correctamente...`,
-                    icon: 'success'
-                })
+                notificarMsg("Se procesó correctamente...")
                 this.setState({showModalProcesar: false})
             } else {
-                swal({
-                    title: 'Atención..!',
-                    text: `Error al Procesar el Movimiento de Almacèn...`,
-                    icon: 'error'
-                })
+                notificarError("Error al Procesar el Movimiento de Almacèn...")
             }
 
         } catch (error) {

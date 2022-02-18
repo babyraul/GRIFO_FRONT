@@ -7,8 +7,7 @@ import moment from "moment";
 export const handleSavePDF = async (data) => {
     let infoPdf = await TraerInfoPDF();
     const mmPageSize = [80, 3276];
-
-
+    
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
     var doc = new jsPDF({
         orientation: "portrait",
@@ -79,11 +78,22 @@ export const handleSavePDF = async (data) => {
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
     usuarioSection.write(` `);
 
+
+    const totalEntregarStyle = new Style(8, "bold", 1);
+    const totalEntregarSection = new Section(
+        doc,
+        usuarioSection.x,
+        usuarioSection.endY + 2,
+        totalEntregarStyle,
+        usuarioSection.width
+    );
+    totalEntregarSection.write(`TOTAL A ENTREGAR: ${data.MontoFinalEfectivoSistema + data.MontoInicial} S./`);
+
     const MontosStyle = new Style(10, "bold", 1.3, 'center');
     const MontosSection = new Section(
         doc,
         3,
-        usuarioSection.endY + 2,
+        totalEntregarSection.endY + 2,
         MontosStyle,
         pageWidth - 6,
         null,

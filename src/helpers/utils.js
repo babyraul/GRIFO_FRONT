@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import {numbersFactory} from "./calcularVenta";
 
 export function convertObjToQueryParams(obj) {
     let query = "";
@@ -31,7 +32,6 @@ export async function safe(func, defaultReturn = {}) {
         return defaultReturn;
     }
 }
-
 
 
 function Unidades(num) {
@@ -228,4 +228,11 @@ function NumeroALetras(num, centavos) {
 export function convertCronToDate(cron) {
     const [minute, hour, day, month, monthDay, year] = cron.split(" ")
     return new Date(year, month, day, hour, minute, 0, 0)
+}
+
+export function formatCorrelativo(corr) {
+    const _corr = String(corr)
+    if (_corr && _corr.length < 7) {
+        return numbersFactory(7 - _corr.length, "0") + _corr
+    }
 }

@@ -21,7 +21,7 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 100}
                 },
                 {
-                    title: "Nro. Comp",
+                    title: "NRO. COMP",
                     width: {wpx: 100}
                 },
                 {
@@ -82,7 +82,7 @@ export function getConfExcelForDocReport(data) {
                         value: row.fechaPago ? moment(row.fechaPago).format('DD-MM-YYYY') : "",
                     },
                     {
-                        value: `0${row.codigo}`,
+                        value: `${row.codigo}`,
                     },
                     {
                         value: row.serie || "",
@@ -103,7 +103,7 @@ export function getConfExcelForDocReport(data) {
                         value: row.estadoCe || "",
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.gravadas, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.gravadas, -2),
                     },
                     {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.inafectas, -2),

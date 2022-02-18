@@ -133,7 +133,8 @@ import NotFound404 from "./componentes/NotFound404";
 import JobScreen from "./componentes/Jobs/JobScreen";
 import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
-
+import PriceConsulter from "./componentes/PriceConsulter";
+import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -280,17 +281,21 @@ function App() {
 
                         <RouterConLogin path="/reporte-ventas" component={ReporteVentasCont}/>
 
-                        <RouterConLogin path="/pre-invoice/add" component={PreInvoiceScreen}/>
+                        <RouterConLogin path="/pre-invoice/add/:id?" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/jobs/add" component={JobScreen}/>
 
                         <RouterConLogin path="/jobs" component={JobList}/>
-                        
+
                         <RouterConLogin path="/note/:noteId?/:readOnly?" component={CreateNote}/>
-                        
+
                         <RouterConLogin path="/import/prods" component={ImportProds}/>
 
+                        <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}/>
+
                         <RouterConLogin path="/not-found" component={NotFound404}/>
+
+                        <RouterConLogin path="/price-consulter" component={PriceConsulter}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

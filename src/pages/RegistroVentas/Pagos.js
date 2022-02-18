@@ -79,7 +79,8 @@ class Pagos extends Component {
             extImg: 'png',
             creditoSelected: false,
             cuentasBancarias: [],
-            hasPayed: false
+            hasPayed: false,
+            showPrint: false,
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -237,23 +238,9 @@ class Pagos extends Component {
                 preventa: preventa.respuesta[0],
                 isLoading: false,
                 TipoComprobante:
-                    preventa.respuesta[0].TipoDocumentoCliente === RUC &&
                     preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
                         ? FACTURA
-                        : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-                        preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
-                            ? BOLETA
-                            : preventa.respuesta[0].TipoDocumentoCliente === RUC &&
-                            preventa.respuesta[0].IdTipoDocumentoSunat === VALE
-                                ? VALE
-                                : preventa.respuesta[0].TipoDocumentoCliente ===
-                                CARNE_EXTRANJERIA ||
-                                preventa.respuesta[0].TipoDocumentoCliente === PASAPORTE
-                                    ? preventa.respuesta[0].IdTipoDocumentoSunat
-                                    : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-                                    preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
-                                        ? preventa.respuesta[0].IdTipoDocumentoSunat
-                                        : null,
+                        : (preventa.respuesta[0].IdTipoDocumentoSunat === VALE ? VALE : BOLETA)
             });
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -464,7 +451,8 @@ class Pagos extends Component {
                     BotonPagado: true,
                     error: null,
                     ClickPagar: false,
-                    isLoading: true
+                    isLoading: true,
+                    showPrint: false
                 })
                 const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
@@ -472,9 +460,7 @@ class Pagos extends Component {
                     return {...d, Total: d.Total}
                 })
 
-                await this.registrarVenta(ventacalculada);
-
-                this.setState({isLoading: false, hasPayed: true})
+                this.registrarVenta(ventacalculada);
             }
         } catch (error) {
             this.setState({
@@ -584,13 +570,13 @@ class Pagos extends Component {
                         this.getDetalleVenta(IdRegistroVenta),
 
                     ]);
+                    this.setState({isLoading: false, hasPayed: true})
 
-                    await this.handleEnviarVenta(IdRegistroVenta)
-                    await this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
+                    this.handleEnviarVenta(IdRegistroVenta)
+                    this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
-                        // this.props.history.push("/gestionpreventas");
                     } else {
                         await this.printTicketVenta(Venta, DetalleVenta);
                     }
@@ -602,6 +588,8 @@ class Pagos extends Component {
                         this.getVale(IdRegistroVenta),
                         this.getDetalleVale(IdRegistroVenta),
                     ]);
+                    this.setState({isLoading: false, hasPayed: true})
+
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);

@@ -229,8 +229,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     );
     const imgQR = await getLoadImage(QR)
     const imgQRmmHeight = imgQR.height / 3.779528 + 13;
-
-
+    
+    if (pageHeight - finalTable <= 40)
+        doc.addPage()
     const totalesStyle = new Style(10, "bold", 1.15, 'right');
     const totalesTittleSection = new Section(doc, 130, pageHeight - (imgQR.height / 3.779528 + 13), totalesStyle, 40); //(doc, 130, 0, totalesStyle, 40)
 
@@ -319,8 +320,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
     totalesMontoSection.y = pageHeight - totalesMontoHeight;
 
+    const heightForNonQr = Venta.IdTipoDocumentoSunat === VALE ? 10 : 0
     const ObservacionesStyle = new Style(9, "normal");
-    const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13), ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
+    const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13) + heightForNonQr, ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
 
     Venta.Observacion = (Venta.Observacion ? Venta.Observacion : "") + (hasRetencion ? `-RETENCIÓN EN CUOTAS DEL ${Venta.retencion} %` : "")
     const tmpObs = Venta.Observacion

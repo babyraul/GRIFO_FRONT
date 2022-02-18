@@ -9,20 +9,27 @@ import {notificationStockInicial} from "./KardexNotify.js";
 import "react-moment";
 import moment from "moment";
 import TablaStockInicial from "./TablaStockInicial.js";
+import {notificarError} from "../Almacenes/AlmacenNotify";
+import {decimalAdjust} from "../../Global";
 
 class StockInicialSC extends React.Component {
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
-            data: {
-                productos: []
-            },
-            isLoading: true,
+            data: [],
+            isLoading: false,
             error: null,
             IdProducto: null,
             stockInicial: "",
             disableButton: false,
-            idSucursal: null
+            idSucursal: null,
+            table: {
+                pageSize: 50,
+                sorted: false,
+                filtered: false,
+                isLoading: true,
+                pages: -1,
+            }
         }
         this.handleChange = this.handleChange.bind(this)
         this.getProductos = this.getProductos.bind(this)
@@ -30,25 +37,51 @@ class StockInicialSC extends React.Component {
         this.AddMA = this.AddMA.bind(this)
     }
 
-    componentDidMount() {
-        this.getProductos();
-        //this.setState({ isLoading: true });
+    setTableState(newTableState) {
+        this.setState((localState, props) => {
+            return {
+                table: {
+                    ...localState.table,
+                    ...newTableState,
+                }
+            }
+        })
     }
 
-    async getProductos() {
-
-        try {
-            const response = await fetch("/api/kardex/stocksProductosSC");
-            const data = await response.json();
-
-            this.setState({
-                isLoading: false,
-                data: data,
-                idSucursal: data.idSucursal
-            });
-        } catch (error) {
-            this.setState({isLoading: false, error: error});
-        }
+    getProductos(state, instance) {
+        this.setTableState({isLoading: true})
+        fetch("/api/kardex/stocksProductosSC", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                page: state.page,
+                pageSize: state.pageSize,
+                sorted: state.sorted,
+                filtered: state.filtered
+            })
+        })
+            .then(async res => [await res.json(), res.status])
+            .then(d => {
+                const [data, status] = d
+                if (status === 200) {
+                    this.setState({
+                        data: data.productos.map(p => {
+                            return {
+                                ...p,
+                                Precio: Boolean(p.afectacionFree) ? p.Precio :
+                                    Number(Number(p.Precio * 1.18).toFixed(6))
+                            }
+                        }),
+                        idSucursal: data.idSucursal
+                    })
+                    this.setTableState({pages: data.pages})
+                }
+            })
+            .catch(() => notificarError("Ha ocurrido un error al momento de listar los productos"))
+            .finally(() => this.setTableState({isLoading: false}))
     }
 
     handleChange(e) {
@@ -175,7 +208,7 @@ class StockInicialSC extends React.Component {
                 }
             })
 
-            await this.getProductos()
+            this.getProductos(this.state.table, null)
             this.setState({disableButton: false})
 
         } catch (error) {
@@ -187,17 +220,8 @@ class StockInicialSC extends React.Component {
         }
     }
 
-    async ProcesarTodo() {
-        const items = this.state.data.productos
-
-        for (let i = 0; i < items.length; i++) {
-            this.AddMA(items[i])
-        }
-
-    }
-
     renderEditable = (cellInfo) => {
-        const cellValue = this.state.data.productos[cellInfo.index][cellInfo.column.id];
+        const cellValue = this.state.data[cellInfo.index][cellInfo.column.id];
 
         return (
             <React.Fragment>
@@ -217,7 +241,7 @@ class StockInicialSC extends React.Component {
     };
 
     handleInputChange = (cellInfo, event) => {
-        let data = this.state.data.productos;
+        let data = this.state.data;
         data[cellInfo.index][cellInfo.column.id] = event.target.value;
 
         this.setState(this.state.data);
@@ -225,45 +249,30 @@ class StockInicialSC extends React.Component {
     };
 
     render() {
-        if (this.state.data.length == 0) {
-            return (
-                <React.Fragment>
-                    <div>
-                        <PageLoading/>
-                    </div>
-                </React.Fragment>
-            )
-        } else {
-            const data = this.state.data.productos
-            return (
-                <React.Fragment>
-                    <div className="ProcesarBoton mt-1">
-                        <BotonCancelar
-                            onClick={this.props.history.goBack}
-                            className="ml-4"
-                        />
-                        {/*<BotonLetras*/}
-                        {/*    onClick={() => this.ProcesarTodo()*/}
-                        {/*        .then(() => notificationStockInicial())}*/}
-                        {/*    className="mr-4"*/}
-                        {/*>Procesar Todo*/}
-                        {/*</BotonLetras>*/}
-                    </div>
-                    <div className="kardex__container">
-                        <div className="kardex">
-                            <div className="KardexDocumento">
-                                <TablaStockInicial
-                                    data={data}
-                                    renderEditable={this.renderEditable}
-                                    AddMA={this.AddMA}
-                                    disableButton={this.state.disableButton}
-                                />
-                            </div>
+        return (
+            <React.Fragment>
+                <div className="ProcesarBoton mt-1">
+                    <BotonCancelar
+                        onClick={this.props.history.goBack}
+                        className="ml-4"
+                    />
+                </div>
+                <div className="kardex__container">
+                    <div className="kardex">
+                        <div className="KardexDocumento">
+                            <TablaStockInicial
+                                data={this.state.data}
+                                onFetchData={this.getProductos}
+                                table={this.state.table}
+                                renderEditable={this.renderEditable}
+                                AddMA={this.AddMA}
+                                disableButton={this.state.disableButton}
+                            />
                         </div>
                     </div>
-                </React.Fragment>
-            )
-        }
+                </div>
+            </React.Fragment>
+        )
     }
 }
 

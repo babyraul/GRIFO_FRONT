@@ -24,6 +24,7 @@ class ProductosMasVendidos extends Component {
             idSucursal: 0,
             sucursales: [],
             dataExcelReport: this.getDataProductosExportExcel([]),
+            cc: true
         };
         this.getProductosMasVendidos = this.getProductosMasVendidos.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -51,7 +52,7 @@ class ProductosMasVendidos extends Component {
     async getProductosMasVendidos(Inicio, Fin) {
         try {
             const response = await fetch(
-                `/api/dashboard/get/productos-mas-vendidos-sucursal/${Inicio}/${Fin}/${this.state.idSucursal}`
+                `/api/dashboard/get/productos-mas-vendidos-sucursal/${Inicio}/${Fin}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`
             );
             const ProductosMasVendidos = await response.json();
             this.setState({
@@ -238,11 +239,10 @@ class ProductosMasVendidos extends Component {
     }
 
     async fetchVentasProducto(idProd) {
-        let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}/${this.state.idSucursal}`);
+        let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`);
         let data = await res.json();
         return data.ventas;
     }
-
 
     render() {
 
@@ -276,12 +276,12 @@ class ProductosMasVendidos extends Component {
                                 </div>
                                 <div>
                                     <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
-                                        {<i className="fas fa-file-pdf"></i>}
+                                        {<i className="fas fa-file-pdf"/>}
                                     </button>
                                     <ExcelFile
                                         element={
                                             <button className="boton__verdeOscuro">
-                                                <i className="fas fa-file-excel"></i>
+                                                <i className="fas fa-file-excel"/>
                                             </button>
                                         }
                                         filename="ReporteProductosMasVendidos"
@@ -289,12 +289,12 @@ class ProductosMasVendidos extends Component {
                                         <ExcelSheet
                                             dataSet={this.state.dataExcelReport}
                                             name="Productos"
-                                        ></ExcelSheet>
+                                        />
                                     </ExcelFile>
                                 </div>
                             </div>
                             <div className="row mb-3">
-                                <div className="col-sm-10">
+                                <div className="col-sm">
                                     <label htmlFor="idSucursal">Sucursal</label>
                                     <select name="idSucursal" id="idSucursal" className="form-control"
                                             onChange={e => this.setState({idSucursal: e.target.value})}>
@@ -306,7 +306,13 @@ class ProductosMasVendidos extends Component {
                                         }
                                     </select>
                                 </div>
-                                <div className="col-sm-2 mt-4">
+                                <div className="col-sm-auto mt-4">
+                                    ¿Solo de ventas?
+                                    <input type="checkbox" checked={this.state.cc} onChange={e => {
+                                        this.setState({cc: e.target.checked})
+                                    }}/>
+                                </div>
+                                <div className="col-sm-auto mt-4">
                                     <button onClick={this.onClickExtraerMasVendidos}
                                             className="btn btn-outline-primary">Generar
                                     </button>

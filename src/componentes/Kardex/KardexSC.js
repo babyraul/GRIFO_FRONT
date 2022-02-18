@@ -1,6 +1,5 @@
 import React from "react";
 import PageLoading from "../PageLoading.js";
-import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import "react-moment";
 import moment from "moment";
@@ -13,7 +12,8 @@ import 'jspdf-autotable'
 import TablaPDF from "./TablaPDF.js";
 import {getDataExportExcel} from "./TablaKardexExcel.js";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
-import {ID_TIPO_MOV_ALMACEN} from "../../Global";
+import {calculateKardex} from "contatrib-utils";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -21,14 +21,15 @@ const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 class KardexSC extends React.Component {
     constructor(props) {
         super(props)
+        const now = moment(new Date()).format("YYYY-MM-DD")
         this.state = {
             dataProductos: [],
             isLoading: false,
             error: null,
             IdProducto: null,
             nombreProducto: "",
-            FechaInicio: "",
-            FechaFin: "",
+            FechaInicio: now,
+            FechaFin: now,
             dataVentas: {
                 items: []
             },
@@ -49,7 +50,9 @@ class KardexSC extends React.Component {
             TotalCostoUnitarioSaldo: 0,
             TotalCostoTotalSaldo: 0,
             displayButton: "none",
-            prod: {}
+            prod: {},
+            hasStockInicial: false,
+            dataKardex: {items: []}
         }
 
         this.FechaChange = this.FechaChange.bind(this)
@@ -67,12 +70,16 @@ class KardexSC extends React.Component {
             await fetch(`/api/kardex/InfoProducto/${IdProducto}`)
                 .then(res => res.json())
                 .then(data => {
+                    if (!data.hasStockInicial)
+                        notificarError("El producto no tiene compras registradas o stock inicial")
+
                     this.setState({
                         isLoading: false,
-                        CodigoExistencia: data[0].CodigoExistencia,
-                        CodigoUnidad: data[0].CodigoUnidad,
-                        Descripcion: data[0].Descripcion,
-                        CodigoProducto: data[0].CodigoProducto
+                        CodigoExistencia: data.CodigoExistencia,
+                        CodigoUnidad: data.CodigoUnidad,
+                        Descripcion: data.Descripcion,
+                        CodigoProducto: data.CodigoProducto,
+                        hasStockInicial: data.hasStockInicial
                     })
                 });
         } catch (error) {
@@ -143,7 +150,6 @@ class KardexSC extends React.Component {
         })
     }
 
-
     async GetKardex() {
         if (this.state.IdProducto == null) {
             notificationKardexProductoNull()
@@ -156,22 +162,16 @@ class KardexSC extends React.Component {
                     const response = await fetch(
                         `/api/kardex/getProductoKardexSC/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
                     )
-                    let items = await response.json();
-                    items.items = items.items.map(i => {
-                        return {...i, TipoOperacion: i.TipoOperacion !== null ? i.TipoOperacion : "01"}
-                    })
 
+                    let items = await response.json();
+                    const data = calculateKardex(items.items)
                     this.setState({
                         isLoading: false,
-                        dataVentas: items
-                    })
+                        dataVentas: items,
+                        dataKardex: data
+                    }, () => console.log(this.state.dataKardex))
 
-                    await Promise.all([
-                        this.calculoCostos(items.items),
-                        this.setState({dataVentas: items})
-                    ]).then(() => this.calculoTotales())
-
-                    this.setState({displayButton: "inline"})
+                    this.setState({displayButton: "inline",})
 
                 } catch (error) {
                     this.setState({
@@ -183,96 +183,6 @@ class KardexSC extends React.Component {
             }
         }
 
-    }
-
-    calculoCostos(items) {
-        if (items.length) {
-            let ultimoCosto = 0
-            items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
-            items[0].CantidadSaldo += items[0].CantidadEntrada
-            items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
-            items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
-            if (isNaN(items[0].CostoUnitarioSaldo)) {
-                items[0].CostoUnitarioSaldo = 0
-            }
-            ultimoCosto = items[0].CostoUnitarioSaldo
-
-            for (let i = 1; i < items.length; i++) {
-
-                if (items[i].TipoOperacion === 1 || items[i].TipoOperacion === "01" || items[i].idTipoMov === ID_TIPO_MOV_ALMACEN.SALIDA) {
-                    items[i].CostoUnitarioSalida = ultimoCosto
-                    items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
-                    items[i].CantidadSaldo = items[i - 1].CantidadSaldo - items[i].CantidadSalida
-                    items[i].CostoTotalSaldo = items[i - 1].CostoTotalSaldo - items[i].CostoTotalSalida
-                    items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
-
-                    if (isNaN(items[i].CostoUnitarioSaldo)) {
-                        items[i].CostoUnitarioSaldo = 0
-                    }
-                    if (items[i].CostoTotalSaldo < 0) {
-                        items[i].CostoTotalSaldo *= -1
-                    }
-                    if (items[i].CostoUnitarioSaldo < 0) {
-                        items[i].CostoUnitarioSaldo *= -1
-                    }
-                } else {
-                    items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
-                    if (!items[i - 1]) {
-                        items[i].CantidadSaldo = items[i].CantidadEntrada
-                        items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
-                        items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
-                    } else {
-                        items[i].CantidadSaldo = items[i].CantidadEntrada + items[i - 1].CantidadSaldo
-                        items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i - 1].CostoTotalSaldo
-                        items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
-                    }
-                    if (isNaN(items[0].CostoUnitarioSaldo)) {
-                        items[0].CostoUnitarioSaldo = 0
-                    }
-                    if (items[i].CostoTotalSaldo < 0) {
-                        items[i].CostoTotalSaldo *= -1
-                    }
-                    if (items[i].CostoUnitarioSaldo < 0) {
-                        items[i].CostoUnitarioSaldo *= -1
-                    }
-                    ultimoCosto = items[i].CostoUnitarioSaldo
-                }
-            }
-        }
-    }
-
-    calculoTotales = () => {
-
-        const lista = this.state.dataVentas.items
-
-        if (lista.length) {
-
-            const TotalCantidadEntradas = (total, {CantidadEntrada}) => total + CantidadEntrada
-            const TotalCostoUnitarioEntradas = (total, {CostoUnitarioEntrada}) => total + CostoUnitarioEntrada
-            const TotalCostoTotalEntradas = (total, {CostoTotalEntrada}) => total + CostoTotalEntrada
-
-            const TotalCantidadSalidas = (total, {CantidadSalida}) => total + CantidadSalida
-            const TotalCostoUnitarioSalidas = (total, {CostoUnitarioSalida}) => total + CostoUnitarioSalida
-            const TotalCostoTotalSalidas = (total, {CostoTotalSalida}) => total + CostoTotalSalida
-
-            const TotalCantidadSaldo = (total, {CantidadSaldo}) => total + CantidadSaldo
-            const TotalCostoUnitarioSaldo = (total, {CostoUnitarioSaldo}) => total + CostoUnitarioSaldo
-            const TotalCostoTotalSaldo = (total, {CostoTotalSaldo}) => total + CostoTotalSaldo
-
-            this.setState({
-                TotalCantidadEntradas: lista.reduce(TotalCantidadEntradas, 0),
-                TotalCostoUnitarioEntradas: lista.reduce(TotalCostoUnitarioEntradas, 0),
-                TotalCostoTotalEntradas: lista.reduce(TotalCostoTotalEntradas, 0),
-
-                TotalCantidadSalidas: lista.reduce(TotalCantidadSalidas, 0),
-                TotalCostoUnitarioSalidas: lista.reduce(TotalCostoUnitarioSalidas, 0),
-                TotalCostoTotalSalidas: lista.reduce(TotalCostoTotalSalidas, 0),
-
-                TotalCantidadSaldo: lista.reduce(TotalCantidadSaldo, 0),
-                TotalCostoUnitarioSaldo: lista.reduce(TotalCostoUnitarioSaldo, 0),
-                TotalCostoTotalSaldo: lista.reduce(TotalCostoTotalSaldo, 0)
-            })
-        }
     }
 
     async handleSavePDF() {
@@ -356,6 +266,7 @@ class KardexSC extends React.Component {
                             <BotonLetras
                                 className="mr-4 ml-2"
                                 type="button"
+                                disabled={!this.state.hasStockInicial}
                                 onClick={() => this.GetKardex()}
                             >
                                 Cargar
@@ -367,20 +278,6 @@ class KardexSC extends React.Component {
                         <div className="kardex">
 
                             <div className="reporteVentasProd">
-                                <div className="KardexDocumento mb-4">
-                                    <b className="ml-4">*Fecha Inicio</b>
-                                    <div className="input__KardexDivSmall">
-                                        <input
-                                            className="FechaInicio input__linea"
-                                            name="FechaInicio"
-                                            onChange={this.FechaChange}
-                                            type="date"
-                                            value={this.state.FechaInicio}
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
                                 <div className="KardexDocumento mb-4">
                                     <b className="ml-4">*Fecha Fin</b>
                                     <div className="input__KardexDivSmall">
@@ -409,11 +306,7 @@ class KardexSC extends React.Component {
                     </div>
 
                     <TablaPDF
-                        data={this.state.dataVentas.items}
-                        TotalCantidadEntradas={this.state.TotalCantidadEntradas}
-                        TotalCostoTotalEntradas={this.state.TotalCostoTotalEntradas}
-                        TotalCantidadSalidas={this.state.TotalCantidadSalidas}
-                        TotalCostoTotalSalidas={this.state.TotalCostoTotalSalidas}
+                        dataKardex={this.state.dataKardex}
                     />
 
                 </React.Fragment>

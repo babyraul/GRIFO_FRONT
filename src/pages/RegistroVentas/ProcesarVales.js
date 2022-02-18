@@ -4,11 +4,11 @@ import {
     calcTotal,
     calcularTotales,
     CONTADO,
-    decimalAdjust,
+    decimalAdjust, EFECTIVO,
     ICBPER,
     IGV,
     IVAP,
-    NUMBER_KEYS,
+    NUMBER_KEYS, PAGO_CREDITO,
     PRECIO_VALE,
     TIPO_STOCK,
     VALE
@@ -54,6 +54,7 @@ import DetallesProductoPreventa from "../../componentes/Preventas/DetallesProduc
 import Noty from "noty";
 import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
 import {isNumber} from "../../helpers/utils";
+import moment from "moment";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -1213,13 +1214,23 @@ class ProcesarVales extends Component {
                 else if (header._estadoRegistroVentas !== true)
                     error = header._estadoRegistroVentas;
                 if (error) {
-                    swal("ERROR", error, "error");
+                    window.localStorage.removeItem('idPreVale')
+                    swal("ERROR", error, "error").then(async () => {
+                        this.setState({load: true})
+                        let dets = [...this.state.detalles];
+                        await this.ActualizarPreProcesarValesMontoInDB();
+                        for (let i = 0; i < dets.length; i++) {
+                            await this.RemoveDetallePreProcesarVale(dets[i])
+                            await this.ActualizarStockValePreProcesarVale(dets[i], dets[i].Cantidad)
+                        }
+                        window.location.reload()
+                    });
                 } else {
                     const [{IdRegistroVenta}] = table_data;
 
                     this.setState({IdRegistroVenta: IdRegistroVenta});
-
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
+                    await this.addPayments(IdRegistroVenta, totales.total)
 
                     let [Venta, DetalleVenta] = await Promise.all([
                         this.getVenta(IdRegistroVenta),
@@ -1231,7 +1242,9 @@ class ProcesarVales extends Component {
             })
             .catch(error => {
                 console.log(error);
-            });
+                window.localStorage.clear()
+                window.location.reload()
+            })
     }
 
     async estadoPreVale(idPreVale) {
@@ -1291,7 +1304,7 @@ class ProcesarVales extends Component {
                     })
                     return Venta.respuesta[0];
                 } else {
-                    this.props.history.push(`/registrosventas`)
+                    this.props.history.push(`/registrosventas/reportes`)
                 }
             })
 
@@ -1498,6 +1511,41 @@ class ProcesarVales extends Component {
         this.findPrecioUnitario(item, e.target.value, e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text)
     }
 
+    async addPayments(idRegistroVenta, total) {
+        let pagos = [
+            [
+                idRegistroVenta,
+                EFECTIVO,
+                Number(total),
+                "PAGADO",
+                '',
+                moment(new Date()).format('YYYY-MM-DD'),
+                true,
+                0
+            ]
+        ]
+        try {
+            await this.createPago(pagos);
+        } catch (e) {
+            this.setState({error: 'Ha ocurrido un error al momento de registrar los pagos'});
+        }
+    }
+
+    async createPago(pago) {
+        let res = await fetch("/api/pagos/new", {
+            method: "POST",
+            body: JSON.stringify({
+                DetallesPagos: [...pago]
+            }),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        })
+        if (!res.ok)
+            throw "error";
+    }
+
     async findPrecioUnitario(item, value, precioSelectedText) {
         this.setState({load: true});
         await this.selectPrecioChange(item, value, precioSelectedText)
@@ -1656,7 +1704,6 @@ class ProcesarVales extends Component {
             });
         }
     }
-
 
     onChangeTotal(e, item) {
         const listaItems = [...this.state.detalles]
