@@ -28,7 +28,6 @@ const Login = ({location}) => {
         })
 
         reloadPromise.then(() => history.push(from))
-            .then(() => window.location.reload(true))
     };
 
     return (
