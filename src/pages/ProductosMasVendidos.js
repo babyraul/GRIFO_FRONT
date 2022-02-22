@@ -165,6 +165,10 @@ class ProductosMasVendidos extends Component {
                         title: "Precio venta",
                         width: {wpx: 100}
                     },
+                    {
+                        title: "Afectación IGV",
+                        width: {wpx: 100}
+                    },
                 ],
 
                 data: dataSet.map(row => {
@@ -195,6 +199,12 @@ class ProductosMasVendidos extends Component {
                         },
                         {
                             value: row.precioVenta,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.descAfectacion,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -232,6 +242,7 @@ class ProductosMasVendidos extends Component {
                     fechaVenta: moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss'),
                     cantidad: ventas[j].Cantidad,
                     precioVenta: ventas[j].precioVenta,
+                    descAfectacion: ventas[j].descAfectacion
                 })
             }
         }
