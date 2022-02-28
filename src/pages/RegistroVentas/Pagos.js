@@ -3,17 +3,13 @@ import PagosUI from "./PagosUI";
 import {
     BOLETA,
     calcularTotales,
-    CARNE_EXTRANJERIA,
     CONTADO,
     CREDITO,
     decimalAdjust as cDeficalAdjust,
-    DNI,
     ESTADO_PREVENTA,
     FACTURA,
     IVAP,
     PAGO_CREDITO,
-    PASAPORTE,
-    RUC,
     TIPO_STOCK,
     VALE,
 } from "../../Global";
@@ -30,6 +26,7 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import PageLoading from "../../componentes/PageLoading";
 import Modal from "../../componentes/Modal";
 import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal";
+import {ACTION, ENTITY} from "contatrib-utils";
 
 class Pagos extends Component {
 
@@ -82,7 +79,7 @@ class Pagos extends Component {
             hasPayed: false,
             showPrint: false,
         };
-
+        this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
         this.updateMontoPago = this.updateMontoPago.bind(this);
         this.updateReferenciaPago = this.updateReferenciaPago.bind(this);
@@ -851,9 +848,21 @@ class Pagos extends Component {
     }
 
     setRedirect(ruta) {
-        this.setState({
-            Redirect: ruta,
-        });
+        if (this.conf.useAccessCode) {
+            const data = JSON.stringify({
+                action: ACTION.UPDATE,
+                entity: ENTITY.PREVENTA,
+                entityId: this.state.IdPreventa,
+                redirect: `/preVentas/edit/${this.state.IdPreventa}`,
+                description: `Editar preventa PV-${this.state.IdPreventa}`
+            })
+            this.props.history.push(`/check-access/?data=${data}`)
+        } else {
+
+            this.setState({
+                Redirect: ruta,
+            });
+        }
     }
 
     async printTicketVenta(Venta, DetalleVenta) {

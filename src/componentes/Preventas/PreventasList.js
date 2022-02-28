@@ -1,22 +1,36 @@
 import React from "react";
-import PageLoading from "../PageLoading.js";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import {BotonEditar, BotonRemovePequeño, BotonLetrasRojo} from "../Plantillas/Botones.js";
+import {BotonEditar, BotonLetrasRojo, BotonRemovePequeño} from "../Plantillas/Botones.js";
 import swal from "sweetalert";
+import {ACTION, ENTITY} from "contatrib-utils";
 
 class PreventasList extends React.Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             datapreventas: {
                 preventas: []
             },
-
             loading: true,
-            error: null
+            error: null,
         };
+        this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
+    }
+
+    onGoToEdit(id) {
+        if (this.conf.useAccessCode) {
+            const data = JSON.stringify({
+                action: ACTION.UPDATE,
+                entity: ENTITY.PREVENTA,
+                entityId: id,
+                redirect: `/preVentas/edit/${id}`,
+            })
+            this.props.history.push(`/check-access/?data=${data}`)
+        } else {
+            this.props.history.push(`/preVentas/edit/${id}`)
+        }
     }
 
     componentDidMount = () => {
@@ -219,11 +233,13 @@ class PreventasList extends React.Component {
                                                         <React.Fragment>
                                                             <BotonRemovePequeño
                                                                 onClick={this.handleOnDeletePreventa(original.original.IdPreventa)}
-                                                                //to={ "/preVentas/edit/" + original.original.IdPreventa }
                                                                 title="Eliminar PreVenta"
                                                             />
                                                             <BotonEditar
-                                                                to={"/preVentas/edit/" + original.original.IdPreventa}
+                                                                onClick={e => {
+                                                                    e.preventDefault()
+                                                                    this.onGoToEdit(original.original.IdPreventa)
+                                                                }}
                                                                 title="Ir a la PreVenta" className="ml-2"
                                                             />
                                                         </React.Fragment>

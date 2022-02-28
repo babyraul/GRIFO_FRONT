@@ -1,5 +1,6 @@
 import {cfetch} from "../helpers/wrappers";
 import {convertObjToQueryParams} from "../helpers/utils";
+import {ACTION, ENTITY} from "contatrib-utils";
 
 export default class VentaService {
 
@@ -7,7 +8,11 @@ export default class VentaService {
         const config = {
             headers: {
                 Accept: "application/json",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "entity": ENTITY.VENTA,
+                "action": ACTION.DELETE,
+                "entityId": data.IdRegistroVenta,
+                "accessCode": data.accessCode,
             },
             body: JSON.stringify({
                 idRegistroVenta: data.IdRegistroVenta,

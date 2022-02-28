@@ -1,5 +1,5 @@
 import React from 'react';
-import {BrowserRouter, Switch, Route} from 'react-router-dom';
+import {BrowserRouter, Route, Switch} from 'react-router-dom';
 import {Provider} from 'react-redux';
 import store from './redux/store';
 import useGetSesion from './helpers/useGetSesion';
@@ -135,6 +135,8 @@ import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
 import PriceConsulter from "./componentes/PriceConsulter";
 import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
+import {ConfirmAccess} from "./componentes/RequestAccess/ConfirmAccess";
+import {RequestsAccessScreen} from "./componentes/RequestAccess/RequestsAccessScreen";
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -159,7 +161,7 @@ function App() {
                 <Sesion>
                     <Switch>
                         <Route exact path="/login" component={Login}/>
-                        <RouterConSesion exact path="/" component={Landing}/>
+                        <RouterConLogin exact path="/" component={Landing}/>
                         <RouterConLogin exact path="/usuarios" component={Usuarios}/>
                         <RouterConLogin exact path="/roles" component={Roles}/>
                         <RouterConLogin exact path="/empleados" component={Empleados}/>
@@ -293,9 +295,15 @@ function App() {
 
                         <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}/>
 
-                        <RouterConLogin path="/not-found" component={NotFound404}/>
-
                         <RouterConLogin path="/price-consulter" component={PriceConsulter}/>
+
+                        <RouterConLogin path="/check-access" component={ConfirmAccess}/>
+
+                        <RouterConLogin path="/pre-invoice/edit/:id" component={PreInvoiceScreen}/>
+
+                        <RouterConLogin path="/requests-access" component={RequestsAccessScreen}/>
+
+                        <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

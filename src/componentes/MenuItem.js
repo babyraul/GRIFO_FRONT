@@ -195,7 +195,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuVentas"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5><i className="fas fa-file-invoice"></i> <Link to={Ruta || "#"}>Ventas</Link></h5>
+                        <h5 style={{cursor: "pointer"}}><i className="fas fa-file-invoice"/>Ventas</h5>
                     </div>
                 </div>
                 <div id="subMenuVentas" className="collapse subMenus__container">
