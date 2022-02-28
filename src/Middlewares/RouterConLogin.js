@@ -2,6 +2,7 @@ import React from 'react';
 import {Redirect, Route} from 'react-router-dom';
 import {useSelector} from "react-redux";
 import Layout from '../Layout';
+import PageLoading from "../componentes/PageLoading";
 
 const RequiereLogin = ({component: Component, ...props}) => {
     const sesion = useSelector(state => state.sesion);
@@ -10,6 +11,7 @@ const RequiereLogin = ({component: Component, ...props}) => {
         case true:
             return <Layout sesion={sesion}><Component sesion={sesion} {...props}/></Layout>
         case null:
+            return <PageLoading/>
         case false:
             return <Redirect
                 to={{
