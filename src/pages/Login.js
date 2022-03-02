@@ -27,7 +27,9 @@ const Login = ({location}) => {
             resolve('');
         })
 
-        reloadPromise.then(() => history.push(from))
+        reloadPromise
+            .then(() => history.push(from))
+            .then(() => window.location.reload())
     };
 
     return (
