@@ -1,5 +1,4 @@
 import React from "react";
-import moment from "moment";
 import {CREDITO, decimalAdjust} from "../../Global";
 import {isNumber, showErrorMsg} from "../../helpers/validators";
 import TablaPagosComponent from "./TablaPagosComponent";
@@ -55,14 +54,15 @@ export default class FormPagoComprobante extends React.Component {
             body: JSON.stringify({
                 totalPagado: p.TotalPagado,
                 metodoPago: p.TipoPago,
-                numMovimiento: p.NumeroMovimiento
+                numMovimiento: p.NumeroMovimiento,
+                pagosTable: this.props.deuda.pagosTable,
+                pagosPk: this.props.deuda.pagosPk,
             })
         })
         let json = await res.json();
         this.setState({isLoading: false})
         return json.estado;
     }
-
 
     async onAddPagosHandler() {
         let pago = await this.addPago();
@@ -79,7 +79,10 @@ export default class FormPagoComprobante extends React.Component {
             body: JSON.stringify({
                 idVenta: this.props.deuda.IdRegistroVenta,
                 idTipoPago: CREDITO,
-                monto: this.state.restante
+                monto: this.state.restante,
+                pagosTable: this.props.deuda.pagosTable,
+                pagosPk: this.props.deuda.pagosPk,
+                referencePk: this.props.deuda.referencePk
             })
         })
         let json = await res.json()
@@ -101,7 +104,11 @@ export default class FormPagoComprobante extends React.Component {
             headers: {
                 "Accept": "application/json",
                 "Content-Type": "application/json"
-            }
+            },
+            body: JSON.stringify({
+                pagosTable: this.props.deuda.pagosTable,
+                pagosPk: this.props.deuda.pagosPk,
+            })
         });
         this.setState({isLoading: false})
     }
@@ -126,7 +133,8 @@ export default class FormPagoComprobante extends React.Component {
                         {Number(decimalAdjust('floor', restante, -2)) > 0 ? (
                             <button
                                 onClick={this.onAddPagosHandler}
-                                className="btn btn-outline-primary">Agregar
+                                className="btn btn-outline-primary">
+                                Agregar
                             </button>
                         ) : null}
                     </div>
