@@ -18,49 +18,42 @@ import Notify from './Notify.js';
 
 class AddEmpresa extends React.Component {
 
-    constructor() {
-
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
-            // user: null, //User de firebase para el logo
-            // uploadValue: 0,
-            // uploadValueFirma: 0,
-            // FechaActual: new Date(),
             mostrarCorreosOpcionales: true,
             mostrarTelefonosOpcionales: true,
             AddOrEdit: "Add",
             mostrarLogos: false,
             RucPre: "",
             Ruc: null,
-            RazonSocial: null,
-            Direccion: null,
-            Telefono: null,
-            TelefonoDos: null,
-            TelefonoTres: null,
+            RazonSocial: "",
+            Direccion: "",
+            Telefono: "123123123",
+            TelefonoDos: "",
+            TelefonoTres: "",
             IdUbigeo: null,
-            NombreComercial: null,
-            // Logo: null,
-            PaginaWeb: null,
-            CorreoElectronico: null,
-            CorreoElectronicoDos: null,
-            CorreoElectronicoTres: null,
+            NombreComercial: "",
+            PaginaWeb: "",
+            CorreoElectronico: "test_email@test.com",
+            CorreoElectronicoDos: "",
+            CorreoElectronicoTres: "",
             Sector: 'Comercial',
-            FechaDeConstitucion: null,
-            RepresentanteLegal: null,
-            // Firma: null,
+            FechaDeConstitucion: moment().format("YYYY-MM-DD"),
+            RepresentanteLegal: "Nombre Genérico",
             Retenedor: "Inactivo",
             Percepcion: "Inactivo",
             EsRuss: "Inactivo",
             IdPlanSunat: 1,
             IdMoneda: 1,
-            ContribuyenteCondicion: null,
-            ContribuyenteEstado: null,
-            FechaDeInscripcion: null,
+            ContribuyenteCondicion: "",
+            ContribuyenteEstado: "",
+            FechaDeInscripcion: moment().format("YYYY-MM-DD"),
             SistemaContabilidad: "MANUAL",
             SistemaEmision: "MANUAL",
-            UsuarioSolPrincipal: null,
-            ClaveSolPrincipal: null,
-            ubigeoNombrecodigo: null,
+            UsuarioSolPrincipal: "lmao",
+            ClaveSolPrincipal: "lmao",
+            ubigeoNombrecodigo: "",
             IdEmpresaNew: '',
 
             Errores: {
@@ -113,21 +106,11 @@ class AddEmpresa extends React.Component {
 
         this.newEmpresa = this.newEmpresa.bind(this)
         this.handleChange = this.handleChange.bind(this)
-        // this.RegionChange=this.RegionChange.bind(this)
         this.EsRussChange = this.EsRussChange.bind(this);
         this.getUbigeo = this.getUbigeo.bind(this)
         this.getPlanesSunat = this.getPlanesSunat.bind(this)
-        // this.ProvinciaChange=this.ProvinciaChange.bind(this)
-        // this.DistritoChange=this.DistritoChange.bind(this)
-        // this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
-        // this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
-        // this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
         this.getMoneda = this.getMoneda.bind(this);
-        // this.handleAuth = this.handleAuth.bind(this);
-        // this.handleLogout = this.handleLogout.bind(this);
-        // this.handleUpload = this.handleUpload.bind(this);
-        // this.handleUploadFirma = this.handleUploadFirma.bind(this);
         this.SubirLogo = this.SubirLogo.bind(this);
         this.SubirFirma = this.SubirFirma.bind(this);
     }
@@ -222,13 +205,8 @@ class AddEmpresa extends React.Component {
         this.setState({
             Hoy: moment(Fecha).format('YYYY-MM-DD')
         });
-        // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
     }
-// componentWillMount = () => {
-//     firebase.auth().onAuthStateChanged(user => {
-//         this.setState({  user  })
-//     });
-// }
+
     getMoneda = async () => {
         this.setState({loading: true, error: null})
         try {
@@ -272,11 +250,6 @@ class AddEmpresa extends React.Component {
                 IdUbigeo: data.ubigeos[0].IdUbigeo,
                 valueDistrito: data.ubigeos[0].IdUbigeo
             })
-            //     await Promise.all([
-            //         this.traerUbigeoPorRegion(),
-            //         this.traerUbigeoPorProvincia(data[0].CodRegion),
-            //         this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
-            //    ])
         } catch (error) {
             this.setState({loading: false, error: error})
         }
@@ -325,7 +298,6 @@ class AddEmpresa extends React.Component {
                     TelefonoTres: this.state.TelefonoTres,
                     IdUbigeo: this.state.IdUbigeo,
                     NombreComercial: this.state.NombreComercial,
-                    // Logo:this.state.Logo,
                     PaginaWeb: this.state.PaginaWeb,
                     IdMoneda: this.state.IdMoneda,
                     CorreoElectronico: this.state.CorreoElectronico,
@@ -334,7 +306,6 @@ class AddEmpresa extends React.Component {
                     Sector: this.state.Sector,
                     FechaDeConstitucion: this.state.FechaDeConstitucion,
                     RepresentanteLegal: this.state.RepresentanteLegal,
-                    // Firma:this.state.Firma,
                     Retenedor: this.state.Retenedor,
                     Percepcion: this.state.Percepcion,
                     EsRuss: this.state.EsRuss,
@@ -357,100 +328,16 @@ class AddEmpresa extends React.Component {
                     if (!error) {
                         const [{IdEmpresa}] = table_data;
                         this.setState({IdEmpresaNew: IdEmpresa});
-                        fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/empresa/add`, {
-                            method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-                                IdEmpresa: "1",
-                                RUC: this.state.Ruc,
-                                RazonSocial: this.state.RazonSocial,
-                                NombreComercial: this.state.NombreComercial
-                            })
-
-                        }).then(async () => {
-                            console.log("empresa creada en API-Facturador")
-                            let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {
-                                method: "POST",
-                                body: this.state.formDataL
-                            });
-                            let rpt = await respuesta.json();
-                            // console.log(rpt.success)
-                            if (rpt.success == false) {
-                                Notify("No se ha subido correctamente el logo, edite la empresa y súbalo nuevamente", "warning", 2000)
-                            }
-                            let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {
-                                method: "POST",
-                                body: this.state.formDataF
-                            });
-                            let rpt2 = await respuesta2.json();
-                            if (rpt2.success == false) {
-                                Notify("No se ha subido correctamente la firma, edite la empresa y súbalo nuevamente", "warning", 2000)
-                            }
-                        }).catch(e => {
-                            console.error(e)
-                        })
-                        // FIN ::API-F::
-
-                        //Se guarda el logo y la firma
-
                         this.props.history.push("/empresas/");
-
                     }
                 })
                 .catch(err => console.log(err))
-            //Guardar Logo Back
-
-            // fetch('/api/empresas/Logos/Subir',{
-            //     method:'POST',
-            //     body:this.state.pruebaLogo
-            // })
-            // .then(res=>res.json())
-            // .catch(err=>console.log(err))
-
-            //Guardar Firma Back
-            // fetch('/api/empresas/Firmas/Subir',{
-            //     method:'POST',
-            //     body:this.state.pruebaFirma
-            // })
-            // .then(res=>res.json())
-            // .catch(err=>console.log(err))
-
         } else {
             notificationError()
         }
         e.preventDefault()
-
-
     }
 
-// traerUbigeoPorRegion = () =>{
-
-//     this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
-//         return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
-//     })
-
-//   }
-
-// traerUbigeoPorProvincia = (idRegion) =>{
-
-//     this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
-//         return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
-//     })
-//     this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
-
-// }
-
-// traerUbigeoPorDistrito = (idRegion,idProvincia) => {
-
-//     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-//         return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
-//     })
-//     this.setState({valueDistrito: this.state.ubigeoDis[0].IdUbigeo, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
-
-//   }
 
     PlanChange = (event) => {
         this.setState({IdPlanSunat: event.target.value})
@@ -458,47 +345,8 @@ class AddEmpresa extends React.Component {
     }
 
     MonedaChange = (event) => {
-        // console.log(event.target.value);
         this.setState({IdMoneda: event.target.value})
-
     }
-
-// RegionChange = (event) => {
-//     this.setState({valueRegion: event.target.value })
-//     this.traerUbigeoPorProvincia(event.target.value);
-//     this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
-// }
-
-// ProvinciaChange = (event) => {
-//     this.setState({valueProvincia: event.target.value,IdUbigeo: event.target.value,valueDistrito: event.target.value  })
-//     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
-// }
-
-// DistritoChange = (event) =>{
-//     this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
-// }
-
-// TraerEmpresaPorRUC = async (ruc) =>{
-//     console.log("traersunat")
-//     try {
-//         const prefijo=`https://cors-anywhere.herokuapp.com/`
-//         const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
-//         const empresa = await response.json();
-//         this.setState({
-//             RazonSocial: empresa.razon_social,
-//             Direccion: empresa.domicilio_fiscal,
-//             NombreComercial: empresa.nombre_comercial,
-//             ContribuyenteCondicion: empresa.contribuyente_condicion,
-//             ContribuyenteEstado: empresa.contribuyente_estado,
-//             FechaDeInscripcion: empresa.fecha_inscripcion,
-//             SistemaContabilidad: empresa.sistema_contabilidad,
-//             SistemaEmision: empresa.sistema_emision,
-//         });
-//         console.log(this.state.RepresentanteLegal)
-//     }catch(error){
-//       console.log(`Error --- >${error}`);
-//     }
-// };
 
     hallarUbigeo = async (codigoUbigeo) => {
         try {
@@ -519,9 +367,6 @@ class AddEmpresa extends React.Component {
     TraerEmpresaPorRUC_API = async (ruc) => {
 
         try {
-            // const prefijo=`https://cors-anywhere.herokuapp.com/`
-            // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
-            //http://172.16.16.208:4000/contribuyente/ruc/
             const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
                 method: "GET",
                 headers: {
@@ -591,75 +436,6 @@ class AddEmpresa extends React.Component {
         });
     }
 
-// handleLogout = () => {
-//     firebase.auth().signOut()
-//     .then(result => console.log(`${result.user.email} ha salido`))
-//     .catch(error => console.log(`Error ${error.code}: ${error.message}`));
-// }
-
-// handleAuth = () => { //Funcion para usar el auth de firebase
-//     const provider = new firebase.auth.GoogleAuthProvider();
-//     firebase.auth().signInWithPopup(provider)
-//         .then(result => console.log(`${result.user.email} ha iniciado sesión`))
-//         .catch(error => console.log(`Error ${error.code}: ${error.message}`));
-// }
-
-// handleUpload = (event) => {
-//     let file = event.target.files[0]
-//     console.log("Logo 419: ",event.target.files[0])
-//     const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat("Logo")}`);
-//     const task = storageRef.put(file);
-
-//     task.on('state_changed', snapshot => {
-//         let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-//         this.setState({
-//             uploadValue: percentage
-//         })
-//     }, error => {
-//         console.log(error.message)
-//     }, () => {
-//         // this.setState({
-//         //     uploadValue: 100,
-//         //     picture: task.snapshot.downloadURL
-//         // });
-//         storageRef.getDownloadURL().then(url => {
-//             this.setState({
-//                 Logo: url //La url de la imagen subida
-//             });
-//             console.log("Logo "+this.state.Logo)
-//         })
-
-//     });
-
-// }
-
-// handleUploadFirma = (event) => {
-//     let file = event.target.files[0]
-//     const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
-//     const task = storageRef.put(file);
-
-//     task.on('state_changed', snapshot => {
-//         let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-//         this.setState({
-//             uploadValueFirma: percentage
-//         })
-//     }, error => {
-//         console.log(error.message)
-//     }, () => {
-//         // this.setState({
-//         //     uploadValue: 100,
-//         //     picture: task.snapshot.downloadURL
-//         // });
-//         storageRef.getDownloadURL().then(url => {
-//             this.setState({
-//                 Firma: url //La url de la imagen subida
-//             });
-//             console.log("Firma "+this.state.Firma)
-//         })
-
-//     });
-
-// }mostrarCorreosOpcionales
     mostrarTelefonosOpcionales = (e) => {
         if (this.state.mostrarTelefonosOpcionales == true) {
             this.setState({
@@ -770,23 +546,6 @@ class AddEmpresa extends React.Component {
                             ContabilidadChecked={this.ContabilidadChecked}
                             EmisionChecked={this.EmisionChecked}
                         />
-                        <div className="almacenDiv" hidden={!this.state.mostrarLogos}>
-                            <EmpresasAddFormDatosLogoFirmas
-                                onSubmit={this.newEmpresa}
-                                state={this.state}
-                                // handleLogout = {this.handleLogout}
-                                // handleAuth = {this.handleAuth}
-                                // validarExt = {this.validarExt}
-                                // handleUpload = {this.handleUpload}
-                                // handleUploadFirma = {this.handleUploadFirma}
-                                // validarExtFirma = {this.validarExtFirma}
-                                SubirLogo={this.SubirLogo}
-                                SubirFirma={this.SubirFirma}
-                            />
-                        </div>
-                        {/* <div align="center">
-                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                        </div> */}
                         <div className="AlmacenBoton mt-2 mb-2">
                             <BotonGuardarLetras type="submit"/>
                         </div>
