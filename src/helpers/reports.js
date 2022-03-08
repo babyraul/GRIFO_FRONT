@@ -112,7 +112,7 @@ export function getConfExcelForDocReport(data) {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.exoneradas, -2),
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.igv, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.igv, -2),
                     },
                     {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('floor', row.total, -2),
