@@ -41,7 +41,7 @@ function MenuItem({children, Ruta, Nombre}) {
                          href="#subMenuEmpresa" /* d-flex w-100 align-items-center justify-content-between */
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5><i className="fas fa-building"> </i> <Link to={Ruta || "#"}> Empresas </Link></h5>
+                        <h5 style={{cursor: "pointer"}}><i className="fas fa-building"/> Empresas</h5>
                     </div>
                 </div>
                 <div id="subMenuEmpresa" className="collapse subMenus__container">
@@ -108,7 +108,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuAlmacen"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5><i className="fas fa-warehouse"></i> <Link to={Ruta || "#"}>Almacen</Link></h5>
+                        <h5 style={{cursor: "pointer"}}><i className="fas fa-warehouse"/>Almacen</h5>
                     </div>
                 </div>
                 <div id="subMenuAlmacen" className="collapse subMenus__container">
@@ -124,7 +124,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuCompras"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5><i className="fas fa-shopping-cart"></i> <Link to={Ruta || "#"}>Compras</Link></h5>
+                        <h5 style={{cursor: "pointer"}}><i className="fas fa-shopping-cart"/>Compras</h5>
                     </div>
                 </div>
                 <div id="subMenuCompras" className="collapse subMenus__container">
@@ -139,7 +139,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuAdministracion"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5><i className="fas fa-cogs"></i> <Link to={Ruta || "#"}>Administración</Link></h5>
+                        <h5 style={{cursor: "pointer"}}><i className="fas fa-cogs"/>Administración</h5>
                     </div>
                 </div>
                 <div id="subMenuAdministracion" className="collapse subMenus__container">
@@ -181,7 +181,7 @@ function MenuItem({children, Ruta, Nombre}) {
                      data-toggle="collapse"
                      aria-expanded="false">
 
-                    <h5><i className="fas fa-truck"></i> <Link to={Ruta || "#"}>Stock Inicial</Link></h5>
+                    <h5><i className="fas fa-truck"/> <Link to={Ruta || "#"}>Stock Inicial</Link></h5>
                 </div>
                 {/* <div id="subMenuKardex" className="collapse subMenus__container">
         {subMenuList}
@@ -204,24 +204,6 @@ function MenuItem({children, Ruta, Nombre}) {
             </>
         );
 
-    else if (Nombre == "Venta Rapida")
-        return (
-            <>
-                {/* <div className="menu__nombrePadre d-flex align-items-center">
-              ・ <div className="menu__nombreIcon collapsed" href="#subMenuVentaRapida"
-            data-toggle="collapse"
-            aria-expanded="false">
-
-                  <a style={{fontSize:"16px"}}>
-         {itemLink} </a>
-              </div>
-
-      </div>*/}
-                {/* <div id="subMenuVentaRapida" className="collapse subSubMenus__container">
-        {subMenuList}
-      </div> */}
-            </>
-        );
     else if (Nombre == "Vender")
         return (
             <>
@@ -229,7 +211,7 @@ function MenuItem({children, Ruta, Nombre}) {
                      data-toggle="collapse"
                      aria-expanded="false"
                 >
-                    <h5><i className="fas fa-cash-register"></i> <Link to={Ruta}>Vender</Link></h5>
+                    <h5><i className="fas fa-cash-register"/> <Link to={Ruta}>Vender</Link></h5>
                 </div>
             </>
         );

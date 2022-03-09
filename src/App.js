@@ -27,7 +27,6 @@ import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
  *             MIDDLEWARES             *
  ***************************************/
 import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from './Middlewares/RouterConSesion';
 
 /*******************************
  *           PAGINAS           *
