@@ -22,6 +22,8 @@ export default class Creditos extends Component {
             isOpenPagoModal: false,
             selectedDeuda: null,
             isOpenDetalleModal: false,
+            totalPagado: 0,
+            totalDeuda: 0
         }
         this.searchClients = this.searchClients.bind(this);
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -78,11 +80,18 @@ export default class Creditos extends Component {
 
     async fetchDeudas() {
         this.setState({isLoading: true})
-        let queryClient = this.state.cliente && this.state.cliente.value ? `&idCliente${this.state.cliente.value}` : '';
+        let queryClient = this.state.cliente && this.state.cliente.value ? `&idCliente=${this.state.cliente.value}` : '';
         const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}${queryClient}`;
         let resDeudas = await fetch(`/api/creditos/boletas-facturas?${query}`);
         let deudas = await resDeudas.json();
-        this.setState({deudas: deudas, isLoading: false})
+        const totalDeuda = deudas.map(x => x.saldo).reduce((a, b) => a + b, 0)
+        const totalImportes = deudas.map(x => x.Total).reduce((a, b) => a + b, 0)
+        this.setState({
+            deudas,
+            totalDeuda,
+            isLoading: false,
+            totalPagado: totalImportes - totalDeuda
+        })
     }
 
     onRealizarPagoHandler(deuda) {
@@ -140,10 +149,23 @@ export default class Creditos extends Component {
                 </div>
 
                 <div className="row mt-3">
+                    <div className="col-sm-auto">
+                        <h4>Total deuda: {decimalAdjust('floor', this.state.totalDeuda, -6)}</h4>
+                    </div>
+                    <div className="col-sm-auto">
+                        <h4>Total pagado: {decimalAdjust("floor", this.state.totalPagado, -6)}</h4>
+                    </div>
+                </div>
+
+                <div className="row mt-3">
                     <div className="col-sm-12">
                         <ReactTable
+                            loading={this.state.isLoading}
                             data={this.state.deudas}
                             filterable
+                            defaultFilterMethod={(filter, row) =>
+                                String(row[filter.id]).toLowerCase().includes(String(filter.value).toLowerCase())
+                            }
                             columns={[
                                 {
                                     columns: [
@@ -152,7 +174,6 @@ export default class Creditos extends Component {
                                             id: "IdRegistroVenta",
                                             width: "80",
                                             accessor: d => d.IdRegistroVenta,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["IdRegistroVenta"]}),
                                             filterable: true
                                         },
                                         {
@@ -160,7 +181,6 @@ export default class Creditos extends Component {
                                             id: "datos",
                                             width: "180",
                                             accessor: d => d.datos,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["datos"]}),
                                             filterable: true
                                         },
                                         {
@@ -168,7 +188,6 @@ export default class Creditos extends Component {
                                             id: "numSerie",
                                             width: "150",
                                             accessor: d => d.numSerie,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["numSerie"]}),
                                             filterable: true
                                         },
                                         {
@@ -177,14 +196,12 @@ export default class Creditos extends Component {
                                             width: "150",
                                             filterable: true,
                                             Cell: (d) => decimalAdjust('floor', d.original.Total, -2)
-
                                         },
                                         {
                                             Header: "Cant. Cuotas",
                                             id: "cantPagos",
                                             width: "100",
                                             accessor: d => d.cantPagos,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["cantPagos"]}),
                                             filterable: true
                                         },
                                         {
@@ -192,6 +209,7 @@ export default class Creditos extends Component {
                                             id: "saldo",
                                             width: "100",
                                             filterable: true,
+                                            accessor: d => d.saldo,
                                             Cell: d => decimalAdjust('floor', d.original.saldo, -2)
                                         },
                                         {
@@ -199,7 +217,6 @@ export default class Creditos extends Component {
                                             id: "estado",
                                             width: "100",
                                             accessor: d => d.estado,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["estado"]}),
                                             filterable: true
                                         },
                                         {

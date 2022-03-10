@@ -166,6 +166,10 @@ class ProductosMasVendidos extends Component {
                         width: {wpx: 100}
                     },
                     {
+                        title: "Descuento",
+                        width: {wpx: 100}
+                    },
+                    {
                         title: "Afectación IGV",
                         width: {wpx: 100}
                     },
@@ -204,6 +208,12 @@ class ProductosMasVendidos extends Component {
                             }
                         },
                         {
+                            value: row.descuento || "0",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
                             value: row.descAfectacion,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -225,7 +235,7 @@ class ProductosMasVendidos extends Component {
     }
 
     async fetchDataForExcel() {
-        let data = await this.getDataProductosExportExcel(await this.getProdsForReporte())
+        let data = this.getDataProductosExportExcel(await this.getProdsForReporte())
         this.setState({dataExcelReport: data})
     }
 
@@ -242,7 +252,8 @@ class ProductosMasVendidos extends Component {
                     fechaVenta: moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss'),
                     cantidad: ventas[j].Cantidad,
                     precioVenta: ventas[j].precioVenta,
-                    descAfectacion: ventas[j].descAfectacion
+                    descAfectacion: ventas[j].descAfectacion,
+                    descuento: ventas[j].descuento,
                 })
             }
         }

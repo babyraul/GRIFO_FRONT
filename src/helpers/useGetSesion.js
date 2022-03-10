@@ -16,15 +16,24 @@ const useGetSesion = async () => {
     dispatch(guardar_sesion({loading: true}));
 
     // Obtener sesión
-    const respuesta = await fetch("/api/auth/sesion");
-    let sesionReceived = await respuesta.json();
+    let sesionReceived = {}
+    let sessionStatus = 500
+    try {
+        const respuesta = await fetch("/api/auth/sesion");
+        sesionReceived = await respuesta.json();
+        sessionStatus = respuesta.status
+    } catch (e) {
+        console.error("error in auth session")
+    }
 
-    const resConfig = await fetch("/api/config/emp")
-    const config = await resConfig.json()
-    window.localStorage.setItem('extraConf', JSON.stringify(config))
+    if (sessionStatus === 200) {
+        const resConfig = await fetch("/api/config/emp")
+        const config = await resConfig.json()
+        window.localStorage.setItem('extraConf', JSON.stringify(config))
+    }
 
     // Comprobar si la sesión está logueada
-    const isLoggedIn = (sesionReceived.error === undefined);
+    const isLoggedIn = (sessionStatus === 200);
     if (!isLoggedIn)
         sesionReceived = {}
 
