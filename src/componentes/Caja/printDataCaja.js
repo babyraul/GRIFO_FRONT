@@ -7,7 +7,7 @@ import moment from "moment";
 export const handleSavePDF = async (data) => {
     let infoPdf = await TraerInfoPDF();
     const mmPageSize = [80, 3276];
-    
+
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
     var doc = new jsPDF({
         orientation: "portrait",
@@ -100,7 +100,7 @@ export const handleSavePDF = async (data) => {
         1
     );
 
-    MontosSection.write(`            TIPO                             MONTO`);
+    MontosSection.write(`      MÉTODO DE PAGO                    MONTO`);
     MontosSection.drawBorder(false, true);
 
     const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
@@ -144,32 +144,67 @@ export const handleSavePDF = async (data) => {
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
 
+    //tipo venta section
+
+    const tipoVentaStyle = new Style(10, "bold", 1.3, 'center');
+    const tipoVentaSection = new Section(
+        doc,
+        3,
+        TipoMontoNumberSection.endY + 2,
+        tipoVentaStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+
+    tipoVentaSection.write(`      TIPO VENTA                          MONTO`);
+    tipoVentaSection.drawBorder(false, true);
+
+    const tipoVentaNumberStyle = new Style(9, "normal", 1, 'right');
+    const tipoVentaNumberSection = new Section(
+        doc,
+        4,
+        tipoVentaSection.endY + 4,
+        tipoVentaNumberStyle,
+        tipoVentaSection.width
+    );
+
+    const tipoVentaTextoStyle = new Style(9, "normal", 1, 'left');
+    const tipoVentaTextoSection = new Section(
+        doc,
+        4,
+        tipoVentaSection.endY + 4,
+        tipoVentaTextoStyle,
+        tipoVentaSection.width
+    );
+
+
     let ventasContado = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
         data.MontoFinalOtraTarjetaSistema;
 
-    TipoMontoTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${ventasContado !== 0 ? (ventasContado) : ''}`);
+    tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
+    tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
 
 
-    TipoMontoTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? (data.MontoFinalCreditoSistema) : ''}`);
+    tipoVentaTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             " + infoPdf[0][0][0].Simbolo : ''}`);
+    tipoVentaNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? (decimalAdjust('floor', data.MontoFinalCreditoSistema, -2)) : ''}`);
 
-    TipoMontoTextoSection.write(` `);
-    TipoMontoNumberSection.write(` `);
+    tipoVentaTextoSection.write(` `);
+    tipoVentaNumberSection.write(` `);
 
 
-    TipoMontoTextoSection.write(`${TOTAL !== 0 ? "TOTAL VENTAS          " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${TOTAL !== 0 ? (TOTAL) : ''}`);
+    tipoVentaTextoSection.write(`${TOTAL !== 0 ? "TOTAL VENTAS          " + infoPdf[0][0][0].Simbolo : ''}`);
+    tipoVentaNumberSection.write(`${TOTAL !== 0 ? (TOTAL) : ''}`);
 
 
     const TotalStyle = new Style(8, "normal", 1);
     const TotalSection = new Section(
         doc,
         4,
-        TipoMontoNumberSection.endY + 1,
+        tipoVentaNumberSection.endY + 1,
         TotalStyle,
-        TipoMontoNumberSection.width
+        tipoVentaNumberSection.width
     );
 
     const letrasTotal = await numeroALetras(decimalAdjust('floor', TOTAL, -2))
@@ -177,6 +212,10 @@ export const handleSavePDF = async (data) => {
     TotalSection.write(`${TOTAL !== 0 ? "SON " + letrasTotal : ''}`);
 
 
+    //tipo venta end section
+
+
+    //efectivo section
     const EfectivoEnCajaStyle = new Style(10, "bold", 1, 'center');
     const EfectivoEnCajaSection = new Section(
         doc,
@@ -190,7 +229,6 @@ export const handleSavePDF = async (data) => {
 
     EfectivoEnCajaSection.write("MONTO EN CAJA");
     EfectivoEnCajaSection.drawBorder(false, true);
-
 
     const DatosTextoStyle = new Style(9, "normal", 1, "left");
     const DatosTextoSection = new Section(
@@ -209,7 +247,6 @@ export const handleSavePDF = async (data) => {
         DatosNumberStyle,
         EfectivoEnCajaSection.width
     );
-
 
     const totalSalidas = data.totales.salidas;
     const totalEntradas = data.totales.entradas;
@@ -230,9 +267,10 @@ export const handleSavePDF = async (data) => {
     let efectivoCaja = data.MontoInicial + totalEntradas - totalSalidas;
     let efectivoReal = data.MontoInicial + totalEntradas - data.totales.salidasNormales
 
-
     DatosTextoSection.write(`${efectivoReal !== 0 ? "EFECTIVO EN CAJA   " + infoPdf[0][0][0].Simbolo : ''}`);
     DatosNumberSection.write(`${efectivoReal !== 0 ? (efectivoReal) : ''}`);
+
+    //end efectivo section
 
 
     const MFisicoTitleStyle = new Style(10, "bold", 1, 'center');
