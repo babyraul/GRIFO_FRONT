@@ -570,7 +570,8 @@ class Pagos extends Component {
                     this.setState({isLoading: false, hasPayed: true})
 
                     this.handleEnviarVenta(IdRegistroVenta)
-                    this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta)
+                        .then(() => this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta))
+                    
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
