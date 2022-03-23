@@ -123,7 +123,14 @@ export default class PreInvoiceForm extends React.Component {
         return (
             <>
                 <div className="preventa">
-                    <PreInvoiceSubForm preventaId={this.props.preventaId} onChange={this.onChangeSubForm} conf={conf}/>
+                    <PreInvoiceSubForm
+                        showSwitchStock={this.props.showSwitchStock}
+                        defaultBgInProductDetail={this.props.defaultBgInProductDetail}
+                        hideDocKeys={this.props.hideDocKeys}
+                        showDefaultColor={this.props.showDefaultColor}
+                        stockKey={this.props.stockKey}
+                        prodsUrl={this.props.prodsUrl} preventaId={this.props.preventaId}
+                        onChange={this.onChangeSubForm} conf={conf}/>
                 </div>
 
                 <div className="totals__container">

@@ -21,6 +21,10 @@ export default class DocTypeSelector extends React.Component {
     componentDidMount() {
         if (this.props.value)
             this.props.onChange(this.state.docs.find(d => String(d.key) === String(this.props.value)))
+
+        const hideKeys = this.props.hideDocKeys || []
+        if (hideKeys && hideKeys.length)
+            this.setState({docs: _docs.filter(d => !hideKeys.includes(d.key))})
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
