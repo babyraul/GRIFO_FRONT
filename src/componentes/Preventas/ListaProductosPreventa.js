@@ -5,12 +5,15 @@ class ListaProductosPreventa extends React.Component {
 
 
     render() {
+        const showDefaultColor = Boolean(this.props.showDefaultColor);
+        const stockKey = this.props.stockKey
         const showStock = 'showStock' in this.props ? this.props.showStock : true;
+
         return (
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
                     <div className="lista_productos__item">
-                        <table  hidden={this.props.load} className="table table-hover">
+                        <table hidden={this.props.load} className="table table-hover">
                             <thead>
                             <tr>
                                 <th>Producto/Presentación</th>
@@ -21,16 +24,23 @@ class ListaProductosPreventa extends React.Component {
                             <tbody>
                             {
                                 this.props.productos.map(p => {
-                                    const preVentaStock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
-                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA).Stock :
-                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).Stock;
+                                    let stock = 0
+                                    if (stockKey) {
+                                        stock = p[stockKey]
+                                    } else {
+                                        const preVentaStock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
+                                            p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA).Stock :
+                                            p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).Stock;
 
-                                    const currentStock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
-                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE).Stock :
-                                        p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE).Stock;
+                                        const currentStock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
+                                            p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE).Stock :
+                                            p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE).Stock;
 
-                                    const stock = (currentStock - preVentaStock) / p.TipoCambio;
-                                    
+                                        stock = (currentStock - preVentaStock) / p.TipoCambio;
+                                    }
+
+                                    let color = showDefaultColor ? "" : (p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d")
+
                                     return (
                                         <tr onClick={() => this.props.AddProductoInList(p)}
                                             className="prodPreventaTr"
@@ -39,12 +49,11 @@ class ListaProductosPreventa extends React.Component {
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                         >
                                             <td style={{fontSize: "14px"}}
-                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}>
+                                                bgcolor={color}>
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
                                             <td bgcolor={"#01a59c"}
                                                 style={{padding: 0}}>
-
                                                 <label
                                                     style={{color: "white"}}>{p.moneda}</label>
 

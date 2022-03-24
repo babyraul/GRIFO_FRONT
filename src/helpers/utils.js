@@ -18,6 +18,7 @@ export function convertObjToQueryParams(obj) {
     }
     return query;
 }
+
 export function isUndefinedOrNull(p) {
     return _.isUndefined(p) || _.isEmpty(p) || _.isNull(p);
 }
@@ -254,4 +255,34 @@ export async function execInContext(context) {
         exec.data['accessCode'] = code
         context[exec.method](exec.data)
     }
+}
+
+
+export function getPayloadFromPreVenta(payload) {
+    const copiedPayload = JSON.parse(JSON.stringify(payload))
+
+    let tmpPayload = {
+        ...copiedPayload,
+        IdTipoDocumentoSunat: copiedPayload._docType.key,
+        IdCliente: copiedPayload._client.IdCliente,
+        Total: copiedPayload._totales.totalRedondeado
+    }
+
+    Object.keys(tmpPayload).forEach(k => {
+        if (k.startsWith("_"))
+            delete tmpPayload[k]
+    })
+
+    const needKeys = ["Cantidad", "Total", "IdStock", "IdPresentacion", "IdAfectacionIgv", "Descuento",
+        "PrecioReferencial", "PrecioVenta", "TipoCambio", "IdAlmacen", "ValorUnitario", "Precio", "Gratuito",
+        "IdProducto", "IdTipoStock", "EsFacturable"]
+
+    tmpPayload.detalles = tmpPayload.detalles.map(d => {
+        const allKeys = Object.keys(d);
+        const deleteKeys = _.difference(allKeys, needKeys);
+        for (let i = 0; i < deleteKeys.length; i++)
+            delete d[deleteKeys[i]]
+        return d
+    })
+    return tmpPayload;
 }

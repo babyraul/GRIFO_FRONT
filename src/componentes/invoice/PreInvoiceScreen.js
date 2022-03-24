@@ -61,6 +61,7 @@ export default class PreInvoiceScreen extends React.Component {
                 <PreInvoiceForm endpointInvoice={this.state.endpointInvoice}
                                 accessCode={this.state.accessCode}
                                 preventaId={this.state.preventaId}
+                                showSwitchStock={true}
                                 conf={this.state.conf} onSuccessAdd={(v) => {
                     notificarMsg("Se ha realizado con éxito")
                     this.props.history.push(`/pagos/${v.IdPreventa}`)

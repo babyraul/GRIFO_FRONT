@@ -246,7 +246,7 @@ const ValesUI = props => {
                                                 </button>
 
                                                 {
-                                                    f.original.Estado === "PENDIENTE" ?
+                                                    f.original.Estado === "PENDIENTE" && props.hasDeletePerm ?
                                                         (<button
                                                             className="btn btn-outline-danger ml-1 fas fa-folder-minus"
                                                             onClick={() => props.handleAnularVale(f.original)}

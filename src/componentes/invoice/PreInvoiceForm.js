@@ -5,6 +5,7 @@ import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
 import $ from 'jquery';
+import {getPayloadFromPreVenta} from "../../helpers/utils";
 
 let _isMounted = false;
 
@@ -59,32 +60,11 @@ export default class PreInvoiceForm extends React.Component {
     }
 
     onAddPreInvoice() {
-        const copiedPayload = JSON.parse(JSON.stringify(this.state.payload))
+
+        let tmpPayload = this.props.getNormalizedPayload ? this.props.getNormalizedPayload(this.state.payload) :
+            this.getNormalizedPayload(this.state.payload);
+
         $(".trDetallePreventa").removeClass("alert alert-danger")
-
-        let tmpPayload = {
-            ...copiedPayload,
-            IdTipoDocumentoSunat: copiedPayload._docType.key,
-            IdCliente: copiedPayload._client.IdCliente,
-            Total: copiedPayload._totales.totalRedondeado
-        }
-
-        Object.keys(tmpPayload).forEach(k => {
-            if (k.startsWith("_"))
-                delete tmpPayload[k]
-        })
-
-        const needKeys = ["Cantidad", "Total", "IdStock", "IdPresentacion", "IdAfectacionIgv", "Descuento",
-            "PrecioReferencial", "PrecioVenta", "TipoCambio", "IdAlmacen", "ValorUnitario", "Precio", "Gratuito",
-            "IdProducto", "IdTipoStock", "EsFacturable"]
-
-        tmpPayload.detalles = tmpPayload.detalles.map(d => {
-            const allKeys = Object.keys(d);
-            const deleteKeys = _.difference(allKeys, needKeys);
-            for (let i = 0; i < deleteKeys.length; i++)
-                delete d[deleteKeys[i]]
-            return d
-        })
 
         pfetch({
             fetch: {
@@ -96,12 +76,16 @@ export default class PreInvoiceForm extends React.Component {
             before: () => this.setState({isLoading: true}),
             then: (v) => this.props.onSuccessAdd(v),
             formErrors: (d) => this.showErrors(d),
-            catch: () => notificarError("No se pudo agregar la venta"),
+            error: () => notificarError("No se pudo agregar la venta"),
             finally: () => {
                 if (this.isMounted)
                     this.setState({isLoading: false})
             }
         })
+    }
+
+    getNormalizedPayload(payload) {
+        return getPayloadFromPreVenta(payload);
     }
 
     showErrors(res) {
@@ -123,7 +107,14 @@ export default class PreInvoiceForm extends React.Component {
         return (
             <>
                 <div className="preventa">
-                    <PreInvoiceSubForm preventaId={this.props.preventaId} onChange={this.onChangeSubForm} conf={conf}/>
+                    <PreInvoiceSubForm
+                        showSwitchStock={this.props.showSwitchStock}
+                        defaultBgInProductDetail={this.props.defaultBgInProductDetail}
+                        hideDocKeys={this.props.hideDocKeys}
+                        showDefaultColor={this.props.showDefaultColor}
+                        stockKey={this.props.stockKey}
+                        prodsUrl={this.props.prodsUrl} preventaId={this.props.preventaId}
+                        onChange={this.onChangeSubForm} conf={conf}/>
                 </div>
 
                 <div className="totals__container">
