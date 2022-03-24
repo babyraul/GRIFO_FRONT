@@ -76,7 +76,7 @@ export default class PreInvoiceForm extends React.Component {
             before: () => this.setState({isLoading: true}),
             then: (v) => this.props.onSuccessAdd(v),
             formErrors: (d) => this.showErrors(d),
-            catch: () => notificarError("No se pudo agregar la venta"),
+            error: () => notificarError("No se pudo agregar la venta"),
             finally: () => {
                 if (this.isMounted)
                     this.setState({isLoading: false})

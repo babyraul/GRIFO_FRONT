@@ -6,6 +6,8 @@ import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 import PreInvoiceForm from "../../componentes/invoice/PreInvoiceForm";
 import {getPayloadFromPreVenta} from "../../helpers/utils";
+import Modal from "../../componentes/Modal";
+import ModalImprimirReporte from "./ModalImprimirReporte";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -16,7 +18,10 @@ class ProcesarVales extends Component {
         this.state = {
             isLoading: false,
             conf: null,
+            showModalPrint: false,
+            idRegistroVenta: null
         }
+        this.onGenerateVenta = this.onGenerateVenta.bind(this)
     }
 
     componentDidMount() {
@@ -77,6 +82,32 @@ class ProcesarVales extends Component {
         ];
     }
 
+    onGenerateVenta(d) {
+        notificarMsg("Se ha transformado a venta con éxito.", "success", "topRight")
+        pfetch({
+            fetch: {
+                url: `/api/configFactElectronica/ce/${d.idRegistroVenta}`,
+                headers: defaultGetHeaders(),
+                method: "GET",
+            },
+            before: () => {
+                notificarMsg("Enviando a SUNAT...", "info", "topRight")
+                this.setState({isLoading: true})
+            },
+            then: (resEnvio) => {
+                if (resEnvio.ok) {
+                    notificarMsg("Se ha enviado a SUNAT con éxito", "success", "topRight")
+                    this.setState({showModalPrint: true, idRegistroVenta: d.idRegistroVenta})
+                } else {
+                    notificarError("Error: " + resEnvio.error.mensaje)
+                }
+            },
+            error: () => notificarError("No se pudo enviar a sunat"),
+            finally: () => this.setState({isLoading: false})
+        })
+    }
+
+
     render() {
         if (this.state.isLoading || _.isNull(this.state.conf))
             return <div className="d-flex justify-content-center">
@@ -84,28 +115,54 @@ class ProcesarVales extends Component {
                 </div>
             </div>
         return (
-            <div className="preventa__container">
-                <PreInvoiceForm
-                    hideDocKeys={[VALE]}
-                    showDefaultColor={true}
-                    stockKey={"stock"}
-                    prodsUrl={"/api/vales/productosVale?search=$"}
-                    endpointInvoice={"/api/vales/process-vale-v2"}
-                    accessCode={null}
-                    preventaId={null}
-                    defaultBgInProductDetail={true}
-                    showSwitchStock={false}
-                    getNormalizedPayload={payload => {
-                        const newPayload = getPayloadFromPreVenta(payload);
-                        newPayload['totales'] = payload._totales
-                        return newPayload
-                    }}
-                    conf={this.state.conf} onSuccessAdd={(v) => {
-                    console.log(v)
-                    notificarMsg("Se ha realizado con éxito")
-                    // this.props.history.push(`/pagos/${v.IdPreventa}`)
-                }}/>
-            </div>
+            <>
+                <div className="preventa__container">
+                    <PreInvoiceForm
+                        hideDocKeys={[VALE]}
+                        showDefaultColor={true}
+                        stockKey={"stock"}
+                        prodsUrl={"/api/vales/productosVale?search=$"}
+                        endpointInvoice={"/api/vales/process-vale-v2"}
+                        accessCode={null}
+                        preventaId={null}
+                        defaultBgInProductDetail={true}
+                        showSwitchStock={false}
+                        getNormalizedPayload={payload => {
+                            const newPayload = getPayloadFromPreVenta(payload);
+                            newPayload['totales'] = payload._totales
+                            return newPayload
+                        }}
+                        conf={this.state.conf} onSuccessAdd={this.onGenerateVenta}/>
+                </div>
+                <Modal
+                    isOpen={this.state.showModalPrint}
+                    onClose={() => this.setState({showModalPrint: false})}
+                    title="Vale procesado"
+                >
+                    <div className="container mb-3">
+                        <div className="row mt-3">
+                            <div className="col-sm">
+                                <h4>¿Desea ir a la vista de impresión y detalle?</h4>
+                            </div>
+                        </div>
+                        <div className="row mt-2">
+                            <div className="col-sm-auto">
+                                <button
+                                    onClick={() => this.props.history.push(`/detalleregistroventas/${this.state.idRegistroVenta}`)}
+                                    className="btn btn-outline-primary">
+                                    Sí
+                                </button>
+                            </div>
+                            <div className="col-sm-auto">
+                                <button onClick={() => this.setState({showModalPrint: false})}
+                                        className="btn btn-outline-secondary">
+                                    No
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </Modal>
+            </>
         )
     }
 }
