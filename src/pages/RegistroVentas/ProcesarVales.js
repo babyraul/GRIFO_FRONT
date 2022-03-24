@@ -5,6 +5,7 @@ import _ from "lodash";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 import PreInvoiceForm from "../../componentes/invoice/PreInvoiceForm";
+import {getPayloadFromPreVenta} from "../../helpers/utils";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -89,12 +90,18 @@ class ProcesarVales extends Component {
                     showDefaultColor={true}
                     stockKey={"stock"}
                     prodsUrl={"/api/vales/productosVale?search=$"}
-                    endpointInvoice={"todo"}
+                    endpointInvoice={"/api/vales/process-vale-v2"}
                     accessCode={null}
                     preventaId={null}
                     defaultBgInProductDetail={true}
                     showSwitchStock={false}
+                    getNormalizedPayload={payload => {
+                        const newPayload = getPayloadFromPreVenta(payload);
+                        newPayload['totales'] = payload._totales
+                        return newPayload
+                    }}
                     conf={this.state.conf} onSuccessAdd={(v) => {
+                    console.log(v)
                     notificarMsg("Se ha realizado con éxito")
                     // this.props.history.push(`/pagos/${v.IdPreventa}`)
                 }}/>
