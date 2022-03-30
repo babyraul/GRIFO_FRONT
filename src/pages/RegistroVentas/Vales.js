@@ -6,7 +6,7 @@ import AsyncSelect from 'react-select/async';
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 import swal from "sweetalert";
 import {ACTION, ENTITY} from "contatrib-utils";
-import {execInContext, safe} from "../../helpers/utils";
+import {execInContext} from "../../helpers/utils";
 import {pfetch} from "../../helpers/wrappers";
 
 class Vales extends Component {
@@ -23,6 +23,7 @@ class Vales extends Component {
             total: 0,
             totalPendientes: 0,
             totalSelected: 0,
+            hasDeletePerm: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
@@ -54,9 +55,11 @@ class Vales extends Component {
     }
 
     async fetchHasPerm() {
-        let res = await fetch('/api/vales/has-edit-perm')
-        if (res.ok)
-            this.setState({hasEditPerm: true})
+        let res = await fetch('/api/vales/has-perms')
+        if (res.ok) {
+            const data = await res.json()
+            this.setState({hasEditPerm: data.hasEditPerm, hasDeletePerm: data.hasDeletePerm})
+        }
     }
 
     async anularValeHandler(vale) {

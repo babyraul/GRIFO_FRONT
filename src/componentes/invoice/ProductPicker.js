@@ -51,9 +51,10 @@ export default class ProductPicker extends React.Component {
     }
 
     fetchProds(idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '', callback = null) {
+        const url = this.props.prodsUrl ? this.props.prodsUrl.replace("$", query) : `/api/preVentas/?search=${query}&idTipoStock=${idTipoStock}`
         pfetch({
                 fetch: {
-                    url: `/api/preVentas/?search=${query}&idTipoStock=${idTipoStock}`,
+                    url: url,
                     method: "GET",
                     headers: defaultGetHeaders()
                 },
@@ -105,23 +106,30 @@ export default class ProductPicker extends React.Component {
                         />
                     </form>
 
-                    <label className="mr-2 mt-1">Stock con Comprobante</label>
-                    <label className="checkbox-togglePreventa">
-                        <div className="togglePreventa">
-                            <input
-                                type="checkbox"
-                                name="filtroTipoStock"
-                                className="toggle-state"
-                                onChange={this.onChangeOtherStock}
-                                checked={this.state.isStockGood}
-                                disabled={this.state.isLoading}
-                            />
-                            <div className="togglePreventa-inner">
-                                <div className="indicator"/>
-                            </div>
-                            <div className="active-bg"/>
-                        </div>
-                    </label>
+                    {
+                        this.props.showSwitchStock && (
+                            <>
+                                <label className="mr-2 mt-1">Stock con Comprobante</label>
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
+                                        <input
+                                            type="checkbox"
+                                            name="filtroTipoStock"
+                                            className="toggle-state"
+                                            onChange={this.onChangeOtherStock}
+                                            checked={this.state.isStockGood}
+                                            disabled={this.state.isLoading}
+                                        />
+                                        <div className="togglePreventa-inner">
+                                            <div className="indicator"/>
+                                        </div>
+                                        <div className="active-bg"/>
+                                    </div>
+                                </label>
+                            </>
+                        )
+                    }
+
                 </div>
 
                 <div className="form-group encabezadoPV">
@@ -131,6 +139,8 @@ export default class ProductPicker extends React.Component {
                     </div>
 
                     <ListaProductosPreventa
+                        showDefaultColor={this.props.showDefaultColor}
+                        stockKey={this.props.stockKey}
                         load={this.state.isLoading}
                         productos={this.state.prods}
                         AddProductoInList={this.onClickItem}

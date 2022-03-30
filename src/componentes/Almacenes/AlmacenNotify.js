@@ -52,21 +52,21 @@ export function notificationDarDeAlta() {
     }).show();
 }
 
-export function notificarError(msg) {
+export function notificarError(msg, layout = "topCenter") {
     new Noty({
         type: "error",
         theme: "bootstrap-v4",
-        layout: "topCenter",
+        layout: layout,
         text: msg,
         timeout: 3000
     }).show();
 }
 
-export function notificarMsg(msg, type = 'success') {
+export function notificarMsg(msg, type = 'success', layout = "topCenter") {
     new Noty({
         type: type,
         theme: "bootstrap-v4",
-        layout: "topCenter",
+        layout: layout,
         text: msg,
         timeout: 3000
     }).show();

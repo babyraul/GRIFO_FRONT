@@ -278,7 +278,9 @@ export default class PreInvoiceSubForm extends React.Component {
             <>
                 <div className="encabezado">
 
-                    <DocTypeSelector value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
+                    <DocTypeSelector
+                        hideDocKeys={this.props.hideDocKeys}
+                        value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
                                      onChange={d => {
                                          this.setState((state, props) => {
                                              return {
@@ -317,7 +319,12 @@ export default class PreInvoiceSubForm extends React.Component {
                         }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
-                    <ProductPicker onSelectItem={this.onSelectItem} cleanSearch={conf.cleanableSearch}/>
+                    <ProductPicker
+                        showSwitchStock={this.props.showSwitchStock}
+                        showDefaultColor={this.props.showDefaultColor}
+                        stockKey={this.props.stockKey}
+                        prodsUrl={this.props.prodsUrl} onSelectItem={this.onSelectItem}
+                        cleanSearch={conf.cleanableSearch}/>
 
                 </div>
 
@@ -328,6 +335,7 @@ export default class PreInvoiceSubForm extends React.Component {
                     </div>
 
                     <DetallesProductoPreventa
+                        defaultBgInProductDetail={this.props.defaultBgInProductDetail}
                         load={this.state.isLoading}
                         detalles={payload.detalles}
                         onSecretKeyPress={this.onSecretKeyPress}
