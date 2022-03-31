@@ -76,7 +76,7 @@ export default class TablaPagosComponent extends React.Component {
                             <td>{decimalAdjust('floor', p.Monto, -2)}</td>
                             <td>{p.TotalPagado}</td>
                             <td>{p.TipoPago}</td>
-                            <td>{p.NumeroMovimiento || ""}</td>
+                            <td>{p.NumeroMovimiento === "null" || p.NumeroMovimiento === null ? "-" : p.NumeroMovimiento}</td>
                             <td>{decimalAdjust('floor', p.capital, -2)}</td>
                             <td>-</td>
                         </tr>

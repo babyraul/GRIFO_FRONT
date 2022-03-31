@@ -6,7 +6,7 @@ const fetchRoles = async (setRoles, signal) => {
 
     if (error) return;
     const [rolesList] = data_tables;
-    const roles = rolesList.map(  (Rol) => {
+    const roles = rolesList.map((Rol) => {
         Rol.Empresas = JSON.parse(Rol.Empresas);
         return Rol;
     });
@@ -21,10 +21,10 @@ const fetchRoles = async (setRoles, signal) => {
  * @param {Array<*>} deps - Array de dependencias que se le pasan como 2do argumento a `useEffect`
  * @returns {Array<Objects>} Listado de roles o `initialState`
  */
-const useRoles = (initialState=null, deps=[]) => {
+const useRoles = (initialState = null, deps = []) => {
     const [roles, setRoles] = useState(initialState);
 
-    useEffect( () => {
+    useEffect(() => {
         const controller = new AbortController();
         fetchRoles(setRoles, controller.signal);
         return () => controller.abort()
@@ -32,5 +32,6 @@ const useRoles = (initialState=null, deps=[]) => {
 
     return roles;
 }
+
 
 export default useRoles;

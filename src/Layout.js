@@ -5,7 +5,6 @@ import "./componentes/styles/Menu.css";
 import useFetch from './helpers/useFetch';
 import convertMenuListToMenuTree from './helpers/convertMenuListToMenuTree';
 import {comprobarPermisos} from "contatrib-utils"
-import {Link} from 'react-router-dom';
 
 function Layout({children, sesion}) {
 

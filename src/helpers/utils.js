@@ -4,12 +4,18 @@ import {numbersFactory} from "./calcularVenta";
 export function convertObjToQueryParams(obj) {
     let query = "";
     let separator = "&";
-    if (!isUndefinedOrNull(obj))
+    if (obj) {
+        const lastPos = Object.keys(obj).length - 1
         Object.keys(obj).forEach((k, i) => {
-            let isValOk = !isUndefinedOrNull(obj[k]) || _.isNumber(Number(obj[k]))
-            if (isValOk && !k.startsWith("_"))
-                query += `${k}=${obj[k]}` + (i === Object.keys(obj).length - 1 ? "" : separator)
+            const ok = (x) => {
+                x = String(x)
+                return x !== "null" && x !== "undefined" && x.length
+            }
+            if (ok(obj[k])) {
+                query += `${k}=${obj[k]}` + (i === lastPos ? "" : separator)
+            }
         });
+    }
     return query;
 }
 
@@ -224,7 +230,6 @@ function NumeroALetras(num, centavos) {
         return Millones(data.enteros) + " " + data.letrasMonedaPlural + " " + data.letrasCentavos;
 }//NumeroALetras()
 
-
 export function convertCronToDate(cron) {
     const [minute, hour, day, month, monthDay, year] = cron.split(" ")
     return new Date(year, month, day, hour, minute, 0, 0)
@@ -235,4 +240,49 @@ export function formatCorrelativo(corr) {
     if (_corr && _corr.length < 7) {
         return numbersFactory(7 - _corr.length, "0") + _corr
     }
+}
+
+export async function execInContext(context) {
+    const execInfo = await safe(() => {
+        let params = context.props.location.search.replace("?", "").replace("code=", "").replace("exec=", "")
+        let [exec, code] = params.split("&")
+        exec = JSON.parse(exec)
+        return [exec, code]
+    }, null)
+
+    if (execInfo && execInfo.length) {
+        let [exec, code] = execInfo
+        exec.data['accessCode'] = code
+        context[exec.method](exec.data)
+    }
+}
+
+
+export function getPayloadFromPreVenta(payload) {
+    const copiedPayload = JSON.parse(JSON.stringify(payload))
+
+    let tmpPayload = {
+        ...copiedPayload,
+        IdTipoDocumentoSunat: copiedPayload._docType.key,
+        IdCliente: copiedPayload._client.IdCliente,
+        Total: copiedPayload._totales.totalRedondeado
+    }
+
+    Object.keys(tmpPayload).forEach(k => {
+        if (k.startsWith("_"))
+            delete tmpPayload[k]
+    })
+
+    const needKeys = ["Cantidad", "Total", "IdStock", "IdPresentacion", "IdAfectacionIgv", "Descuento",
+        "PrecioReferencial", "PrecioVenta", "TipoCambio", "IdAlmacen", "ValorUnitario", "Precio", "Gratuito",
+        "IdProducto", "IdTipoStock", "EsFacturable"]
+
+    tmpPayload.detalles = tmpPayload.detalles.map(d => {
+        const allKeys = Object.keys(d);
+        const deleteKeys = _.difference(allKeys, needKeys);
+        for (let i = 0; i < deleteKeys.length; i++)
+            delete d[deleteKeys[i]]
+        return d
+    })
+    return tmpPayload;
 }

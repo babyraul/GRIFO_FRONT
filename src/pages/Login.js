@@ -27,8 +27,9 @@ const Login = ({location}) => {
             resolve('');
         })
 
-        reloadPromise.then(() => history.push(from))
-            .then(() => window.location.reload(true))
+        reloadPromise
+            .then(() => history.push(from))
+            .then(() => window.location.reload())
     };
 
     return (
@@ -47,7 +48,7 @@ const Login = ({location}) => {
                         >
                             <div className="form-group">
                                 <div className="d-flex">
-                                    <i className="fas fa-user align-self-center mr-3"></i>
+                                    <i className="fas fa-user align-self-center mr-3"/>
                                     <input
                                         className="input__linea"
                                         ref={usernameInput}
@@ -60,7 +61,7 @@ const Login = ({location}) => {
                             </div>
                             <div className="form-group">
                                 <div className="d-flex">
-                                    <i className="fas fa-lock align-self-center mr-3"></i>
+                                    <i className="fas fa-lock align-self-center mr-3"/>
                                     <input
                                         className="input__linea"
                                         ref={passwordInput}
@@ -69,7 +70,7 @@ const Login = ({location}) => {
                                         type="password"
                                     />
                                 </div>
-                                <so className="ml-5"></so>
+
                             </div>
                             <input
                                 onClick={handleLoginClick}

@@ -22,7 +22,12 @@ export default class ClientPicker extends React.Component {
     }
 
     componentDidMount() {
-        this.fetchClient("99999999")
+        this.fetchClient(this.props.defaultClient || "99999999")
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (prevProps.defaultClient !== this.props.defaultClient)
+            this.fetchClient(this.props.defaultClient || "99999999")
     }
 
     onSelectClient(c) {

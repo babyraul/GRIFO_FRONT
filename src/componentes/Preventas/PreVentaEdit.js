@@ -50,7 +50,8 @@ import $ from "jquery";
 import Noty from "noty";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import {notificarError} from "../Almacenes/AlmacenNotify";
-import {isNumber} from "../../helpers/utils";
+import {isNumber, safe} from "../../helpers/utils";
+import {ACTION, ENTITY} from "contatrib-utils";
 
 class PreVentaEdit extends React.Component {
 
@@ -122,6 +123,7 @@ class PreVentaEdit extends React.Component {
             canUpdatePrice: true,
             canUpdateTotal: false,
             cleanSearch: false,
+            accessCode: ""
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
@@ -161,12 +163,16 @@ class PreVentaEdit extends React.Component {
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getRUSS()
+        const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")
+        this.setState({
+            accessCode: accessCode
+        })
         await this.fetchTipoAfectsGratuitas();
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
         await this.checkConfSearchProds();
 
-        this.getPreventaById(IdPreventa) // forgive me Martin Fowler I won't refactor this
+        this.getPreventaById(IdPreventa) // forgive me Martin Fowler  I won't refactor this
             .then(() => {
                 this.TraerClientePorDoc(this.state.Documento)
                 this.getProductos()
@@ -181,6 +187,7 @@ class PreVentaEdit extends React.Component {
                             })
                     })
             })
+
     };
 
     async checkConfSearchProds() {
@@ -375,15 +382,17 @@ class PreVentaEdit extends React.Component {
                 }),
                 headers: {
                     Accept: "application/json",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "entity": ENTITY.PREVENTA,
+                    "action": ACTION.UPDATE,
+                    "entityId": this.state.IdPreventa,
+                    "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status >= 400)
-                await this.generarOtraVenta(this.state.IdPreventa);
-            else {
-                let json = await res.json();
-                if (!json.status) await this.generarOtraVenta(this.state.IdPreventa);
-            }
+            if (res.status === 403)
+                notificarError("No tiene permiso.")
+            if (res.status !== 401 && res.status > 400)
+                notificarError("Ha ocurrido un error.")
         } catch (error) {
             this.setState({error: error});
         }
@@ -436,13 +445,16 @@ class PreVentaEdit extends React.Component {
                 }),
                 headers: {
                     Accept: "application/json",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "entity": ENTITY.PREVENTA,
+                    "action": ACTION.UPDATE,
+                    "entityId": this.state.IdPreventa,
+                    "accessCode": this.state.accessCode,
                 }
             })
                 .then(res => res.json())
                 .then(data => console.log(data))
                 .catch(err => {
-                    this.ActualizarPreventaClienteInDB(IdCliente)
                 })
         } catch (error) {
             this.setState({error: error});
@@ -955,15 +967,18 @@ class PreVentaEdit extends React.Component {
                 }),
                 headers: {
                     Accept: "application/json",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "entity": ENTITY.PREVENTA,
+                    "action": ACTION.UPDATE,
+                    "entityId": this.state.IdPreventa,
+                    "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status >= 400)
-                await this.generarOtraVenta(this.state.IdPreventa);
-            else {
-                let json = await res.json();
-                if (!json.status) await this.generarOtraVenta(this.state.IdPreventa);
-            }
+            if (res.status === 403)
+                notificarError("No tiene permiso.")
+            if (res.status !== 401 && res.status > 400)
+                notificarError("Ha ocurrido un error.")
+
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1123,11 +1138,17 @@ class PreVentaEdit extends React.Component {
                 }),
                 headers: {
                     Accept: "application/json",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "entity": ENTITY.PREVENTA,
+                    "action": ACTION.UPDATE,
+                    "entityId": this.state.IdPreventa,
+                    "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status >= 400)
-                await this.generarOtraVenta(this.state.IdPreventa);
+            if (res.status === 403)
+                notificarError("No tiene permiso.")
+            if (res.status !== 401 && res.status > 400)
+                notificarError("Ha ocurrido un error.")
             else {
                 let json = await res.json();
                 if (json.status) {
@@ -1156,16 +1177,17 @@ class PreVentaEdit extends React.Component {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "entity": ENTITY.PREVENTA,
+                    "action": ACTION.UPDATE,
+                    "entityId": this.state.IdPreventa,
+                    "accessCode": this.state.accessCode,
                 }
             })
-            if (res.status >= 400)
-                await this.generarOtraVenta(this.state.IdPreventa)
-            else {
-                let json = await res.json();
-                if (!json.status)
-                    await this.generarOtraVenta(this.state.IdPreventa)
-            }
+            if (res.status === 403)
+                notificarError("No tiene permiso.")
+            if (res.status !== 401 && res.status > 400)
+                notificarError("Ha ocurrido un error.")
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1193,17 +1215,18 @@ class PreVentaEdit extends React.Component {
                 }),
                 headers: {
                     Accept: "application/json",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "entity": ENTITY.PREVENTA,
+                    "action": ACTION.UPDATE,
+                    "entityId": this.state.IdPreventa,
+                    "accessCode": this.state.accessCode,
                 }
             })
 
-            if (res.status >= 400)
-                await this.generarOtraVenta(this.state.IdPreventa);
-            else {
-                let json = await res.json();
-                if (!json.status) await this.generarOtraVenta(this.state.IdPreventa);
-            }
-
+            if (res.status === 403 || res.status === 404)
+                notificarError("No tiene permiso o el recurso no existe.")
+            if (res.status !== 401 && res.status > 400)
+                notificarError("Ha ocurrido un error.")
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1216,7 +1239,6 @@ class PreVentaEdit extends React.Component {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
         let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
         let tipoDoc = this.state.IdTipoDocumentoSunat;
-        let estadoVenta = await this.estadoVenta(IdPreventa);
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
                 title: "Alerta de venta",
@@ -1231,32 +1253,8 @@ class PreVentaEdit extends React.Component {
                 icon: "warning",
                 buttons: "Ok"
             });
-        } else if (estadoVenta === "CANCELADA") {
-            const generarOtra = await swal({
-                title: "Ooops!",
-                text: "Al parecer se ha eliminado la preventa, ¿Desea generar una con los mismo datos?",
-                icon: "warning",
-                buttons: true,
-                dangerMode: true,
-                closeOnClickOutside: false
-            });
-            if (generarOtra) {
-                await this.clonePreventa(IdPreventa);
-            } else {
-                this.props.history.push(`/gestionpreventas`)
-            }
         } else
             await this.continueSell(IdPreventa);
-    }
-
-    async clonePreventa(idPreventa) {
-        this.setState({load: true});
-        let res = await fetch(`/api/preVentas/clone-preventa/?idPreventa=${idPreventa}`);
-        let json = await res.json();
-        if (json.idPreventa)
-            window.location.href = `/preVentas/edit/${json.idPreventa}`
-        else
-            this.props.history.push(`/gestionpreventas`)
     }
 
     async estadoVenta(idPreventa) {
@@ -1328,7 +1326,11 @@ class PreVentaEdit extends React.Component {
                             }),
                             headers: {
                                 Accept: "application/json",
-                                "Content-Type": "application/json"
+                                "Content-Type": "application/json",
+                                "entity": ENTITY.PREVENTA,
+                                "action": ACTION.UPDATE,
+                                "entityId": this.state.IdPreventa,
+                                "accessCode": this.state.accessCode,
                             }
                         })
                             .then(res => res.json())
@@ -1341,12 +1343,14 @@ class PreVentaEdit extends React.Component {
                                     this.props.history.push(`/gestionpreventas`)
 
                             })
-                            .catch(err => console.log(err));
+                            .catch(err => {
+                                this.setState({error: "Ha ocurrido un error. Posiblemente por permisos o recursos de red"})
+                            });
 
                     } catch (error) {
                         this.setState({
                             loading: false,
-                            error: error
+                            error: "Ha ocurrido un error. Posiblemente por permisos o recursos de red"
                         });
                     }
                 }
@@ -1354,7 +1358,6 @@ class PreVentaEdit extends React.Component {
                 notificationClienteNoExiste()
             }
         }
-
     }
 
     handleOnDeletePreventa(listaDetalle, IdPreventa) {

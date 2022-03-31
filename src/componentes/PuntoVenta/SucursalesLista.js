@@ -11,7 +11,7 @@ function SucursalesLista(props) {
                 id={props.id}
                 value={props.id || ""}
                 onChange={props.SucursalChange}
-                disabled={props.disabled || props.disabled === true ? false : true}
+                disabled={!(props.disabled || props.disabled === true)}
             >
                 <option value={""}>Seleccionar Sucursal...</option>
                 {props.dataSucursales.map(sucursal => {

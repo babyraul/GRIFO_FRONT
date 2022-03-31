@@ -7,6 +7,8 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import VentaService from "../../services/VentaService";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import {ACTION, ENTITY} from "contatrib-utils";
+import {execInContext, safe} from "../../helpers/utils";
 
 class RegistrosVentas extends Component {
 
@@ -38,6 +40,7 @@ class RegistrosVentas extends Component {
             table: {},
             isActiveTurn: false,
         };
+        this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.ventaService = new VentaService();
         this.handleVerVenta = this.handleVerVenta.bind(this);
         this.handleSavePDFList = this.handleSavePDFList.bind(this);
@@ -60,8 +63,8 @@ class RegistrosVentas extends Component {
 
     async componentDidMount() {
         const Fecha = new Date();
+        await execInContext(this)
         await this.traerFechaBase()
-
         this.setState({
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
@@ -109,7 +112,6 @@ class RegistrosVentas extends Component {
         })
     }
 
-
     async DatosUser() {
         try {
 
@@ -146,7 +148,6 @@ class RegistrosVentas extends Component {
         await this.TraerSucursales();
 
     }
-
 
     async getPLE(Mes, Year) {
         try {
@@ -342,7 +343,6 @@ class RegistrosVentas extends Component {
     }
 
     async handleEnviarAnulacion(objAnular) {
-
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
@@ -353,41 +353,59 @@ class RegistrosVentas extends Component {
                 icon: 'info'
             })
         } else {
-            let isOK = await swal({
-                title: 'Cuidado...! ',
-                text: `Desea Anular el Comprobante: ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}?`,
-                icon: 'error',
-                buttons: [
-                    'No',
-                    'Si'
-                ],
-            })
-
-            if (isOK) {
-                this.setState({disableAnularBtn: true})
-                let rpta = await this.sendxmlanulacion(objAnular);
-                this.setState({disableAnularBtn: false})
-
-                if (rpta.ok) {
-                    if (!rpta.regresoStock)
-                        await this.RestarMontoComoMovimientoSalida(objAnular);
-
-                    swal({
-                        title: `Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
-                        text: `Nro Ticket de Anulación: ${rpta.ticket}`,
-                        icon: 'success'
-                    })
-
-                    await this.onFilterVentas(this.state.table)
-
-                } else {
-                    swal({
-                        title: 'Anulación de Comprobante Fallida...!',
-                        text: rpta.message,
-                        icon: 'warning'
-                    })
+            if (this.conf.useAccessCode) {
+                const execInfo = {
+                    method: "deleteVenta",
+                    data: objAnular
                 }
+                const data = JSON.stringify({
+                    action: ACTION.DELETE,
+                    entity: ENTITY.VENTA,
+                    entityId: objAnular.cabecera.IdRegistroVenta,
+                    redirect: `/facturacionelectronica?exec=${JSON.stringify(execInfo)}`,
+                    description: `Anulación del comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}`
+                })
+                this.props.history.push(`/check-access/?data=${data}`)
+            } else {
+                await this.deleteVenta(objAnular);
+            }
+        }
+    }
 
+    async deleteVenta(objAnular) {
+        let isOK = await swal({
+            title: 'Cuidado...! ',
+            text: `Desea Anular el Comprobante: ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}?`,
+            icon: 'error',
+            buttons: [
+                'No',
+                'Si'
+            ],
+        })
+
+        if (isOK) {
+            this.setState({disableAnularBtn: true})
+            let rpta = await this.sendxmlanulacion(objAnular);
+            this.setState({disableAnularBtn: false})
+
+            if (rpta.ok) {
+                if (!rpta.regresoStock)
+                    await this.RestarMontoComoMovimientoSalida(objAnular);
+
+                swal({
+                    title: `Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
+                    text: `Nro Ticket de Anulación: ${rpta.ticket}`,
+                    icon: 'success'
+                })
+
+                await this.onFilterVentas(this.state.table)
+
+            } else {
+                swal({
+                    title: 'Anulación de Comprobante Fallida: ' + rpta.msg || "",
+                    text: rpta.message,
+                    icon: 'warning'
+                })
             }
         }
     }
@@ -399,10 +417,16 @@ class RegistrosVentas extends Component {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
+                    "entity": ENTITY.VENTA,
+                    "action": ACTION.DELETE,
+                    "entityId": comprobante.cabecera.IdRegistroVenta,
+                    "accessCode": comprobante.accessCode,
                 },
                 body: JSON.stringify(comprobante)
             };
             const response = await fetch(`/api/configFactElectronica/ce/baja`, config);
+            if (response.status === 403 || response.status > 400)
+                return {ok: false, msg: "No tiene permiso o ha ocurrido otro error."}
             return await response.json();
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -439,7 +463,6 @@ class RegistrosVentas extends Component {
         await this.getDetalleVenta(IdRegistroVenta);
         await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg, [], doPrint);
     }
-
 
     TraerSucursales = async () => {
         this.setState({error: null});
@@ -537,7 +560,30 @@ class RegistrosVentas extends Component {
     }
 
     async onRegresarStock(venta) {
+        if (this.conf.useAccessCode) {
+            const objAnular = {
+                IdRegistroVenta: venta.IdRegistroVenta,
+                Serie: venta.Serie,
+                NumeroComprobante: venta.NumeroComprobante,
+            }
+            const execInfo = {
+                method: "restoreOnlyStock",
+                data: objAnular
+            }
+            const data = JSON.stringify({
+                action: ACTION.DELETE,
+                entity: ENTITY.VENTA,
+                entityId: objAnular.IdRegistroVenta,
+                redirect: `/facturacionelectronica?exec=${JSON.stringify(execInfo)}`,
+                description: `Anular comprobante manual ${objAnular.Serie}-${objAnular.NumeroComprobante}`
+            })
+            this.props.history.push(`/check-access/?data=${data}`)
+        } else {
+            await this.restoreOnlyStock(venta);
+        }
+    }
 
+    async restoreOnlyStock(venta) {
         let isOK = await swal({
             title: 'Cuidado...! ',
             text: `Esta opción no tiene restauración ¿Desea  anular el comprobante manual?: ${venta.Serie}-${venta.NumeroComprobante}?`,
@@ -613,6 +659,7 @@ class RegistrosVentas extends Component {
                 <div>
                     <RegistrosVentasUI
                         {...this.state}
+                        conf={this.conf}
                         tableInfo={this.state.table}
                         onFilterVentas={this.onFilterVentas}
                         onRegresarStock={this.onRegresarStock}

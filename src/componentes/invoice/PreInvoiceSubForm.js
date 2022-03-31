@@ -6,7 +6,7 @@ import ProductPicker from "./ProductPicker";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
-import {BOLETA, calcTotal, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
+import {BOLETA, calcTotal, ESTADO_PREVENTA, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -26,7 +26,9 @@ export default class PreInvoiceSubForm extends React.Component {
         super(props);
         this.state = {
             payload: {detalles: []},
-            afectsIgv: []
+            afectsIgv: [],
+            isLoadingPreventa: false,
+            isLoadingDetails: false,
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this)
         this.onSelectItem = this.onSelectItem.bind(this)
@@ -43,28 +45,55 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     componentDidMount() {
-        if (this.props.preventaId)
+        if (this.props.preventaId) {
             this.fetchPreventa(this.props.preventaId)
+            this.fetchDetallesPreventa(this.props.preventaId)
+        }
     }
 
     fetchPreventa(id) {
-        fetch(`/api/gestionPreventas/detallepreventa/${id}`)
-            .then(async res => {
-                return [await res.json(), res.status]
-            })
-            .then(d => {
-                const [data, status] = d
-                if (status === 200) {
-                    this.updateState(data.respuesta.map(d => {
-                        return {
-                            ...d,
-                            oldPrecios: [],
-                            oldCants: [],
-                            PrecioCosto: d.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO).Precio
+        pfetch({
+            fetch: {
+                url: "/api/gestionPreventas/preventa/" + id,
+                method: "GET",
+                headers: defaultGetHeaders()
+            },
+            before: () => this.setState({isLoadingPreventa: true}),
+            then: (d) => {
+                const preInvoice = d.respuesta[0]
+                this.setState((state) => {
+                    return {
+                        payload: {
+                            ...state.payload,
+                            ...preInvoice,
                         }
-                    }))
-                }
-            })
+                    }
+                }, this.onChange)
+            },
+            finally: () => this.setState({isLoadingPreventa: false})
+        })
+    }
+
+    fetchDetallesPreventa(id) {
+        pfetch({
+            fetch: {
+                url: `/api/gestionPreventas/detallepreventa/${id}`,
+                method: "GET",
+                headers: defaultGetHeaders()
+            },
+            before: () => this.setState({isLoadingDetails: true}),
+            then: (data) => {
+                this.updateState(data.respuesta.map(d => {
+                    return {
+                        ...d,
+                        oldPrecios: [],
+                        oldCants: [],
+                        PrecioCosto: d.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO).Precio
+                    }
+                }))
+            },
+            finally: () => this.setState({isLoadingDetails: false})
+        })
     }
 
     onSecretKeyPress(e, item) {
@@ -145,18 +174,18 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     _onChangePrice(item, val, textPrice) {
-        let listaItems = [...this.state.payload.detalles]
-        const i = listaItems.indexOfObject(item, 'IdPresentacion')
-        let foundedItem = listaItems[i];
+        let items = [...this.state.payload.detalles]
+        const i = items.indexOfObject(item, 'IdPresentacion')
+        let foundedItem = items[i];
         const precio = foundedItem.precios.find(p => p.NombrePrecio.includes(textPrice));
 
         foundedItem.Precio = precio ? precio.Precio : 0
         foundedItem.PrecioVenta = precio ? precio.Precio : 0
         foundedItem.ValorUnitario = precio ? precio.ValorUnitario : 0;
-        foundedItem.Total = calcTotal({Cantidad: listaItems[i].Cantidad, PrecioVenta: foundedItem.PrecioVenta})
+        foundedItem.Total = calcTotal({Cantidad: items[i].Cantidad, PrecioVenta: foundedItem.PrecioVenta})
         foundedItem.PrecioReferencial = parseFloat(foundedItem.PrecioVenta)
 
-        this.updateState(listaItems)
+        this.updateState(items)
     }
 
     onSelectItem(item) {
@@ -249,7 +278,9 @@ export default class PreInvoiceSubForm extends React.Component {
             <>
                 <div className="encabezado">
 
-                    <DocTypeSelector value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
+                    <DocTypeSelector
+                        hideDocKeys={this.props.hideDocKeys}
+                        value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
                                      onChange={d => {
                                          this.setState((state, props) => {
                                              return {
@@ -264,7 +295,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
                     <div className="preventa__cliente mt-1">
 
-                        <ClientPicker onSelectClient={c => {
+                        <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
                             this.setState((state, props) => {
                                 return {
                                     payload: {
@@ -276,7 +307,7 @@ export default class PreInvoiceSubForm extends React.Component {
                             }, this.onChange)
                         }}/>
 
-                        <InvoiceInfoInput onChangeInfo={e => {
+                        <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
                             this.setState((state, props) => {
                                 return {
                                     payload: {
@@ -288,7 +319,12 @@ export default class PreInvoiceSubForm extends React.Component {
                         }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
                     </div>
 
-                    <ProductPicker onSelectItem={this.onSelectItem} cleanSearch={conf.cleanableSearch}/>
+                    <ProductPicker
+                        showSwitchStock={this.props.showSwitchStock}
+                        showDefaultColor={this.props.showDefaultColor}
+                        stockKey={this.props.stockKey}
+                        prodsUrl={this.props.prodsUrl} onSelectItem={this.onSelectItem}
+                        cleanSearch={conf.cleanableSearch}/>
 
                 </div>
 
@@ -299,6 +335,7 @@ export default class PreInvoiceSubForm extends React.Component {
                     </div>
 
                     <DetallesProductoPreventa
+                        defaultBgInProductDetail={this.props.defaultBgInProductDetail}
                         load={this.state.isLoading}
                         detalles={payload.detalles}
                         onSecretKeyPress={this.onSecretKeyPress}
@@ -339,7 +376,6 @@ export default class PreInvoiceSubForm extends React.Component {
                             onChangeCheckBoxGratuito={this.onChangeAfectFree}
                         />
                     }
-
                 </Modal>
             </>
         );

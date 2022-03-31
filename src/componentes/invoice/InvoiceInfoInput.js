@@ -10,6 +10,15 @@ export default class InvoiceInfoInput extends React.Component {
         this.onChangeInfo = this.onChangeInfo.bind(this)
     }
 
+    componentDidMount() {
+        this.setState({text: this.props.defaultText || ""})
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if(prevProps.defaultText !== this.props.defaultText)
+            this.setState({text: this.props.defaultText || ""})
+    }
+
     onChangeInfo(e) {
         const val = e.target.value
         this.setState({text: val})
