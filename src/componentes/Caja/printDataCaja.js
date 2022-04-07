@@ -3,9 +3,10 @@ import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
 import moment from "moment";
+import printBlob from "../../helpers/printBlob";
 
 export const handleSavePDF = async (data) => {
-    let infoPdf = await TraerInfoPDF();
+    let infoPdf = await TraerInfoPDF(data.idTurno);
     const mmPageSize = [80, 3276];
 
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
@@ -478,16 +479,14 @@ export const handleSavePDF = async (data) => {
     movsCajasAnulados.forEach(m => sum += m.Monto);
     compAnuladosSection.write(`Monto Total de comprobantes anulados: ${sum} S./`)
 
-    doc.autoPrint(); //Imprimir
     window.open(doc.output("bloburl"), "_blank");
-
-    doc.save(nombreArchivo + ".pdf");
 }
 
 
-async function TraerInfoPDF() {
+async function TraerInfoPDF(idTurno) {
+    const url = idTurno ? `/api/cajas/cierreTurno/InfoPDFTL/${idTurno}` : `/api/cajas/cierreTurno/InfoPDF/`
     try {
-        const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/`);
+        const response = await fetch(url);
         return await response.json();
     } catch (error) {
         return [];

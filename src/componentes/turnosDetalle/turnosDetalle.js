@@ -1,17 +1,13 @@
 import React from 'react';
-import jsPDF from "jspdf";
-import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
 import {BotonCancelar2, BotonLetras} from "../Plantillas/Botones";
-import {loadLogoByRUC} from '../../helpers/funcionesGlobales.js';
 import "../styles/TurnosDetalleStyle.css"
-import {
-    decimalAdjust,
-    EFECTIVO,
-    ESTADO_CE, ESTADO_VALE, ESTADO_VENTA,
-    TIPO_MOV_CAJA,
-} from "../../Global";
+import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA,} from "../../Global";
+import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
+import {notificarError} from "../Almacenes/AlmacenNotify";
+import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
+import {handleSavePDF} from "../Caja/printDataCaja";
 
 
 class turnosDetalle extends React.Component {
@@ -37,14 +33,13 @@ class turnosDetalle extends React.Component {
             dataUser: {
                 usuariosSucursal: []
             },
-            logoUrl: null,
             modalIsOpen: false,
             PDF: true,
             btnVerDetallesMov: true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
             fechaBusquedaInicio: '', //Buscar los turnos desde una fecha
             fechaBusquedaFin: '',
             //confirmar si hay data o hay un error
-            loading: false,
+            isLoading: false,
             error: null,
             tiposPago: [],
             datosReporte: {},
@@ -58,10 +53,10 @@ class turnosDetalle extends React.Component {
         this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
         this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
-        this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
         this.onClickGenerarReport = this.onClickGenerarReport.bind(this);
         this.onCambioTurnoChange = this.onCambioTurnoChange.bind(this);
+        this.extractCajaInfo = this.extractCajaInfo.bind(this)
     }
 
     componentDidMount() {
@@ -93,12 +88,12 @@ class turnosDetalle extends React.Component {
             const response = await fetch(`/api/turnos/cajas/`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                isLoading: false,
                 dataCaj: data,
                 extImg: data.extImg
             })
         } catch (error) {
-            this.setState({loading: false, error: error})
+            this.setState({isLoading: false, error: error})
         }
     }
 
@@ -108,11 +103,11 @@ class turnosDetalle extends React.Component {
             const data = await response.json();
             // console.log(data)
             this.setState({
-                loading: false,
+                isLoading: false,
                 dataUser: data
             })
         } catch (error) {
-            this.setState({loading: false, error: error})
+            this.setState({isLoading: false, error: error})
         }
     }
 
@@ -138,21 +133,18 @@ class turnosDetalle extends React.Component {
                     dataTur: data
                 })
                 if (data.turnos != 0) {
-                    const logoP = loadLogoByRUC(data.turnos[0].Ruc, "logo", this.state.extImg);
-                    const logo = await logoP;
+
                     this.setState({
                         mostrarTurno: false,
-                        logoUrl: logo.src
                     })
                 } else {
                     this.setState({
                         mostrarTurno: true,
-                        logoUrl: ''
                     })
                     return Notify("No se han encontrado turnos, por favor revise los parámetros de búsqueda", "warning", 3500)
                 }
             } catch (error) {
-                this.setState({loading: false, error: error})
+                this.setState({isLoading: false, error: error})
             }
         }
     }
@@ -214,77 +206,6 @@ class turnosDetalle extends React.Component {
             hoy = hoy.concat('-', (today.getDate()))
         }
         return hoy;
-    }
-
-    handleSavePDF = async () => {
-
-        let doc = new jsPDF({});
-
-        var pageHeight =
-            doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-        var pageWidth =
-            doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        doc.setFontSize(13);
-
-
-        const logoP = loadLogoByRUC(this.state.dataTur.turnos[0].Ruc, "logo", this.state.extImg);
-        const logo = await logoP;
-        doc.addImage(logo, "JPEG", 5, 5, 60, 15);
-
-        const turnDetalle = this.state.dataTur.turnos.filter((obj) => {
-            return obj.IdTurnoCaja == this.state.IdTurno
-        })
-
-        doc.text(`INFORMACIÓN DEL TURNO`, 75, 25);
-        doc.line(74, 26, 137, 26);
-
-        doc.setFontSize(11);
-        doc.text(`Usuario: ${this.state.data.movCajas[0].Usuario} `, 9, 34);
-        doc.text(`Fecha: ${moment(turnDetalle[0].FechaInicio).format("DD-MM-YYYY")}`, pageWidth - 57, 34);
-        doc.text(`Observación: ${turnDetalle[0].Observacion}`, 9, 40);
-
-        doc.setFontSize(13);
-        doc.text(`MOVIMIENTOS DEL TURNO`, 75, 48);
-        doc.line(74, 49, 137, 49);
-
-
-        doc.autoTable({
-            body: this.state.data.movCajas,
-            bodyStyles: {fontSize: 10},
-            headStyles: {fontSize: 11},
-            startY: 55,
-            margin: {
-                right: 10,
-                left: 10,
-                bottom: 10
-            },
-            styles: {
-                overflow: "linebreak",
-                lineWidth: 0.1,
-                tableWidth: "auto",
-                cellWidth: "auto",
-                halign: "center"
-            },
-            PageBreak: "avoid",
-            columns: [
-                {header: 'FECHA', dataKey: 'FechaHora'},
-                {header: 'MONTO', dataKey: `Monto`},
-                {header: 'TIPO', dataKey: 'Tipo'},
-                {header: 'OBSERVACION', dataKey: 'Observacion'},
-                {header: 'SALDO', dataKey: 'Saldo'},
-                {header: 'SUPERVISOR', dataKey: 'Supervisor'},
-            ],
-            theme: "plain"
-        });
-
-        doc.setFontSize(10);
-        doc.setFontType("italic");
-        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
-
-        let nombreArchivo = `${this.ToDay()}` + "-Movimientos";
-        doc.autoPrint(); //Imprimir
-        window.open(doc.output("bloburl"), "_blank");
-        doc.save(nombreArchivo + ".pdf");
     }
 
     fechaFin = (fecha) => {
@@ -369,6 +290,44 @@ class turnosDetalle extends React.Component {
             PDF: true,
             montoInicial: turnos.length ? turnos[0].MontoInicial : 0
         })
+    }
+
+    extractCajaInfo() {
+        pfetch({
+            fetch: {
+                url: `/api/cajas/info-cierre/v2?idTurno=${this.state.IdTurno}`,
+                method: "GET",
+                headers: defaultGetHeaders()
+            },
+            before: () => this.setState({isLoading: true}),
+            then: (d) => this.printCajaInfo(d),
+            error: () => notificarError("Ha ocurrido un error al momento de extraer la información"),
+            finally: () => null
+        })
+    }
+
+    async printCajaInfo(d) {
+        const response = await fetch(`/api/cajas/`);
+        const data = await response.json();
+        let [entradas, salidas, , salidasNormales] = calcularMovsCaja(data.movCajas)
+        Object.keys(d).forEach(k => d[k] = Number(d[k]))
+        const payload = {
+            ...d,
+            redondeoRVAceptados: await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`),
+            redondeoRVAnulados: await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`),
+            extImg: this.state.extImg,
+            movCajas: data.movCajas,
+            idTurno: this.state.IdTurno,
+            totales: {
+                entradas: Number(decimalAdjust('floor', entradas, -2)),
+                salidas: Number(decimalAdjust('floor', salidas, -2)),
+                salidasNormales: Number(salidasNormales),
+            },
+        }
+
+        await handleSavePDF(payload);
+
+        this.setState({isLoading: false})
     }
 
     render() {
@@ -509,7 +468,8 @@ class turnosDetalle extends React.Component {
                                         <li>American</li>
                                     </ul>
                                     En caja se descuentan del <strong>efectivo</strong>.
-                                    Si hay una diferencia debe sumar las anulaciones y restárselas al efectivo en esta vista.
+                                    Si hay una diferencia debe sumar las anulaciones y restárselas al efectivo en esta
+                                    vista.
                                 </div>
                             </div>
                         </div>
@@ -543,6 +503,13 @@ class turnosDetalle extends React.Component {
                                         </div>
                                         <div className="col-sm-auto">
                                             Monto Apertura: {decimalAdjust('floor', this.state.montoInicial, -2)}
+                                        </div>
+                                        <div className="col-sm-auto">
+                                            <button disabled={this.state.isLoading}
+                                                    onClick={this.extractCajaInfo}
+                                                    className="btn btn-outline-primary">
+                                                {this.state.isLoading ? 'Cargando' : 'Imprimir ticket de caja'}
+                                            </button>
                                         </div>
                                     </div>
                                     <div className="row mt-5">
