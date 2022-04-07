@@ -161,7 +161,6 @@ class turnosDetalle extends React.Component {
         this.setState({
             modalIsOpen: false
         })
-
     }
 
     handleChangeCaja = (e) => {
@@ -378,26 +377,23 @@ class turnosDetalle extends React.Component {
 
         return (
             <React.Fragment>
-                <div className="contenedorAbsoluto">
-                    <div className="turnosBotones">
-                        <BotonCancelar2
-                            onClick={() => this.props.history.goBack()}
-                            className="ml-4 mb-2 mt-2"
-                        />
-                        <div className="turnosBotonesCargarImprimir">
-                            <BotonLetras className="ml-4 mr-4 mt-2 mb-2"
-                                         onClick={() => {
-                                             this.obtenerTurnos(this.state.IdCaja, true)
-                                         }}
-                            >
-                                Cargar Turnos
-                            </BotonLetras>
+
+                <div className="container">
+
+                    <div className="row">
+                        <div className="col-sm">
+                            <BotonCancelar2
+                                onClick={() => this.props.history.goBack()}
+                                className="ml-4 mb-2 mt-2"
+                            />
                         </div>
                     </div>
 
-                    <div className="turnosBusqueda">
-                        <div className="turnoBusquedaItem">
-                            <b style={{color: "red", marginRight: '7px'}}>* </b> Inicio:
+                    <div className="row mt-3">
+                        <div className="col-sm-auto">
+                            <b style={{color: "red"}}>* </b> Inicio:
+                        </div>
+                        <div className="col-sm">
                             <input required
                                    name="fechaBusquedaInicio"
                                    className="input__lineaTurnos"
@@ -406,22 +402,27 @@ class turnosDetalle extends React.Component {
                                    type="date"
                                    max={this.ToDay()}/>
                         </div>
-                        <div className="turnoBusquedaItem">
-                            <b style={{color: "red", marginRight: '7px'}}>* </b> Cierre:
+                        <div className="col-sm-auto">
+                            <b style={{color: "red"}}>* </b> Cierre:
+                        </div>
+                        <div className="col-sm">
                             <input required
                                    name="fechaBusquedaFin"
                                    className="input__lineaTurnos ml-2"
                                    onChange={this.handleChangeFechaBusqueda}
                                    defaultValue={this.state.fechaBusquedaFin}
                                    type="date"
-                                   min={this.state.fechaBusquedaInicio == '' ? this.ToDay(new Date()) : this.state.fechaBusquedaInicio}
+                                   min={this.state.fechaBusquedaInicio === '' ? this.ToDay(new Date()) : this.state.fechaBusquedaInicio}
                                    max={this.ToDay()}
                             />
                         </div>
                     </div>
-                    <div className="turnosBusqueda">
-                        <div className="turnoBusquedaItem">
-                            <b style={{color: "red", marginRight: '7px'}}>* </b> Cajas:
+
+                    <div className="row mt-3">
+                        <div className="col-sm-auto">
+                            <b style={{color: "red"}}>* </b> Cajas:
+                        </div>
+                        <div className="col-sm">
                             <select required className="input__lineaTurnos" name="IdCaja"
                                     onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
                                 <option defaultValue value={0}>Seleccionar Caja</option>
@@ -431,8 +432,10 @@ class turnosDetalle extends React.Component {
                                     })}
                             </select>
                         </div>
-                        <div className="turnoBusquedaItem">
-                            <b style={{color: "red", marginRight: '7px'}}>* </b> Usuario:F
+                        <div className="col-sm-auto">
+                            <b style={{color: "red"}}>* </b> Usuario:F
+                        </div>
+                        <div className="col-sm">
                             <select required className="input__lineaTurnos" name="IdUsuario"
                                     onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario}
                                     aria-haspopup="true" aria-expanded="false">
@@ -441,16 +444,31 @@ class turnosDetalle extends React.Component {
                                     return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option>
                                 })}
                             </select>
-
                         </div>
                     </div>
 
-                    <div className='contendorInfo' hidden={this.state.mostrarTurno}>
-                        <div className="turnosBusqueda">
-                            <div className="Infotexto">
-                                <b style={{color: "red", marginRight: '7px'}}>* </b> Turnos:
+                    <div className="row mt-3">
+                        <div className="col-sm-10">
+
+                        </div>
+                        <div className="col-sm">
+                            <button className="btn btn-link"
+                                    onClick={() => {
+                                        this.obtenerTurnos(this.state.IdCaja, true)
+                                    }}
+                            >
+                                Cargar Turnos
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <div hidden={this.state.mostrarTurno}>
+                        <div className="row mt-3">
+                            <div className="col-sm-auto">
+                                <b style={{color: "red"}}>* </b> Turnos:
                             </div>
-                            <div className="Infoselect">
+                            <div className="col-sm">
                                 <select required className="input__lineaTurnos" name="IdTurno"
                                         value={this.state.IdTurno} onChange={this.onCambioTurnoChange}
                                         aria-haspopup="true" aria-expanded="false">
@@ -471,22 +489,29 @@ class turnosDetalle extends React.Component {
                         </div>
 
                         <div className="row mt-3">
-                            <div className="col-auto">
+                            <div className="col-sm-10">
+
+                            </div>
+                            <div className="col-sm">
                                 <BotonLetras onClick={this.onClickGenerarReport} disabled={this.state.isLoadingReporte}>
                                     {this.state.isLoadingReporte ? "Cargando" : "Generar reporte"}
                                 </BotonLetras>
                             </div>
                         </div>
 
-                        <div className="alert alert-info mt-3">
-                            Las anulaciones de ventas que contuvo los siguientes modos de pago
-                            <ul>
-                                <li>Master</li>
-                                <li>Visa</li>
-                                <li>American</li>
-                            </ul>
-                            En caja se descuentan del <strong>efectivo</strong>.
-                            Si hay una diferencia debe sumar las anulaciones y restárselas al efectivo en esta vista.
+                        <div className="row mt-3">
+                            <div className="col-sm">
+                                <div className="alert alert-info mt-3">
+                                    Las anulaciones de ventas que contuvo los siguientes modos de pago
+                                    <ul>
+                                        <li>Master</li>
+                                        <li>Visa</li>
+                                        <li>American</li>
+                                    </ul>
+                                    En caja se descuentan del <strong>efectivo</strong>.
+                                    Si hay una diferencia debe sumar las anulaciones y restárselas al efectivo en esta vista.
+                                </div>
+                            </div>
                         </div>
 
                         {
@@ -564,6 +589,7 @@ class turnosDetalle extends React.Component {
                         }
                     </div>
                 </div>
+
             </React.Fragment>
         )
     }
