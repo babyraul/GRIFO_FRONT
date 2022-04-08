@@ -7,7 +7,6 @@ import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenN
 import PreInvoiceForm from "../../componentes/invoice/PreInvoiceForm";
 import {getPayloadFromPreVenta} from "../../helpers/utils";
 import Modal from "../../componentes/Modal";
-import ModalImprimirReporte from "./ModalImprimirReporte";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -19,9 +18,11 @@ class ProcesarVales extends Component {
             isLoading: false,
             conf: null,
             showModalPrint: false,
-            idRegistroVenta: null
+            idRegistroVenta: null,
+            datosProdsExcel: [],
         }
         this.onGenerateVenta = this.onGenerateVenta.bind(this)
+        this.fetchDataReporteExcel = this.fetchDataReporteExcel.bind(this)
     }
 
     componentDidMount() {
@@ -42,10 +43,22 @@ class ProcesarVales extends Component {
         })
     }
 
-    async fetchDataReporteExcel() {
-        let res = await fetch(`/api/gestionPreProcesarVales/productos-procesar/${this.state.IdAlmacen}/${PRECIO_VALE}`)
-        let data = await res.json()
-        this.setState({datosProdsExcel: this.getDataConfForReportExcel(data.respuesta)})
+    fetchDataReporteExcel(e) {
+        const btn = e.target
+        pfetch({
+            fetch: {
+                url: `/api/gestionPreProcesarVales/productos-procesar/${this.state.IdAlmacen}/${PRECIO_VALE}`,
+                method: "GET",
+                headers: defaultGetHeaders(),
+            },
+            before: () => {
+                btn.disabled = true
+                this.setState({datosProdsExcel: []})
+            },
+            then: (data) => this.setState({datosProdsExcel: this.getDataConfForReportExcel(data.respuesta)}),
+            error: () => notificarError("Ah ocurrido un error al momento de realizar el reporte"),
+            finally: () => btn.disabled = false
+        })
     }
 
     getDataConfForReportExcel(dataSet) {
@@ -107,7 +120,6 @@ class ProcesarVales extends Component {
         })
     }
 
-
     render() {
         if (this.state.isLoading || _.isNull(this.state.conf))
             return <div className="d-flex justify-content-center">
@@ -116,6 +128,38 @@ class ProcesarVales extends Component {
             </div>
         return (
             <>
+                <div className="row">
+                    <div className="col-sm-9">
+
+                    </div>
+                    <div className="col-sm-auto mt-1">
+                        <button onClick={this.fetchDataReporteExcel}
+                                className="btn btn-outline-success">Generar reporte
+                            productos
+                        </button>
+                    </div>
+                    <div className="col-sm-auto mt-1">
+                        {
+                            this.state.datosProdsExcel.length ? (
+                                <div>
+                                    <ExcelFile
+                                        element={
+                                            <button className="boton__verdeOscuro">
+                                                <i className="fas fa-file-excel"/>
+                                            </button>
+                                        }
+                                        filename="ProductosProcesar"
+                                    >
+                                        <ExcelSheet
+                                            dataSet={this.state.datosProdsExcel}
+                                            name="Productos"
+                                        />
+                                    </ExcelFile>
+                                </div>
+                            ) : null
+                        }
+                    </div>
+                </div>
                 <div className="preventa__container">
                     <PreInvoiceForm
                         hideDocKeys={[VALE]}
