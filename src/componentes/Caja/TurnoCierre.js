@@ -20,6 +20,7 @@ import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import _ from 'lodash';
 import Notify from "../Notify";
 import {handleSavePDF} from "./printDataCaja";
+import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
 
 export default class TurnoCierre extends React.Component {
 
@@ -128,7 +129,7 @@ export default class TurnoCierre extends React.Component {
     }
 
     async calcularTotales() {
-        let [entradas, salidas, salidasComprobante, salidasNormales] = this.calcularMovsCaja();
+        let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.props.movsCaja);
         let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
@@ -138,8 +139,8 @@ export default class TurnoCierre extends React.Component {
         let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
 
-        let redondeoOk = await this.getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
-        let redondeoBad = await this.getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
+        let redondeoOk = await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
+        let redondeoBad = await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
 
         this.setState({
             MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivo, -2)),
@@ -209,14 +210,6 @@ export default class TurnoCierre extends React.Component {
         return [totalCreditosOk, totalCreditosBad];
     }
 
-    calcularMovsCaja() {
-        let movCajas = this.props.movsCaja;
-        let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        let salidasComprobante = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => s.Observacion.includes('del comprobante:')).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        let salidasNormales = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => !s.Observacion.includes('del comprobante:')).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
-        return [entradas, salidas, salidasComprobante, salidasNormales];
-    }
 
     handleChange(e) {
         const {name, value} = e.target
@@ -225,12 +218,6 @@ export default class TurnoCierre extends React.Component {
         })
     }
 
-    async getTotalRedondeo(estadoVenta, estadoVale) {
-        let queryParams = `estadoVenta=${estadoVenta}&estadoVale=${estadoVale}`.replace(/\s/g, "");
-        let response = await fetch(`/api/cajas/cierre/montosfinales/?${queryParams}`);
-        let resJson = await response.json();
-        return Number(resJson.total);
-    }
 
     render() {
 
