@@ -8,6 +8,7 @@ import swal from "sweetalert";
 import {ACTION, ENTITY} from "contatrib-utils";
 import {execInContext} from "../../helpers/utils";
 import {pfetch} from "../../helpers/wrappers";
+import SucursalPicker from "../../componentes/ReporteMovAlmacen/SucursalPicker";
 
 class Vales extends Component {
 
@@ -24,6 +25,8 @@ class Vales extends Component {
             totalPendientes: 0,
             totalSelected: 0,
             hasDeletePerm: false,
+            canSelectSucursal: false,
+            idSucursal: null,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
@@ -35,14 +38,13 @@ class Vales extends Component {
         this.onChangeCliente = this.onChangeCliente.bind(this);
         this.onCheckVale = this.onCheckVale.bind(this);
         this.onProcesarVales = this.onProcesarVales.bind(this);
-        this.fetchHasPerm = this.fetchHasPerm.bind(this);
+        this.fetchValesPerm = this.fetchValesPerm.bind(this);
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
         this.reCalculateVales = this.reCalculateVales.bind(this)
         this.goToPreventa = this.goToPreventa.bind(this)
     }
 
     onChangeCliente(test) {
-        this.getVales(this.state.fechaInicio, this.state.fechaFin, test ? test.value : test)
         this.setState({
             cliente: test
         })
@@ -50,11 +52,11 @@ class Vales extends Component {
 
     async componentDidMount() {
         await execInContext(this)
-        await this.fetchHasPerm();
+        await this.fetchValesPerm();
         this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
 
-    async fetchHasPerm() {
+    async fetchValesPerm() {
         let res = await fetch('/api/vales/has-perms')
         if (res.ok) {
             const data = await res.json()
@@ -142,10 +144,11 @@ class Vales extends Component {
         })
     }
 
-    getVales(fechaInicio, fechaFin, idCliente) {
+    getVales(fechaInicio, fechaFin, idCliente, idSucursal = null) {
         const queryIdCliente = idCliente ? `&idCliente=${idCliente}` : '';
+        const queryIdSucursal = idSucursal ? `&idSucursal=${idSucursal}` : ''
         this.setState({isLoading: true})
-        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}`)
+        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}${queryIdSucursal}`)
             .then(response => response.json())
             .then(vales => {
                     this.setState({
@@ -205,12 +208,10 @@ class Vales extends Component {
 
     onChangeFechaInicioHandler(e) {
         this.setState({fechaInicio: e.target.value});
-        this.getVales(e.target.value, this.state.fechaFin, this.state.cliente.value);
     }
 
     onChangeFechaFinHandler(e) {
         this.setState({fechaFin: e.target.value});
-        this.getVales(this.state.fechaInicio, e.target.value, this.state.cliente.value);
     }
 
     onCheckVale(e, idVale) {
@@ -311,6 +312,22 @@ class Vales extends Component {
                                 loadOptions={this.searchClients}
                                 isClearable={true}
                             />
+                        </div>
+                    </div>
+                    <div className="row mt-3">
+
+                        <SucursalPicker colStyle={true} checkPermission={true} onChangeSucursal={d => {
+                            d = d && d.length ? d : null
+                            this.setState({idSucursal: d})
+                        }}/>
+
+                        <div className="col-sm mt-1">
+                            <button onClick={() =>
+                                this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
+                                    this.state.cliente.value : null, this.state.idSucursal)
+                            } className="btn btn-outline-primary">
+                                Filtrar
+                            </button>
                         </div>
                     </div>
                 </div>
