@@ -46,6 +46,7 @@ class turnosDetalle extends React.Component {
             isLoadingReporte: false,
             montoInicial: 0,
             extImg: 'png',
+            showPrintCaja: true,
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -221,7 +222,7 @@ class turnosDetalle extends React.Component {
             Notify("Debe seleccionar un turno", 'error')
         else {
 
-            this.setState({isLoadingReporte: true});
+            this.setState({isLoadingReporte: true, datosReporte: {}});
 
             let objReporte = {
                 tiposPago: [...this.state.tiposPago],
@@ -246,6 +247,7 @@ class turnosDetalle extends React.Component {
             objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
             objReporte.totalCaja = Number(this.state.montoInicial) + mtoTotalEfectivo + objReporte.totalIngresosCaja - (objReporte.totalSalidasCaja + objReporte.totalBadTarjeta)
+            objReporte._totalMtoEfectivo = mtoTotalEfectivo
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte});
         }
@@ -288,7 +290,9 @@ class turnosDetalle extends React.Component {
         this.setState({
             [name]: value,
             PDF: true,
-            montoInicial: turnos.length ? turnos[0].MontoInicial : 0
+            montoInicial: turnos.length ? turnos[0].MontoInicial : 0,
+            showPrintCaja: turnos.length ? turnos[0].FechaFin != null : false,
+            datosReporte: {}
         })
     }
 
@@ -322,6 +326,8 @@ class turnosDetalle extends React.Component {
                 entradas: Number(decimalAdjust('floor', entradas, -2)),
                 salidas: Number(decimalAdjust('floor', salidas, -2)),
                 salidasNormales: Number(salidasNormales),
+                totalEfectOk: this.state.datosReporte._totalMtoEfectivo,
+                totalEfectBad: 0,
             },
         }
 
@@ -452,7 +458,8 @@ class turnosDetalle extends React.Component {
 
                             </div>
                             <div className="col-sm">
-                                <BotonLetras onClick={this.onClickGenerarReport} disabled={this.state.isLoadingReporte}>
+                                <BotonLetras onClick={this.onClickGenerarReport}
+                                             disabled={this.state.isLoadingReporte}>
                                     {this.state.isLoadingReporte ? "Cargando" : "Generar reporte"}
                                 </BotonLetras>
                             </div>
@@ -505,11 +512,11 @@ class turnosDetalle extends React.Component {
                                             Monto Apertura: {decimalAdjust('floor', this.state.montoInicial, -2)}
                                         </div>
                                         <div className="col-sm-auto">
-                                            <button disabled={this.state.isLoading}
-                                                    onClick={this.extractCajaInfo}
-                                                    className="btn btn-outline-primary">
+                                            {this.state.showPrintCaja && <button disabled={this.state.isLoading}
+                                                                                 onClick={this.extractCajaInfo}
+                                                                                 className="btn btn-outline-primary">
                                                 {this.state.isLoading ? 'Cargando' : 'Imprimir ticket de caja'}
-                                            </button>
+                                            </button>}
                                         </div>
                                     </div>
                                     <div className="row mt-5">
