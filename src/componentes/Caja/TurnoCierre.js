@@ -7,13 +7,14 @@ import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
 import credito from "../../pages/RegistroVentas/images/credito.png";
 import {
     AMERICAN,
-    decimalAdjust, EFECTIVO,
+    decimalAdjust,
+    EFECTIVO,
     ESTADO_CE,
     ESTADO_VALE,
     ESTADO_VENTA,
     MASTER,
-    OTROS, PAGO_CREDITO,
-    TIPO_MOV_CAJA,
+    OTROS,
+    PAGO_CREDITO,
     VISA
 } from "../../Global";
 import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
