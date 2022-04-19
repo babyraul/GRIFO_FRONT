@@ -194,8 +194,9 @@ export const handleSavePDF = async (data) => {
     tipoVentaNumberSection.write(` `);
 
 
-    tipoVentaTextoSection.write(`${TOTAL !== 0 ? "TOTAL VENTAS          " + infoPdf[0][0][0].Simbolo : ''}`);
-    tipoVentaNumberSection.write(`${TOTAL !== 0 ? (TOTAL) : ''}`);
+    const _total = data.MontoFinalCreditoSistema + ventasContado
+    tipoVentaTextoSection.write(`${_total !== 0 ? "TOTAL VENTAS          " + infoPdf[0][0][0].Simbolo : ''}`);
+    tipoVentaNumberSection.write(`${_total !== 0 ? (decimalAdjust('floor', _total, -2)) : ''}`);
 
 
     const TotalStyle = new Style(8, "normal", 1);
@@ -333,7 +334,7 @@ export const handleSavePDF = async (data) => {
 
 
     let MontoTotalFisico = Number(data.MontoFinalEfectivoFisico) + Number(data.MontoFinalTarjetaMasterCardFisico) +
-        Number(data.MontoFinalTarjetaVisaFisico) + Number(data.MontoFinalTarjetaAmericanFisico) +
+        Number(data.MontoFinalTarjetaVisaFisico) + Number(data.MontoFinalTarjetaAmericanFisico) + Number(data.MontoFinalCreditoSistema) +
         Number(data.MontoFinalOtraTarjetaFisico);
 
     let MontoTotalSistema = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
