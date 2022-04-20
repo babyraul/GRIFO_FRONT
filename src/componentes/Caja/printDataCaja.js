@@ -228,7 +228,7 @@ export const handleSavePDF = async (data) => {
         1
     );
 
-    EfectivoEnCajaSection.write("MONTO EN CAJA");
+    EfectivoEnCajaSection.write("MOVIMIENTO CAJA");
     EfectivoEnCajaSection.drawBorder(false, true);
 
     const DatosTextoStyle = new Style(9, "normal", 1, "left");
@@ -265,9 +265,9 @@ export const handleSavePDF = async (data) => {
     DatosTextoSection.write(` `);
     DatosNumberSection.write(` `);
 
-    let efectivoReal = data.MontoInicial + totalEntradas - data.totales.salidasNormales
-    DatosTextoSection.write(`${efectivoReal !== 0 ? "Total Movi. CAJA                  " + infoPdf[0][0][0].Simbolo : ''}`);
-    DatosNumberSection.write(`${efectivoReal !== 0 ? (efectivoReal) : ''}`);
+    // let efectivoReal = data.MontoInicial + totalEntradas - data.totales.salidasNormales
+    // DatosTextoSection.write(`${efectivoReal !== 0 ? "Total Movi. CAJA                  " + infoPdf[0][0][0].Simbolo : ''}`);
+    // DatosNumberSection.write(`${efectivoReal !== 0 ? (efectivoReal) : ''}`);
 
     //end efectivo section
 
