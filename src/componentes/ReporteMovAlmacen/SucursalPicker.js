@@ -18,7 +18,8 @@ export default class SucursalPicker extends React.Component {
     componentDidMount() {
         if (this.props.checkPermission)
             this.checkPermissionList()
-
+        else
+            this.setState({disabled: false})
         this.fetchSucursales();
     }
 
