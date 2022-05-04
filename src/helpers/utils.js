@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import {numbersFactory} from "./calcularVenta";
+import {TIPO_MOV_CAJA} from "../Global";
 
 export function convertObjToQueryParams(obj) {
     let query = "";
@@ -285,4 +286,19 @@ export function getPayloadFromPreVenta(payload) {
         return d
     })
     return tmpPayload;
+}
+
+export function calcularMovsCaja(movCajas) {
+    let salidas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+    let salidasComprobante = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => s.Observacion.includes('del comprobante:')).map(m => m.Monto).reduce((a, b) => a + b, 0);
+    let salidasNormales = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA).filter(s => !s.Observacion.includes('del comprobante:')).map(m => m.Monto).reduce((a, b) => a + b, 0);
+    let entradas = movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.ENTRADA).map(m => m.Monto).reduce((a, b) => a + b, 0);
+    return [entradas, salidas, salidasComprobante, salidasNormales];
+}
+
+export async function getTotalRedondeo(estadoVenta, estadoVale) {
+    let queryParams = `estadoVenta=${estadoVenta}&estadoVale=${estadoVale}`.replace(/\s/g, "");
+    let response = await fetch(`/api/cajas/cierre/montosfinales/?${queryParams}`);
+    let resJson = await response.json();
+    return Number(resJson.total);
 }
