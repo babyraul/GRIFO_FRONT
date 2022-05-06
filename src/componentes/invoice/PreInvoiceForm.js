@@ -1,6 +1,6 @@
 import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
-import {calcularTotales, decimalAdjust} from "../../Global";
+import {BOLETA, calcularTotales, decimalAdjust, FACTURA} from "../../Global";
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
@@ -110,7 +110,7 @@ export default class PreInvoiceForm extends React.Component {
                     <PreInvoiceSubForm
                         showSwitchStock={this.props.showSwitchStock}
                         defaultBgInProductDetail={this.props.defaultBgInProductDetail}
-                        hideDocKeys={this.props.hideDocKeys}
+                        hideDocKeys={conf.disableSellBtn ? [BOLETA, FACTURA] : null}
                         showDefaultColor={this.props.showDefaultColor}
                         stockKey={this.props.stockKey}
                         prodsUrl={this.props.prodsUrl} preventaId={this.props.preventaId}
