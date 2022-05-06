@@ -5,7 +5,7 @@ import {decimalAdjust} from "../../Global";
 
 let _isMounted = false
 
-export default class JobScreen extends React.Component {
+export default class UpdateCostJobScreen extends React.Component {
 
     constructor(props) {
         super(props);
