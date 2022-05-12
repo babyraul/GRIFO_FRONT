@@ -23,7 +23,7 @@ export class SucursalGeneralReport extends Component {
         const query = convertObjToQueryParams(this.state.payload)
         pfetch({
             fetch: {
-                url: `/api/ventas/general-sucursal?${query}`,
+                url: `${this.props.reportUrl}?${query}`,
                 headers: defaultGetHeaders(),
             },
             before: () => this.setState({isLoading: true, msg: null}),
@@ -32,7 +32,7 @@ export class SucursalGeneralReport extends Component {
                 this.setState({totales: d, msg: d && d.length ? null : "No se han encontrado resultados."})
             },
             formErrors: (d) => notificarError(d.msg),
-            catch: () => notificarError("No se pudo extraer el reporte"),
+            error: () => notificarError("No se pudo extraer el reporte"),
             finally: () => this.setState({isLoading: false})
         })
     }
@@ -45,7 +45,7 @@ export class SucursalGeneralReport extends Component {
                         <button onClick={() => this.props.history.goBack()} className="btn btn-link">Regresar</button>
                     </div>
                     <div className="col-sm-auto">
-                        <h3>Reporte de totales por sucursal</h3>
+                        <h3>{this.props.title}</h3>
                     </div>
                 </div>
                 <div className="row mt-3">
@@ -126,7 +126,7 @@ export class SucursalGeneralReport extends Component {
                             <thead>
                             <tr>
                                 <th>Sucursal</th>
-                                <th>Total aceptados S./</th>
+                                <th>{this.props.labelAccepted}</th>
                                 <th>Total anulados S./</th>
                                 <th>Total pagado S./</th>
                                 <th>Total redondeo S./</th>

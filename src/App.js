@@ -292,7 +292,13 @@ function App() {
 
                         <RouterConLogin path="/import/prods" component={ImportProds}/>
 
-                        <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}/>
+                        <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}
+                                        additional={{
+                                            labelAccepted: "Total aceptados S./",
+                                            reportUrl: "/api/ventas/general-sucursal",
+                                            title: "Reporte de totales por sucursal - Ventas"
+                                        }}
+                        />
 
                         <RouterConLogin path="/price-consulter" component={PriceConsulter}/>
 
@@ -301,6 +307,14 @@ function App() {
                         <RouterConLogin path="/pre-invoice/edit/:id" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/requests-access" component={RequestsAccessScreen}/>
+
+                        <RouterConLogin path="/vales/reportes/sucursales"
+                                        component={SucursalGeneralReport}
+                                        additional={{
+                                            labelAccepted: "Total procesados S./",
+                                            reportUrl: "/api/vales-reports/general-sucursal",
+                                            title: "Reporte de totales por sucursal - Vales"
+                                        }}/>
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
