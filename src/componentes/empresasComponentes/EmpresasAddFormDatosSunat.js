@@ -100,13 +100,14 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 </div>
 
                 <div className="almacenDiv">
-                    <b className="ml-4">Ubigeo </b>
+                    <b className="ml-4">Código Ubigeo </b>
                     <div className="input__Almacen">
                         <input required
                                name="Ubigeo"
-                               placeholder="Nombre Ubigeo - Código Ubigeo"
+                               placeholder="Código Ubigeo"
                                className="input__linea"
-                               value={this.props.state.ubigeoNombrecodigo}
+                               value={this.props.state.Ubigeo}
+                               onChange={this.props.handleChange}
                                type="text"/>
                     </div>
                 </div>
