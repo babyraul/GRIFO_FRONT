@@ -299,6 +299,13 @@ class Vales extends Component {
                             />
                         </div>
 
+                        <div className="col-sm">
+                            <a href="#" onClick={e => {
+                                e.preventDefault()
+                                this.props.history.push("/vales/reportes/sucursales")
+                            }}>Reporte por sucursales</a>
+                        </div>
+
                     </div>
                     <div className="row">
                         <div className="col-sm-auto">
