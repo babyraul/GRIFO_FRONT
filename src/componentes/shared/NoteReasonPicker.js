@@ -1,5 +1,4 @@
 import React from 'react';
-import AsyncSelect from "react-select/async/dist/react-select.esm";
 import {convertObjToQueryParams} from "../../helpers/utils";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 

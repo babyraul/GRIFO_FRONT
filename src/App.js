@@ -129,13 +129,14 @@ import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
 import CreateNote from "./componentes/NotasCD/CreateNote";
 import NotFound404 from "./componentes/NotFound404";
-import JobScreen from "./componentes/Jobs/JobScreen";
+import UpdateCostJobScreen from "./componentes/Jobs/UpdateCostJobScreen";
 import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
 import PriceConsulter from "./componentes/PriceConsulter";
 import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
 import {ConfirmAccess} from "./componentes/RequestAccess/ConfirmAccess";
 import {RequestsAccessScreen} from "./componentes/RequestAccess/RequestsAccessScreen";
+import {DisableEnableConf} from "./componentes/Jobs/DisableEnableConf";
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -284,7 +285,9 @@ function App() {
 
                         <RouterConLogin path="/pre-invoice/add/:id?" component={PreInvoiceScreen}/>
 
-                        <RouterConLogin path="/jobs/add" component={JobScreen}/>
+                        <RouterConLogin path="/jobs/add/update-cost" component={UpdateCostJobScreen}/>
+
+                        <RouterConLogin path="/jobs/add/disable-enable-conf" component={DisableEnableConf}/>
 
                         <RouterConLogin path="/jobs" component={JobList}/>
 

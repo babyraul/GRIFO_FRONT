@@ -5,7 +5,7 @@ import {decimalAdjust} from "../../Global";
 
 let _isMounted = false
 
-export default class JobScreen extends React.Component {
+export default class UpdateCostJobScreen extends React.Component {
 
     constructor(props) {
         super(props);
@@ -49,7 +49,7 @@ export default class JobScreen extends React.Component {
         });
 
         this.setState({isLoading: true})
-        fetch('/api/jobs/add', {
+        fetch('/api/jobs/add/update-cost', {
             method: "POST",
             body: JSON.stringify(tmpPayload),
             headers: {
