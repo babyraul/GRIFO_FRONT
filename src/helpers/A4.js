@@ -375,7 +375,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     doc.addImage(logoMFP, "PNG", 10, pageHeight - 19.5, 23, 15);
     doc.text(`ENCUENTRAME EN SUNAT COMO: ${String(Number(decimalAdjust('floor', Venta.Total, -2)).toFixed(2))}`, 34, pageHeight - 12);
-    doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTUchRAPERU.COM", 34, pageHeight - 8);
+    doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 34, pageHeight - 8);
     LetrasSection.write(letras);
     observaciones && ObservacionesSection.write(observaciones);
     totalesTittleSection.write(totalesTitle);
