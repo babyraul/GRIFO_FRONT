@@ -22,6 +22,8 @@ export default class DocTypeSelector extends React.Component {
         const hideKeys = this.props.hideDocKeys || []
         if (hideKeys && hideKeys.length)
             this.setState({docs: _docs.filter(d => !hideKeys.includes(d.key))}, this.setDefaultValue)
+        else
+            this.setDefaultValue()
     }
 
     setDefaultValue() {
