@@ -234,7 +234,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let total = String(Number(decimalAdjust('floor', Venta.Total, -2)).toFixed(2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
@@ -405,7 +405,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
         FirmaSection4.write(
-            `ENCUENTRAME EN SUNAT CON EL MONTO: ${decimalAdjust('floor', Venta.Total, -2)}`
+            `ENCUENTRAME EN SUNAT CON EL MONTO: ${String(Number(decimalAdjust('floor', Venta.Total, -2)).toFixed(2))}`
         )
 
     }
