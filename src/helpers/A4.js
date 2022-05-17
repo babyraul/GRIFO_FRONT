@@ -19,7 +19,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
             ...producto,
             Cantidad: showTwoDecimals ? Number(decimalAdjust('floor', producto.Cantidad, -2)) : producto.Cantidad,
             PrecioVenta: showTwoDecimals ? Number(decimalAdjust('floor', producto.PrecioVenta, -2)) : producto.PrecioVenta,
-            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Importe: decimalAdjust('round', producto.Importe, -2),
             Descuento: producto.Descuento
         }
     })
@@ -272,7 +272,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(Number(decimalAdjust('floor', Venta.Total, -2)).toFixed(2));
+    let total = String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
@@ -374,7 +374,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const logoMFP = await logom;
 
     doc.addImage(logoMFP, "PNG", 10, pageHeight - 19.5, 23, 15);
-    doc.text(`ENCUENTRAME EN SUNAT COMO: ${String(Number(decimalAdjust('floor', Venta.Total, -2)).toFixed(2))}`, 34, pageHeight - 12);
+    doc.text(`ENCUENTRAME EN SUNAT COMO: ${String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2))}`, 34, pageHeight - 12);
     doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTUchRAPERU.COM", 34, pageHeight - 8);
     LetrasSection.write(letras);
     observaciones && ObservacionesSection.write(observaciones);
