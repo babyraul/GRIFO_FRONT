@@ -8,6 +8,7 @@ import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
 import {handleSavePDF} from "../Caja/printDataCaja";
+import moment from "moment";
 
 
 class turnosDetalle extends React.Component {
@@ -47,6 +48,7 @@ class turnosDetalle extends React.Component {
             montoInicial: 0,
             extImg: 'png',
             showPrintCaja: true,
+            movCajas: [],
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -224,6 +226,8 @@ class turnosDetalle extends React.Component {
 
             this.setState({isLoadingReporte: true, datosReporte: {}});
 
+            const movCajas = await this.fetchMontosCaja()
+
             let objReporte = {
                 tiposPago: [...this.state.tiposPago],
                 totalBadTarjeta: 0,
@@ -249,7 +253,7 @@ class turnosDetalle extends React.Component {
             objReporte.totalCaja = Number(this.state.montoInicial) + mtoTotalEfectivo + objReporte.totalIngresosCaja - (objReporte.totalSalidasCaja + objReporte.totalBadTarjeta)
             objReporte._totalMtoEfectivo = mtoTotalEfectivo
 
-            this.setState({isLoadingReporte: false, datosReporte: objReporte});
+            this.setState({isLoadingReporte: false, datosReporte: objReporte, movCajas});
         }
     }
 
@@ -311,16 +315,14 @@ class turnosDetalle extends React.Component {
     }
 
     async printCajaInfo(d) {
-        const response = await fetch(`/api/cajas/`);
-        const data = await response.json();
-        let [entradas, salidas, , salidasNormales] = calcularMovsCaja(data.movCajas)
+        let [entradas, salidas, , salidasNormales] = calcularMovsCaja(this.state.movCajas)
         Object.keys(d).forEach(k => d[k] = Number(d[k]))
         const payload = {
             ...d,
             redondeoRVAceptados: await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`),
             redondeoRVAnulados: await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`),
             extImg: this.state.extImg,
-            movCajas: data.movCajas,
+            movCajas: this.state.movCajas,
             idTurno: this.state.IdTurno,
             totales: {
                 entradas: Number(decimalAdjust('floor', entradas, -2)),
@@ -334,6 +336,12 @@ class turnosDetalle extends React.Component {
         await handleSavePDF(payload);
 
         this.setState({isLoading: false})
+    }
+
+    async fetchMontosCaja() {
+        const response = await fetch(`/api/cajas/`);
+        const data = await response.json();
+        return data.movCajas
     }
 
     render() {
@@ -426,7 +434,6 @@ class turnosDetalle extends React.Component {
                             </button>
                         </div>
                     </div>
-
 
                     <div hidden={this.state.mostrarTurno}>
                         <div className="row mt-3">
@@ -557,6 +564,36 @@ class turnosDetalle extends React.Component {
                                             </tbody>
                                         </table>
                                     </div>
+
+                                    <div className="row mt-3">
+                                        <div className="col-sm">
+                                            <h4>Información de entradas y salidas</h4>
+                                        </div>
+                                    </div>
+
+                                    <div className="row mt-3">
+                                        <div className="col-sm">
+                                            <table className="table table-hover">
+                                                <thead>
+                                                <tr>
+                                                    <th>Tipo</th>
+                                                    <th>Fecha</th>
+                                                    <th>Observación</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                {this.state.movCajas.map((m, i) => (
+                                                    <tr key={i}>
+                                                        <td>{m.Tipo}</td>
+                                                        <td>{moment(m.FechaHora).format("DD/MM/YYYY HH:mm")}</td>
+                                                        <td>{m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"}</td>
+                                                    </tr>
+                                                ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
                                 </div>
 
                             ) : null
