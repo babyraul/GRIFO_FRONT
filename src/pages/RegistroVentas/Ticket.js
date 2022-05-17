@@ -12,6 +12,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
+    const removeNoDocText = extraInfo ? extraInfo.removeNoDocText : false
     const hasRetencion = Number(Venta.retencion) > 0
 
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
@@ -412,7 +413,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const finalTicket = AliasSection.y + 1.5;
 
 
-    if (Venta.IdTipoDocumentoSunat === VALE) {
+    if (Venta.IdTipoDocumentoSunat === VALE && !removeNoDocText) {
         const NoValidoStyle = new Style(9, "bold", 1);
 
         const NoValidoSection = new Section(
