@@ -37,6 +37,9 @@ export class DisableEnableConf extends React.Component {
             <div className="container">
                 <div className="row mt-3">
                     <div className="col-sm-auto">
+                        <button className="btn btn-link" onClick={() => this.props.history.goBack()}>Regresar</button>
+                    </div>
+                    <div className="col-sm-auto">
                         <h4>Activar desactivar configuración</h4>
                     </div>
                 </div>
