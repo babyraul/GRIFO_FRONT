@@ -2,7 +2,7 @@ import React from "react";
 import $ from "jquery";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
-import {TIPO_STOCK} from "../../Global";
+import {decimalAdjust, TIPO_STOCK} from "../../Global";
 import _ from 'lodash';
 
 
@@ -165,9 +165,9 @@ export default class DetallesProductoPreventa extends React.Component {
                                                            onClick={e => e.target.select()}
                                                            readOnly={this.props.load}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
-                                                           value={extractTwoDecimalsForNumber(det.Total)}
+                                                           value={decimalAdjust('round', det.Total, -2)}
                                                            className="inputPrecioVentaDet"/> :
-                                                    extractTwoDecimalsForNumber(det.Total)
+                                                    decimalAdjust('round', det.Total, -2)
                                                 }
                                             </div>
 

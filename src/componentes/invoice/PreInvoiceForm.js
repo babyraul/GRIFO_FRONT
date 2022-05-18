@@ -47,12 +47,12 @@ export default class PreInvoiceForm extends React.Component {
                 },
                 totales: {
                     Gravado: totales.gravados,
-                    Inafecto: decimalAdjust('floor', totales.inafectos, -2),
-                    Exonerado: decimalAdjust('floor', totales.exonerados, -2),
+                    Inafecto: totales.inafectos,
+                    Exonerado: totales.exonerados,
                     IGVPreventa: totales.gravados * 0.18,
-                    Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
+                    Gratuitas: totales.gratuitos,
                     totalMonto: totales.totalRedondeado,
-                    ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
+                    ICBPERPreventa: totales.icbper,
                     redondeo: totales.redondeo,
                 },
             }
@@ -132,7 +132,7 @@ export default class PreInvoiceForm extends React.Component {
                             <p>
                                 Inafecto{" "}
                                 <strong>
-                                    {totales.Inafecto}
+                                    {decimalAdjust('floor', totales.Inafecto, -2)}
                                 </strong>
                             </p>
                             : null
@@ -141,7 +141,7 @@ export default class PreInvoiceForm extends React.Component {
                             <p>
                                 Exonerado{" "}
                                 <strong>
-                                    {totales.Exonerado}
+                                    {decimalAdjust('floor', totales.Exonerado, -2)}
                                 </strong>
                             </p>
                             : null
@@ -150,7 +150,7 @@ export default class PreInvoiceForm extends React.Component {
                             <p>
                                 Gratuitas{" "}
                                 <strong>
-                                    {totales.Gratuitas}
+                                    {decimalAdjust('floor', totales.Gratuitas, -2)}
                                 </strong>
                             </p>
                             : null
@@ -159,7 +159,7 @@ export default class PreInvoiceForm extends React.Component {
                             <p>
                                 ICBPER{" "}
                                 <strong>
-                                    {totales.ICBPERPreventa}
+                                    {decimalAdjust('floor', totales.ICBPERPreventa, -2)}
                                 </strong>
                             </p>
                             : null
@@ -176,7 +176,7 @@ export default class PreInvoiceForm extends React.Component {
                         {parseFloat(totales.redondeo) > 0 ?
                             <p>
                                 Redondeo <strong>
-                                {decimalAdjust('floor', totales.redondeo, -2)}
+                                {decimalAdjust('round', totales.redondeo, -2)}
                             </strong>
                             </p>
                             : null
