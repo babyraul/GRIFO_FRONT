@@ -14,6 +14,7 @@ import matchSorter from "match-sorter";
 import {BotonLetras, BotonExcel, BotonPDF, BotonCancelar} from "../Plantillas/Botones.js";
 import {notificationKardexProductoNull, notificationKardexFechas} from "../Kardex/KardexNotify.js";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import {decimalAdjust} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -315,7 +316,7 @@ class VentasPorProducto extends React.Component {
                             }
                         },
                         {
-                            value: row.Total,
+                            value: decimalAdjust('round', row.Total, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -667,7 +668,7 @@ class VentasPorProducto extends React.Component {
                                                 id: "Total",
                                                 headerClassName: "",
                                                 width: 100,
-                                                accessor: d => d.Total,
+                                                accessor: d => decimalAdjust('round', d.Total, -2),
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["Total"]}),
                                                 filterAll: true
