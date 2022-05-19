@@ -869,31 +869,31 @@ class ReporteVentas extends Component {
                             }
                         },
                         {
-                            value: row.Gravadas || 0.0,
+                            value: decimalAdjust('round', row.Gravadas || 0.0, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Exoneradas || 0.0,
+                            value: decimalAdjust('round', row.Exoneradas || 0.0, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Inafectas || 0.0,
+                            value: decimalAdjust('round', row.Inafectas || 0.0, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.ISC || 0.0,
+                            value: decimalAdjust('round', row.ISC || 0.0, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.IGV || 0.0,
+                            value: decimalAdjust('round', row.IGV || 0.0, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -905,7 +905,7 @@ class ReporteVentas extends Component {
                             }
                         },
                         {
-                            value: row.Total || 0.0,
+                            value: decimalAdjust('round', row.Total || 0.0, -2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }

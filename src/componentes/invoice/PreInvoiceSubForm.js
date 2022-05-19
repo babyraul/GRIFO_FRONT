@@ -6,13 +6,14 @@ import ProductPicker from "./ProductPicker";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
-import {BOLETA, calcTotal, ESTADO_PREVENTA, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
+import {BOLETA, calcTotal, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
     FindPrecioMenor,
     FindPrecioPorMayor,
-    GetPrecioCosto, getPrecioPorMayor
+    GetPrecioCosto,
+    getPrecioPorMayor
 } from "../Preventas/PreciosPreventa";
 import $ from "jquery";
 import _ from "lodash";

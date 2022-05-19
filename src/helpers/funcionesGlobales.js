@@ -33,7 +33,7 @@ export const loadLogoByRUC = async (RUC, tipoImagen, extImg = 'png') => {
         let img = new Image();
         img.onload = () => resolve(img);
         img.crossOrigin = "anonymous";
-        img.src = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${RUC}/Img/logo_${RUC}.${extImg}`;
+        img.src = "https://themes.getbootstrap.com/wp-content/uploads/2021/01/Geeks-UI-Bootstrap-5-Template-400x300.jpg" //`${process.env.REACT_APP_FACT_BASE_URL}/datos/${RUC}/Img/logo_${RUC}.${extImg}`;
     });
 }
 

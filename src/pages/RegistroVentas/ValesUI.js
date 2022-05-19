@@ -6,6 +6,7 @@ import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {decimalAdjust} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -103,7 +104,7 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.Total || 0.00,
+                        value: decimalAdjust('round', row.Total || 0.00, 2),
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }

@@ -129,13 +129,14 @@ import PreInvoiceScreen from "./componentes/invoice/PreInvoiceScreen";
 
 import CreateNote from "./componentes/NotasCD/CreateNote";
 import NotFound404 from "./componentes/NotFound404";
-import JobScreen from "./componentes/Jobs/JobScreen";
+import UpdateCostJobScreen from "./componentes/Jobs/UpdateCostJobScreen";
 import JobList from "./componentes/Jobs/JobList";
 import ImportProds from "./componentes/data/ImportProds";
 import PriceConsulter from "./componentes/PriceConsulter";
 import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
 import {ConfirmAccess} from "./componentes/RequestAccess/ConfirmAccess";
 import {RequestsAccessScreen} from "./componentes/RequestAccess/RequestsAccessScreen";
+import {DisableEnableConf} from "./componentes/Jobs/DisableEnableConf";
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -284,7 +285,9 @@ function App() {
 
                         <RouterConLogin path="/pre-invoice/add/:id?" component={PreInvoiceScreen}/>
 
-                        <RouterConLogin path="/jobs/add" component={JobScreen}/>
+                        <RouterConLogin path="/jobs/add/update-cost" component={UpdateCostJobScreen}/>
+
+                        <RouterConLogin path="/jobs/add/disable-enable-conf" component={DisableEnableConf}/>
 
                         <RouterConLogin path="/jobs" component={JobList}/>
 
@@ -292,7 +295,13 @@ function App() {
 
                         <RouterConLogin path="/import/prods" component={ImportProds}/>
 
-                        <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}/>
+                        <RouterConLogin path="/registrosventas/reportes/sucursales" component={SucursalGeneralReport}
+                                        additional={{
+                                            labelAccepted: "Total aceptados S./",
+                                            reportUrl: "/api/ventas/general-sucursal",
+                                            title: "Reporte de totales por sucursal - Ventas"
+                                        }}
+                        />
 
                         <RouterConLogin path="/price-consulter" component={PriceConsulter}/>
 
@@ -301,6 +310,14 @@ function App() {
                         <RouterConLogin path="/pre-invoice/edit/:id" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/requests-access" component={RequestsAccessScreen}/>
+
+                        <RouterConLogin path="/vales/reportes/sucursales"
+                                        component={SucursalGeneralReport}
+                                        additional={{
+                                            labelAccepted: "Total procesados S./",
+                                            reportUrl: "/api/vales-reports/general-sucursal",
+                                            title: "Reporte de totales por sucursal - Vales"
+                                        }}/>
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>

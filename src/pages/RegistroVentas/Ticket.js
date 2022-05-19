@@ -12,6 +12,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
+    const removeNoDocText = extraInfo ? extraInfo.removeNoDocText : false
     const hasRetencion = Number(Venta.retencion) > 0
 
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
@@ -20,7 +21,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             Cantidad: showTwoDecimals ? Number(decimalAdjust('floor', producto.Cantidad, -2)) : producto.Cantidad,
             NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta}`,
             PrecioVenta: showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta,
-            Importe: decimalAdjust('floor', producto.Importe, -2),
+            Importe: decimalAdjust('round', producto.Importe, -2),
             Descuento: producto.Descuento ? producto.Descuento : 0,
         };
     });
@@ -233,7 +234,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let icbper = String(decimalAdjust('floor', Venta.ICBPER, -2));
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
-    let total = String(decimalAdjust('floor', Venta.Total, -2));
+    let total = String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2));
     let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
@@ -347,7 +348,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         doc.addImage(logoMFP, "PNG", 47, AliasSection.y + 7, 30, 21);
 
 
-        const footerDescY = AliasSection.y + 43;
+        const footerDescY = AliasSection.y + 46;
 
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
@@ -404,7 +405,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
         FirmaSection4.write(
-            `ENCUENTRAME EN SUNAT CON EL MONTO: ${decimalAdjust('floor', Venta.Total, -2)}`
+            `ENCUENTRAME EN SUNAT CON EL MONTO: ${String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2))}`
         )
 
     }
@@ -412,7 +413,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     const finalTicket = AliasSection.y + 1.5;
 
 
-    if (Venta.IdTipoDocumentoSunat === VALE) {
+    if (Venta.IdTipoDocumentoSunat === VALE && !removeNoDocText) {
         const NoValidoStyle = new Style(9, "bold", 1);
 
         const NoValidoSection = new Section(

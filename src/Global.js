@@ -197,7 +197,7 @@ export function getApiDniStrategies() {
 export function calcularTotales(items) {
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
         .map(i => {
-            return {...i, PrecioVenta: dr(i.PrecioVenta / 1.18)}
+            return {...i, PrecioVenta: i.PrecioVenta / 1.18}
         })
         .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / 1.18))
         .reduce((a, b) => a + b, 0)
@@ -219,7 +219,7 @@ export function calcularTotales(items) {
         .map(i => i.Cantidad * 0.3)
         .reduce((a, b) => a + b, 0);
 
-    const baseConIgv = Number((gravados * 1.18).toFixed(6))
+    const baseConIgv = (gravados * 1.18)
 
     const total = baseConIgv + exonerados + inafectos + icbper;
 
