@@ -70,11 +70,11 @@ const DetallePagoUI = props => {
                         )}
                         <input
                             className="item__detalle__pago"
-                            type="text"
+                            type="number"
                             autoFocus
                             onFocus={props.handleFocus}
                             placeholder="Monto"
-                            value={decimalAdjust('floor', props.Monto, -2)}
+                            value={decimalAdjust('round', props.Monto, -2)}
                             onChange={props.handleMontoPago}
                             tabIndex="2"
                             onKeyDown={props.handlePagoEnterKeyUp}
