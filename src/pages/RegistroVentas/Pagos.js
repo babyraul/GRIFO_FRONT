@@ -209,13 +209,13 @@ class Pagos extends Component {
         const totales = calcularTotales([...this.state.detallePreventa]);
 
         this.setState({
-            Total: extractTwoDecimalsForNumber(totales.totalRedondeado - Descuento),
-            TotalInafectas: extractTwoDecimalsForNumber(totales.inafectos),
-            TotalExoneradas: extractTwoDecimalsForNumber(totales.exonerados),
+            Total: totales.total - Descuento,
+            TotalInafectas: totales.inafectos,
+            TotalExoneradas: totales.exonerados,
             TotalGravadas: totales.gravados,
             TotalIGV: totales.gravados * 0.18,
-            TotalICBPER: extractTwoDecimalsForNumber(totales.icbper),
-            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
+            TotalICBPER: totales.icbper,
+            Gratuitas: totales.gratuitos,
             MostrarPagina: true,
             redondeo: totales.redondeo
         });
@@ -571,7 +571,7 @@ class Pagos extends Component {
 
                     this.handleEnviarVenta(IdRegistroVenta)
                         .then(() => this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta))
-                    
+
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);
