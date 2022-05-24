@@ -243,7 +243,7 @@ function listPrecios(
                             }
                             className="input__lineaTablePrecios"
                             required
-                            type="text"
+                            type="number"
                         />
                     </td>
                     {AfectacionProducto && (
@@ -256,7 +256,7 @@ function listPrecios(
                                 }
                                 className="input__lineaTablePrecios"
                                 required
-                                type="text"
+                                type="number"
                             />
                         </td>
                     )}

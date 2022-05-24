@@ -51,7 +51,7 @@ export default class PreInvoiceForm extends React.Component {
                     Exonerado: totales.exonerados,
                     IGVPreventa: totales.gravados * 0.18,
                     Gratuitas: totales.gratuitos,
-                    totalMonto: totales.totalRedondeado,
+                    totalMonto: totales.total,
                     ICBPERPreventa: totales.icbper,
                     redondeo: totales.redondeo,
                 },
@@ -183,7 +183,7 @@ export default class PreInvoiceForm extends React.Component {
                         }
                     </div>
                     <div className="totals__container--item-total">
-                            <span>{totales.totalMonto}
+                            <span>{decimalAdjust('round', totales.totalMonto, -1)}
                             </span>
                     </div>
                     <div className="totals__container--item">
