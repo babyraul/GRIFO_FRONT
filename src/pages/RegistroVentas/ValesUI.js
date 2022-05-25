@@ -4,8 +4,7 @@ import matchSorter from "match-sorter";
 import ReactTable from "react-table";
 import ReactExport from "react-data-export";
 import "react-moment";
-import moment from "moment";
-import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {decimalAdjust} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -103,7 +102,7 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.Total || 0.00,
+                        value: decimalAdjust('round', row.Total || 0.00, -2),
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -131,18 +130,18 @@ const ValesUI = props => {
                 <div className="row">
                     <div className="col-sm-auto">
                         <label className="mr-2">
-                            Total de seleccionados: {extractTwoDecimalsForNumber(props.totalSelected, 6)}
+                            Total de seleccionados: {decimalAdjust('floor', props.totalSelected, -6)}
                         </label>
                     </div>
                     <div className="col-sm-auto">
                         <label className="mr-2">
                             <strong>Total de
-                                pendientes: {extractTwoDecimalsForNumber(props.totalPendientes, 6)}</strong>
+                                pendientes: {decimalAdjust('floor', props.totalPendientes, -6)}</strong>
                         </label>
                     </div>
                     <div className="col-sm-auto">
                         <label className="mr-2">
-                            Total de todos los vales: {extractTwoDecimalsForNumber(props.total, 6)}
+                            Total de todos los vales: {decimalAdjust('floor', props.total, -6)}
                         </label>
                     </div>
                 </div>

@@ -3,6 +3,7 @@ import "./styles/VerDetallesPresentaciones.css";
 import ReactExport from "react-data-export";
 
 import {BotonLetras} from "../componentes/Plantillas/Botones";
+import {decimalAdjust} from "../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -238,11 +239,11 @@ function listPrecios(
                             name="Precio"
                             onChange={e => handlePrecio(e, precio)}
                             value={
-                                precio.Precio
+                                decimalAdjust('floor', precio.Precio, -6)
                             }
                             className="input__lineaTablePrecios"
                             required
-                            type="text"
+                            type="number"
                         />
                     </td>
                     {AfectacionProducto && (
@@ -251,11 +252,11 @@ function listPrecios(
                                 name="PrecioIGV"
                                 onChange={e => handlePrecioIGV(e, precio)}
                                 value={
-                                    precio.PrecioIGV
+                                    decimalAdjust('floor', precio.PrecioIGV, -6)
                                 }
                                 className="input__lineaTablePrecios"
                                 required
-                                type="text"
+                                type="number"
                             />
                         </td>
                     )}

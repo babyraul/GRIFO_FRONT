@@ -288,7 +288,7 @@ export default class ProcessVale extends React.Component {
     }
 
     async createRegVenta() {
-
+        const totales = calcularTotales([...this.state.detalles])
         let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
             method: "POST",
             body: JSON.stringify({
@@ -303,23 +303,23 @@ export default class ProcessVale extends React.Component {
                 TasaIGV: 0.18,
                 TasaICBPER: 0.3,
                 DescuentoTotal: 0,
-                Gravadas: this.state.Gravado,
-                Exoneradas: this.state.Exonerado,
-                Inafectas: this.state.Inafecto,
-                ICBPER: this.state.ICBPERPreventa,
+                Gravadas: totales.gravados,
+                Exoneradas: totales.exonerados,
+                Inafectas: totales.inafectos,
+                ICBPER: totales.icbper,
                 Exportacion: 0.0,
-                Total: this.state.totalMonto,
+                Total: totales.total,
                 Vuelto: 0,
                 Observacion: `GENERADO DE: ${this.state.ventas.map(v => `${v.Serie}-${v.NumeroComprobante}-${v.aliasPlaca && v.aliasPlaca.length ? v.aliasPlaca : "Sin placa"}\n`).join(' ')}`,
-                IGV: this.state.IGVPreventa,
+                IGV: totales.gravados * 0.18,
                 ISC: 0,
-                Gratuitas: this.state.Gratuitas,
+                Gratuitas: totales.gratuitos,
                 PorcentajeDescuento: 0,
                 IVAP: 0,
                 TasaIVAP: 0,
                 TasaISC: 0,
                 descuento: 0,
-                Redondeo: this.state.redondeo,
+                Redondeo: totales.redondeo,
                 alias: this.state.alias
             }),
             headers: {

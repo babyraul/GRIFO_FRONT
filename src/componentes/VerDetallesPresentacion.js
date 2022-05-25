@@ -221,7 +221,7 @@ class VerDetallesPresentacion extends Component {
                 precio.Precio = e.target.value;
                 const CalculoPrecioIGV =
                     Number(precio.Precio) + Number(precio.Precio) * IGV;
-                precio.PrecioIGV = this.decimalAdjust("round", CalculoPrecioIGV, -6)
+                precio.PrecioIGV = CalculoPrecioIGV
                 if (
                     this.state.precioCosto.Precio === 0 &&
                     precio.IdPrecioPlantilla !== PRECIO_COSTO
@@ -299,7 +299,6 @@ class VerDetallesPresentacion extends Component {
                     swal("ERROR", "Precio de Costo está en 0", "error");
                 } else {
                     precio.Precio = Number(e.target.value) / (1 + IGV);
-                    precio.Precio = this.decimalAdjust("round", precio.Precio, -6);
 
                     precio.Porcentaje =
                         ((precio.Precio - this.state.precioCosto.Precio) /
@@ -394,16 +393,13 @@ class VerDetallesPresentacion extends Component {
                         precio.Precio =
                             (precio.Porcentaje * this.state.precioCosto.Precio) / 100 +
                             this.state.precioCosto.Precio;
-                        precio.Precio = this.decimalAdjust("round", precio.Precio, -2);
 
                         // await this.setState({
                         precio.PrecioIGV = ((precio.Porcentaje * this.state.precioCosto.Precio) / 100 +
                             this.state.precioCosto.Precio) * (1 + IGV)
                         // })
                         // await this.setState({
-                        precio.PrecioIGV = this.decimalAdjust("round", precio.PrecioIGV, -2)
                         // })
-
                         // await this.setState({ precio: precio });
                     }
                 }
@@ -744,9 +740,9 @@ class VerDetallesPresentacion extends Component {
 
 //Precios Update2
     updatePrecio2(precioModificado) {
-        let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
-        let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
-        let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
+        let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,16})?$/);
+        let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,16})?$/);
+        let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,16})?$/);
         let validaridmoneda = new RegExp(/^\d$/);
         let precioTemp
         this.state.precios.map(precio => {

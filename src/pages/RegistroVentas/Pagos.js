@@ -178,7 +178,7 @@ class Pagos extends Component {
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
-                return cDeficalAdjust('floor', pago.Monto, -2);
+                return pago.Monto;
             } else {
                 return 0.0;
             }
@@ -186,19 +186,19 @@ class Pagos extends Component {
 
         let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
-        this.setState({
-            TotalPagado: cDeficalAdjust('floor', pagado.reduce(reducer_pagos, 0), -2),
+        await this.setState({
+            TotalPagado: pagado.reduce(reducer_pagos, 0),
         });
     }
 
-    getVuelto() {
+    async getVuelto() {
         if (this.state.TotalPagado > this.state.Total) {
             let vuelto = this.state.TotalPagado - this.state.Total;
-            this.setState({
-                Vuelto: cDeficalAdjust('floor', vuelto, -2),
+            await this.setState({
+                Vuelto: vuelto,
             });
         } else {
-            this.setState({
+            await this.setState({
                 Vuelto: 0.0,
             });
         }
@@ -209,13 +209,13 @@ class Pagos extends Component {
         const totales = calcularTotales([...this.state.detallePreventa]);
 
         this.setState({
-            Total: extractTwoDecimalsForNumber(totales.totalRedondeado - Descuento),
-            TotalInafectas: extractTwoDecimalsForNumber(totales.inafectos),
-            TotalExoneradas: extractTwoDecimalsForNumber(totales.exonerados),
+            Total: totales.total - Descuento,
+            TotalInafectas: totales.inafectos,
+            TotalExoneradas: totales.exonerados,
             TotalGravadas: totales.gravados,
             TotalIGV: totales.gravados * 0.18,
-            TotalICBPER: extractTwoDecimalsForNumber(totales.icbper),
-            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
+            TotalICBPER: totales.icbper,
+            Gratuitas: totales.gratuitos,
             MostrarPagina: true,
             redondeo: totales.redondeo
         });
@@ -331,7 +331,7 @@ class Pagos extends Component {
     async updateMontoPago(Index, Monto) {
         let Pagos = [...this.state.Pagos];
         Pagos[Index].Monto = await Monto;
-        this.setState({
+        await this.setState({
             Pagos: Pagos,
         });
         await this.setTotalPagado(this.state.Pagos);
@@ -571,7 +571,7 @@ class Pagos extends Component {
 
                     this.handleEnviarVenta(IdRegistroVenta)
                         .then(() => this.handleEnviarEmail(IdRegistroVenta, DetalleVenta, Venta))
-                    
+
 
                     if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta, this.state.extImg, this.state.cuentasBancarias);

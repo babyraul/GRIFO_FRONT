@@ -94,10 +94,16 @@ export default class JobList extends React.Component {
                     <div className="col-sm-auto">
                         <h3>Lista de trabajos programados</h3>
                     </div>
-                    <div className="col-sm">
-                        <button onClick={() => this.props.history.push("/jobs/add")}
-                                className="btn btn-outline-primary">
-                            Crear
+                    <div className="col-sm-auto">
+                        <button onClick={() => this.props.history.push("/jobs/add/update-cost")}
+                                className="btn btn-link">
+                            Crear Job para actualizar costos
+                        </button>
+                    </div>
+                    <div className="col-sm-auto">
+                        <button onClick={() => this.props.history.push("/jobs/add/disable-enable-conf")}
+                                className="btn btn-link">
+                            Crear Job para activar/desactivar configuración
                         </button>
                     </div>
                 </div>
