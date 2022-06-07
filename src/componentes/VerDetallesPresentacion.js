@@ -740,7 +740,7 @@ class VerDetallesPresentacion extends Component {
 
 //Precios Update2
     updatePrecio2(precioModificado) {
-        let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,16})?$/);
+        let validarprecio = new RegExp(/^\d{1,20}(\.\d{1,20})?$/);
         let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,16})?$/);
         let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,16})?$/);
         let validaridmoneda = new RegExp(/^\d$/);
