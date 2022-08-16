@@ -39,7 +39,7 @@ export default class InvoiceDetailChanger extends React.Component {
         this.onChange(items)
     }
 
-    removeItem(e, item) {
+    removeItem(item) {
         const items = [...this.state.items];
         const i = items.indexOf(item);
         items.splice(i, 1);
