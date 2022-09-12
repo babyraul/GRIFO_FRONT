@@ -25,6 +25,9 @@ export const VISA = 3;
 export const AMERICAN = 4;
 export const OTROS = 5;
 export const PAGO_CREDITO = 6;
+export const FPAY = 7;
+export const YAPE = 8;
+
 
 export function getTiposPago() {
     return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO];

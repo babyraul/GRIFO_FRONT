@@ -3,7 +3,7 @@ import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import {
-    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
+    FACTURA, YAPE, FPAY, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -355,7 +355,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Yape}
                                                     className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(Yape)}
+                                                    onClick={props.handleTipoPago(YAPE)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
@@ -368,7 +368,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Fpay}
                                                     className="btn btn-fpay"
-                                                    onClick={props.handleTipoPago(Fpay)}
+                                                    onClick={props.handleTipoPago(FPAY)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Fpay"
