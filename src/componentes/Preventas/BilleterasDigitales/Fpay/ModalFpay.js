@@ -5,6 +5,8 @@ import "./ModalFpay.css"
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
 const SEGUNDOS = 30
+const INICIO_TIMER = '00:00'
+const BASE_TIMER = '00:0'
 
 export class ModalFpay extends React.Component {
     constructor(props) {
@@ -13,13 +15,14 @@ export class ModalFpay extends React.Component {
         this.state = {
             monto: pagoUnico,
             informaciónPago: "",
-            status: "aceptado",
+            status: false,
             montoManual: true,
             textoBotonMonto: MONTO_MANUAL,
-            timer: SEGUNDOS
+            timer: '00:00'
         }
         this.changeValue = this.changeValue.bind(this);
         this.toggleMontoManual = this.toggleMontoManual.bind(this);
+        this.activarPago = this.activarPago.bind(this);
     }
 
     changeValue(e) {
@@ -45,21 +48,64 @@ export class ModalFpay extends React.Component {
     }
 
     activarPago() {
-        const self = this
-        for (let i = 0; i < SEGUNDOS; i++) {
-            setInterval(function (){
-                const time = parseInt((SEGUNDOS - i) % 60, 10)
-                self.enviaConteo(time)
-            }, 1000)
-        }
+        const tiempo = SEGUNDOS
+        //metodo 1:
+        this.setState({timer: '00:00'}, () => {
+            this.cuentaRegresiva(tiempo)
+        })
+
+        //metodo2:
+        // this.setState({timer: INICIO_TIMER + SEGUNDOS}, () => {
+        //     const self = this
+        //     for (let i = 0; i < SEGUNDOS; i++) {
+        //         const time = SEGUNDOS - i
+        //         setTimeout(() => {
+        //             this.setTiempo(time)
+        //         }, 1000)
+        //     }
+        // })
+        // for (let i = 0; i < SEGUNDOS; i++) {
+        //     setInterval(function (){
+        //         const time = parseInt((SEGUNDOS - i) % 60, 10)
+        //         this.se
+        //     }, 1000)
+        // }
     }
 
-    enviaConteo(tiempo){
-        this.setState({timer: tiempo})
+    setTiempo(tiempo) {
+        this.setState({timer: '00:' + tiempo})
     }
+
+//setTimeout(() =>{},1000)
+    cuentaRegresiva(tiempo) {
+        if (tiempo >= 1) {
+            //const segundos = parseInt((tiempo) % 60, 10)
+            const value = tiempo > 10? '00:' + tiempo : '00:0' + tiempo
+            return setTimeout(() => {
+                this.setState({timer: value}, () => {
+                    this.cuentaRegresiva(--tiempo)
+                })
+            }, 1000)
+
+        }
+        return this.setState({timer:INICIO_TIMER})
+    }
+
+    //metodo1:
+    // cuentaRegresiva(tiempo) {
+    //     if (tiempo > 1) {
+    //         const segundos = parseInt((tiempo) % 60, 10)
+    //
+    //         setInterval(() => {
+    //             this.setState({timer: '00:' + segundos}, () => {
+    //                 this.cuentaRegresiva(--tiempo)
+    //             })
+    //         }, 1000)
+    //     }
+    //     return '00:00'
+    // }
 
     render() {
-
         return (
             <>
                 <div className="container-formulario-fpay-modal">
@@ -85,10 +131,13 @@ export class ModalFpay extends React.Component {
                     <div className="row h-50 ">
                         <div className="col-8 h-100">
                             <div className="rounded w-100 h-100">
-                                <div
+                                <div hidden={!this.state.status}
                                     className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
                                     <h3 className="panel-status-title">monto pagado</h3>
                                     <h2 className="panel-status-state">{this.state.status}</h2>
+                                </div>
+                                <div hidden={this.state.status}>
+
                                 </div>
                             </div>
                         </div>
@@ -104,7 +153,7 @@ export class ModalFpay extends React.Component {
                     <div className="row h-25">
                         <div className="d-flex justify-content-around h-100 w-100 col-8">
                             <div className="d-flex align-content-start align-items-start w-100">
-                                <label className="title-end-time">TIEMPO FIN: </label>
+                                <label className="title-end-time mx-1">TIEMPO FIN: </label>
                                 <label className="title-time">{this.state.timer}</label>
 
                             </div>
