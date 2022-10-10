@@ -130,14 +130,13 @@ export class ModalFpay extends React.Component {
                     </div>
                     <div className="row h-50 ">
                         <div className="col-8 h-100">
-                            <div className="rounded w-100 h-100">
-                                <div hidden={!this.state.status}
+                            <div hidden={!this.state.status} className="rounded w-100 h-100">
+                                <div
                                     className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
                                     <h3 className="panel-status-title">monto pagado</h3>
                                     <h2 className="panel-status-state">{this.state.status}</h2>
                                 </div>
-                                <div hidden={this.state.status}>
-
+                                <div hidden={this.state.status} className="rounded w-100 h-100">
                                 </div>
                             </div>
                         </div>
