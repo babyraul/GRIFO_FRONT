@@ -74,6 +74,7 @@ const PagosUI = props => {
                             />
                             {props.isLoading ? null :
                                 props.hasPayed ? null : <button
+                                    hidden={props.hasHidden}
                                     type="button"
                                     className="boton__verdeClaro ml-1"
                                     title="Editar Preventa"
