@@ -1003,7 +1003,7 @@ class Pagos extends Component {
                     handleKeyUp={this.onKeyUpModalFpay}
                 >
                     <div className={this.state.showModalFpay ? "container" : null}
-                         style={this.state.showModalFpay ? {width: "800px"} : null}>
+                         style={this.state.showModalFpay ? {width: "700px"} : null}>
                         <ModalFpay
                             pagoUnico={this.state.Total}
                         />
