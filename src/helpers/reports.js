@@ -1,5 +1,5 @@
 import moment from "moment";
-import {decimalAdjust, ESTADO_CE} from "../Global";
+import {ESTADO_CE} from "../Global";
 
 export function getConfExcelForDocReport(data) {
     return [
@@ -21,7 +21,7 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 100}
                 },
                 {
-                    title: "NRO. COMP",
+                    title: "Nro. Comp",
                     width: {wpx: 100}
                 },
                 {
@@ -57,6 +57,9 @@ export function getConfExcelForDocReport(data) {
                     title: "TOTAL"
                 },
                 {
+                    title: "MONEDA",
+                },
+                {
                     title: "FECHA EMISIÓN"
                 },
                 {
@@ -70,7 +73,7 @@ export function getConfExcelForDocReport(data) {
                 },
                 {
                     title: "DESC. CONFIGURACIÓN %"
-                }
+                },
             ],
 
             data: data.map(row => {
@@ -82,7 +85,7 @@ export function getConfExcelForDocReport(data) {
                         value: row.fechaPago ? moment(row.fechaPago).format('DD-MM-YYYY') : "",
                     },
                     {
-                        value: `${row.codigo}`,
+                        value: `0${row.codigo}`,
                     },
                     {
                         value: row.serie || "",
@@ -103,21 +106,24 @@ export function getConfExcelForDocReport(data) {
                         value: row.estadoCe || "",
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.gravadas, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.gravadas,
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.inafectas, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.inafectas,
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.exoneradas, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.exoneradas,
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.igv, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.igv,
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : decimalAdjust('round', row.total, -2),
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.total,
                     },
 
+                    {
+                        value: row.moneda || " ",
+                    },
                     {
                         value: row.fechaDocAfectado ? moment(row.fechaDocAfectado).format("DD-MM-YYYY") : "",
                     },
@@ -132,7 +138,7 @@ export function getConfExcelForDocReport(data) {
                     },
                     {
                         value: row.discount || "0",
-                    }
+                    },
 
                 ];
             })
