@@ -1006,6 +1006,7 @@ class Pagos extends Component {
                          style={this.state.showModalFpay ? {width: "700px"} : null}>
                         <ModalFpay
                             pagoUnico={this.state.Total}
+                            productos={this.state.detallePreventa}
                         />
                     </div>
                 </Modal>

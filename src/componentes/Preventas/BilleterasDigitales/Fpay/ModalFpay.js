@@ -1,5 +1,6 @@
 import React from 'react';
 import FpayLogo from "../../../../pages/RegistroVentas/images/fpy.jpeg"
+import FpayQR from "../../../../pages/RegistroVentas/images/qr_fpay.png"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
 
@@ -16,6 +17,7 @@ export class ModalFpay extends React.Component {
         const {pagoUnico, productos} = this.props;
         this.state = {
             monto: pagoUnico,
+            productos: productos,
             informaciónPago: "",
             status: false,
             montoManual: true,
@@ -24,6 +26,8 @@ export class ModalFpay extends React.Component {
             token: "",
         }
         this.productos = productos
+        this.total = pagoUnico
+        this.tipoPago = "ESTATICO"
         this.fpayService = new FpayService();
         this.qr = ""
         this.links = {}
@@ -56,16 +60,30 @@ export class ModalFpay extends React.Component {
 
     async activarPago() {
         const tiempo = SEGUNDOS
-        this.links = await this.fpayService.intentionPay(this.state.token, this.state.monto)
-        const qr = await this.fpayService.getQR(this.state.token, this.links.qr_code.href)
-        console.log("termina qr")
-        this.setState({qr: qr})
+        const detail = {items: this.state.productos, total: this.state.monto}
+        console.log({detail})
+        this.links = await this.fpayService.intentionPay(this.state.token, detail)
+
+        if (this.tipoPago == "DINAMICO") {
+            const qr = await this.fpayService.getQR(this.state.token, this.links.qr_code.href)
+            this.setState({qr: qr})
+        }
+
         this.setState({timer: '00:00'}, () => {
             this.cuentaRegresiva(tiempo)
         })
     }
 
-    cuentaRegresiva(tiempo) {
+    async cuentaRegresiva(tiempo) {
+        if (tiempo % 5 == 0) {
+            const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
+            this.setState({status: status})
+        }
+        console.log({"estado": this.state.status})
+        if(this.state.status == "paid"){
+            console.log({"estado": this.state.status})
+            console.log("PAGADO")
+        }
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
             return setTimeout(() => {
@@ -78,6 +96,7 @@ export class ModalFpay extends React.Component {
         this.setState({status: true})
         return this.setState({timer: INICIO_TIMER})
     }
+
 // (API) => {CONVERSION => }
 
     render() {
@@ -106,16 +125,20 @@ export class ModalFpay extends React.Component {
                     <div className="row h-50 ">
                         <div className="col-8 h-100">
                             <div className="rounded w-100 h-100">
-                                {this.state.status ? (
+                                {this.state.status == "paid" ? (
                                         <div
                                             className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
                                             <h3 className="panel-status-title">monto pagado</h3>
                                         </div>
                                     ) :
                                     (
+                                        // <div
+                                        //     className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center"
+                                        //     dangerouslySetInnerHTML={{__html: this.state.qr}}>
+                                        // </div>
                                         <div
-                                            className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center"
-                                            dangerouslySetInnerHTML={{__html: this.state.qr}}>
+                                            className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center">
+                                            <img className={"qr-fpay-metodo-pago"} src={FpayQR}/>
                                         </div>
                                     )
                                 }

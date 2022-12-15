@@ -1,4 +1,5 @@
 import {cfetch} from "../helpers/wrappers";
+import {decimalAdjust} from "../Global";
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -28,7 +29,7 @@ export default class FpayService {
         return response ? response.access_token : ""
     }
 
-    async intentionPay(token, items) {
+    async intentionPay(token, detail) {
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -36,17 +37,16 @@ export default class FpayService {
                 "fp-flow-country": "pe",
             },
             url: `https://psp-qa.fpayapp.com/checkout/payments`,
-            body: JSON.stringify(this.payBodyBuilder(items)),
+            body: JSON.stringify(this.payBodyBuilder(detail)),
             method: "POST"
         }
         const response = await cfetch(configuration)
-        console.log({response})
         console.log({responseLINKS: response.links})
         return response ? this.getLinks(response.links) : ""
 
     }
 
-    async getQR(token,url) {
+    async getQR(token, url) {
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -56,8 +56,23 @@ export default class FpayService {
             method: "GET"
         }
         let qr = ""
-        const response = await fetch(url,configuration).then((response) => qr = response.text())
+        const response = await fetch(url, configuration).then((response) => qr = response.text())
         return qr
+    }
+
+    async getStatus(token, url) {
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: url,
+            method: "GET"
+        }
+        const response = await cfetch(configuration)
+        console.log({"getstatus": response})
+        return response ? response.state : ""
     }
 
 
@@ -66,36 +81,37 @@ export default class FpayService {
             Math.random().toString(36).substring(2, 15);
     }
 
-    payBodyBuilder(precio) {
-        const itemsArray = [{
-            sku: "CSDF1323",
-            name: "CONSUMO",
-            description: "ITEMS VARIOS",
-            quantity: 1,
-            price: precio,
-            tax: 0,
-            category: "111",
-        }]
+    payBodyBuilder(detail) {
+        console.log("llego payBodyBuilder")
+        console.log({detail})
+        const itemsArray = detail.items.map(x => {
+            //Todo: preguntar cetegoria
+            return {
+                sku: x.IdProducto,
+                name: x.NombreProducto,
+                description: x.descripcion,
+                quantity: x.Cantidad,
+                price: decimalAdjust("floor",x.PrecioVenta, -2),
+                tax: 0,
+                category: x.NombrePresentacion,
+            };
+        })
+        console.log({itemsArray})
+        const precio = decimalAdjust("floor",detail.total, -2)
         const PAY_BODY = {
             intent: "sale",
             payment_method: "WALLET_QR",
-            payer: {
-                email: "clark.kent.1@gmail.com",
-                full_name: "Clark Kent",
-                country: "PE",
-                document_number: "14785236",
-                document_type: "DNI",
-            },
+
             transaction: {
                 merchant_unique_id: this.generateQuickGuid(),
                 purchase_order: "1234567890",
                 description: "Compra Falabella Ahumada",
                 soft_descriptor: "WALLET-QR-PAYMENT",
                 merchant_fantasy_name: "Falabella Ahumada",
-                reconciliation_id: "unique_id",
+                reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
-                terminal_id: "101",
-                store_id: "101",
+                terminal_id: "02",
+                store_id: "01",
                 channel: "WEB",
                 on_behalf_of: "12345678",
                 invoice_number: "15607881042363421",
@@ -112,31 +128,14 @@ export default class FpayService {
                     },
                 },
                 amount: {
-                    currency: "CLP",
-                    total: 1500,
+                    currency: "PEN",
+                    total: precio,
                     details: {
-                        subtotal: 1500,
+                        subtotal: precio,
                         tax: 0,
                         shipping: 0,
                         shipping_discount: 0,
                     },
-                },
-                promotions: [
-                    {
-                        type: "CMR",
-                        amount: 1000,
-                        tax: 0,
-                        subtotal: 0,
-                        currency: "CLP",
-                    },
-                ],
-                installments: {
-                    installments_offer: ["1", "2", "3", "4"],
-                    installments_without_interest: ["4"],
-                    default_installment_number: "3",
-                },
-                deferred_info: {
-                    deferred_months: ["4"],
                 },
             },
             additional_attributes: {},
@@ -149,7 +148,7 @@ export default class FpayService {
         return PAY_BODY
     }
 
-    getLinks(links){
+    getLinks(links) {
         let listLinks = {}
         links.forEach(x => listLinks[x.rel] = x)
         return listLinks

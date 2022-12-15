@@ -31,6 +31,11 @@
     width: 90%;
 }
 
+.qr-fpay-metodo-pago{
+    height: 90%;
+    width: 50%;
+}
+
 .panel-status {
     text-transform: uppercase;
     background-color: #FFFFFF;
