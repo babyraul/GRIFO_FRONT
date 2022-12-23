@@ -4,10 +4,11 @@ import FpayQR from "../../../../pages/RegistroVentas/images/qr_fpay.png"
 import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
+import {decimalAdjust} from "../../../../Global";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
-const SEGUNDOS = 30
+const SEGUNDOS = 60
 const INICIO_TIMER = '00:00'
 const BASE_TIMER = '00:0'
 
@@ -15,7 +16,7 @@ const BASE_TIMER = '00:0'
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
-        const {pagoUnico, productos} = this.props;
+        const {pagoUnico, productos, onAgregarPagoFpay} = this.props;
         this.state = {
             monto: pagoUnico,
             productos: productos,
@@ -36,6 +37,11 @@ export class ModalFpay extends React.Component {
         this.changeValue = this.changeValue.bind(this);
         this.toggleMontoManual = this.toggleMontoManual.bind(this);
         this.activarPago = this.activarPago.bind(this);
+        this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
+    }
+
+    onAgregarPagoFpay() {
+        this.props.onAgregarPagoFpay({...this.state})
     }
 
     async componentWillMount() {
@@ -116,7 +122,7 @@ export class ModalFpay extends React.Component {
                                 <input id="monto-value"
                                        className="w-50 form-control border-bottom border-dark border-top-0 border-left-0 border-right-0"
                                        type="number"
-                                       value={this.state.monto} onChange={this.changeValue}
+                                       value={decimalAdjust("floor",this.state.monto, -2)} onChange={this.changeValue}
                                        disabled={this.state.montoManual}/>
                             </div>
                         </div>
@@ -173,7 +179,7 @@ export class ModalFpay extends React.Component {
                             </div>
                         </div>
                         <div className="d-flex justify-content-end flex-column w-100 col-4">
-                            <button className="billetera-procesa-button">AGREGAR PAGO</button>
+                            <button onClick={this.onAgregarPagoFpay} className="billetera-procesa-button">AGREGAR PAGO</button>
                         </div>
                     </div>
                 </div>

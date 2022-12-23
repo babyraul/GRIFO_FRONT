@@ -5,13 +5,14 @@ import VisaLogo from "../images/TarjetasLogo/Visa-LogoPequeño.png";
 import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
 import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
 import credito from "../../pages/RegistroVentas/images/credito.png";
+import FpayLogo from "../../pages/RegistroVentas/images/fpy.jpeg"
 import {
     AMERICAN,
     decimalAdjust,
     EFECTIVO,
     ESTADO_CE,
     ESTADO_VALE,
-    ESTADO_VENTA,
+    ESTADO_VENTA, FPAY,
     MASTER,
     OTROS,
     PAGO_CREDITO,
@@ -33,6 +34,7 @@ export default class TurnoCierre extends React.Component {
             MontoFinalTarjetaMasterCardFisico: 0,
             MontoFinalTarjetaVisaFisico: 0,
             MontoFinalTarjetaAmericanFisico: 0,
+            MontoFinalFpay: 0,
             MontoFinalOtraTarjetaFisico: 0,
             redondeoRVAceptados: 0,
             redondeoRVAnulados: 0,
@@ -75,6 +77,7 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTarjetaMasterCardSistema) +
             Number(this.state.MontoFinalTarjetaVisaSistema) +
             Number(this.state.MontoFinalTarjetaAmericanSistema) +
+            Number(this.state.MontoFinalFpay) +
             Number(this.state.MontoFinalOtraTarjetaSistema);
 
 
@@ -101,6 +104,7 @@ export default class TurnoCierre extends React.Component {
                     MontoFinalTarjetaMasterCardFisico: this.state.MontoFinalTarjetaMasterCardFisico,
                     MontoFinalTarjetaVisaFisico: this.state.MontoFinalTarjetaVisaFisico,
                     MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico,
+                    MontoFinalFpay: this.state.MontoFinalFpay,
                     MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
                     MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
 
@@ -136,6 +140,7 @@ export default class TurnoCierre extends React.Component {
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
         let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
         let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
+        let [totalOkFpay, totalBadFpay] = await this.calcularTotalFpay();
 
         let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
@@ -151,6 +156,7 @@ export default class TurnoCierre extends React.Component {
             MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican, -2)),
             MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros - totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
+            MontoFinalFpaySistema: Number(decimalAdjust('floor', totalOkFpay - totalBadFpay, -2)),
             Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
             redondeoRVAceptados: redondeoOk,
             redondeoRVAnulados: redondeoBad,
@@ -167,6 +173,8 @@ export default class TurnoCierre extends React.Component {
                 totalBadOtros: decimalAdjust('floor', totalBadOtros, -2),
                 totalOkCredito: decimalAdjust('floor', totalOkCredito, -2),
                 totalBadCredito: decimalAdjust('floor', totalBadCredito, -2),
+                totalOkFpay: decimalAdjust('floor', totalOkFpay, -2),
+                totalBadFpay: decimalAdjust('floor', totalBadFpay, -2),
                 totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
                 totalEfectBad: decimalAdjust('floor', totalEfectBad, -2),
                 salidasComprobante: salidasComprobante,
@@ -205,6 +213,12 @@ export default class TurnoCierre extends React.Component {
         return [totalOtrosOk, totalOtrosBad];
     }
 
+    async calcularTotalFpay() {
+        const totalFpayOk = await this.getTotalByComprobante(FPAY, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
+        const totalFpayBad = await this.getTotalByComprobante(FPAY, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalFpayOk, totalFpayBad];
+    }
+
     async calcularCreditos() {
         const totalCreditosOk = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
         const totalCreditosBad = await this.getTotalByComprobante(PAGO_CREDITO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
@@ -228,6 +242,7 @@ export default class TurnoCierre extends React.Component {
             mtoTotalVisaSis: this.state.MontoFinalTarjetaVisaSistema,
             mtoTotalAmericanSis: this.state.MontoFinalTarjetaAmericanSistema,
             mtoTotalOtroSis: this.state.MontoFinalOtraTarjetaSistema,
+            mtoTotalFpay: this.state.MontoFinalFpaySistema,
             mtoTotalCreditoSis: this.state.MontoFinalCreditoSistema,
             saldo: this.state.Saldo,
             salidas: this.state.totales.salidas,
@@ -235,7 +250,7 @@ export default class TurnoCierre extends React.Component {
         };
 
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
-            totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis;
+            totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis + totales.mtoTotalFpay;
 
         const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
@@ -330,6 +345,16 @@ export default class TurnoCierre extends React.Component {
                                                onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"
                                                defaultValue={this.state.MontoFinalOtraTarjetaFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img width={"110px"} height={"75px"} src={FpayLogo}/> Fpay</td>
+                                    <td align="center">S/. {totales.mtoTotalFpay}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="Otra Tarjeta" name="MontoFinalFpay"
+                                               defaultValue={this.state.MontoFinalFpay}/>
                                     </td>
                                 </tr>
                                 <tr>
