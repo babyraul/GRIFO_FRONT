@@ -16,7 +16,7 @@ const BASE_TIMER = '00:0'
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
-        const {pagoUnico, productos, onAgregarPagoFpay} = this.props;
+        const {pagoUnico, productos, onAgregarPagoFpay, onClose} = this.props;
         this.state = {
             monto: pagoUnico,
             productos: productos,
@@ -26,7 +26,9 @@ export class ModalFpay extends React.Component {
             textoBotonMonto: MONTO_MANUAL,
             timer: '00:00',
             token: "",
-            gifTimer: "", 
+            gifTimer: "",
+            deshabilitarBoton: false,
+            deshabilitarProcesarPago: true, 
         }
         this.productos = productos
         this.total = pagoUnico
@@ -42,6 +44,11 @@ export class ModalFpay extends React.Component {
 
     onAgregarPagoFpay() {
         this.props.onAgregarPagoFpay({...this.state})
+        this.cerrarModal()
+    }
+
+    cerrarModal() {
+        this.props.onClose()
     }
 
     async componentWillMount() {
@@ -69,6 +76,7 @@ export class ModalFpay extends React.Component {
     async activarPago() {
         const tiempo = SEGUNDOS
         this.setState({gifTimer: FpayClock})
+        this.setState({deshabilitarBoton: true})
         const detail = {items: this.state.productos, total: this.state.monto}
         console.log({detail})
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
@@ -92,6 +100,7 @@ export class ModalFpay extends React.Component {
         if(this.state.status == "paid"){
             console.log({"estado": this.state.status})
             console.log("PAGADO")
+            this.setState({deshabilitarProcesarPago: false})
         }
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
@@ -127,9 +136,8 @@ export class ModalFpay extends React.Component {
                             </div>
                         </div>
                         <div className="metodo-pago h-100 col-4" key={"Fpay-logo"}>
-                            <div className="fondo-fpay">
-                                <img className="logo-metodo-pago" src={FpayLogo}
-                                     alt={"fpay-logo-img"} title={"Fpay"}/>
+                            <div className="fondo-fpay"> 
+                               <img alt={"fpay-logo-img"} title={"Fpay"} className="logo-metodo-pago" src={FpayLogo}/>
                             </div>
                         </div>
                     </div>
@@ -137,9 +145,11 @@ export class ModalFpay extends React.Component {
                         <div className="col-8 h-100">
                             <div className="rounded w-100 h-100 fpay-bg" >
                                 {this.state.status == "paid" ? (
-                                        <div
+                                        <div className="margen-top">
+                                            <div
                                             className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
                                             <h3 className="panel-status-title">monto pagado</h3>
+                                            </div>
                                         </div>
                                     ) :
                                     (
@@ -160,7 +170,7 @@ export class ModalFpay extends React.Component {
                                 <button className="billetera-button my-1 h-25" onClick={this.activarPago}>ACTIVAR
                                 </button>
                                 <button className="billetera-button my-1 h-25"
-                                        onClick={this.toggleMontoManual}>{this.state.textoBotonMonto}</button>
+                                        onClick={this.toggleMontoManual} disabled={this.state.deshabilitarBoton}>{this.state.textoBotonMonto}</button>
                             </div>
                         </div>
                     </div>
@@ -168,7 +178,7 @@ export class ModalFpay extends React.Component {
                         <div className="d-flex justify-content-around w-100 col-8">
                             <div className="justify-content-center align-items-center align-content-center w-100 timer-content">
                                 <div className='end-time-text'>
-                                    <p>Tiene 30 segundos para escanear el codigo QR luego de activar el pago</p>
+                                    <p>Tiene 60 segundos para escanear el codigo QR luego de activar el pago</p>
                                 </div>
                                 <div className="d-flex justify-content-center align-items-center align-content-center" >
                                     <img src={this.state.gifTimer} alt=""></img>
@@ -179,7 +189,7 @@ export class ModalFpay extends React.Component {
                             </div>
                         </div>
                         <div className="d-flex justify-content-end flex-column w-100 col-4">
-                            <button onClick={this.onAgregarPagoFpay} className="billetera-procesa-button">AGREGAR PAGO</button>
+                            <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago} className="billetera-procesa-button">AGREGAR PAGO</button>
                         </div>
                     </div>
                 </div>

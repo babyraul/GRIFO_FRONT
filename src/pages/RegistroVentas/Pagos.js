@@ -1031,6 +1031,7 @@ class Pagos extends Component {
                     <div className={this.state.showModalFpay ? "container" : null}
                          style={this.state.showModalFpay ? {width: "700px"} : null}>
                         <ModalFpay
+                            onClose={() => this.setState({showModalFpay: false})}
                             pagoUnico={this.state.Total}
                             productos={this.state.detallePreventa}
                             onAgregarPagoFpay={this.onAgregarPagoFpay}
