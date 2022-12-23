@@ -1,9 +1,16 @@
+.body{
+    background-color: #77aa77;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 2 1'%3E%3Cdefs%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%2377aa77'/%3E%3Cstop offset='1' stop-color='%234fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cf8' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23cf8' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='2' y2='2'%3E%3Cstop offset='0' stop-color='%23cf8' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23cf8' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' fill='url(%23a)' width='2' height='1'/%3E%3Cg fill-opacity='0.5'%3E%3Cpolygon fill='url(%23b)' points='0 1 0 0 2 0'/%3E%3Cpolygon fill='url(%23c)' points='2 1 2 0 0 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+    background-size: cover;
+}
+
 .container-formulario-fpay-modal{
     width: 100%;
     height: 647px;
     left: 698px;
     top: 122px;
-    background: #FFFFFF;
+    /* background: #FFFFFF; */
 }
 
 .monto-label{
@@ -32,8 +39,8 @@
 }
 
 .qr-fpay-metodo-pago{
-    height: 90%;
-    width: 50%;
+    height: 75%;
+    width: 60%;
 }
 
 .panel-status {
@@ -68,10 +75,14 @@
     border: 2px solid #01A59C;
 }
 
-.billetera-button :hover {
+.billetera-button:hover {
     background-color: #FFFFFF;
     color: #01A59C;
     border: 2px solid #01A59C;
+}
+
+.billetera-button:focus{
+    outline: 5px auto white;
 }
 
 .billetera-procesa-button{
@@ -86,18 +97,49 @@
     border: 2px solid #0B3933;
 }
 
-.billetera-procesa-button :hover {
+.billetera-procesa-button:hover {
     background-color: #FFFFFF;
     color: #0B3933;
     border: 2px solid #0B3933;
 }
 
+.billetera-procesa-button:focus {
+    outline: 5px auto white;
+}
+
 .title-end-time{
     font-weight: bold;
-    color: #01A59C;
+    margin-bottom: 0px;
+    font-size: 20px;
 }
 
 .title-time{
     font-weight: bold;
     color: #ff253a;
+    margin-bottom: 0px;
+    font-size: 20px;
+}
+
+.end-time-text{
+    font-size: 12px;
+}
+
+.timer-content{
+    background: white;
+    padding: 5px 8px;
+    border-radius: 15px;
+    border: 2px solid #01A59C;
+}
+
+.margin-bot{
+    margin-bottom: 50px;
+}
+
+.fpay-bg{
+    background-image: url(fpaybg.png);
+	background-size: cover;
+	background-position: top center;
+    height: 333px !important;
+    width: 336px !important;
+    margin: auto;
 }

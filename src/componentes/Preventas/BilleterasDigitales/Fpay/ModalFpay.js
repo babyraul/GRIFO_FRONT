@@ -1,6 +1,7 @@
 import React from 'react';
 import FpayLogo from "../../../../pages/RegistroVentas/images/fpy.jpeg"
 import FpayQR from "../../../../pages/RegistroVentas/images/qr_fpay.png"
+import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
 
@@ -24,6 +25,7 @@ export class ModalFpay extends React.Component {
             textoBotonMonto: MONTO_MANUAL,
             timer: '00:00',
             token: "",
+            gifTimer: "", 
         }
         this.productos = productos
         this.total = pagoUnico
@@ -60,6 +62,7 @@ export class ModalFpay extends React.Component {
 
     async activarPago() {
         const tiempo = SEGUNDOS
+        this.setState({gifTimer: FpayClock})
         const detail = {items: this.state.productos, total: this.state.monto}
         console.log({detail})
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
@@ -94,6 +97,8 @@ export class ModalFpay extends React.Component {
 
         }
         this.setState({status: true})
+        this.setState({gifTimer: ""})
+
         return this.setState({timer: INICIO_TIMER})
     }
 
@@ -107,7 +112,7 @@ export class ModalFpay extends React.Component {
                         <div className="d-flex align-items-center col-8">
                             <div
                                 className="d-flex justify-content-center align-items-center align-content-center w-100">
-                                <label className="monto-label font-weight-bold mb-0">MONTO A PAGAR S/:</label>
+                                <label className="monto-label font-weight-bold mb-0">MONTO A PAGAR S/: &nbsp;</label>
                                 <input id="monto-value"
                                        className="w-50 form-control border-bottom border-dark border-top-0 border-left-0 border-right-0"
                                        type="number"
@@ -122,9 +127,9 @@ export class ModalFpay extends React.Component {
                             </div>
                         </div>
                     </div>
-                    <div className="row h-50 ">
+                    <div className="row h-50 margin-bot">
                         <div className="col-8 h-100">
-                            <div className="rounded w-100 h-100">
+                            <div className="rounded w-100 h-100 fpay-bg" >
                                 {this.state.status == "paid" ? (
                                         <div
                                             className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
@@ -155,10 +160,16 @@ export class ModalFpay extends React.Component {
                     </div>
                     <div className="row">
                         <div className="d-flex justify-content-around w-100 col-8">
-                            <div className="d-flex align-content-start align-items-start w-100">
-                                <label className="title-end-time mx-1">TIEMPO FIN: </label>
-                                <label className="title-time">{this.state.timer}</label>
-
+                            <div className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                <div className='end-time-text'>
+                                    <p>Tiene 30 segundos para escanear el codigo QR luego de activar el pago</p>
+                                </div>
+                                <div className="d-flex justify-content-center align-items-center align-content-center" >
+                                    <img src={this.state.gifTimer} alt=""></img>
+                                    
+                                    <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
+                                    <label className="title-time">{this.state.timer}</label>
+                                </div>
                             </div>
                         </div>
                         <div className="d-flex justify-content-end flex-column w-100 col-4">
