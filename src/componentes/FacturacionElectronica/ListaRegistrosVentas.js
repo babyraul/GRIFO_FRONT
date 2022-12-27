@@ -1,6 +1,7 @@
 import moment from 'moment';
 import React, {Component} from "react";
 import RegistrosVentasUI from "./ListaRegistrosVentasUI";
+// import RegistrosVentasFpay from "../ventasfpay/registroVentasFpay";
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
