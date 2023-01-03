@@ -36,4 +36,19 @@ export default class VentaService {
         }
         return await cfetch(config);
     }
+
+    async filterVentasCeFpay(bodyParams, queryParams = {}) {
+        const config = {
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+            url: `/api/ventas/filter-fe?${convertObjToQueryParams(queryParams)}`,
+            body: JSON.stringify(bodyParams),
+            method: "POST"
+        }
+        let ventasFpay = await cfetch(config);
+        console.log({ventasFpay})
+        return ventasFpay;
+    }
 }

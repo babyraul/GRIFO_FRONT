@@ -8,9 +8,9 @@ import {decimalAdjust} from "../../../../Global";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
-const SEGUNDOS = 60
+const SEGUNDOS = 20
 const INICIO_TIMER = '00:00'
-const BASE_TIMER = '00:0'
+// const BASE_TIMER = '00:0'
 
 
 export class ModalFpay extends React.Component {
@@ -28,7 +28,8 @@ export class ModalFpay extends React.Component {
             token: "",
             gifTimer: "",
             deshabilitarBoton: false,
-            deshabilitarProcesarPago: true, 
+            deshabilitarProcesarPago: true,
+            deshabilitarBotonActivar: false
         }
         this.productos = productos
         this.total = pagoUnico
@@ -36,10 +37,16 @@ export class ModalFpay extends React.Component {
         this.fpayService = new FpayService();
         this.qr = ""
         this.links = {}
+        this.merchantId = this.generateQuickGuid()
         this.changeValue = this.changeValue.bind(this);
         this.toggleMontoManual = this.toggleMontoManual.bind(this);
         this.activarPago = this.activarPago.bind(this);
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
+    }
+
+    generateQuickGuid() {
+        return Math.random().toString(36).substring(2, 15) +
+            Math.random().toString(36).substring(2, 15);
     }
 
     onAgregarPagoFpay() {
@@ -77,9 +84,15 @@ export class ModalFpay extends React.Component {
         const tiempo = SEGUNDOS
         this.setState({gifTimer: FpayClock})
         this.setState({deshabilitarBoton: true})
-        const detail = {items: this.state.productos, total: this.state.monto}
+        this.setState({deshabilitarBotonActivar: true})
+        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId}
         console.log({detail})
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
+        if (!this.links) {
+            const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
+            this.cerrarModal()
+            return;
+        }
 
         if (this.tipoPago == "DINAMICO") {
             const qr = await this.fpayService.getQR(this.state.token, this.links.qr_code.href)
@@ -92,12 +105,15 @@ export class ModalFpay extends React.Component {
     }
 
     async cuentaRegresiva(tiempo) {
+        if (tiempo == 0) {
+            const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
+        }
         if (tiempo % 5 == 0) {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
             this.setState({status: status})
         }
         console.log({"estado": this.state.status})
-        if(this.state.status == "paid"){
+        if (this.state.status == "paid") {
             console.log({"estado": this.state.status})
             console.log("PAGADO")
             this.setState({deshabilitarProcesarPago: false})
@@ -113,11 +129,10 @@ export class ModalFpay extends React.Component {
         }
         this.setState({status: true})
         this.setState({gifTimer: ""})
-
+        console.log({"estado": this.state.status})
+        this.cerrarModal()
         return this.setState({timer: INICIO_TIMER})
     }
-
-// (API) => {CONVERSION => }
 
     render() {
         return (
@@ -131,24 +146,24 @@ export class ModalFpay extends React.Component {
                                 <input id="monto-value"
                                        className="w-50 form-control border-bottom border-dark border-top-0 border-left-0 border-right-0"
                                        type="number"
-                                       value={decimalAdjust("floor",this.state.monto, -2)} onChange={this.changeValue}
+                                       value={decimalAdjust("floor", this.state.monto, -2)} onChange={this.changeValue}
                                        disabled={this.state.montoManual}/>
                             </div>
                         </div>
                         <div className="metodo-pago h-100 col-4" key={"Fpay-logo"}>
-                            <div className="fondo-fpay"> 
-                               <img alt={"fpay-logo-img"} title={"Fpay"} className="logo-metodo-pago" src={FpayLogo}/>
+                            <div className="fondo-fpay">
+                                <img alt={"fpay-logo-img"} title={"Fpay"} className="logo-metodo-pago" src={FpayLogo}/>
                             </div>
                         </div>
                     </div>
                     <div className="row h-50 margin-bot">
                         <div className="col-8 h-100">
-                            <div className="rounded w-100 h-100 fpay-bg" >
+                            <div className="rounded w-100 h-100 fpay-bg">
                                 {this.state.status == "paid" ? (
                                         <div className="margen-top">
                                             <div
-                                            className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
-                                            <h3 className="panel-status-title">monto pagado</h3>
+                                                className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
+                                                <h3 className="panel-status-title">monto pagado</h3>
                                             </div>
                                         </div>
                                     ) :
@@ -167,29 +182,35 @@ export class ModalFpay extends React.Component {
                         </div>
                         <div className="col-4 h-100">
                             <div className="d-flex flex-column-reverse justify-content-end   h-75">
-                                <button className="billetera-button my-1 h-25" onClick={this.activarPago}>ACTIVAR
+                                <button className="billetera-button my-1 h-25"
+                                        disabled={this.state.deshabilitarBotonActivar}
+                                        onClick={this.activarPago}>ACTIVAR
                                 </button>
                                 <button className="billetera-button my-1 h-25"
-                                        onClick={this.toggleMontoManual} disabled={this.state.deshabilitarBoton}>{this.state.textoBotonMonto}</button>
+                                        onClick={this.toggleMontoManual}
+                                        disabled={this.state.deshabilitarBoton}>{this.state.textoBotonMonto}</button>
                             </div>
                         </div>
                     </div>
                     <div className="row">
                         <div className="d-flex justify-content-around w-100 col-8">
-                            <div className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                            <div
+                                className="justify-content-center align-items-center align-content-center w-100 timer-content">
                                 <div className='end-time-text'>
                                     <p>Tiene 60 segundos para escanear el codigo QR luego de activar el pago</p>
                                 </div>
-                                <div className="d-flex justify-content-center align-items-center align-content-center" >
+                                <div className="d-flex justify-content-center align-items-center align-content-center">
                                     <img src={this.state.gifTimer} alt=""></img>
-                                    
+
                                     <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
                                     <label className="title-time">{this.state.timer}</label>
                                 </div>
                             </div>
                         </div>
                         <div className="d-flex justify-content-end flex-column w-100 col-4">
-                            <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago} className="billetera-procesa-button">AGREGAR PAGO</button>
+                            <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago}
+                                    className="billetera-procesa-button">AGREGAR PAGO
+                            </button>
                         </div>
                     </div>
                 </div>
