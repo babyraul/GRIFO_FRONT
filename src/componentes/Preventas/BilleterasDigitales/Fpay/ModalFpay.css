@@ -163,3 +163,29 @@
     margin: auto;
 }
 
+.no-flex{
+    flex-wrap: initial !important;
+}
+
+.inline{
+    display: inline-block;
+    margin-left: 15px;
+}
+
+.cancelar-button{
+    text-transform: uppercase;
+    font-weight: 800;
+    background-color: #DC143C;
+    color: #FFFFFF;
+    border-radius: 5px;
+    letter-spacing: 1px;
+    font-size: 24px;
+    margin-bottom: 10px;
+    border: 2px solid #DC143C;
+}
+
+.cancelar-button:hover {
+    background-color: #FFFFFF;
+    color: #DC143C;
+    border: 2px solid #DC143C;
+}

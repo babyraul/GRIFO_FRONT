@@ -17,15 +17,15 @@ function Modal({ isOpen, handleKeyUp, onClose, children, title }) {
     <div
       className="Modal"
       onKeyUp={_handleKeyUp}
-      onMouseDown={onClose}
+      // onMouseDown={onClose}
       tabIndex="-1"
     >
       <div className="contenedor" onMouseDown={e => e.stopPropagation()} >
         <div className="header">
           <label>{title}</label>
-          <button className="close" onClick={onClose}>
+          {/* <button className="close" onClick={onClose}>
             <i className="fa fa-window-close"></i>
-          </button>
+          </button> */}
         </div>
         <div className="body">
           {children}
