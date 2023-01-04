@@ -174,18 +174,20 @@
 
 .cancelar-button{
     text-transform: uppercase;
-    font-weight: 800;
-    background-color: #DC143C;
+    font-weight: 700;
+    background-color: #ff253a;
     color: #FFFFFF;
     border-radius: 5px;
     letter-spacing: 1px;
     font-size: 24px;
     margin-bottom: 10px;
-    border: 2px solid #DC143C;
+    border: 2px solid #ff253a;
+    transition-duration: 0.4s;
+    width: 200px;
 }
 
 .cancelar-button:hover {
     background-color: #FFFFFF;
-    color: #DC143C;
-    border: 2px solid #DC143C;
+    color: #ff253a;
+    border: 2px solid #ff253a;
 }
