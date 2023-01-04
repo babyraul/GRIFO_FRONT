@@ -192,7 +192,7 @@ export class ModalFpay extends React.Component {
                             </div>
                         </div>
                     </div>
-                    <div className="row">
+                    <div className="row no-flex">
                         <div className="d-flex justify-content-around w-100 col-8">
                             <div
                                 className="justify-content-center align-items-center align-content-center w-100 timer-content">
@@ -207,10 +207,13 @@ export class ModalFpay extends React.Component {
                                 </div>
                             </div>
                         </div>
-                        <div className="d-flex justify-content-end flex-column w-100 col-4">
-                            <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago}
-                                    className="billetera-procesa-button">AGREGAR PAGO
-                            </button>
+                        <div className="row no-flex inline">
+                            <div className=" justify-content-end flex-column w-100 ">
+                                <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago} className="billetera-procesa-button">AGREGAR PAGO</button>
+                            </div>
+                            <div className=" justify-content-end flex-column w-100 ">
+                                <button className="cancelar-button" onClick={this.onAgregarPagoFpay}>CANCELAR</button>
+                            </div>
                         </div>
                     </div>
                 </div>
