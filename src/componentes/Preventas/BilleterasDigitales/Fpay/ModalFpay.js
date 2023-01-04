@@ -49,7 +49,7 @@ export class ModalFpay extends React.Component {
 
     cerrarModal() {
         this.props.onClose()
-    }  
+    }
 
     async componentWillMount() {
         const response = await this.fpayService.authToken()
