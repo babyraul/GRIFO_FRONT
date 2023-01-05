@@ -8,7 +8,7 @@ import {decimalAdjust} from "../../../../Global";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
-const SEGUNDOS = 20
+const SEGUNDOS = 60
 const INICIO_TIMER = '00:00'
 // const BASE_TIMER = '00:0'
 

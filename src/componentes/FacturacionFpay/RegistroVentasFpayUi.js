@@ -333,6 +333,7 @@ function getCEAnulacion(row) {
 
 const RegistroVentasFpayUi = props => {
     let ventas = [...props.ventas];
+    ventas = ventas.filter(x => x.IdTipoPago == 7)
     const table = props.tableInfo;
     const isActiveTurn = props.isActiveTurn;
 

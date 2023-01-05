@@ -6,7 +6,8 @@ import {
     VISA,
     AMERICAN,
     OTROS,
-    PAGO_CREDITO, decimalAdjust
+    PAGO_CREDITO,
+    FPAY, decimalAdjust
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -14,6 +15,7 @@ import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
+import Fpay from "./images/fpy.jpeg";
 import moment from "moment";
 
 const DetallePagoUI = props => {
@@ -64,6 +66,15 @@ const DetallePagoUI = props => {
                                 <input
                                     type="image"
                                     src={Credito}
+                                    className="btn btn-outline-danger item__detalle__pago--img"
+                                />
+                            </div>
+                        )}
+                        {props.IdTipoPago === FPAY && (
+                            <div>
+                                <input
+                                    type="image"
+                                    src={Fpay}
                                     className="btn btn-outline-danger item__detalle__pago--img"
                                 />
                             </div>
