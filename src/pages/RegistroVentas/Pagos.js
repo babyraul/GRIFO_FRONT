@@ -30,6 +30,7 @@ import Modal from "../../componentes/Modal";
 import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal";
 import {ModalFpay} from "../../componentes/Preventas/BilleterasDigitales/Fpay/ModalFpay";
 import {ACTION, ENTITY} from "contatrib-utils";
+import ModalFpay2 from "../../componentes/ModalFpay2";
 
 class Pagos extends Component {
 
@@ -1023,7 +1024,7 @@ class Pagos extends Component {
                         />
                     </div>
                 </Modal>
-                <Modal
+                <ModalFpay2
                     isOpen={this.state.showModalFpay}
                     onClose={() => this.setState({showModalFpay: false})}
                     title={"Forma de pago Fpay"}
@@ -1038,7 +1039,7 @@ class Pagos extends Component {
                             onAgregarPagoFpay={this.onAgregarPagoFpay}
                         />
                     </div>
-                </Modal>
+                </ModalFpay2>
             </>
         );
     }
