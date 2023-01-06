@@ -77,6 +77,7 @@ class Pagos extends Component {
             creditoSelected: false,
             cuentasBancarias: [],
             hasPayed: false,
+            hasHidden: true,
             showPrint: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
