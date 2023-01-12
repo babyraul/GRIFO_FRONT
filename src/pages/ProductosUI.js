@@ -115,6 +115,13 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
+                        value: row.precioUnidadDolar
+                        ,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
                         value: row.PrecioCosto.toLocaleString("en", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
@@ -371,6 +378,16 @@ class ProductosUI extends React.Component {
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {
                                                 keys: ["StockDisponibleConComprobante"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Precio Dolar x Und",
+                                        id: "precioUnidadDolar",
+                                        accessor: d => d.precioUnidadDolar,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["precioUnidadDolar"]
                                             }),
                                         filterAll: true
                                     },
