@@ -1,0 +1,103 @@
+.container-formulario-fpay-modal{
+    width: 100%;
+    height: 647px;
+    left: 698px;
+    top: 122px;
+    background: #FFFFFF;
+}
+
+.monto-label{
+    font-size: 20px;
+}
+
+.fondo-fpay{
+    background-color: #0B3933;
+    display: flex;
+    justify-content: center;
+    width: 90%;
+    align-items: center;
+    align-content: center;
+    height: 90%;
+}
+
+.metodo-pago{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+.logo-metodo-pago{
+    height: 90%;
+    width: 90%;
+}
+
+.qr-fpay-metodo-pago{
+    height: 90%;
+    width: 50%;
+}
+
+.panel-status {
+    text-transform: uppercase;
+    background-color: #FFFFFF;
+    color: #01A59C;
+    border-radius: 10px;
+    border: 4px solid #01A59C;
+}
+
+.panel-status-title{
+    color: #000000;
+    font-weight: bold;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+}
+
+.panel-status-state{
+    font-weight: bold;
+    font-size: 36px;
+    letter-spacing: 0.5px;
+}
+
+.billetera-button {
+    text-transform: uppercase;
+    font-weight: 800;
+    background-color: #01A59C;
+    color: #FFFFFF;
+    border-radius: 10px;
+    letter-spacing: 1px;
+    font-size: 22px;
+    border: 2px solid #01A59C;
+}
+
+.billetera-button :hover {
+    background-color: #FFFFFF;
+    color: #01A59C;
+    border: 2px solid #01A59C;
+}
+
+.billetera-procesa-button{
+    text-transform: uppercase;
+    font-weight: 800;
+    background-color: #0B3933;
+    color: #FFFFFF;
+    border-radius: 1px;
+    letter-spacing: 1px;
+    font-size: 24px;
+    margin-bottom: 10px;
+    border: 2px solid #0B3933;
+}
+
+.billetera-procesa-button :hover {
+    background-color: #FFFFFF;
+    color: #0B3933;
+    border: 2px solid #0B3933;
+}
+
+.title-end-time{
+    font-weight: bold;
+    color: #01A59C;
+}
+
+.title-time{
+    font-weight: bold;
+    color: #ff253a;
+}

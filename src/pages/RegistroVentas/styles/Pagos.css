@@ -66,9 +66,70 @@
   bottom: 20%;
 }
 
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  height: 80px;
+  width: 50px;
+  background-size: 100%, 100%;
+  border-radius: 50%;
+  background-image: none;
+}
+
+.carousel-control-next-icon:after
+{
+  content: '>';
+  font-size: 50px;
+  color: #000000;
+}
+
+.carousel-control-prev-icon:after {
+  content: '<';
+  font-size: 50px;
+  color: #000000;
+}
+
+/*.pagos__container .pagos__methods--container {*/
+/*  display: flex;*/
+/*  margin-top: 10px;*/
+/*  margin-bottom: 10px;*/
+/*  align-items: center;*/
+/*  justify-content: center;*/
+/*  !* width: 45%; *!*/
+/*  !* position:absolute; *!*/
+/*  bottom: 20%;*/
+/*}*/
+
 .pagos__container .pagos__methods {
   margin-right: 10px;
 }
+
+.pagos__methods .btn{
+  height: 56px;
+  width: 65px;
+}
+
+.btn-yape{
+  background-color: #ffffff;
+  border: 1px #3a2c91 solid;
+
+}
+.btn-yape:hover{
+  background-color: #3a2c91;
+  border: 1px #ffffff solid;
+  box-shadow: #000000;
+}
+
+.btn-fpay{
+  background-color: #ffffff ;
+  border: 1px #d7d7d7 solid;
+
+}
+.btn-fpay:hover{
+  background-color: #d7d7d7 ;
+  border: 1px #ffffff solid;
+  box-shadow: #000000;
+}
+
 .pagos__container .totals__container {
   display: flex;
   margin-top: 10px;

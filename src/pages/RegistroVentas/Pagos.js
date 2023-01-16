@@ -5,6 +5,8 @@ import {
     calcularTotales,
     CONTADO,
     CREDITO,
+    YAPE,
+    FPAY,
     decimalAdjust as cDeficalAdjust,
     ESTADO_PREVENTA,
     FACTURA,
@@ -26,6 +28,7 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import PageLoading from "../../componentes/PageLoading";
 import Modal from "../../componentes/Modal";
 import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal";
+import {ModalFpay} from "../../componentes/Preventas/BilleterasDigitales/Fpay/ModalFpay";
 import {ACTION, ENTITY} from "contatrib-utils";
 
 class Pagos extends Component {
@@ -72,6 +75,8 @@ class Pagos extends Component {
             PagoEfectivoUnico: false,
             Redondeo: 0,
             showModalCuotasCredito: false,
+            showModalYape: false,
+            showModalFpay: false,
             infoCuotasCredito: {},
             extImg: 'png',
             creditoSelected: false,
@@ -105,7 +110,10 @@ class Pagos extends Component {
         this.removePago = this.removePago.bind(this);
         this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
         this.onKeyUpModalCuotasCredito = this.onKeyUpModalCuotasCredito.bind(this);
+        this.onKeyUpModalYape = this.onKeyUpModalYape.bind(this);
+        this.onKeyUpModalFpay = this.onKeyUpModalFpay.bind(this);
         this.onAceptarCuotasCredito = this.onAceptarCuotasCredito.bind(this);
+        this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
     }
@@ -260,10 +268,15 @@ class Pagos extends Component {
     handleTipoPago(IdTipoPago) {
         if (IdTipoPago === PAGO_CREDITO)
             return () => this.setState({showModalCuotasCredito: true})
+        if (IdTipoPago === YAPE)
+            return () => this.setState({showModalYape: true})
+        if (IdTipoPago === FPAY)
+            return () => this.setState({showModalFpay: true})
         return () => this.addDetallePago(IdTipoPago);
     }
 
     addDetallePago(IdTipoPago) {
+        // Todo: fragmento
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
         if (IdTipoPago === 1)
             pagoEfectivoUnico = !this.state.PagoEfectivoUnico;
@@ -892,6 +905,16 @@ class Pagos extends Component {
             this.setState({showModalCuotasCredito: false});
     }
 
+    onKeyUpModalYape(e) {
+        if (e.key === "Escape" || e.key === "Enter")
+            this.setState({showModalYape: false});
+    }
+
+    onKeyUpModalFpay(e) {
+        if (e.key === "Escape" || e.key === "Enter")
+            this.setState({showModalFpay: false});
+    }
+
     onAceptarCuotasCredito(data) {
         let IdTipoPago = PAGO_CREDITO;
 
@@ -924,6 +947,30 @@ class Pagos extends Component {
             Pagos: [
                 ...this.state.Pagos,
                 ...pagos
+            ],
+        });
+
+    }
+
+    onAgregarPagoFpay(data) {
+        // Todo: fragmento
+        let IdTipoPago = FPAY;
+        let pagoEfectivoUnico = this.state.PagoEfectivoUnico
+        console.log({data})
+        this.setState({
+            PagoEfectivoUnico: pagoEfectivoUnico,
+            Pagos: [
+                ...this.state.Pagos,
+                {
+                    IdTipoPago,
+                    Monto: data.monto,
+                    Referencia: null,
+                    FechaPago:
+                        IdTipoPago === PAGO_CREDITO
+                            ? new Date(new Date().setDate(new Date().getDate()))
+                            : new Date(new Date().setDate(new Date().getDate())),
+                    PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+                },
             ],
         });
 
@@ -978,6 +1025,21 @@ class Pagos extends Component {
                          style={this.state.showModalCuotasCredito ? {width: "200px"} : null}>
                         <CuotasCreditoModal
                             onAceptarCuotasCredito={this.onAceptarCuotasCredito}
+                        />
+                    </div>
+                </Modal>
+                <Modal
+                    isOpen={this.state.showModalFpay}
+                    onClose={() => this.setState({showModalFpay: false})}
+                    title={"Forma de pago Fpay"}
+                    handleKeyUp={this.onKeyUpModalFpay}
+                >
+                    <div className={this.state.showModalFpay ? "container" : null}
+                         style={this.state.showModalFpay ? {width: "700px"} : null}>
+                        <ModalFpay
+                            pagoUnico={this.state.Total}
+                            productos={this.state.detallePreventa}
+                            onAgregarPagoFpay={this.onAgregarPagoFpay}
                         />
                     </div>
                 </Modal>
