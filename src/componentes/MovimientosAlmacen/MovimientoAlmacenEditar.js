@@ -392,7 +392,6 @@ class MovimientoAlmacenEditar extends React.Component {
                 })
             };
             let idMovAlmacen = this.state.form.IdMovimientoAlmacen;
-            console.log({idMovAlmacen})
             const res = await fetch(`/api/movimientosalmacen/update/${idMovAlmacen}`, config);
             const rpta = await res.json();
 
@@ -635,7 +634,6 @@ class MovimientoAlmacenEditar extends React.Component {
             const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
             const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
             const precioDolarSinIgv = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioUnidadDolar;
-            console.log({form: this.state.form})
 
             const isTotalZero = String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION)
                 || String(this.state.form.IdTipoMovimientoAlmacen) === "2" || String(this.state.form.IdTipoDocumentoSunat) === "52";
