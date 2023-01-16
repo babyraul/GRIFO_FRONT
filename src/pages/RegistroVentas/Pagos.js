@@ -187,14 +187,19 @@ class Pagos extends Component {
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
-                return pago.Monto;
+                return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
             } else {
                 return 0.0;
             }
         });
 
-        let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+        let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
 
+        const pagos = this.state.Pagos.length
+        let acumulado = 0
+        if (pagos > 1) {
+            acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
+        }
         await this.setState({
             TotalPagado: pagado.reduce(reducer_pagos, 0),
         });
@@ -281,20 +286,26 @@ class Pagos extends Component {
         if (IdTipoPago === 1)
             pagoEfectivoUnico = !this.state.PagoEfectivoUnico;
 
+        const pagos = this.state.Pagos.length
+        let acumulado = 0
+        if (pagos > 1) {
+            acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
+        }
+        const pagoActual = {
+            IdTipoPago,
+            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Referencia: null,
+            FechaPago:
+                IdTipoPago === PAGO_CREDITO
+                    ? new Date(new Date().setDate(new Date().getDate()))
+                    : new Date(new Date().setDate(new Date().getDate())),
+            PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+        }
+
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
             Pagos: [
-                ...this.state.Pagos,
-                {
-                    IdTipoPago,
-                    Monto: this.state.Total - this.state.TotalPagado,
-                    Referencia: null,
-                    FechaPago:
-                        IdTipoPago === PAGO_CREDITO
-                            ? new Date(new Date().setDate(new Date().getDate()))
-                            : new Date(new Date().setDate(new Date().getDate())),
-                    PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
-                },
+                ...this.state.Pagos, pagoActual,
             ],
         });
     }
@@ -349,6 +360,7 @@ class Pagos extends Component {
             Pagos: Pagos,
         });
         await this.setTotalPagado(this.state.Pagos);
+        console.log({state: this.state})
         await this.getVuelto();
     }
 
@@ -760,6 +772,7 @@ class Pagos extends Component {
     }
 
     registrarPago(IdRegistroVenta) {
+
         const DetallesPagos = this.state.Pagos.map((pago) => {
             return [
                 IdRegistroVenta,
@@ -772,6 +785,7 @@ class Pagos extends Component {
                 pago.descuento
             ];
         });
+        console.log({DetallesPagos})
         if (this.state.TipoComprobante !== VALE) {
             fetch("/api/pagos/new", {
                 method: "POST",
@@ -953,20 +967,26 @@ class Pagos extends Component {
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
         console.log({data})
+
+        const pagos = this.state.Pagos.length
+        let acumulado = 0
+        if (pagos > 1) {
+            acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
+        }
+        const pagoActual = {
+            IdTipoPago,
+            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Referencia: null,
+            FechaPago:
+                IdTipoPago === PAGO_CREDITO
+                    ? new Date(new Date().setDate(new Date().getDate()))
+                    : new Date(new Date().setDate(new Date().getDate())),
+            PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+        }
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
             Pagos: [
-                ...this.state.Pagos,
-                {
-                    IdTipoPago,
-                    Monto: data.monto,
-                    Referencia: null,
-                    FechaPago:
-                        IdTipoPago === PAGO_CREDITO
-                            ? new Date(new Date().setDate(new Date().getDate()))
-                            : new Date(new Date().setDate(new Date().getDate())),
-                    PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
-                },
+                ...this.state.Pagos, pagoActual,
             ],
         });
 
@@ -1035,6 +1055,7 @@ class Pagos extends Component {
                         <ModalFpay
                             onClose={() => this.setState({showModalFpay: false})}
                             pagoUnico={this.state.Total}
+                            montoActual={this.state.TotalPagado}
                             productos={this.state.detallePreventa}
                             onAgregarPagoFpay={this.onAgregarPagoFpay}
                         />

@@ -10,15 +10,16 @@ const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
 const SEGUNDOS = 60
 const INICIO_TIMER = '00:00'
+
 // const BASE_TIMER = '00:0'
 
 
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
-        const {pagoUnico, productos, onAgregarPagoFpay, onClose} = this.props;
+        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose} = this.props;
         this.state = {
-            monto: pagoUnico,
+            monto: pagoUnico - montoActual,
             productos: productos,
             informaciónPago: "",
             status: false,
@@ -42,6 +43,8 @@ export class ModalFpay extends React.Component {
         this.toggleMontoManual = this.toggleMontoManual.bind(this);
         this.activarPago = this.activarPago.bind(this);
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
+        this.cerrarBoton = this.cerrarBoton.bind(this)
+        this.anularPago = this.anularPago.bind(this)
     }
 
     generateQuickGuid() {
@@ -56,6 +59,13 @@ export class ModalFpay extends React.Component {
 
     cerrarModal() {
         this.props.onClose()
+    }
+
+    cerrarBoton() {
+        if (this.links) {
+            this.anularPago()
+        }
+        this.cerrarModal()
     }
 
     async componentWillMount() {
@@ -89,7 +99,6 @@ export class ModalFpay extends React.Component {
         console.log({detail})
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
         if (!this.links) {
-            const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
             this.cerrarModal()
             return;
         }
@@ -106,7 +115,7 @@ export class ModalFpay extends React.Component {
 
     async cuentaRegresiva(tiempo) {
         if (tiempo == 0) {
-            const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
+            this.anularPago()
         }
         if (tiempo % 5 == 0) {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
@@ -132,6 +141,10 @@ export class ModalFpay extends React.Component {
         console.log({"estado": this.state.status})
         this.cerrarModal()
         return this.setState({timer: INICIO_TIMER})
+    }
+
+    async anularPago() {
+        const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
     }
 
     render() {
@@ -209,10 +222,12 @@ export class ModalFpay extends React.Component {
                         </div>
                         <div className="row no-flex inline">
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago} className="billetera-procesa-button">AGREGAR PAGO</button>
+                                <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago}
+                                        className="billetera-procesa-button">AGREGAR PAGO
+                                </button>
                             </div>
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button className="cancelar-button" onClick={this.onAgregarPagoFpay}>CANCELAR</button>
+                                <button className="cancelar-button" onClick={this.cerrarBoton}>CANCELAR</button>
                             </div>
                         </div>
                     </div>
