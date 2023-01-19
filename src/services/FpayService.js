@@ -41,8 +41,7 @@ export default class FpayService {
             method: "POST"
         }
         const response = await cfetch(configuration)
-        console.log({responseLINKS: response.links})
-        return response ? this.getLinks(response.links) : ""
+        return response ? this.getLinks(response.links) : null
 
     }
 
@@ -75,15 +74,22 @@ export default class FpayService {
         return response ? response.state : ""
     }
 
-
-    generateQuickGuid() {
-        return Math.random().toString(36).substring(2, 15) +
-            Math.random().toString(36).substring(2, 15);
+    async cancelIntetionPay(token, merchantId) {
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: "https://psp-qa.fpayapp.com/checkout/payments",
+            body: JSON.stringify(this.refusedBodyBuilder(merchantId)),
+            method: "PUT"
+        }
+        const response = await cfetch(configuration)
+        console.log({"getstatus": response})
     }
 
     payBodyBuilder(detail) {
-        console.log("llego payBodyBuilder")
-        console.log({detail})
         const itemsArray = detail.items.map(x => {
             //Todo: preguntar cetegoria
             return {
@@ -91,19 +97,18 @@ export default class FpayService {
                 name: x.NombreProducto,
                 description: x.descripcion,
                 quantity: x.Cantidad,
-                price: decimalAdjust("floor",x.PrecioVenta, -2),
+                price: decimalAdjust("floor", x.PrecioVenta, -2),
                 tax: 0,
                 category: x.NombrePresentacion,
             };
         })
-        console.log({itemsArray})
-        const precio = decimalAdjust("floor",detail.total, -2)
+        const precio = decimalAdjust("floor", detail.total, -2)
         const PAY_BODY = {
             intent: "sale",
             payment_method: "WALLET_QR",
 
             transaction: {
-                merchant_unique_id: this.generateQuickGuid(),
+                merchant_unique_id: detail.merchantId,
                 purchase_order: "1234567890",
                 description: "Compra Falabella Ahumada",
                 soft_descriptor: "WALLET-QR-PAYMENT",
@@ -148,10 +153,20 @@ export default class FpayService {
         return PAY_BODY
     }
 
+    refusedBodyBuilder(id) {
+        const REFUSED_BODY = {
+            "transaction": {
+                "merchant_unique_id": id
+            }
+        }
+        return REFUSED_BODY
+    }
+
     getLinks(links) {
         let listLinks = {}
         links.forEach(x => listLinks[x.rel] = x)
         return listLinks
     }
-
 }
+
+
