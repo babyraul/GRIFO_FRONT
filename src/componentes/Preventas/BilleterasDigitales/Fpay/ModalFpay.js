@@ -17,7 +17,7 @@ const INICIO_TIMER = '00:00'
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
-        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose} = this.props;
+        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose, docInfo} = this.props;
         this.state = {
             monto: pagoUnico - montoActual,
             productos: productos,
@@ -30,8 +30,10 @@ export class ModalFpay extends React.Component {
             gifTimer: "",
             deshabilitarBoton: false,
             deshabilitarProcesarPago: true,
-            deshabilitarBotonActivar: false
+            deshabilitarBotonActivar: false,
+            infoFpay: this.searchFpayInfo(docInfo)
         }
+        console.log({fpay: this.state.infoFpay})
         this.productos = productos
         this.total = pagoUnico
         this.tipoPago = "ESTATICO"
@@ -45,6 +47,20 @@ export class ModalFpay extends React.Component {
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
         this.cerrarBoton = this.cerrarBoton.bind(this)
         this.anularPago = this.anularPago.bind(this)
+        this.searchFpayInfo = this.searchFpayInfo.bind(this)
+    }
+
+    searchFpayInfo(data){
+        const billeterasInfo = data? data.docBilleteras : {}
+        const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
+        console.log(fpayInfo)
+        if(fpayInfo){
+          this.setState({token: fpayInfo.metadata})
+          return fpayInfo.metadata
+        }
+
+        this.cerrarModal()
+        return {}
     }
 
     generateQuickGuid() {
@@ -95,7 +111,8 @@ export class ModalFpay extends React.Component {
         this.setState({gifTimer: FpayClock})
         this.setState({deshabilitarBoton: true})
         this.setState({deshabilitarBotonActivar: true})
-        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId}
+        const infoFpay = {... JSON.parse(this.state.infoFpay)}
+        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId, infoPay: infoFpay}
         console.log({detail})
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
         if (!this.links) {

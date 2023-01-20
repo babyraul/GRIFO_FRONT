@@ -84,6 +84,8 @@ class Pagos extends Component {
             cuentasBancarias: [],
             hasPayed: false,
             showPrint: false,
+            IdCaja: "",
+            docSunat: "",
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -103,6 +105,7 @@ class Pagos extends Component {
         this.handleFocus = this.handleFocus.bind(this);
         this.getVale = this.getVale.bind(this);
         this.verificarTurno = this.verificarTurno.bind(this);
+        this.getInfoDocSunat = this.getInfoDocSunat.bind(this);
 
         this.updateFechaPago = this.updateFechaPago.bind(this);
         this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
@@ -163,6 +166,7 @@ class Pagos extends Component {
             this.setState({
                 isLoading: false,
                 IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
+                IdCaja: data.Turno ? data.Turno[0][0].IdCaja : null,
             });
             if (this.state.IdTurno === null) {
                 this.props.history.push(`/gestionpreventas`);
@@ -172,15 +176,26 @@ class Pagos extends Component {
         }
     };
 
+    getInfoDocSunat = async (idCaja) => {
+        const response = await fetch(`/api/puntosVenta/billeterasDigitales/pv/${idCaja}`);
+        const docBilleteras = await response.json();
+        this.setState({
+            loading: false,
+            docSunat: docBilleteras,
+        });
+    }
+
     async componentDidMount() {
         await this.verificarTurno();
         await this.consultarConfiguracioImprimeA4();
         await this.fetchCuentasBancarias();
         if (this.state.IdTurno !== null) {
             const IdPreventa = this.state.IdPreventa;
+            const IdCaja = this.state.IdCaja;
             await this.getPreventa(IdPreventa);
             await this.getDetallePreventa(IdPreventa);
-            await this.getTotales(this.state.Descuento);
+            await this.getInfoDocSunat(IdCaja)
+            this.getTotales(this.state.Descuento);
         }
     }
 
@@ -926,6 +941,7 @@ class Pagos extends Component {
     }
 
     onAceptarCuotasCredito(data) {
+        console.log({state: this.state})
         let IdTipoPago = PAGO_CREDITO;
 
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
@@ -1058,6 +1074,7 @@ class Pagos extends Component {
                             montoActual={this.state.TotalPagado}
                             productos={this.state.detallePreventa}
                             onAgregarPagoFpay={this.onAgregarPagoFpay}
+                            docInfo={this.state.docSunat}
                         />
                     </div>
                 </ModalFpay2>

@@ -30,6 +30,7 @@ export default class FpayService {
     }
 
     async intentionPay(token, detail) {
+        console.log({detail})
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -115,8 +116,8 @@ export default class FpayService {
                 merchant_fantasy_name: "Falabella Ahumada",
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
-                terminal_id: "02",
-                store_id: "01",
+                terminal_id: detail.infoPay.terminal_id,
+                store_id: detail.infoPay.store_id,
                 channel: "WEB",
                 on_behalf_of: "12345678",
                 invoice_number: "15607881042363421",
