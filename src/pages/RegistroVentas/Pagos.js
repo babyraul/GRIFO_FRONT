@@ -85,6 +85,8 @@ class Pagos extends Component {
             hasPayed: false,
             hasHidden: true,
             showPrint: false,
+            IdCaja: "",
+            docSunat: "",
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -104,6 +106,7 @@ class Pagos extends Component {
         this.handleFocus = this.handleFocus.bind(this);
         this.getVale = this.getVale.bind(this);
         this.verificarTurno = this.verificarTurno.bind(this);
+        this.getInfoDocSunat = this.getInfoDocSunat.bind(this);
 
         this.updateFechaPago = this.updateFechaPago.bind(this);
         this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
@@ -164,6 +167,7 @@ class Pagos extends Component {
             this.setState({
                 isLoading: false,
                 IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
+                IdCaja: data.Turno ? data.Turno[0][0].IdCaja : null,
             });
             if (this.state.IdTurno === null) {
                 this.props.history.push(`/gestionpreventas`);
@@ -173,15 +177,26 @@ class Pagos extends Component {
         }
     };
 
+    getInfoDocSunat = async (idCaja) => {
+        const response = await fetch(`/api/puntosVenta/billeterasDigitales/pv/${idCaja}`);
+        const docBilleteras = await response.json();
+        this.setState({
+            loading: false,
+            docSunat: docBilleteras,
+        });
+    }
+
     async componentDidMount() {
         await this.verificarTurno();
         await this.consultarConfiguracioImprimeA4();
         await this.fetchCuentasBancarias();
         if (this.state.IdTurno !== null) {
             const IdPreventa = this.state.IdPreventa;
+            const IdCaja = this.state.IdCaja;
             await this.getPreventa(IdPreventa);
             await this.getDetallePreventa(IdPreventa);
-            await this.getTotales(this.state.Descuento);
+            await this.getInfoDocSunat(IdCaja)
+            this.getTotales(this.state.Descuento);
         }
     }
 
@@ -361,7 +376,6 @@ class Pagos extends Component {
             Pagos: Pagos,
         });
         await this.setTotalPagado(this.state.Pagos);
-        console.log({state: this.state})
         await this.getVuelto();
     }
 
@@ -447,7 +461,6 @@ class Pagos extends Component {
 
     async handlePagar() {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa);
-        console.log({detalle: this.state.detallePreventa})
         let tipoDoc = this.state.TipoComprobante;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
@@ -786,7 +799,6 @@ class Pagos extends Component {
                 pago.descuento
             ];
         });
-        console.log({DetallesPagos})
         if (this.state.TipoComprobante !== VALE) {
             fetch("/api/pagos/new", {
                 method: "POST",
@@ -967,7 +979,6 @@ class Pagos extends Component {
         // Todo: fragmento
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
-        console.log({data})
 
         const pagos = this.state.Pagos.length
         let acumulado = 0
@@ -1059,6 +1070,7 @@ class Pagos extends Component {
                             montoActual={this.state.TotalPagado}
                             productos={this.state.detallePreventa}
                             onAgregarPagoFpay={this.onAgregarPagoFpay}
+                            docInfo={this.state.docSunat}
                         />
                     </div>
                 </ModalFpay2>

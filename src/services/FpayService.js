@@ -1,6 +1,7 @@
 import {cfetch} from "../helpers/wrappers";
 import {decimalAdjust} from "../Global";
-
+import {Productos} from "contatrib-utils";
+import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
 //
@@ -59,6 +60,31 @@ export default class FpayService {
         return qr
     }
 
+    // async getImage(url) {
+    //     const configuration = {
+    //         method: "GET"
+    //     }
+    //     return await fetch(url, configuration).then((response) => response.text())
+    //
+    // }
+
+    async getImage(url) {
+        try {
+            const configuration = {
+                method: "GET"
+            }
+            const response = await fetch(url,configuration)
+            // const blob = response.blob()
+            // console.log({"bloblurl": URL.createObjectURL(blob)})
+            // return URL.createObjectURL(blob)
+            return response.text()
+        } catch (e) {
+            console.log({e})
+            return FpayQR
+        }
+
+    }
+
     async getStatus(token, url) {
         const configuration = {
             headers: {
@@ -70,7 +96,6 @@ export default class FpayService {
             method: "GET"
         }
         const response = await cfetch(configuration)
-        console.log({"getstatus": response})
         return response ? response.state : ""
     }
 
@@ -86,7 +111,6 @@ export default class FpayService {
             method: "PUT"
         }
         const response = await cfetch(configuration)
-        console.log({"getstatus": response})
     }
 
     payBodyBuilder(detail) {
@@ -115,8 +139,8 @@ export default class FpayService {
                 merchant_fantasy_name: "Falabella Ahumada",
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
-                terminal_id: "02",
-                store_id: "01",
+                terminal_id: detail.infoPay.terminal_id,
+                store_id: detail.infoPay.store_id,
                 channel: "WEB",
                 on_behalf_of: "12345678",
                 invoice_number: "15607881042363421",
@@ -168,5 +192,4 @@ export default class FpayService {
         return listLinks
     }
 }
-
 

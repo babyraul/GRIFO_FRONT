@@ -17,7 +17,7 @@ const INICIO_TIMER = '00:00'
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
-        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose} = this.props;
+        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose, docInfo} = this.props;
         this.state = {
             monto: pagoUnico - montoActual,
             productos: productos,
@@ -30,7 +30,9 @@ export class ModalFpay extends React.Component {
             gifTimer: "",
             deshabilitarBoton: false,
             deshabilitarProcesarPago: true,
-            deshabilitarBotonActivar: false
+            deshabilitarBotonActivar: false,
+            qr: FpayQR,
+            infoFpay: this.searchFpayInfo(docInfo),
         }
         this.productos = productos
         this.total = pagoUnico
@@ -45,6 +47,20 @@ export class ModalFpay extends React.Component {
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
         this.cerrarBoton = this.cerrarBoton.bind(this)
         this.anularPago = this.anularPago.bind(this)
+        this.searchFpayInfo = this.searchFpayInfo.bind(this)
+    }
+
+    searchFpayInfo(data){
+        const billeterasInfo = data? data.docBilleteras : {}
+        const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
+        console.log(fpayInfo)
+        if(fpayInfo){
+          this.setState({token: fpayInfo.metadata})
+          return fpayInfo.metadata
+        }
+
+        this.cerrarModal()
+        return {}
     }
 
     generateQuickGuid() {
@@ -71,6 +87,10 @@ export class ModalFpay extends React.Component {
     async componentWillMount() {
         const response = await this.fpayService.authToken()
         this.setState({token: response})
+        const infoFpay = {... JSON.parse(this.state.infoFpay)}
+        console.log({infoFpay})
+        const fpayQR = await this.fpayService.getImage(infoFpay.link)
+        this.setState({qr: infoFpay.link})
     }
 
     changeValue(e) {
@@ -95,8 +115,8 @@ export class ModalFpay extends React.Component {
         this.setState({gifTimer: FpayClock})
         this.setState({deshabilitarBoton: true})
         this.setState({deshabilitarBotonActivar: true})
-        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId}
-        console.log({detail})
+        const infoFpay = {... JSON.parse(this.state.infoFpay)}
+        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId, infoPay: infoFpay}
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
         if (!this.links) {
             this.cerrarModal()
@@ -121,10 +141,7 @@ export class ModalFpay extends React.Component {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
             this.setState({status: status})
         }
-        console.log({"estado": this.state.status})
         if (this.state.status == "paid") {
-            console.log({"estado": this.state.status})
-            console.log("PAGADO")
             this.setState({deshabilitarProcesarPago: false})
         }
         if (tiempo >= 1) {
@@ -138,7 +155,6 @@ export class ModalFpay extends React.Component {
         }
         this.setState({status: true})
         this.setState({gifTimer: ""})
-        console.log({"estado": this.state.status})
         this.cerrarModal()
         return this.setState({timer: INICIO_TIMER})
     }
@@ -187,7 +203,7 @@ export class ModalFpay extends React.Component {
                                         // </div>
                                         <div
                                             className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center">
-                                            <img className={"qr-fpay-metodo-pago"} src={FpayQR}/>
+                                            <img className={"qr-fpay-metodo-pago"} src={this.state.qr}/>
                                         </div>
                                     )
                                 }

@@ -14,6 +14,7 @@ class ConfigComprobantePuntoVenta extends React.Component {
             error: null,
             dataDocSunat: [],
             dataDocSunatPV: [],
+            dataDocBillteras: [],
 
             itemCajaComprobante: {
                 IdPuntoVenta: 0,
@@ -69,6 +70,25 @@ class ConfigComprobantePuntoVenta extends React.Component {
             });
         }
         console.log('PVs: ', this.state.dataDocSunatPV);
+    };
+
+    TraerDocumentosBilleterasDigitalesPV = async (idpv) => {
+        this.setState({loading: true, error: null});
+        try {
+            const response = await fetch(`/api/billeterasDigitales/pv/${idpv}`);
+            const docBilleteras = await response.json();
+            this.setState({
+                loading: false,
+                dataDocBillteras: docBilleteras[0],
+            });
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+        console.log('PVs: ', this.state.dataDocBillteras);
     };
 
     agregarCajaComprobanteElectronico = async () => {
