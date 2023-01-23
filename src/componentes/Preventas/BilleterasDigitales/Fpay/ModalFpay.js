@@ -115,7 +115,8 @@ export class ModalFpay extends React.Component {
         this.setState({gifTimer: FpayClock})
         this.setState({deshabilitarBoton: true})
         this.setState({deshabilitarBotonActivar: true})
-        const infoFpay = {... JSON.parse(this.state.infoFpay)}
+        let infoFpay = {... JSON.parse(this.state.infoFpay)}
+        infoFpay = infoFpay[0]
         const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId, infoPay: infoFpay}
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
         if (!this.links) {

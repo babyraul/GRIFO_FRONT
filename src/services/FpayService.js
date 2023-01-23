@@ -42,6 +42,7 @@ export default class FpayService {
             method: "POST"
         }
         const response = await cfetch(configuration)
+        console.log({response})
         return response ? this.getLinks(response.links) : null
 
     }
