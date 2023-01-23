@@ -85,8 +85,8 @@ export class ModalFpay extends React.Component {
     }
 
     async componentWillMount() {
-        // const response = await this.fpayService.authToken()
-        // this.setState({token: response})
+        const response = await this.fpayService.authToken()
+        this.setState({token: response})
         const infoFpay = {... JSON.parse(this.state.infoFpay)}
         infoFpay.link = "https://www.cleverfiles.com/howto/wp-content/uploads/2018/03/minion.jpg"
         console.log({infoFpay})
