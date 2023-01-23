@@ -375,7 +375,6 @@ class Pagos extends Component {
             Pagos: Pagos,
         });
         await this.setTotalPagado(this.state.Pagos);
-        console.log({state: this.state})
         await this.getVuelto();
     }
 
@@ -461,7 +460,6 @@ class Pagos extends Component {
 
     async handlePagar() {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa);
-        console.log({detalle: this.state.detallePreventa})
         let tipoDoc = this.state.TipoComprobante;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
@@ -800,7 +798,6 @@ class Pagos extends Component {
                 pago.descuento
             ];
         });
-        console.log({DetallesPagos})
         if (this.state.TipoComprobante !== VALE) {
             fetch("/api/pagos/new", {
                 method: "POST",
@@ -941,7 +938,6 @@ class Pagos extends Component {
     }
 
     onAceptarCuotasCredito(data) {
-        console.log({state: this.state})
         let IdTipoPago = PAGO_CREDITO;
 
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
@@ -982,7 +978,6 @@ class Pagos extends Component {
         // Todo: fragmento
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
-        console.log({data})
 
         const pagos = this.state.Pagos.length
         let acumulado = 0

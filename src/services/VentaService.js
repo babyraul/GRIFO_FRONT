@@ -48,7 +48,6 @@ export default class VentaService {
             method: "POST"
         }
         let ventasFpay = await cfetch(config);
-        console.log({ventasFpay})
         return ventasFpay;
     }
 }

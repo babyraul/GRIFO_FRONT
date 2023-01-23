@@ -31,9 +31,9 @@ export class ModalFpay extends React.Component {
             deshabilitarBoton: false,
             deshabilitarProcesarPago: true,
             deshabilitarBotonActivar: false,
-            infoFpay: this.searchFpayInfo(docInfo)
+            qr: FpayQR,
+            infoFpay: this.searchFpayInfo(docInfo),
         }
-        console.log({fpay: this.state.infoFpay})
         this.productos = productos
         this.total = pagoUnico
         this.tipoPago = "ESTATICO"
@@ -85,8 +85,13 @@ export class ModalFpay extends React.Component {
     }
 
     async componentWillMount() {
-        const response = await this.fpayService.authToken()
-        this.setState({token: response})
+        // const response = await this.fpayService.authToken()
+        // this.setState({token: response})
+        const infoFpay = {... JSON.parse(this.state.infoFpay)}
+        infoFpay.link = "https://www.cleverfiles.com/howto/wp-content/uploads/2018/03/minion.jpg"
+        console.log({infoFpay})
+        const fpayQR = await this.fpayService.getImage(infoFpay.link)
+        this.setState({qr: fpayQR})
     }
 
     changeValue(e) {
@@ -113,7 +118,6 @@ export class ModalFpay extends React.Component {
         this.setState({deshabilitarBotonActivar: true})
         const infoFpay = {... JSON.parse(this.state.infoFpay)}
         const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId, infoPay: infoFpay}
-        console.log({detail})
         this.links = await this.fpayService.intentionPay(this.state.token, detail)
         if (!this.links) {
             this.cerrarModal()
@@ -138,10 +142,7 @@ export class ModalFpay extends React.Component {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
             this.setState({status: status})
         }
-        console.log({"estado": this.state.status})
         if (this.state.status == "paid") {
-            console.log({"estado": this.state.status})
-            console.log("PAGADO")
             this.setState({deshabilitarProcesarPago: false})
         }
         if (tiempo >= 1) {
@@ -155,7 +156,6 @@ export class ModalFpay extends React.Component {
         }
         this.setState({status: true})
         this.setState({gifTimer: ""})
-        console.log({"estado": this.state.status})
         this.cerrarModal()
         return this.setState({timer: INICIO_TIMER})
     }
@@ -204,7 +204,7 @@ export class ModalFpay extends React.Component {
                                         // </div>
                                         <div
                                             className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center">
-                                            <img className={"qr-fpay-metodo-pago"} src={FpayQR}/>
+                                            <img className={"qr-fpay-metodo-pago"} src={this.state.qr}/>
                                         </div>
                                     )
                                 }
