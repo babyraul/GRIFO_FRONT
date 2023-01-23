@@ -55,10 +55,8 @@ export class ModalFpay extends React.Component {
         const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
         console.log(fpayInfo)
         if(fpayInfo){
-          this.setState({token: fpayInfo.metadata})
           return fpayInfo.metadata
         }
-
         this.cerrarModal()
         return {}
     }
@@ -87,9 +85,11 @@ export class ModalFpay extends React.Component {
     async componentWillMount() {
         const response = await this.fpayService.authToken()
         this.setState({token: response})
-        const infoFpay = {... JSON.parse(this.state.infoFpay)}
-        console.log({infoFpay})
-        const fpayQR = await this.fpayService.getImage(infoFpay.link)
+        console.log({stateFpay: this.state.infoFpay})
+        let infoFpay = {... JSON.parse(this.state.infoFpay)}
+        infoFpay = infoFpay[0]
+        // infoFpay.link = "https://sunat-ose.mifacturaperu.com/datos/20607074578/Img/logo_20607074578.png"
+        // const fpayQR = await this.fpayService.getImage(infoFpay.link)
         this.setState({qr: infoFpay.link})
     }
 
