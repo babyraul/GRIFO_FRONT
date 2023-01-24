@@ -1,6 +1,6 @@
 import React from 'react';
 import FpayLogo from "../../../../pages/RegistroVentas/images/fpy.jpeg"
-import FpayQR from "../../../../pages/RegistroVentas/images/qr_fpay.png"
+import FpayQR from "../../../../pages/RegistroVentas/images/loader.gif"
 import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
@@ -144,6 +144,7 @@ export class ModalFpay extends React.Component {
         }
         if (this.state.status == "paid") {
             this.setState({deshabilitarProcesarPago: false})
+            return
         }
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
