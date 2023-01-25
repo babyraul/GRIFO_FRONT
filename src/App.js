@@ -104,6 +104,7 @@ import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
 import DetalleProductosAgotarStock from './pages/DetalleProductosAgotarStock';
 import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActivosEmpresa';
 import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
+import ReporteVentasFpay from './pages/RegistroVentas/ReporteVentasFpay';
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
@@ -250,6 +251,7 @@ function App() {
                         <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa"
                                         component={DetallesVentasTurnosActivosEmpresa}/>
                         <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas}/>
+                        <RouterConLogin exact path="/registrosventas/fpay" component={ReporteVentasFpay}/>
                         <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos}/>
                         <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
 
