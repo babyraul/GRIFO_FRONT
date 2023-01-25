@@ -1,4 +1,4 @@
-import React, {Component} from "react";
+import React, { Component } from "react";
 import "react-moment";
 import moment from "moment";
 import ReactTable from "react-table";
@@ -7,9 +7,9 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import {BotonCancelar} from "../../componentes/Plantillas/Botones";
-import {Redirect} from "react-router-dom";
-import {decimalAdjust, ESTADO_CE} from "../../Global";
+import { BotonCancelar } from "../../componentes/Plantillas/Botones";
+import { Redirect } from "react-router-dom";
+import { decimalAdjust, ESTADO_CE } from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -99,7 +99,7 @@ class ReporteVentasFpay extends Component {
     }
 
     async getSucursales() {
-        this.setState({loading: true, error: null});
+        this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
             const data = await response.json();
@@ -108,7 +108,7 @@ class ReporteVentasFpay extends Component {
                 listaSucursales: data
             });
         } catch (error) {
-            this.setState({loading: false, error: error});
+            this.setState({ loading: false, error: error });
         }
     };
 
@@ -122,7 +122,7 @@ class ReporteVentasFpay extends Component {
     }
 
     handleSelectSucursal(e) {
-        this.setState({IdSucursal: e.value});
+        this.setState({ IdSucursal: e.value });
     }
 
     async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
@@ -135,7 +135,7 @@ class ReporteVentasFpay extends Component {
 
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
+                    return { ...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos) }
                 }),
                 isLoading: false,
             });
@@ -143,7 +143,7 @@ class ReporteVentasFpay extends Component {
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
             return ReporteVentasSucursal;
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({ error, isLoading: false });
         }
     }
 
@@ -157,7 +157,7 @@ class ReporteVentasFpay extends Component {
 
             this.setState({
                 ReporteVentasRango: ReporteVentasRango.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
+                    return { ...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos) }
                 }),
                 isLoading: false,
             });
@@ -166,7 +166,7 @@ class ReporteVentasFpay extends Component {
 
             return ReporteVentasRango;
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({ error, isLoading: false });
         }
     }
 
@@ -179,7 +179,7 @@ class ReporteVentasFpay extends Component {
             const ReporteVentasClienteRango = await response.json();
             this.setState({
                 ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
+                    return { ...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos) }
                 }),
                 isLoading: false,
             });
@@ -187,7 +187,7 @@ class ReporteVentasFpay extends Component {
             await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
             return ReporteVentasClienteRango;
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({ error, isLoading: false });
         }
     }
 
@@ -200,7 +200,7 @@ class ReporteVentasFpay extends Component {
             const ReporteVentasModalidadPago = await response.json();
             this.setState({
                 ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
+                    return { ...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos) }
                 }),
                 isLoading: false,
             });
@@ -208,7 +208,7 @@ class ReporteVentasFpay extends Component {
             await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
             return ReporteVentasModalidadPago;
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({ error, isLoading: false });
         }
     }
 
@@ -233,7 +233,7 @@ class ReporteVentasFpay extends Component {
                 totalAceptados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
             });
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({ error, isLoading: false });
         }
     }
 
@@ -249,7 +249,7 @@ class ReporteVentasFpay extends Component {
             });
             return Clientes;
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({ error, isLoading: false });
         }
     }
 
@@ -263,15 +263,15 @@ class ReporteVentasFpay extends Component {
     }
 
     handleSelectCliente(e) {
-        this.setState({IdCliente: e.value});
+        this.setState({ IdCliente: e.value });
     }
 
     handleFechaInicio(e) {
-        this.setState({FechaInicio: e.target.value});
+        this.setState({ FechaInicio: e.target.value });
     }
 
     handleFechaFin(e) {
-        this.setState({FechaFin: e.target.value});
+        this.setState({ FechaFin: e.target.value });
     }
 
     handleTipoReporte(TipoReporte) {
@@ -341,9 +341,9 @@ class ReporteVentasFpay extends Component {
                 `MODALIDAD DE PAGO: CRÉDITO`
 
                 , 130, 20) : doc.text(
-                `MODALIDAD DE PAGO: CONTADO`
+                    `MODALIDAD DE PAGO: CONTADO`
 
-                , 130, 20)
+                    , 130, 20)
             : doc.text(
                 ``
 
@@ -364,144 +364,144 @@ class ReporteVentasFpay extends Component {
             startY: 30,
             body: Reporte,
             theme: "plain",
-            styles: {lineWidth: 0.5},
+            styles: { lineWidth: 0.5 },
 
             head: [
                 [
                     {
                         content: "FECHA DE EMISIÓN",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                        styles: { halign: "center", valign: "middle", cellWidth: 32 }
                     },
                     {
                         content: "TIPO DE COMPROBANTE",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "SERIE",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "NUMERO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "TIPO CLIENTE",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "NRO. CLIENTE",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "RAZÓN SOCIAL",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "MODALIDAD DE PAGO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "CANTIDAD DE DÍAS",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "FECHA DE PAGO DEL CRÉDITO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "ESTADO DEL COMPROBANTE",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "TIPOS DE PAGO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "EXPORTACIÓN",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "GRAVADAS",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "EXONERADAS",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "INAFECTAS",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "ISC",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "IGV Y/O IPM",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "ICBPER",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "TOTAL",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                        styles: { halign: "center", valign: "middle", cellWidth: 32 }
                     },
                     {
                         content: "REDONDEO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                        styles: { halign: "center", valign: "middle", cellWidth: 32 }
                     },
                     {
                         content: "TOTAL REDONDEO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                        styles: { halign: "center", valign: "middle", cellWidth: 32 }
                     },
                     {
                         content: "TIPO DE CAMBIO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "FECHA COMPROBANTE MODIFICADO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "CODIGO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "SERIE",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                     {
                         content: "NUMERO",
                         colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
+                        styles: { halign: "center", valign: "middle" }
                     },
                 ]
             ],
@@ -637,32 +637,32 @@ class ReporteVentasFpay extends Component {
                 }
             },
             columns: [
-                {header: "EMISIÓN", dataKey: "FechaEmision"},
-                {header: "TIPO COMPROB.", dataKey: "TipoComprobante"},
-                {header: "SERIE", dataKey: "Serie"},
-                {header: "NÚMERO", dataKey: "NumeroComprobante"},
-                {header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente"},
+                { header: "EMISIÓN", dataKey: "FechaEmision" },
+                { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
+                { header: "SERIE", dataKey: "Serie" },
+                { header: "NÚMERO", dataKey: "NumeroComprobante" },
+                { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
                 {
                     header: "NRO. DOCUMENTO",
                     dataKey: "NroTipoDocumentoCliente"
                 },
-                {header: "RAZÓN SOCIAL", dataKey: "RazonSocial"},
-                {header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago"},
-                {header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito"},
-                {header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago"},
-                {header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE"},
-                {header: "TIPOS DE PAGO", dataKey: "tipoPagos"},
-                {header: "EXPORTACIÓN", dataKey: "Exportacion"},
-                {header: "GRAVADAS", dataKey: "Gravadas"},
-                {header: "EXONERADAS", dataKey: "Exoneradas"},
-                {header: "INAFECTAS", dataKey: "Inafectas"},
-                {header: "ISC", dataKey: "ISC"},
-                {header: "IGV", dataKey: "IGV"},
-                {header: "ICBPER", dataKey: "ICBPER"},
-                {header: "TOTAL", dataKey: "Total"},
-                {header: "REDONDEO", dataKey: "Redondeo"},
-                {header: "TOTAL REDONDEO", dataKey: "TotalRedondeo"},
-                {header: "TIPO CAMBIO", dataKey: "TipoCambio"},
+                { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+                { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
+                { header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito" },
+                { header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago" },
+                { header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE" },
+                { header: "TIPOS DE PAGO", dataKey: "tipoPagos" },
+                { header: "EXPORTACIÓN", dataKey: "Exportacion" },
+                { header: "GRAVADAS", dataKey: "Gravadas" },
+                { header: "EXONERADAS", dataKey: "Exoneradas" },
+                { header: "INAFECTAS", dataKey: "Inafectas" },
+                { header: "ISC", dataKey: "ISC" },
+                { header: "IGV", dataKey: "IGV" },
+                { header: "ICBPER", dataKey: "ICBPER" },
+                { header: "TOTAL", dataKey: "Total" },
+                { header: "REDONDEO", dataKey: "Redondeo" },
+                { header: "TOTAL REDONDEO", dataKey: "TotalRedondeo" },
+                { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
                 {
                     header: "FECHA COMPROBANTE MODIFICADO",
                     dataKey: "FechaComprobanteModificado"
@@ -710,87 +710,87 @@ class ReporteVentasFpay extends Component {
                 columns: [
                     {
                         title: "Fecha Emision",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Tipo Comprobante",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Serie",
-                        width: {wpx: 60}
+                        width: { wpx: 60 }
                     },
                     {
                         title: "Numero Comprobante",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Nro Tipo Documento Cliente",
-                        width: {wpx: 120}
+                        width: { wpx: 120 }
                     },
                     {
                         title: "RazonSocial",
-                        width: {wpx: 300}
+                        width: { wpx: 300 }
                     },
                     {
                         title: "Estado",
-                        width: {wpx: 300}
+                        width: { wpx: 300 }
                     },
                     {
                         title: "Tipos de pago",
-                        width: {wpx: 300}
+                        width: { wpx: 300 }
                     },
                     {
                         title: "Modalidad",
-                        width: {wpx: 300}
+                        width: { wpx: 300 }
                     },
                     {
                         title: "Días crédito",
-                        width: {wpx: 300}
+                        width: { wpx: 300 }
                     },
                     {
                         title: "Fecha de Pago",
-                        width: {wpx: 300}
+                        width: { wpx: 300 }
                     },
                     {
                         title: "Exportacion",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Gravadas",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Exoneradas",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Inafectas",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "ISC",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "IGV",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "ICBPER",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Total",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Redondeo",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "Total Redondeado",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                 ],
 
@@ -799,127 +799,127 @@ class ReporteVentasFpay extends Component {
                         {
                             value: row.FechaEmision,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.TipoComprobante,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.Serie,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.NumeroComprobante || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.NroTipoDocumento || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.RazonSocial || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.EstadoCE || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.tipoPagos || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.IdModalidadPago || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.CantidadDiasCredito || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.FechaPago || "",
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.Exportacion || 0.0,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: decimalAdjust('round', row.Gravadas || 0.0, -2),
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: decimalAdjust('round', row.Exoneradas || 0.0, -2),
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: decimalAdjust('round', row.Inafectas || 0.0, -2),
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: decimalAdjust('round', row.ISC || 0.0, -2),
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: decimalAdjust('round', row.IGV || 0.0, -2),
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.ICBPER || 0.0,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: decimalAdjust('round', row.Total || 0.0, -2),
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.Redondeo,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.TotalRedondeo,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         }
                     ];
@@ -929,15 +929,15 @@ class ReporteVentasFpay extends Component {
                 columns: [
                     {
                         title: "TOTAL DE VENTAS",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "TOTAL PAGADO",
-                        width: {wpx: 100}
+                        width: { wpx: 100 }
                     },
                     {
                         title: "REDONDEO",
-                        width: {wpx: 60}
+                        width: { wpx: 60 }
                     }
                 ],
 
@@ -946,19 +946,19 @@ class ReporteVentasFpay extends Component {
                         {
                             value: this.state.ReporteTotalVentas,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: this.state.ReporteTotalPagadoVentas,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: this.state.ReporteTotalRedondeos,
                             style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
                         }
                     ],
@@ -976,7 +976,7 @@ class ReporteVentasFpay extends Component {
 
             `/detalleregistroventas/${props.original.IdRegistroVenta}`
 
-        }/>
+        } />
     }
 
     getIdSucursal() {
@@ -1056,11 +1056,11 @@ class ReporteVentasFpay extends Component {
         return (
             <>
                 <h4 className="mt-5" align="center">
-                    Selecciona las opciones del reporte personalizado de Ventas
+                    Selecciona las opciones del reporte personalizado de Ventas de Fpay
                 </h4>
                 <div
                     className="d-flex justify-content-center"
-                    style={{width: "40%", marginLeft: "30%"}}
+                    style={{ width: "40%", marginLeft: "30%" }}
                 >
                     <span className="align-self-center">Inicio: </span>
                     <input
@@ -1080,10 +1080,10 @@ class ReporteVentasFpay extends Component {
                     />
                 </div>
                 <div
-                    style={{width: "100%"}}
+                    style={{ width: "100%" }}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante" style={{width: "50%"}}>
+                    <div className="pagos__tipo--comprobante" style={{ width: "50%" }}>
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"
@@ -1158,7 +1158,7 @@ class ReporteVentasFpay extends Component {
                     <div className="container mt-5">
                         {Reporte.length > 0 && (
                             <>
-                                <div className="d-flex justify-content-between">
+                                <div className="d-flex justify-content-between seccion-sucursal">
                                     <h4 className="align-self-center">
                                         {" "}
                                         Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
@@ -1182,7 +1182,7 @@ class ReporteVentasFpay extends Component {
                                             onClick={() => this.handleSavePDF(Reporte)}
                                             title="Descarga reporte mensual de Ventas en PDF"
                                         >
-                                            <i className="fas fa-file-pdf"/>
+                                            <i className="fas fa-file-pdf" />
                                         </button>
                                         <ExcelFile
                                             element={
@@ -1190,7 +1190,7 @@ class ReporteVentasFpay extends Component {
                                                     className="boton__verdeOscuro ml-2"
                                                     title="Descarga reporte de Ventas en EXCEL"
                                                 >
-                                                    <i className="fas fa-file-excel"/>
+                                                    <i className="fas fa-file-excel" />
                                                 </button>
                                             }
                                             filename="ReporteVentas"
@@ -1206,38 +1206,42 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Cliente" && (
                             <>
-                                <h4>Selecciona el Cliente</h4>
-                                <SelectSearch
-                                    name="IdCliente"
-                                    value={this.state.IdCliente}
-                                    onChange={this.handleSelectCliente}
-                                    options={this.listClientes(this.state.Clientes)}
-                                    className="select-search-box"
-                                    placeholder="Selecciona"
-                                    required
-                                />
+                                <div className="seccion-sucursal">
+                                    <h4>Selecciona el Cliente</h4>
+                                    <SelectSearch
+                                        name="IdCliente"
+                                        value={this.state.IdCliente}
+                                        onChange={this.handleSelectCliente}
+                                        options={this.listClientes(this.state.Clientes)}
+                                        className="select-search-box"
+                                        placeholder="Selecciona"
+                                        required
+                                    />
+                                </div>
                             </>
                         )}
                         {OpcionFiltro === "Sucursal" && (
                             <>
-                                <h4>Selecciona la Sucursal</h4>
-                                {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
-                                    <SelectSearch
-                                        name="IdSucursal"
-                                        value={this.state.IdSucursal}
-                                        onChange={this.handleSelectSucursal}
-                                        options={this.listSucursales(this.state.listaSucursales)}
-                                        className="select-search-box"
-                                        placeholder="Selecciona"
-                                        required
-                                    /> :
-                                    <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
+                                <div className="seccion-sucursal">
+                                    <h4>Selecciona la Sucursal</h4>
+                                    {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                        <SelectSearch
+                                            name="IdSucursal"
+                                            value={this.state.IdSucursal}
+                                            onChange={this.handleSelectSucursal}
+                                            options={this.listSucursales(this.state.listaSucursales)}
+                                            className="select-search-box"
+                                            placeholder="Selecciona"
+                                            required
+                                        /> :
+                                        <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
+                                </div>
 
                             </>
                         )}
                         {OpcionFiltro === "Modalidad" && (
                             <>
-                                <div className="input-group">
+                                <div className="input-group seccion-sucursal">
                                     <h4 className="mr-2">Selecciona una modalidad de pago:</h4>
                                     <div className="custom-control custom-radio mr-3 ">
                                         <input
@@ -1280,7 +1284,7 @@ class ReporteVentasFpay extends Component {
 
                         <div>
                             <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
-                                    className="btn btn-outline-primary">
+                                className="btn btn-outline-primary btn-generar">
                                 Generar
                             </button>
                         </div>
@@ -1311,18 +1315,18 @@ class ReporteVentasFpay extends Component {
                                         Cell: props => {
                                             return (
                                                 <div>
-                                                <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                    <i className="fas fa-money-check"/>
-                                                </span>
+                                                    <span onClick={() => this.onClickDetalleVenta(props)}>
+                                                        <i className="fas fa-money-check" />
+                                                    </span>
                                                     <button
                                                         className="ml-1 btn btn-light"
-                                                        style={{fontSize: "1rem"}}
+                                                        style={{ fontSize: "1rem" }}
                                                         onClick={e => {
                                                             e.preventDefault()
                                                             this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
                                                         }}
                                                     >
-                                                        <i className="fas fa-clone"/>
+                                                        <i className="fas fa-clone" />
                                                     </button>
                                                 </div>
                                             )
@@ -1441,7 +1445,7 @@ class ReporteVentasFpay extends Component {
                                                 id: "Sucursal",
                                                 accessor: d => d.Sucursal,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Sucursal"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
                                                 filterAll: true,
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
@@ -1540,7 +1544,7 @@ class ReporteVentasFpay extends Component {
                                                 width: 120,
                                                 accessor: d => d.CantidadDiasCredito,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["CantidadDiasCredito"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["CantidadDiasCredito"] }),
                                                 filterAll: true,
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
@@ -1559,7 +1563,7 @@ class ReporteVentasFpay extends Component {
                                                 width: 120,
                                                 accessor: d => d.FechaPago !== '-' ? d.FechaPago : '-',
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["FechaPago"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["FechaPago"] }),
                                                 filterAll: true,
                                                 getProps: (state, rowInfo, column) => {
                                                     return {

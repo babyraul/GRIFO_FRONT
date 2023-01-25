@@ -225,18 +225,30 @@ export class ModalFpay extends React.Component {
                     </div>
                     <div className="row no-flex">
                         <div className="d-flex justify-content-around w-100 col-8">
-                            <div
-                                className="justify-content-center align-items-center align-content-center w-100 timer-content">
-                                <div className='end-time-text'>
-                                    <p>Tiene 60 segundos para escanear el codigo QR luego de activar el pago</p>
-                                </div>
-                                <div className="d-flex justify-content-center align-items-center align-content-center">
-                                    <img src={this.state.gifTimer} alt=""></img>
+                        {this.state.status == "paid" ? (
+                                        <div
+                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                            <div>
+                                                <label className="title-end-time mx-1 monto-pagado">Su monto ha sido pagado</label>
+                                            </div>
+                                        </div>
+                                    ) :
+                                    (
+                                    <div
+                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                        <div className='end-time-text'>
+                                            <p>Tiene 60 segundos para escanear el codigo QR luego de activar el pago</p>
+                                        </div>
+                                        <div className="d-flex justify-content-center align-items-center align-content-center">
+                                            <img src={this.state.gifTimer} alt=""></img>
 
-                                    <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
-                                    <label className="title-time">{this.state.timer}</label>
-                                </div>
-                            </div>
+                                            <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
+                                            <label className="title-time">{this.state.timer}</label>
+                                        </div>
+                                    </div>
+                                    )
+                                }
+                            
                         </div>
                         <div className="row no-flex inline">
                             <div className=" justify-content-end flex-column w-100 ">

@@ -383,7 +383,7 @@ const PagosUI = props => {
                                         </div>
                                     </div>
                                 </div>
-                                <a className="carousel-control-prev" href="#carousel-menu-method-pagos" role="button"
+                                <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos" role="button"
                                    data-slide="prev">
                                     <span className="carousel-control-prev-icon" aria-hidden="true"></span>
                                     <span className="sr-only">Previous</span>
