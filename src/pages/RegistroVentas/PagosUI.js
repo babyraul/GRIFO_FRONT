@@ -76,6 +76,7 @@ const PagosUI = props => {
                             />
                             {props.isLoading ? null :
                                 props.hasPayed ? null : <button
+                                    hidden={props.hasHidden}
                                     type="button"
                                     className="boton__verdeClaro ml-1"
                                     title="Editar Preventa"
@@ -213,6 +214,7 @@ const PagosUI = props => {
                                 onClick={function () {
                                     props.handleTipoComprobante(2);
                                 }}
+                                hidden={props.TipoComprobante !== FACTURA}
                             >
                                 Factura
                             </button>
@@ -228,6 +230,7 @@ const PagosUI = props => {
                                 onClick={function () {
                                     props.handleTipoComprobante(4);
                                 }}
+                                hidden={props.TipoComprobante !== BOLETA}
                             >
                                 Boleta
                             </button>
@@ -243,6 +246,7 @@ const PagosUI = props => {
                                 onClick={function () {
                                     props.handleTipoComprobante(1);
                                 }}
+                                hidden={props.TipoComprobante !== VALE}
                             >
                                 Vale
                             </button>

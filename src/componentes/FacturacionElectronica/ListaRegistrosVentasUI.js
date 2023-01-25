@@ -598,9 +598,9 @@ const RegistrosVentasUI = props => {
                                 {
                                     Header: "RUC",
                                     id: "Ruc",
-                                    accessor: d => d.Ruc,
+                                    accessor: d => d.NroTipoDocumento,
                                     filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["Ruc"]}),
+                                        matchSorter(rows, filter.value, {keys: ["NroTipoDocumento"]}),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
                                         return {

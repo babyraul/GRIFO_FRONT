@@ -83,6 +83,7 @@ class Pagos extends Component {
             creditoSelected: false,
             cuentasBancarias: [],
             hasPayed: false,
+            hasHidden: true,
             showPrint: false,
             IdCaja: "",
             docSunat: "",
@@ -202,13 +203,13 @@ class Pagos extends Component {
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
-                return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
+                return Number.isNaN(pago.Monto)? Number(pago.Monto) : pago.Monto;
             } else {
                 return 0.0;
             }
         });
 
-        let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
+        let reducer_pagos = (totalpagos, pagado) =>  Number(totalpagos) + Number(pagado);
 
         const pagos = this.state.Pagos.length
         let acumulado = 0
@@ -303,12 +304,12 @@ class Pagos extends Component {
 
         const pagos = this.state.Pagos.length
         let acumulado = 0
-        if (pagos > 1) {
-            acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
+        if(pagos > 1){
+            acumulado = this.state.Pagos.reduce((a,b) => Number(a.Monto) + Number(b.Monto))
         }
         const pagoActual = {
             IdTipoPago,
-            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Monto: acumulado == this.state.Total? 0 :this.state.Total - this.state.TotalPagado,
             Referencia: null,
             FechaPago:
                 IdTipoPago === PAGO_CREDITO
@@ -316,11 +317,10 @@ class Pagos extends Component {
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
         }
-
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
             Pagos: [
-                ...this.state.Pagos, pagoActual,
+                ...this.state.Pagos, pagoActual
             ],
         });
     }
