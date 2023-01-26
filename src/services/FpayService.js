@@ -61,14 +61,6 @@ export default class FpayService {
         return qr
     }
 
-    // async getImage(url) {
-    //     const configuration = {
-    //         method: "GET"
-    //     }
-    //     return await fetch(url, configuration).then((response) => response.text())
-    //
-    // }
-
     async getImage(url) {
         try {
             const configuration = {
@@ -112,6 +104,22 @@ export default class FpayService {
             method: "PUT"
         }
         const response = await cfetch(configuration)
+    }
+
+    async refundPay(token, merchantId) {
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: `https://psp-qa.fpayapp.com/checkout/payments`,
+            body: JSON.stringify(this.payBodyBuilder(merchantId)),
+            method: "POST"
+        }
+        const response = await cfetch(configuration)
+        console.log({response})
+        return response ? this.getLinks(response.links) : null
     }
 
     payBodyBuilder(detail) {
