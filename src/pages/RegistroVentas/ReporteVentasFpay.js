@@ -10,6 +10,7 @@ import ReactExport from "react-data-export";
 import { BotonCancelar } from "../../componentes/Plantillas/Botones";
 import { Redirect } from "react-router-dom";
 import { decimalAdjust, ESTADO_CE } from "../../Global";
+import logoFpay from "../../componentes/Preventas/BilleterasDigitales/Fpay/fpaylogo.png";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -1055,27 +1056,32 @@ class ReporteVentasFpay extends Component {
         };
         return (
             <>
-                <h4 className="mt-5" align="center">
-                    Selecciona las opciones del reporte personalizado de Ventas de Fpay
-                </h4>
+                <div className="row w-100">
+                    <div className="mt-5 col-10" align="center">
+                        <h4 className="ventas-fpay-titulo">Selecciona las opciones del reporte personalizado de Ventas de Fpay</h4>
+                    </div>
+                    <div className="mt-5 col-2">
+                        <img src={logoFpay} className="ventas-fpay-logo"/>
+                    </div>
+                </div>
                 <div
                     className="d-flex justify-content-center"
                     style={{ width: "40%", marginLeft: "30%" }}
                 >
-                    <span className="align-self-center">Inicio: </span>
+                    <span className="align-self-center">Desde: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaInicio}
                         value={this.state.FechaInicio}
-                        className="input__linea mr-1 mt-3 mb-3"
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
-                    <span className="align-self-center">Fin: </span>
+                    <span className="align-self-center">Hasta: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaFin}
                         value={this.state.FechaFin}
-                        className="input__linea mr-1 mt-3 mb-3"
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
                 </div>
@@ -1083,14 +1089,14 @@ class ReporteVentasFpay extends Component {
                     style={{ width: "100%" }}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante" style={{ width: "50%" }}>
+                    <div className="pagos__tipo--comprobante" style={{ width: "58.5%" }}>
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"
                                 className={
                                     this.state.TipoReporte === "VentaRango"
                                         ? "pagos__tipo--comprobante--item--active"
-                                        : "pagos__tipo--comprobante--item"
+                                        : "pagos__tipo--comprobante--item pago-comprobante-border-l"
                                 }
                                 value={this.state.TipoReporte}
                                 onClick={() => {
@@ -1133,7 +1139,7 @@ class ReporteVentasFpay extends Component {
                             className={
                                 this.state.TipoReporte === "Sucursal"
                                     ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    : "pagos__tipo--comprobante--item "
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1144,7 +1150,7 @@ class ReporteVentasFpay extends Component {
                         </button>
                         <button
                             type="button"
-                            className={"pagos__tipo--comprobante--item"}
+                            className={"pagos__tipo--comprobante--item pago-comprobante-border-r"}
                             onClick={() => {
                                 this.props.history.push("/registrosventas/reportes/sucursales");
                             }}
@@ -1241,9 +1247,9 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Modalidad" && (
                             <>
-                                <div className="input-group seccion-sucursal">
-                                    <h4 className="mr-2">Selecciona una modalidad de pago:</h4>
-                                    <div className="custom-control custom-radio mr-3 ">
+                                <div className="input-group seccion-sucursal centrado">
+                                    <h4 className="mr-2 no-marg">Selecciona una modalidad de pago:</h4>
+                                    <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"
                                             className="custom-control-input"
@@ -1261,7 +1267,7 @@ class ReporteVentasFpay extends Component {
                                         </label>
                                     </div>
 
-                                    <div className="custom-control custom-radio mr-3 ">
+                                    <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"
                                             className="custom-control-input"

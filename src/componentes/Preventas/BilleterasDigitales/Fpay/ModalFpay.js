@@ -252,7 +252,8 @@ export class ModalFpay extends React.Component {
                         </div>
                         <div className="row no-flex inline">
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago}
+                                <button onClick={this.onAgregarPagoFpay} 
+                                        // disabled={this.state.deshabilitarProcesarPago}
                                         className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
                             </div>
