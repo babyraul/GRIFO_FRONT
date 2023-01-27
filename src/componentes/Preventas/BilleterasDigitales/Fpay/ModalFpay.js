@@ -33,6 +33,7 @@ export class ModalFpay extends React.Component {
             deshabilitarBotonActivar: false,
             qr: FpayQR,
             infoFpay: this.searchFpayInfo(docInfo),
+            intentionFpay: {},
         }
         this.productos = productos
         this.total = pagoUnico
@@ -40,6 +41,7 @@ export class ModalFpay extends React.Component {
         this.fpayService = new FpayService();
         this.qr = ""
         this.links = {}
+        this.fpayIntention = {}
         this.merchantId = this.generateQuickGuid()
         this.changeValue = this.changeValue.bind(this);
         this.toggleMontoManual = this.toggleMontoManual.bind(this);
@@ -118,7 +120,9 @@ export class ModalFpay extends React.Component {
         let infoFpay = {... JSON.parse(this.state.infoFpay)}
         infoFpay = infoFpay[0]
         const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId, infoPay: infoFpay}
-        this.links = await this.fpayService.intentionPay(this.state.token, detail)
+        const intentionFpay = await this.fpayService.intentionPay(this.state.token, detail)
+        this.setState({intentionFpay: intentionFpay})
+        this.links = intentionFpay? this.fpayService.getLinks(intentionFpay.links) : null
         if (!this.links) {
             this.cerrarModal()
             return;
@@ -252,7 +256,9 @@ export class ModalFpay extends React.Component {
                         </div>
                         <div className="row no-flex inline">
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago}
+                                <button
+                                    onClick={this.onAgregarPagoFpay}
+                                    //disabled={this.state.deshabilitarProcesarPago}
                                         className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
                             </div>

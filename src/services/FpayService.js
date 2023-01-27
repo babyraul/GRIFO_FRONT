@@ -43,7 +43,7 @@ export default class FpayService {
         }
         const response = await cfetch(configuration)
         console.log({response})
-        return response ? this.getLinks(response.links) : null
+        return response
 
     }
 

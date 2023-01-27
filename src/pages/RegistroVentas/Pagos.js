@@ -533,6 +533,7 @@ class Pagos extends Component {
 
     async registrarVenta(ventaCalculada) {
         const totales = calcularTotales([...this.state.detallePreventa]);
+        console.log({state: this.state.pagos})
 
         try {
             const response = await fetch("/api/ventas/new", {
@@ -569,7 +570,8 @@ class Pagos extends Component {
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
                     descuento: ventaCalculada.Descuento,
-                    Redondeo: totales.redondeo
+                    Redondeo: totales.redondeo,
+                    pagosInfo: {...this.state.pagos},
                 }),
                 headers: {
                     Accept: "application/json",
@@ -976,6 +978,7 @@ class Pagos extends Component {
 
     onAgregarPagoFpay(data) {
         // Todo: fragmento
+        console.log({data})
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
 
@@ -986,13 +989,14 @@ class Pagos extends Component {
         }
         const pagoActual = {
             IdTipoPago,
-            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Monto: data.monto,
             Referencia: null,
             FechaPago:
                 IdTipoPago === PAGO_CREDITO
                     ? new Date(new Date().setDate(new Date().getDate()))
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+            extra_metadata: {type:"Fpay", fpayResponse: {...data.intentionFpay}},
         }
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
