@@ -23,6 +23,7 @@
 .pagos__tipo--comprobante {
   display: flex;
   margin-bottom: 10px;
+  width: 58.5%;
 }
 .pagos__tipo--comprobante--item {
   background-color: #034b2f;

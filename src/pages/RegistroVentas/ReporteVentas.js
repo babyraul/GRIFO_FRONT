@@ -1062,7 +1062,7 @@ class ReporteVentas extends Component {
                     className="d-flex justify-content-center"
                     style={{width: "40%", marginLeft: "30%"}}
                 >
-                    <span className="align-self-center">Inicio: </span>
+                    <span className="align-self-center">Desde: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaInicio}
@@ -1070,7 +1070,7 @@ class ReporteVentas extends Component {
                         className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
-                    <span className="align-self-center">Fin: </span>
+                    <span className="align-self-center">Hasta: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaFin}
@@ -1083,7 +1083,7 @@ class ReporteVentas extends Component {
                     style={{width: "100%"}}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante" style={{width: "50%"}}>
+                    <div className="pagos__tipo--comprobante" style={{width: "58.5%"}}>
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"

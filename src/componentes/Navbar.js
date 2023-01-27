@@ -118,7 +118,7 @@ const Navbar = ({menuList}) => {
                             alt="MenuHamburguesa"
                         />
                     </button>
-                    <img className="navar___log--img" src={logo} alt="LogoMFP"/>
+                    <img className="navar___log--img logo-responsive" src={logo} alt="LogoMFP"/>
                 </div>
                 <div className="navbar___content">
                     <div className="navbar___titulo">
