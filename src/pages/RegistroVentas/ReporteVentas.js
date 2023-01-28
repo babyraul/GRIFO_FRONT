@@ -1055,12 +1055,17 @@ class ReporteVentas extends Component {
         };
         return (
             <>
-                <h4 className="mt-5" align="center">
-                    Selecciona las opciones del reporte personalizado de Ventas
-                </h4>
+                <section className="ventas-fpay-section">
+                    <div className="row w-100 m-auto">
+                        <h4 className="mt-5" align="center">
+                            <div className="titulo-ventas-pay col-12 col-sm-10 np" align="center">
+                                <h4 className="ventas-fpay-titulo">Selecciona las opciones del reporte personalizado de Ventas de Fpay</h4>
+                            </div>
+                        </h4>
+                    </div>
                 <div
-                    className="d-flex justify-content-center"
-                    style={{width: "40%", marginLeft: "30%"}}
+                    className="justify-content-center contenedor-fecha-fpay"
+                    // style={{width: "40%", marginLeft: "30%"}}
                 >
                     <span className="align-self-center">Desde: </span>
                     <input
@@ -1083,14 +1088,14 @@ class ReporteVentas extends Component {
                     style={{width: "100%"}}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante" style={{width: "58.5%"}}>
+                    <div className="pagos__tipo--comprobante">
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"
                                 className={
                                     this.state.TipoReporte === "VentaRango"
-                                        ? "pagos__tipo--comprobante--item--active"
-                                        : "pagos__tipo--comprobante--item pago-comprobante-border-l"
+                                        ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                        : "pagos__tipo--comprobante--item pago-comprobante-border-l pestaña-hvr"
                                 }
                                 value={this.state.TipoReporte}
                                 onClick={() => {
@@ -1104,8 +1109,8 @@ class ReporteVentas extends Component {
                             type="button"
                             className={
                                 this.state.TipoReporte === "Cliente"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                    : "pagos__tipo--comprobante--item pestaña-hvr"
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1118,8 +1123,8 @@ class ReporteVentas extends Component {
                             type="button"
                             className={
                                 this.state.TipoReporte === "Modalidad"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                    : "pagos__tipo--comprobante--item pestaña-hvr"
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1132,8 +1137,8 @@ class ReporteVentas extends Component {
                             type="button"
                             className={
                                 this.state.TipoReporte === "Sucursal"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                    : "pagos__tipo--comprobante--item pestaña-hvr"
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1144,7 +1149,7 @@ class ReporteVentas extends Component {
                         </button>
                         <button
                             type="button"
-                            className={"pagos__tipo--comprobante--item pago-comprobante-border-r"}
+                            className={"pagos__tipo--comprobante--item pago-comprobante-border-r pestaña-hvr"}
                             onClick={() => {
                                 this.props.history.push("/registrosventas/reportes/sucursales");
                             }}
@@ -1282,7 +1287,7 @@ class ReporteVentas extends Component {
                             </>
                         )}
 
-                        <div>
+                        <div className="seccion-btn-generar">
                             <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
                                     className="btn btn-outline-primary btn-generar">
                                 Generar
@@ -1850,6 +1855,7 @@ class ReporteVentas extends Component {
                 ) : (
                     <div>Cargando Ventas</div>
                 )}
+                </section>
             </>
         );
     }
