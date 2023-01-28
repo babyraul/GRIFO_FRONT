@@ -1057,11 +1057,9 @@ class ReporteVentas extends Component {
             <>
                 <section className="ventas-fpay-section">
                     <div className="row w-100 m-auto">
-                        <h4 className="mt-5" align="center">
-                            <div className="titulo-ventas-pay col-12 col-sm-10 np" align="center">
-                                <h4 className="ventas-fpay-titulo">Selecciona las opciones del reporte personalizado de Ventas de Fpay</h4>
-                            </div>
-                        </h4>
+                        <div className="mt-5 titulo-ventas-pay col-12 np" align="center">
+                            <h4>Selecciona las opciones del reporte personalizado de Ventas</h4>
+                        </div>
                     </div>
                 <div
                     className="justify-content-center contenedor-fecha-fpay"
