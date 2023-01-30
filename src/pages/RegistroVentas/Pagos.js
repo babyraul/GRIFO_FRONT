@@ -535,10 +535,7 @@ class Pagos extends Component {
         const totales = calcularTotales([...this.state.detallePreventa]);
         console.log({state: this.state.pagos})
 
-        try {
-            const response = await fetch("/api/ventas/new", {
-                method: "POST",
-                body: JSON.stringify({
+        const body = {
                     IdCliente: this.state.preventa.IdCliente,
                     IdTipoOperacion: this.state.preventa.IdPreventa,
                     TipoTabla: "Preventas",
@@ -572,14 +569,19 @@ class Pagos extends Component {
                     descuento: ventaCalculada.Descuento,
                     Redondeo: totales.redondeo,
                     pagosInfo: {...this.state.pagos},
-                }),
+                }
+
+        try {
+            const response = await fetch("/api/ventas/new", {
+                method: "POST",
+                body: JSON.stringify(body),
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json",
                 },
             });
-
             const responseData = await response.json();
+            console.log({"body": body})
 
             const [[table_data], [header]] = responseData;
             let error = false;
