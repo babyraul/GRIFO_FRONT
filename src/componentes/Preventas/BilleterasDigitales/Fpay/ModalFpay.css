@@ -241,6 +241,10 @@
     box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
 }
 
+.pad-modalidad-pago{
+    padding-bottom: 15px;
+}
+
 .centrado{
     display: flex;
     align-items: center;

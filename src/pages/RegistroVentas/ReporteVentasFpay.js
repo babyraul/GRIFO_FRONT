@@ -1248,8 +1248,8 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Modalidad" && (
                             <>
-                                <div className="input-group seccion-sucursal centrado">
-                                    <h4 className="mr-2 no-marg">Selecciona una modalidad de pago:</h4>
+                                <div className="input-group seccion-sucursal-m centrado">
+                                    <h4 className="mr-2 no-marg pad-modalidad-pago">Selecciona una modalidad de pago:</h4>
                                     <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"
