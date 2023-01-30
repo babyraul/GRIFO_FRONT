@@ -533,8 +533,9 @@ class Pagos extends Component {
 
     async registrarVenta(ventaCalculada) {
         const totales = calcularTotales([...this.state.detallePreventa]);
-        console.log({state: this.state.pagos})
-
+        const pagos = [...this.state.Pagos]
+        console.log({state: this.state.Pagos})
+        const pagosInfo = pagos? {...pagos.map(p => p.extra_metadata)} : {}
         const body = {
                     IdCliente: this.state.preventa.IdCliente,
                     IdTipoOperacion: this.state.preventa.IdPreventa,
@@ -568,7 +569,7 @@ class Pagos extends Component {
                     TasaISC: ventaCalculada.ISC,
                     descuento: ventaCalculada.Descuento,
                     Redondeo: totales.redondeo,
-                    pagosInfo: {...this.state.pagos},
+                    pagosInfo: JSON.stringify(pagosInfo),
                 }
 
         try {
