@@ -230,7 +230,15 @@
     border: 2px solid #01a59c;
     border-radius: 15px;
     margin-bottom: 25px;
-    background-color: #01a59c3d;
+    background-color: #01a59c2e;
+}
+
+.seccion-sucursal-m{
+    padding: 20px;
+    border: gray;
+    margin-bottom: 25px !important;
+    background-color: #ffffff;
+    box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
 }
 
 .centrado{
@@ -267,6 +275,10 @@
 
 .linea-fecha-fpay{
     border-bottom: 2px solid #01A59C !important;
+}
+
+.linea-fecha-fpay:focus{
+    border-bottom: 2.5px solid #01A59C !important;
 }
 
 .ventas-fpay-logo{
@@ -370,6 +382,9 @@
         .ReactTable .-pagination{
             display: block;
         }
+        .seccion-sucursal-m{
+            display: block;
+        }
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -415,6 +430,13 @@
         }
         .ReactTable .-pagination{
             display: flex;
+        }
+        .seccion-sucursal-m{
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            margin-bottom: 0;
+            background-color: initial;
         }
     }
     @media (min-width:1281px) { 

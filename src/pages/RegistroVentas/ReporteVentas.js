@@ -1062,7 +1062,7 @@ class ReporteVentas extends Component {
                         </div>
                     </div>
                 <div
-                    className="justify-content-center contenedor-fecha-fpay"
+                    className="justify-content-center contenedor-fecha-fpay "
                     // style={{width: "40%", marginLeft: "30%"}}
                 >
                     <span className="align-self-center">Desde: </span>
