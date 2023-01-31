@@ -33,7 +33,7 @@ export default class TipoMovPicker extends React.Component {
 
     render() {
         return (
-            <div className="form-group">
+            <div className="seccion-sucursal-m">
                 <label>Tipo de movimiento</label>
                 <AsyncSelect
                     defaultOptions={true}

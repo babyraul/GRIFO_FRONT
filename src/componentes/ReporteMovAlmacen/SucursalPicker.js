@@ -93,7 +93,7 @@ export default class SucursalPicker extends React.Component {
                 </>
             )
         return (
-            <div className="form-group">
+            <div className="seccion-sucursal-m">
                 <label>{Boolean(this.props.multiple) ? 'Seleccione las sucursales' : 'Seleccione la sucursal'}</label>
                 <select className="form-control"
                         id={"SelectSucursales"} multiple={Boolean(this.props.multiple)}

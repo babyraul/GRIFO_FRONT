@@ -1213,8 +1213,8 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Cliente" && (
                             <>
-                                <div className="seccion-sucursal">
-                                    <h4>Selecciona el Cliente</h4>
+                                <div className="seccion-sucursal-m">
+                                    <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Cliente</h4>
                                     <SelectSearch
                                         name="IdCliente"
                                         value={this.state.IdCliente}
@@ -1229,8 +1229,8 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Sucursal" && (
                             <>
-                                <div className="seccion-sucursal">
-                                    <h4>Selecciona la Sucursal</h4>
+                                <div className="seccion-sucursal-m">
+                                    <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
                                     {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                         <SelectSearch
                                             name="IdSucursal"
@@ -1249,7 +1249,7 @@ class ReporteVentasFpay extends Component {
                         {OpcionFiltro === "Modalidad" && (
                             <>
                                 <div className="input-group seccion-sucursal-m centrado">
-                                    <h4 className="mr-2 no-marg pad-modalidad-pago">Selecciona una modalidad de pago:</h4>
+                                    <h4 className="mr-2 no-marg pad-15-fpay sucursal-text-color">Selecciona una modalidad de pago:</h4>
                                     <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"

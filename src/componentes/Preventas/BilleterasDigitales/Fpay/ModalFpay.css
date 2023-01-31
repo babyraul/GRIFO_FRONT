@@ -206,6 +206,9 @@
 	background-size: cover;
 	background-position: center;
 }
+.sucursal-text-color{
+    color: #35605a;
+}
 .seccion-btn-generar{
     display: flex;
     justify-content: flex-end;
@@ -241,7 +244,7 @@
     box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
 }
 
-.pad-modalidad-pago{
+.pad-15-fpay{
     padding-bottom: 15px;
 }
 
@@ -436,11 +439,11 @@
             display: flex;
         }
         .seccion-sucursal-m{
-            padding: 0;
+            /* padding: 0; */
             border: 0;
-            border-radius: 0;
-            margin-bottom: 0;
-            background-color: initial;
+            border-radius: 15px;
+            /* margin-bottom: 0; */
+            /* background-color: initial; */
         }
     }
     @media (min-width:1281px) { 
