@@ -981,6 +981,15 @@ class ReporteVentasFpay extends Component {
         }/>
     }
 
+    anularVenta(props){
+        console.log({props})
+        const infoPago = JSON.parse(props.original.pagosInfo)
+        const detailPagos = infoPago? infoPago : {}
+        console.log({infoPago})
+        const fpayInfo = detailPagos.find(i => i.type ="Fpay")
+        console.log({infoPago,detailPagos,fpayInfo})
+    }
+
     getIdSucursal() {
         if (this.state.FiltrarSucursal)
             return null;
@@ -1314,7 +1323,7 @@ class ReporteVentasFpay extends Component {
                                 columns={[
                                     {
                                         Header: "Info",
-                                        width: 90,
+                                        width: 120,
                                         Cell: props => {
                                             return (
                                                 <div>
@@ -1330,6 +1339,16 @@ class ReporteVentasFpay extends Component {
                                                         }}
                                                     >
                                                         <i className="fas fa-clone"/>
+                                                    </button>
+                                                    <button
+                                                        className="ml-1 btn btn-light"
+                                                        style={{fontSize: "1rem"}}
+                                                        onClick={e => {
+                                                            e.preventDefault()
+                                                            this.anularVenta(props)
+                                                        }}
+                                                    >
+                                                        <i className="fas fa-ban"/>
                                                     </button>
                                                 </div>
                                             )
