@@ -986,7 +986,7 @@ class ReporteVentasFpay extends Component {
         const infoPago = JSON.parse(props.original.pagosInfo)
         const detailPagos = infoPago? infoPago : {}
         console.log({infoPago})
-        const fpayInfo = detailPagos.find(i => i.type ="Fpay")
+        const fpayInfo = detailPagos.find(i => i.type =="Fpay")
         console.log({infoPago,detailPagos,fpayInfo})
     }
 

@@ -535,7 +535,7 @@ class Pagos extends Component {
         const totales = calcularTotales([...this.state.detallePreventa]);
         const pagos = [...this.state.Pagos]
         console.log({state: this.state.Pagos})
-        const pagosInfo = pagos? {...pagos.map(p => p.extra_metadata)} : {}
+        const pagosInfo = pagos? [...pagos.map(p => p.extra_metadata)].filter(e => !!e) : {}
         const body = {
                     IdCliente: this.state.preventa.IdCliente,
                     IdTipoOperacion: this.state.preventa.IdPreventa,
