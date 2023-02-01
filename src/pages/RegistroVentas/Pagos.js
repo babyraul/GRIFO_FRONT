@@ -85,6 +85,8 @@ class Pagos extends Component {
             hasPayed: false,
             hasHidden: true,
             showPrint: false,
+            IdCaja: "",
+            docSunat: "",
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -104,6 +106,7 @@ class Pagos extends Component {
         this.handleFocus = this.handleFocus.bind(this);
         this.getVale = this.getVale.bind(this);
         this.verificarTurno = this.verificarTurno.bind(this);
+        this.getInfoDocSunat = this.getInfoDocSunat.bind(this);
 
         this.updateFechaPago = this.updateFechaPago.bind(this);
         this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
@@ -164,6 +167,7 @@ class Pagos extends Component {
             this.setState({
                 isLoading: false,
                 IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
+                IdCaja: data.Turno ? data.Turno[0][0].IdCaja : null,
             });
             if (this.state.IdTurno === null) {
                 this.props.history.push(`/gestionpreventas`);
@@ -173,28 +177,37 @@ class Pagos extends Component {
         }
     };
 
+    getInfoDocSunat = async (idCaja) => {
+        const response = await fetch(`/api/puntosVenta/billeterasDigitales/pv/${idCaja}`);
+        const docBilleteras = await response.json();
+        this.setState({
+            loading: false,
+            docSunat: docBilleteras,
+        });
+    }
+
     async componentDidMount() {
         await this.verificarTurno();
         await this.consultarConfiguracioImprimeA4();
         await this.fetchCuentasBancarias();
         if (this.state.IdTurno !== null) {
             const IdPreventa = this.state.IdPreventa;
+            const IdCaja = this.state.IdCaja;
             await this.getPreventa(IdPreventa);
             await this.getDetallePreventa(IdPreventa);
-            await this.getTotales(this.state.Descuento);
+            await this.getInfoDocSunat(IdCaja)
+            this.getTotales(this.state.Descuento);
         }
     }
 
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
-                return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
             } else {
                 return 0.0;
             }
         });
 
-        let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
 
         const pagos = this.state.Pagos.length
         let acumulado = 0
@@ -289,12 +302,12 @@ class Pagos extends Component {
 
         const pagos = this.state.Pagos.length
         let acumulado = 0
-        if (pagos > 1) {
-            acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
+        if(pagos > 1){
+            acumulado = this.state.Pagos.reduce((a,b) => Number(a.Monto) + Number(b.Monto))
         }
         const pagoActual = {
             IdTipoPago,
-            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Monto: acumulado == this.state.Total? 0 :this.state.Total - this.state.TotalPagado,
             Referencia: null,
             FechaPago:
                 IdTipoPago === PAGO_CREDITO
@@ -302,11 +315,6 @@ class Pagos extends Component {
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
         }
-
-        this.setState({
-            PagoEfectivoUnico: pagoEfectivoUnico,
-            Pagos: [
-                ...this.state.Pagos, pagoActual,
             ],
         });
     }
@@ -361,7 +369,6 @@ class Pagos extends Component {
             Pagos: Pagos,
         });
         await this.setTotalPagado(this.state.Pagos);
-        console.log({state: this.state})
         await this.getVuelto();
     }
 
@@ -447,7 +454,6 @@ class Pagos extends Component {
 
     async handlePagar() {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa);
-        console.log({detalle: this.state.detallePreventa})
         let tipoDoc = this.state.TipoComprobante;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
@@ -521,11 +527,10 @@ class Pagos extends Component {
 
     async registrarVenta(ventaCalculada) {
         const totales = calcularTotales([...this.state.detallePreventa]);
-
-        try {
-            const response = await fetch("/api/ventas/new", {
-                method: "POST",
-                body: JSON.stringify({
+        const pagos = [...this.state.Pagos]
+        console.log({state: this.state.Pagos})
+        const pagosInfo = pagos? [...pagos.map(p => p.extra_metadata)].filter(e => !!e) : {}
+        const body = {
                     IdCliente: this.state.preventa.IdCliente,
                     IdTipoOperacion: this.state.preventa.IdPreventa,
                     TipoTabla: "Preventas",
@@ -557,15 +562,21 @@ class Pagos extends Component {
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
                     descuento: ventaCalculada.Descuento,
-                    Redondeo: totales.redondeo
-                }),
+                    Redondeo: totales.redondeo,
+                    pagosInfo: JSON.stringify(pagosInfo),
+                }
+
+        try {
+            const response = await fetch("/api/ventas/new", {
+                method: "POST",
+                body: JSON.stringify(body),
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json",
                 },
             });
-
             const responseData = await response.json();
+            console.log({"body": body})
 
             const [[table_data], [header]] = responseData;
             let error = false;
@@ -786,7 +797,6 @@ class Pagos extends Component {
                 pago.descuento
             ];
         });
-        console.log({DetallesPagos})
         if (this.state.TipoComprobante !== VALE) {
             fetch("/api/pagos/new", {
                 method: "POST",
@@ -965,9 +975,9 @@ class Pagos extends Component {
 
     onAgregarPagoFpay(data) {
         // Todo: fragmento
+        console.log({data})
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
-        console.log({data})
 
         const pagos = this.state.Pagos.length
         let acumulado = 0
@@ -976,13 +986,14 @@ class Pagos extends Component {
         }
         const pagoActual = {
             IdTipoPago,
-            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Monto: data.monto,
             Referencia: null,
             FechaPago:
                 IdTipoPago === PAGO_CREDITO
                     ? new Date(new Date().setDate(new Date().getDate()))
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+            extra_metadata: {type:"Fpay", fpayResponse: {...data.intentionFpay}},
         }
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
@@ -1059,6 +1070,7 @@ class Pagos extends Component {
                             montoActual={this.state.TotalPagado}
                             productos={this.state.detallePreventa}
                             onAgregarPagoFpay={this.onAgregarPagoFpay}
+                            docInfo={this.state.docSunat}
                         />
                     </div>
                 </ModalFpay2>

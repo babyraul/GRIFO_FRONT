@@ -191,3 +191,55 @@
     color: #ff253a;
     border: 2px solid #ff253a;
 }
+
+/* Reporte Ventas de Fpay */
+.btn-generar{
+    background-color: #01A59C;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #01A59C;
+}
+
+.btn-generar:hover{
+    background-color: white;
+    color: #01A59C;
+    border: 2px solid #01A59C;
+}
+
+.seccion-sucursal{
+    padding: 20px;
+    border: 2px solid #01a59c;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    background-color: #01a59c3d;
+}
+
+.select-search-box__options{
+    padding-left: 0px;
+}
+
+/* botones atras y adelante del carrusel */
+.carousel-control-prev-icon:after {
+    content: '◄';
+    font-size: 50px;
+    color: #01A59C;
+}
+
+.carousel-control-next-icon:after {
+    content: '►';
+    font-size: 50px;
+    color: #01A59C;
+}
+
+.monto-pagado{
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+}
+

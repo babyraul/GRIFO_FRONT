@@ -1,6 +1,6 @@
 import React from 'react';
 import FpayLogo from "../../../../pages/RegistroVentas/images/fpy.jpeg"
-import FpayQR from "../../../../pages/RegistroVentas/images/qr_fpay.png"
+import FpayQR from "../../../../pages/RegistroVentas/images/loader.gif"
 import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
@@ -17,7 +17,7 @@ const INICIO_TIMER = '00:00'
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
-        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose} = this.props;
+        const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose, docInfo} = this.props;
         this.state = {
             monto: pagoUnico - montoActual,
             productos: productos,
@@ -30,7 +30,10 @@ export class ModalFpay extends React.Component {
             gifTimer: "",
             deshabilitarBoton: false,
             deshabilitarProcesarPago: true,
-            deshabilitarBotonActivar: false
+            deshabilitarBotonActivar: false,
+            qr: FpayQR,
+            infoFpay: this.searchFpayInfo(docInfo),
+            intentionFpay: {},
         }
         this.productos = productos
         this.total = pagoUnico
@@ -38,6 +41,7 @@ export class ModalFpay extends React.Component {
         this.fpayService = new FpayService();
         this.qr = ""
         this.links = {}
+        this.fpayIntention = {}
         this.merchantId = this.generateQuickGuid()
         this.changeValue = this.changeValue.bind(this);
         this.toggleMontoManual = this.toggleMontoManual.bind(this);
@@ -45,6 +49,18 @@ export class ModalFpay extends React.Component {
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
         this.cerrarBoton = this.cerrarBoton.bind(this)
         this.anularPago = this.anularPago.bind(this)
+        this.searchFpayInfo = this.searchFpayInfo.bind(this)
+    }
+
+    searchFpayInfo(data){
+        const billeterasInfo = data? data.docBilleteras : {}
+        const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
+        console.log(fpayInfo)
+        if(fpayInfo){
+          return fpayInfo.metadata
+        }
+        this.cerrarModal()
+        return {}
     }
 
     generateQuickGuid() {
@@ -71,6 +87,12 @@ export class ModalFpay extends React.Component {
     async componentWillMount() {
         const response = await this.fpayService.authToken()
         this.setState({token: response})
+        console.log({stateFpay: this.state.infoFpay})
+        let infoFpay = {... JSON.parse(this.state.infoFpay)}
+        infoFpay = infoFpay[0]
+        // infoFpay.link = "https://sunat-ose.mifacturaperu.com/datos/20607074578/Img/logo_20607074578.png"
+        // const fpayQR = await this.fpayService.getImage(infoFpay.link)
+        this.setState({qr: infoFpay.link})
     }
 
     changeValue(e) {
@@ -95,9 +117,12 @@ export class ModalFpay extends React.Component {
         this.setState({gifTimer: FpayClock})
         this.setState({deshabilitarBoton: true})
         this.setState({deshabilitarBotonActivar: true})
-        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId}
-        console.log({detail})
-        this.links = await this.fpayService.intentionPay(this.state.token, detail)
+        let infoFpay = {... JSON.parse(this.state.infoFpay)}
+        infoFpay = infoFpay[0]
+        const detail = {items: this.state.productos, total: this.state.monto, merchantId: this.merchantId, infoPay: infoFpay}
+        const intentionFpay = await this.fpayService.intentionPay(this.state.token, detail)
+        this.setState({intentionFpay: intentionFpay})
+        this.links = intentionFpay? this.fpayService.getLinks(intentionFpay.links) : null
         if (!this.links) {
             this.cerrarModal()
             return;
@@ -121,11 +146,9 @@ export class ModalFpay extends React.Component {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
             this.setState({status: status})
         }
-        console.log({"estado": this.state.status})
         if (this.state.status == "paid") {
-            console.log({"estado": this.state.status})
-            console.log("PAGADO")
             this.setState({deshabilitarProcesarPago: false})
+            return
         }
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
@@ -138,13 +161,12 @@ export class ModalFpay extends React.Component {
         }
         this.setState({status: true})
         this.setState({gifTimer: ""})
-        console.log({"estado": this.state.status})
         this.cerrarModal()
         return this.setState({timer: INICIO_TIMER})
     }
 
     async anularPago() {
-        const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
+        const refused = await this.fpayService.reversedlIntetionPay(this.state.token, this.merchantId)
     }
 
     render() {
@@ -187,7 +209,7 @@ export class ModalFpay extends React.Component {
                                         // </div>
                                         <div
                                             className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center">
-                                            <img className={"qr-fpay-metodo-pago"} src={FpayQR}/>
+                                            <img className={"qr-fpay-metodo-pago"} src={this.state.qr}/>
                                         </div>
                                     )
                                 }
@@ -207,22 +229,36 @@ export class ModalFpay extends React.Component {
                     </div>
                     <div className="row no-flex">
                         <div className="d-flex justify-content-around w-100 col-8">
-                            <div
-                                className="justify-content-center align-items-center align-content-center w-100 timer-content">
-                                <div className='end-time-text'>
-                                    <p>Tiene 60 segundos para escanear el codigo QR luego de activar el pago</p>
-                                </div>
-                                <div className="d-flex justify-content-center align-items-center align-content-center">
-                                    <img src={this.state.gifTimer} alt=""></img>
+                        {this.state.status == "paid" ? (
+                                        <div
+                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                            <div>
+                                                <label className="title-end-time mx-1 monto-pagado">Su monto ha sido pagado</label>
+                                            </div>
+                                        </div>
+                                    ) :
+                                    (
+                                    <div
+                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                        <div className='end-time-text'>
+                                            <p>Tiene 60 segundos para escanear el codigo QR luego de activar el pago</p>
+                                        </div>
+                                        <div className="d-flex justify-content-center align-items-center align-content-center">
+                                            <img src={this.state.gifTimer} alt=""></img>
 
-                                    <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
-                                    <label className="title-time">{this.state.timer}</label>
-                                </div>
-                            </div>
+                                            <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
+                                            <label className="title-time">{this.state.timer}</label>
+                                        </div>
+                                    </div>
+                                    )
+                                }
+                            
                         </div>
                         <div className="row no-flex inline">
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button onClick={this.onAgregarPagoFpay} disabled={this.state.deshabilitarProcesarPago}
+                                <button
+                                    onClick={this.onAgregarPagoFpay}
+                                    //disabled={this.state.deshabilitarProcesarPago}
                                         className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
                             </div>
