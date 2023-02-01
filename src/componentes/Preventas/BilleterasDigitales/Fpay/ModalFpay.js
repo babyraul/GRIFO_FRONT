@@ -166,7 +166,7 @@ export class ModalFpay extends React.Component {
     }
 
     async anularPago() {
-        const refused = await this.fpayService.cancelIntetionPay(this.state.token, this.merchantId)
+        const refused = await this.fpayService.reversedlIntetionPay(this.state.token, this.merchantId)
     }
 
     render() {

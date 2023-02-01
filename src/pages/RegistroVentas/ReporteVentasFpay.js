@@ -10,6 +10,7 @@ import ReactExport from "react-data-export";
 import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
 import {decimalAdjust, ESTADO_CE} from "../../Global";
+import FpayService from "../../services/FpayService";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -39,9 +40,10 @@ class ReporteVentasFpay extends Component {
             FiltrarSucursal: false,
             user: {},
             totalAceptados: 0,
-            totalAnulados: 0
+            totalAnulados: 0,
+            tokenFpay: ""
         };
-
+        this.fpayService = new FpayService();
         this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
         this.getReporteTotalVentas = this.getReporteTotalVentas.bind(this);
         this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(this);
@@ -63,6 +65,11 @@ class ReporteVentasFpay extends Component {
         this.ValidarRol = this.ValidarRol.bind(this);
         this.DatosUser = this.DatosUser.bind(this);
         this.onSearchVentas = this.onSearchVentas.bind(this);
+    }
+
+    async componentWillMount() {
+        const response = await this.fpayService.authToken()
+        this.setState({tokenFpay: response})
     }
 
     componentDidMount() {
@@ -981,13 +988,13 @@ class ReporteVentasFpay extends Component {
         }/>
     }
 
-    anularVenta(props){
-        console.log({props})
+    anularVenta(props) {
         const infoPago = JSON.parse(props.original.pagosInfo)
-        const detailPagos = infoPago? infoPago : {}
-        console.log({infoPago})
-        const fpayInfo = detailPagos.find(i => i.type =="Fpay")
-        console.log({infoPago,detailPagos,fpayInfo})
+        const detailPagos = infoPago ? infoPago : {}
+        const fpayInfo = detailPagos.find(i => i.type == "Fpay")
+        const responseData = fpayInfo.fpayResponse
+        console.log({infoPago, detailPagos, fpayInfo, responseData})
+        this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
     }
 
     getIdSucursal() {
