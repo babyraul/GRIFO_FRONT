@@ -1090,7 +1090,7 @@ class ReporteVentasFpay extends Component {
                     style={{ width: "100%" }}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante">
+                    <div className=" pagos-comprobante">
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"
@@ -1165,23 +1165,25 @@ class ReporteVentasFpay extends Component {
                     <div className="container mt-5">
                         {Reporte.length > 0 && (
                             <>
-                                <div className="d-flex justify-content-between seccion-sucursal">
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Pagado: {ReporteTotalPagado}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Redondeos: {ReporteTotalRedondeo}
-                                    </h4>
+                                <div className="justify-content-between seccion-sucursal-m no-marg">
+                                        <div className="row mb-2">
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Pagado: {ReporteTotalPagado}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Redondeos: {ReporteTotalRedondeo}
+                                            </h4>
+                                        </div>
 
                                     {!this.state.isLoading && <div className="align-self-center mb-2">
                                         <button

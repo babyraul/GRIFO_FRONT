@@ -371,7 +371,7 @@
         .ventas-fpay-titulo{
             margin-left: 0;
         }
-        .pagos__tipo--comprobante{
+        .pagos-comprobante{
             width: 95%;
             display: block;
         }
@@ -420,7 +420,7 @@
         .ventas-fpay-titulo{
         margin-left: 21rem;
         }
-        .pagos__tipo--comprobante{
+        .pagos-comprobante{
             width: 58.5%;
             display: flex;
         }
@@ -448,4 +448,8 @@
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 
+        .pagos__tipo--comprobante{
+            width: 100%;
+            display: flex;
+        }
     }

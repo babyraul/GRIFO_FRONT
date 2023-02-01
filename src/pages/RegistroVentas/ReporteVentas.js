@@ -1086,7 +1086,7 @@ class ReporteVentas extends Component {
                     style={{width: "100%"}}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante">
+                    <div className=" pagos-comprobante">
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"

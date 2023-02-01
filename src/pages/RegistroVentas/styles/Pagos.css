@@ -339,3 +339,7 @@
 #gestionPreventas{
   margin-top:20px;
 }
+
+.no-visible{
+  visibility: hidden;
+}

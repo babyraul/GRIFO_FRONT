@@ -109,13 +109,26 @@ const DetallePagoUI = props => {
                                 />
                             </div>
                         )}
-                        <button
-                            type="button"
-                            className="boton__outline-pequeno--r"
-                            onClick={props.handleRemovePago}
-                        >
-                            {<i className="fas fa-trash-alt"/>}
-                        </button>
+  
+                        {props.IdTipoPago === FPAY ? (
+                            <div className="invisible">
+                                <button
+                                type="button"
+                                className="boton__outline-pequeno--r"
+                                onClick={props.handleRemovePago}
+                            >
+                                {<i className="fas fa-trash-alt" />}
+                            </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                className="boton__outline-pequeno--r"
+                                onClick={props.handleRemovePago}
+                            >
+                                {<i className="fas fa-trash-alt" />}
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
