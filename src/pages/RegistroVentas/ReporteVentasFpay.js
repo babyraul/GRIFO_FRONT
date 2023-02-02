@@ -10,8 +10,6 @@ import ReactExport from "react-data-export";
 import { Redirect } from "react-router-dom";
 import { decimalAdjust, ESTADO_CE } from "../../Global";
 import logoFpay from "../../componentes/Preventas/BilleterasDigitales/Fpay/fpaylogo.png";
-import {Redirect} from "react-router-dom";
-import {decimalAdjust, ESTADO_CE} from "../../Global";
 import FpayService from "../../services/FpayService";
 
 const ExcelFile = ReactExport.ExcelFile;
