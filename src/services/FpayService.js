@@ -2,6 +2,7 @@ import {cfetch} from "../helpers/wrappers";
 import {decimalAdjust} from "../Global";
 import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
+
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
 //
@@ -43,7 +44,7 @@ export default class FpayService {
         }
         const response = await cfetch(configuration)
         console.log({response})
-        return response ? this.getLinks(response.links) : null
+        return response
 
     }
 
@@ -61,20 +62,12 @@ export default class FpayService {
         return qr
     }
 
-    // async getImage(url) {
-    //     const configuration = {
-    //         method: "GET"
-    //     }
-    //     return await fetch(url, configuration).then((response) => response.text())
-    //
-    // }
-
     async getImage(url) {
         try {
             const configuration = {
                 method: "GET"
             }
-            const response = await fetch(url,configuration)
+            const response = await fetch(url, configuration)
             // const blob = response.blob()
             // console.log({"bloblurl": URL.createObjectURL(blob)})
             // return URL.createObjectURL(blob)
@@ -100,7 +93,7 @@ export default class FpayService {
         return response ? response.state : ""
     }
 
-    async cancelIntetionPay(token, merchantId) {
+    async reversedlIntetionPay(token, merchantId) {
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -108,8 +101,25 @@ export default class FpayService {
                 "fp-flow-country": "pe",
             },
             url: "https://psp-qa.fpayapp.com/checkout/payments",
-            body: JSON.stringify(this.refusedBodyBuilder(merchantId)),
+            body: JSON.stringify(this.reversedBodyBuilder(merchantId)),
             method: "PUT"
+        }
+        const response = await cfetch(configuration)
+    }
+
+    async refundIntentionPay(token, detail) {
+        const {transaction, links} = detail
+        const listLinks = this.getLinks(links)
+        const url = listLinks.refund_method.href
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: url,
+            body: JSON.stringify(this.refusedBodyBuilder(transaction)),
+            method: "POST"
         }
         const response = await cfetch(configuration)
     }
@@ -134,17 +144,17 @@ export default class FpayService {
 
             transaction: {
                 merchant_unique_id: detail.merchantId,
-                purchase_order: "1234567890",
+                purchase_order: "1234567890", // envio orden, debe incrementarse
                 description: "Compra Falabella Ahumada",
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name: "Falabella Ahumada",
+                merchant_fantasy_name: "Falabella Ahumada",// nombre de negocio
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
                 terminal_id: detail.infoPay.terminal_id,
                 store_id: detail.infoPay.store_id,
                 channel: "WEB",
                 on_behalf_of: "12345678",
-                invoice_number: "15607881042363421",
+                invoice_number: "15607881042363421", // 01 fecha transanccion, y hora con segundos + codigo anexo
                 item_list: {
                     shipping_method: "DIGITAL",
                     items: itemsArray,
@@ -178,11 +188,22 @@ export default class FpayService {
         return PAY_BODY
     }
 
-    refusedBodyBuilder(id) {
+    reversedBodyBuilder(id) {
         const REFUSED_BODY = {
             "transaction": {
                 "merchant_unique_id": id
             }
+        }
+        return REFUSED_BODY
+    }
+
+    refusedBodyBuilder(transaction) {
+        console.log({transaction})
+        const REFUSED_BODY = {
+            "refunded_amount": transaction.amount.total,
+            "refund_merchant_unique_id": transaction.merchant_unique_id,
+            "operation_type": transaction.invoice_type,
+            "items": transaction.item_list.items
         }
         return REFUSED_BODY
     }

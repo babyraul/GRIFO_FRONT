@@ -204,15 +204,15 @@ class Pagos extends Component {
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
-                return Number.isNaN(pago.Monto)? Number(pago.Monto) : pago.Monto;
+                return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
             } else {
                 return 0.0;
             }
         });
 
-        let reducer_pagos = (totalpagos, pagado) =>  Number(totalpagos) + Number(pagado);
 
         const pagos = this.state.Pagos.length
+        let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
         let acumulado = 0
         if (pagos > 1) {
             acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
@@ -220,6 +220,8 @@ class Pagos extends Component {
         await this.setState({
             TotalPagado: pagado.reduce(reducer_pagos, 0),
         });
+
+
     }
 
     async getVuelto() {
@@ -318,10 +320,11 @@ class Pagos extends Component {
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
         }
+
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
             Pagos: [
-                ...this.state.Pagos, pagoActual
+                ...this.state.Pagos, pagoActual,
             ],
         });
     }
@@ -534,11 +537,10 @@ class Pagos extends Component {
 
     async registrarVenta(ventaCalculada) {
         const totales = calcularTotales([...this.state.detallePreventa]);
-
-        try {
-            const response = await fetch("/api/ventas/new", {
-                method: "POST",
-                body: JSON.stringify({
+        const pagos = [...this.state.Pagos]
+        console.log({state: this.state.Pagos})
+        const pagosInfo = pagos? [...pagos.map(p => p.extra_metadata)].filter(e => !!e) : {}
+        const body = {
                     IdCliente: this.state.preventa.IdCliente,
                     IdTipoOperacion: this.state.preventa.IdPreventa,
                     TipoTabla: "Preventas",
@@ -570,15 +572,21 @@ class Pagos extends Component {
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
                     descuento: ventaCalculada.Descuento,
-                    Redondeo: totales.redondeo
-                }),
+                    Redondeo: totales.redondeo,
+                    pagosInfo: JSON.stringify(pagosInfo),
+                }
+
+        try {
+            const response = await fetch("/api/ventas/new", {
+                method: "POST",
+                body: JSON.stringify(body),
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json",
                 },
             });
-
             const responseData = await response.json();
+            console.log({"body": body})
 
             const [[table_data], [header]] = responseData;
             let error = false;
@@ -977,6 +985,7 @@ class Pagos extends Component {
 
     onAgregarPagoFpay(data) {
         // Todo: fragmento
+        console.log({data})
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
 
@@ -987,13 +996,14 @@ class Pagos extends Component {
         }
         const pagoActual = {
             IdTipoPago,
-            Monto: acumulado == this.state.Total ? 0 : this.state.Total - this.state.TotalPagado,
+            Monto: data.monto,
             Referencia: null,
             FechaPago:
                 IdTipoPago === PAGO_CREDITO
                     ? new Date(new Date().setDate(new Date().getDate()))
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+            extra_metadata: {type:"Fpay", fpayResponse: {...data.intentionFpay}},
         }
         this.setState({
             PagoEfectivoUnico: pagoEfectivoUnico,
