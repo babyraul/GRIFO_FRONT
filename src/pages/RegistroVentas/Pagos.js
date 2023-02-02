@@ -315,8 +315,6 @@ class Pagos extends Component {
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
         }
-            ],
-        });
     }
 
     async updateFechaPago(Index, date) {
