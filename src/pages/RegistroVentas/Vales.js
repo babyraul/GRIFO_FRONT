@@ -268,45 +268,36 @@ class Vales extends Component {
 
         return (
             <section className="ventas-fpay-section">
+                <div className="pt-5">
+                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                        <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                        <input
+                            type="date"
+                            onChange={this.onChangeFechaInicioHandler}
+                            value={this.state.fechaInicio}
+                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            style={styleCalendar}
+                        />
+                        <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                        <input
+                            type="date"
+                            onChange={this.onChangeFechaFinHandler}
+                            value={this.state.fechaFin}
+                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            style={styleCalendar}
+                        />
+                    </div>
+                </div>
                 <div className="container pt-3">
-                    <div className="row">
+                    
 
-                        <div className="col-sm-auto">
-                            <span className="align-self-center">Inicio: </span>
-                        </div>
-
-                        <div className="col-sm">
-                            <input
-                                type="date"
-                                onChange={this.onChangeFechaInicioHandler}
-                                value={this.state.fechaInicio}
-                                className="input__linea mr-1 mt-3 mb-3"
-                                style={styleCalendar}
-                            />
-                        </div>
-
-                        <div className="col-sm-auto">
-                            <span className="align-self-center">Fin: </span>
-                        </div>
-
-                        <div className="col-sm">
-                            <input
-                                type="date"
-                                onChange={this.onChangeFechaFinHandler}
-                                value={this.state.fechaFin}
-                                className="input__linea mr-1 mt-3 mb-3"
-                                style={styleCalendar}
-                            />
-                        </div>
-
-                        <div className="col-sm">
+                    <div className="col-sm">
                             <a href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</a>
                         </div>
 
-                    </div>
                     <div className="row">
                         <div className="col-sm-auto">
                             Cliente
