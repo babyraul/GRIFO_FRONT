@@ -203,6 +203,7 @@ class Pagos extends Component {
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
+                return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
             } else {
                 return 0.0;
             }
@@ -210,6 +211,7 @@ class Pagos extends Component {
 
 
         const pagos = this.state.Pagos.length
+        let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
         let acumulado = 0
         if (pagos > 1) {
             acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
@@ -217,6 +219,8 @@ class Pagos extends Component {
         await this.setState({
             TotalPagado: pagado.reduce(reducer_pagos, 0),
         });
+
+
     }
 
     async getVuelto() {
@@ -315,6 +319,13 @@ class Pagos extends Component {
                     : new Date(new Date().setDate(new Date().getDate())),
             PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
         }
+
+        this.setState({
+            PagoEfectivoUnico: pagoEfectivoUnico,
+            Pagos: [
+                ...this.state.Pagos, pagoActual,
+            ],
+        });
     }
 
     async updateFechaPago(Index, date) {
