@@ -267,8 +267,8 @@ class Vales extends Component {
         };
 
         return (
-            <div>
-                <div className="container mt-3">
+            <section className="ventas-fpay-section">
+                <div className="container pt-3">
                     <div className="row">
 
                         <div className="col-sm-auto">
@@ -356,7 +356,7 @@ class Vales extends Component {
                     reCalculateVales={this.reCalculateVales}
                 />}
 
-            </div>
+            </section>
         );
     }
 }

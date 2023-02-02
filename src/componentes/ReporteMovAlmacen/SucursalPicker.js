@@ -76,19 +76,21 @@ export default class SucursalPicker extends React.Component {
         if (this.props.colStyle)
             return (
                 <>
-                    <div className="col-sm-auto">
-                        {Boolean(this.props.multiple) ? 'Seleccione las sucursales' : 'Seleccione la sucursal'}
-                    </div>
-                    <div className="col-sm">
-                        <select className="form-control"
+                    <div className="row seccion-sucursal-m no-marg">
+                        <div className="col-sm-auto">
+                            {Boolean(this.props.multiple) ? 'Seleccione las sucursales' : 'Seleccione la sucursal'}
+                        </div>
+                        <div className="col-sm">
+                            <select className="form-control"
                                 id={"SelectSucursales"} multiple={Boolean(this.props.multiple)}
                                 disabled={this.state.isLoading}
                                 onChange={this.onSelectSucursal}>
-                            {showDefaultOpt ? <option key={`opt_none`} value="">Seleccionar</option> : null}
-                            {this.state.sucursales.map(s => <option selected={selectAll} key={`opt_${s.IdSucursal}`}
-                                                                    value={s.IdSucursal}>{s.Nombre}</option>
-                            )}
-                        </select>
+                                {showDefaultOpt ? <option key={`opt_none`} value="">Seleccionar</option> : null}
+                                {this.state.sucursales.map(s => <option selected={selectAll} key={`opt_${s.IdSucursal}`}
+                                    value={s.IdSucursal}>{s.Nombre}</option>
+                                )}
+                            </select>
+                        </div>
                     </div>
                 </>
             )

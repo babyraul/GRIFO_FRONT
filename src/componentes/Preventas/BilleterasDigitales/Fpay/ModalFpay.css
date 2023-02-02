@@ -171,6 +171,11 @@
     flex-wrap: initial !important;
 }
 
+.no-pad{
+    padding-right: 0px !important;
+    padding-left: 0px !important;
+}
+
 .inline{
     display: inline-block;
     margin-left: 15px;
@@ -351,6 +356,8 @@
     width: 100%;
 }
 
+/*Movimiento almacen*/
+
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -392,6 +399,18 @@
         .seccion-sucursal-m{
             display: block;
         }
+
+        /*cliente modal inicio*/
+        .Modal__container {
+            width: 95%;
+          }
+        /*cliente modal fin*/
+
+        /*Movimiento almacen inicio*/
+        .botones-proveedor{
+            margin-top: 0rem;
+        }
+        /*Movimiento almacen fin*/
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -445,6 +464,18 @@
             /* margin-bottom: 0; */
             /* background-color: initial; */
         }
+
+        /*cliente modal inicio*/
+        .Modal__container {
+            width: auto;
+          }
+        /*cliente modal fin*/
+
+        /*Movimiento almacen inicio*/
+        .botones-proveedor{
+            margin-top: 2rem;
+        }
+        /*Movimiento almacen fin*/
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 

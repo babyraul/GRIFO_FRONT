@@ -107,121 +107,7 @@ class MovimientoAlmacenForm extends React.Component {
                             id="pills-proveedor" role="tabpanel"
                             aria-labelledby="pills-proveedor-tab">
 
-                            <div className="form-row">
-                                <div className="form-group col-md-2">
-                                    <label htmlFor="FechaMovimiento">Fecha Movimiento</label>
-                                    <input type="date"
-                                           value={moment(this.props.form.FechaMovimiento).format("YYYY-MM-DD")}
-                                           className="form-control"
-                                           onChange={this.props.handleChangeFechaMovimiento}/>
-                                </div>
-                                <div className="form-group col-md-2">
-                                    <label htmlFor="IdTipoMovimientoAlmacen">Tipo Movimiento</label>
-                                    <select className="selectpicker form-control"
-                                            id="IdTipoMovimientoAlmacen"
-                                            value={this.props.form.IdTipoMovimientoAlmacen}
-                                            onChange={this.props.handleChangeTipoMovimiento}
-                                    >
-                                        {this.props.dataTipoMovimiento.map(item => {
-                                            return (
-                                                <option key={item.IdTipoMovimientoAlmacen}
-                                                        value={item.IdTipoMovimientoAlmacen}
-                                                        title={item.Tipo}>{item.DescripcionCorta}</option>
-                                            )
-                                        })}
-                                    </select>
-                                </div>
-                                <div className="form-group col-md-4">
-
-
-                                    <label htmlFor="IdTipoDocumentoSunat">Documento Asociado</label>
-                                    <select className="selectpicker form-control"
-                                            id="IdTipoDocumentoSunat"
-                                            value={this.props.form.IdTipoDocumentoSunat || ""}
-                                            onChange={this.props.handleChangeTipoDocumentoSunat}
-                                    >
-                                        {this.props.dataTipoDocumentoSunat.map(item => {
-                                            return (
-                                                <option width="20px" key={item.IdTipoDocumentoSunat}
-                                                        value={item.IdTipoDocumentoSunat}
-                                                        title={item.Descripcion}>{`0${item.Codigo} ${item.Descripcion}`}</option>
-                                            )
-                                        })}
-                                    </select>
-
-
-                                </div>
-
-                                <div className="form-group col-md-2">
-                                    <label htmlFor="NroSerie">Serie</label>
-                                    <input name="nroSerie"
-                                           id="NroSerie"
-                                           className="form-control"
-                                           onChange={this.props.handleChangeForm}
-                                           type="text"
-                                           min="1"
-                                           disabled={tipoDoc ? tipoDoc.canEditSerie : true}
-                                           value={dataSerie.serie}
-                                    />
-                                </div>
-
-                                <div className="form-group col-md-2">
-                                    <label htmlFor="NroDocumentoSunat"> Nro Documento</label>
-                                    <input name="NroDocumentoSunat"
-                                           id="NroDocumentoSunat"
-                                           className="form-control"
-                                           onChange={this.props.handleChangeForm}
-                                           type="text"
-                                           disabled={tipoDoc ? tipoDoc.canEditSerie : true}
-                                           value={dataSerie.num}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="form-row">
-
-                                <div className="form-group col-md-2">
-                                    <label htmlFor="tipoCambio">Tipo de cambio</label>
-                                    <input name="tipoCambio"
-                                           id="tipoCambio"
-                                           className="form-control"
-                                           onClick={e => e.target.select()}
-                                           onChange={this.props.handleChangeTipoCambio}
-                                           type="text"
-                                           value={this.props.form.tipoCambio}
-                                    />
-                                </div>
-
-                                {
-                                    this.props.form.EsCompraLocal ?
-                                        <div className="input-group col-md-3">
-                                            <label> Nro Orden Compra</label>
-                                            <div className="input-group">
-                                                <input name="NroDocumentoSunat"
-                                                       className="form-control"
-                                                       onChange={this.props.handleChangeForm}
-                                                       type="text"
-                                                       value={this.props.form.NroOrdenCompra || ""}
-                                                       disabled
-                                                />
-                                                <div className="form-group-append mb-3">
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-secondary "
-                                                        onClick={this.handleOpenModalLOC}
-                                                        title='buscar orden de compra'
-                                                    >
-                                                        <i className="fas fa-search"/>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        : null
-                                }
-
-                            </div>
-
-                            <div className="form-row">
+<div className="form-row">
                                 <div className="form-group col-md">
                                     <label htmlFor="IdTipoTransaccionAlmacen">Proveedor</label>
                                     <select className="selectpicker form-control"
@@ -251,20 +137,136 @@ class MovimientoAlmacenForm extends React.Component {
                                     <BotonAddProveedor
                                         type="button"
                                         name="BtnAddProveedor"
-                                        className="mr-2 mt-3"
+                                        className="mr-2 botones-proveedor"
                                         onClick={this.props.handleClickNuevoProveedor}
                                         title="agregar proveedor"
                                     />
                                     <BotonSearchProveedor
                                         type="button"
                                         name="BtnAddProveedor"
-                                        className="mt-3"
+                                        className="botones-proveedor"
                                         onClick={this.props.handleClickBuscarProveedor}
                                         title="buscar proveedor"
                                     />
                                 </div>
 
                             </div>
+
+                            <div className="form-row">
+                                <div className="form-group col-12">
+                                    <label htmlFor="FechaMovimiento">Fecha Movimiento</label>
+                                    <input type="date"
+                                           value={moment(this.props.form.FechaMovimiento).format("YYYY-MM-DD")}
+                                           className="form-control"
+                                           onChange={this.props.handleChangeFechaMovimiento}/>
+                                </div>
+                                <div className="form-group col-12">
+                                    <label htmlFor="IdTipoMovimientoAlmacen">Tipo Movimiento</label>
+                                    <select className="selectpicker form-control"
+                                            id="IdTipoMovimientoAlmacen"
+                                            value={this.props.form.IdTipoMovimientoAlmacen}
+                                            onChange={this.props.handleChangeTipoMovimiento}
+                                    >
+                                        {this.props.dataTipoMovimiento.map(item => {
+                                            return (
+                                                <option key={item.IdTipoMovimientoAlmacen}
+                                                        value={item.IdTipoMovimientoAlmacen}
+                                                        title={item.Tipo}>{item.DescripcionCorta}</option>
+                                            )
+                                        })}
+                                    </select>
+                                </div>
+                                <div className="form-group col-12">
+
+
+                                    <label htmlFor="IdTipoDocumentoSunat">Documento Asociado</label>
+                                    <select className="selectpicker form-control"
+                                            id="IdTipoDocumentoSunat"
+                                            value={this.props.form.IdTipoDocumentoSunat || ""}
+                                            onChange={this.props.handleChangeTipoDocumentoSunat}
+                                    >
+                                        {this.props.dataTipoDocumentoSunat.map(item => {
+                                            return (
+                                                <option width="20px" key={item.IdTipoDocumentoSunat}
+                                                        value={item.IdTipoDocumentoSunat}
+                                                        title={item.Descripcion}>{`0${item.Codigo} ${item.Descripcion}`}</option>
+                                            )
+                                        })}
+                                    </select>
+
+
+                                </div>
+
+                                <div className="form-group col-12">
+                                    <label htmlFor="NroSerie">Serie</label>
+                                    <input name="nroSerie"
+                                           id="NroSerie"
+                                           className="form-control"
+                                           onChange={this.props.handleChangeForm}
+                                           type="text"
+                                           min="1"
+                                           disabled={tipoDoc ? tipoDoc.canEditSerie : true}
+                                           value={dataSerie.serie}
+                                    />
+                                </div>
+
+                                <div className="form-group col-12">
+                                    <label htmlFor="NroDocumentoSunat"> Nro Documento</label>
+                                    <input name="NroDocumentoSunat"
+                                           id="NroDocumentoSunat"
+                                           className="form-control"
+                                           onChange={this.props.handleChangeForm}
+                                           type="text"
+                                           disabled={tipoDoc ? tipoDoc.canEditSerie : true}
+                                           value={dataSerie.num}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+
+                                <div className="form-group col-12">
+                                    <label htmlFor="tipoCambio">Tipo de cambio</label>
+                                    <input name="tipoCambio"
+                                           id="tipoCambio"
+                                           className="form-control"
+                                           onClick={e => e.target.select()}
+                                           onChange={this.props.handleChangeTipoCambio}
+                                           type="text"
+                                           value={this.props.form.tipoCambio}
+                                    />
+                                </div>
+
+                                {
+                                    this.props.form.EsCompraLocal ?
+                                        <div className="input-group col-12">
+                                            <label> Nro Orden Compra</label>
+                                            <div className="input-group">
+                                                <input name="NroDocumentoSunat"
+                                                       className="form-control"
+                                                       onChange={this.props.handleChangeForm}
+                                                       type="text"
+                                                       value={this.props.form.NroOrdenCompra || ""}
+                                                       disabled
+                                                />
+                                                <div className="form-group-append mb-3">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-secondary "
+                                                        onClick={this.handleOpenModalLOC}
+                                                        title='buscar orden de compra'
+                                                    >
+                                                        <i className="fas fa-search"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        : null
+                                }
+
+                            </div>
+
+                            
 
                             <div className="form-row">
                                 <div className="col">

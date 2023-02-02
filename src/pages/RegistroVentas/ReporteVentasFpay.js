@@ -1185,7 +1185,7 @@ class ReporteVentasFpay extends Component {
                                             </h4>
                                         </div>
 
-                                    {!this.state.isLoading && <div className="align-self-center mb-2">
+                                    {!this.state.isLoading && <div className="align-self-center mb-2 seccion-btn-generar">
                                         <button
                                             className="boton__Rojo"
                                             onClick={() => this.handleSavePDF(Reporte)}

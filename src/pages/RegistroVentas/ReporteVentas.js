@@ -1062,10 +1062,10 @@ class ReporteVentas extends Component {
                         </div>
                     </div>
                 <div
-                    className="justify-content-center contenedor-fecha-fpay "
+                    className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m"
                     // style={{width: "40%", marginLeft: "30%"}}
                 >
-                    <span className="align-self-center">Desde: </span>
+                    <span className="align-self-center letra-fecha-fpay">Desde: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaInicio}
@@ -1073,7 +1073,7 @@ class ReporteVentas extends Component {
                         className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
-                    <span className="align-self-center">Hasta: </span>
+                    <span className="align-self-center letra-fecha-fpay">Hasta: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaFin}
@@ -1161,25 +1161,27 @@ class ReporteVentas extends Component {
                     <div className="container mt-5">
                         {Reporte.length > 0 && (
                             <>
-                                <div className="d-flex justify-content-between seccion-sucursal">
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Pagado: {ReporteTotalPagado}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Redondeos: {ReporteTotalRedondeo}
-                                    </h4>
+                                <div className="justify-content-between seccion-sucursal-m no-marg">
+                                        <div className="row mb-2">
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Pagado: {ReporteTotalPagado}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Redondeos: {ReporteTotalRedondeo}
+                                            </h4>
+                                        </div>
 
-                                    {!this.state.isLoading && <div className="align-self-center mb-2">
+                                    {!this.state.isLoading && <div className="align-self-center mb-2 seccion-btn-generar">
                                         <button
                                             className="boton__Rojo"
                                             onClick={() => this.handleSavePDF(Reporte)}
@@ -1209,8 +1211,8 @@ class ReporteVentas extends Component {
                         )}
                         {OpcionFiltro === "Cliente" && (
                             <>
-                                <div className="seccion-sucursal">
-                                    <h4>Selecciona el Cliente</h4>
+                                <div className="seccion-sucursal-m">
+                                    <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Cliente</h4>
                                     <SelectSearch
                                         name="IdCliente"
                                         value={this.state.IdCliente}
@@ -1225,8 +1227,8 @@ class ReporteVentas extends Component {
                         )}
                         {OpcionFiltro === "Sucursal" && (
                             <>
-                                <div className="seccion-sucursal">
-                                    <h4>Selecciona la Sucursal</h4>
+                                <div className="seccion-sucursal-m">
+                                    <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
                                     {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                         <SelectSearch
                                             name="IdSucursal"
@@ -1244,8 +1246,8 @@ class ReporteVentas extends Component {
                         )}
                         {OpcionFiltro === "Modalidad" && (
                             <>
-                                <div className="input-group seccion-sucursal centrado">
-                                    <h4 className="mr-2 no-marg">Selecciona una modalidad de pago:</h4>
+                                <div className="input-group seccion-sucursal-m centrado">
+                                    <h4 className="mr-2 no-marg sucursal-text-color pad-15-fpay">Selecciona una modalidad de pago:</h4>
                                     <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"
