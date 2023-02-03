@@ -38,6 +38,10 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 80}
                 },
                 {
+                    title: "Precio Dolar x Und",
+                    width: {wpx: 80}
+                },
+                {
                     title: "Precio Costo sin IGV",
                     width: {wpx: 120}
                 },
@@ -110,6 +114,15 @@ function getDataExportExcel(dataSet) {
                     },
                     {
                         value: row.StockDisponibleConComprobante,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.precioUnidadDolar.toLocaleString("en", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }),
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -248,8 +261,10 @@ class ProductosUI extends React.Component {
         if (prods) {
             const dataExport = getDataExportExcel(prods.productos);
             this.setState({dataProds: dataExport})
+            console.log("prods getDataExportExcel ")
         } else
             notificarError("No se ha podido extraer todos los productos.")
+            console.log("error getDataExportExcel ")
         this.setState({isLoading: false})
     }
 
@@ -371,6 +386,16 @@ class ProductosUI extends React.Component {
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {
                                                 keys: ["StockDisponibleConComprobante"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Precio Dolar x Und",
+                                        id: "precioUnidadDolar",
+                                        accessor: d => d.precioUnidadDolar,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["precioUnidadDolar"]
                                             }),
                                         filterAll: true
                                     },
