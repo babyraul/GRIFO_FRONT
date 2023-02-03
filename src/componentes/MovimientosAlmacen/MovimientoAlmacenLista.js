@@ -636,15 +636,9 @@ class MovimientoAlmacenLista extends React.Component {
                         <div className="col-12 mt-4 no-pad">
 
                             <div className="d-flex justify-content-end">
-                                <BotonAdd
-                                    title="Nuevo Movimiento"
-                                    type="button"
-                                    onClick={this.handleClickNuevo}>
-                                </BotonAdd>
-
                                 <ExcelFile
                                     element={
-                                        <button className="boton__verdeOscuro ml-3">
+                                        <button className="boton__verdeOscuro ">
                                             <i className="fas fa-file-excel"></i>
                                         </button>
                                     }
@@ -652,19 +646,27 @@ class MovimientoAlmacenLista extends React.Component {
                                 >
                                     <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen" />
                                 </ExcelFile>
+                                <BotonAdd
+                                    title="Nuevo Movimiento"
+                                    className="ml-3"
+                                    type="button"
+                                    onClick={this.handleClickNuevo}>
+                                </BotonAdd>
+
+                                <div className="ml-3">
+                                    <div className="seccion-btn-generar">
+                                        <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary btn-generar">Generar
+                                        </button>
+                                    </div>
+
+                                </div>
                             </div>
 
                         </div>
 
                     </div>
                     <div className='container'>
-                        <div className="col-12 mt-3 no-pad">
-                            <div className="seccion-btn-generar">
-                                <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary btn-generar">Generar
-                                </button>
-                            </div>
-
-                        </div>
+                        
                         <div className='col-12 mt-3 no-pad'>
                             <div className='seccion-sucursal-m'>
                                 <div className="col-sm-auto mt-1">
