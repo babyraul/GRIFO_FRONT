@@ -5,6 +5,8 @@ import ReactTable from "react-table";
 import ReactExport from "react-data-export";
 import "react-moment";
 import {decimalAdjust} from "../../Global";
+import SelectAll from "../../../src/pages/RegistroVentas/images/select-all.png"
+import Process from "../../../src/pages/RegistroVentas/images/money.png"
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -128,51 +130,96 @@ const ValesUI = props => {
         <>
             <div className="container mt-5">
                 
-                <div className="mb-3" align="right">
-                    <div className="">
+                <div className="d-flex row mb-3 seccion-sucursal-m ml-1 mr-1">
+                    {/* <div className="mb-3" align="right"> */}
+                            {/* <div className="col-sm no-pad">
+                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                                e.preventDefault()
+                                this.props.history.push("/vales/reportes/sucursales")
+                            }}>Reporte por sucursales</button>
+                        </div> */}
+                            <div className="col-3 no-pad">
+                            <a
+                                onClick={props.onSelectAllVales}
+                                className="">
+                                <img className="icon-vale" src={SelectAll} />
+                                <p className="icon-name">Seleccionar todos los pendientes</p>
+                            </a>
+                            </div>
 
-                        <button
-                            onClick={props.onSelectAllVales}
-                            className="mt-2 btn btn-outline-secondary btn-generar">
-                            Seleccionar todos los pendientes
-                        </button>
+                            <div className="col-3 no-pad">
+                            {props.hasEditPerm ? (<a
+                                onClick={props.onProcesarVales}
+                                className="">
+                                <img className="icon-vale" src={Process} />
+                                <p className="icon-name">Procesar Vales</p>
+                            </a>) : null}
+                            </div>
 
-                        {props.hasEditPerm ? (<button
-                            onClick={props.onProcesarVales}
-                            className="mt-2 ml-2 btn btn-outline-primary btn-generar">Procesar vales
-                        </button>) : null}
-
-                    </div>
-                </div>
-
-                <div className="row mb-3" align="right">
-                    <div className="col-sm">
-                    
-                        <button
-                            className="boton__Rojo mr-2"
-                            onClick={props.pdfViewer}
-                        >
-                            <i className="fas fa-file-pdf"/>
-                        </button>
-                        <ExcelFile
-                            element={
-                                <button
-                                    className="boton__verdeOscuro"
-
-                                >
-                                    <i className="fas fa-file-excel"/>
-                                </button>
-                            }
-                            filename="ReporteVales"
-                        >
-                            <ExcelSheet
-                                dataSet={dataExport}
-                                name="Vales"
+                            <div className="col-3 no-pad">
+                            <button
+                                className="boton__Rojo icon-vale"
+                                onClick={props.pdfViewer}
                             >
-                            </ExcelSheet>
-                        </ExcelFile>
-                    </div>
-                </div>
+                                <i className="fas fa-file-pdf" />
+                                <p className="icon-name">pdf</p>
+                            </button>
+                            </div>
+                            
+                            <div className="col-3 no-pad">
+                            <ExcelFile
+                                element={
+                                    <button
+                                        className="boton__verdeOscuro icon-vale"
+
+                                    >
+                                        <i className="fas fa-file-excel" />
+                                    </button>
+                                    
+                                }
+                                filename="ReporteVales"
+                                
+                            >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="Vales"
+                                >
+                                </ExcelSheet>
+                                
+                            </ExcelFile>
+                            <p className="icon-name">excel</p>
+                            </div>
+                    {/* </div> */}
+                </div>                 
+                    {/* <div className="row mb-3" align="right">
+                        <div className="col-sm">
+
+                            <button
+                                className="boton__Rojo mr-2"
+                                onClick={props.pdfViewer}
+                            >
+                                <i className="fas fa-file-pdf" />
+                            </button>
+                            <ExcelFile
+                                element={
+                                    <button
+                                        className="boton__verdeOscuro"
+
+                                    >
+                                        <i className="fas fa-file-excel" />
+                                    </button>
+                                }
+                                filename="ReporteVales"
+                            >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="Vales"
+                                >
+                                </ExcelSheet>
+                            </ExcelFile>
+                        </div>
+                    </div> */}
+                
 
                 <div className="row mt-5">
                     <div className="col-sm-auto">

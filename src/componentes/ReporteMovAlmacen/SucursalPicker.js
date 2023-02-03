@@ -77,10 +77,10 @@ export default class SucursalPicker extends React.Component {
             return (
                 <>
                     <div className="row seccion-sucursal-m no-marg">
-                        <div className="col-sm-auto sucursal-text-color">
+                        <div className="col-sm-auto sucursal-text-color no-pad">
                             {Boolean(this.props.multiple) ? 'Seleccione las sucursales' : 'Seleccione la sucursal'}
                         </div>
-                        <div className="col-sm">
+                        <div className="col-sm no-pad">
                             <select className="form-control"
                                 id={"SelectSucursales"} multiple={Boolean(this.props.multiple)}
                                 disabled={this.state.isLoading}
