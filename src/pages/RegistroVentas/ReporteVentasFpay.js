@@ -7,9 +7,9 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import {BotonCancelar} from "../../componentes/Plantillas/Botones";
-import {Redirect} from "react-router-dom";
-import {decimalAdjust, ESTADO_CE} from "../../Global";
+import { Redirect } from "react-router-dom";
+import { decimalAdjust, ESTADO_CE } from "../../Global";
+import logoFpay from "../../componentes/Preventas/BilleterasDigitales/Fpay/fpaylogo.png";
 import FpayService from "../../services/FpayService";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -1073,28 +1073,34 @@ class ReporteVentasFpay extends Component {
             alignSelf: "center"
         };
         return (
-            <>
-                <h4 className="mt-5" align="center">
-                    Selecciona las opciones del reporte personalizado de Ventas de Fpay
-                </h4>
+            <>  
+                <section className="ventas-fpay-section">
+                <div className="row w-100 m-auto">
+                    <div className="titulo-ventas-pay col-12 col-sm-10 np" align="center">
+                        <h4 className="ventas-fpay-titulo">Selecciona las opciones del reporte personalizado de Ventas de Fpay</h4>
+                    </div>
+                    <div className="titulo-ventas-pay col-12 col-sm-2">
+                        <img src={logoFpay} className="ventas-fpay-logo"/>
+                    </div>
+                </div>
                 <div
-                    className="d-flex justify-content-center"
-                    style={{width: "40%", marginLeft: "30%"}}
+                    className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m"
+                    // style={{ width: "40%", marginLeft: "30%" }}
                 >
-                    <span className="align-self-center">Inicio: </span>
+                    <span className="align-self-center letra-fecha-fpay">Desde: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaInicio}
                         value={this.state.FechaInicio}
-                        className="input__linea mr-1 mt-3 mb-3"
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
-                    <span className="align-self-center">Fin: </span>
+                    <span className="align-self-center letra-fecha-fpay">Hasta: </span>
                     <input
                         type="date"
                         onChange={this.handleFechaFin}
                         value={this.state.FechaFin}
-                        className="input__linea mr-1 mt-3 mb-3"
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
                 </div>
@@ -1102,14 +1108,14 @@ class ReporteVentasFpay extends Component {
                     style={{width: "100%"}}
                     className="d-flex justify-content-center"
                 >
-                    <div className="pagos__tipo--comprobante" style={{width: "50%"}}>
+                    <div className=" pagos-comprobante">
                         {this.state.FiltrarSucursal ? (
                             <button
                                 type="button"
                                 className={
                                     this.state.TipoReporte === "VentaRango"
-                                        ? "pagos__tipo--comprobante--item--active"
-                                        : "pagos__tipo--comprobante--item"
+                                        ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                        : "pagos__tipo--comprobante--item pago-comprobante-border-l pestaña-hvr"
                                 }
                                 value={this.state.TipoReporte}
                                 onClick={() => {
@@ -1123,8 +1129,8 @@ class ReporteVentasFpay extends Component {
                             type="button"
                             className={
                                 this.state.TipoReporte === "Cliente"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                    : "pagos__tipo--comprobante--item pestaña-hvr"
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1137,8 +1143,8 @@ class ReporteVentasFpay extends Component {
                             type="button"
                             className={
                                 this.state.TipoReporte === "Modalidad"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                    : "pagos__tipo--comprobante--item pestaña-hvr"
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1151,8 +1157,8 @@ class ReporteVentasFpay extends Component {
                             type="button"
                             className={
                                 this.state.TipoReporte === "Sucursal"
-                                    ? "pagos__tipo--comprobante--item--active"
-                                    : "pagos__tipo--comprobante--item"
+                                    ? "pagos__tipo--comprobante--item--active pestaña-hvr"
+                                    : "pagos__tipo--comprobante--item pestaña-hvr"
                             }
                             value={this.state.TipoReporte}
                             onClick={() => {
@@ -1163,7 +1169,7 @@ class ReporteVentasFpay extends Component {
                         </button>
                         <button
                             type="button"
-                            className={"pagos__tipo--comprobante--item"}
+                            className={"pagos__tipo--comprobante--item pago-comprobante-border-r pestaña-hvr"}
                             onClick={() => {
                                 this.props.history.push("/registrosventas/reportes/sucursales");
                             }}
@@ -1177,25 +1183,27 @@ class ReporteVentasFpay extends Component {
                     <div className="container mt-5">
                         {Reporte.length > 0 && (
                             <>
-                                <div className="d-flex justify-content-between seccion-sucursal">
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Pagado: {ReporteTotalPagado}
-                                    </h4>
-                                    <h4 className="align-self-center">
-                                        {" "}
-                                        Total Redondeos: {ReporteTotalRedondeo}
-                                    </h4>
+                                <div className="justify-content-between seccion-sucursal-m no-marg">
+                                        <div className="row mb-2">
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Pagado: {ReporteTotalPagado}
+                                            </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Redondeos: {ReporteTotalRedondeo}
+                                            </h4>
+                                        </div>
 
-                                    {!this.state.isLoading && <div className="align-self-center mb-2">
+                                    {!this.state.isLoading && <div className="align-self-center mb-2 seccion-btn-generar">
                                         <button
                                             className="boton__Rojo"
                                             onClick={() => this.handleSavePDF(Reporte)}
@@ -1225,8 +1233,8 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Cliente" && (
                             <>
-                                <div className="seccion-sucursal">
-                                    <h4>Selecciona el Cliente</h4>
+                                <div className="seccion-sucursal-m">
+                                    <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Cliente</h4>
                                     <SelectSearch
                                         name="IdCliente"
                                         value={this.state.IdCliente}
@@ -1241,8 +1249,8 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Sucursal" && (
                             <>
-                                <div className="seccion-sucursal">
-                                    <h4>Selecciona la Sucursal</h4>
+                                <div className="seccion-sucursal-m">
+                                    <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
                                     {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                         <SelectSearch
                                             name="IdSucursal"
@@ -1260,9 +1268,9 @@ class ReporteVentasFpay extends Component {
                         )}
                         {OpcionFiltro === "Modalidad" && (
                             <>
-                                <div className="input-group seccion-sucursal">
-                                    <h4 className="mr-2">Selecciona una modalidad de pago:</h4>
-                                    <div className="custom-control custom-radio mr-3 ">
+                                <div className="input-group seccion-sucursal-m centrado">
+                                    <h4 className="mr-2 no-marg pad-15-fpay sucursal-text-color">Selecciona una modalidad de pago:</h4>
+                                    <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"
                                             className="custom-control-input"
@@ -1280,7 +1288,7 @@ class ReporteVentasFpay extends Component {
                                         </label>
                                     </div>
 
-                                    <div className="custom-control custom-radio mr-3 ">
+                                    <div className="custom-control custom-radio mr-3 radio-texto">
                                         <input
                                             type="radio"
                                             className="custom-control-input"
@@ -1301,7 +1309,7 @@ class ReporteVentasFpay extends Component {
                             </>
                         )}
 
-                        <div>
+                        <div className="seccion-btn-generar">
                             <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
                                     className="btn btn-outline-primary btn-generar">
                                 Generar
@@ -1879,6 +1887,7 @@ class ReporteVentasFpay extends Component {
                 ) : (
                     <div>Cargando Ventas</div>
                 )}
+                </section>
             </>
         );
     }

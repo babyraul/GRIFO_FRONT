@@ -127,37 +127,27 @@ const ValesUI = props => {
     return (
         <>
             <div className="container mt-5">
-                <div className="row">
-                    <div className="col-sm-auto">
-                        <label className="mr-2">
-                            Total de seleccionados: {decimalAdjust('floor', props.totalSelected, -6)}
-                        </label>
-                    </div>
-                    <div className="col-sm-auto">
-                        <label className="mr-2">
-                            <strong>Total de
-                                pendientes: {decimalAdjust('floor', props.totalPendientes, -6)}</strong>
-                        </label>
-                    </div>
-                    <div className="col-sm-auto">
-                        <label className="mr-2">
-                            Total de todos los vales: {decimalAdjust('floor', props.total, -6)}
-                        </label>
-                    </div>
-                </div>
-                <div className="row mb-3" align="right">
-                    <div className="col-sm">
+                
+                <div className="mb-3" align="right">
+                    <div className="">
+
                         <button
                             onClick={props.onSelectAllVales}
-                            className="mr-2 btn btn-outline-secondary">
-                            Seleccionar todos los pendiente
+                            className="mt-2 btn btn-outline-secondary btn-generar">
+                            Seleccionar todos los pendientes
                         </button>
 
                         {props.hasEditPerm ? (<button
                             onClick={props.onProcesarVales}
-                            className="mr-2 btn btn-outline-primary">Procesar vales
+                            className="mt-2 ml-2 btn btn-outline-primary btn-generar">Procesar vales
                         </button>) : null}
 
+                    </div>
+                </div>
+
+                <div className="row mb-3" align="right">
+                    <div className="col-sm">
+                    
                         <button
                             className="boton__Rojo mr-2"
                             onClick={props.pdfViewer}
@@ -183,6 +173,26 @@ const ValesUI = props => {
                         </ExcelFile>
                     </div>
                 </div>
+
+                <div className="row mt-5">
+                    <div className="col-sm-auto">
+                        <label className="mr-2">
+                            Total de seleccionados: {decimalAdjust('floor', props.totalSelected, -6)}
+                        </label>
+                    </div>
+                    <div className="col-sm-auto">
+                        <label className="mr-2">
+                            <strong>Total de
+                                pendientes: {decimalAdjust('floor', props.totalPendientes, -6)}</strong>
+                        </label>
+                    </div>
+                    <div className="col-sm-auto">
+                        <label className="mr-2">
+                            Total de todos los vales: {decimalAdjust('floor', props.total, -6)}
+                        </label>
+                    </div>
+                </div>            
+
                 <ReactTable
                     id="Vales"
                     data={props.vales}
