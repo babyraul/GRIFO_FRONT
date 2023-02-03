@@ -7,7 +7,6 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
 import {decimalAdjust, ESTADO_CE} from "../../Global";
 import FpayService from "../../services/FpayService";
@@ -154,6 +153,19 @@ class ReporteVentasFpay extends Component {
         } catch (error) {
             this.setState({error, isLoading: false});
         }
+    }
+
+    filterFpayData(datos){
+        const datosMap = datos.map(d => this.formatDataToTable(d))
+        console.log({datosMap})
+        //const datosFilter = datosMap.map(d => d.tipoPagos.toLowerCase().includes("fpay"))
+       // console.log({datosFilter})
+        return datosMap
+
+    }
+
+    formatDataToTable(dato){
+        return {...dato, _tipoPagos: this.extractTiposPagos(dato.tipoPagos)}
     }
 
     async getReporteVentasRango(Inicio, Fin) {
