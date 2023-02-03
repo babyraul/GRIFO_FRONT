@@ -87,6 +87,7 @@ class Pagos extends Component {
             showPrint: false,
             IdCaja: "",
             docSunat: "",
+            ifActiveFpay: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -1007,7 +1008,9 @@ class Pagos extends Component {
                 ...this.state.Pagos, pagoActual,
             ],
         });
-
+        this.setState({
+            ifActiveFpay: true,
+        });
     }
 
     render() {

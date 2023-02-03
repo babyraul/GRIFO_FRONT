@@ -95,7 +95,7 @@ export class SucursalGeneralReport extends Component {
                         </button>
                     </div>
                 </div>
-                <div className="row mt-3">
+                <div className="row mt-3 no-marg">
                     <div className="col-sm">
                         <SucursalPicker selectAll={true} showDefaultOption={false} multiple={true}
                                         onChangeSucursal={e => this.setState((state) => {
