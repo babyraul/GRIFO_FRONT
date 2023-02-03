@@ -622,7 +622,7 @@ class MovimientoAlmacenLista extends React.Component {
                             {this.state.FiltrarSucursal ? (
                                 <>
                                     <div className='seccion-sucursal-m'>
-                                        <label htmlFor="sucursales">Seleccione una sucursal</label>
+                                        <label className='sucursal-text-color' htmlFor="sucursales">Seleccione una sucursal</label>
                                         <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="w-100 select-search-box__search"
                                             onChange={this.onChangeSucursal}>
                                             {[...this.state.sucursales].map((s, i) => (
@@ -668,7 +668,7 @@ class MovimientoAlmacenLista extends React.Component {
                     <div className='container'>
                         
                         <div className='col-12 mt-3 no-pad'>
-                            <div className='seccion-sucursal-m'>
+                            <div className='row'>
                                 <div className="col-sm-auto mt-1">
                                     Total con comprobante: {this.state.totalConComprobante.toFixed(6)}
                                 </div>
