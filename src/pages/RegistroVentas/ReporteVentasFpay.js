@@ -7,9 +7,14 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
+<<<<<<< HEAD
+import {Redirect} from "react-router-dom";
+import {decimalAdjust, ESTADO_CE} from "../../Global";
+=======
 import { Redirect } from "react-router-dom";
 import { decimalAdjust, ESTADO_CE } from "../../Global";
 import logoFpay from "../../componentes/Preventas/BilleterasDigitales/Fpay/fpaylogo.png";
+>>>>>>> 965aa5c92d50ac57e79352f567049fc6a2fea8e8
 import FpayService from "../../services/FpayService";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -146,14 +151,16 @@ class ReporteVentasFpay extends Component {
                 }).filter(v => v.tipoPagos.includes("Fpay")),
                 isLoading: false,
             });
-            console.log({stateReporte: this.state.ReporteVentasSucursal})
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
-            console.log({ReporteVentasSucursal})
             // const fpayVentas = datos.filter()
             return ReporteVentasSucursal;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
+    }
+
+    formatDataToTable(dato){
+        return {...dato, _tipoPagos: this.extractTiposPagos(dato.tipoPagos)}
     }
 
     async getReporteVentasRango(Inicio, Fin) {
@@ -993,7 +1000,6 @@ class ReporteVentasFpay extends Component {
         const detailPagos = infoPago ? infoPago : {}
         const fpayInfo = detailPagos.find(i => i.type == "Fpay")
         const responseData = fpayInfo.fpayResponse
-        console.log({infoPago, detailPagos, fpayInfo, responseData})
         this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
     }
 
@@ -1007,7 +1013,6 @@ class ReporteVentasFpay extends Component {
         let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
         let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
         let TipoReporte = this.state.TipoReporte;
-        console.log({TipoReporte})
         this.setState({
             isLoading: true
         })
