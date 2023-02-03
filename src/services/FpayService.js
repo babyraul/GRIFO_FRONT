@@ -43,7 +43,6 @@ export default class FpayService {
             method: "POST"
         }
         const response = await cfetch(configuration)
-        console.log({response})
         return response
 
     }
@@ -73,7 +72,6 @@ export default class FpayService {
             // return URL.createObjectURL(blob)
             return response.text()
         } catch (e) {
-            console.log({e})
             return FpayQR
         }
 
@@ -198,7 +196,6 @@ export default class FpayService {
     }
 
     refusedBodyBuilder(transaction) {
-        console.log({transaction})
         const REFUSED_BODY = {
             "refunded_amount": transaction.amount.total,
             "refund_merchant_unique_id": transaction.merchant_unique_id,

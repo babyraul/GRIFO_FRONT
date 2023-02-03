@@ -537,7 +537,6 @@ class Pagos extends Component {
     async registrarVenta(ventaCalculada) {
         const totales = calcularTotales([...this.state.detallePreventa]);
         const pagos = [...this.state.Pagos]
-        console.log({state: this.state.Pagos})
         const pagosInfo = pagos? [...pagos.map(p => p.extra_metadata)].filter(e => !!e) : {}
         const body = {
                     IdCliente: this.state.preventa.IdCliente,
@@ -585,7 +584,6 @@ class Pagos extends Component {
                 },
             });
             const responseData = await response.json();
-            console.log({"body": body})
 
             const [[table_data], [header]] = responseData;
             let error = false;
@@ -984,7 +982,6 @@ class Pagos extends Component {
 
     onAgregarPagoFpay(data) {
         // Todo: fragmento
-        console.log({data})
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
 

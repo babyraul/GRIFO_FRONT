@@ -145,23 +145,12 @@ class ReporteVentasFpay extends Component {
                 }).filter(v => v.tipoPagos.includes("Fpay")),
                 isLoading: false,
             });
-            console.log({stateReporte: this.state.ReporteVentasSucursal})
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
-            console.log({ReporteVentasSucursal})
             // const fpayVentas = datos.filter()
             return ReporteVentasSucursal;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
-    }
-
-    filterFpayData(datos){
-        const datosMap = datos.map(d => this.formatDataToTable(d))
-        console.log({datosMap})
-        //const datosFilter = datosMap.map(d => d.tipoPagos.toLowerCase().includes("fpay"))
-       // console.log({datosFilter})
-        return datosMap
-
     }
 
     formatDataToTable(dato){
@@ -1005,7 +994,6 @@ class ReporteVentasFpay extends Component {
         const detailPagos = infoPago ? infoPago : {}
         const fpayInfo = detailPagos.find(i => i.type == "Fpay")
         const responseData = fpayInfo.fpayResponse
-        console.log({infoPago, detailPagos, fpayInfo, responseData})
         this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
     }
 
@@ -1019,7 +1007,6 @@ class ReporteVentasFpay extends Component {
         let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
         let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
         let TipoReporte = this.state.TipoReporte;
-        console.log({TipoReporte})
         this.setState({
             isLoading: true
         })
