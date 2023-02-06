@@ -353,7 +353,7 @@ export default class TurnoCierre extends React.Component {
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
-                                               placeholder="Otra Tarjeta" name="MontoFinalFpay"
+                                               placeholder="Fpay" name="MontoFinalFpay"
                                                defaultValue={this.state.MontoFinalFpay}/>
                                     </td>
                                 </tr>
