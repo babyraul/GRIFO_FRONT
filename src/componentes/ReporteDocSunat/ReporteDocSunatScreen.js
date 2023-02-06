@@ -43,7 +43,7 @@ export default class ReporteDocSunatScreen extends React.Component {
     render() {
         return (
             <section className="ventas-fpay-section-vh">
-                <div className="pt-3">
+                <div className="pt-3 pb-3">
                     <div className="container">
                         <div className="alert alert-warning">
                             La duración de descarga del reporte es directamente proporcional a la cantidad de días y registros
