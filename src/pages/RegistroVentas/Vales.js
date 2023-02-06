@@ -296,7 +296,7 @@ class Vales extends Component {
                             this.setState({ idSucursal: d })
                         }} />
                     </div>           
-                    <div className="col-sm no-pad">
+                    <div className="col-sm no-pad seccion-btn-generar">
                             <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
@@ -317,7 +317,7 @@ class Vales extends Component {
                         </div>
                     </div>
                    
-                    <div className="mt-1">
+                    <div className="mt-1 seccion-btn-generar">
                             <button onClick={() =>
                                 this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
                                     this.state.cliente.value : null, this.state.idSucursal)

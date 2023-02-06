@@ -646,12 +646,13 @@ class MovimientoAlmacenLista extends React.Component {
                                 >
                                     <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen" />
                                 </ExcelFile>
-                                <BotonAdd
-                                    title="Nuevo Movimiento"
-                                    className="ml-3"
+                                <button
+                                    // title="Nuevo Movimiento"
+                                    className="ml-3 btn btn-outline-primary btn-generar"
                                     type="button"
                                     onClick={this.handleClickNuevo}>
-                                </BotonAdd>
+                                    Agregar movimiento  
+                                </button>
 
                                 <div className="ml-3">
                                     <div className="seccion-btn-generar">

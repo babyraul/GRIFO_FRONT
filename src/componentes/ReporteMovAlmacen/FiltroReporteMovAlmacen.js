@@ -66,8 +66,8 @@ export default class FiltroReporteMovAlmacen extends React.Component {
                             })} />
                         </div>
                     </div>
-                    <div className="row">
-                        <div className="col-sm-auto">
+                    <div className="">
+                        <div className="seccion-btn-generar">
                             <button disabled={this.props.isLoading} className="btn btn-outline-primary btn-generar"
                                 onClick={() => this.props.onFiltrarPressed(payload)}>
                                 Filtrar
