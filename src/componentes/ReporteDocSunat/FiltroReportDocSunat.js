@@ -77,36 +77,36 @@ export default class FiltroReportDocSunat extends React.Component {
 
         return (
             <>
-                <div className="">
-                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
-                        <span className="align-self-center letra-fecha-fpay">
-                            Desde:
-                        </span>
+                    <div className="no-pad">
+                        <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                            <span className="align-self-center letra-fecha-fpay">
+                                Desde:
+                            </span>
 
-                        <input type="date" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                            onChange={e => this.setState({
-                                payload: {
-                                    ...this.state.payload,
-                                    fechaInicio: e.target.value
-                                }
-                            })}
-                            value={payload.fechaInicio ? moment(payload.fechaInicio).format('YYYY-MM-DD') : ""} />
+                            <input type="date" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                onChange={e => this.setState({
+                                    payload: {
+                                        ...this.state.payload,
+                                        fechaInicio: e.target.value
+                                    }
+                                })}
+                                value={payload.fechaInicio ? moment(payload.fechaInicio).format('YYYY-MM-DD') : ""} />
 
-                        <span className="align-self-center letra-fecha-fpay">
-                            Hasta:
-                        </span>
+                            <span className="align-self-center letra-fecha-fpay">
+                                Hasta:
+                            </span>
 
-                        <input type="date" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                            onChange={e => this.setState({
-                                payload: {
-                                    ...this.state.payload,
-                                    fechaFin: e.target.value
-                                }
-                            })}
-                            value={payload.fechaFin ? moment(payload.fechaFin).format('YYYY-MM-DD') : ""} />
+                            <input type="date" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                onChange={e => this.setState({
+                                    payload: {
+                                        ...this.state.payload,
+                                        fechaFin: e.target.value
+                                    }
+                                })}
+                                value={payload.fechaFin ? moment(payload.fechaFin).format('YYYY-MM-DD') : ""} />
 
-                    </div>
-                    {/* <div className="col-sm-auto">
+                        </div>
+                        {/* <div className="col-sm-auto">
                         <a href="#" onClick={e => {
                             e.preventDefault();
                             this.setState({
@@ -117,62 +117,62 @@ export default class FiltroReportDocSunat extends React.Component {
                                 }
                             })
                         }}>Hoy</a>
-                    </div> */}
-                </div>
-                <div className="mt-3 container">
-                    {showDocs ? (
-                        <>
-                            <div className="seccion-sucursal-m">
-                                <span className="sucursal-text-color pad-15-fpay">
-                                    Seleccione documentos
-                                </span>
-                                <div className="mt-2">
-                                    <AsyncSelect
-                                        defaultOptions={true}
-                                        onChange={this.onChangeTipoDoc}
-                                        loadOptions={this.searchDocs}
-                                        isClearable={true}
-                                        isLoading={this.state.isLoading}
-                                        isMulti
-                                    />
-                                </div>
-                            </div>
-                        </>
-                    ) : null}
-
-                    {showSucursales ?
-                        <>
-                            <div className="seccion-sucursal-m">
-                                <span className="sucursal-text-color pad-15-fpay">
-                                    Sucursales
-                                </span>
-                                <div className="mt-2">
-                                    <AsyncSelect
-                                        defaultOptions={true}
-                                        onChange={this.onChangeSucursales}
-                                        loadOptions={this.searchSucursales}
-                                        isClearable={true}
-                                        isLoading={this.state.isLoading}
-                                        isMulti
-                                    />
-                                </div>
-                            </div>
-                        </> : "Sucursal: " + (this.props.sucursal ? this.props.sucursal.Nombre : "Sin sucursal")
-                    }
-
-
-                    <div className="col-sm-auto seccion-btn-generar">
-                        <button onClick={() => {
-                            let tmpPayload = {...payload}
-                            tmpPayload._sucursales = showSucursales ? payload._sucursales : [this.props.sucursal]
-                            tmpPayload.idSucursales = showSucursales ? payload.idSucursales : [this.props.sucursal.IdSucursal]
-                            this.props.onFilterPressed(tmpPayload)
-                        }}
-                                className="btn btn-outline-primary btn-generar" disabled={this.props.isLoading}>
-                            Filtrar
-                        </button>
+                        </div> */}
                     </div>
-                </div>
+                    <div className="mt-3 container">
+                        {showDocs ? (
+                            <>
+                                <div className="seccion-sucursal-m">
+                                    <span className="sucursal-text-color pad-15-fpay">
+                                        Seleccione documentos
+                                    </span>
+                                    <div className="mt-2">
+                                        <AsyncSelect
+                                            defaultOptions={true}
+                                            onChange={this.onChangeTipoDoc}
+                                            loadOptions={this.searchDocs}
+                                            isClearable={true}
+                                            isLoading={this.state.isLoading}
+                                            isMulti
+                                        />
+                                    </div>
+                                </div>
+                            </>
+                        ) : null}
+
+                        {showSucursales ?
+                            <>
+                                <div className="seccion-sucursal-m">
+                                    <span className="sucursal-text-color pad-15-fpay">
+                                        Sucursales
+                                    </span>
+                                    <div className="mt-2">
+                                        <AsyncSelect
+                                            defaultOptions={true}
+                                            onChange={this.onChangeSucursales}
+                                            loadOptions={this.searchSucursales}
+                                            isClearable={true}
+                                            isLoading={this.state.isLoading}
+                                            isMulti
+                                        />
+                                    </div>
+                                </div>
+                            </> : "Sucursal: " + (this.props.sucursal ? this.props.sucursal.Nombre : "Sin sucursal")
+                        }
+
+
+                        <div className="col-sm-auto seccion-btn-generar">
+                            <button onClick={() => {
+                                let tmpPayload = { ...payload }
+                                tmpPayload._sucursales = showSucursales ? payload._sucursales : [this.props.sucursal]
+                                tmpPayload.idSucursales = showSucursales ? payload.idSucursales : [this.props.sucursal.IdSucursal]
+                                this.props.onFilterPressed(tmpPayload)
+                            }}
+                                className="btn btn-outline-primary btn-generar" disabled={this.props.isLoading}>
+                                Filtrar
+                            </button>
+                        </div>
+                    </div>
             </>
         );
     }

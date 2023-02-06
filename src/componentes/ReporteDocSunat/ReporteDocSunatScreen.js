@@ -42,43 +42,49 @@ export default class ReporteDocSunatScreen extends React.Component {
 
     render() {
         return (
-            <div className="container">
-                <div className="alert alert-warning">
-                    La duración de descarga del reporte es directamente proporcional a la cantidad de días y registros
-                    comprendidos entre la fecha de inicio y fin.
-                </div>
-
-                <FiltroReportDocSunat
-                    customQueryParams={{isForVenta: "1"}}
-                    isLoading={this.state.isLoading} onFilterPressed={this.onFilterPressedHandler}/>
-                {this.state.isLoading ? (
-                    <div className="d-flex justify-content-center">
-                        <div className="spinner-border" role="status"/>
-                    </div>
-                ) : null}
-                {this.state.dataReporte.length ?
-                    <div className="row">
-                        <div className="col-sm mt-2">
-                            <ExcelFile
-                                element={
-                                    <button className="boton__verdeOscuro" style={{float: "right"}}>
-                                        <i className="fas fa-file-excel"/>
-                                    </button>
-                                }
-                                filename="reporte-docs"
-                            >
-                                <ExcelSheet
-                                    dataSet={this.getConfigReport(this.state.dataReporte)}
-                                    name="Productos"
-                                />
-                            </ExcelFile>
+            <section className="ventas-fpay-section-vh">
+                <div className="pt-3">
+                    <div className="container">
+                        <div className="alert alert-warning">
+                            La duración de descarga del reporte es directamente proporcional a la cantidad de días y registros
+                            comprendidos entre la fecha de inicio y fin.
                         </div>
-                    </div> :
-                    <div className="alert alert-info mt-3">
-                        No se han encontrado registros.
                     </div>
-                }
-            </div>
+
+                    <FiltroReportDocSunat
+                        customQueryParams={{ isForVenta: "1" }}
+                        isLoading={this.state.isLoading} onFilterPressed={this.onFilterPressedHandler} />
+                    {this.state.isLoading ? (
+                        <div className="d-flex justify-content-center">
+                            <div className="spinner-border" role="status" />
+                        </div>
+                    ) : null}
+                    {this.state.dataReporte.length ?
+                        <div className="row">
+                            <div className="col-sm mt-2">
+                                <ExcelFile
+                                    element={
+                                        <button className="boton__verdeOscuro" style={{ float: "right" }}>
+                                            <i className="fas fa-file-excel" />
+                                        </button>
+                                    }
+                                    filename="reporte-docs"
+                                >
+                                    <ExcelSheet
+                                        dataSet={this.getConfigReport(this.state.dataReporte)}
+                                        name="Productos"
+                                    />
+                                </ExcelFile>
+                            </div>
+                        </div> :
+                        <div className="container">
+                            <div className="alert alert-info mt-3">
+                            No se han encontrado registros.
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
         );
     }
 
