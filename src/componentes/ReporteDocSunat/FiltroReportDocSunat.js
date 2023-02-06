@@ -77,7 +77,7 @@ export default class FiltroReportDocSunat extends React.Component {
 
         return (
             <>
-                <div className="row">
+                <div className="">
                     <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:

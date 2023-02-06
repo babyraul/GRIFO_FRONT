@@ -101,7 +101,8 @@ export default class PagoMovs extends React.Component {
     render() {
         return (
             <div className="ventas-fpay-section">
-                <div style={{ "marginLeft": "50px", "marginRight": "50px", "paddingTop":"2rem" }}>
+                <div 
+                    className="pt-5">
                     <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:
