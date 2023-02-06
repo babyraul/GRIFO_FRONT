@@ -107,7 +107,9 @@ export default class FpayService {
 
     async refundIntentionPay(token, detail) {
         const {transaction, links} = detail
+        console.log({detail})
         const listLinks = this.getLinks(links)
+        console.log({listLinks})
         const url = listLinks.refund_method.href
         const configuration = {
             headers: {
@@ -120,6 +122,7 @@ export default class FpayService {
             method: "POST"
         }
         const response = await cfetch(configuration)
+        console.log({response})
     }
 
     payBodyBuilder(detail) {
