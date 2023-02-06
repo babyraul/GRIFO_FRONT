@@ -212,6 +212,16 @@
 	background-position: center;
 }
 
+.ventas-fpay-section-vh{
+    background-image: url(fpay-background.jpg);
+	width: 100%;
+    height: 100vh;
+	position: relative;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
+}
+
 .sucursal-text-color{
     color: #35605a;
 }
