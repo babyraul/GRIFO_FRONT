@@ -7,14 +7,9 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-<<<<<<< HEAD
-import {Redirect} from "react-router-dom";
-import {decimalAdjust, ESTADO_CE} from "../../Global";
-=======
 import { Redirect } from "react-router-dom";
 import { decimalAdjust, ESTADO_CE } from "../../Global";
 import logoFpay from "../../componentes/Preventas/BilleterasDigitales/Fpay/fpaylogo.png";
->>>>>>> 965aa5c92d50ac57e79352f567049fc6a2fea8e8
 import FpayService from "../../services/FpayService";
 
 const ExcelFile = ReactExport.ExcelFile;

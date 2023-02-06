@@ -138,6 +138,10 @@ export const handleSavePDF = async (data) => {
     TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " + infoPdf[0][0][0].Simbolo : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? (data.MontoFinalTarjetaAmericanSistema) : ''}`);
 
+    TipoMontoTextoSection.write(`${data.MontoFinalFpaySistema !== 0 ? "Fpay                  " + infoPdf[0][0][0].Simbolo : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalFpaySistema !== 0 ? (data.MontoFinalFpaySistema) : ''}`);
+
+
     TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  " + infoPdf[0][0][0].Simbolo : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? (data.MontoFinalOtraTarjetaSistema) : ''}`);
 
