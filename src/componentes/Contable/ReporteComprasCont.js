@@ -124,9 +124,6 @@ export default class ReporteComprasCont extends React.Component {
 
                 <div className="container pt-5">
 
-                    
-
-
                     {this.state.isLoading ? (
                         <div className="d-flex justify-content-center">
                             <div className="spinner-border" role="status" />
