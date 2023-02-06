@@ -154,6 +154,15 @@ export class ModalFpay extends React.Component {
             this.setState({deshabilitarProcesarPago: false})
             return
         }
+
+        if (this.state.status == "rejected") {
+            this.anularPago()
+            return setTimeout(() => {
+                this.cerrarModal()
+            }, 5000)
+
+            return
+        }
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
             return setTimeout(() => {
@@ -208,6 +217,14 @@ export class ModalFpay extends React.Component {
                                                     <h3 className="panel-status-title">monto pagado</h3>
                                                 </div>
                                             </div>)
+                                    } else if (this.state.status == "rejected") {
+                                        return (
+                                            <div className="margen-top">
+                                                <div
+                                                    className="panel-status d-flex flex-column justify-content-center align-content-center align-items-center h-75">
+                                                    <h3 className="panel-status-recjected-title">PAGO RECHAZADO</h3>
+                                                </div>
+                                            </div>)
                                     } else {
                                         return (
                                             <div
@@ -244,6 +261,15 @@ export class ModalFpay extends React.Component {
                                         <div>
                                             <label className="title-end-time mx-1 monto-pagado">Su monto ha sido
                                                 pagado</label>
+                                        </div>
+                                    </div>)
+                                } else if (this.state.status == "rejected") {
+                                    return (<div
+                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                        <div>
+                                            <label className="title-rejected-time mx-1"> El modal se cerrara en
+                                                los proximos 5 segundos</label>
+                                            <img src={this.state.gifTimer} alt=""></img>
                                         </div>
                                     </div>)
                                 } else {

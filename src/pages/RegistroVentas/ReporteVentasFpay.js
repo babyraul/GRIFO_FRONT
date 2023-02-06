@@ -994,7 +994,9 @@ class ReporteVentasFpay extends Component {
         const infoPago = JSON.parse(props.original.pagosInfo)
         const detailPagos = infoPago ? infoPago : {}
         const fpayInfo = detailPagos.find(i => i.type == "Fpay")
+        console.log({fpayInfo})
         const responseData = fpayInfo.fpayResponse
+        console.log({responseData})
         this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
     }
 

@@ -180,11 +180,11 @@ export default class FpayService {
                 },
             },
             additional_attributes: {},
-            redirect_urls: {
-                return_url:
-                    "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
-                cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
-            },
+            // redirect_urls: {
+            //     return_url:
+            //         "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
+            //     cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
+            // },
         }
         return PAY_BODY
     }
