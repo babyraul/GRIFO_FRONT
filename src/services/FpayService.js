@@ -1,4 +1,7 @@
 import {cfetch} from "../helpers/wrappers";
+import {decimalAdjust} from "../Global";
+import {Productos} from "contatrib-utils";
+import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -28,7 +31,7 @@ export default class FpayService {
         return response ? response.access_token : ""
     }
 
-    async intentionPay(token, items) {
+    async intentionPay(token, detail) {
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -36,17 +39,15 @@ export default class FpayService {
                 "fp-flow-country": "pe",
             },
             url: `https://psp-qa.fpayapp.com/checkout/payments`,
-            body: JSON.stringify(this.payBodyBuilder(items)),
+            body: JSON.stringify(this.payBodyBuilder(detail)),
             method: "POST"
         }
         const response = await cfetch(configuration)
-        console.log({response})
-        console.log({responseLINKS: response.links})
-        return response ? this.getLinks(response.links) : ""
+        return response
 
     }
 
-    async getQR(token,url) {
+    async getQR(token, url) {
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -56,103 +57,158 @@ export default class FpayService {
             method: "GET"
         }
         let qr = ""
-        const response = await fetch(url,configuration).then((response) => qr = response.text())
+        const response = await fetch(url, configuration).then((response) => qr = response.text())
         return qr
     }
 
+    async getImage(url) {
+        try {
+            const configuration = {
+                method: "GET"
+            }
+            const response = await fetch(url, configuration)
+            // const blob = response.blob()
+            // console.log({"bloblurl": URL.createObjectURL(blob)})
+            // return URL.createObjectURL(blob)
+            return response.text()
+        } catch (e) {
+            return FpayQR
+        }
 
-    generateQuickGuid() {
-        return Math.random().toString(36).substring(2, 15) +
-            Math.random().toString(36).substring(2, 15);
     }
 
-    payBodyBuilder(precio) {
-        const itemsArray = [{
-            sku: "CSDF1323",
-            name: "CONSUMO",
-            description: "ITEMS VARIOS",
-            quantity: 1,
-            price: precio,
-            tax: 0,
-            category: "111",
-        }]
+    async getStatus(token, url) {
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: url,
+            method: "GET"
+        }
+        const response = await cfetch(configuration)
+        return response ? response.state : ""
+    }
+
+    async reversedlIntetionPay(token, merchantId) {
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: "https://psp-qa.fpayapp.com/checkout/payments",
+            body: JSON.stringify(this.reversedBodyBuilder(merchantId)),
+            method: "PUT"
+        }
+        const response = await cfetch(configuration)
+    }
+
+    async refundIntentionPay(token, detail) {
+        const {transaction, links} = detail
+        const listLinks = this.getLinks(links)
+        const url = listLinks.refund_method.href
+        const configuration = {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json",
+                "fp-flow-country": "pe",
+            },
+            url: url,
+            body: JSON.stringify(this.refusedBodyBuilder(transaction)),
+            method: "POST"
+        }
+        const response = await cfetch(configuration)
+    }
+
+    payBodyBuilder(detail) {
+        const itemsArray = detail.items.map(x => {
+            //Todo: preguntar cetegoria
+            return {
+                sku: x.IdProducto,
+                name: x.NombreProducto,
+                description: x.descripcion,
+                quantity: x.Cantidad,
+                price: decimalAdjust("floor", x.PrecioVenta, -2),
+                tax: 0,
+                category: x.NombrePresentacion,
+            };
+        })
+        const precio = decimalAdjust("floor", detail.total, -2)
         const PAY_BODY = {
             intent: "sale",
             payment_method: "WALLET_QR",
-            payer: {
-                email: "clark.kent.1@gmail.com",
-                full_name: "Clark Kent",
-                country: "PE",
-                document_number: "14785236",
-                document_type: "DNI",
-            },
+
             transaction: {
-                merchant_unique_id: this.generateQuickGuid(),
-                purchase_order: "1234567890",
-                description: "Compra Falabella Ahumada",
+                merchant_unique_id: detail.merchantId,
+                purchase_order:  detail.branchInfo.VentasFpay, // envio orden, debe incrementarse
+                description: detail.branchInfo.Nombre,
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name: "Falabella Ahumada",
-                reconciliation_id: "unique_id",
+                merchant_fantasy_name:  detail.branchInfo.Nombre,// nombre de negocio
+                reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
-                terminal_id: "101",
-                store_id: "101",
+                terminal_id: detail.infoPay.terminal_id,
+                store_id: detail.infoPay.store_id,
                 channel: "WEB",
                 on_behalf_of: "12345678",
-                invoice_number: "15607881042363421",
+                invoice_number: "15607881042363421", // 01 fecha transanccion, y hora con segundos + codigo anexo
                 item_list: {
                     shipping_method: "DIGITAL",
                     items: itemsArray,
                     shipping_address: {
-                        line1: "Dirección Sucursal Falabella Ahumada",
-                        city: "Santiago",
+                        line1:  detail.branchInfo.Direccion,
+                        city:  detail.branchInfo.NombreUbigeo,
                         country_code: "PE",
-                        phone: "+56 9 8762 1244",
+                        phone:  detail.branchInfo.Telefono,
                         type: "HOME_OR_WORK",
                         recipient_name: "Jhon Doe Son",
                     },
                 },
                 amount: {
-                    currency: "CLP",
-                    total: 1500,
+                    currency: "PEN",
+                    total: precio,
                     details: {
-                        subtotal: 1500,
+                        subtotal: precio,
                         tax: 0,
                         shipping: 0,
                         shipping_discount: 0,
                     },
                 },
-                promotions: [
-                    {
-                        type: "CMR",
-                        amount: 1000,
-                        tax: 0,
-                        subtotal: 0,
-                        currency: "CLP",
-                    },
-                ],
-                installments: {
-                    installments_offer: ["1", "2", "3", "4"],
-                    installments_without_interest: ["4"],
-                    default_installment_number: "3",
-                },
-                deferred_info: {
-                    deferred_months: ["4"],
-                },
             },
             additional_attributes: {},
-            redirect_urls: {
-                return_url:
-                    "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
-                cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
-            },
+            // redirect_urls: {
+            //     return_url:
+            //         "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
+            //     cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
+            // },
         }
         return PAY_BODY
     }
 
-    getLinks(links){
+    reversedBodyBuilder(id) {
+        const REFUSED_BODY = {
+            "transaction": {
+                "merchant_unique_id": id
+            }
+        }
+        return REFUSED_BODY
+    }
+
+    refusedBodyBuilder(transaction) {
+        const REFUSED_BODY = {
+            "refunded_amount": transaction.amount.total,
+            "refund_merchant_unique_id": transaction.merchant_unique_id,
+            "operation_type": transaction.invoice_type,
+            "items": transaction.item_list.items
+        }
+        return REFUSED_BODY
+    }
+
+    getLinks(links) {
         let listLinks = {}
         links.forEach(x => listLinks[x.rel] = x)
         return listLinks
     }
-
 }
+

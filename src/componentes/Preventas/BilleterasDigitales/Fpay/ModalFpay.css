@@ -1,9 +1,20 @@
+/* .body{
+    background-color: #77aa77;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 2 1'%3E%3Cdefs%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%2377aa77'/%3E%3Cstop offset='1' stop-color='%234fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cf8' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23cf8' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='2' y2='2'%3E%3Cstop offset='0' stop-color='%23cf8' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23cf8' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' fill='url(%23a)' width='2' height='1'/%3E%3Cg fill-opacity='0.5'%3E%3Cpolygon fill='url(%23b)' points='0 1 0 0 2 0'/%3E%3Cpolygon fill='url(%23c)' points='2 1 2 0 0 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+    background-size: cover;
+} */
+
+.np{
+    padding: 0;
+}
+
 .container-formulario-fpay-modal{
     width: 100%;
     height: 647px;
     left: 698px;
     top: 122px;
-    background: #FFFFFF;
+    /* background: #FFFFFF; */
 }
 
 .monto-label{
@@ -31,12 +42,24 @@
     width: 90%;
 }
 
+.qr-fpay-metodo-pago{
+    height: 75%;
+    width: 60%;
+}
+
+.margen-top{
+    padding-top: 55px;
+}
 .panel-status {
     text-transform: uppercase;
     background-color: #FFFFFF;
     color: #01A59C;
     border-radius: 10px;
     border: 4px solid #01A59C;
+    width: 220px;
+    height: 220px !important;
+    text-align: center;
+    margin: auto;
 }
 
 .panel-status-title{
@@ -44,6 +67,13 @@
     font-weight: bold;
     font-size: 28px;
     letter-spacing: 0.5px;
+}
+
+.panel-status-recjected-title{
+    color: #ff253a;
+    font-weight: bold;
+    font-size: 24px;
+    letter-spacing: 0.4px;
 }
 
 .panel-status-state{
@@ -63,10 +93,20 @@
     border: 2px solid #01A59C;
 }
 
-.billetera-button :hover {
+.billetera-button:hover {
     background-color: #FFFFFF;
     color: #01A59C;
     border: 2px solid #01A59C;
+}
+
+.billetera-button:focus{
+    outline: 5px auto white;
+}
+
+.billetera-button:disabled{
+    border: 1px solid #999999;
+    background-color: #cccccc;
+    color: #666666;
 }
 
 .billetera-procesa-button{
@@ -81,18 +121,379 @@
     border: 2px solid #0B3933;
 }
 
-.billetera-procesa-button :hover {
+.billetera-procesa-button:hover {
     background-color: #FFFFFF;
     color: #0B3933;
     border: 2px solid #0B3933;
 }
 
+.billetera-procesa-button:focus {
+    outline: 5px auto white;
+}
+
+.billetera-procesa-button:disabled {
+    border: 1px solid #999999;
+    background-color: #cccccc;
+    color: #666666;
+}
+
 .title-end-time{
     font-weight: bold;
-    color: #01A59C;
+    margin-bottom: 0px;
+    font-size: 20px;
+}
+
+.title-rejected-time{
+    font-weight: bold;
+    margin-bottom: 0px;
+    font-size: 16px;
 }
 
 .title-time{
     font-weight: bold;
     color: #ff253a;
+    margin-bottom: 0px;
+    font-size: 20px;
 }
+
+.end-time-text{
+    font-size: 12px;
+}
+
+.timer-content{
+    background: white;
+    padding: 5px 8px;
+    border-radius: 15px;
+    border: 2px solid #01A59C;
+}
+
+.margin-bot{
+    margin-bottom: 50px;
+}
+
+.fpay-bg{
+    background-image: url(fpaybg.png);
+	background-size: cover;
+	background-position: top center;
+    height: 333px !important;
+    width: 336px !important;
+    margin: auto;
+}
+
+.no-flex{
+    flex-wrap: initial !important;
+}
+
+.no-pad{
+    padding-right: 0px !important;
+    padding-left: 0px !important;
+}
+
+.inline{
+    display: inline-block;
+    margin-left: 15px;
+}
+
+.cancelar-button{
+    text-transform: uppercase;
+    font-weight: 700;
+    background-color: #ff253a;
+    color: #FFFFFF;
+    border-radius: 5px;
+    letter-spacing: 1px;
+    font-size: 24px;
+    margin-bottom: 10px;
+    border: 2px solid #ff253a;
+    transition-duration: 0.4s;
+    width: 200px;
+}
+
+.cancelar-button:hover {
+    background-color: #FFFFFF;
+    color: #ff253a;
+    border: 2px solid #ff253a;
+}
+
+/* Reporte Ventas de Fpay */
+.ventas-fpay-section{
+    background-image: url(fpay-background.jpg);
+	height: auto;
+	width: 100%;
+	position: relative;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
+}
+.sucursal-text-color{
+    color: #35605a;
+}
+.seccion-btn-generar{
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-generar{
+    background-color: #01A59C;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #01A59C;
+}
+
+.btn-generar:hover{
+    background-color: white;
+    color: #01A59C;
+    border: 2px solid #01A59C;
+}
+
+.seccion-sucursal{
+    padding: 20px;
+    border: 2px solid #01a59c;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    background-color: #01a59c2e;
+}
+
+.seccion-sucursal-m{
+    padding: 20px;
+    border: gray;
+    margin-bottom: 25px !important;
+    background-color: #ffffff;
+    box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
+}
+
+.pad-15-fpay{
+    padding-bottom: 15px;
+}
+
+.centrado{
+    display: flex;
+    align-items: center;
+}
+
+.no-marg{
+    margin: 0px;
+}
+
+.radio-texto{
+    font-size: 18px;
+    margin-left: 10px;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+    color: #fff;
+    border-color: #466d68;
+    background-color: #466d68;
+}
+
+.select-search-box__options{
+    padding-left: 0px;
+}
+
+.pago-comprobante-border-l, .pago-comprobante-border-l:active{
+    border-radius: 15px 0 0 15px;
+}
+
+.pago-comprobante-border-r{
+    border-radius: 0 15px 15px 0;
+}
+
+.linea-fecha-fpay{
+    border-bottom: 2px solid #01A59C !important;
+}
+
+.linea-fecha-fpay:focus{
+    border-bottom: 2.5px solid #01A59C !important;
+}
+
+.ventas-fpay-logo{
+    width: 100%;
+    height: 100px;
+}
+.ventas-fpay-titulo{
+    font-family: sans-serif;
+    margin-top: 30px;
+    margin-left: 21rem;
+}
+
+.letra-fecha-fpay{
+    font-size: 20px;
+    font-weight: bold;
+}
+
+     /*botones de la tabla react*/
+     .ReactTable .-pagination .-btn {
+        background-color: #01A59C;
+        color: white;
+    }
+     .ReactTable .-pagination .-btn[disabled] {
+        opacity: .5;
+        cursor: default;
+        background-color: #01A59C;
+        color: white;
+    }
+
+.pestaña-hvr {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    }
+
+.contenedor-fecha-fpay{
+    display: flex;
+    width: 40%; 
+    margin-left: 30%;
+}
+/* botones atras y adelante del carrusel */
+.carousel-control-prev-icon:after {
+    content: '◄';
+    font-size: 50px;
+    color: #01A59C;
+}
+
+.carousel-control-next-icon:after {
+    content: '►';
+    font-size: 50px;
+    color: #01A59C;
+}
+
+.monto-pagado{
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+}
+
+/*Movimiento almacen*/
+
+/* Reporte Ventas de Fpay vista responsive*/
+
+@media (min-width:320px)  { 
+    /* smartphones, portrait iPhone, portrait 480x320 phones (Android) */
+        .navbar_titulo{
+            font-size: 10px;
+        }
+        .logo-responsive{
+            display: none;
+        }
+        .titulo-ventas-pay{
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+        .ventas-fpay-logo{
+            margin-bottom: 15px;
+        }
+        .ventas-fpay-titulo{
+            margin-left: 0;
+        }
+        .pagos-comprobante{
+            width: 95%;
+            display: block;
+        }
+        .pago-comprobante-border-r{
+            border-radius: 0;
+        }
+        .pago-comprobante-border-l{
+            border-radius: 0;
+        }
+        .contenedor-fecha-fpay{
+            display: block;
+            width: 90%; 
+            margin: auto;
+        }
+        .ReactTable .-pagination{
+            display: block;
+        }
+        .seccion-sucursal-m{
+            display: block;
+        }
+
+        /*cliente modal inicio*/
+        .Modal__container {
+            width: 95%;
+          }
+        /*cliente modal fin*/
+
+        /*Movimiento almacen inicio*/
+        .botones-proveedor{
+            margin-top: 0rem;
+        }
+        /*Movimiento almacen fin*/
+     }
+    @media (min-width:480px)  { 
+    /* smartphones, Android phones, landscape iPhone */ 
+    }
+    @media (min-width:600px)  { 
+    /* portrait tablets, portrait iPad, e-readers (Nook/Kindle), landscape 800x480 phones (Android) */ 
+    }
+    @media (min-width:801px)  { 
+    /* tablet, landscape iPad, lo-res laptops ands desktops */ 
+    }
+    @media (min-width:1025px) { 
+    /* big landscape tablets, laptops, and desktops */
+        .navbar_titulo{
+        font-size: 14px;
+        }
+        .logo-responsive{
+            display: block;
+        }
+        .titulo-ventas-pay{
+            margin-top: 5rem;
+            margin-bottom: 0;
+        }
+        .ventas-fpay-logo{
+        margin-bottom: 0;
+        }
+        .ventas-fpay-titulo{
+        margin-left: 21rem;
+        }
+        .pagos-comprobante{
+            width: 58.5%;
+            display: flex;
+        }
+        .pago-comprobante-border-r{
+            border-radius: 0 15px 15px 0;
+        }
+        .pago-comprobante-border-l{
+            border-radius: 15px 0 0 15px;
+        }
+        .contenedor-fecha-fpay{
+            display: flex;
+            width: 40%; 
+            margin-left: 30%;
+        }
+        .ReactTable .-pagination{
+            display: flex;
+        }
+        .seccion-sucursal-m{
+            /* padding: 0; */
+            border: 0;
+            border-radius: 15px;
+            /* margin-bottom: 0; */
+            /* background-color: initial; */
+        }
+
+        /*cliente modal inicio*/
+        .Modal__container {
+            width: auto;
+          }
+        /*cliente modal fin*/
+
+        /*Movimiento almacen inicio*/
+        .botones-proveedor{
+            margin-top: 2rem;
+        }
+        /*Movimiento almacen fin*/
+    }
+    @media (min-width:1281px) { 
+    /* hi-res laptops and desktops */ 
+        .pagos__tipo--comprobante{
+            width: 100%;
+            display: flex;
+        }
+    }

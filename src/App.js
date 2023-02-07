@@ -80,6 +80,7 @@ import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
 import PreProcesarValesList from './pages/RegistroVentas/PreProcesarValesList.js';
 import PreProcesarValesEdit from './pages/RegistroVentas/PreProcesarValesEdit.js';
 import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
+import FacturacionElectronicaFpay from './componentes/FacturacionFpay/ListaRegistroVentasFpay';
 
 import Kardex from './componentes/Kardex/Kardex';
 import KardexSC from './componentes/Kardex/KardexSC';
@@ -103,6 +104,7 @@ import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
 import DetalleProductosAgotarStock from './pages/DetalleProductosAgotarStock';
 import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActivosEmpresa';
 import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
+import ReporteVentasFpay from './pages/RegistroVentas/ReporteVentasFpay';
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
@@ -214,6 +216,7 @@ function App() {
                         <RouterConLogin exact path="/procesarvales/edit/:IdPreProcesarVales"
                                         component={PreProcesarValesEdit}/>
                         <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica}/>
+                        <RouterConLogin exact path="/fpay" component={FacturacionElectronicaFpay}/>
 
                         <RouterConLogin exact path="/vales/procesar/:idsVales" component={ProcessVale}/>
 
@@ -248,6 +251,7 @@ function App() {
                         <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa"
                                         component={DetallesVentasTurnosActivosEmpresa}/>
                         <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas}/>
+                        <RouterConLogin exact path="/registrosventas/fpay" component={ReporteVentasFpay}/>
                         <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos}/>
                         <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
 

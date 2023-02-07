@@ -6,7 +6,8 @@ import {
     VISA,
     AMERICAN,
     OTROS,
-    PAGO_CREDITO, decimalAdjust
+    PAGO_CREDITO,
+    FPAY, decimalAdjust
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -14,6 +15,7 @@ import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
+import Fpay from "./images/fpy.jpeg";
 import moment from "moment";
 
 const DetallePagoUI = props => {
@@ -68,6 +70,15 @@ const DetallePagoUI = props => {
                                 />
                             </div>
                         )}
+                        {props.IdTipoPago === FPAY && (
+                            <div>
+                                <input
+                                    type="image"
+                                    src={Fpay}
+                                    className="btn btn-outline-danger item__detalle__pago--img"
+                                />
+                            </div>
+                        )}
                         <input
                             className="item__detalle__pago"
                             type="number"
@@ -98,13 +109,26 @@ const DetallePagoUI = props => {
                                 />
                             </div>
                         )}
-                        <button
-                            type="button"
-                            className="boton__outline-pequeno--r"
-                            onClick={props.handleRemovePago}
-                        >
-                            {<i className="fas fa-trash-alt"/>}
-                        </button>
+  
+                        {props.IdTipoPago === FPAY ? (
+                            <div className="invisible">
+                                <button
+                                type="button"
+                                className="boton__outline-pequeno--r"
+                                onClick={props.handleRemovePago}
+                            >
+                                {<i className="fas fa-trash-alt" />}
+                            </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                className="boton__outline-pequeno--r"
+                                onClick={props.handleRemovePago}
+                            >
+                                {<i className="fas fa-trash-alt" />}
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

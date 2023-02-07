@@ -267,47 +267,42 @@ class Vales extends Component {
         };
 
         return (
-            <div>
-                <div className="container mt-3">
-                    <div className="row">
-
-                        <div className="col-sm-auto">
-                            <span className="align-self-center">Inicio: </span>
-                        </div>
-
-                        <div className="col-sm">
-                            <input
-                                type="date"
-                                onChange={this.onChangeFechaInicioHandler}
-                                value={this.state.fechaInicio}
-                                className="input__linea mr-1 mt-3 mb-3"
-                                style={styleCalendar}
-                            />
-                        </div>
-
-                        <div className="col-sm-auto">
-                            <span className="align-self-center">Fin: </span>
-                        </div>
-
-                        <div className="col-sm">
-                            <input
-                                type="date"
-                                onChange={this.onChangeFechaFinHandler}
-                                value={this.state.fechaFin}
-                                className="input__linea mr-1 mt-3 mb-3"
-                                style={styleCalendar}
-                            />
-                        </div>
-
-                        <div className="col-sm">
-                            <a href="#" onClick={e => {
+            <section className="ventas-fpay-section">
+                <div className="pt-5">
+                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                        <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                        <input
+                            type="date"
+                            onChange={this.onChangeFechaInicioHandler}
+                            value={this.state.fechaInicio}
+                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            style={styleCalendar}
+                        />
+                        <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                        <input
+                            type="date"
+                            onChange={this.onChangeFechaFinHandler}
+                            value={this.state.fechaFin}
+                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            style={styleCalendar}
+                        />
+                    </div>
+                </div>
+                <div className="container pt-3">                
+                    <div className="col-sm no-pad">
+                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
-                            }}>Reporte por sucursales</a>
-                        </div>
-
+                            }}>Reporte por sucursales</button>
                     </div>
-                    <div className="row">
+                    <div className="mt-3 no-pad">
+
+                        <SucursalPicker colStyle={true} checkPermission={true} onChangeSucursal={d => {
+                            d = d && d.length ? d : null
+                            this.setState({ idSucursal: d })
+                        }} />
+                    </div>
+                    <div className="seccion-sucursal-m">
                         <div className="col-sm-auto">
                             Cliente
                         </div>
@@ -321,22 +316,15 @@ class Vales extends Component {
                             />
                         </div>
                     </div>
-                    <div className="row mt-3">
-
-                        <SucursalPicker colStyle={true} checkPermission={true} onChangeSucursal={d => {
-                            d = d && d.length ? d : null
-                            this.setState({idSucursal: d})
-                        }}/>
-
-                        <div className="col-sm mt-1">
+                   
+                    <div className="mt-1">
                             <button onClick={() =>
                                 this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
                                     this.state.cliente.value : null, this.state.idSucursal)
-                            } className="btn btn-outline-primary">
+                            } className="btn btn-outline-primary btn-generar">
                                 Filtrar
                             </button>
                         </div>
-                    </div>
                 </div>
                 {this.state.isLoading ? (
                     <div className="d-flex justify-content-center">
@@ -356,7 +344,7 @@ class Vales extends Component {
                     reCalculateVales={this.reCalculateVales}
                 />}
 
-            </div>
+            </section>
         );
     }
 }

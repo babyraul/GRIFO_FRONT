@@ -30,7 +30,7 @@ export const YAPE = 8;
 
 
 export function getTiposPago() {
-    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO];
+    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, FPAY];
 }
 
 //MODALIDAD PAGO

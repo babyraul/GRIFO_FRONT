@@ -189,6 +189,13 @@ class RegistrosVentas extends Component {
         this.props.history.push("/registrosventas/reportes");
     }
 
+
+    //comentar y probar o eliminar
+    handleMasReportesVentasFpay() {
+        this.props.history.push("/registrosventas/reportes/fpay");
+    }
+
+
     handleSavePDF = async () => {
         const mmPageSize = [760, 450];
         const ptPageSize = mmPageSize.map(coord => coord * 2.83465);

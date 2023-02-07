@@ -32,9 +32,10 @@
   position: relative;
   top: 2rem;
   background-color: white;
-  padding: 1rem;
+  /* padding: 1rem; */
   overflow-y: auto;
   max-height: calc(100vh - 65px);
+  border-radius: 15px;
 }
 .modal-header {
   background-color: #01a59c;
