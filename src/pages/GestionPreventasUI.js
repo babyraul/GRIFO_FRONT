@@ -137,212 +137,218 @@ const GestionPreventasUI = props => {
 
     return (
         <>
-            <div className="container">
-                <div className="d-flex justify-content-between mb-1">
-                    <LinkButton
-                        className="boton__verdeClaro--letras alingn-self-center ml-1"
-                        to="/pre-invoice/add"
-                    >
-                        <i className="fas fa-plus"/> Nueva Preventa
-                    </LinkButton>
-                    <div className="d-flex justify-content-end" align="right">
-                        <div style={{position: "relative"}}>
-                            <input
-                                type="date"
-                                onChange={props.handleCalendar}
-                                value={props.FechaPreventas}
-                                className="input__linea mr-2 mt-1"
-                                style={styleCalendar}
-                            />
-                        </div>
-                        <div className="">
-                            <button className="boton__Rojo ml-2 mr-2" onClick={props.pdfViewer}>
-                                {<i className="fas fa-file-pdf"></i>}
-                            </button>
-                        </div>
-                        <div className="">
-                            <ExcelFile
-                                element={
-                                    <button className="boton__verdeOscuro">
-                                        <i className="fas fa-file-excel"></i>
+            <section className="ventas-fpay-section-vh pt-5">
+                <div className="container">
+                    <div className="row justify-content-between mb-3 mr-0 ml-0">
+                        <button
+                            className="btn-generar mb-3"
+                            to="/pre-invoice/add"
+                        >
+                            {/* <i className="fas fa-plus" /> */}
+                            Nueva Preventa
+                        </button>
+                        <div className="d-flex justify-content-end" align="right">
+                            <div className="row mr-2 ml-0">
+                                {/* <span className="align-self-center letra-fecha-fpay">Desde: </span> */}
+                                <input
+                                    type="date"
+                                    onChange={props.handleCalendar}
+                                    value={props.FechaPreventas}
+                                    className="input__linea mr-1 linea-fecha-fpay"
+                                    style={styleCalendar}
+                                />
+                            </div>
+                            <div className="row mr-0 ml-0">
+                                {/* <div className=""> */}
+                                    <button className="boton__Rojo ml-0 mr-2" onClick={props.pdfViewer}>
+                                        {<i className="fas fa-file-pdf"></i>}
                                     </button>
-                                }
-                                filename="ReportePreventasPendientes"
-                            >
-                                <ExcelSheet dataSet={dataExport} name="Preventas"></ExcelSheet>
-                            </ExcelFile>
+                                {/* </div> */}
+                                {/* <div className=""> */}
+                                    <ExcelFile
+                                        element={
+                                            <button className="boton__verdeOscuro">
+                                                <i className="fas fa-file-excel"></i>
+                                            </button>
+                                        }
+                                        filename="ReportePreventasPendientes"
+                                    >
+                                        <ExcelSheet dataSet={dataExport} name="Preventas"></ExcelSheet>
+                                    </ExcelFile>
+                                {/* </div> */}
+                            </div>
                         </div>
                     </div>
-                </div>
-                <ReactTable
-                    id="carrito"
-                    data={props.preventas}
-                    filterable
-                    defaultFilterMethod={(filter, row) =>
-                        String(row[filter.id]) === filter.value
-                    }
-                    columns={[
-                        {
-                            columns: [
-                                {
-                                    Header: "Opciones",
-                                    id: "IdPreventa",
-                                    width: 150,
-                                    accessor: d => d.IdPreventa,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["IdPreventa"]
-                                        }),
-                                    Cell: f => {
-                                        return (
-                                            <div align="center">
-                                                <BotonEditar hidden id={`BtnEditarPreventa-${f.original.IdPreventa}`}
-                                                             to={"/preVentas/edit/" + f.original.IdPreventa}
-                                                />
-
-                                                {tienePermisoCaja ?
-                                                    (
-                                                        <button
-                                                            className="boton__outline-pequeno--c"
-                                                            title="procesar pre-venta"
-                                                            onClick={props.handleProcesaPreventa(
-                                                                f.original.IdPreventa
-                                                            )}
-                                                        >
-                                                            {<i className="fas fa-cash-register"/>}
-                                                        </button>
-
-                                                    ) :
-                                                    (
-                                                        <BotonEditar
-                                                            onClick={e => onClickEditPreventa(e, f.original.IdPreventa)}
-                                                            className="mr-2"
-                                                        />
-                                                    )
-                                                }
-                                                <button
-                                                    value={f.original.IdPreventa}
-                                                    type="button"
-                                                    className="boton__outline-pequeno--r ml-3"
-                                                    title="eliminar pre-venta"
-                                                    onClick={() => props.handleOnDeletePreventa(
-                                                        f.original.IdPreventa
-                                                    )}
-                                                >
-                                                    {<i className="fas fa-trash-alt"/>}
-                                                </button>
-                                            </div>
-                                        );
-                                    },
-
-                                    filterAll: true
-                                },
-
-                                {
-                                    Header: "Fecha",
-                                    id: "fecha",
-                                    accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Código",
-                                    id: "Codigo",
-                                    width: 150,
-                                    accessor: d => d.Codigo,
-                                    Cell: f => `PV-${f.original.IdPreventa}`,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["Codigo"]}),
-                                    filterAll: true
-                                },
-
-                                {
-                                    Header: "Alias",
-                                    id: "Alias",
-                                    width: 200,
-                                    accessor: d => d.Alias,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Alias"]
-                                        }),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Documento",
-                                    id: "NroTipoDocumento",
-                                    accessor: d => d.NroTipoDocumento,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["NroTipoDocumento"]
-                                        }),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Nombre/RS",
-                                    id: "RazonSocial",
-                                    accessor: d => d.RazonSocial,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["RazonSocial"]
-                                        }),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Moneda",
-                                    id: "Abreviatura",
-                                    width: 60,
-                                    accessor: d => d.Abreviatura,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Abreviatura"]
-                                        }),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Total",
-                                    id: "Total",
-                                    accessor: d =>
-                                        d.Total.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }),
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Total"]
-                                        }),
-                                    style: {
-                                        textAlign: "right"
-                                    },
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Comprobante",
-                                    id: "TipoComprobante",
-                                    width: 150,
-                                    accessor: d => d.TipoComprobante,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["TipoComprobante"]
-                                        }),
-                                    filterAll: true
-                                },
-
-                            ]
+                    <ReactTable
+                        id="carrito"
+                        data={props.preventas}
+                        filterable
+                        defaultFilterMethod={(filter, row) =>
+                            String(row[filter.id]) === filter.value
                         }
-                    ]}
-                    defaultPageSize={10}
-                    className="-striped -highlight"
-                    previousText="Anterior"
-                    nextText="Siguiente"
-                    noDataText="No se encontraron registros"
-                    loadingText="Cargando..."
-                    ofText="de"
-                    rowsText="filas"
-                    pageText="Página"
-                    pageSizeOptions={[10, 20, 25, 50, 100]}
-                />
-            </div>
+                        columns={[
+                            {
+                                columns: [
+                                    {
+                                        Header: "Opciones",
+                                        id: "IdPreventa",
+                                        width: 150,
+                                        accessor: d => d.IdPreventa,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["IdPreventa"]
+                                            }),
+                                        Cell: f => {
+                                            return (
+                                                <div align="center">
+                                                    <BotonEditar hidden id={`BtnEditarPreventa-${f.original.IdPreventa}`}
+                                                        to={"/preVentas/edit/" + f.original.IdPreventa}
+                                                    />
+
+                                                    {tienePermisoCaja ?
+                                                        (
+                                                            <button
+                                                                className="boton__outline-pequeno--c"
+                                                                title="procesar pre-venta"
+                                                                onClick={props.handleProcesaPreventa(
+                                                                    f.original.IdPreventa
+                                                                )}
+                                                            >
+                                                                {<i className="fas fa-cash-register" />}
+                                                            </button>
+
+                                                        ) :
+                                                        (
+                                                            <BotonEditar
+                                                                onClick={e => onClickEditPreventa(e, f.original.IdPreventa)}
+                                                                className="mr-2"
+                                                            />
+                                                        )
+                                                    }
+                                                    <button
+                                                        value={f.original.IdPreventa}
+                                                        type="button"
+                                                        className="boton__outline-pequeno--r ml-3"
+                                                        title="eliminar pre-venta"
+                                                        onClick={() => props.handleOnDeletePreventa(
+                                                            f.original.IdPreventa
+                                                        )}
+                                                    >
+                                                        {<i className="fas fa-trash-alt" />}
+                                                    </button>
+                                                </div>
+                                            );
+                                        },
+
+                                        filterAll: true
+                                    },
+
+                                    {
+                                        Header: "Fecha",
+                                        id: "fecha",
+                                        accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Código",
+                                        id: "Codigo",
+                                        width: 150,
+                                        accessor: d => d.Codigo,
+                                        Cell: f => `PV-${f.original.IdPreventa}`,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, { keys: ["Codigo"] }),
+                                        filterAll: true
+                                    },
+
+                                    {
+                                        Header: "Alias",
+                                        id: "Alias",
+                                        width: 200,
+                                        accessor: d => d.Alias,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["Alias"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Documento",
+                                        id: "NroTipoDocumento",
+                                        accessor: d => d.NroTipoDocumento,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["NroTipoDocumento"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Nombre/RS",
+                                        id: "RazonSocial",
+                                        accessor: d => d.RazonSocial,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["RazonSocial"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Moneda",
+                                        id: "Abreviatura",
+                                        width: 60,
+                                        accessor: d => d.Abreviatura,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["Abreviatura"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Total",
+                                        id: "Total",
+                                        accessor: d =>
+                                            d.Total.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["Total"]
+                                            }),
+                                        style: {
+                                            textAlign: "right"
+                                        },
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Comprobante",
+                                        id: "TipoComprobante",
+                                        width: 150,
+                                        accessor: d => d.TipoComprobante,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["TipoComprobante"]
+                                            }),
+                                        filterAll: true
+                                    },
+
+                                ]
+                            }
+                        ]}
+                        defaultPageSize={10}
+                        className="-striped -highlight"
+                        previousText="Anterior"
+                        nextText="Siguiente"
+                        noDataText="No se encontraron registros"
+                        loadingText="Cargando..."
+                        ofText="de"
+                        rowsText="filas"
+                        pageText="Página"
+                        pageSizeOptions={[10, 20, 25, 50, 100]}
+                    />
+                </div>
+            </section>
         </>
     );
 };

@@ -443,6 +443,10 @@
         .ventas-fpay-section-vh{
             height: auto;
         }
+
+        .text-22px-20pxresp{
+            font-size: 20px !important;
+        }
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -510,6 +514,10 @@
         /*Movimiento almacen fin*/
         .ventas-fpay-section-vh{
             height: 100vh;
+        }
+
+        .text-22px-20pxresp{
+            font-size: 22px !important;
         }
     }
     @media (min-width:1281px) { 

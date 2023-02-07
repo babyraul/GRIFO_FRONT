@@ -402,7 +402,6 @@ class VentasPorProducto extends React.Component {
         } else {
             return (
                 <React.Fragment>
-
                     <div className="ProcesarBoton mt-1">
                         <BotonCancelar
                             onClick={this.props.history.goBack}
@@ -415,7 +414,7 @@ class VentasPorProducto extends React.Component {
                                 className="ml-2 mr-2"
                                 title="Guardar PDF"
                                 onClick={() => this.handleSavePDF()}
-                                style={{display: `${this.state.displayButton}`}}
+                                style={{ display: `${this.state.displayButton}` }}
                             />
 
                             <ExcelFile
@@ -423,7 +422,7 @@ class VentasPorProducto extends React.Component {
                                     <BotonExcel
                                         type="button"
                                         title="Guardar Excel"
-                                        style={{display: `${this.state.displayButton}`}}/>
+                                        style={{ display: `${this.state.displayButton}` }} />
                                 }
                                 filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
                             >
@@ -458,9 +457,9 @@ class VentasPorProducto extends React.Component {
                                     checked={this.state.StockConComprobante}
                                 />
                                 <div className="togglePreventa-inner">
-                                    <div className="indicator"/>
+                                    <div className="indicator" />
                                 </div>
-                                <div className="active-bg"/>
+                                <div className="active-bg" />
                             </div>
                         </label>
                     </div>
@@ -508,16 +507,16 @@ class VentasPorProducto extends React.Component {
                                     <div>
                                         <label htmlFor="idSucursal">Sucursal</label>
                                         <select name="idSucursal" id="idSucursal"
-                                                className="form-control"
-                                                value={this.state.idSucursal}
-                                                onChange={this.onIdSucursalChange}
-                                                required
-                                                style={{borderStyle: "solid"}}
-                                                placeholder="Seleccione una sucursal">
+                                            className="form-control"
+                                            value={this.state.idSucursal}
+                                            onChange={this.onIdSucursalChange}
+                                            required
+                                            style={{ borderStyle: "solid" }}
+                                            placeholder="Seleccione una sucursal">
                                             <option value="0" key={"opt_0"}>Seleccione sucursal</option>
                                             {[...this.state.sucursales].map(s => (
                                                 <option key={`opt_${s.IdSucursal}`}
-                                                        value={s.IdSucursal}>{s.Nombre}</option>))}
+                                                    value={s.IdSucursal}>{s.Nombre}</option>))}
                                         </select>
                                     </div>
                                 ) : null
@@ -588,7 +587,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -598,7 +597,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.RazonSocial,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["RazonSocial"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -608,7 +607,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 150,
                                                 accessor: d => d.NroTipoDocumento,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["NroTipoDocumento"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -618,7 +617,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 80,
                                                 accessor: d => d.TipoDocumento,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["TipoDocumento"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -640,7 +639,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.NumeroComprobante,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["NumeroComprobante"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -650,7 +649,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 55,
                                                 accessor: d => (d.Cantidad * d.TipoCambio),
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Cantidad"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -660,7 +659,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.Precio,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Precio"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Precio"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -670,7 +669,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => decimalAdjust('round', d.Total, -2),
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Total"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -680,7 +679,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.PrecioCostoConIgv,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["PrecioCostoConIgv"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["PrecioCostoConIgv"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -690,7 +689,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.totalUtilidad,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["totalUtilidad"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["totalUtilidad"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -700,7 +699,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 80,
                                                 accessor: d => d.descItems,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["descItems"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["descItems"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -710,7 +709,7 @@ class VentasPorProducto extends React.Component {
                                                 filterable: false,
                                                 accessor: d => d.esFree ? "Sí" : "No",
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["esFree"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["esFree"] }),
                                                 filterAll: false
                                             },
                                         ]
