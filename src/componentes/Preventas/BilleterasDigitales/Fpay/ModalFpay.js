@@ -159,9 +159,6 @@ export class ModalFpay extends React.Component {
     }
 
     async cuentaRegresiva(tiempo) {
-        if (tiempo == 0) {
-            this.anularPago()
-        }
         if (tiempo % 5 == 0) {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
             this.setState({status: status})
@@ -179,6 +176,7 @@ export class ModalFpay extends React.Component {
 
             return
         }
+
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
             return setTimeout(() => {
@@ -187,6 +185,10 @@ export class ModalFpay extends React.Component {
                 })
             }, 1000)
 
+        }
+
+        if (tiempo == 0 && this.state.status != "paid") {
+            this.anularPago()
         }
         this.setState({status: true})
         this.setState({gifTimer: ""})

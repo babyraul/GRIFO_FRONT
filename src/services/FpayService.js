@@ -2,6 +2,7 @@ import {cfetch} from "../helpers/wrappers";
 import {decimalAdjust} from "../Global";
 import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
+import {notificarError, notificarMsg} from "../componentes/Almacenes/AlmacenNotify";
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -119,7 +120,15 @@ export default class FpayService {
             body: JSON.stringify(this.refusedBodyBuilder(transaction)),
             method: "POST"
         }
-        const response = await cfetch(configuration)
+        const response = await cfetch(configuration).then((resp) => {
+
+            if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
+                notificarError("No se puede anular esta venta")
+            } else {
+                notificarMsg('Se ha realizado con éxito.');
+            }
+        })
+        return response
     }
 
     payBodyBuilder(detail) {
@@ -142,10 +151,10 @@ export default class FpayService {
 
             transaction: {
                 merchant_unique_id: detail.merchantId,
-                purchase_order:  detail.branchInfo.VentasFpay, // envio orden, debe incrementarse
+                purchase_order: detail.branchInfo.VentasFpay + 1, // envio orden, debe incrementarse
                 description: detail.branchInfo.Nombre,
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name:  detail.branchInfo.Nombre,// nombre de negocio
+                merchant_fantasy_name: detail.branchInfo.Nombre,// nombre de negocio
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
                 terminal_id: detail.infoPay.terminal_id,
@@ -157,10 +166,10 @@ export default class FpayService {
                     shipping_method: "DIGITAL",
                     items: itemsArray,
                     shipping_address: {
-                        line1:  detail.branchInfo.Direccion,
-                        city:  detail.branchInfo.NombreUbigeo,
+                        line1: detail.branchInfo.Direccion,
+                        city: detail.branchInfo.NombreUbigeo,
                         country_code: "PE",
-                        phone:  detail.branchInfo.Telefono,
+                        phone: detail.branchInfo.Telefono,
                         type: "HOME_OR_WORK",
                         recipient_name: "Jhon Doe Son",
                     },

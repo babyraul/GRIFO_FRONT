@@ -998,8 +998,8 @@ class ReporteVentasFpay extends Component {
             const fpayInfo = detailPagos.find(i => i.type == "Fpay")
             const responseData = fpayInfo.fpayResponse
             const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
-            notificarMsg('Se ha realizado con éxito.');
         } catch (e) {
+
             notificarError("No se puede anular esta venta")
         }
     }
