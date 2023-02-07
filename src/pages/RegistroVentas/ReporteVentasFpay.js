@@ -993,13 +993,10 @@ class ReporteVentasFpay extends Component {
 
     async anularVenta(props) {
         try {
-            console.log({props :props.original})
             const infoPago = JSON.parse(props.original.pagosInfo)
             const detailPagos = infoPago ? infoPago : {}
             const fpayInfo = detailPagos.find(i => i.type == "Fpay")
-            console.log({fpayInfo})
             const responseData = fpayInfo.fpayResponse
-            console.log({responseData})
             const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
             notificarMsg('Se ha realizado con éxito.');
         } catch (e) {

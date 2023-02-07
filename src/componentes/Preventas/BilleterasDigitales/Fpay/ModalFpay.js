@@ -55,7 +55,6 @@ export class ModalFpay extends React.Component {
     }
 
     searchFpayInfo(data) {
-        console.log({data})
         const billeterasInfo = data ? data.docBilleteras : {}
         const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
         console.log(fpayInfo)
@@ -141,7 +140,6 @@ export class ModalFpay extends React.Component {
             infoPay: infoFpay,
             branchInfo : this.state.branchInfo
         }
-        console.log({detail})
         const intentionFpay = await this.fpayService.intentionPay(this.state.token, detail)
         this.setState({intentionFpay: intentionFpay})
         this.links = intentionFpay ? this.fpayService.getLinks(intentionFpay.links) : null

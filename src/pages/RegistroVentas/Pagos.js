@@ -995,7 +995,6 @@ class Pagos extends Component {
         if (pagos > 1) {
             acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
         }
-        console.log({data})
         const pagoActual = {
             IdTipoPago,
             Monto: data.monto,
