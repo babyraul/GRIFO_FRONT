@@ -214,7 +214,7 @@ export default class Cotizaciones extends React.Component {
 
     render() {
         return (
-            <section className="ventas-fpay-section pt-5">
+            <section className="ventas-fpay-section pt-5 pb-5">
 
                 <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
                     <span className="align-self-center letra-fecha-fpay">
@@ -236,11 +236,11 @@ export default class Cotizaciones extends React.Component {
                 </div>
 
                 <div className="container">
-                    <div className="row mt-3">
-                        <div className="col-sm-auto">
+                    <div className="seccion-sucursal-m">
+                        <h5 className="sucursal-text-color pad-15-fpay">
                             Cliente
-                        </div>
-                        <div className="col-sm">
+                        </h5>
+                        <div className="">
                             <AsyncSelect
                                 defaultOptions={true}
                                 onChange={this.onChangeCliente}
@@ -254,20 +254,20 @@ export default class Cotizaciones extends React.Component {
                 </div>
                 
                 <div className="container">
-                    <div className="row mt-3">
-                        <div className="col-sm">
+                    <div className="seccion-btn-generar mt-3">
+                        <div className="seccion-btn-generar mr-3">
                             <button onClick={this.fetchCotizaciones} disabled={this.state.isLoading}
-                                className="btn btn-outline-primary">
+                                className="btn btn-outline-primary btn-generar">
                                 Filtrar
                             </button>
                         </div>
-                        <div className="col-sm">
-                            <a className="float-right" href="#" onClick={e => {
+                        <div className="seccion-btn-generar">
+                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
                                 e.preventDefault();
                                 this.props.history.push('/cotizaciones/crear')
                             }}>
                                 Crear cotización
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>

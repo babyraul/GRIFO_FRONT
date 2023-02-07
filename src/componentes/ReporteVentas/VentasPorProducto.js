@@ -401,11 +401,11 @@ class VentasPorProducto extends React.Component {
             )
         } else {
             return (
-                <React.Fragment>
-                    <div className="ProcesarBoton mt-1">
+                <section className="ventas-fpay-section pt-3 pb-5">
+                    <div className="container ProcesarBoton mt-1 mb-2">
                         <BotonCancelar
                             onClick={this.props.history.goBack}
-                            className="ml-4"
+                            className=""
                         />
 
                         <div className="ProcesarBotones">
@@ -434,7 +434,7 @@ class VentasPorProducto extends React.Component {
                             </ExcelFile>
 
                             <BotonLetras
-                                className="mr-2 ml-2"
+                                className=""
                                 type="button"
                                 disabled={this.state.load}
                                 onClick={() => this.GetVentas()}
@@ -445,7 +445,7 @@ class VentasPorProducto extends React.Component {
 
                     </div>
 
-                    <div className="ProcesarBotones">
+                    <div className="container ProcesarBotones mb-2">
                         <label className="checkbox-togglePreventa">
                             <label className="mr-2 mt-1">Stock con Comprobante</label>
                             <div className="togglePreventa mr-1">
@@ -464,48 +464,44 @@ class VentasPorProducto extends React.Component {
                         </label>
                     </div>
 
-                    <div className="kardex__container">
-                        <div className="kardex">
-                            <div className="form-group reporteVentasProd">
-                                <div className="mb-4">
-                                    <b className="ml-4">*Fecha Inicio</b>
-                                    <div className="KardexDocumento ">
-                                        <div className="input__KardexDivSmall">
-                                            <input
-                                                className="FechaInicio input__linea"
-                                                name="FechaInicio"
-                                                onChange={this.FechaChange}
-                                                type="date"
-                                                disabled={this.state.load}
-                                                value={this.state.FechaInicio}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <b className="ml-4">*Fecha Fin</b>
-                                    <div className="KardexDocumento ">
-                                        <div className="input__KardexDivSmall">
-                                            <input
-                                                className="FechaFin input__linea"
-                                                name="FechaFin"
-                                                onChange={this.FechaChange}
-                                                disabled={this.state.load}
-                                                type="date"
-                                                value={this.state.FechaFin}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
+                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                            <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                            <div className="col-sm ">
+                                    <input
+                                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                        name="FechaInicio"
+                                        onChange={this.FechaChange}
+                                        type="date"
+                                        disabled={this.state.load}
+                                        value={this.state.FechaInicio}
+                                        required
+                                    />
                             </div>
+
+                        
+                            <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                            <div className="col-sm ">
+                                    <input
+                                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                        name="FechaFin"
+                                        onChange={this.FechaChange}
+                                        disabled={this.state.load}
+                                        type="date"
+                                        value={this.state.FechaFin}
+                                        required
+                                    />
+                            </div>
+                       
+                    </div>
+
+                    <div className="container pt-3">
+                        <div className="">
+                            
 
                             {
                                 this.state.sucursales.length ? (
-                                    <div>
-                                        <label htmlFor="idSucursal">Sucursal</label>
+                                    <div className="seccion-sucursal-m">
+                                        <h5 htmlFor="idSucursal" className="sucursal-text-color">Sucursal</h5>
                                         <select name="idSucursal" id="idSucursal"
                                             className="form-control"
                                             value={this.state.idSucursal}
@@ -522,8 +518,8 @@ class VentasPorProducto extends React.Component {
                                 ) : null
                             }
 
-                            <div className="mt-3">
-                                <label className="">Busque los productos</label>
+                            <div className="mt-3 seccion-sucursal-m">
+                                <h5 className="sucursal-text-color">Busque los productos</h5>
                                 <AsyncSelect
                                     defaultOptions={true}
                                     onChange={this.handleProductoChange}
@@ -533,8 +529,8 @@ class VentasPorProducto extends React.Component {
                                 />
                             </div>
 
-                            <div className="mt-3">
-                                <label className="">Seleccione documentos (Si no se selecciona, son todos)</label>
+                            <div className="mt-3 seccion-sucursal-m">
+                                <h5 className="sucursal-text-color">Seleccione documentos (Si no se selecciona, son todos)</h5>
                                 <AsyncSelect
                                     defaultOptions={true}
                                     onChange={this.onChangeTipoDoc}
@@ -729,7 +725,7 @@ class VentasPorProducto extends React.Component {
 
                         </div>
                     </div>
-                </React.Fragment>
+                </section>
             )
         }
     }
