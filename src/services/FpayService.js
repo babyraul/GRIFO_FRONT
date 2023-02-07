@@ -145,10 +145,10 @@ export default class FpayService {
 
             transaction: {
                 merchant_unique_id: detail.merchantId,
-                purchase_order: "1234567890", // envio orden, debe incrementarse
-                description: "Compra Falabella Ahumada",
+                purchase_order:  detail.branchInfo.VentasFpay, // envio orden, debe incrementarse
+                description: detail.branchInfo.Nombre,
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name: "Falabella Ahumada",// nombre de negocio
+                merchant_fantasy_name:  detail.branchInfo.Nombre,// nombre de negocio
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
                 terminal_id: detail.infoPay.terminal_id,
@@ -160,10 +160,10 @@ export default class FpayService {
                     shipping_method: "DIGITAL",
                     items: itemsArray,
                     shipping_address: {
-                        line1: "Dirección Sucursal Falabella Ahumada",
-                        city: "Santiago",
+                        line1:  detail.branchInfo.Direccion,
+                        city:  detail.branchInfo.NombreUbigeo,
                         country_code: "PE",
-                        phone: "+56 9 8762 1244",
+                        phone:  detail.branchInfo.Telefono,
                         type: "HOME_OR_WORK",
                         recipient_name: "Jhon Doe Son",
                     },

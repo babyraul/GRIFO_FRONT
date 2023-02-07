@@ -33,6 +33,7 @@ export class ModalFpay extends React.Component {
             deshabilitarBotonActivar: false,
             qr: FpayQR,
             infoFpay: this.searchFpayInfo(docInfo),
+            branchInfo: this.getBranchInfo(docInfo),
             intentionFpay: {},
         }
         this.productos = productos
@@ -50,9 +51,11 @@ export class ModalFpay extends React.Component {
         this.cerrarBoton = this.cerrarBoton.bind(this)
         this.anularPago = this.anularPago.bind(this)
         this.searchFpayInfo = this.searchFpayInfo.bind(this)
+        this.getBranchInfo = this.getBranchInfo.bind(this)
     }
 
     searchFpayInfo(data) {
+        console.log({data})
         const billeterasInfo = data ? data.docBilleteras : {}
         const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
         console.log(fpayInfo)
@@ -61,6 +64,19 @@ export class ModalFpay extends React.Component {
         }
         this.cerrarModal()
         return {}
+    }
+
+    getBranchInfo(data) {
+        const billeterasInfo = data ? data.docBilleteras : {}
+        const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
+        console.log(branchInfo)
+        if (branchInfo) {
+            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja} = branchInfo
+            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja}
+        }
+        this.cerrarModal()
+        return {}
+
     }
 
     generateQuickGuid() {
@@ -122,8 +138,10 @@ export class ModalFpay extends React.Component {
             items: this.state.productos,
             total: this.state.monto,
             merchantId: this.merchantId,
-            infoPay: infoFpay
+            infoPay: infoFpay,
+            branchInfo : this.state.branchInfo
         }
+        console.log({detail})
         const intentionFpay = await this.fpayService.intentionPay(this.state.token, detail)
         this.setState({intentionFpay: intentionFpay})
         this.links = intentionFpay ? this.fpayService.getLinks(intentionFpay.links) : null
