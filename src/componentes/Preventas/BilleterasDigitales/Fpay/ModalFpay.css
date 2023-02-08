@@ -211,6 +211,7 @@
 	background-size: cover;
 	background-position: center;
 }
+
 .sucursal-text-color{
     color: #35605a;
 }
@@ -357,6 +358,24 @@
 }
 
 /*Movimiento almacen*/
+
+
+/* Procesar Vales inicio*/
+.icon-name{
+    font-size: 11px;
+    text-align: center;
+    color: black;
+    padding-top: 5px;
+    margin-bottom: 0;
+}
+
+.icon-vale{
+    height: 47px;
+    display: block;
+    margin: auto;
+    cursor: pointer;
+}
+/* Procesar Vales fin*/
 
 /* Reporte Ventas de Fpay vista responsive*/
 
