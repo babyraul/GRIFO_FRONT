@@ -457,8 +457,14 @@ class turnosDetalleList extends React.Component {
             maximumFractionDigits: 2
         }) : ''}`);
 
+        TipoMontoTextoSection.write(`${item.MontoFinalFpaySistema != 0 ? "Ventas Fpay                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${item.MontoFinalFpaySistema != 0 ? (parseFloat(item.MontoFinalFpaySistema)).toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) : ''}`);
+
         TipoMontoTextoSection.write(`${item.MontoFinalCreditoSistema != 0 ? "Ventas Crédito             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${item.MontoFinalCreditoSistema != 0 ? (parseFloat(item.MontoFinalCreditoSistema)).toLocaleString("en-GB", {
+        TipoMontoNumberSection.write(`${item.MontoFinalCreditoSistema != 0 ? (parseFloat(item.MontoFinalFpaySistema)).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);

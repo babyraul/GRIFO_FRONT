@@ -187,6 +187,10 @@ class Pagos extends Component {
         });
     }
 
+    addNewInvoiceFpayCount = async (idCaja) => {
+        const response = await fetch(`/api/puntosVenta/billeterasDigitales/fpay/add//${idCaja}`);
+    }
+
     async componentDidMount() {
         await this.verificarTurno();
         await this.consultarConfiguracioImprimeA4();
@@ -1011,6 +1015,8 @@ class Pagos extends Component {
         this.setState({
             ifActiveFpay: true,
         });
+        const {branchInfo} = data
+        this.addNewInvoiceFpayCount(branchInfo.IdCaja)
     }
 
     render() {
