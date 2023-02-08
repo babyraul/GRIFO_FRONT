@@ -8,7 +8,7 @@ export default class ReporteDocSunatPage extends React.Component {
 
     render() {
         return (
-            <div className="mt-3">
+            <div className="">
                 <ReporteDocSunatScreen/>
             </div>
         )

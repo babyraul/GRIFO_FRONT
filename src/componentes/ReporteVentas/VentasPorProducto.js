@@ -401,12 +401,11 @@ class VentasPorProducto extends React.Component {
             )
         } else {
             return (
-                <React.Fragment>
-
-                    <div className="ProcesarBoton mt-1">
+                <section className="ventas-fpay-section pt-3 pb-5">
+                    <div className="container ProcesarBoton mt-1 mb-2">
                         <BotonCancelar
                             onClick={this.props.history.goBack}
-                            className="ml-4"
+                            className=""
                         />
 
                         <div className="ProcesarBotones">
@@ -415,7 +414,7 @@ class VentasPorProducto extends React.Component {
                                 className="ml-2 mr-2"
                                 title="Guardar PDF"
                                 onClick={() => this.handleSavePDF()}
-                                style={{display: `${this.state.displayButton}`}}
+                                style={{ display: `${this.state.displayButton}` }}
                             />
 
                             <ExcelFile
@@ -423,7 +422,7 @@ class VentasPorProducto extends React.Component {
                                     <BotonExcel
                                         type="button"
                                         title="Guardar Excel"
-                                        style={{display: `${this.state.displayButton}`}}/>
+                                        style={{ display: `${this.state.displayButton}` }} />
                                 }
                                 filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
                             >
@@ -435,7 +434,7 @@ class VentasPorProducto extends React.Component {
                             </ExcelFile>
 
                             <BotonLetras
-                                className="mr-2 ml-2"
+                                className=""
                                 type="button"
                                 disabled={this.state.load}
                                 onClick={() => this.GetVentas()}
@@ -446,7 +445,7 @@ class VentasPorProducto extends React.Component {
 
                     </div>
 
-                    <div className="ProcesarBotones">
+                    <div className="container ProcesarBotones mb-2">
                         <label className="checkbox-togglePreventa">
                             <label className="mr-2 mt-1">Stock con Comprobante</label>
                             <div className="togglePreventa mr-1">
@@ -458,73 +457,69 @@ class VentasPorProducto extends React.Component {
                                     checked={this.state.StockConComprobante}
                                 />
                                 <div className="togglePreventa-inner">
-                                    <div className="indicator"/>
+                                    <div className="indicator" />
                                 </div>
-                                <div className="active-bg"/>
+                                <div className="active-bg" />
                             </div>
                         </label>
                     </div>
 
-                    <div className="kardex__container">
-                        <div className="kardex">
-                            <div className="form-group reporteVentasProd">
-                                <div className="mb-4">
-                                    <b className="ml-4">*Fecha Inicio</b>
-                                    <div className="KardexDocumento ">
-                                        <div className="input__KardexDivSmall">
-                                            <input
-                                                className="FechaInicio input__linea"
-                                                name="FechaInicio"
-                                                onChange={this.FechaChange}
-                                                type="date"
-                                                disabled={this.state.load}
-                                                value={this.state.FechaInicio}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <b className="ml-4">*Fecha Fin</b>
-                                    <div className="KardexDocumento ">
-                                        <div className="input__KardexDivSmall">
-                                            <input
-                                                className="FechaFin input__linea"
-                                                name="FechaFin"
-                                                onChange={this.FechaChange}
-                                                disabled={this.state.load}
-                                                type="date"
-                                                value={this.state.FechaFin}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
+                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                            <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                            <div className="col-sm ">
+                                    <input
+                                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                        name="FechaInicio"
+                                        onChange={this.FechaChange}
+                                        type="date"
+                                        disabled={this.state.load}
+                                        value={this.state.FechaInicio}
+                                        required
+                                    />
                             </div>
+
+                        
+                            <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                            <div className="col-sm ">
+                                    <input
+                                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                        name="FechaFin"
+                                        onChange={this.FechaChange}
+                                        disabled={this.state.load}
+                                        type="date"
+                                        value={this.state.FechaFin}
+                                        required
+                                    />
+                            </div>
+                       
+                    </div>
+
+                    <div className="container pt-3">
+                        <div className="">
+                            
 
                             {
                                 this.state.sucursales.length ? (
-                                    <div>
-                                        <label htmlFor="idSucursal">Sucursal</label>
+                                    <div className="seccion-sucursal-m">
+                                        <h5 htmlFor="idSucursal" className="sucursal-text-color">Sucursal</h5>
                                         <select name="idSucursal" id="idSucursal"
-                                                className="form-control"
-                                                value={this.state.idSucursal}
-                                                onChange={this.onIdSucursalChange}
-                                                required
-                                                style={{borderStyle: "solid"}}
-                                                placeholder="Seleccione una sucursal">
+                                            className="form-control"
+                                            value={this.state.idSucursal}
+                                            onChange={this.onIdSucursalChange}
+                                            required
+                                            style={{ borderStyle: "solid" }}
+                                            placeholder="Seleccione una sucursal">
                                             <option value="0" key={"opt_0"}>Seleccione sucursal</option>
                                             {[...this.state.sucursales].map(s => (
                                                 <option key={`opt_${s.IdSucursal}`}
-                                                        value={s.IdSucursal}>{s.Nombre}</option>))}
+                                                    value={s.IdSucursal}>{s.Nombre}</option>))}
                                         </select>
                                     </div>
                                 ) : null
                             }
 
-                            <div className="mt-3">
-                                <label className="">Busque los productos</label>
+                            <div className="mt-3 seccion-sucursal-m">
+                                <h5 className="sucursal-text-color">Busque los productos</h5>
                                 <AsyncSelect
                                     defaultOptions={true}
                                     onChange={this.handleProductoChange}
@@ -534,8 +529,8 @@ class VentasPorProducto extends React.Component {
                                 />
                             </div>
 
-                            <div className="mt-3">
-                                <label className="">Seleccione documentos (Si no se selecciona, son todos)</label>
+                            <div className="mt-3 seccion-sucursal-m">
+                                <h5 className="sucursal-text-color">Seleccione documentos (Si no se selecciona, son todos)</h5>
                                 <AsyncSelect
                                     defaultOptions={true}
                                     onChange={this.onChangeTipoDoc}
@@ -588,7 +583,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -598,7 +593,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.RazonSocial,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["RazonSocial"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -608,7 +603,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 150,
                                                 accessor: d => d.NroTipoDocumento,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["NroTipoDocumento"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -618,7 +613,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 80,
                                                 accessor: d => d.TipoDocumento,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["TipoDocumento"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -640,7 +635,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.NumeroComprobante,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["NumeroComprobante"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -650,7 +645,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 55,
                                                 accessor: d => (d.Cantidad * d.TipoCambio),
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Cantidad"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -660,7 +655,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.Precio,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Precio"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Precio"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -670,7 +665,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => decimalAdjust('round', d.Total, -2),
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["Total"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -680,7 +675,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.PrecioCostoConIgv,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["PrecioCostoConIgv"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["PrecioCostoConIgv"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -690,7 +685,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 100,
                                                 accessor: d => d.totalUtilidad,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["totalUtilidad"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["totalUtilidad"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -700,7 +695,7 @@ class VentasPorProducto extends React.Component {
                                                 width: 80,
                                                 accessor: d => d.descItems,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["descItems"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["descItems"] }),
                                                 filterAll: true
                                             },
                                             {
@@ -710,7 +705,7 @@ class VentasPorProducto extends React.Component {
                                                 filterable: false,
                                                 accessor: d => d.esFree ? "Sí" : "No",
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {keys: ["esFree"]}),
+                                                    matchSorter(rows, filter.value, { keys: ["esFree"] }),
                                                 filterAll: false
                                             },
                                         ]
@@ -730,7 +725,7 @@ class VentasPorProducto extends React.Component {
 
                         </div>
                     </div>
-                </React.Fragment>
+                </section>
             )
         }
     }

@@ -263,51 +263,55 @@ class NotasCDList extends React.Component {
             return `Error: ${this.props.error.message}`;
 
         return (
-            <div>
-                <div className="d-flex justify-content-end">
-                    <button
-                        className="btn btn-success fas fa-plus-square mb-2"
-                        title="nuevo"
-                        onClick={this.handleOpenModal}
-                    />
-                </div>
-                <div className="row justify-content-end mb-4">
-                    <ExcelFile
-                        element={
-                            <button className="boton__verdeOscuro">
-                                <i className="fas fa-file-excel"/>
-                            </button>
-                        }
-                        filename="ReporteNotasCD"
-                    >
-                        <ExcelSheet
-                            dataSet={this.getConfigForExcel(this.props.dataNotasCD)}
-                            name="Productos"
-                        />
-                    </ExcelFile>
+            <section className="ventas-fpay-section pt-5 pb-5">
+                <div className="container d-flex justify-content-end">
+                    <div className="row mr-1 ml-1">
+                        <div className="">
+                            <button
+                                className="btn btn-success btn-generar mr-2"
+                                title="nuevo"
+                                onClick={this.handleOpenModal}
+                            >Nueva Nota</button>
+                        </div>
+                        <div className="d-flex justify-content-end mb-4">
+                            <ExcelFile
+                                element={
+                                    <button className="boton__verdeOscuro">
+                                        <i className="fas fa-file-excel" />
+                                    </button>
+                                }
+                                filename="ReporteNotasCD"
+                            >
+                                <ExcelSheet
+                                    dataSet={this.getConfigForExcel(this.props.dataNotasCD)}
+                                    name="Productos"
+                                />
+                            </ExcelFile>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="row">
-                    <div className="col-sm-auto">
-                        Fecha de inicio
-                    </div>
+                <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                    <span className="align-self-center letra-fecha-fpay">
+                        Desde:
+                    </span>
                     <div className="col-sm">
                         <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
                                name="fechaInicio"
-                               className="form-control" value={this.props.fechaInicio}/>
+                               className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" value={this.props.fechaInicio}/>
                     </div>
-                    <div className="col-sm-auto">
-                        Fecha de fin
-                    </div>
+                    <span className="align-self-center letra-fecha-fpay">
+                        Hasta:
+                    </span>
                     <div className="col-sm">
                         <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
-                               name="fechaFin" className="form-control"
+                               name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                                value={this.props.fechaFin}/>
                     </div>
                 </div>
 
-                <div className="row mt-5">
-                    <div className="col-sm-12">
+                <div className="container mt-5">
+                    <div className="col-sm-12 no-pad">
                         {this.props.loading ? (
                                 <div className="text-center">
                                     <div className="spinner-border" role="status">
@@ -469,7 +473,7 @@ class NotasCDList extends React.Component {
                         />
                     </VisorPDF>
                 </ModalPDF>
-            </div>
+            </section>
         )
     }
 }

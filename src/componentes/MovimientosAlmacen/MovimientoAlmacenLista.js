@@ -636,9 +636,10 @@ class MovimientoAlmacenLista extends React.Component {
                         <div className="col-12 mt-4 no-pad">
 
                             <div className="d-flex justify-content-end">
+                                <div className='row justify-content-end ml-0 mr-0'>
                                 <ExcelFile
                                     element={
-                                        <button className="boton__verdeOscuro ">
+                                        <button className="boton__verdeOscuro mb-2">
                                             <i className="fas fa-file-excel"></i>
                                         </button>
                                     }
@@ -646,12 +647,13 @@ class MovimientoAlmacenLista extends React.Component {
                                 >
                                     <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen" />
                                 </ExcelFile>
-                                <BotonAdd
-                                    title="Nuevo Movimiento"
-                                    className="ml-3"
+                                <button
+                                    // title="Nuevo Movimiento"
+                                    className="ml-3 btn btn-outline-primary btn-generar mb-2"
                                     type="button"
                                     onClick={this.handleClickNuevo}>
-                                </BotonAdd>
+                                    Agregar movimiento  
+                                </button>
 
                                 <div className="ml-3">
                                     <div className="seccion-btn-generar">
@@ -659,6 +661,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         </button>
                                     </div>
 
+                                </div>
                                 </div>
                             </div>
 
