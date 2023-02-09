@@ -1,11 +1,10 @@
 import React from "react";
-import {Link} from 'react-router-dom';
 
 //React-Table
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
-import { BotonPDF, BotonExcel, BotonAdd, BotonConfiguracion,BotonEditar } from "../Plantillas/Botones";
+import { BotonConfiguracion,BotonEditar } from "../Plantillas/Botones";
 
 //Modales
 import Modal from "../../componentes/Modal.js";
@@ -81,7 +80,6 @@ class EmpresasTablaList extends React.Component {
                             {
                             Header: "RUC",
                             id:"Ruc",
-                            accessor: "Ruc",
                             width:120,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ruc,
@@ -92,7 +90,6 @@ class EmpresasTablaList extends React.Component {
                         {
                             Header: "Razón Social",
                             id:"RazonSocial",
-                            accessor: "RazonSocial",
                             width:230,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.RazonSocial,
@@ -103,7 +100,6 @@ class EmpresasTablaList extends React.Component {
                         {
                             Header: "Dirección",
                             id:"Direccion",
-                            accessor: "Direccion",
                             width:190,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Direccion,
@@ -114,7 +110,6 @@ class EmpresasTablaList extends React.Component {
                         {
                             Header: "Teléfono",
                             id:"Telefono",
-                            accessor: "Telefono",
                             width:150,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Telefono,
@@ -125,7 +120,6 @@ class EmpresasTablaList extends React.Component {
                         {
                             Header: "Ubigeo",
                             id:"Ubigeo",
-                            accessor: "Ubigeo",
                             width:90,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ubigeo,
@@ -180,7 +174,6 @@ class EmpresasTablaList extends React.Component {
                         {
                             Header: "Plan Sunat",
                             id:"Plan",
-                            accessor: "Plan",
                             width:190,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Plan,

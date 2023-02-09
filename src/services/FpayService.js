@@ -3,6 +3,7 @@ import {decimalAdjust} from "../Global";
 import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
 import {notificarError, notificarMsg} from "../componentes/Almacenes/AlmacenNotify";
+import swal from "sweetalert";
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -122,10 +123,19 @@ export default class FpayService {
         }
         const response = await cfetch(configuration).then((resp) => {
 
+
             if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
-                notificarError("No se puede anular esta venta")
+                swal({
+                    title: 'Anulación de Comprobante Fallida',
+                    text: "",
+                    icon: 'warning'
+                })
             } else {
-                notificarMsg('Se ha realizado con éxito.');
+                swal({
+                    title: `Anulación de Comprobante Exitosa...! `,
+                    text: ``,
+                    icon: 'success'
+                })
             }
         })
         return response
