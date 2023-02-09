@@ -12,6 +12,7 @@ import {decimalAdjust, ESTADO_CE} from "../../Global";
 import logoFpay from "../../componentes/Preventas/BilleterasDigitales/Fpay/fpaylogo.png";
 import FpayService from "../../services/FpayService";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
+import swal from "sweetalert";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -143,7 +144,7 @@ class ReporteVentasFpay extends Component {
 
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos), state: d.pagosInfo? true : false}
+                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos), state: d.pagosInfo ? true : false}
                 }).filter(v => v.tipoPagos.includes("Fpay")),
                 isLoading: false,
             });
@@ -993,13 +994,23 @@ class ReporteVentasFpay extends Component {
 
     async anularVenta(props) {
         try {
-            const infoPago = JSON.parse(props.original.pagosInfo)
-            const detailPagos = infoPago ? infoPago : {}
-            const fpayInfo = detailPagos.find(i => i.type == "Fpay")
-            const responseData = fpayInfo.fpayResponse
-            const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
+            let isOK = await swal({
+                title: 'Cuidado...! ',
+                text: `Desea Anular el Comprobante` + props.original.NumeroComprobante,
+                icon: 'error',
+                buttons: [
+                    'No',
+                    'Si'
+                ],
+            })
+            if (isOK) {
+                const infoPago = JSON.parse(props.original.pagosInfo)
+                const detailPagos = infoPago ? infoPago : {}
+                const fpayInfo = detailPagos.find(i => i.type == "Fpay")
+                const responseData = fpayInfo.fpayResponse
+                const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
+            }
         } catch (e) {
-
             notificarError("No se puede anular esta venta")
         }
     }
@@ -1365,15 +1376,15 @@ class ReporteVentasFpay extends Component {
                                                             <i className="fas fa-clone"/>
                                                         </button>
                                                         <button
-                                                            className="ml-1 btn"
-                                                            style={{fontSize: "1rem"}}
+                                                            className="btn btn-danger fas fa-folder-minus ml-1"
+                                                            title="Anular Venta/ Devolución"
+                                                            // disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                            // hidden={f.original.EstadoCE !== "Aceptado"}
                                                             onClick={e => {
                                                                 e.preventDefault()
                                                                 this.anularVenta(props)
                                                             }}
-                                                            hidden={!props.original.state}
                                                         >
-                                                            <i className="fas fa-ban"/>
                                                         </button>
                                                     </div>
                                                 )

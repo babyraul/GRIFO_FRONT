@@ -3,6 +3,7 @@ import {decimalAdjust} from "../Global";
 import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
 import {notificarError, notificarMsg} from "../componentes/Almacenes/AlmacenNotify";
+import swal from "sweetalert";
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -122,10 +123,19 @@ export default class FpayService {
         }
         const response = await cfetch(configuration).then((resp) => {
 
+
             if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
-                notificarError("No se puede anular esta venta")
+                swal({
+                    title: 'Anulación de Comprobante Fallida',
+                    text: "",
+                    icon: 'warning'
+                })
             } else {
-                notificarMsg('Se ha realizado con éxito.');
+                swal({
+                    title: `Anulación de Comprobante Exitosa...! `,
+                    text: ``,
+                    icon: 'success'
+                })
             }
         })
         return response
@@ -148,19 +158,19 @@ export default class FpayService {
         const PAY_BODY = {
             intent: "sale",
             payment_method: "WALLET_QR",
-
+            pst_origen: "MI FACTURA PERU",
             transaction: {
                 merchant_unique_id: detail.merchantId,
                 purchase_order: detail.branchInfo.VentasFpay + 1, // envio orden, debe incrementarse
-                description: detail.branchInfo.Nombre,
+                description: "Compra en " +  detail.branchInfo.NombreComercial,
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name: detail.branchInfo.Nombre,// nombre de negocio
+                merchant_fantasy_name: "Fpay " + detail.branchInfo.NombreComercial,// nombre de negocio
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
                 terminal_id: detail.infoPay.terminal_id,
                 store_id: detail.infoPay.store_id,
                 channel: "WEB",
-                on_behalf_of: "12345678",
+                on_behalf_of: detail.branchInfo.Codigo,
                 invoice_number: "15607881042363421", // 01 fecha transanccion, y hora con segundos + codigo anexo
                 item_list: {
                     shipping_method: "DIGITAL",
