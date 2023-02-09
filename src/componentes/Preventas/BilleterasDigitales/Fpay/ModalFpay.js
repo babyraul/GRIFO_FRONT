@@ -70,8 +70,8 @@ export class ModalFpay extends React.Component {
         const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
         console.log(branchInfo)
         if (branchInfo) {
-            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja} = branchInfo
-            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja}
+            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo} = branchInfo
+            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo}
         }
         this.cerrarModal()
         return {}

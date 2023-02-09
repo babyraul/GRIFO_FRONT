@@ -148,19 +148,19 @@ export default class FpayService {
         const PAY_BODY = {
             intent: "sale",
             payment_method: "WALLET_QR",
-
+            pst_origen: "MI FACTURA PERU",
             transaction: {
                 merchant_unique_id: detail.merchantId,
                 purchase_order: detail.branchInfo.VentasFpay + 1, // envio orden, debe incrementarse
-                description: detail.branchInfo.Nombre,
+                description: "Compra en " +  detail.branchInfo.NombreComercial,
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name: detail.branchInfo.Nombre,// nombre de negocio
+                merchant_fantasy_name: "Fpay " + detail.branchInfo.NombreComercial,// nombre de negocio
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
                 terminal_id: detail.infoPay.terminal_id,
                 store_id: detail.infoPay.store_id,
                 channel: "WEB",
-                on_behalf_of: "12345678",
+                on_behalf_of: detail.branchInfo.Codigo,
                 invoice_number: "15607881042363421", // 01 fecha transanccion, y hora con segundos + codigo anexo
                 item_list: {
                     shipping_method: "DIGITAL",
