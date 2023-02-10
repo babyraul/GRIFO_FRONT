@@ -284,7 +284,7 @@ class ProductosUI extends React.Component {
                                 // title="Añadir Nuevo Producto"
                                 >
                                 {/* <i className="fas fa-plus" /> */}
-                                <span className="text-22px-20pxresp">Nuevo Producto</span>
+                                <span className="text-22px-20pxresp">Crear Producto</span>
                             </button>
 
                             <button
