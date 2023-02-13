@@ -121,8 +121,11 @@ export default class FpayService {
             body: JSON.stringify(this.refusedBodyBuilder(transaction)),
             method: "POST"
         }
-        const response = await cfetch(configuration).then((resp) => {
+        return await this.refund(configuration)
+    }
 
+    async refund(configuration) {
+        const response = await cfetch(configuration).then((resp) => {
 
             if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
                 swal({
@@ -140,6 +143,7 @@ export default class FpayService {
         })
         return response
     }
+
 
     payBodyBuilder(detail) {
         const itemsArray = detail.items.map(x => {
@@ -162,7 +166,7 @@ export default class FpayService {
             transaction: {
                 merchant_unique_id: detail.merchantId,
                 purchase_order: detail.branchInfo.VentasFpay + 1, // envio orden, debe incrementarse
-                description: "Compra en " +  detail.branchInfo.NombreComercial,
+                description: "Compra en " + detail.branchInfo.NombreComercial,
                 soft_descriptor: "WALLET-QR-PAYMENT",
                 merchant_fantasy_name: "Fpay " + detail.branchInfo.NombreComercial,// nombre de negocio
                 reconciliation_id: "JZYBGTCR",

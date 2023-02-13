@@ -99,6 +99,7 @@ class RegistrosVentasFpay extends Component {
     }
 
     async fetchRestarMonto(data) {
+        console.log({data})
         await fetch(`/api/cajas/addMov/anulacionMov`, {
             method: 'POST',
             body: JSON.stringify({
@@ -343,6 +344,7 @@ class RegistrosVentasFpay extends Component {
     }
 
     async handleEnviarAnulacion(objAnular) {
+        console.log({objAnular})
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
