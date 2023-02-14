@@ -246,6 +246,7 @@
     border: 2px solid #01A59C;
 }
 
+
 .seccion-sucursal{
     padding: 20px;
     border: 2px solid #01a59c;
@@ -389,6 +390,14 @@
 }
 /* Procesar Vales fin*/
 
+/*React Table*/
+.ReactTable .rt-td{
+    overflow: inherit;
+}
+/*React Table fin*/
+
+
+
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -448,6 +457,23 @@
 
         .text-22px-20pxresp{
             font-size: 20px !important;
+        }
+        .letra14{
+            font-size: 14px;
+        }
+
+        /*tabla react*/
+        .drop-resp{
+            display: block;
+        }
+        .drop-no-resp{
+            display: none;
+        }
+        
+        .ancho-prueba{
+            /* flex: 50 0 auto !important; */
+            width: 50px !important;
+            /* max-width: 50px !important; */
         }
      }
     @media (min-width:480px)  { 
@@ -520,6 +546,23 @@
 
         .text-22px-20pxresp{
             font-size: 22px !important;
+        }
+        .letra14{
+            font-size: 22px;
+        }
+
+        /*tabla react*/
+        .drop-resp{
+            display: none;
+        }
+        .drop-no-resp{
+            display: block;
+        } 
+        
+        .ancho-prueba{
+            /* flex: 350 0 auto !important; */
+            width: 350px !important;
+            /* max-width: 350px !important; */
         }
     }
     @media (min-width:1281px) { 

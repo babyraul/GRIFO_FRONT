@@ -341,15 +341,15 @@ const RegistrosVentasUI = props => {
     }
 
     return (
-        <>
-            <div
-                style={{
-                    alignContent: 'center',
-                    marginTop: 20,
-                    marginRight: 30,
-                    marginLeft: 30,
-                    marginBottom: 20
-                }}
+        <section className="ventas-fpay-section-vh cienvh pt-3">
+            <div className="container"
+                // style={{
+                //     alignContent: 'center',
+                //     marginTop: 20,
+                //     marginRight: 30,
+                //     marginLeft: 30,
+                //     marginBottom: 20
+                // }}
             >
                 <div className="d-flex justify-content-end">
                     <div className="p-1">
@@ -424,10 +424,12 @@ const RegistrosVentasUI = props => {
                     columns={[
                         {
                             columns: [
-                                {
+                                {   
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
-                                    width: 350,
+                                    // width: 320,
+                                    
+                                    className: "ancho-prueba",
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -445,72 +447,184 @@ const RegistrosVentasUI = props => {
                                         let resAnulacionSunat = convertStrToJson(f.original.respuestaAnulacionSunat)
 
                                         return (
-                                            <div align="left">
-                                                {props.isLoading ? null : (
-                                                    <button
-                                                        className="btn btn-primary fas fa-file-import"
-                                                        title="Enviar a Operador"
-                                                        disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
-                                                        onClick={props.handleEnviarVenta(
-                                                            f.original.IdRegistroVenta
-                                                        )}
-                                                    >
+                                            <>
+                                                <div class="dropdown drop-resp">
+                                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
+                                                        
                                                     </button>
-                                                )}
+                                                    <div class="dropdown-menu">
+                                                        <a class="dropdown-item" href="#">
+                                                            {props.isLoading ? null : (
+                                                                <button
+                                                                    className="btn btn-primary fas fa-file-import"
+                                                                    title="Enviar a Operador"
+                                                                    disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
+                                                                    onClick={props.handleEnviarVenta(
+                                                                        f.original.IdRegistroVenta
+                                                                    )}
+                                                                >
+                                                                </button>
+                                                            )}
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            <a
+                                                                className="btn btn-outline-success fas fa-download ml-1 "
+                                                                target="blank"
+                                                                href={xml}
+                                                                title={`Descargar XML`}
+                                                                onClick={e => {
+                                                                    e.preventDefault();
+                                                                    doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
+                                                                }}
+                                                            >
+                                                            </a>
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            <a
+                                                                className="btn btn-outline-success fas fa-file-archive ml-1"
+                                                                target="blank"
+                                                                href={cdrZip}
+                                                                title="Descargar CDR"
+                                                            >
+                                                            </a>
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            {props.isLoading ? null : (isActiveTurn ? (
+                                                                <button
+                                                                    className="btn btn-outline-dark far fa-minus-square ml-1"
+                                                                    disabled={f.original.regresoStock || resEnvioSunat.ok}
+                                                                    onClick={e => props.onRegresarStock(f.original)}
+                                                                >
+                                                                </button>
+                                                            ) : null)}
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            {props.isLoading ? null : (
+                                                                <button
+                                                                    className="btn btn-outline-danger fas fa-file-pdf ml-1"
+                                                                    title="Imprimir PDF"
+                                                                    onClick={e => {
+                                                                        props.onDownloadPdf(f.original.IdRegistroVenta, true)
+                                                                    }}
+                                                                >
+                                                                </button>
+                                                            )}
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            {props.isLoading ? null : (
+                                                                <button
+                                                                    className="btn btn-info fas fa-envelope-open-text ml-1"
+                                                                    disabled={f.original.EstadoCE === "Anulado" && "true"}
+                                                                    title="Enviar Correo"
+                                                                    onClick={
+                                                                        () => {
+                                                                            props.handleEnviarCorreo(f.original)
+                                                                        }
+                                                                    }
+                                                                >
+                                                                </button>
+                                                            )}
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            {
+                                                                resAnulacionSunat.xmlFirmado ? (<a
+                                                                    className="btn btn-outline-info fas fa-file-archive ml-1"
+                                                                    target="blank"
+                                                                    href={resAnulacionSunat.xmlFirmado}
+                                                                    title="XML Baja"
+                                                                    onClick={e => {
+                                                                        e.preventDefault();
+                                                                        doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
+                                                                    }}
+                                                                >
+                                                                </a>) : null
+                                                            }
+                                                        </a>
+                                                        <a class="dropdown-item" href="#">
+                                                            {props.isLoading ? null : (isActiveTurn ?
+                                                                <button
+                                                                    className="btn btn-danger fas fa-folder-minus ml-1"
+                                                                    title="Anular Comprobante"
+                                                                    disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                                    hidden={f.original.EstadoCE !== "Aceptado"}
+                                                                    onClick={
+                                                                        () => {
+                                                                            props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                                                                        }
+                                                                    }
+                                                                >
+                                                                </button> : null
+                                                            )}
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div align="left" className="drop-no-resp">
 
-                                                <a
-                                                    className="btn btn-outline-success fas fa-download ml-1 "
-                                                    target="blank"
-                                                    href={xml}
-                                                    title={`Descargar XML`}
-                                                    onClick={e => {
-                                                        e.preventDefault();
-                                                        doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
-                                                    }}
-                                                >
-                                                </a>
-                                                <a
-                                                    className="btn btn-outline-success fas fa-file-archive ml-1"
-                                                    target="blank"
-                                                    href={cdrZip}
-                                                    title="Descargar CDR"
-                                                >
-                                                </a>
+                                                    {props.isLoading ? null : (
+                                                        <button
+                                                            className="btn btn-primary fas fa-file-import"
+                                                            title="Enviar a Operador"
+                                                            disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
+                                                            onClick={props.handleEnviarVenta(
+                                                                f.original.IdRegistroVenta
+                                                            )}
+                                                        >
+                                                        </button>
+                                                    )}
 
-                                                {props.isLoading ? null : (isActiveTurn ? (
-                                                    <button
-                                                        className="btn btn-outline-dark far fa-minus-square ml-1"
-                                                        disabled={f.original.regresoStock || resEnvioSunat.ok}
-                                                        onClick={e => props.onRegresarStock(f.original)}
-                                                    >
-                                                    </button>
-                                                ) : null)}
-
-                                                {props.isLoading ? null : (
-                                                    <button
-                                                        className="btn btn-outline-danger fas fa-file-pdf ml-1"
-                                                        title="Imprimir PDF"
+                                                    <a
+                                                        className="btn btn-outline-success fas fa-download ml-1 "
+                                                        target="blank"
+                                                        href={xml}
+                                                        title={`Descargar XML`}
                                                         onClick={e => {
-                                                            props.onDownloadPdf(f.original.IdRegistroVenta, true)
+                                                            e.preventDefault();
+                                                            doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
                                                         }}
                                                     >
-                                                    </button>
-                                                )}
-
-                                                {props.isLoading ? null : (
-                                                    <button
-                                                        className="btn btn-info fas fa-envelope-open-text ml-1"
-                                                        disabled={f.original.EstadoCE === "Anulado" && "true"}
-                                                        title="Enviar Correo"
-                                                        onClick={
-                                                            () => {
-                                                                props.handleEnviarCorreo(f.original)
-                                                            }
-                                                        }
+                                                    </a>
+                                                    <a
+                                                        className="btn btn-outline-success fas fa-file-archive ml-1"
+                                                        target="blank"
+                                                        href={cdrZip}
+                                                        title="Descargar CDR"
                                                     >
-                                                    </button>
-                                                )}
-                                                {props.isLoading ? null : (isActiveTurn ?
+                                                    </a>
+
+                                                    {props.isLoading ? null : (isActiveTurn ? (
+                                                        <button
+                                                            className="btn btn-outline-dark far fa-minus-square ml-1"
+                                                            disabled={f.original.regresoStock || resEnvioSunat.ok}
+                                                            onClick={e => props.onRegresarStock(f.original)}
+                                                        >
+                                                        </button>
+                                                    ) : null)}
+
+                                                    {props.isLoading ? null : (
+                                                        <button
+                                                            className="btn btn-outline-danger fas fa-file-pdf ml-1"
+                                                            title="Imprimir PDF"
+                                                            onClick={e => {
+                                                                props.onDownloadPdf(f.original.IdRegistroVenta, true)
+                                                            }}
+                                                        >
+                                                        </button>
+                                                    )}
+
+                                                    {props.isLoading ? null : (
+                                                        <button
+                                                            className="btn btn-info fas fa-envelope-open-text ml-1"
+                                                            disabled={f.original.EstadoCE === "Anulado" && "true"}
+                                                            title="Enviar Correo"
+                                                            onClick={
+                                                                () => {
+                                                                    props.handleEnviarCorreo(f.original)
+                                                                }
+                                                            }
+                                                        >
+                                                        </button>
+                                                    )}
+                                                    {props.isLoading ? null : (isActiveTurn ?
                                                         <button
                                                             className="btn btn-danger fas fa-folder-minus ml-1"
                                                             title="Anular Comprobante"
@@ -523,21 +637,22 @@ const RegistrosVentasUI = props => {
                                                             }
                                                         >
                                                         </button> : null
-                                                )}
-                                                {
-                                                    resAnulacionSunat.xmlFirmado ? (<a
-                                                        className="btn btn-outline-info fas fa-file-archive ml-1"
-                                                        target="blank"
-                                                        href={resAnulacionSunat.xmlFirmado}
-                                                        title="XML Baja"
-                                                        onClick={e => {
-                                                            e.preventDefault();
-                                                            doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
-                                                        }}
-                                                    >
-                                                    </a>) : null
-                                                }
-                                            </div>
+                                                    )}
+                                                    {
+                                                        resAnulacionSunat.xmlFirmado ? (<a
+                                                            className="btn btn-outline-info fas fa-file-archive ml-1"
+                                                            target="blank"
+                                                            href={resAnulacionSunat.xmlFirmado}
+                                                            title="XML Baja"
+                                                            onClick={e => {
+                                                                e.preventDefault();
+                                                                doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
+                                                            }}
+                                                        >
+                                                        </a>) : null
+                                                    }
+                                                </div>
+                                            </>
                                         );
                                     }
                                 },
@@ -547,6 +662,46 @@ const RegistrosVentasUI = props => {
                                     accessor: d => d.EstadoCE,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["EstadoCE"]}),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Nro Comprobante",
+                                    id: "NumeroComprobante",
+                                    accessor: d => d.NumeroComprobante,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["NumeroComprobante"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Serie",
+                                    id: "Serie",
+                                    accessor: d => d.Serie,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Serie"]
+                                        }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
                                         return {
@@ -620,46 +775,6 @@ const RegistrosVentasUI = props => {
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
                                             keys: ["TipoComprobante"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Serie",
-                                    id: "Serie",
-                                    accessor: d => d.Serie,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Serie"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Nro Comprobante",
-                                    id: "NumeroComprobante",
-                                    accessor: d => d.NumeroComprobante,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["NumeroComprobante"]
                                         }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
@@ -926,8 +1041,9 @@ const RegistrosVentasUI = props => {
                     }}
                 />
             </div>
-        </>
+        </section>
     );
 };
 
 export default RegistrosVentasUI;
+

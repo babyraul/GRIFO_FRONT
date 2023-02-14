@@ -249,8 +249,10 @@ class Vehiculos extends React.Component {
                                         </div>
                                     </label>
                                 </div>
-                                <div align="right" className='pt-3'>
-                                    
+                                <div className='seccion-btn-generar pt-3'>
+                                    <button
+                                        title="Nuevo Vehiculo" className="btn btn-outline-primary btn-generar letra14" state={this.state} to={`/vehiculos/add`}
+                                    >Crear Vehículo</button>
                                     <BotonPDF
                                         hidden={this.state.mostrarButtonAdd}
                                         title="Guardar PDF"
@@ -279,11 +281,6 @@ class Vehiculos extends React.Component {
                                                 <option value="activo">Activos</option>
                                                 <option value="inactivo">Inactivos</option>
                                             </select> */}
-                                </div>
-                                <div className='seccion-btn-generar pt-3'>
-                                    <button
-                                        title="Nuevo Vehiculo" className="btn btn-outline-primary btn-generar" state={this.state} to={`/vehiculos/add`}
-                                    >Crear Vehículo</button>
                                 </div>
                             </div>
                         </div>
