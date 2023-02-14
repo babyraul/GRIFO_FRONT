@@ -87,6 +87,7 @@ const DetallePagoUI = props => {
                             placeholder="Monto"
                             value={decimalAdjust('round', props.Monto, -2)}
                             onChange={props.handleMontoPago}
+                            // disabled={props.IdTipoPago === FPAY}
                             tabIndex="2"
                             onKeyDown={props.handlePagoEnterKeyUp}
                         />
@@ -109,16 +110,16 @@ const DetallePagoUI = props => {
                                 />
                             </div>
                         )}
-  
+
                         {props.IdTipoPago === FPAY ? (
                             <div className="invisible">
                                 <button
-                                type="button"
-                                className="boton__outline-pequeno--r"
-                                onClick={props.handleRemovePago}
-                            >
-                                {<i className="fas fa-trash-alt" />}
-                            </button>
+                                    type="button"
+                                    className="boton__outline-pequeno--r"
+                                    onClick={props.handleRemovePago}
+                                >
+                                    {<i className="fas fa-trash-alt"/>}
+                                </button>
                             </div>
                         ) : (
                             <button
@@ -126,7 +127,7 @@ const DetallePagoUI = props => {
                                 className="boton__outline-pequeno--r"
                                 onClick={props.handleRemovePago}
                             >
-                                {<i className="fas fa-trash-alt" />}
+                                {<i className="fas fa-trash-alt"/>}
                             </button>
                         )}
                     </div>

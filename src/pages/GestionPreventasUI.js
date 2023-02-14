@@ -140,13 +140,13 @@ const GestionPreventasUI = props => {
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
                     <div className="row justify-content-between mb-3 mr-0 ml-0">
-                        <button
+                        <LinkButton
                             className="btn-generar mb-3"
                             to="/pre-invoice/add"
                         >
                             {/* <i className="fas fa-plus" /> */}
                             Nueva Preventa
-                        </button>
+                        </LinkButton>
                         <div className="d-flex justify-content-end" align="right">
                             <div className="row mr-2 ml-0">
                                 {/* <span className="align-self-center letra-fecha-fpay">Desde: </span> */}

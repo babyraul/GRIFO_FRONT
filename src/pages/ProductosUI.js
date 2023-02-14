@@ -280,12 +280,12 @@ class ProductosUI extends React.Component {
                             className=""
                         />
                         <div className="ProcesarBotones">
-                            <button to="/productos/new" className="btn-generar mr-2"
+                            <LinkButton to="/productos/new" className="btn-generar mr-2"
                                 // title="Añadir Nuevo Producto"
                                 >
                                 {/* <i className="fas fa-plus" /> */}
                                 <span className="text-22px-20pxresp">Crear Producto</span>
-                            </button>
+                            </LinkButton>
 
                             <button
                                 className="boton__verdeOscuro"

@@ -2,6 +2,8 @@ import {cfetch} from "../helpers/wrappers";
 import {decimalAdjust} from "../Global";
 import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
+import {notificarError, notificarMsg} from "../componentes/Almacenes/AlmacenNotify";
+import swal from "sweetalert";
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -43,7 +45,6 @@ export default class FpayService {
             method: "POST"
         }
         const response = await cfetch(configuration)
-        console.log({response})
         return response
 
     }
@@ -73,7 +74,6 @@ export default class FpayService {
             // return URL.createObjectURL(blob)
             return response.text()
         } catch (e) {
-            console.log({e})
             return FpayQR
         }
 
@@ -121,8 +121,29 @@ export default class FpayService {
             body: JSON.stringify(this.refusedBodyBuilder(transaction)),
             method: "POST"
         }
-        const response = await cfetch(configuration)
+        return await this.refund(configuration)
     }
+
+    async refund(configuration) {
+        const response = await cfetch(configuration).then((resp) => {
+
+            if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
+                swal({
+                    title: 'Anulación de Comprobante Fallida',
+                    text: "",
+                    icon: 'warning'
+                })
+            } else {
+                swal({
+                    title: `Anulación de Comprobante Exitosa...! `,
+                    text: ``,
+                    icon: 'success'
+                })
+            }
+        })
+        return response
+    }
+
 
     payBodyBuilder(detail) {
         const itemsArray = detail.items.map(x => {
@@ -141,28 +162,28 @@ export default class FpayService {
         const PAY_BODY = {
             intent: "sale",
             payment_method: "WALLET_QR",
-
+            pst_origen: "MI FACTURA PERU",
             transaction: {
                 merchant_unique_id: detail.merchantId,
-                purchase_order: "1234567890", // envio orden, debe incrementarse
-                description: "Compra Falabella Ahumada",
+                purchase_order: detail.branchInfo.VentasFpay + 1, // envio orden, debe incrementarse
+                description: "Compra en " + detail.branchInfo.NombreComercial,
                 soft_descriptor: "WALLET-QR-PAYMENT",
-                merchant_fantasy_name: "Falabella Ahumada",// nombre de negocio
+                merchant_fantasy_name: "Fpay " + detail.branchInfo.NombreComercial,// nombre de negocio
                 reconciliation_id: "JZYBGTCR",
                 invoice_type: "BOLETA",
                 terminal_id: detail.infoPay.terminal_id,
                 store_id: detail.infoPay.store_id,
                 channel: "WEB",
-                on_behalf_of: "12345678",
+                on_behalf_of: detail.branchInfo.Codigo,
                 invoice_number: "15607881042363421", // 01 fecha transanccion, y hora con segundos + codigo anexo
                 item_list: {
                     shipping_method: "DIGITAL",
                     items: itemsArray,
                     shipping_address: {
-                        line1: "Dirección Sucursal Falabella Ahumada",
-                        city: "Santiago",
+                        line1: detail.branchInfo.Direccion,
+                        city: detail.branchInfo.NombreUbigeo,
                         country_code: "PE",
-                        phone: "+56 9 8762 1244",
+                        phone: detail.branchInfo.Telefono,
                         type: "HOME_OR_WORK",
                         recipient_name: "Jhon Doe Son",
                     },
@@ -179,11 +200,11 @@ export default class FpayService {
                 },
             },
             additional_attributes: {},
-            redirect_urls: {
-                return_url:
-                    "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
-                cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
-            },
+            // redirect_urls: {
+            //     return_url:
+            //         "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
+            //     cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
+            // },
         }
         return PAY_BODY
     }
@@ -198,7 +219,6 @@ export default class FpayService {
     }
 
     refusedBodyBuilder(transaction) {
-        console.log({transaction})
         const REFUSED_BODY = {
             "refunded_amount": transaction.amount.total,
             "refund_merchant_unique_id": transaction.merchant_unique_id,
