@@ -993,10 +993,17 @@ class ReporteVentasFpay extends Component {
     }
 
     async anularVenta(props) {
+        const {original} = props
+        console.log({original})
+        const res = await this.anularVentaCaja(original)
+        const resp = await this.anularVentaFpay(original)
+    }
+
+    async anularVentaFpay(data){
         try {
             let isOK = await swal({
                 title: 'Cuidado...! ',
-                text: `Desea Anular el Comprobante` + props.original.NumeroComprobante,
+                text: `Desea Anular el Comprobante: ` + data.NumeroComprobante,
                 icon: 'error',
                 buttons: [
                     'No',
@@ -1004,7 +1011,7 @@ class ReporteVentasFpay extends Component {
                 ],
             })
             if (isOK) {
-                const infoPago = JSON.parse(props.original.pagosInfo)
+                const infoPago = JSON.parse(data.pagosInfo)
                 const detailPagos = infoPago ? infoPago : {}
                 const fpayInfo = detailPagos.find(i => i.type == "Fpay")
                 const responseData = fpayInfo.fpayResponse
@@ -1013,6 +1020,21 @@ class ReporteVentasFpay extends Component {
         } catch (e) {
             notificarError("No se puede anular esta venta")
         }
+    }
+
+    async anularVentaCaja(data) {
+        console.log({data})
+        await fetch(`/api/cajas/addMov/anulacionMov`, {
+            method: 'POST',
+            body: JSON.stringify({
+                IdRegistroVenta: data.IdRegistroVenta,
+                Observacion: "Anulación del comprobante: " + data.Serie + " - " + data.NroComprobante
+            }),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        })
     }
 
     getIdSucursal() {

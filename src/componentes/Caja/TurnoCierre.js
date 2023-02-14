@@ -227,6 +227,7 @@ export default class TurnoCierre extends React.Component {
 
 
     handleChange(e) {
+        console.log({statet:this.state})
         const {name, value} = e.target
         this.setState({
             [name]: e.target.getAttribute('type') === 'number' ? (_.isNumber(Number(value)) ? value : 0) : value
@@ -258,6 +259,7 @@ export default class TurnoCierre extends React.Component {
 
         const totalFisico = Number(this.state.MontoFinalEfectivoFisico) +
             Number(this.state.MontoFinalTarjetaMasterCardFisico) +
+            Number(this.state.MontoFinalFpay) +
             Number(this.state.MontoFinalTarjetaVisaFisico) +
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);

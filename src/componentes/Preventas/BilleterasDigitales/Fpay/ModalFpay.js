@@ -169,12 +169,11 @@ export class ModalFpay extends React.Component {
         }
 
         if (this.state.status == "rejected") {
-            this.anularPago()
             return setTimeout(() => {
                 this.cerrarModal()
             }, 5000)
 
-            return
+            return null
         }
 
         if (tiempo >= 1) {
@@ -212,7 +211,7 @@ export class ModalFpay extends React.Component {
                                 <input id="monto-value"
                                        className="w-50 form-control border-bottom border-dark border-top-0 border-left-0 border-right-0"
                                        type="number"
-                                       value={decimalAdjust("floor", this.state.monto, -2)} onChange={this.changeValue}
+                                       value={decimalAdjust("round", this.state.monto, -2)} onChange={this.changeValue}
                                        disabled={this.state.montoManual}/>
                             </div>
                         </div>
@@ -316,7 +315,7 @@ export class ModalFpay extends React.Component {
                             <div className=" justify-content-end flex-column w-100 ">
                                 <button
                                     onClick={this.onAgregarPagoFpay}
-                                    disabled={this.state.deshabilitarProcesarPago}
+                                    // disabled={this.state.deshabilitarProcesarPago}
                                     className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
                             </div>

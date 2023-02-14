@@ -100,6 +100,7 @@ class RegistrosVentas extends Component {
     }
 
     async fetchRestarMonto(data) {
+        console.log({data})
         await fetch(`/api/cajas/addMov/anulacionMov`, {
             method: 'POST',
             body: JSON.stringify({
@@ -359,6 +360,7 @@ class RegistrosVentas extends Component {
                     method: "deleteVenta",
                     data: objAnular
                 }
+                console.log({objAnular})
                 const data = JSON.stringify({
                     action: ACTION.DELETE,
                     entity: ENTITY.VENTA,
@@ -366,6 +368,7 @@ class RegistrosVentas extends Component {
                     redirect: `/facturacionelectronica?exec=${JSON.stringify(execInfo)}`,
                     description: `Anulación del comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}`
                 })
+
                 this.props.history.push(`/check-access/?data=${data}`)
             } else {
                 await this.deleteVenta(objAnular);
