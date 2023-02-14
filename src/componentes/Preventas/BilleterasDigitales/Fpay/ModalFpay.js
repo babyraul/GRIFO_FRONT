@@ -19,7 +19,7 @@ export class ModalFpay extends React.Component {
         super(props);
         const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose, docInfo} = this.props;
         this.state = {
-            monto: pagoUnico - montoActual,
+            monto: decimalAdjust("round", pagoUnico - montoActual, -2),
             productos: productos,
             informaciónPago: "",
             status: false,
@@ -315,12 +315,16 @@ export class ModalFpay extends React.Component {
                             <div className=" justify-content-end flex-column w-100 ">
                                 <button
                                     onClick={this.onAgregarPagoFpay}
-                                    // disabled={this.state.deshabilitarProcesarPago}
+                                    disabled={this.state.deshabilitarProcesarPago}
                                     className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
                             </div>
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button className="cancelar-button" onClick={this.cerrarBoton}>CANCELAR</button>
+                                <button
+                                    className="cancelar-button"
+                                    onClick={this.cerrarBoton}
+                                    disabled={!this.state.deshabilitarProcesarPago}
+                                >CANCELAR</button>
                             </div>
                         </div>
                     </div>

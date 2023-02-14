@@ -1272,22 +1272,7 @@ class ReporteVentasFpay extends Component {
                                     </div>
                                 </>
                             )}
-                            {OpcionFiltro === "Cliente" && (
-                                <>
-                                    <div className="seccion-sucursal-m">
-                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Cliente</h4>
-                                        <SelectSearch
-                                            name="IdCliente"
-                                            value={this.state.IdCliente}
-                                            onChange={this.handleSelectCliente}
-                                            options={this.listClientes(this.state.Clientes)}
-                                            className="select-search-box"
-                                            placeholder="Selecciona"
-                                            required
-                                        />
-                                    </div>
-                                </>
-                            )}
+                            
                             {OpcionFiltro === "Sucursal" && (
                                 <>
                                     <div className="seccion-sucursal-m">
@@ -1307,49 +1292,7 @@ class ReporteVentasFpay extends Component {
 
                                 </>
                             )}
-                            {OpcionFiltro === "Modalidad" && (
-                                <>
-                                    <div className="input-group seccion-sucursal-m centrado">
-                                        <h4 className="mr-2 no-marg pad-15-fpay sucursal-text-color">Selecciona una
-                                            modalidad de pago:</h4>
-                                        <div className="custom-control custom-radio mr-3 radio-texto">
-                                            <input
-                                                type="radio"
-                                                className="custom-control-input"
-                                                value={this.state.Contado}
-                                                id={"ModalidadContado"}
-                                                name="groupOfDefaultRadios1"
-                                                checked={this.state.Contado === true}
-                                                onClick={this.handleContado}
-                                            />
-                                            <label
-                                                className="custom-control-label"
-                                                htmlFor={"ModalidadContado"}
-                                            >
-                                                Contado
-                                            </label>
-                                        </div>
 
-                                        <div className="custom-control custom-radio mr-3 radio-texto">
-                                            <input
-                                                type="radio"
-                                                className="custom-control-input"
-                                                value={this.state.Credito}
-                                                id={"ModalidadCredito"}
-                                                name="groupOfDefaultRadios1"
-                                                checked={this.state.Credito === true}
-                                                onClick={this.handleCredito}
-                                            />
-                                            <label
-                                                className="custom-control-label"
-                                                htmlFor={"ModalidadCredito"}
-                                            >
-                                                Crédito
-                                            </label>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
 
                             <div className="seccion-btn-generar">
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
@@ -1384,19 +1327,19 @@ class ReporteVentasFpay extends Component {
                                             Cell: props => {
                                                 return (
                                                     <div>
-                                                    <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                        <i className="fas fa-money-check"/>
-                                                    </span>
-                                                        <button
-                                                            className="ml-1 btn btn-light"
-                                                            style={{fontSize: "1rem"}}
-                                                            onClick={e => {
-                                                                e.preventDefault()
-                                                                this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
-                                                            }}
-                                                        >
-                                                            <i className="fas fa-clone"/>
-                                                        </button>
+                                                    {/*<span onClick={() => this.onClickDetalleVenta(props)}>*/}
+                                                    {/*    <i className="fas fa-money-check"/>*/}
+                                                    {/*</span>*/}
+                                                    {/*    <button*/}
+                                                    {/*        className="ml-1 btn btn-light"*/}
+                                                    {/*        style={{fontSize: "1rem"}}*/}
+                                                    {/*        onClick={e => {*/}
+                                                    {/*            e.preventDefault()*/}
+                                                    {/*            this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)*/}
+                                                    {/*        }}*/}
+                                                    {/*    >*/}
+                                                    {/*        <i className="fas fa-clone"/>*/}
+                                                    {/*    </button>*/}
                                                         <button
                                                             className="btn btn-danger fas fa-folder-minus ml-1"
                                                             title="Anular Venta/ Devolución"
