@@ -216,9 +216,9 @@ class Vehiculos extends React.Component {
             return `Error: ${this.state.error.message}`;
         }
         return (
-            <React.Fragment>
+            <section className='ventas-fpay-section-vh cienvh'>
                 <form className="d-flex justify-content-center">
-                    <div className="almacenForm">
+                    <div className="container pt-5">
                         <div className="almacenDiv">
                             <div className="input__Almacen">
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
@@ -231,8 +231,8 @@ class Vehiculos extends React.Component {
                                 </div>
                             </div>
                             <div className="almacenDiv">
-
-                                <div align="right"><b>Activos</b>
+                                <div className='container' align="right">
+                                    <b>Activos</b>
                                     <label className="checkbox-toggle">
                                         <div className="toggle">
                                             <input
@@ -243,13 +243,16 @@ class Vehiculos extends React.Component {
                                                 defaultChecked={this.state.Estado}
                                             />
                                             <div className="toggle-inner">
-                                                <div className="indicator"/>
+                                                <div className="indicator" />
                                             </div>
-                                            <div className="active-bg"/>
+                                            <div className="active-bg" />
                                         </div>
-                                    </label><BotonAdd
-                                        title="Nuevo Vehiculo" className="ml-3" state={this.state} to={`/vehiculos/add`}
-                                    />
+                                    </label>
+                                </div>
+                                <div className='seccion-btn-generar pt-3'>
+                                    <button
+                                        title="Nuevo Vehiculo" className="btn btn-outline-primary btn-generar letra14" state={this.state} to={`/vehiculos/add`}
+                                    >Crear Vehículo</button>
                                     <BotonPDF
                                         hidden={this.state.mostrarButtonAdd}
                                         title="Guardar PDF"
@@ -281,7 +284,7 @@ class Vehiculos extends React.Component {
                                 </div>
                             </div>
                         </div>
-                        <div>
+                        <div className='pt-3'>
                             <VehiculosDeEmpresaList
                                 state={this.state}
                                 vehiculosFiltrados={vehiculosFiltrados}
@@ -296,7 +299,7 @@ class Vehiculos extends React.Component {
                                     </div> */}
                     </div>
                 </form>
-            </React.Fragment>
+            </section>
         )
     }
 

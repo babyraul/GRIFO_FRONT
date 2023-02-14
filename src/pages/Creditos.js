@@ -109,55 +109,59 @@ export default class Creditos extends Component {
 
     render() {
         return (
-            <div style={{"marginLeft": "50px", "marginRight": "50px"}}>
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        Fecha
-                    </div>
-                    <div className="col-sm">
-                        <input type="date" onChange={this.onChangeFecha} name='fechaInicio' className="form-control"
-                               value={this.state.fechaInicio}/>
-                    </div>
-                    <div className="col-sm-auto">
-                        entre
-                    </div>
-                    <div className="col-sm">
-                        <input type="date" onChange={this.onChangeFecha} name='fechaFin' className="form-control"
-                               value={this.state.fechaFin}/>
-                    </div>
+            <section className="ventas-fpay-section pt-5">
+                <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                    <span className="align-self-center letra-fecha-fpay">
+                        Desde:
+                    </span>
+
+                    <input type="date" onChange={this.onChangeFecha} name='fechaInicio' className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        value={this.state.fechaInicio} />
+
+                    <span className="align-self-center letra-fecha-fpay">
+                        Hasta:
+                    </span>
+
+                    <input type="date" onChange={this.onChangeFecha} name='fechaFin' className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        value={this.state.fechaFin} />
+
                 </div>
 
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        Cliente
+                <div className="container mt-3">
+                    <div className="seccion-sucursal-m">
+                        <h5 className="sucursal-text-color">
+                            Cliente
+                        </h5>
+                        <div className="col-sm">
+                            <AsyncSelect
+                                isClearable={true}
+                                defaultOptions={true}
+                                onChange={this.onChangeCliente}
+                                value={this.state.cliente}
+                                loadOptions={this.searchClients}
+                            />
+                        </div>
                     </div>
-                    <div className="col-sm">
-                        <AsyncSelect
-                            isClearable={true}
-                            defaultOptions={true}
-                            onChange={this.onChangeCliente}
-                            value={this.state.cliente}
-                            loadOptions={this.searchClients}
-                        />
-                    </div>
-                    <div className="col-sm">
+                    <div className="seccion-btn-generar">
                         <button disabled={this.state.isLoading} onClick={this.buscarDeudas}
-                                className="btn btn-outline-primary">
+                                className="btn btn-outline-primary btn-generar">
                             Buscar
                         </button>
                     </div>
                 </div>
 
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        <h4>Total deuda: {decimalAdjust('floor', this.state.totalDeuda, -6)}</h4>
-                    </div>
-                    <div className="col-sm-auto">
-                        <h4>Total pagado: {decimalAdjust("floor", this.state.totalPagado, -6)}</h4>
+                <div className="mt-3 container">
+                    <div className="row">
+                        <div className="col-sm-auto">
+                            <h4>Total deuda: {decimalAdjust('floor', this.state.totalDeuda, -6)}</h4>
+                        </div>
+                        <div className="col-sm-auto">
+                            <h4>Total pagado: {decimalAdjust("floor", this.state.totalPagado, -6)}</h4>
+                        </div>
                     </div>
                 </div>
 
-                <div className="row mt-3">
+                <div className="mt-3 container no-pad">
                     <div className="col-sm-12">
                         <ReactTable
                             loading={this.state.isLoading}
@@ -266,7 +270,7 @@ export default class Creditos extends Component {
                     <DetalleDeudaComponent deuda={this.state.selectedDeuda}/>
                 </Modal>
 
-            </div>
+            </section>
         );
     }
 }

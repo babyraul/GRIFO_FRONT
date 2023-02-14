@@ -207,9 +207,9 @@ class Transportistas extends React.Component {
             return `Error: ${this.state.error.message}`;
         }
         return (
-            <React.Fragment>
+            <section class="ventas-fpay-section-vh cienvh">
                 <form className="d-flex justify-content-center">
-                    <div className="almacenForm">
+                    <div className="container pt-5">
                         <div className="almacenDiv">
                             <div className="input__Almacen">
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
@@ -221,7 +221,7 @@ class Transportistas extends React.Component {
                                     {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                                 </div>
                             </div>
-                            <div className="almacenDiv">
+                            <div className="">
 
                                 <div align="right"><b>Activos</b>
                                     <label className="checkbox-toggle">
@@ -238,10 +238,13 @@ class Transportistas extends React.Component {
                                             </div>
                                             <div className="active-bg"/>
                                         </div>
-                                    </label><BotonAdd
-                                        title="Nuevo Transportista" className="ml-3" state={this.state}
-                                        to={`/transportistas/add`}
-                                    />
+                                    </label>
+                                </div>
+                                <div className='seccion-btn-generar pt-3'>
+                                    <button
+                                        title="Nuevo Transportista" className="btn btn-outline-primary btn-generar letra14" state={this.state}
+                                        to={`/transportistas/add`}>Agregar Conductor
+                                    </button>
                                     <BotonPDF
                                         hidden={this.state.mostrarButtonAdd}
                                         title="Guardar PDF"
@@ -255,7 +258,7 @@ class Transportistas extends React.Component {
                                                 className="ml-3"
                                                 type="button"
                                                 title="Guardar Excel"
-                                                style={{display: `${this.state.displayButton}`}}/>
+                                                style={{ display: `${this.state.displayButton}` }} />
                                         }
                                         filename={`Relacion_Conductores`}
                                     >
@@ -269,7 +272,7 @@ class Transportistas extends React.Component {
                                 </div>
                             </div>
                         </div>
-                        <div className="mt-1">
+                        <div className="mt-1 pt-5">
                             <TransportistasDeEmpresaList
                                 state={this.state}
                                 transportistasFiltrados={transportistasFiltrados}
@@ -283,7 +286,7 @@ class Transportistas extends React.Component {
                                 </div> */}
                     </div>
                 </form>
-            </React.Fragment>
+            </section>
         )
     }
 
