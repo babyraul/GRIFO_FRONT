@@ -224,6 +224,17 @@
 	background-size: cover;
 	background-position: center;
 }
+
+.ventas-fpay-section-vh{
+    background-image: url(fpay-background.jpg);
+	width: 100%;
+    height: 100vh;
+	position: relative;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
+}
+
 .sucursal-text-color{
     color: #35605a;
 }
@@ -371,6 +382,24 @@
 
 /*Movimiento almacen*/
 
+
+/* Procesar Vales inicio*/
+.icon-name{
+    font-size: 11px;
+    text-align: center;
+    color: black;
+    padding-top: 5px;
+    margin-bottom: 0;
+}
+
+.icon-vale{
+    height: 47px;
+    display: block;
+    margin: auto;
+    cursor: pointer;
+}
+/* Procesar Vales fin*/
+
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -424,6 +453,13 @@
             margin-top: 0rem;
         }
         /*Movimiento almacen fin*/
+        .ventas-fpay-section-vh{
+            height: auto;
+        }
+
+        .text-22px-20pxresp{
+            font-size: 20px !important;
+        }
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -489,6 +525,13 @@
             margin-top: 2rem;
         }
         /*Movimiento almacen fin*/
+        .ventas-fpay-section-vh{
+            height: 100vh;
+        }
+
+        .text-22px-20pxresp{
+            font-size: 22px !important;
+        }
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 

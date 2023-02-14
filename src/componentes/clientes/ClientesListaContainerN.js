@@ -152,200 +152,204 @@ class ClientesListaContainer extends React.Component {
         } else {
 
             return (
-                <div className="m-5">
-                    {/* <div className="card-header bg-dark text-white text-center">Lista de Clientes</div> */}
-                    {/* <div className="card-body m-1"> */}
-                    <div align="right" className="mr-4 mb-2">
-                        {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                        <BotonAdd
-                            title="Nuevo Cliente"
-                            type="button"
-                            onClick={this.handleClickNuevo}>
-                        </BotonAdd>
-                        {/* <button
+                <div className='ventas-fpay-section-vh pt-5 pb-3'>
+                    <div className="">
+                        {/* <div className="card-header bg-dark text-white text-center">Lista de Clientes</div> */}
+                        {/* <div className="card-body m-1"> */}
+                        <div align="right" className="mb-5 container">
+                            {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
+                            <button
+                                className="btn btn-outline-primary btn-generar"
+                                title="Nuevo Cliente"
+                                type="button"
+                                onClick={this.handleClickNuevo}>
+                                Agregar Cliente
+                            </button>
+                            {/* <button
                                 className="btn btn-outline-primary"
                                 title="Nuevo Cliente"
                                 onClick={this.handleClickNuevo}>
                                     <i className="fa fa-user-plus"></i>
                                 </button> */}
-                    </div>
-                    <div>
-                        <ReactTable
-                            //  width='100%'
-                            data={this.state.data[1]}
-                            filterable
-                            defaultFilterMethod={(filter, row) =>
-                                String(row[filter.id]) === filter.value}
-                            columns={[
-                                {
-                                    columns: [
-                                        {
-                                            Header: "Acciones",
-                                            accessor: "IdCliente",
-                                            // headerClassName:'card-header bg-dark text-white',
-                                            width: 200,
-                                            filterable: false,
-                                            Cell: (f) => {
-                                                if (this.state.isLoading)
-                                                    return "Cargando"
-                                                return (
-                                                    <div align="center">
-                                                        <BotonEditar
-                                                            id={f.value}
-                                                            type="button"
-                                                            value={f.original.NombreCliente}
-                                                            hidden={f.original.Estado == 'Atendida' || f.original.Estado == 'Parcial' || f.original.Estado == 'Anulada' ? true : false}
-                                                            onClick={
-                                                                () => {
-                                                                    this.handleOpenModal(f.original)
+                        </div>
+                        <div className='container'>
+                            <ReactTable
+                                //  width='100%'
+                                data={this.state.data[1]}
+                                filterable
+                                defaultFilterMethod={(filter, row) =>
+                                    String(row[filter.id]) === filter.value}
+                                columns={[
+                                    {
+                                        columns: [
+                                            {
+                                                Header: "Acciones",
+                                                accessor: "IdCliente",
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                width: 200,
+                                                filterable: false,
+                                                Cell: (f) => {
+                                                    if (this.state.isLoading)
+                                                        return "Cargando"
+                                                    return (
+                                                        <div align="center">
+                                                            <BotonEditar
+                                                                id={f.value}
+                                                                type="button"
+                                                                value={f.original.NombreCliente}
+                                                                hidden={f.original.Estado == 'Atendida' || f.original.Estado == 'Parcial' || f.original.Estado == 'Anulada' ? true : false}
+                                                                onClick={
+                                                                    () => {
+                                                                        this.handleOpenModal(f.original)
+                                                                    }
                                                                 }
-                                                            }
-                                                            title="Editar"
-                                                        />
+                                                                title="Editar"
+                                                            />
 
 
-                                                        <button onClick={() => this.onDeleteClient(f.original)}
+                                                            <button onClick={() => this.onDeleteClient(f.original)}
                                                                 className={`ml-1 btn ${f.original.Estado === 'Activo' ? 'btn-outline-danger' : 'btn-outline-success'}`}>
-                                                            {f.original.Estado === 'Activo' ? 'Desactivar' : 'Activar'}
-                                                        </button>
-                                                    </div>
-                                                );
+                                                                {f.original.Estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                                            </button>
+                                                        </div>
+                                                    );
+                                                },
                                             },
-                                        },
 
-                                        {
-                                            Header: "Código",
-                                            id: "NroTipoDocumento",
-                                            // accessor: "NroTipoDocumento",
-                                            width: '150',
-                                            // headerClassName:'card-header bg-dark text-white',
-                                            accessor: d => d.NroTipoDocumento,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {keys: ["NroTipoDocumento"]}),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                                    },
-                                                };
+                                            {
+                                                Header: "Código",
+                                                id: "NroTipoDocumento",
+                                                // accessor: "NroTipoDocumento",
+                                                width: '150',
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.NroTipoDocumento,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
+                                                },
                                             },
-                                        },
 
-                                        {
-                                            Header: "Cliente",
-                                            id: "NombreCliente",
-                                            // accessor: "NombreCliente",
-                                            // headerClassName:'card-header bg-dark text-white',
-                                            width: '700',
-                                            accessor: d => d.NombreCliente,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {keys: ["NombreCliente"]}),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                                    },
-                                                };
+                                            {
+                                                Header: "Cliente",
+                                                id: "NombreCliente",
+                                                // accessor: "NombreCliente",
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                width: '700',
+                                                accessor: d => d.NombreCliente,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
+                                                },
                                             },
-                                        },
 
-                                        {
-                                            Header: "Dirección",
-                                            id: "Direccion",
-                                            width: '600',
-                                            // headerClassName:'card-header bg-dark text-white',
-                                            accessor: d => d.Direccion,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {keys: ["Direccion"]}),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                                    },
-                                                };
-                                            }
-                                        },
-                                        {
-                                            Header: "Estado",
-                                            id: "Estado",
-                                            accessor: "Estado",
-                                            // headerClassName:'card-header bg-dark text-white',
-                                            width: '150',
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                    style: {
-                                                        background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                                    },
-                                                };
-                                            },
-                                            filterMethod: (filter, row) => {
-                                                if (filter.value === 'Todos') {
-                                                    return true;
-                                                }
-                                                if (filter.value === "Activos") {
-                                                    return row[filter.id] === 'Activo';
-                                                }
-                                                if (filter.value === "Inactivos") {
-                                                    return row[filter.id] === 'Inactivo';
+                                            {
+                                                Header: "Dirección",
+                                                id: "Direccion",
+                                                width: '600',
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.Direccion,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Direccion"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
                                                 }
                                             },
-                                            Filter: ({filter, onChange}) =>
-                                                <select
-                                                    onChange={event => onChange(event.target.value)}
-                                                    style={{width: "100%"}}
-                                                    value={filter ? filter.value : "Todos"}
-                                                >
-                                                    <option value="Todos">Todos</option>
-                                                    <option value="Activos">Activos</option>
-                                                    <option value="Inactivos">Inactivos</option>
-                                                </select>
+                                            {
+                                                Header: "Estado",
+                                                id: "Estado",
+                                                accessor: "Estado",
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                width: '150',
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
+                                                },
+                                                filterMethod: (filter, row) => {
+                                                    if (filter.value === 'Todos') {
+                                                        return true;
+                                                    }
+                                                    if (filter.value === "Activos") {
+                                                        return row[filter.id] === 'Activo';
+                                                    }
+                                                    if (filter.value === "Inactivos") {
+                                                        return row[filter.id] === 'Inactivo';
+                                                    }
+                                                },
+                                                Filter: ({ filter, onChange }) =>
+                                                    <select
+                                                        onChange={event => onChange(event.target.value)}
+                                                        style={{ width: "100%" }}
+                                                        value={filter ? filter.value : "Todos"}
+                                                    >
+                                                        <option value="Todos">Todos</option>
+                                                        <option value="Activos">Activos</option>
+                                                        <option value="Inactivos">Inactivos</option>
+                                                    </select>
 
-                                            // filterAll: true
-                                        },
+                                                // filterAll: true
+                                            },
 
-                                    ]
-                                },
-                            ]}
-                            defaultPageSize={10}
-                            //pageSize={10}
-                            className="-striped -highlight"
-                            // Text de paginación
-                            previousText='Anterior'
-                            nextText='Siguiente'
-                            loadingText='Cargando...'
-                            noDataText='No se encontraron registros'
-                            pageText='Página'
-                            ofText='de'
-                            rowsText='filas'
-                            style={{
-                                width: "100%",
-                                fontSize: "15px"
-                            }}
-                            pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                                        ]
+                                    },
+                                ]}
+                                defaultPageSize={10}
+                                //pageSize={10}
+                                className="-striped -highlight"
+                                // Text de paginación
+                                previousText='Anterior'
+                                nextText='Siguiente'
+                                loadingText='Cargando...'
+                                noDataText='No se encontraron registros'
+                                pageText='Página'
+                                ofText='de'
+                                rowsText='filas'
+                                style={{
+                                    width: "100%",
+                                    fontSize: "15px"
+                                }}
+                                pageSizeOptions={[5, 10, 20, 25, 50, 100]}
 
-                        />
-                        {
-                            this.state.modalIsOpen && this.state.itemcliente.idcliente ?
-                                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                                       title={"MODIFICAR CLIENTE: " + this.state.itemcliente.nomcliente}>
-                                    <ClienteEditar idcliente={this.state.itemcliente.idcliente}
-                                                   onClose={this.handleCloseModal}
-                                                   listaClientes={this.listaClientes}/>
-                                </Modal>
-                                :
-                                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                                       title="NUEVO CLIENTE">
-                                    <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes}
-                                                  sw="1"/>
-                                </Modal>
+                            />
+                            {
+                                this.state.modalIsOpen && this.state.itemcliente.idcliente ?
+                                    <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                        title={"MODIFICAR CLIENTE: " + this.state.itemcliente.nomcliente}>
+                                        <ClienteEditar idcliente={this.state.itemcliente.idcliente}
+                                            onClose={this.handleCloseModal}
+                                            listaClientes={this.listaClientes} />
+                                    </Modal>
+                                    :
+                                    <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                        title="NUEVO CLIENTE">
+                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes}
+                                            sw="1" />
+                                    </Modal>
 
-                        }
+                            }
+                        </div>
+
+
                     </div>
-
-
                 </div>
             );
         }

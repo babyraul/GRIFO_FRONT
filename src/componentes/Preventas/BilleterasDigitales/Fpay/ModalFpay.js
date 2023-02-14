@@ -19,7 +19,7 @@ export class ModalFpay extends React.Component {
         super(props);
         const {pagoUnico, productos, montoActual, onAgregarPagoFpay, onClose, docInfo} = this.props;
         this.state = {
-            monto: pagoUnico - montoActual,
+            monto: decimalAdjust("round", pagoUnico - montoActual, -2),
             productos: productos,
             informaciónPago: "",
             status: false,
@@ -70,8 +70,8 @@ export class ModalFpay extends React.Component {
         const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
         console.log(branchInfo)
         if (branchInfo) {
-            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja} = branchInfo
-            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja}
+            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo} = branchInfo
+            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo}
         }
         this.cerrarModal()
         return {}
@@ -159,9 +159,6 @@ export class ModalFpay extends React.Component {
     }
 
     async cuentaRegresiva(tiempo) {
-        if (tiempo == 0) {
-            this.anularPago()
-        }
         if (tiempo % 5 == 0) {
             const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
             this.setState({status: status})
@@ -172,13 +169,13 @@ export class ModalFpay extends React.Component {
         }
 
         if (this.state.status == "rejected") {
-            this.anularPago()
             return setTimeout(() => {
                 this.cerrarModal()
             }, 5000)
 
-            return
+            return null
         }
+
         if (tiempo >= 1) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
             return setTimeout(() => {
@@ -187,6 +184,10 @@ export class ModalFpay extends React.Component {
                 })
             }, 1000)
 
+        }
+
+        if (tiempo == 0 && this.state.status != "paid") {
+            this.anularPago()
         }
         this.setState({status: true})
         this.setState({gifTimer: ""})
@@ -210,7 +211,7 @@ export class ModalFpay extends React.Component {
                                 <input id="monto-value"
                                        className="w-50 form-control border-bottom border-dark border-top-0 border-left-0 border-right-0"
                                        type="number"
-                                       value={decimalAdjust("floor", this.state.monto, -2)} onChange={this.changeValue}
+                                       value={decimalAdjust("round", this.state.monto, -2)} onChange={this.changeValue}
                                        disabled={this.state.montoManual}/>
                             </div>
                         </div>
@@ -319,7 +320,11 @@ export class ModalFpay extends React.Component {
                                 </button>
                             </div>
                             <div className=" justify-content-end flex-column w-100 ">
-                                <button className="cancelar-button" onClick={this.cerrarBoton}>CANCELAR</button>
+                                <button
+                                    className="cancelar-button"
+                                    onClick={this.cerrarBoton}
+                                    disabled={!this.state.deshabilitarProcesarPago}
+                                >CANCELAR</button>
                             </div>
                         </div>
                     </div>

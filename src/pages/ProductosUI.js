@@ -272,256 +272,260 @@ class ProductosUI extends React.Component {
         const props = this.props;
         const table = props.tableInfo;
         return (
-            <div className="container">
-                <div className="ProcesarBoton mt-1 mb-2">
-                    <BotonCancelar
-                        onClick={props.history.goBack}
-                        className="ml-4"
-                    />
-                    <div className="ProcesarBotones">
-                        <LinkButton to="/productos/new" className="boton__verdeClaro mr-2"
-                                    title="Añadir Nuevo Producto">
-                            <i className="fas fa-plus"/>
-                        </LinkButton>
-
-                        <button
-                            className="boton__verdeOscuro"
-                            title="Descargar datos en EXCEL"
-                            disabled={this.state.isLoading}
-                            onClick={this.generarReporte}
-                        >
-                            <i className="fas fa-file-excel"/>
-                        </button>
-
-                        {this.state.dataProds.length ? (
-                            <ExcelFile
-                                element={
-                                    <button disabled={this.state.isLoading}
-                                            className="btn btn-outline-success">Descargar</button>
-                                }
-                                filename="ReporteProductos"
-                            >
-                                <ExcelSheet
-                                    dataSet={this.state.dataProds}
-                                    name="Productos"
+            <section className="ventas-fpay-section-vh pt-5">
+                <div className="container">
+                    <div className="ProcesarBoton mt-1 mb-3">
+                        <BotonCancelar
+                            onClick={props.history.goBack}
+                            className=""
+                        />
+                        <div className="ProcesarBotones">
+                            <LinkButton to="/productos/new" className="btn-generar mr-2"
+                                // title="Añadir Nuevo Producto"
                                 >
-                                </ExcelSheet>
-                            </ExcelFile>
-                        ) : null}
-                    </div>
+                                {/* <i className="fas fa-plus" /> */}
+                                <span className="text-22px-20pxresp">Nuevo Producto</span>
+                            </LinkButton>
 
-                </div>
-                {
-                    <ReactTable
-                        id="table-productos-to-xls"
-                        data={props.data}
-                        pages={table.pages}
-                        loading={table.isLoading}
-                        defaultFilterMethod={(filter, row) =>
-                            String(row[filter.id]) === filter.value
-                        }
-                        manual={true}
-                        filterable={true}
-                        sortable={true}
-                        onFetchData={(state, instance) => props.onFilterProds(state, instance)}
-                        columns={[
-                            {
-                                columns: [
-                                    {
-                                        Header: "Opciones",
-                                        id: "id",
-                                        width: 130,
-                                        accessor: d => d.id,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["id"]
+                            <button
+                                className="boton__verdeOscuro"
+                                title="Descargar datos en EXCEL"
+                                disabled={this.state.isLoading}
+                                onClick={this.generarReporte}
+                            >
+                                <i className="fas fa-file-excel" />
+                            </button>
+
+                            {this.state.dataProds.length ? (
+                                <ExcelFile
+                                    element={
+                                        <button disabled={this.state.isLoading}
+                                            className="btn btn-outline-success">Descargar</button>
+                                    }
+                                    filename="ReporteProductos"
+                                >
+                                    <ExcelSheet
+                                        dataSet={this.state.dataProds}
+                                        name="Productos"
+                                    >
+                                    </ExcelSheet>
+                                </ExcelFile>
+                            ) : null}
+                        </div>
+
+                    </div>
+                    {
+                        <ReactTable
+                            id="table-productos-to-xls"
+                            data={props.data}
+                            pages={table.pages}
+                            loading={table.isLoading}
+                            defaultFilterMethod={(filter, row) =>
+                                String(row[filter.id]) === filter.value
+                            }
+                            manual={true}
+                            filterable={true}
+                            sortable={true}
+                            onFetchData={(state, instance) => props.onFilterProds(state, instance)}
+                            columns={[
+                                {
+                                    columns: [
+                                        {
+                                            Header: "Opciones",
+                                            id: "id",
+                                            width: 130,
+                                            accessor: d => d.id,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["id"]
+                                                }),
+                                            Cell: f => {
+                                                return (
+                                                    <div align="center">
+                                                        <LinkButton
+                                                            to={`/productos/edit/${f.value}`}
+                                                            className="boton__outline-pequeno--y"
+                                                            onClick={props.handleOnClickProducto(f.original.id)}
+                                                        >
+                                                            {<i className="fas fa-edit"></i>}
+                                                        </LinkButton>
+                                                        <button
+                                                            id={f.value}
+                                                            value={f.original.id}
+                                                            type="button"
+                                                            className="boton__outline-pequeno--r ml-3"
+                                                            onClick={props.handleOnDeleteProducto(f.original.id)}
+                                                        >
+                                                            {<i className="fas fa-trash-alt"></i>}
+                                                        </button>
+                                                    </div>
+                                                );
+                                            },
+
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Código",
+                                            id: "codigo",
+                                            width: 90,
+                                            accessor: d => d.codigo,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["codigo"] }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Nombre",
+                                            id: "nombre",
+                                            width: 350,
+                                            accessor: d => d.nombre,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["nombre"] }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Stock Sunat",
+                                            id: "StockDisponibleConComprobante",
+                                            accessor: d => d.StockDisponibleConComprobante,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["StockDisponibleConComprobante"]
+                                                }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Precio Dolar x Und",
+                                            id: "precioUnidadDolar",
+                                            accessor: d => d.precioUnidadDolar,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["precioUnidadDolar"]
+                                                }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "P. Costo con IGV",
+                                            id: "PrecioCostoConIgv",
+                                            width: 90,
+                                            accessor: d => d.PrecioCostoConIgv.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
                                             }),
-                                        Cell: f => {
-                                            return (
-                                                <div align="center">
-                                                    <LinkButton
-                                                        to={`/productos/edit/${f.value}`}
-                                                        className="boton__outline-pequeno--y"
-                                                        onClick={props.handleOnClickProducto(f.original.id)}
-                                                    >
-                                                        {<i className="fas fa-edit"></i>}
-                                                    </LinkButton>
-                                                    <button
-                                                        id={f.value}
-                                                        value={f.original.id}
-                                                        type="button"
-                                                        className="boton__outline-pequeno--r ml-3"
-                                                        onClick={props.handleOnDeleteProducto(f.original.id)}
-                                                    >
-                                                        {<i className="fas fa-trash-alt"></i>}
-                                                    </button>
-                                                </div>
-                                            );
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["PrecioCostoConIgv"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right"
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "P. Menor con IGV", //Con IGV
+                                            id: "PrecioConIgv",
+                                            width: 150,
+                                            accessor: d => d.Simbolo + " " + d.PrecioConIgv.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["PrecioConIgv"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right"
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "P. Mayor con IGV", //Con IGV
+                                            id: "PrecioMayorConIgv",
+                                            width: 150,
+                                            accessor: d => d.Simbolo + " " + d.PrecioMayorConIgv.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["PrecioMayorConIgv"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right"
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Moneda",
+                                            id: "Abreviatura",
+                                            width: 80,
+                                            accessor: d => d.Abreviatura,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Abreviatura"]
+                                                }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Unidad de Medida",
+                                            id: "unidad_de_medida",
+                                            accessor: d => d.unidad_de_medida,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["unidad_de_medida"]
+                                                }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Tipo de Afectación IGV",
+                                            id: "tipo_de_afectacion_IGV",
+                                            accessor: d => d.tipo_de_afectacion_IGV,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["tipo_de_afectacion_IGV"]
+                                                }),
+                                            filterAll: true
                                         },
 
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "Código",
-                                        id: "codigo",
-                                        width: 90,
-                                        accessor: d => d.codigo,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["codigo"]}),
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "Nombre",
-                                        id: "nombre",
-                                        width: 350,
-                                        accessor: d => d.nombre,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["nombre"]}),
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "Stock Sunat",
-                                        id: "StockDisponibleConComprobante",
-                                        accessor: d => d.StockDisponibleConComprobante,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["StockDisponibleConComprobante"]
-                                            }),
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "Precio Dolar x Und",
-                                        id: "precioUnidadDolar",
-                                        accessor: d => d.precioUnidadDolar,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["precioUnidadDolar"]
-                                            }),
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "P. Costo con IGV",
-                                        id: "PrecioCostoConIgv",
-                                        width: 90,
-                                        accessor: d => d.PrecioCostoConIgv.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }),
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["PrecioCostoConIgv"]
-                                            }),
-                                        filterAll: true,
-                                        getProps: (state, rowInfo, column) => {
-                                            return {
-                                                style: {
-                                                    textAlign: "right"
-                                                }
-                                            };
+                                        {
+                                            Header: "Stock",
+                                            id: "StockDisponibleSinComprobante",
+                                            width: 70,
+                                            accessor: d => d.StockDisponibleSinComprobante,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["StockDisponibleSinComprobante"]
+                                                }),
+                                            filterAll: true
                                         }
-                                    },
-                                    {
-                                        Header: "P. Menor con IGV", //Con IGV
-                                        id: "PrecioConIgv",
-                                        width: 150,
-                                        accessor: d => d.Simbolo + " " + d.PrecioConIgv.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }),
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["PrecioConIgv"]
-                                            }),
-                                        filterAll: true,
-                                        getProps: (state, rowInfo, column) => {
-                                            return {
-                                                style: {
-                                                    textAlign: "right"
-                                                }
-                                            };
-                                        }
-                                    },
-                                    {
-                                        Header: "P. Mayor con IGV", //Con IGV
-                                        id: "PrecioMayorConIgv",
-                                        width: 150,
-                                        accessor: d => d.Simbolo + " " + d.PrecioMayorConIgv.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }),
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["PrecioMayorConIgv"]
-                                            }),
-                                        filterAll: true,
-                                        getProps: (state, rowInfo, column) => {
-                                            return {
-                                                style: {
-                                                    textAlign: "right"
-                                                }
-                                            };
-                                        }
-                                    },
-                                    {
-                                        Header: "Moneda",
-                                        id: "Abreviatura",
-                                        width: 80,
-                                        accessor: d => d.Abreviatura,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["Abreviatura"]
-                                            }),
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "Unidad de Medida",
-                                        id: "unidad_de_medida",
-                                        accessor: d => d.unidad_de_medida,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["unidad_de_medida"]
-                                            }),
-                                        filterAll: true
-                                    },
-                                    {
-                                        Header: "Tipo de Afectación IGV",
-                                        id: "tipo_de_afectacion_IGV",
-                                        accessor: d => d.tipo_de_afectacion_IGV,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["tipo_de_afectacion_IGV"]
-                                            }),
-                                        filterAll: true
-                                    },
 
-                                    {
-                                        Header: "Stock",
-                                        id: "StockDisponibleSinComprobante",
-                                        width: 70,
-                                        accessor: d => d.StockDisponibleSinComprobante,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {
-                                                keys: ["StockDisponibleSinComprobante"]
-                                            }),
-                                        filterAll: true
-                                    }
-
-                                ]
-                            }
-                        ]}
-                        defaultPageSize={10}
-                        className="-striped -highlight"
-                        previousText="Anterior"
-                        nextText="Siguiente"
-                        noDataText="No se encontraron registros"
-                        loadingText="Cargando..."
-                        ofText="de"
-                        rowsText="filas"
-                        pageText="Página"
-                        pageSizeOptions={[10, 20, 25, 50, 100]}
-                    />
-                }
-            </div>
+                                    ]
+                                }
+                            ]}
+                            defaultPageSize={10}
+                            className="-striped -highlight"
+                            previousText="Anterior"
+                            nextText="Siguiente"
+                            noDataText="No se encontraron registros"
+                            loadingText="Cargando..."
+                            ofText="de"
+                            rowsText="filas"
+                            pageText="Página"
+                            pageSizeOptions={[10, 20, 25, 50, 100]}
+                        />
+                    }
+                </div>
+            </section>
         );
     }
 }

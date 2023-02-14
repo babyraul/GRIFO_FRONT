@@ -214,126 +214,134 @@ export default class Cotizaciones extends React.Component {
 
     render() {
         return (
-            <div className="container">
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        Cliente
-                    </div>
-                    <div className="col-sm">
-                        <AsyncSelect
-                            defaultOptions={true}
-                            onChange={this.onChangeCliente}
-                            value={this.state.cliente}
-                            loadOptions={this.searchClients}
-                            isClearable={true}
-                            isLoading={this.state.isLoading}
-                        />
-                    </div>
-                </div>
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
-                        Fecha inicio
-                    </div>
-                    <div className="col-sm">
-                        <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                               name="fechaInicio" className="form-control"
-                               value={this.state.fechaInicio}/>
-                    </div>
-                    <div className="col-sm-auto">
-                        Fecha fin
-                    </div>
-                    <div className="col-sm">
-                        <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                               name="fechaFin" className="form-control"
-                               value={this.state.fechaFin}/>
-                    </div>
-                </div>
-                <div className="row mt-3">
-                    <div className="col-sm">
-                        <button onClick={this.fetchCotizaciones} disabled={this.state.isLoading}
-                                className="btn btn-outline-primary">
-                            Filtrar
-                        </button>
-                    </div>
-                    <div className="col-sm">
-                        <a className="float-right" href="#" onClick={e => {
-                            e.preventDefault();
-                            this.props.history.push('/cotizaciones/crear')
-                        }}>
-                            Crear cotización
-                        </a>
-                    </div>
-                </div>
-                <div className="row mt-3">
-                    <div className="col-sm-12">
-                        <ReactTable
-                            data={this.state.cotizaciones}
-                            filterable
-                            columns={[
-                                {
-                                    columns: [
-                                        {
-                                            Header: "Serie-Correlativo",
-                                            id: "serieNum",
-                                            width: "180",
-                                            accessor: d => d.serieNum,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["serieNum"]}),
-                                            filterable: true
-                                        },
-                                        {
-                                            Header: "Cliente",
-                                            id: "razonSocial",
-                                            width: "180",
-                                            accessor: d => d.razonSocial,
-                                            filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["razonSocial"]}),
-                                            filterable: true
-                                        },
-                                        {
-                                            Header: "Importe total",
-                                            id: "total",
-                                            width: "150",
-                                            filterable: true,
-                                            Cell: (d) => decimalAdjust('floor', d.original.total, -2)
+            <section className="ventas-fpay-section pt-5 pb-5">
 
-                                        },
-                                        {
-                                            Header: "Acciones",
-                                            width: "400",
-                                            filterable: false,
-                                            Cell: (d) => {
-                                                return (
-                                                    <div className="btn btn-group">
-                                                        <button onClick={() => this.onDetalleCotizacion(d.original)}
+                <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                    <span className="align-self-center letra-fecha-fpay">
+                        Desde:
+                    </span>
+                    <div className="col-sm">
+                        <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
+                            name="fechaInicio" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            value={this.state.fechaInicio} />
+                    </div>
+                    <span className="align-self-center letra-fecha-fpay">
+                        Hasta:
+                    </span>
+                    <div className="col-sm">
+                        <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
+                            name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            value={this.state.fechaFin} />
+                    </div>
+                </div>
+
+                <div className="container">
+                    <div className="seccion-sucursal-m">
+                        <h5 className="sucursal-text-color pad-15-fpay">
+                            Cliente
+                        </h5>
+                        <div className="">
+                            <AsyncSelect
+                                defaultOptions={true}
+                                onChange={this.onChangeCliente}
+                                value={this.state.cliente}
+                                loadOptions={this.searchClients}
+                                isClearable={true}
+                                isLoading={this.state.isLoading}
+                            />
+                        </div>
+                    </div>
+                </div>
+                
+                <div className="container">
+                    <div className="seccion-btn-generar mt-3">
+                        <div className="seccion-btn-generar mr-3">
+                            <button onClick={this.fetchCotizaciones} disabled={this.state.isLoading}
+                                className="btn btn-outline-primary btn-generar">
+                                Filtrar
+                            </button>
+                        </div>
+                        <div className="seccion-btn-generar">
+                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                                e.preventDefault();
+                                this.props.history.push('/cotizaciones/crear')
+                            }}>
+                                Crear cotización
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div className="container">
+                    <div className="row mt-3">
+                        <div className="col-sm-12">
+                            <ReactTable
+                                data={this.state.cotizaciones}
+                                filterable
+                                columns={[
+                                    {
+                                        columns: [
+                                            {
+                                                Header: "Serie-Correlativo",
+                                                id: "serieNum",
+                                                width: "180",
+                                                accessor: d => d.serieNum,
+                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["serieNum"] }),
+                                                filterable: true
+                                            },
+                                            {
+                                                Header: "Cliente",
+                                                id: "razonSocial",
+                                                width: "180",
+                                                accessor: d => d.razonSocial,
+                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["razonSocial"] }),
+                                                filterable: true
+                                            },
+                                            {
+                                                Header: "Importe total",
+                                                id: "total",
+                                                width: "150",
+                                                filterable: true,
+                                                Cell: (d) => decimalAdjust('floor', d.original.total, -2)
+
+                                            },
+                                            {
+                                                Header: "Acciones",
+                                                width: "400",
+                                                filterable: false,
+                                                Cell: (d) => {
+                                                    return (
+                                                        <div className="btn btn-group">
+                                                            <button onClick={() => this.onDetalleCotizacion(d.original)}
                                                                 className="btn btn-outline-info"
                                                                 disabled={this.state.isLoading}>
-                                                            Detalle
-                                                        </button>
-                                                        <button onClick={() => this.onPrintPdf(d.original)}
+                                                                Detalle
+                                                            </button>
+                                                            <button onClick={() => this.onPrintPdf(d.original)}
                                                                 className="btn btn-outline-danger"
                                                                 disabled={this.state.isLoading}>
-                                                            PDF
-                                                        </button>
-                                                        <button onClick={() => this.onPrintTicket(d.original)}
+                                                                PDF
+                                                            </button>
+                                                            <button onClick={() => this.onPrintTicket(d.original)}
                                                                 className="btn btn-outline-dark"
                                                                 disabled={this.state.isLoading}>
-                                                            Ticket
-                                                        </button>
-                                                        <button onClick={() => this.openEmailModal(d.original)}
+                                                                Ticket
+                                                            </button>
+                                                            <button onClick={() => this.openEmailModal(d.original)}
                                                                 className="btn btn-outline-secondary"
                                                                 disabled={this.state.isLoading}>
-                                                            Enviar Correo cliente
-                                                        </button>
-                                                    </div>
-                                                )
+                                                                Enviar Correo cliente
+                                                            </button>
+                                                        </div>
+                                                    )
+                                                }
                                             }
-                                        }
-                                    ]
-                                }
-                            ]}
-                        />
+                                        ]
+                                    }
+                                ]}
+                            />
+                        </div>
                     </div>
-                </div>
-
+                </div>              
                 <Modal isOpen={this.state.showEmailModal} onClose={this.onCloseModal} title={"Enviar correo"}
                        handleKeyUp={this.onKeyUpModal}>
                     <div style={{width: "300px", height: "100px"}}>
@@ -351,7 +359,7 @@ export default class Cotizaciones extends React.Component {
                     </div>
                 </Modal>
 
-            </div>
+            </section>
         )
     }
 }

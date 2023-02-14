@@ -288,25 +288,25 @@ class Vales extends Component {
                         />
                     </div>
                 </div>
-                <div className="container pt-3">                
-                    <div className="col-sm no-pad">
-                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
-                                e.preventDefault()
-                                this.props.history.push("/vales/reportes/sucursales")
-                            }}>Reporte por sucursales</button>
-                    </div>
+                <div className="container pt-3">
                     <div className="mt-3 no-pad">
 
                         <SucursalPicker colStyle={true} checkPermission={true} onChangeSucursal={d => {
                             d = d && d.length ? d : null
                             this.setState({ idSucursal: d })
                         }} />
+                    </div>           
+                    <div className="col-sm no-pad seccion-btn-generar">
+                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                                e.preventDefault()
+                                this.props.history.push("/vales/reportes/sucursales")
+                            }}>Reporte por sucursales</button>
                     </div>
-                    <div className="seccion-sucursal-m">
-                        <div className="col-sm-auto">
+                    <div className="seccion-sucursal-m mt-3">
+                        <div className="col-sm-auto sucursal-text-color no-pad">
                             Cliente
                         </div>
-                        <div className="col-sm">
+                        <div className="col-sm no-pad">
                             <AsyncSelect
                                 defaultOptions={true}
                                 onChange={this.onChangeCliente}
@@ -317,7 +317,7 @@ class Vales extends Component {
                         </div>
                     </div>
                    
-                    <div className="mt-1">
+                    <div className="mt-1 seccion-btn-generar">
                             <button onClick={() =>
                                 this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
                                     this.state.cliente.value : null, this.state.idSucursal)
