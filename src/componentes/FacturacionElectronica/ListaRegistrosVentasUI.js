@@ -440,7 +440,7 @@ const RegistrosVentasUI = props => {
                                         return (
                                             <>
                                                 <div class="dropdown drop-resp">
-                                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
+                                                    <button class="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
                                                         
                                                     </button>
                                                     <div class="dropdown-menu">
