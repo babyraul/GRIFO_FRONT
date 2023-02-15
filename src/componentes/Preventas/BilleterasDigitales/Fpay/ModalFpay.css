@@ -405,7 +405,7 @@
 
 /*React Table*/
 .ReactTable .rt-td{
-    overflow: inherit;
+    overflow: hidden;
 }
 /*React Table fin*/
 

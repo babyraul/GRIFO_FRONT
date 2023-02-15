@@ -89,7 +89,7 @@ export default class JobList extends React.Component {
     render() {
         const {jobs, table} = this.state
         return (
-            <section className="ventas-fpay-section-vh cienvh pt-5">
+            <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
                     <div className="col-sm-auto no-pad">
                         <h3>Lista de trabajos programados</h3>
@@ -138,7 +138,7 @@ export default class JobList extends React.Component {
                                             {
                                                 Header: "Nombre",
                                                 id: "name",
-                                                width: 90,
+                                                width: 420,
                                                 Cell: f => f.original.name,
                                             },
                                             {

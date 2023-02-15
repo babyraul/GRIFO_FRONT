@@ -241,10 +241,10 @@ class Transportistas extends React.Component {
                                     </label>
                                 </div>
                                 <div className='seccion-btn-generar pt-3'>
-                                    <button
+                                    <BotonAdd
                                         title="Nuevo Transportista" className="btn btn-outline-primary btn-generar letra14" state={this.state}
                                         to={`/transportistas/add`}>Agregar Conductor
-                                    </button>
+                                    </BotonAdd>
                                     <BotonPDF
                                         hidden={this.state.mostrarButtonAdd}
                                         title="Guardar PDF"
