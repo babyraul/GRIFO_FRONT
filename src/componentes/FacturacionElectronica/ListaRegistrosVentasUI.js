@@ -427,9 +427,9 @@ const RegistrosVentasUI = props => {
                                 {   
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
-                                    // width: 320,
+                                    width: 50,
                                     
-                                    className: "ancho-prueba",
+                                    // className: "ancho-prueba",
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -558,7 +558,7 @@ const RegistrosVentasUI = props => {
                                                         </a>
                                                     </div>
                                                 </div>
-                                                <div align="left" className="drop-no-resp">
+                                                {/* <div align="left" className="drop-resp">
 
                                                     {props.isLoading ? null : (
                                                         <button
@@ -651,7 +651,7 @@ const RegistrosVentasUI = props => {
                                                         >
                                                         </a>) : null
                                                     }
-                                                </div>
+                                                </div> */}
                                             </>
                                         );
                                     }

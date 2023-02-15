@@ -566,7 +566,7 @@
 
         /*tabla react*/
         .drop-resp{
-            display: none;
+            display: block;
         }
         .drop-no-resp{
             display: block;
