@@ -167,7 +167,7 @@ export class ModalFpay extends React.Component {
             this.cerrarModal()
             return;
         }
-        this.fpayService.nuevoRegistroFpay(detail,intentionFpay)
+        this.fpayService.nuevoRegistroFpay(detail, intentionFpay)
 
         if (this.tipoPago == "DINAMICO") {
             const qr = await this.fpayService.getQR(this.state.token, this.links.qr_code.href)
@@ -186,14 +186,16 @@ export class ModalFpay extends React.Component {
         }
         if (this.state.status == "paid") {
             this.setState({deshabilitarProcesarPago: false})
-            const resp = await this.fpayService.updateStatus(this.merchantId,"PAGADO")
+            const resp = await this.fpayService.updateStatus(this.merchantId, "PAGADO")
             this.onAgregarPagoFpay()
-            this.cerrarModal()
+            return setTimeout(() => {
+                this.cerrarModal()
+            }, 3500)
             return
         }
 
         if (this.state.status == "rejected") {
-            const resp = await this.fpayService.updateStatus(this.merchantId,"RECHAZADO")
+            const resp = await this.fpayService.updateStatus(this.merchantId, "RECHAZADO")
             return setTimeout(() => {
                 this.cerrarModal()
             }, 5000)
@@ -222,7 +224,7 @@ export class ModalFpay extends React.Component {
 
     async anularPago() {
         const refused = await this.fpayService.reversedlIntetionPay(this.state.token, this.merchantId)
-        const resp = await this.fpayService.updateStatus(this.merchantId,"INVERTIDO")
+        const resp = await this.fpayService.updateStatus(this.merchantId, "INVERTIDO")
     }
 
     render() {
@@ -251,7 +253,8 @@ export class ModalFpay extends React.Component {
                         <div className="col-8 h-100">
                             <div className="rounded w-100 h-100 fpay-bg">
 
-                                {(() => {
+                                {(
+                                    () => {
                                     if (this.state.status == "paid") {
                                         return (
                                             <div className="margen-top">
@@ -326,7 +329,6 @@ export class ModalFpay extends React.Component {
                                             <div
                                                 className="d-flex justify-content-center align-items-center align-content-center">
                                                 <img src={this.state.gifTimer} alt=""></img>
-
                                                 <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
                                                 <label className="title-time">{this.state.timer}</label>
                                             </div>
