@@ -341,7 +341,7 @@ const RegistrosVentasUI = props => {
     }
 
     return (
-        <section className="ventas-fpay-section-vh cienvh pt-3">
+        <section className="ventas-fpay-section-vh pt-3">
             <div className="container"
             >
                 <div className="d-flex justify-content-end">
@@ -419,8 +419,7 @@ const RegistrosVentasUI = props => {
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
                                     width: 50,
-                                    
-                                    // className: "ancho-prueba",
+                                    className: "ancho-prueba",
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -499,6 +498,7 @@ const RegistrosVentasUI = props => {
                                                                     }}
                                                                 >
                                                                 </button>
+                                                                
                                                             )}
                                                         </a>
                                                         <a class="dropdown-item" href="#">

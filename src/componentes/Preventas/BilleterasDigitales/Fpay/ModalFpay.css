@@ -405,9 +405,9 @@
 
 /*React Table*/
 /*desactivar desbordamiento para que pueda verse el menu scroll de los botones*/
-.ReactTable .rt-td{
+/* .ReactTable .rt-td{
     overflow: inherit;
-}
+} */
 
 .options-ventas{
     background-image: url(options.png);
@@ -495,9 +495,7 @@
         }
         
         .ancho-prueba{
-            /* flex: 50 0 auto !important; */
-            width: 50px !important;
-            /* max-width: 50px !important; */
+            overflow: inherit !important;
         }
      }
     @media (min-width:480px)  { 
