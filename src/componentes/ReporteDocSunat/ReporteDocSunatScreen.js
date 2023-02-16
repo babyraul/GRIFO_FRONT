@@ -61,8 +61,9 @@ export default class ReporteDocSunatScreen extends React.Component {
                         </div>
                     ) : null}
                     {this.state.dataReporte.length ?
+                        <div className="container">
                         <div className="row">
-                            <div className="col-sm mt-2">
+                            <div className="col-sm mt-3">
                                 <ExcelFile
                                     element={
                                         <button className="boton__verdeOscuro" style={{ float: "right" }}>
@@ -77,7 +78,7 @@ export default class ReporteDocSunatScreen extends React.Component {
                                     />
                                 </ExcelFile>
                             </div>
-                        </div> :
+                        </div></div> :
                         <div className="container">
                             <div className="alert alert-info mt-3">
                             No se han encontrado registros.
