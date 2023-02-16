@@ -70,8 +70,28 @@ export class ModalFpay extends React.Component {
         const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
         console.log(branchInfo)
         if (branchInfo) {
-            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo} = branchInfo
-            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo}
+            const {
+                CorreoElectronico,
+                Direccion,
+                Nombre,
+                Telefono,
+                VentasFpay,
+                NombreUbigeo,
+                IdCaja,
+                NombreComercial,
+                Codigo
+            } = branchInfo
+            return {
+                CorreoElectronico,
+                Direccion,
+                Nombre,
+                Telefono,
+                VentasFpay,
+                NombreUbigeo,
+                IdCaja,
+                NombreComercial,
+                Codigo
+            }
         }
         this.cerrarModal()
         return {}
@@ -138,7 +158,7 @@ export class ModalFpay extends React.Component {
             total: this.state.monto,
             merchantId: this.merchantId,
             infoPay: infoFpay,
-            branchInfo : this.state.branchInfo
+            branchInfo: this.state.branchInfo
         }
         const intentionFpay = await this.fpayService.intentionPay(this.state.token, detail)
         this.setState({intentionFpay: intentionFpay})
@@ -147,6 +167,7 @@ export class ModalFpay extends React.Component {
             this.cerrarModal()
             return;
         }
+        this.fpayService.nuevoRegistroFpay(detail,intentionFpay)
 
         if (this.tipoPago == "DINAMICO") {
             const qr = await this.fpayService.getQR(this.state.token, this.links.qr_code.href)
@@ -165,10 +186,14 @@ export class ModalFpay extends React.Component {
         }
         if (this.state.status == "paid") {
             this.setState({deshabilitarProcesarPago: false})
+            const resp = await this.fpayService.updateStatus(this.merchantId,"PAGADO")
+            this.onAgregarPagoFpay()
+            this.cerrarModal()
             return
         }
 
         if (this.state.status == "rejected") {
+            const resp = await this.fpayService.updateStatus(this.merchantId,"RECHAZADO")
             return setTimeout(() => {
                 this.cerrarModal()
             }, 5000)
@@ -197,6 +222,7 @@ export class ModalFpay extends React.Component {
 
     async anularPago() {
         const refused = await this.fpayService.reversedlIntetionPay(this.state.token, this.merchantId)
+        const resp = await this.fpayService.updateStatus(this.merchantId,"INVERTIDO")
     }
 
     render() {
@@ -324,7 +350,8 @@ export class ModalFpay extends React.Component {
                                     className="cancelar-button"
                                     onClick={this.cerrarBoton}
                                     disabled={!this.state.deshabilitarProcesarPago}
-                                >CANCELAR</button>
+                                >CANCELAR
+                                </button>
                             </div>
                         </div>
                     </div>

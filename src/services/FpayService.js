@@ -4,6 +4,7 @@ import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
 import {notificarError, notificarMsg} from "../componentes/Almacenes/AlmacenNotify";
 import swal from "sweetalert";
+import moment from "moment";
 
 const CLIENT_ID = "889800381663683325069";
 const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
@@ -232,6 +233,47 @@ export default class FpayService {
         let listLinks = {}
         links.forEach(x => listLinks[x.rel] = x)
         return listLinks
+    }
+
+    body_resgistro(data, info) {
+        // let date = new Date(new Date().setDate(new Date().getDate()))
+        // date = moment(date).format('YYYY-MM-DD');
+        const date = new Date().toLocaleString();
+        console.log({date, data})
+        const body = {
+            FechaEmision: date,
+            Correlativo: 0,
+            TerminalId: data.infoPay.terminal_id,
+            StoreId: data.infoPay.store_id,
+            Estado: "Intent",
+            Monto: data.total,
+            IdCaja: data.branchInfo.IdCaja,
+            MerchantId: data.merchantId,
+            Info: JSON.stringify(info),
+        }
+        return body
+    }
+
+    async nuevoRegistroFpay(data, info) {
+        const response = await fetch("/api/ventas/new/fpay", {
+            method: "POST",
+            body: JSON.stringify(this.body_resgistro(data, info)),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        });
+    }
+
+    async updateStatus(merchantId, estado){
+        const response = await fetch("/api/ventas/update/fpay", {
+            method: "POST",
+            body: JSON.stringify({merchantId, estado}),
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+        });
     }
 }
 
