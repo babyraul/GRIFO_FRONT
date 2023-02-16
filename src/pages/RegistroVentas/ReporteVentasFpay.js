@@ -387,6 +387,11 @@ class ReporteVentasFpay extends Component {
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
+                        content: "ESTADO VENTA",
+                        colSpan: 1,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                    },
+                    {
                         content: "TIPO DE COMPROBANTE",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
@@ -532,6 +537,12 @@ class ReporteVentasFpay extends Component {
                     valign: "middle",
                     overflow: "linebreak"
                 },
+                state: {
+                    cellWidth: 25,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
                 TipoComprobante: {
                     cellWidth: 20,
                     halign: "right"
@@ -652,6 +663,7 @@ class ReporteVentasFpay extends Component {
             columns: [
                 {header: "EMISIÓN", dataKey: "FechaEmision"},
                 {header: "TIPO COMPROB.", dataKey: "TipoComprobante"},
+                {header: "ESTADO VENTA", dataKey: "state"},
                 {header: "SERIE", dataKey: "Serie"},
                 {header: "NÚMERO", dataKey: "NumeroComprobante"},
                 {header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente"},
@@ -1343,8 +1355,8 @@ class ReporteVentasFpay extends Component {
                                                         <button
                                                             className="btn btn-danger fas fa-folder-minus ml-1"
                                                             title="Anular Venta/ Devolución"
-                                                            // disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                            // hidden={f.original.EstadoCE !== "Aceptado"}
+                                                            disabled={props.original.estadoFpay === "ANULADO"}
+                                                            hidden={props.original.estadoFpay === "ANULADO"}
                                                             onClick={e => {
                                                                 e.preventDefault()
                                                                 this.anularVenta(props)

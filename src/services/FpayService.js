@@ -112,6 +112,7 @@ export default class FpayService {
         const {transaction, links} = detail
         const listLinks = this.getLinks(links)
         const url = listLinks.refund_method.href
+        const resp = await this.updateStatus(transaction.merchant_unique_id, "ANULADO")
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`,
