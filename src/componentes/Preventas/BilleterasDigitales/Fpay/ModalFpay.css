@@ -288,7 +288,10 @@
 .no-marg{
     margin: 0px;
 }
-
+.add-pad{
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
 .radio-texto{
     font-size: 18px;
     margin-left: 10px;

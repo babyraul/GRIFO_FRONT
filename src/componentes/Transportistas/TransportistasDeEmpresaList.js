@@ -35,21 +35,6 @@ class TransportistasDeEmpresaList extends React.Component {
                         },
                     },
                     {
-                        Header: "Editar",
-                        filterable: false,
-                        // headerClassName: "card-header bg-dark text-white",
-                        width: 150,
-                        Cell: original => {
-                            return (
-                                <BotonEditar
-                                    to={`${this.props.state.return}` + original.original.IdTransportista}
-                                    className="btn btn-outline-primary"
-                                    title="Editar"
-                                />
-                            );
-                        },
-                    },
-                    {
                     Header: "Empleado",
                     id:"Empleado",
                     // accessor: "Empleado",
