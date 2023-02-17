@@ -1006,7 +1006,6 @@ class ReporteVentasFpay extends Component {
 
     async anularVenta(props) {
         const {original} = props
-        console.log({original})
         const res = await this.anularVentaCaja(original)
         const resp = await this.anularVentaFpay(original)
     }
@@ -1035,7 +1034,6 @@ class ReporteVentasFpay extends Component {
     }
 
     async anularVentaCaja(data) {
-        console.log({data})
         await fetch(`/api/cajas/addMov/anulacionMov`, {
             method: 'POST',
             body: JSON.stringify({

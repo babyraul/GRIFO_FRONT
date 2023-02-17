@@ -240,7 +240,6 @@ export default class FpayService {
         // let date = new Date(new Date().setDate(new Date().getDate()))
         // date = moment(date).format('YYYY-MM-DD');
         const date = new Date().toLocaleString();
-        console.log({date, data})
         const body = {
             FechaEmision: date,
             Correlativo: 0,
