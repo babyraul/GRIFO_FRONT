@@ -5,7 +5,6 @@ import {ACTION, ENTITY} from "contatrib-utils";
 export default class VentaService {
 
     async restarStock(data) {
-        console.log({data})
         const config = {
             headers: {
                 Accept: "application/json",
