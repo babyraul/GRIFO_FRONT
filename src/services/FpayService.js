@@ -245,7 +245,7 @@ export default class FpayService {
             Correlativo: 0,
             TerminalId: data.infoPay.terminal_id,
             StoreId: data.infoPay.store_id,
-            Estado: "Intent",
+            Estado: "SOLICITADO",
             Monto: data.total,
             IdCaja: data.branchInfo.IdCaja,
             MerchantId: data.merchantId,
