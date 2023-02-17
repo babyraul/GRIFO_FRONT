@@ -259,7 +259,11 @@
     border: 2px solid #01A59C;
 }
 
-
+.text-descargar::before{
+    content: "Descargar Archivo";
+    font-family: sans-serif;
+    padding: 0px 5px;
+}
 .seccion-sucursal{
     padding: 20px;
     border: 2px solid #01a59c;
