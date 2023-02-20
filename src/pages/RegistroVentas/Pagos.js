@@ -188,7 +188,7 @@ class Pagos extends Component {
     }
 
     addNewInvoiceFpayCount = async (idCaja) => {
-        const response = await fetch(`/api/puntosVenta/billeterasDigitales/fpay/add//${idCaja}`);
+        const response = await fetch(`/api/puntosVenta/billeterasDigitales/fpay/add/${idCaja}`);
     }
 
     async componentDidMount() {

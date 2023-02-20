@@ -149,16 +149,12 @@ class ReporteVentasFpay extends Component {
                 isLoading: false,
             });
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
-            // const fpayVentas = datos.filter()
             return ReporteVentasSucursal;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
     }
 
-    formatDataToTable(dato) {
-        return {...dato, _tipoPagos: this.extractTiposPagos(dato.tipoPagos)}
-    }
 
     async getReporteVentasRango(Inicio, Fin) {
         let idSucursal = this.getIdSucursal();
@@ -1022,11 +1018,9 @@ class ReporteVentasFpay extends Component {
                 ],
             })
             if (isOK) {
-                const infoPago = JSON.parse(data.pagosInfo)
+                const infoPago = JSON.parse(data.Info)
                 const detailPagos = infoPago ? infoPago : {}
-                const fpayInfo = detailPagos.find(i => i.type == "Fpay")
-                const responseData = fpayInfo.fpayResponse
-                const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
+                const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, detailPagos)
             }
         } catch (e) {
             notificarError("No se puede anular esta venta")
