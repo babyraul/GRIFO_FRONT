@@ -1269,8 +1269,8 @@ class GuiaRemision extends React.Component {
                                 </div>
 
                             </div>
-                            <div className="row form-group col-12 d-flex justify-content-end">
-                                <div className="input__Almacen">
+                            <div className="row form-group col-12 d-flex justify-content-end no-pad">
+                                <div className="" style={{ display: "contents" }}>
                                     <b className="">
                                         <label align="left" className="checkbox-toggle">
                                             <div className="toggle">
@@ -1290,7 +1290,7 @@ class GuiaRemision extends React.Component {
                                         </label>
                                         Co - Conductor
                                     </b>
-                                    <div hidden={!this.state.HabilitarCoPiloto} className="">
+                                    <div hidden={!this.state.HabilitarCoPiloto} className="" style={{ display: "contents" }}>
                                         <SelectSearch
                                             name="IdCoTransportista"
                                             value={this.state.IdCoTransportista}
