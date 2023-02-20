@@ -7,7 +7,7 @@ import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
 import "react-moment";
 import moment from "moment";
-import {BotonGuardarLetras, BotonAdd, BotonCancelar} from "../Plantillas/Botones";
+import {BotonGuardarLetras, BotonAdd, BotonCancelar, BotonAddDoc} from "../Plantillas/Botones";
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
@@ -919,7 +919,7 @@ class GuiaRemision extends React.Component {
         return (
             <section className='ventas-fpay-section pt-3'>
                 <div className='container'>
-                    <div className="ml-4 mt-4">
+                    <div className="  mt-4">
                         <BotonCancelar to="/GuiaRemision/List" />
                     </div>
                     <form onSubmit={this.newGuiaRemision} 
@@ -928,12 +928,12 @@ class GuiaRemision extends React.Component {
                         <div
                          className="almacenForm"
                          >
-                            <div className="AlmacenBoton">
-                                Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
-                                <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} />
+                            <div className="row AlmacenBoton pb-3 d-flex justify-content-end">
+                                <div className='add-pad pt-3'>Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>
+                                <div className='add-pad'><BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} /></div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Ruc</b>
+                            <div className="seccion-sucursal-m-2">
+                                <b className=" ">Ruc</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="Ruc"
@@ -944,8 +944,8 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Razón Social</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Razón Social</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="RazonSocial"
@@ -957,8 +957,8 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
 
-                            <div className="almacenDiv">
-                                <b className="ml-4">Sucursal</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Sucursal</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="Sucursal"
@@ -969,8 +969,8 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Dirección</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Dirección</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="Direccion"
@@ -982,8 +982,8 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
 
-                            <div className="almacenDiv">
-                                <b className="ml-4">Fecha de Emisión </b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Fecha de Emisión </b>
                                 <div className="input__Almacen">
                                     <input
 
@@ -996,8 +996,8 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Fecha de Inicio de Traslado</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Fecha de Inicio de Traslado</b>
                                 <div className="input__Almacen">
                                     <input
 
@@ -1010,9 +1010,9 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
 
-                            <div className="almacenDiv">
-                                <b className="ml-4">Tipo de Documento de Origen</b>
-                                <div className="input__Almacen col-12 no-pad">
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Tipo de Documento de Origen</b>
+                                <div className="input__Almacen col-12 no-pad pt-3">
                                     <SelectSearch
                                         name="IdTipoDocumentoSunat"
                                         value={this.state.IdTipoDocumentoSunat}
@@ -1023,23 +1023,29 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
+                            <div className=" seccion-sucursal-m-2">
                                 <div className="input__Almacen">
-                                    <b className="ml-1">Seleccionar Documento de Origen</b>
-                                    <BotonAdd
-                                        className="ml-2 mr-2"
-                                        name="docOrigen"
-                                        type="button"
-                                        onClick={this.handleOpenModal}
-                                    />
+                                    <div className='row'>
+                                        <div className='col-12 col-sm-6 mb-3'><b className="ml-1">Seleccionar Documento de Origen</b></div>
+                                        
+                                        <div className='col-12 col-sm-6 d-flex justify-content-end'>
+                                            <BotonAddDoc
+                                            className=""
+                                            name="docOrigen"
+                                            type="button"
+                                            onClick={this.handleOpenModal}
+                                            />
+                                        </div>
+                                    </div>
+                                    
                                     <input type="text"
-                                        className="input__linea col-5"
+                                        className="input__linea"
                                         disabled
                                         value={this.state.numYCorrelativoRV} />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Motivo de Traslado</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Motivo de Traslado</b>
                                 <div className="input__Almacen">
                                     <select
                                         name="IdMotivoDeTraslado"
@@ -1053,8 +1059,8 @@ class GuiaRemision extends React.Component {
                                     </select>
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">* Descipción del Motivo de Traslado</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">* Descipción del Motivo de Traslado</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="DescripcionMotivoTraslado"
@@ -1065,9 +1071,9 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Punto de Partida</b>
-                                <div className="input__Almacen col-8">
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Punto de Partida</b>
+                                <div className="input__Almacen pt-3">
                                     <SelectSearch
                                         name="IdAlmacen"
                                         value={this.state.IdAlmacen}
@@ -1078,9 +1084,9 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Ubigeo de Salida</b>
-                                <div className="input__Almacen col-8">
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Ubigeo de Salida</b>
+                                <div className="input__Almacen">
                                     <select
 
                                         disabled
@@ -1124,8 +1130,8 @@ class GuiaRemision extends React.Component {
                                     </select>
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Dirección de Salida</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Dirección de Salida</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="DireccionDeSalida"
@@ -1138,10 +1144,10 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
                             <div className="row form-group col-12">
-                                <b className="ml-4">*DESTINATARIO</b>
+                                <b className=" ">*DESTINATARIO</b>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Número de Documento</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Número de Documento</b>
                                 <div className="input__Almacen">
 
                                     <input
@@ -1154,8 +1160,8 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Apellidos y nombres o razón social</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Apellidos y nombres o razón social</b>
                                 <div className="input__Almacen">
                                     <input
                                         disabled={this.state.destinatarioDisabled}
@@ -1167,9 +1173,9 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Ubigeo de Llegada</b>
-                                <div className="input__Almacen col-8">
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Ubigeo de Llegada</b>
+                                <div className="input__Almacen">
                                     <select onChange={this.handleChangeRegionLlegada}
                                         className="input__linea col-4" name="RegionLlegada"
                                         value={this.state.RegionLlegada}>
@@ -1205,8 +1211,8 @@ class GuiaRemision extends React.Component {
                                     </select>
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">*Dirección de Llegada</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">*Dirección de Llegada</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="DireccionDeLlegada"
@@ -1218,11 +1224,11 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
                             <div className="row form-group col-12">
-                                <b className="ml-4">TRANSPORTE</b>
+                                <b className=" ">TRANSPORTE</b>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Vehículo: </b>
-                                <div className="input__Almacen col-8">
+                            <div className=" seccion-sucursal-m-2">
+                                <b className="pt-3 mb-3">Vehículo: </b>
+                                <div className="input__Almacen">
                                     <SelectSearch
                                         isDisabled
                                         name="IdVehiculo"
@@ -1240,10 +1246,10 @@ class GuiaRemision extends React.Component {
                                     </button>
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="col-3">Conductor </b> <br />
+                            <div className=" seccion-sucursal-m-2">
+                                <b className="pt-3 mb-3">Conductor </b> <br />
 
-                                <div className="input__Almacen col-9">
+                                <div className="input__Almacen">
                                     <SelectSearch
                                         name="IdTransportista"
                                         value={this.state.IdTransportista}
@@ -1263,9 +1269,9 @@ class GuiaRemision extends React.Component {
                                 </div>
 
                             </div>
-                            <div className="row form-group col-12">
-                                <div className="input__Almacen col-9">
-                                    <b className="col-3">
+                            <div className="row form-group col-12 d-flex justify-content-end">
+                                <div className="input__Almacen">
+                                    <b className="">
                                         <label align="left" className="checkbox-toggle">
                                             <div className="toggle">
                                                 <input
@@ -1282,9 +1288,9 @@ class GuiaRemision extends React.Component {
                                                 <div className="active-bg" />
                                             </div>
                                         </label>
-                                        Co - Conductor:
+                                        Co - Conductor
                                     </b>
-                                    <div hidden={!this.state.HabilitarCoPiloto} className="col-9">
+                                    <div hidden={!this.state.HabilitarCoPiloto} className="">
                                         <SelectSearch
                                             name="IdCoTransportista"
                                             value={this.state.IdCoTransportista}
@@ -1310,22 +1316,24 @@ class GuiaRemision extends React.Component {
 
                             </Modal>
                             <div className="row form-group col-12">
-                                <b className="col-2">PRODUCTOS</b>
+                                <b className="">PRODUCTOS</b>
                             </div>
-                            <div className="almacenDiv">
-                                <div className="input__Almacen">
+                            <div className=" seccion-sucursal-m-2">
+                                
                                     <b className="ml-1">*Peso aprox. de carga (Kg):</b>
+                                    <div className='input__Almacen'>
                                     <input type="text"
                                         onChange={this.handleChangeUnicos}
                                         name="Peso"
-                                        className="input__linea col-2"
+                                        className="input__linea "
                                         value={this.state.Peso}
 
                                         disabled
                                     />
-                                </div>
+                                    </div>
+                                
                             </div>
-                            <div className="form-group">
+                            <div className="form-group w-100">
                                 <div className="">
                                     <table className="tabla-almacen table table-hover text-center">
                                         <thead className="text-center bg-dark text-white">
@@ -1367,24 +1375,24 @@ class GuiaRemision extends React.Component {
                                     </table>
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Comentarios</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Comentarios</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="ComentarioAdicional"
-                                        className="input__linea col-10"
+                                        className="input__linea "
                                         type="text"
                                         value={this.state.ComentarioAdicional}
                                         onChange={this.handleChangeUnicos}
                                     />
                                 </div>
                             </div>
-                            <div className="almacenDiv">
-                                <b className="ml-4">Número de contenedor (solo si es importación)</b>
+                            <div className=" seccion-sucursal-m-2">
+                                <b className=" ">Número de contenedor (solo si es importación)</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="ComentarioAdicional"
-                                        className="input__linea col-10"
+                                        className="input__linea"
                                         type="text"
                                         value={this.state.numContenedor || ""}
                                         onChange={e => this.setState({ numContenedor: e.target.value })}

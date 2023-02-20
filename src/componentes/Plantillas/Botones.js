@@ -101,6 +101,7 @@ export const BotonExcelDos = botonGenerator("btn-generar",(<a className="text-de
 
 // export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
 export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className=""/>));
+export const BotonAddDoc = botonGenerator("boton__verdeClaro",(<a className="btn-generar buscar-text"/>));
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
 

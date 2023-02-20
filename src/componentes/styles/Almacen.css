@@ -16,6 +16,13 @@
   margin-bottom: 20px;
 }
 
+.seccion-sucursal-m-2{
+  padding: 20px;
+  border: gray;
+  margin-bottom: 25px !important;
+  background-color: #ffffff;
+  box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
+}
 /* .almacenForm .input__Almacen{
   display: flex;
   flex-basis: 90%;
@@ -30,6 +37,13 @@
 .almacenForm .labelValidAlmacen {
   color: red;
   font-weight: bold;
+}
+
+.buscar-text::before{
+  content: "Buscar";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
 }
 
 /*confirm alert*/
@@ -158,4 +172,19 @@ body.react-confirm-alert-body-element {
     display: block;
     overflow-x: auto;
   }
+}
+
+@media (min-width:320px) { 
+    .seccion-sucursal-m-2{
+      display: block;
+      width: 100%;
+    }
+}
+
+  @media (min-width:1025px) { 
+    .seccion-sucursal-m-2{
+      display: block;
+      border: 0;
+      border-radius: 15px;
+    }
 }
