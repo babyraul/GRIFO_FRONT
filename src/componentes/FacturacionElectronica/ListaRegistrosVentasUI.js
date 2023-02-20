@@ -341,15 +341,8 @@ const RegistrosVentasUI = props => {
     }
 
     return (
-        <section className="ventas-fpay-section-vh cienvh pt-3">
+        <section className="ventas-fpay-section-vh pt-3">
             <div className="container"
-                // style={{
-                //     alignContent: 'center',
-                //     marginTop: 20,
-                //     marginRight: 30,
-                //     marginLeft: 30,
-                //     marginBottom: 20
-                // }}
             >
                 <div className="d-flex justify-content-end">
                     <div className="p-1">
@@ -384,17 +377,8 @@ const RegistrosVentasUI = props => {
                         </ExcelFile>
                     </div>
                 </div>
-                <div className="row">
-                    <div className="col-6">
-                        Sucursal:
-                        <SelectSucursal
-                            id={props.IdSucursal}
-                            dataSucursales={props.dataSucursales}
-                            SucursalChange={props.SucursalChange}
-                            disabled={props.FiltrarSucursal}
-                        />
-                    </div>
-                    <div className="col-3 mt-3">
+                <div className=" pt-5">                   
+                    <div className="col-12 col-sm-3 offset-sm-9 mt-3 no-pad">
                         <input
                             name="fechaBusqueda"
                             disabled={table.isLoading}
@@ -404,15 +388,22 @@ const RegistrosVentasUI = props => {
                             type="date"
                         />
                     </div>
-                    <div className="col-3 mt-3">
+                    <div className="col-12 mt-3 seccion-sucursal-m">
+                        <h5 className="sucursal-text-color">Sucursal:</h5>
+                        <SelectSucursal
+                            id={props.IdSucursal}
+                            dataSucursales={props.dataSucursales}
+                            SucursalChange={props.SucursalChange}
+                            disabled={props.FiltrarSucursal}
+                        />
+                    </div>
+                </div>
+                <div className="mt-3 mb-3 seccion-btn-generar">
                         <button disabled={props.IsLoading} onClick={props.onReportHandler}
-                                className="btn btn-outline-primary">
+                                className="btn btn-outline-primary btn-generar">
                             {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
                         </button>
-                    </div>
-
-                </div>
-
+                </div>           
                 <ReactTable
                     id="ventas"
                     data={ventas}
@@ -427,8 +418,7 @@ const RegistrosVentasUI = props => {
                                 {   
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
-                                    // width: 320,
-                                    
+                                    width: 50,
                                     className: "ancho-prueba",
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
@@ -449,7 +439,7 @@ const RegistrosVentasUI = props => {
                                         return (
                                             <>
                                                 <div class="dropdown drop-resp">
-                                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
+                                                    <button class="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
                                                         
                                                     </button>
                                                     <div class="dropdown-menu">
@@ -508,6 +498,7 @@ const RegistrosVentasUI = props => {
                                                                     }}
                                                                 >
                                                                 </button>
+                                                                
                                                             )}
                                                         </a>
                                                         <a class="dropdown-item" href="#">
@@ -558,7 +549,7 @@ const RegistrosVentasUI = props => {
                                                         </a>
                                                     </div>
                                                 </div>
-                                                <div align="left" className="drop-no-resp">
+                                                {/* <div align="left" className="drop-resp">
 
                                                     {props.isLoading ? null : (
                                                         <button
@@ -651,7 +642,7 @@ const RegistrosVentasUI = props => {
                                                         >
                                                         </a>) : null
                                                     }
-                                                </div>
+                                                </div> */}
                                             </>
                                         );
                                     }

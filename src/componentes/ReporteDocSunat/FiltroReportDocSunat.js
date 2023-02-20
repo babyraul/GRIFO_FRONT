@@ -161,7 +161,7 @@ export default class FiltroReportDocSunat extends React.Component {
                         }
 
 
-                        <div className="col-sm-auto seccion-btn-generar">
+                        <div className="col-sm-auto seccion-btn-generar no-pad">
                             <button onClick={() => {
                                 let tmpPayload = { ...payload }
                                 tmpPayload._sucursales = showSucursales ? payload._sucursales : [this.props.sucursal]

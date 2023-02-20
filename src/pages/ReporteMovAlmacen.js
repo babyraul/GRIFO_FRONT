@@ -5,7 +5,7 @@ import moment from "moment";
 import matchSorter from "match-sorter";
 import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
 import {convertObjToQueryParams} from "../helpers/utils";
-import {BotonExcel} from "../componentes/Plantillas/Botones";
+import {BotonExcel, BotonExcelDos} from "../componentes/Plantillas/Botones";
 import {getConfExcelForMovReport} from "../helpers/reports";
 import ReactExport from "react-data-export";
 
@@ -70,11 +70,13 @@ export default class ReporteMovAlmacen extends React.Component {
                             <div className="col-sm-auto">
                                 Sumatoria de total: {this.getSumatoriaDeItemsPorAttr(this.state.movs, 'Total')}
                             </div>
-                            {this.state.movs.length ? (
-                                <div className="col-sm">
+                            
+                        </div>
+                        {this.state.movs.length ? (
+                                <div className="d-flex justify-content-center mt-3">
                                     <ExcelFile
                                         element={
-                                            <BotonExcel
+                                            <BotonExcelDos
                                                 type="button"
                                                 title="Guardar Excel" />
                                         }
@@ -88,7 +90,6 @@ export default class ReporteMovAlmacen extends React.Component {
                                     </ExcelFile>
                                 </div>
                             ) : null}
-                        </div>
                         <div className="row mt-3">
                             <div className="col-sm-12">
                                 <ReactTable

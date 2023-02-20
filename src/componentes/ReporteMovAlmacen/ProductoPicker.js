@@ -40,8 +40,8 @@ export default class ProductoPicker extends React.Component {
 
     render() {
         return (
-            <div className="form-group">
-                <label className="">Busque los productos</label>
+            <div className="seccion-sucursal-m">
+                <label className="sucursal-text-color">Busque los productos</label>
                 <AsyncSelect
                     isClearable={true}
                     defaultOptions={this.props.initialLoad ? this.props.initialLoad : false}

@@ -97,8 +97,10 @@ export const BotonPDFList = botonGenerator (
 export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-pdf"/>));
 
 export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas fa-file-excel"/>));
+export const BotonExcelDos = botonGenerator("btn-generar",(<a className="text-descargar"/>));
 
-export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
+// export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
+export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className=""/>));
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
 

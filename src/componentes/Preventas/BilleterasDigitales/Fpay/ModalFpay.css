@@ -259,7 +259,11 @@
     border: 2px solid #01A59C;
 }
 
-
+.text-descargar::before{
+    content: "Descargar Archivo";
+    font-family: sans-serif;
+    padding: 0px 5px;
+}
 .seccion-sucursal{
     padding: 20px;
     border: 2px solid #01a59c;
@@ -288,7 +292,10 @@
 .no-marg{
     margin: 0px;
 }
-
+.add-pad{
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
 .radio-texto{
     font-size: 18px;
     margin-left: 10px;
@@ -404,8 +411,19 @@
 /* Procesar Vales fin*/
 
 /*React Table*/
-.ReactTable .rt-td{
+/*desactivar desbordamiento para que pueda verse el menu scroll de los botones*/
+/* .ReactTable .rt-td{
     overflow: inherit;
+} */
+
+.options-ventas{
+    background-image: url(options.png);
+    width: 32px;
+    height: 32px;
+    position: relative;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
 }
 /*React Table fin*/
 
@@ -484,9 +502,7 @@
         }
         
         .ancho-prueba{
-            /* flex: 50 0 auto !important; */
-            width: 50px !important;
-            /* max-width: 50px !important; */
+            overflow: inherit !important;
         }
      }
     @media (min-width:480px)  { 
@@ -566,7 +582,7 @@
 
         /*tabla react*/
         .drop-resp{
-            display: none;
+            display: block;
         }
         .drop-no-resp{
             display: block;
