@@ -179,7 +179,13 @@
     width: 336px !important;
     margin: auto;
 }
-
+.bg-color{
+    background-color: #84ede74d;
+    padding-bottom: 1rem;
+}
+.bg-color-footer{
+    background-color: #01a59c;
+}
 .no-flex{
     flex-wrap: initial !important;
 }
@@ -250,6 +256,13 @@
     color: #FFFFFF;
     border-radius: 10px;
     font-size: 22px;
+    border: 2px solid #01A59C;
+}
+
+.btn-generar-letra-normal{
+    background-color: #01A59C;
+    color: #FFFFFF;
+    border-radius: 10px;
     border: 2px solid #01A59C;
 }
 

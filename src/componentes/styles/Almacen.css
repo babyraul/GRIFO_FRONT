@@ -46,7 +46,24 @@
   /* margin-left: auto !important; */
   justify-content: flex-end;
 }
-
+.proveedor-text::before{
+  content: "Agregar Proveedor";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
+.buscar-text::before{
+  content: "Buscar Proveedor";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
+.item-text::before{
+  content: "Agregar Item";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
 /*confirm alert*/
 body.react-confirm-alert-body-element {
   overflow: hidden;
