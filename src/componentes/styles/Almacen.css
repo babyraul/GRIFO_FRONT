@@ -1,7 +1,7 @@
 
 .almacenForm{
   display: flex;
-  width: 80%;
+  /* width: 80%; */
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -16,15 +16,15 @@
   margin-bottom: 20px;
 }
 
-.almacenForm .input__Almacen{
+/* .almacenForm .input__Almacen{
   display: flex;
   flex-basis: 90%;
   margin-left: 20px;
-}
+} */
 
 .almacenForm .AlmacenBoton{
   align-self: flex-end;
-  margin-right: 20%;
+  /* margin-right: 20%; */
 }
 
 .almacenForm .labelValidAlmacen {
@@ -152,3 +152,10 @@ body.react-confirm-alert-body-element {
   }
 }
 /*confirm alert end*/
+
+@media (max-width:530px) { 
+  .tabla-almacen{
+    display: block;
+    overflow-x: auto;
+  }
+}

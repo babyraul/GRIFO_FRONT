@@ -262,7 +262,7 @@
 .text-descargar::before{
     content: "Descargar Archivo";
     font-family: sans-serif;
-    padding: 0px 5px;
+    padding: 0px 5px; 
 }
 .seccion-sucursal{
     padding: 20px;
