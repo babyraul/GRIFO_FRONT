@@ -39,11 +39,11 @@ export default class VehiculoAddForm extends React.Component {
         const {payload, isLoading} = this.state;
 
         return (
-            <div style={{width: "200px"}}>
+            <div className="pt-3 container"> 
                 <div className="row">
                     <div className="col-sm form-group">
-                        <label>Placa</label>
-                        <input type="text" className="form-control mr-3 ml-3" value={payload.Placa} onChange={e => {
+                        <label><strong>Placa</strong></label>
+                        <input type="text" className="form-control" value={payload.Placa} onChange={e => {
                             this.setState({
                                 payload: {
                                     ...payload,
@@ -57,8 +57,8 @@ export default class VehiculoAddForm extends React.Component {
 
                 <div className="row">
                     <div className="col-sm form-group">
-                        <label>Modelo</label>
-                        <input type="text" className="form-control mr-3 ml-3" value={payload.Modelo} onChange={e => {
+                        <label><strong>Modelo</strong></label>
+                        <input type="text" className="form-control" value={payload.Modelo} onChange={e => {
                             this.setState({
                                 payload: {
                                     ...payload,
@@ -69,14 +69,14 @@ export default class VehiculoAddForm extends React.Component {
                     </div>
                 </div>
 
-                <div className="row">
-                    <div className="col-sm ml-3 mb-3">
+                
+                    <div className="seccion-btn-generar pb-3">
                         <button disabled={isLoading}
-                                onClick={this.saveVehiculo} className="btn btn-outline-primary">
+                                onClick={this.saveVehiculo} className="btn-generar btn btn-outline-primary">
                             Registrar
                         </button>
                     </div>
-                </div>
+                
             </div>
         )
     }
