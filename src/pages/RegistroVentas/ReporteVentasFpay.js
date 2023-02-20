@@ -144,21 +144,17 @@ class ReporteVentasFpay extends Component {
 
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos), state: d.pagosInfo ? true : false}
-                }).filter(v => v.tipoPagos.includes("Fpay")),
+                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
+                }),
                 isLoading: false,
             });
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
-            // const fpayVentas = datos.filter()
             return ReporteVentasSucursal;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
     }
 
-    formatDataToTable(dato) {
-        return {...dato, _tipoPagos: this.extractTiposPagos(dato.tipoPagos)}
-    }
 
     async getReporteVentasRango(Inicio, Fin) {
         let idSucursal = this.getIdSucursal();
@@ -387,6 +383,11 @@ class ReporteVentasFpay extends Component {
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
+                        content: "ESTADO VENTA",
+                        colSpan: 1,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                    },
+                    {
                         content: "TIPO DE COMPROBANTE",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
@@ -532,6 +533,12 @@ class ReporteVentasFpay extends Component {
                     valign: "middle",
                     overflow: "linebreak"
                 },
+                state: {
+                    cellWidth: 25,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
                 TipoComprobante: {
                     cellWidth: 20,
                     halign: "right"
@@ -652,6 +659,7 @@ class ReporteVentasFpay extends Component {
             columns: [
                 {header: "EMISIÓN", dataKey: "FechaEmision"},
                 {header: "TIPO COMPROB.", dataKey: "TipoComprobante"},
+                {header: "ESTADO VENTA", dataKey: "state"},
                 {header: "SERIE", dataKey: "Serie"},
                 {header: "NÚMERO", dataKey: "NumeroComprobante"},
                 {header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente"},
@@ -994,12 +1002,11 @@ class ReporteVentasFpay extends Component {
 
     async anularVenta(props) {
         const {original} = props
-        console.log({original})
         const res = await this.anularVentaCaja(original)
         const resp = await this.anularVentaFpay(original)
     }
 
-    async anularVentaFpay(data){
+    async anularVentaFpay(data) {
         try {
             let isOK = await swal({
                 title: 'Cuidado...! ',
@@ -1011,11 +1018,9 @@ class ReporteVentasFpay extends Component {
                 ],
             })
             if (isOK) {
-                const infoPago = JSON.parse(data.pagosInfo)
+                const infoPago = JSON.parse(data.Info)
                 const detailPagos = infoPago ? infoPago : {}
-                const fpayInfo = detailPagos.find(i => i.type == "Fpay")
-                const responseData = fpayInfo.fpayResponse
-                const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, responseData)
+                const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, detailPagos)
             }
         } catch (e) {
             notificarError("No se puede anular esta venta")
@@ -1023,7 +1028,6 @@ class ReporteVentasFpay extends Component {
     }
 
     async anularVentaCaja(data) {
-        console.log({data})
         await fetch(`/api/cajas/addMov/anulacionMov`, {
             method: 'POST',
             body: JSON.stringify({
@@ -1272,22 +1276,7 @@ class ReporteVentasFpay extends Component {
                                     </div>
                                 </>
                             )}
-                            {OpcionFiltro === "Cliente" && (
-                                <>
-                                    <div className="seccion-sucursal-m">
-                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Cliente</h4>
-                                        <SelectSearch
-                                            name="IdCliente"
-                                            value={this.state.IdCliente}
-                                            onChange={this.handleSelectCliente}
-                                            options={this.listClientes(this.state.Clientes)}
-                                            className="select-search-box"
-                                            placeholder="Selecciona"
-                                            required
-                                        />
-                                    </div>
-                                </>
-                            )}
+
                             {OpcionFiltro === "Sucursal" && (
                                 <>
                                     <div className="seccion-sucursal-m">
@@ -1307,49 +1296,7 @@ class ReporteVentasFpay extends Component {
 
                                 </>
                             )}
-                            {OpcionFiltro === "Modalidad" && (
-                                <>
-                                    <div className="input-group seccion-sucursal-m centrado">
-                                        <h4 className="mr-2 no-marg pad-15-fpay sucursal-text-color">Selecciona una
-                                            modalidad de pago:</h4>
-                                        <div className="custom-control custom-radio mr-3 radio-texto">
-                                            <input
-                                                type="radio"
-                                                className="custom-control-input"
-                                                value={this.state.Contado}
-                                                id={"ModalidadContado"}
-                                                name="groupOfDefaultRadios1"
-                                                checked={this.state.Contado === true}
-                                                onClick={this.handleContado}
-                                            />
-                                            <label
-                                                className="custom-control-label"
-                                                htmlFor={"ModalidadContado"}
-                                            >
-                                                Contado
-                                            </label>
-                                        </div>
 
-                                        <div className="custom-control custom-radio mr-3 radio-texto">
-                                            <input
-                                                type="radio"
-                                                className="custom-control-input"
-                                                value={this.state.Credito}
-                                                id={"ModalidadCredito"}
-                                                name="groupOfDefaultRadios1"
-                                                checked={this.state.Credito === true}
-                                                onClick={this.handleCredito}
-                                            />
-                                            <label
-                                                className="custom-control-label"
-                                                htmlFor={"ModalidadCredito"}
-                                            >
-                                                Crédito
-                                            </label>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
 
                             <div className="seccion-btn-generar">
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
@@ -1384,24 +1331,24 @@ class ReporteVentasFpay extends Component {
                                             Cell: props => {
                                                 return (
                                                     <div>
-                                                    <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                        <i className="fas fa-money-check"/>
-                                                    </span>
-                                                        <button
-                                                            className="ml-1 btn btn-light"
-                                                            style={{fontSize: "1rem"}}
-                                                            onClick={e => {
-                                                                e.preventDefault()
-                                                                this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
-                                                            }}
-                                                        >
-                                                            <i className="fas fa-clone"/>
-                                                        </button>
+                                                        {/*<span onClick={() => this.onClickDetalleVenta(props)}>*/}
+                                                        {/*    <i className="fas fa-money-check"/>*/}
+                                                        {/*</span>*/}
+                                                        {/*    <button*/}
+                                                        {/*        className="ml-1 btn btn-light"*/}
+                                                        {/*        style={{fontSize: "1rem"}}*/}
+                                                        {/*        onClick={e => {*/}
+                                                        {/*            e.preventDefault()*/}
+                                                        {/*            this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)*/}
+                                                        {/*        }}*/}
+                                                        {/*    >*/}
+                                                        {/*        <i className="fas fa-clone"/>*/}
+                                                        {/*    </button>*/}
                                                         <button
                                                             className="btn btn-danger fas fa-folder-minus ml-1"
                                                             title="Anular Venta/ Devolución"
-                                                            // disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                            // hidden={f.original.EstadoCE !== "Aceptado"}
+                                                            // disabled={props.original.Estado === "ANULADO"}
+                                                            hidden={!(props.original.Estado === "PAGADO")}
                                                             onClick={e => {
                                                                 e.preventDefault()
                                                                 this.anularVenta(props)
@@ -1428,7 +1375,7 @@ class ReporteVentasFpay extends Component {
                                                         return {
                                                             style: {
                                                                 background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                    rowInfo && rowInfo.row.Estado === "ANLADA"
                                                                         ? "#ffcccc"
                                                                         : null
                                                             }
@@ -1448,7 +1395,7 @@ class ReporteVentasFpay extends Component {
                                                         return {
                                                             style: {
                                                                 background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                    rowInfo && rowInfo.row.Estado === "ANUADA"
                                                                         ? "#ffcccc"
                                                                         : null
                                                             }
@@ -1499,7 +1446,7 @@ class ReporteVentasFpay extends Component {
                                                     Header: "Total",
                                                     id: "Total",
                                                     accessor: d =>
-                                                        d.Total.toLocaleString("en", {
+                                                        d.Monto.toLocaleString("en", {
                                                             minimumFractionDigits: 2,
                                                             maximumFractionDigits: 2
                                                         }),
@@ -1578,84 +1525,84 @@ class ReporteVentasFpay extends Component {
                                                         };
                                                     }
                                                 },
-                                                {
-                                                    Header: "EstadoCE",
-                                                    id: "EstadoCE",
-                                                    accessor: d => d.EstadoCE,
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["Estado"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Modalidad Pago",
-                                                    id: "IdModalidadPago",
-                                                    accessor: d => d.IdModalidadPago,
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["IdModalidadPago"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Días Crédito",
-                                                    id: "CantidadDiasCredito",
-                                                    width: 120,
-                                                    accessor: d => d.CantidadDiasCredito,
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {keys: ["CantidadDiasCredito"]}),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Fecha de Pago",
-                                                    id: "FechaPago",
-                                                    width: 120,
-                                                    accessor: d => d.FechaPago !== '-' ? d.FechaPago : '-',
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {keys: ["FechaPago"]}),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
+                                                // {
+                                                //     Header: "EstadoCE",
+                                                //     id: "EstadoCE",
+                                                //     accessor: d => d.EstadoCE,
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["Estado"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Modalidad Pago",
+                                                //     id: "IdModalidadPago",
+                                                //     accessor: d => d.IdModalidadPago,
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["IdModalidadPago"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Días Crédito",
+                                                //     id: "CantidadDiasCredito",
+                                                //     width: 120,
+                                                //     accessor: d => d.CantidadDiasCredito,
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {keys: ["CantidadDiasCredito"]}),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Fecha de Pago",
+                                                //     id: "FechaPago",
+                                                //     width: 120,
+                                                //     accessor: d => d.FechaPago !== '-' ? d.FechaPago : '-',
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {keys: ["FechaPago"]}),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
                                                 {
                                                     Header: "Tipo Comprobante",
                                                     id: "TipoComprobante",
@@ -1696,208 +1643,208 @@ class ReporteVentasFpay extends Component {
                                                         };
                                                     }
                                                 },
-                                                {
-                                                    Header: "Redondeo",
-                                                    id: "Redondeo",
-                                                    accessor: d => d.Redondeo.toLocaleString("en", {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2
-                                                    }),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["Redondeo"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "TotalRedondeo",
-                                                    id: "TotalRedondeo",
-                                                    accessor: d => d.TotalRedondeo.toLocaleString("en", {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2
-                                                    }) ? d.TotalRedondeo.toLocaleString("en", {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2
-                                                    }) : 0.0,
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["TotalRedondeo"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Gravadas",
-                                                    id: "Gravadas",
-                                                    accessor: d =>
-                                                        d.Gravadas.toLocaleString("en", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["Gravadas"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Exoneradas",
-                                                    id: "Exoneradas",
-                                                    accessor: d =>
-                                                        d.Exoneradas.toLocaleString("en", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["Exoneradas"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Inafectas",
-                                                    id: "Inafectas",
-                                                    accessor: d =>
-                                                        d.Inafectas.toLocaleString("en", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["Inafectas"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "IGV",
-                                                    id: "IGV",
-                                                    accessor: d =>
-                                                        d.IGV.toLocaleString("en", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["IGV"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "ICBPER",
-                                                    id: "ICBPER",
-                                                    accessor: d =>
-                                                        d.ICBPER.toLocaleString("en", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["ICBPER"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
-                                                {
-                                                    Header: "Descuento",
-                                                    id: "DescuentoTotal",
-                                                    accessor: d => {
-                                                        return d.DescuentoTotal ? d.DescuentoTotal.toLocaleString("en", {
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }) : "0";
-                                                    },
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["DescuentoTotal"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                textAlign: "right",
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                }
+                                                // {
+                                                //     Header: "Redondeo",
+                                                //     id: "Redondeo",
+                                                //     accessor: d => d.Redondeo.toLocaleString("en", {
+                                                //         minimumFractionDigits: 2,
+                                                //         maximumFractionDigits: 2
+                                                //     }),
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["Redondeo"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "TotalRedondeo",
+                                                //     id: "TotalRedondeo",
+                                                //     accessor: d => d.TotalRedondeo.toLocaleString("en", {
+                                                //         minimumFractionDigits: 2,
+                                                //         maximumFractionDigits: 2
+                                                //     }) ? d.TotalRedondeo.toLocaleString("en", {
+                                                //         minimumFractionDigits: 2,
+                                                //         maximumFractionDigits: 2
+                                                //     }) : 0.0,
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["TotalRedondeo"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Gravadas",
+                                                //     id: "Gravadas",
+                                                //     accessor: d =>
+                                                //         d.Gravadas.toLocaleString("en", {
+                                                //             minimumFractionDigits: 2,
+                                                //             maximumFractionDigits: 2
+                                                //         }),
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["Gravadas"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Exoneradas",
+                                                //     id: "Exoneradas",
+                                                //     accessor: d =>
+                                                //         d.Exoneradas.toLocaleString("en", {
+                                                //             minimumFractionDigits: 2,
+                                                //             maximumFractionDigits: 2
+                                                //         }),
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["Exoneradas"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Inafectas",
+                                                //     id: "Inafectas",
+                                                //     accessor: d =>
+                                                //         d.Inafectas.toLocaleString("en", {
+                                                //             minimumFractionDigits: 2,
+                                                //             maximumFractionDigits: 2
+                                                //         }),
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["Inafectas"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "IGV",
+                                                //     id: "IGV",
+                                                //     accessor: d =>
+                                                //         d.IGV.toLocaleString("en", {
+                                                //             minimumFractionDigits: 2,
+                                                //             maximumFractionDigits: 2
+                                                //         }),
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["IGV"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "ICBPER",
+                                                //     id: "ICBPER",
+                                                //     accessor: d =>
+                                                //         d.ICBPER.toLocaleString("en", {
+                                                //             minimumFractionDigits: 2,
+                                                //             maximumFractionDigits: 2
+                                                //         }),
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["ICBPER"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // },
+                                                // {
+                                                //     Header: "Descuento",
+                                                //     id: "DescuentoTotal",
+                                                //     accessor: d => {
+                                                //         return d.DescuentoTotal ? d.DescuentoTotal.toLocaleString("en", {
+                                                //             minimumFractionDigits: 2,
+                                                //             maximumFractionDigits: 2
+                                                //         }) : "0";
+                                                //     },
+                                                //     filterMethod: (filter, rows) =>
+                                                //         matchSorter(rows, filter.value, {
+                                                //             keys: ["DescuentoTotal"]
+                                                //         }),
+                                                //     filterAll: true,
+                                                //     getProps: (state, rowInfo, column) => {
+                                                //         return {
+                                                //             style: {
+                                                //                 textAlign: "right",
+                                                //                 background:
+                                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                         ? "#ffcccc"
+                                                //                         : null
+                                                //             }
+                                                //         };
+                                                //     }
+                                                // }
                                             ]
                                         }
                                     ]}
@@ -1916,9 +1863,17 @@ class ReporteVentasFpay extends Component {
                                         return (
                                             <>
                                                 Pagos
-                                                <ul>
-                                                    {tipoPagos.map((t, i) =>
-                                                        <li key={i}>{t.tipo}: {decimalAdjust('floor', t.monto, -6)} S./</li>)}
+                                                <ul className={tipoPagos}>
+                                                    {(() => {
+                                                        if (tipoPagos) {
+                                                            return (
+                                                                tipoPagos.map((t, i) =>
+                                                                    <li  key={i}>{t.tipo}: {decimalAdjust('floor', t.monto, -6)} S./</li>)
+                                                            )
+                                                        } else {
+                                                            return (<li>No se ha realizad pago</li>)
+                                                        }
+                                                    })()}
                                                 </ul>
                                             </>
                                         )
