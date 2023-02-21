@@ -98,7 +98,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 Movimiento Almacen</a>
                         </li>
                         <li className="nav-item">
-                            <a className={this.props.accion === 'Editar' ? (this.props.activeItems ? "nav-link active" : "nav-link") : "nav-link disabled"}
+                            <a className={this.props.accion === 'Editar' ? (this.props.activeItems ? "nav-link active nav-activo" : "nav-link") : "nav-link disabled"}
                                id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab"
                                aria-controls="pills-items" aria-selected="false">Lista de Items</a>
                         </li>

@@ -148,6 +148,16 @@ body.react-confirm-alert-body-element {
   cursor: pointer;
 }
 
+/* nav items */
+.nav-link{
+  background-color: white !important;
+  color: black !important;
+}
+.nav-link.active{
+  background-color: #01A59C !important;
+  color: white !important;
+}
+
 @-webkit-keyframes react-confirm-alert-fadeIn {
   from {
     opacity: 0;
