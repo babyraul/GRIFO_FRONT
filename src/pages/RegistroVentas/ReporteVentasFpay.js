@@ -1004,6 +1004,10 @@ class ReporteVentasFpay extends Component {
         const {original} = props
         const res = await this.anularVentaCaja(original)
         const resp = await this.anularVentaFpay(original)
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+        let IdSucursal = this.state.IdSucursal;
+        this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
     }
 
     async anularVentaFpay(data) {
