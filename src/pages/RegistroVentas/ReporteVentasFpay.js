@@ -137,11 +137,10 @@ class ReporteVentasFpay extends Component {
     async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
         try {
             const response = await fetch(
-                `/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`
+                `/api/ventas/reporte/sucursalFpay/fecha/${Inicio}/${Fin}/${IdSucursal}`
             );
             const ReporteVentasSucursal = await response.json();
             const datos = ReporteVentasSucursal.respuesta;
-
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
                     return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
