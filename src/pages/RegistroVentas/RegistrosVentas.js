@@ -46,7 +46,6 @@ class RegistrosVentas extends Component {
             .then(response => response.json())
             .then(ventas => {
                     this.setState({ventas: ventas.respuesta, isLoading: false})
-                    console.log(ventas)
                 }
             )
             .catch(error => this.setState({error, isLoading: false}));

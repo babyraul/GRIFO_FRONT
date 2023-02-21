@@ -57,7 +57,6 @@ export class ModalFpay extends React.Component {
     searchFpayInfo(data) {
         const billeterasInfo = data ? data.docBilleteras : {}
         const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
-        console.log(fpayInfo)
         if (fpayInfo) {
             return fpayInfo.metadata
         }
@@ -68,7 +67,6 @@ export class ModalFpay extends React.Component {
     getBranchInfo(data) {
         const billeterasInfo = data ? data.docBilleteras : {}
         const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
-        console.log(branchInfo)
         if (branchInfo) {
             const {
                 CorreoElectronico,
@@ -190,7 +188,7 @@ export class ModalFpay extends React.Component {
             this.onAgregarPagoFpay()
             return setTimeout(() => {
                 this.cerrarModal()
-            }, 3500)
+            }, 5000)
             return
         }
 
@@ -340,13 +338,13 @@ export class ModalFpay extends React.Component {
 
                         </div>
                         <div className="row no-flex inline">
-                            <div className=" justify-content-end flex-column w-100 ">
+                            {/* <div className=" justify-content-end flex-column w-100 ">
                                 <button
-                                    onClick={this.onAgregarPagoFpay}
-                                    disabled={this.state.deshabilitarProcesarPago}
+                                   onClick={this.onAgregarPagoFpay}
+                                   disabled={this.state.deshabilitarProcesarPago}
                                     className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
-                            </div>
+                            </div> */}
                             <div className=" justify-content-end flex-column w-100 ">
                                 <button
                                     className="cancelar-button"

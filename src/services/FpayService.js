@@ -239,13 +239,11 @@ export default class FpayService {
     body_resgistro(data, info) {
         // let date = new Date(new Date().setDate(new Date().getDate()))
         // date = moment(date).format('YYYY-MM-DD');
-        const date = new Date().toLocaleString();
         const body = {
-            FechaEmision: date,
             Correlativo: 0,
             TerminalId: data.infoPay.terminal_id,
             StoreId: data.infoPay.store_id,
-            Estado: "Intent",
+            Estado: "SOLICITADO",
             Monto: data.total,
             IdCaja: data.branchInfo.IdCaja,
             MerchantId: data.merchantId,
