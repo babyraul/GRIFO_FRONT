@@ -427,7 +427,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <div className="col">
                                     <div className="card">
                                         <div className="card-body">
-                                            <div className="d-flex justify-content-around p-2">
+                                            <div className="d-flex justify-content-around p-2 contenido-card">
                                                 <p> {`Base: ${decimalAdjust('floor', base, -1)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>

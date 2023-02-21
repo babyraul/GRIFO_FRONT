@@ -200,6 +200,10 @@ body.react-confirm-alert-body-element {
     display: block;
     overflow-x: auto;
   }
+
+  .contenido-card{
+    display: block !important;
+  }
 }
 
 @media (min-width:320px) { 
