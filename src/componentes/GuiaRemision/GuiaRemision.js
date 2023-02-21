@@ -1240,9 +1240,9 @@ class GuiaRemision extends React.Component {
 
                                     />
                                     <button onClick={() => this.setState({ isOpenModalVehiculo: true })}
-                                        style={{ height: "50px" }} className="ml-2 mr-2 boton__verdeClaro"
+                                        className="ml-2 mr-2 btn-generar"
                                         name="docOrigen" type="button">
-                                        <i className="fas fa-plus" />
+                                        <span>AGREGAR</span>
                                     </button>
                                 </div>
                             </div>
@@ -1261,9 +1261,9 @@ class GuiaRemision extends React.Component {
                                     />
 
                                     <button onClick={() => this.setState({ isOpenModalTrans: true })}
-                                        style={{ height: "50px" }} className="ml-2 mr-2 boton__verdeClaro"
+                                        className="ml-2 mr-2 btn-generar"
                                         name="docOrigen" type="button">
-                                        <i className="fas fa-plus" />
+                                        <span>AGREGAR</span>
                                     </button>
 
                                 </div>
