@@ -57,7 +57,6 @@ export class ModalFpay extends React.Component {
     searchFpayInfo(data) {
         const billeterasInfo = data ? data.docBilleteras : {}
         const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
-        console.log(fpayInfo)
         if (fpayInfo) {
             return fpayInfo.metadata
         }
@@ -68,7 +67,6 @@ export class ModalFpay extends React.Component {
     getBranchInfo(data) {
         const billeterasInfo = data ? data.docBilleteras : {}
         const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
-        console.log(branchInfo)
         if (branchInfo) {
             const {
                 CorreoElectronico,
