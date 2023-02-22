@@ -5,6 +5,7 @@ import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
 import {decimalAdjust} from "../../../../Global";
+import {notificarError} from "../../../Almacenes/AlmacenNotify";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
@@ -103,7 +104,6 @@ export class ModalFpay extends React.Component {
 
     onAgregarPagoFpay() {
         this.props.onAgregarPagoFpay({...this.state})
-        this.cerrarModal()
     }
 
     cerrarModal() {
@@ -120,11 +120,16 @@ export class ModalFpay extends React.Component {
     async componentWillMount() {
         const response = await this.fpayService.authToken()
         this.setState({token: response})
-        let infoFpay = {...JSON.parse(this.state.infoFpay)}
-        infoFpay = infoFpay[0]
+        if(this.state.infoFpay !== {}){
+            let infoFpay = {...JSON.parse(this.state.infoFpay)}
+            infoFpay = infoFpay[0]
+            this.setState({qr: infoFpay.link})
+        } else {
+            this.cerrarModal()
+            notificarError("Su caja no tiene configuración para usar Fpay")
+        }
         // infoFpay.link = "https://sunat-ose.mifacturaperu.com/datos/20607074578/Img/logo_20607074578.png"
         // const fpayQR = await this.fpayService.getImage(infoFpay.link)
-        this.setState({qr: infoFpay.link})
     }
 
     changeValue(e) {
@@ -183,7 +188,6 @@ export class ModalFpay extends React.Component {
             this.setState({status: status})
         }
         if (this.state.status == "paid") {
-            this.setState({deshabilitarProcesarPago: false})
             const resp = await this.fpayService.updateStatus(this.merchantId, "PAGADO")
             this.onAgregarPagoFpay()
             return setTimeout(() => {
