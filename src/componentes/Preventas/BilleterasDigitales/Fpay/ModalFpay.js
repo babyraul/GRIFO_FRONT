@@ -14,7 +14,6 @@ const INICIO_TIMER = '00:00'
 
 // const BASE_TIMER = '00:0'
 
-
 export class ModalFpay extends React.Component {
     constructor(props) {
         super(props);
