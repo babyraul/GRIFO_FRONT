@@ -603,7 +603,7 @@ class MovimientoAlmacenLista extends React.Component {
                         <input
                             type="date"
                             onChange={this.handleFechaInicio}
-                            value={this.state.fechaInicio}
+                            defaultValue={this.state.fechaInicio}
                             className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
                         />
@@ -611,7 +611,7 @@ class MovimientoAlmacenLista extends React.Component {
                         <input
                             type="date"
                             onChange={this.handleFechaFin}
-                            value={this.state.fechaFin}
+                            defaultValue={this.state.fechaFin}
                             className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
                         />
