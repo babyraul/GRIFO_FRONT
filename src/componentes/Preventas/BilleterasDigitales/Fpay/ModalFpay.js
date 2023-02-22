@@ -104,7 +104,6 @@ export class ModalFpay extends React.Component {
 
     onAgregarPagoFpay() {
         this.props.onAgregarPagoFpay({...this.state})
-        this.cerrarModal()
     }
 
     cerrarModal() {
@@ -189,7 +188,6 @@ export class ModalFpay extends React.Component {
             this.setState({status: status})
         }
         if (this.state.status == "paid") {
-            this.setState({deshabilitarProcesarPago: false})
             const resp = await this.fpayService.updateStatus(this.merchantId, "PAGADO")
             this.onAgregarPagoFpay()
             return setTimeout(() => {
