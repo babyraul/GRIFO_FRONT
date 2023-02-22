@@ -1230,7 +1230,7 @@ class ReporteVentasFpay extends Component {
                             {Reporte.length > 0 && (
                                 <>
                                     <div className="justify-content-between seccion-sucursal-m no-marg">
-                                        <div className="row mb-2">
+                                        <div className="row mb-2 justify-content-center">
                                             <h4 className="align-self-center col-12 col-sm-3">
                                                 {" "}
                                                 Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
