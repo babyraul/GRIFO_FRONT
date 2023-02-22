@@ -5,6 +5,7 @@ import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
 import {decimalAdjust} from "../../../../Global";
+import {notificarError} from "../../../Almacenes/AlmacenNotify";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
@@ -57,7 +58,6 @@ export class ModalFpay extends React.Component {
     searchFpayInfo(data) {
         const billeterasInfo = data ? data.docBilleteras : {}
         const fpayInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
-        console.log(fpayInfo)
         if (fpayInfo) {
             return fpayInfo.metadata
         }
@@ -68,10 +68,29 @@ export class ModalFpay extends React.Component {
     getBranchInfo(data) {
         const billeterasInfo = data ? data.docBilleteras : {}
         const branchInfo = billeterasInfo.find(i => i.IdTipoDocumentoSunat == 54)
-        console.log(branchInfo)
         if (branchInfo) {
-            const {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo} = branchInfo
-            return {CorreoElectronico,Direccion,Nombre,Telefono, VentasFpay, NombreUbigeo, IdCaja, NombreComercial, Codigo}
+            const {
+                CorreoElectronico,
+                Direccion,
+                Nombre,
+                Telefono,
+                VentasFpay,
+                NombreUbigeo,
+                IdCaja,
+                NombreComercial,
+                Codigo
+            } = branchInfo
+            return {
+                CorreoElectronico,
+                Direccion,
+                Nombre,
+                Telefono,
+                VentasFpay,
+                NombreUbigeo,
+                IdCaja,
+                NombreComercial,
+                Codigo
+            }
         }
         this.cerrarModal()
         return {}
@@ -85,7 +104,6 @@ export class ModalFpay extends React.Component {
 
     onAgregarPagoFpay() {
         this.props.onAgregarPagoFpay({...this.state})
-        this.cerrarModal()
     }
 
     cerrarModal() {
@@ -102,11 +120,16 @@ export class ModalFpay extends React.Component {
     async componentWillMount() {
         const response = await this.fpayService.authToken()
         this.setState({token: response})
-        let infoFpay = {...JSON.parse(this.state.infoFpay)}
-        infoFpay = infoFpay[0]
+        if(this.state.infoFpay !== {}){
+            let infoFpay = {...JSON.parse(this.state.infoFpay)}
+            infoFpay = infoFpay[0]
+            this.setState({qr: infoFpay.link})
+        } else {
+            this.cerrarModal()
+            notificarError("Su caja no tiene configuración para usar Fpay")
+        }
         // infoFpay.link = "https://sunat-ose.mifacturaperu.com/datos/20607074578/Img/logo_20607074578.png"
         // const fpayQR = await this.fpayService.getImage(infoFpay.link)
-        this.setState({qr: infoFpay.link})
     }
 
     changeValue(e) {
@@ -138,7 +161,7 @@ export class ModalFpay extends React.Component {
             total: this.state.monto,
             merchantId: this.merchantId,
             infoPay: infoFpay,
-            branchInfo : this.state.branchInfo
+            branchInfo: this.state.branchInfo
         }
         const intentionFpay = await this.fpayService.intentionPay(this.state.token, detail)
         this.setState({intentionFpay: intentionFpay})
@@ -147,6 +170,7 @@ export class ModalFpay extends React.Component {
             this.cerrarModal()
             return;
         }
+        this.fpayService.nuevoRegistroFpay(detail, intentionFpay)
 
         if (this.tipoPago == "DINAMICO") {
             const qr = await this.fpayService.getQR(this.state.token, this.links.qr_code.href)
@@ -164,11 +188,16 @@ export class ModalFpay extends React.Component {
             this.setState({status: status})
         }
         if (this.state.status == "paid") {
-            this.setState({deshabilitarProcesarPago: false})
+            const resp = await this.fpayService.updateStatus(this.merchantId, "PAGADO")
+            this.onAgregarPagoFpay()
+            return setTimeout(() => {
+                this.cerrarModal()
+            }, 5000)
             return
         }
 
         if (this.state.status == "rejected") {
+            const resp = await this.fpayService.updateStatus(this.merchantId, "RECHAZADO")
             return setTimeout(() => {
                 this.cerrarModal()
             }, 5000)
@@ -197,6 +226,7 @@ export class ModalFpay extends React.Component {
 
     async anularPago() {
         const refused = await this.fpayService.reversedlIntetionPay(this.state.token, this.merchantId)
+        const resp = await this.fpayService.updateStatus(this.merchantId, "INVERTIDO")
     }
 
     render() {
@@ -225,7 +255,8 @@ export class ModalFpay extends React.Component {
                         <div className="col-8 h-100">
                             <div className="rounded w-100 h-100 fpay-bg">
 
-                                {(() => {
+                                {(
+                                    () => {
                                     if (this.state.status == "paid") {
                                         return (
                                             <div className="margen-top">
@@ -300,7 +331,6 @@ export class ModalFpay extends React.Component {
                                             <div
                                                 className="d-flex justify-content-center align-items-center align-content-center">
                                                 <img src={this.state.gifTimer} alt=""></img>
-
                                                 <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
                                                 <label className="title-time">{this.state.timer}</label>
                                             </div>
@@ -312,19 +342,20 @@ export class ModalFpay extends React.Component {
 
                         </div>
                         <div className="row no-flex inline">
-                            <div className=" justify-content-end flex-column w-100 ">
-                                <button
-                                    onClick={this.onAgregarPagoFpay}
-                                    disabled={this.state.deshabilitarProcesarPago}
-                                    className="billetera-procesa-button">AGREGAR PAGO
-                                </button>
-                            </div>
+                            {/*<div className=" justify-content-end flex-column w-100 ">*/}
+                            {/*    <button*/}
+                            {/*        onClick={this.onAgregarPagoFpay}*/}
+                            {/*        disabled={this.state.deshabilitarProcesarPago}*/}
+                            {/*        className="billetera-procesa-button">AGREGAR PAGO*/}
+                            {/*    </button>*/}
+                            {/*</div>*/}
                             <div className=" justify-content-end flex-column w-100 ">
                                 <button
                                     className="cancelar-button"
                                     onClick={this.cerrarBoton}
                                     disabled={!this.state.deshabilitarProcesarPago}
-                                >CANCELAR</button>
+                                >CANCELAR
+                                </button>
                             </div>
                         </div>
                     </div>

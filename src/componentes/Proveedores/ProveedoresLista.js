@@ -113,6 +113,7 @@ class ProveedoresLista extends React.Component{
         /* ================================================== */
         if(this.state.data[1].length === 0 || this.state.data[1]=== undefined){
             return (
+                <section className='ventas-fpay-section-vh cienvh pt-3'>
                     <div className="card text-center">
                         <div className="body p-4">
                             <p className="card-text">¡Aún no has creado tu primer proveedor...!</p>
@@ -121,23 +122,27 @@ class ProveedoresLista extends React.Component{
                         <div className="card-footer text-muted">
                             <p className="card-text">Notas de Ayuda...</p>
                         </div>
-                        <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                                        title="NUEVO PROVEEDOR" >
-                                        <ProveedorNuevo onClose={this.handleCloseModal} listaProveedores={this.listaProveedores} sw="1"/>
+                        <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                            title="NUEVO PROVEEDOR" >
+                            <ProveedorNuevo onClose={this.handleCloseModal} listaProveedores={this.listaProveedores} sw="1" />
                         </Modal>
                     </div>
+                </section>
             );
         }else{
 
             return (
-                    <div className="m-5">
-                            <div align ="right" className="mr-4 mb-2">
+                <section className='ventas-fpay-section-vh cienvh pt-5'>
+                    <div className="container">
+                            <div align ="right" className="seccion-btn-generar pt-3">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                                <BotonAdd 
+                                <button 
                                     title="Nuevo Proveedor"
                                     type="button"
-                                    onClick={this.handleClickNuevo}>
-                                </BotonAdd>
+                                    onClick={this.handleClickNuevo}
+                                    className="btn btn-outline-primary btn-generar">
+                                    Crear Proveedor
+                                </button>
                                 {/* <button 
                                 className="btn btn-outline-primary" 
                                 title="Nuevo Proveedor"
@@ -145,7 +150,7 @@ class ProveedoresLista extends React.Component{
                                     <i className="fa fa-user-plus"></i>    
                                 </button> */}
                             </div>
-                            <div>
+                            <div className='pt-3'>
                                 <ReactTable
                                 //  width='100%'   
                                 data={this.state.data[1]}
@@ -321,6 +326,7 @@ class ProveedoresLista extends React.Component{
                         
                                
                     </div>
+                </section>
                 );
         }
             

@@ -271,7 +271,7 @@ class NotasCDList extends React.Component {
                                 className="btn btn-success btn-generar mr-2"
                                 title="nuevo"
                                 onClick={this.handleOpenModal}
-                            >Nueva Nota</button>
+                            >Crear Nota</button>
                         </div>
                         <div className="d-flex justify-content-end mb-4">
                             <ExcelFile

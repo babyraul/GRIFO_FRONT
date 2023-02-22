@@ -917,491 +917,497 @@ class GuiaRemision extends React.Component {
             return <PageLoading/>;
         }
         return (
-            <React.Fragment>
-                <div className="ml-4 mt-4">
-                    <BotonCancelar to="/GuiaRemision/List"/>
-                </div>
-                <form onSubmit={this.newGuiaRemision} className="d-flex justify-content-center">
-                    <div className="almacenForm">
-                        <div className="AlmacenBoton">
-                            Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
-                            <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision}/>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Ruc</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="Ruc"
-                                    className="input__linea"
-                                    disabled
-                                    type="text"
-                                    value={this.state.Ruc}
-                                />
+            <section className='ventas-fpay-section pt-3'>
+                <div className='container'>
+                    <div className="ml-4 mt-4">
+                        <BotonCancelar to="/GuiaRemision/List" />
+                    </div>
+                    <form onSubmit={this.newGuiaRemision} 
+                    // className="d-flex justify-content-center"
+                    >
+                        <div
+                         className="almacenForm"
+                         >
+                            <div className="AlmacenBoton">
+                                Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
+                                <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} />
                             </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Razón Social</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="RazonSocial"
-                                    className="input__linea "
-                                    disabled
-                                    type="text"
-                                    value={this.state.RazonSocial}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="almacenDiv">
-                            <b className="ml-4">Sucursal</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="Sucursal"
-                                    className="input__linea"
-                                    disabled
-                                    type="text"
-                                    value={this.state.Sucursal}
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Dirección</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="Direccion"
-                                    className="input__linea"
-                                    disabled
-                                    type="text"
-                                    value={this.state.Direccion}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="almacenDiv">
-                            <b className="ml-4">Fecha de Emisión </b>
-                            <div className="input__Almacen">
-                                <input
-
-                                    disabled
-                                    name="FechaDeEmision"
-                                    onChange={this.handleChangeUnicos}
-                                    value={this.state.FechaDeEmision}
-                                    className="input__linea"
-                                    type="date"
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Fecha de Inicio de Traslado</b>
-                            <div className="input__Almacen">
-                                <input
-
-                                    name="FechaDeInicioDeTraslado"
-                                    onChange={this.handleChangeUnicos}
-                                    className="input__linea"
-                                    defaultValue={this.state.FechaDeInicioDeTraslado}
-                                    min={this.state.Hoy}
-                                    type="date"/>
-                            </div>
-                        </div>
-
-                        <div className="almacenDiv">
-                            <b className="ml-4">Tipo de Documento de Origen</b>
-                            <div className="input__Almacen col-8">
-                                <SelectSearch
-                                    name="IdTipoDocumentoSunat"
-                                    value={this.state.IdTipoDocumentoSunat}
-                                    onChange={(e) => this.handleTipoDocSunatChange(e)}
-                                    options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Tipo de Documento"
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <div className="input__Almacen">
-                                <b className="ml-1">Seleccionar Documento de Origen</b>
-                                <BotonAdd
-                                    className="ml-2 mr-2"
-                                    name="docOrigen"
-                                    type="button"
-                                    onClick={this.handleOpenModal}
-                                />
-                                <input type="text"
-                                       className="input__linea col-5"
-                                       disabled
-                                       value={this.state.numYCorrelativoRV}/>
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Motivo de Traslado</b>
-                            <div className="input__Almacen">
-                                <select
-                                    name="IdMotivoDeTraslado"
-                                    className="input__linea"
-                                    value={this.state.IdMotivoDeTraslado}
-                                    onChange={this.handleChangeUnicos}>{
-                                    this.state.dataMotivos.Motivos.map((obj) => {
-                                        return <option key={obj.IdMotivoDeTraslado}
-                                                       value={obj.IdMotivoDeTraslado}>{obj.Nombre}</option>
-                                    })}
-                                </select>
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">* Descipción del Motivo de Traslado</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="DescripcionMotivoTraslado"
-                                    className="input__linea"
-                                    type="text"
-                                    value={this.state.DescripcionMotivoTraslado}
-                                    onChange={this.handleChangeUnicos}
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Punto de Partida</b>
-                            <div className="input__Almacen col-8">
-                                <SelectSearch
-                                    name="IdAlmacen"
-                                    value={this.state.IdAlmacen}
-                                    onChange={(e) => this.handleAlmacenChange(e)}
-                                    options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Almacen"
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Ubigeo de Salida</b>
-                            <div className="input__Almacen col-8">
-                                <select
-
-                                    disabled
-                                    className="input__linea col-4"
-                                    name="RegionSalida"
-                                    value={this.state.RegionSalida || ""}>
-                                    <option value={""}>Selecccione región</option>
-                                    {
-                                        this.state.dataregSalida.map((item) => {
-                                            return <option key={item.IdUbigeo}
-                                                           value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                        })
-                                    }
-                                </select>
-                                <select
-
-                                    disabled
-                                    className="input__linea col-4"
-                                    name="ProvinciaSalida"
-                                    value={this.state.ProvinciaSalida || ""}>
-                                    <option value={""}>Selecccione provincia</option>
-                                    {
-                                        this.state.dataprovSalida.map((item) => {
-                                            return <option key={item.IdUbigeo}
-                                                           value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                        })
-                                    }
-                                </select>
-                                <select
-                                    disabled
-                                    className="input__linea col-4"
-                                    name="DistritoSalida"
-                                    value={this.state.DistritoSalida || ""}>
-                                    <option value={""}>Selecccione distrito</option>
-                                    {
-                                        this.state.datadistSalida.map((item) => {
-                                            return <option key={item.IdUbigeo}
-                                                           value={item.CodDistrito}> {item.NombreUbigeo} </option>
-                                        })
-                                    }
-                                </select>
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Dirección de Salida</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="DireccionDeSalida"
-                                    className="input__linea"
-                                    type="text"
-                                    value={this.state.DireccionDeSalida}
-                                    onChange={this.handleChangeUnicos}
-                                    disabled
-                                />
-                            </div>
-                        </div>
-                        <div className="row form-group col-12">
-                            <b className="ml-4">*DESTINATARIO</b>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Número de Documento</b>
-                            <div className="input__Almacen">
-
-                                <input
-                                    disabled={this.state.destinatarioDisabled}
-                                    name="NumeroDocDestinatario"
-                                    className="input__linea"
-                                    type="text"
-                                    value={this.state.NumeroDocDestinatario}
-                                    onChange={this.handleChangeUnicos}
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Apellidos y nombres o razón social</b>
-                            <div className="input__Almacen">
-                                <input
-                                    disabled={this.state.destinatarioDisabled}
-                                    name="RazonSocialDestinatario"
-                                    className="input__linea"
-                                    type="text"
-                                    value={this.state.RazonSocialDestinatario}
-                                    onChange={this.handleChangeUnicos}
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Ubigeo de Llegada</b>
-                            <div className="input__Almacen col-8">
-                                <select onChange={this.handleChangeRegionLlegada}
-                                        className="input__linea col-4" name="RegionLlegada"
-                                        value={this.state.RegionLlegada}>
-                                    <option value={null}>Selecccione región</option>
-                                    {
-                                        this.state.dataregLlegada.map((item) => {
-                                            return <option key={item.IdUbigeo}
-                                                           value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                        })
-                                    }
-                                </select>
-                                <select onChange={this.handleChangeProvinciaLlegada}
-                                        className="input__linea col-4" name="ProvinciaLlegada"
-                                        value={this.state.ProvinciaLlegada || ""}>
-                                    <option value={""}>Selecccione provincia</option>
-                                    {
-                                        this.state.dataprovLlegada.map((item) => {
-                                            return <option key={item.IdUbigeo}
-                                                           value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                        })
-                                    }
-                                </select>
-                                <select onChange={this.handleChangeDistritoLlegada}
-                                        className="input__linea col-4" name="DistritoLlegada"
-                                        value={this.state.DistritoLlegada}>
-                                    <option value={null}>Selecccione distrito</option>
-                                    {
-                                        this.state.datadistLlegada.map((item) => {
-                                            return <option key={item.IdUbigeo} id={item.IdUbigeo}
-                                                           value={item.IdUbigeo}> {item.NombreUbigeo} </option>
-                                        })
-                                    }
-                                </select>
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">*Dirección de Llegada</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="DireccionDeLlegada"
-                                    className="input__linea"
-                                    type="text"
-                                    value={this.state.DireccionDeLlegada}
-                                    onChange={this.handleChangeUnicos}
-                                />
-                            </div>
-                        </div>
-                        <div className="row form-group col-12">
-                            <b className="ml-4">TRANSPORTE</b>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Vehículo: </b>
-                            <div className="input__Almacen col-8">
-                                <SelectSearch
-                                    isDisabled
-                                    name="IdVehiculo"
-                                    value={this.state.IdVehiculo}
-                                    onChange={(e) => this.handleVehiculoChange(e)}
-                                    options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Vehiculo"
-
-                                />
-                                <button onClick={() => this.setState({isOpenModalVehiculo: true})}
-                                        style={{height: "50px"}} className="ml-2 mr-2 boton__verdeClaro"
-                                        name="docOrigen" type="button">
-                                    <i className="fas fa-plus"/>
-                                </button>
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="col-3">Conductor </b> <br/>
-
-                            <div className="input__Almacen col-9">
-                                <SelectSearch
-                                    name="IdTransportista"
-                                    value={this.state.IdTransportista}
-                                    onChange={(e) => this.handleTransportistaChange(e)}
-                                    options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Piloto"
-
-                                />
-
-                                <button onClick={() => this.setState({isOpenModalTrans: true})}
-                                        style={{height: "50px"}} className="ml-2 mr-2 boton__verdeClaro"
-                                        name="docOrigen" type="button">
-                                    <i className="fas fa-plus"/>
-                                </button>
-
-                            </div>
-
-                        </div>
-                        <div className="row form-group col-12">
-                            <div className="input__Almacen col-9">
-                                <b className="col-3">
-                                    <label align="left" className="checkbox-toggle">
-                                        <div className="toggle">
-                                            <input
-                                                type="checkbox"
-                                                name="Valorizacion"
-                                                className="toggle-state"
-                                                value={this.state.HabilitarCoPiloto}
-                                                onChange={this.handleChangeCheckBox}
-                                                checked={this.state.HabilitarCoPiloto}
-                                            />
-                                            <div className="toggle-inner">
-                                                <div className="indicator"/>
-                                            </div>
-                                            <div className="active-bg"/>
-                                        </div>
-                                    </label>
-                                    Co - Conductor:
-                                </b>
-                                <div hidden={!this.state.HabilitarCoPiloto} className="col-9">
-                                    <SelectSearch
-                                        name="IdCoTransportista"
-                                        value={this.state.IdCoTransportista}
-                                        onChange={(e) => this.handleCoTransportistaChange(e)}
-                                        options={this.ListaTransportistas(this.state.dataCoTransportistas)}
-                                        className="select-search-box"
-                                        placeholder="Seleccionar Copiloto"
+                            <div className="almacenDiv">
+                                <b className="ml-4">Ruc</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="Ruc"
+                                        className="input__linea"
+                                        disabled
+                                        type="text"
+                                        value={this.state.Ruc}
                                     />
                                 </div>
                             </div>
-                        </div>
-
-                        <Modal
-                            isOpen={this.state.statusModal}
-                            onClose={this.handleOnCloseModal}
-                            title="Datos"
-                        >
-                            <RegistroVentaList
-                                state={this.state}
-                                handleMonthPickerChange={this.handleMonthPickerChange}
-                                obtenerRV={this.obtenerRV}
-                            />
-
-                        </Modal>
-                        <div className="row form-group col-12">
-                            <b className="col-2">PRODUCTOS</b>
-                        </div>
-                        <div className="almacenDiv">
-                            <div className="input__Almacen">
-                                <b className="ml-1">*Peso aprox. de carga (Kg):</b>
-                                <input type="text"
-                                       onChange={this.handleChangeUnicos}
-                                       name="Peso"
-                                       className="input__linea col-2"
-                                       value={this.state.Peso}
-
-                                       disabled
-                                />
+                            <div className="almacenDiv">
+                                <b className="ml-4">Razón Social</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="RazonSocial"
+                                        className="input__linea "
+                                        disabled
+                                        type="text"
+                                        value={this.state.RazonSocial}
+                                    />
+                                </div>
                             </div>
-                        </div>
-                        <div className="row form-group col-12">
-                            <div className="col-11">
-                                <table className="table table-hover text-center col-12">
-                                    <thead className="text-center bg-dark text-white">
-                                    <tr>
-                                        <th scope="col-1">Cantidad</th>
-                                        <th scope="col-4">Item</th>
-                                        <th scope="col-1">Precio</th>
-                                        <th scope="col-1">Importe</th>
-                                        <th scope="col-1">Peso(Kg)</th>
-                                        <th scope="col-3">Observación</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    {this.state.DetallesVentaNuevo.map(item => {
-                                        return (
-                                            <tr key={item.IdDetalleVenta}>
-                                                <td>{item.Cantidad}</td>
-                                                <td>{item.NombreProducto}</td>
-                                                <td>{item.PrecioVenta}</td>
-                                                <td>{item.Importe}</td>
-                                                <td className="input__Almacen">
-                                                    <input className="input__lineaaaa" style={{padding: 0}}
-                                                           name="Peso"
-                                                           value={item.Peso}
-                                                           onFocus={(e) => e.target.select()}
-                                                           onChange={(e) => this.handleChangePeso(e, item)}
-                                                           onBlur={(e) => this.obBlurInputNumerIsEmpty(e, item)}
-                                                           type="number" min={0}/>
-                                                </td>
-                                                <td>
-                                                    <input className="input__linea" name={item.Observacion}
-                                                           onChange={(e) => this.handleChangeObservacion(e, item)}
-                                                           value={item.Observacion} type="text"/>
-                                                </td>
+
+                            <div className="almacenDiv">
+                                <b className="ml-4">Sucursal</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="Sucursal"
+                                        className="input__linea"
+                                        disabled
+                                        type="text"
+                                        value={this.state.Sucursal}
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">Dirección</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="Direccion"
+                                        className="input__linea"
+                                        disabled
+                                        type="text"
+                                        value={this.state.Direccion}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="almacenDiv">
+                                <b className="ml-4">Fecha de Emisión </b>
+                                <div className="input__Almacen">
+                                    <input
+
+                                        disabled
+                                        name="FechaDeEmision"
+                                        onChange={this.handleChangeUnicos}
+                                        value={this.state.FechaDeEmision}
+                                        className="input__linea"
+                                        type="date"
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Fecha de Inicio de Traslado</b>
+                                <div className="input__Almacen">
+                                    <input
+
+                                        name="FechaDeInicioDeTraslado"
+                                        onChange={this.handleChangeUnicos}
+                                        className="input__linea"
+                                        defaultValue={this.state.FechaDeInicioDeTraslado}
+                                        min={this.state.Hoy}
+                                        type="date" />
+                                </div>
+                            </div>
+
+                            <div className="almacenDiv">
+                                <b className="ml-4">Tipo de Documento de Origen</b>
+                                <div className="input__Almacen col-12 no-pad">
+                                    <SelectSearch
+                                        name="IdTipoDocumentoSunat"
+                                        value={this.state.IdTipoDocumentoSunat}
+                                        onChange={(e) => this.handleTipoDocSunatChange(e)}
+                                        options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
+                                        className="select-search-box"
+                                        placeholder="Seleccionar Tipo de Documento"
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <div className="input__Almacen">
+                                    <b className="ml-1">Seleccionar Documento de Origen</b>
+                                    <BotonAdd
+                                        className="ml-2 mr-2"
+                                        name="docOrigen"
+                                        type="button"
+                                        onClick={this.handleOpenModal}
+                                    />
+                                    <input type="text"
+                                        className="input__linea col-5"
+                                        disabled
+                                        value={this.state.numYCorrelativoRV} />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Motivo de Traslado</b>
+                                <div className="input__Almacen">
+                                    <select
+                                        name="IdMotivoDeTraslado"
+                                        className="input__linea"
+                                        value={this.state.IdMotivoDeTraslado}
+                                        onChange={this.handleChangeUnicos}>{
+                                            this.state.dataMotivos.Motivos.map((obj) => {
+                                                return <option key={obj.IdMotivoDeTraslado}
+                                                    value={obj.IdMotivoDeTraslado}>{obj.Nombre}</option>
+                                            })}
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">* Descipción del Motivo de Traslado</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="DescripcionMotivoTraslado"
+                                        className="input__linea"
+                                        type="text"
+                                        value={this.state.DescripcionMotivoTraslado}
+                                        onChange={this.handleChangeUnicos}
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Punto de Partida</b>
+                                <div className="input__Almacen col-8">
+                                    <SelectSearch
+                                        name="IdAlmacen"
+                                        value={this.state.IdAlmacen}
+                                        onChange={(e) => this.handleAlmacenChange(e)}
+                                        options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
+                                        className="select-search-box"
+                                        placeholder="Seleccionar Almacen"
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">Ubigeo de Salida</b>
+                                <div className="input__Almacen col-8">
+                                    <select
+
+                                        disabled
+                                        className="input__linea col-4"
+                                        name="RegionSalida"
+                                        value={this.state.RegionSalida || ""}>
+                                        <option value={""}>Selecccione región</option>
+                                        {
+                                            this.state.dataregSalida.map((item) => {
+                                                return <option key={item.IdUbigeo}
+                                                    value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                    <select
+
+                                        disabled
+                                        className="input__linea col-4"
+                                        name="ProvinciaSalida"
+                                        value={this.state.ProvinciaSalida || ""}>
+                                        <option value={""}>Selecccione provincia</option>
+                                        {
+                                            this.state.dataprovSalida.map((item) => {
+                                                return <option key={item.IdUbigeo}
+                                                    value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                    <select
+                                        disabled
+                                        className="input__linea col-4"
+                                        name="DistritoSalida"
+                                        value={this.state.DistritoSalida || ""}>
+                                        <option value={""}>Selecccione distrito</option>
+                                        {
+                                            this.state.datadistSalida.map((item) => {
+                                                return <option key={item.IdUbigeo}
+                                                    value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">Dirección de Salida</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="DireccionDeSalida"
+                                        className="input__linea"
+                                        type="text"
+                                        value={this.state.DireccionDeSalida}
+                                        onChange={this.handleChangeUnicos}
+                                        disabled
+                                    />
+                                </div>
+                            </div>
+                            <div className="row form-group col-12">
+                                <b className="ml-4">*DESTINATARIO</b>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Número de Documento</b>
+                                <div className="input__Almacen">
+
+                                    <input
+                                        disabled={this.state.destinatarioDisabled}
+                                        name="NumeroDocDestinatario"
+                                        className="input__linea"
+                                        type="text"
+                                        value={this.state.NumeroDocDestinatario}
+                                        onChange={this.handleChangeUnicos}
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Apellidos y nombres o razón social</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        disabled={this.state.destinatarioDisabled}
+                                        name="RazonSocialDestinatario"
+                                        className="input__linea"
+                                        type="text"
+                                        value={this.state.RazonSocialDestinatario}
+                                        onChange={this.handleChangeUnicos}
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Ubigeo de Llegada</b>
+                                <div className="input__Almacen col-8">
+                                    <select onChange={this.handleChangeRegionLlegada}
+                                        className="input__linea col-4" name="RegionLlegada"
+                                        value={this.state.RegionLlegada}>
+                                        <option value={null}>Selecccione región</option>
+                                        {
+                                            this.state.dataregLlegada.map((item) => {
+                                                return <option key={item.IdUbigeo}
+                                                    value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                    <select onChange={this.handleChangeProvinciaLlegada}
+                                        className="input__linea col-4" name="ProvinciaLlegada"
+                                        value={this.state.ProvinciaLlegada || ""}>
+                                        <option value={""}>Selecccione provincia</option>
+                                        {
+                                            this.state.dataprovLlegada.map((item) => {
+                                                return <option key={item.IdUbigeo}
+                                                    value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                    <select onChange={this.handleChangeDistritoLlegada}
+                                        className="input__linea col-4" name="DistritoLlegada"
+                                        value={this.state.DistritoLlegada}>
+                                        <option value={null}>Selecccione distrito</option>
+                                        {
+                                            this.state.datadistLlegada.map((item) => {
+                                                return <option key={item.IdUbigeo} id={item.IdUbigeo}
+                                                    value={item.IdUbigeo}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">*Dirección de Llegada</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="DireccionDeLlegada"
+                                        className="input__linea"
+                                        type="text"
+                                        value={this.state.DireccionDeLlegada}
+                                        onChange={this.handleChangeUnicos}
+                                    />
+                                </div>
+                            </div>
+                            <div className="row form-group col-12">
+                                <b className="ml-4">TRANSPORTE</b>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">Vehículo: </b>
+                                <div className="input__Almacen col-8">
+                                    <SelectSearch
+                                        isDisabled
+                                        name="IdVehiculo"
+                                        value={this.state.IdVehiculo}
+                                        onChange={(e) => this.handleVehiculoChange(e)}
+                                        options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
+                                        className="select-search-box"
+                                        placeholder="Seleccionar Vehiculo"
+
+                                    />
+                                    <button onClick={() => this.setState({ isOpenModalVehiculo: true })}
+                                        style={{ height: "50px" }} className="ml-2 mr-2 boton__verdeClaro"
+                                        name="docOrigen" type="button">
+                                        <i className="fas fa-plus" />
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="col-3">Conductor </b> <br />
+
+                                <div className="input__Almacen col-9">
+                                    <SelectSearch
+                                        name="IdTransportista"
+                                        value={this.state.IdTransportista}
+                                        onChange={(e) => this.handleTransportistaChange(e)}
+                                        options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
+                                        className="select-search-box"
+                                        placeholder="Seleccionar Piloto"
+
+                                    />
+
+                                    <button onClick={() => this.setState({ isOpenModalTrans: true })}
+                                        style={{ height: "50px" }} className="ml-2 mr-2 boton__verdeClaro"
+                                        name="docOrigen" type="button">
+                                        <i className="fas fa-plus" />
+                                    </button>
+
+                                </div>
+
+                            </div>
+                            <div className="row form-group col-12">
+                                <div className="input__Almacen col-9">
+                                    <b className="col-3">
+                                        <label align="left" className="checkbox-toggle">
+                                            <div className="toggle">
+                                                <input
+                                                    type="checkbox"
+                                                    name="Valorizacion"
+                                                    className="toggle-state"
+                                                    value={this.state.HabilitarCoPiloto}
+                                                    onChange={this.handleChangeCheckBox}
+                                                    checked={this.state.HabilitarCoPiloto}
+                                                />
+                                                <div className="toggle-inner">
+                                                    <div className="indicator" />
+                                                </div>
+                                                <div className="active-bg" />
+                                            </div>
+                                        </label>
+                                        Co - Conductor:
+                                    </b>
+                                    <div hidden={!this.state.HabilitarCoPiloto} className="col-9">
+                                        <SelectSearch
+                                            name="IdCoTransportista"
+                                            value={this.state.IdCoTransportista}
+                                            onChange={(e) => this.handleCoTransportistaChange(e)}
+                                            options={this.ListaTransportistas(this.state.dataCoTransportistas)}
+                                            className="select-search-box"
+                                            placeholder="Seleccionar Copiloto"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <Modal
+                                isOpen={this.state.statusModal}
+                                onClose={this.handleOnCloseModal}
+                                title="Datos"
+                            >
+                                <RegistroVentaList
+                                    state={this.state}
+                                    handleMonthPickerChange={this.handleMonthPickerChange}
+                                    obtenerRV={this.obtenerRV}
+                                />
+
+                            </Modal>
+                            <div className="row form-group col-12">
+                                <b className="col-2">PRODUCTOS</b>
+                            </div>
+                            <div className="almacenDiv">
+                                <div className="input__Almacen">
+                                    <b className="ml-1">*Peso aprox. de carga (Kg):</b>
+                                    <input type="text"
+                                        onChange={this.handleChangeUnicos}
+                                        name="Peso"
+                                        className="input__linea col-2"
+                                        value={this.state.Peso}
+
+                                        disabled
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group">
+                                <div className="">
+                                    <table className="tabla-almacen table table-hover text-center">
+                                        <thead className="text-center bg-dark text-white">
+                                            <tr>
+                                                <th >Cantidad</th>
+                                                <th >Item</th>
+                                                <th >Precio</th>
+                                                <th >Importe</th>
+                                                <th >Peso(Kg)</th>
+                                                <th >Observación</th>
                                             </tr>
-                                        )
-                                    })}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {this.state.DetallesVentaNuevo.map(item => {
+                                                return (
+                                                    <tr key={item.IdDetalleVenta}>
+                                                        <td>{item.Cantidad}</td>
+                                                        <td>{item.NombreProducto}</td>
+                                                        <td>{item.PrecioVenta}</td>
+                                                        <td>{item.Importe}</td>
+                                                        <td className="input__Almacen">
+                                                            <input className="input__lineaaaa" style={{ padding: 0 }}
+                                                                name="Peso"
+                                                                value={item.Peso}
+                                                                onFocus={(e) => e.target.select()}
+                                                                onChange={(e) => this.handleChangePeso(e, item)}
+                                                                onBlur={(e) => this.obBlurInputNumerIsEmpty(e, item)}
+                                                                type="number" min={0} />
+                                                        </td>
+                                                        <td>
+                                                            <input className="input__linea" name={item.Observacion}
+                                                                onChange={(e) => this.handleChangeObservacion(e, item)}
+                                                                value={item.Observacion} type="text" />
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">Comentarios</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="ComentarioAdicional"
+                                        className="input__linea col-10"
+                                        type="text"
+                                        value={this.state.ComentarioAdicional}
+                                        onChange={this.handleChangeUnicos}
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4">Número de contenedor (solo si es importación)</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="ComentarioAdicional"
+                                        className="input__linea col-10"
+                                        type="text"
+                                        value={this.state.numContenedor || ""}
+                                        onChange={e => this.setState({ numContenedor: e.target.value })}
+                                    />
+                                </div>
+                            </div>
+                            <div className="AlmacenBoton">
+                                <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} />
                             </div>
                         </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Comentarios</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="ComentarioAdicional"
-                                    className="input__linea col-10"
-                                    type="text"
-                                    value={this.state.ComentarioAdicional}
-                                    onChange={this.handleChangeUnicos}
-                                />
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Número de contenedor (solo si es importación)</b>
-                            <div className="input__Almacen">
-                                <input
-                                    name="ComentarioAdicional"
-                                    className="input__linea col-10"
-                                    type="text"
-                                    value={this.state.numContenedor || ""}
-                                    onChange={e => this.setState({numContenedor: e.target.value})}
-                                />
-                            </div>
-                        </div>
-                        <div className="AlmacenBoton">
-                            <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision}/>
-                        </div>
-                    </div>
-                </form>
+                    </form>
 
-                <Modal title="Agregar vehículo" onClose={() => this.setState({isOpenModalVehiculo: false})}
-                       isOpen={this.state.isOpenModalVehiculo}>
-                    <VehiculoAddForm onSaveVehiculo={this.onSaveVehiculo}/>
-                </Modal>
+                    <Modal title="Agregar vehículo" onClose={() => this.setState({ isOpenModalVehiculo: false })}
+                        isOpen={this.state.isOpenModalVehiculo}>
+                        <VehiculoAddForm onSaveVehiculo={this.onSaveVehiculo} />
+                    </Modal>
 
-                <Modal title="Agregar transportista" onClose={() => this.setState({isOpenModalTrans: false})}
-                       isOpen={this.state.isOpenModalTrans}>
-                    <AddTransportistaForm onSaveTransportista={this.onSaveTransportista}/>
-                </Modal>
-            </React.Fragment>
+                    <Modal title="Agregar transportista" onClose={() => this.setState({ isOpenModalTrans: false })}
+                        isOpen={this.state.isOpenModalTrans}>
+                        <AddTransportistaForm onSaveTransportista={this.onSaveTransportista} />
+                    </Modal>
+                </div>
+            </section>
         )
 
     }

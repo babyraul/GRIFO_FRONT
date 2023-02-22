@@ -100,7 +100,6 @@ class RegistrosVentas extends Component {
     }
 
     async fetchRestarMonto(data) {
-        console.log({data})
         await fetch(`/api/cajas/addMov/anulacionMov`, {
             method: 'POST',
             body: JSON.stringify({
@@ -360,7 +359,6 @@ class RegistrosVentas extends Component {
                     method: "deleteVenta",
                     data: objAnular
                 }
-                console.log({objAnular})
                 const data = JSON.stringify({
                     action: ACTION.DELETE,
                     entity: ENTITY.VENTA,

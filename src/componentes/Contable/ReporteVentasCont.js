@@ -120,12 +120,20 @@ export default class ReporteVentasCont extends React.Component {
 
                     <div className="container">
                     {data.ventas.length ?
-                        <button onClick={this.exportData} className="boton__verdeOscuro mt-3" style={{ float: "right" }}>
-                            <i className="fas fa-file-excel" />
-                        </button> :
-                        <div className="alert alert-info mt-3">
-                            No se han encontrado registros.
-                        </div>}
+                            <div className="container">
+                                <div className="row">
+                                    <div className=" alert alert-success  mt-3 col-12 ">
+                                        Registros encontrados, descargue el siguiente archivo.
+                                    </div>
+                                    <div className=" mt-3 d-flex justify-content-center col-12 no-pad">
+                                        <button onClick={this.exportData} className="btn btn-outline-primary btn-generar">
+                                            Descargar Archivo
+                                        </button>
+                                    </div>
+                                </div></div> :
+                            <div className="alert alert-info mt-3">
+                                No se han encontrado registros.
+                            </div>}
 
 
                     <table id="tabla-ventas" hidden={true}

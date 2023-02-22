@@ -61,12 +61,19 @@ export default class ReporteDocSunatScreen extends React.Component {
                         </div>
                     ) : null}
                     {this.state.dataReporte.length ?
-                        <div className="row">
-                            <div className="col-sm mt-2">
+                        <div className="container">
+                        <div className="row add-pad">
+                            <div className=" alert alert-success  mt-3 col-12 ">
+                            Registros encontrados, descargue el siguiente archivo.
+                            </div>
+                            <div className=" mt-3 d-flex justify-content-center col-12 no-pad">
                                 <ExcelFile
                                     element={
-                                        <button className="boton__verdeOscuro" style={{ float: "right" }}>
-                                            <i className="fas fa-file-excel" />
+                                        // <button className="boton__verdeOscuro" style={{ float: "right" }}>
+                                        //     Descargar Excel<i className="fas fa-file-excel" />
+                                        // </button>
+                                        <button className="btn btn-outline-primary btn-generar">
+                                            Descargar Archivo
                                         </button>
                                     }
                                     filename="reporte-docs"
@@ -77,7 +84,7 @@ export default class ReporteDocSunatScreen extends React.Component {
                                     />
                                 </ExcelFile>
                             </div>
-                        </div> :
+                        </div></div> :
                         <div className="container">
                             <div className="alert alert-info mt-3">
                             No se han encontrado registros.
