@@ -14,10 +14,10 @@ function ClienteModal (props) {
                         <h5 className="modal-header-title">{props.title}</h5>
                         <button className="close" onClick={props.onClose}>X</button>
                     </div>
-                    <div className="modal-body">
+                    <div className="modal-body bg-color">
                         {props.children}
                     </div>
-                    <div className="modal-footer">
+                    <div className="modal-footer bg-color-footer">
                         {/* <button className="btn btn-secondary" onClick={props.onClose}>Cancelar</button>
                         <button className="btn btn-primary" onClick={props.onSubmit} >Aceptar</button> */}
                     </div>

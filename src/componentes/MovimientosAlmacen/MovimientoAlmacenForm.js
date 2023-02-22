@@ -7,9 +7,12 @@ import Modal from '../clientes/ClienteModal';
 import ModalProveedor from "../clientes/ClienteModal";
 
 import {
-    BotonAddProveedor,
+    // BotonAddProveedor,
     BotonAddPequeño,
-    BotonSearchProveedor
+    // BotonSearchProveedor,
+    BotonSearchProveedorDos,
+    BotonAddProveedorDos,
+    BotonAddItem
 } from '../Plantillas/Botones'
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
@@ -95,21 +98,21 @@ class MovimientoAlmacenForm extends React.Component {
                                 Movimiento Almacen</a>
                         </li>
                         <li className="nav-item">
-                            <a className={this.props.accion === 'Editar' ? (this.props.activeItems ? "nav-link active" : "nav-link") : "nav-link disabled"}
+                            <a className={this.props.accion === 'Editar' ? (this.props.activeItems ? "nav-link active nav-activo" : "nav-link") : "nav-link disabled"}
                                id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab"
                                aria-controls="pills-items" aria-selected="false">Lista de Items</a>
                         </li>
                     </ul>
 
-                    <div className="tab-content" id="pills-tabContent">
+                    <div className="tab-content container" id="pills-tabContent">
                         <div
-                            className={this.props.activeItems ? 'tab-pane p-3' : 'tab-pane fade show active p-3'}
+                            className={this.props.activeItems ? 'tab-pane pt-3' : 'tab-pane fade show active pt-3'}
                             id="pills-proveedor" role="tabpanel"
                             aria-labelledby="pills-proveedor-tab">
 
-<div className="form-row">
-                                <div className="form-group col-md">
-                                    <label htmlFor="IdTipoTransaccionAlmacen">Proveedor</label>
+                            <div className="form-row">
+                                <div className="form-group col-12 col-sm-8">
+                                    <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdProveedor"
                                             value={this.props.form.IdProveedor || ""}
@@ -133,15 +136,15 @@ class MovimientoAlmacenForm extends React.Component {
                                     </select>
                                 </div>
 
-                                <div className="form-group col-md">
-                                    <BotonAddProveedor
+                                <div className="form-group col-12 col-sm-4 d-flex justify-content-end">
+                                    <BotonAddProveedorDos
                                         type="button"
                                         name="BtnAddProveedor"
                                         className="mr-2 botones-proveedor"
                                         onClick={this.props.handleClickNuevoProveedor}
                                         title="agregar proveedor"
                                     />
-                                    <BotonSearchProveedor
+                                    <BotonSearchProveedorDos
                                         type="button"
                                         name="BtnAddProveedor"
                                         className="botones-proveedor"
@@ -154,14 +157,14 @@ class MovimientoAlmacenForm extends React.Component {
 
                             <div className="form-row">
                                 <div className="form-group col-12">
-                                    <label htmlFor="FechaMovimiento">Fecha Movimiento</label>
+                                    <label htmlFor="FechaMovimiento"><strong>Fecha Movimiento</strong></label>
                                     <input type="date"
                                            value={moment(this.props.form.FechaMovimiento).format("YYYY-MM-DD")}
                                            className="form-control"
                                            onChange={this.props.handleChangeFechaMovimiento}/>
                                 </div>
                                 <div className="form-group col-12">
-                                    <label htmlFor="IdTipoMovimientoAlmacen">Tipo Movimiento</label>
+                                    <label htmlFor="IdTipoMovimientoAlmacen"><strong>Tipo Movimiento</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdTipoMovimientoAlmacen"
                                             value={this.props.form.IdTipoMovimientoAlmacen}
@@ -179,7 +182,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <div className="form-group col-12">
 
 
-                                    <label htmlFor="IdTipoDocumentoSunat">Documento Asociado</label>
+                                    <label htmlFor="IdTipoDocumentoSunat"><strong>Documento Asociado</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdTipoDocumentoSunat"
                                             value={this.props.form.IdTipoDocumentoSunat || ""}
@@ -198,7 +201,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
 
                                 <div className="form-group col-12">
-                                    <label htmlFor="NroSerie">Serie</label>
+                                    <label htmlFor="NroSerie"><strong>Serie</strong></label>
                                     <input name="nroSerie"
                                            id="NroSerie"
                                            className="form-control"
@@ -211,7 +214,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
 
                                 <div className="form-group col-12">
-                                    <label htmlFor="NroDocumentoSunat"> Nro Documento</label>
+                                    <label htmlFor="NroDocumentoSunat"><strong>Nro Documento</strong></label>
                                     <input name="NroDocumentoSunat"
                                            id="NroDocumentoSunat"
                                            className="form-control"
@@ -226,7 +229,7 @@ class MovimientoAlmacenForm extends React.Component {
                             <div className="form-row">
 
                                 <div className="form-group col-12">
-                                    <label htmlFor="tipoCambio">Tipo de cambio</label>
+                                    <label htmlFor="tipoCambio"><strong>Tipo de cambio</strong></label>
                                     <input name="tipoCambio"
                                            id="tipoCambio"
                                            className="form-control"
@@ -240,7 +243,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 {
                                     this.props.form.EsCompraLocal ?
                                         <div className="input-group col-12">
-                                            <label> Nro Orden Compra</label>
+                                            <label><strong>Nro Orden Compra</strong></label>
                                             <div className="input-group">
                                                 <input name="NroDocumentoSunat"
                                                        className="form-control"
@@ -270,7 +273,7 @@ class MovimientoAlmacenForm extends React.Component {
 
                             <div className="form-row">
                                 <div className="col">
-                                    <label>Glosa</label>
+                                    <label><strong>Glosa</strong></label>
                                     <textarea type="text"
                                               name="Glosa"
                                               className="form-control"
@@ -288,7 +291,7 @@ class MovimientoAlmacenForm extends React.Component {
                             aria-labelledby="pills-items-tab">
                             <div className="form-row">
                                 <div className="col-sm-12">
-                                    <label>Buscar producto</label>
+                                    <label><strong>Buscar producto</strong></label>
                                     <AsyncSelect
                                         isClearable={true}
                                         onChange={this.props.handleChange_SelectSearch}
@@ -298,10 +301,9 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
                             </div>
 
-                            <div className="form-row mt-3">
-
-                                <div className="col-sm">
-                                    <label>Precio x UND ($) sin IGV</label>
+                            <div className="form-row">
+                                <div className="col-12 mt-3">
+                                    <label><strong>Precio x UND ($) sin IGV</strong></label>
                                     <input
                                         disabled={isEgreso}
                                         className="form-control form-control-sm"
@@ -317,8 +319,8 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
 
                                 {this.props.showPrecioSolIgv ? (
-                                    <div className="col-sm">
-                                        <label>Precio x UND ($) con IGV</label>
+                                    <div className="col-12 mt-3">
+                                        <label><strong>Precio x UND ($) con IGV</strong></label>
                                         <input
                                             disabled={isEgreso}
                                             className="form-control form-control-sm"
@@ -333,8 +335,8 @@ class MovimientoAlmacenForm extends React.Component {
                                     </div>
                                 ) : null}
 
-                                <div className="col-sm">
-                                    <label> Precio Costo sin IGV</label>
+                                <div className="col-12 mt-3">
+                                    <label><strong>Precio Costo sin IGV</strong></label>
                                     <NumericInput
                                         disabled={isEgreso}
                                         className="form-control form-control-sm"
@@ -350,8 +352,8 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
 
                                 {this.props.showPrecioSolIgv ? (
-                                    <div className="col-sm">
-                                        <label>Precio costo con IGV</label>
+                                    <div className="col-12  mt-3">
+                                        <label><strong>Precio costo con IGV</strong></label>
                                         <NumericInput
                                             disabled={isEgreso}
                                             className="form-control form-control-sm"
@@ -366,8 +368,8 @@ class MovimientoAlmacenForm extends React.Component {
                                     </div>
                                 ) : null}
 
-                                <div className="col-sm">
-                                    <label> Cantidad</label>
+                                <div className="col-12 mt-3">
+                                    <label><strong>Cantidad</strong></label>
                                     <NumericInput
                                         className="form-control form-control-sm"
                                         name="Cantidad"
@@ -384,9 +386,9 @@ class MovimientoAlmacenForm extends React.Component {
                             </div>
 
                             <div className="form-row mt-3">
-                                <div className="form-group col-md">
+                                <div className="form-group col-12">
 
-                                    <label htmlFor="IdTipoTransaccionAlmacen">Tipo Transacción</label>
+                                    <label htmlFor="IdTipoTransaccionAlmacen"><strong>Tipo Transacción</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdTipoTransaccionAlmacen"
                                             value={this.props.form.IdTipoTransaccionAlmacen}
@@ -404,8 +406,8 @@ class MovimientoAlmacenForm extends React.Component {
 
                                 </div>
 
-                                <div className="col-sm mt-4">
-                                    <BotonAddPequeño
+                                <div className="col-sm mt-4 d-flex justify-content-end">
+                                    <BotonAddItem
                                         title="agregar item"
                                         type="button"
                                         onClick={this.props.handleAgregarItem}
@@ -425,7 +427,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <div className="col">
                                     <div className="card">
                                         <div className="card-body">
-                                            <div className="d-flex justify-content-around p-2">
+                                            <div className="d-flex justify-content-around p-2 contenido-card">
                                                 <p> {`Base: ${decimalAdjust('floor', base, -1)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
@@ -441,11 +443,11 @@ class MovimientoAlmacenForm extends React.Component {
                     </div>
 
                     <div className="form-row justify-content-center m-3">
-                        <button type="button" className="btn btn-secondary mr-2"
+                        <button type="button" className="btn btn-secondary mr-2 mt-3"
                                 onClick={this.props.handleCloseModalMA}>Cancelar
                         </button>
-                        <button type="button" className="btn btn-info"
-                                onClick={this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Crear MA' : 'Actualizar MA'}</button>
+                        <button type="button" className="btn btn-info mt-3"
+                                onClick={this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Registrar Comprobante' : 'Actualizar Comprobante'}</button>
                     </div>
 
                 </form>

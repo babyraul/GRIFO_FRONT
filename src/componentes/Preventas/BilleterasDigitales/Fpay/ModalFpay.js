@@ -305,17 +305,22 @@ export class ModalFpay extends React.Component {
                             {(() => {
                                 if (this.state.status == "paid") {
                                     return (<div
-                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                        className="d-flex justify-content-center align-items-center align-content-center w-100 timer-content">
                                         <div>
-                                            <label className="title-end-time mx-1 monto-pagado">Su monto ha sido
+                                            <label className="title-end-time monto-pagado pb-4">Su monto ha sido
                                                 pagado</label>
+                                        </div>
+                                        <div>
+                                            <label className="title-rejected-time pt-4"> El modal se cerrará en
+                                                los proximos 5 segundos</label>
+                                            <img src={this.state.gifTimer} alt=""></img>
                                         </div>
                                     </div>)
                                 } else if (this.state.status == "rejected") {
                                     return (<div
                                         className="justify-content-center align-items-center align-content-center w-100 timer-content">
                                         <div>
-                                            <label className="title-rejected-time mx-1"> El modal se cerrara en
+                                            <label className="title-rejected-time mx-1"> El modal se cerrará en
                                                 los proximos 5 segundos</label>
                                             <img src={this.state.gifTimer} alt=""></img>
                                         </div>
@@ -342,13 +347,13 @@ export class ModalFpay extends React.Component {
 
                         </div>
                         <div className="row no-flex inline">
-                            {/*<div className=" justify-content-end flex-column w-100 ">*/}
-                            {/*    <button*/}
-                            {/*        onClick={this.onAgregarPagoFpay}*/}
-                            {/*        disabled={this.state.deshabilitarProcesarPago}*/}
-                            {/*        className="billetera-procesa-button">AGREGAR PAGO*/}
-                            {/*    </button>*/}
-                            {/*</div>*/}
+                            {/* <div className=" justify-content-end flex-column w-100 ">
+                                <button
+                                   onClick={this.onAgregarPagoFpay}
+                                   disabled={this.state.deshabilitarProcesarPago}
+                                    className="billetera-procesa-button">AGREGAR PAGO
+                                </button>
+                            </div> */}
                             <div className=" justify-content-end flex-column w-100 ">
                                 <button
                                     className="cancelar-button"
