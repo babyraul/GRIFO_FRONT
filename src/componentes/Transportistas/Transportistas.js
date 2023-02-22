@@ -207,7 +207,7 @@ class Transportistas extends React.Component {
             return `Error: ${this.state.error.message}`;
         }
         return (
-            <section class="ventas-fpay-section-vh cienvh">
+            <section className="ventas-fpay-section-vh cienvh">
                 <form className="d-flex justify-content-center">
                     <div className="container pt-5">
                         <div className="almacenDiv">

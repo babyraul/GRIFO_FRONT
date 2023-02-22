@@ -103,7 +103,7 @@ export class ModalFpay extends React.Component {
 
     onAgregarPagoFpay() {
         this.props.onAgregarPagoFpay({...this.state})
-        this.cerrarModal()
+        // this.cerrarModal()
     }
 
     cerrarModal() {
@@ -301,17 +301,22 @@ export class ModalFpay extends React.Component {
                             {(() => {
                                 if (this.state.status == "paid") {
                                     return (<div
-                                        className="justify-content-center align-items-center align-content-center w-100 timer-content">
+                                        className="d-flex justify-content-center align-items-center align-content-center w-100 timer-content">
                                         <div>
-                                            <label className="title-end-time mx-1 monto-pagado">Su monto ha sido
+                                            <label className="title-end-time monto-pagado pb-4">Su monto ha sido
                                                 pagado</label>
+                                        </div>
+                                        <div>
+                                            <label className="title-rejected-time pt-4"> El modal se cerrará en
+                                                los proximos 5 segundos</label>
+                                            <img src={this.state.gifTimer} alt=""></img>
                                         </div>
                                     </div>)
                                 } else if (this.state.status == "rejected") {
                                     return (<div
                                         className="justify-content-center align-items-center align-content-center w-100 timer-content">
                                         <div>
-                                            <label className="title-rejected-time mx-1"> El modal se cerrara en
+                                            <label className="title-rejected-time mx-1"> El modal se cerrará en
                                                 los proximos 5 segundos</label>
                                             <img src={this.state.gifTimer} alt=""></img>
                                         </div>
