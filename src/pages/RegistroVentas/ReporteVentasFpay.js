@@ -227,18 +227,17 @@ class ReporteVentasFpay extends Component {
             let ReporteTotalPagadoVentas = 0;
 
             Ventas.forEach(element => {
-                ReporteTotalVentas += element.Total; //Sumatoria de todos los montos totales (sin redondeo)
+                ReporteTotalVentas += element.Monto; //Sumatoria de todos los montos totales (sin redondeo)
                 ReporteTotalRedondeos += element.Redondeo; //Sumatoria de todos los redondeos
                 ReporteTotalPagadoVentas += element.TotalRedondeo; //Sumatoria de pago real (Incluye redondeo)
             });
-
 
             this.setState({
                 ReporteTotalVentas: Number(Number(ReporteTotalVentas).toFixed(6)),
                 ReporteTotalRedondeos: Number(Number(ReporteTotalRedondeos).toFixed(6)),
                 ReporteTotalPagadoVentas: Number(Number(ReporteTotalPagadoVentas).toFixed(6)),
-                totalAnulados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
-                totalAceptados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
+                totalAnulados: Number(Number(Ventas.filter(d => d.Estado == 'ANULADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6)),
+                totalAceptados: Number(Number(Ventas.filter(d => d.Estado == 'PAGADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6)),
             });
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -1231,7 +1230,7 @@ class ReporteVentasFpay extends Component {
                             {Reporte.length > 0 && (
                                 <>
                                     <div className="justify-content-between seccion-sucursal-m no-marg">
-                                        <div className="row mb-2">
+                                        <div className="row mb-2 justify-content-center">
                                             <h4 className="align-self-center col-12 col-sm-3">
                                                 {" "}
                                                 Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
@@ -1240,14 +1239,14 @@ class ReporteVentasFpay extends Component {
                                                 {" "}
                                                 Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
                                             </h4>
-                                            <h4 className="align-self-center col-12 col-sm-3">
-                                                {" "}
-                                                Total Pagado: {ReporteTotalPagado}
-                                            </h4>
-                                            <h4 className="align-self-center col-12 col-sm-3">
-                                                {" "}
-                                                Total Redondeos: {ReporteTotalRedondeo}
-                                            </h4>
+                                            {/*<h4 className="align-self-center col-12 col-sm-3">*/}
+                                            {/*    {" "}*/}
+                                            {/*    Total Pagado: {ReporteTotalPagado}*/}
+                                            {/*</h4>*/}
+                                            {/*<h4 className="align-self-center col-12 col-sm-3">*/}
+                                            {/*    {" "}*/}
+                                            {/*    Total Redondeos: {ReporteTotalRedondeo}*/}
+                                            {/*</h4>*/}
                                         </div>
 
                                         {!this.state.isLoading &&
