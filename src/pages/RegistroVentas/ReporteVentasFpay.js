@@ -1132,7 +1132,6 @@ class ReporteVentasFpay extends Component {
                     </div>
                     <div
                         className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m"
-                        // style={{ width: "40%", marginLeft: "30%" }}
                     >
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
