@@ -102,8 +102,12 @@ export default class SucursalPicker extends React.Component {
                         disabled={this.state.isLoading}
                         onChange={this.onSelectSucursal}>
                     {showDefaultOpt ? <option key={`opt_none`} value="">Seleccionar</option> : null}
-                    {this.state.sucursales.map(s => <option selected={selectAll} key={`opt_${s.IdSucursal}`}
-                                                            value={s.IdSucursal}>{s.Nombre}</option>
+                    {this.state.sucursales.map(s => 
+                    <option 
+                        // selected={selectAll} 
+                        key={`opt_${s.IdSucursal}`}
+                        defaultValue={s.IdSucursal}>{s.Nombre}
+                    </option>
                     )}
                 </select>
             </div>
