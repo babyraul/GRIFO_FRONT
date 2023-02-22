@@ -1172,34 +1172,7 @@ class ReporteVentasFpay extends Component {
                                     Todas las Ventas
                                 </button>
                             ) : null}
-                            <button
-                                type="button"
-                                className={
-                                    this.state.TipoReporte === "Cliente"
-                                        ? "pagos__tipo--comprobante--item--active pestaña-hvr"
-                                        : "pagos__tipo--comprobante--item pestaña-hvr"
-                                }
-                                value={this.state.TipoReporte}
-                                onClick={() => {
-                                    this.handleTipoReporte("Cliente");
-                                }}
-                            >
-                                Por Cliente
-                            </button>
-                            <button
-                                type="button"
-                                className={
-                                    this.state.TipoReporte === "Modalidad"
-                                        ? "pagos__tipo--comprobante--item--active pestaña-hvr"
-                                        : "pagos__tipo--comprobante--item pestaña-hvr"
-                                }
-                                value={this.state.TipoReporte}
-                                onClick={() => {
-                                    this.handleTipoReporte("Modalidad");
-                                }}
-                            >
-                                Por Modalidad de Pago
-                            </button>
+                            
                             <button
                                 type="button"
                                 className={
