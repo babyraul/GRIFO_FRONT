@@ -141,7 +141,7 @@ export default class ReporteComprasCont extends React.Component {
 
                     <table id="tabla-compras" hidden={true}
                         data-cols-width="14,14,14,20,20,20,30,20,20,20,20,20,20,20,20,17,17,17,20,20,20,20,20,20,20,20,20,20">
-
+                        <tbody>     
                         <tr>
                             <td data-f-bold={true}>FORMATO 14.1: REGISTRO DE VENTA E INGRESOS</td>
                         </tr>
@@ -374,7 +374,7 @@ export default class ReporteComprasCont extends React.Component {
                                 </td>
                             </tr>
                         )}
-
+                        </tbody>       
                     </table>
 
 

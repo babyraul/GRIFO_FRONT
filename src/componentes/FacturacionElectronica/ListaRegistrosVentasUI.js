@@ -457,7 +457,7 @@ const RegistrosVentasUI = props => {
                                                             )}
                                                         </a>
                                                         <a className="dropdown-item" href="#">
-                                                            <a
+                                                            <button
                                                                 className="btn btn-outline-success fas fa-download ml-1 "
                                                                 target="blank"
                                                                 href={xml}
@@ -467,16 +467,16 @@ const RegistrosVentasUI = props => {
                                                                     doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
                                                                 }}
                                                             >
-                                                            </a>
+                                                            </button>
                                                         </a>
                                                         <a className="dropdown-item" href="#">
-                                                            <a
+                                                            <button
                                                                 className="btn btn-outline-success fas fa-file-archive ml-1"
                                                                 target="blank"
                                                                 href={cdrZip}
                                                                 title="Descargar CDR"
                                                             >
-                                                            </a>
+                                                            </button>
                                                         </a>
                                                         <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (isActiveTurn ? (
@@ -518,7 +518,7 @@ const RegistrosVentasUI = props => {
                                                         </a>
                                                         <a className="dropdown-item" href="#">
                                                             {
-                                                                resAnulacionSunat.xmlFirmado ? (<a
+                                                                resAnulacionSunat.xmlFirmado ? (<button
                                                                     className="btn btn-outline-info fas fa-file-archive ml-1"
                                                                     target="blank"
                                                                     href={resAnulacionSunat.xmlFirmado}
@@ -528,7 +528,7 @@ const RegistrosVentasUI = props => {
                                                                         doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
                                                                     }}
                                                                 >
-                                                                </a>) : null
+                                                                </button>) : null
                                                             }
                                                         </a>
                                                         <a className="dropdown-item" href="#">
