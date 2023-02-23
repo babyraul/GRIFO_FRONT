@@ -494,7 +494,7 @@ const RegistrosVentasUI = props => {
                                                                     className="btn btn-outline-danger fas fa-file-pdf ancho-boton"
                                                                     title="Imprimir PDF"
                                                                     onClick={e => {
-                                                                        props.onDownloadPdf(f.original.IdRegistroVenta, true)
+                                                                        props.onDownloadPdf(f.original.IdRegistroVenta, false)
                                                                     }}
                                                                 >
                                                                 </button>
