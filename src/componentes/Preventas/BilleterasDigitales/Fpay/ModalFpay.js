@@ -9,7 +9,7 @@ import {notificarError, notificarMsg} from "../../../Almacenes/AlmacenNotify";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
-const SEGUNDOS = 10
+const SEGUNDOS = 60
 const INICIO_TIMER = '00:00'
 
 // const BASE_TIMER = '00:0'
