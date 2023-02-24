@@ -43,6 +43,7 @@ class ReporteVentasFpay extends Component {
             user: {},
             totalAceptados: 0,
             totalAnulados: 0,
+            totalRechazados: 0,
             tokenFpay: ""
         };
         this.fpayService = new FpayService();
@@ -237,6 +238,7 @@ class ReporteVentasFpay extends Component {
                 ReporteTotalRedondeos: Number(Number(ReporteTotalRedondeos).toFixed(6)),
                 ReporteTotalPagadoVentas: Number(Number(ReporteTotalPagadoVentas).toFixed(6)),
                 totalAnulados: Number(Number(Ventas.filter(d => d.Estado == 'ANULADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6)),
+                totalRechazados: Number(Number(Ventas.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6)),
                 totalAceptados: Number(Number(Ventas.filter(d => d.Estado == 'PAGADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6)),
             });
         } catch (error) {
@@ -1239,6 +1241,10 @@ class ReporteVentasFpay extends Component {
                                                 {" "}
                                                 Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
                                             </h4>
+                                            <h4 className="align-self-center col-12 col-sm-3">
+                                                {" "}
+                                                Total Rechazados: {decimalAdjust('floor', this.state.totalRechazados, -4)}
+                                            </h4>
                                             {/*<h4 className="align-self-center col-12 col-sm-3">*/}
                                             {/*    {" "}*/}
                                             {/*    Total Pagado: {ReporteTotalPagado}*/}
@@ -1391,6 +1397,26 @@ class ReporteVentasFpay extends Component {
                                                     filterMethod: (filter, rows) =>
                                                         matchSorter(rows, filter.value, {
                                                             keys: ["FechaEmision"]
+                                                        }),
+                                                    filterAll: true,
+                                                    getProps: (state, rowInfo, column) => {
+                                                        return {
+                                                            style: {
+                                                                background:
+                                                                    rowInfo && rowInfo.row.Estado === "ANUADA"
+                                                                        ? "#ffcccc"
+                                                                        : null
+                                                            }
+                                                        };
+                                                    }
+                                                },
+                                                {
+                                                    Header: "Fecha Modificación",
+                                                    id: "FechaModificacion",
+                                                    accessor: d => d.FechaModificacion,
+                                                    filterMethod: (filter, rows) =>
+                                                        matchSorter(rows, filter.value, {
+                                                            keys: ["FechaModificacion"]
                                                         }),
                                                     filterAll: true,
                                                     getProps: (state, rowInfo, column) => {

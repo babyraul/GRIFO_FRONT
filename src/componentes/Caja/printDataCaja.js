@@ -445,12 +445,40 @@ export const handleSavePDF = async (data) => {
     const movVentaTextSection = new Section(
         doc,
         4,
-        movVentaSection.endY + 2,
+        movVentaSection.endY + 4,
         movVentaTextStyle,
         movVentaSection.width
     );
 
     data.movCajas.forEach(m => movVentaTextSection.write(`${m.Tipo} - ${moment(m.FechaHora).format("DD/MM/YYYY HH:mm")} - ${m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"}`))
+
+
+
+    const compMovFpay = new Style(10, "bold", 1.3, 'center');
+    const fpaySection = new Section(
+        doc,
+        4,
+        movVentaTextSection.endY + 4,
+        compMovFpay,
+        pageWidth - 6,
+        null,
+        1
+    );
+
+    fpaySection.write(`      INFORMACIÓN  DE MOVIMIENTOS FPAY`);
+    fpaySection.drawBorder(false, true);
+
+    const compMovFpaySection = new Section(
+        doc,
+        4,
+        fpaySection.endY + 4,
+        compMovFpay,
+        fpaySection.width
+    );
+
+    compMovFpaySection.write(`${"Fpay Aceptados                           " + ( !isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay : 0) +  'S/'}`);
+    compMovFpaySection.write(`${"Fpay Rechazado                           " + ( !isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay : 0) +  'S/'}`);
+    compMovFpaySection.write(`${"Fpay Anulado                           " + ( !isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay : 0) +  'S/'}`);
 
     window.open(doc.output("bloburl"), "_blank");
 }

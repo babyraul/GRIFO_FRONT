@@ -23,6 +23,7 @@ import _ from 'lodash';
 import Notify from "../Notify";
 import {handleSavePDF} from "./printDataCaja";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
+import FpayService from "../../services/FpayService";
 
 export default class TurnoCierre extends React.Component {
 
@@ -50,6 +51,8 @@ export default class TurnoCierre extends React.Component {
         }
         this.handleChange = this.handleChange.bind(this);
         this.CerrarTurno = this.CerrarTurno.bind(this);
+        this.getListFpay = this.getListFpay.bind(this);
+        this.fpayService = new FpayService()
     }
 
     async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
@@ -133,6 +136,9 @@ export default class TurnoCierre extends React.Component {
         window.location.reload();
     }
 
+    async getListFpay(){
+        return await this.fpayService.getFpayListCaja(this.props.idCaja,this.props.idTurno)
+    }
     async calcularTotales() {
         let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.props.movsCaja);
         let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
@@ -140,7 +146,7 @@ export default class TurnoCierre extends React.Component {
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
         let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
         let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
-        let [totalOkFpay, totalBadFpay] = await this.calcularTotalFpay();
+        let [totalOkFpay, totalBadFpay,totalFpayCancel] = await this.calcularTotalFpay();
 
         let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
@@ -175,6 +181,7 @@ export default class TurnoCierre extends React.Component {
                 totalBadCredito: decimalAdjust('floor', totalBadCredito, -2),
                 totalOkFpay: decimalAdjust('floor', totalOkFpay, -2),
                 totalBadFpay: decimalAdjust('floor', totalBadFpay, -2),
+                totalCancelFpay: decimalAdjust('floor', totalFpayCancel, -2),
                 totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
                 totalEfectBad: decimalAdjust('floor', totalEfectBad, -2),
                 salidasComprobante: salidasComprobante,
@@ -214,9 +221,13 @@ export default class TurnoCierre extends React.Component {
     }
 
     async calcularTotalFpay() {
-        const totalFpayOk = await this.getTotalByComprobante(FPAY, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
-        const totalFpayBad = await this.getTotalByComprobante(FPAY, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [totalFpayOk, totalFpayBad];
+        const response = await this.getListFpay()
+        const fpayList = await response.json();
+        const totalFpayOk = Number(Number(fpayList.filter(d => d.Estado == 'PAGADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
+        const totalFpayBad = Number(Number(fpayList.filter(d => d.Estado == 'ANULADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
+        const totalFpayCancel = Number(Number(fpayList.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
+        console.log({totalFpayBad,totalFpayOk,totalFpayCancel})
+        return [totalFpayOk, totalFpayBad,totalFpayCancel];
     }
 
     async calcularCreditos() {

@@ -273,5 +273,11 @@ export default class FpayService {
             },
         });
     }
+
+    async getFpayListCaja(IdCaja,IdTurno){
+       return  await fetch(
+            `/api/ventas/reporte/caja/ventas/fpay/${IdCaja}/${IdTurno}`
+        );
+    }
 }
 
