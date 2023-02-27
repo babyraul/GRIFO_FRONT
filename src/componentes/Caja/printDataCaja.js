@@ -469,7 +469,7 @@ export const handleSavePDF = async (data) => {
     fpaySection.drawBorder(false, true);
  
 
-    const compMovFpayTextStyle = new Style(10, "normal", 1);
+    const compMovFpayTextStyle = new Style(9, "normal", 1);
     const compMovFpaySection = new Section(
         doc,
         4,
