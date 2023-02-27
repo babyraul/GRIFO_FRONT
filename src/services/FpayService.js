@@ -18,13 +18,14 @@ const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
 
 
 export default class FpayService {
-// async authToken(bodyParams, queryParams = {}) {
     async authToken() {
+        const userFpay = await this.getUserFpay()
+        const {Client_id,Client_secret} = userFpay.user
         const configuration = {
             headers: {
                 "Content-Type": "application/json",
                 "fp-flow-country": "pe",
-                "Authorization": `Basic ${CLIENT_ID}:${CLIENT_SECRET}`,
+                "Authorization": `Basic ${Client_id}:${Client_secret}`,
             },
             url: `https://psp-qa.fpayapp.com/sso/oauth2/v2/token`,
             body: JSON.stringify({grant_type: "client_credentials"}),
@@ -34,12 +35,20 @@ export default class FpayService {
         return response ? response.access_token : ""
     }
 
+    async getUserFpay() {
+        try {
+            const response = await fetch(`/api/puntosVenta/fpay/user`);
+            const usuario = await response.json();
+            return usuario;
+        } catch (error) {
+            console.log({error})
+        }
+    }
+
     async intentionPay(token, detail) {
         const configuration = {
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "fp-flow-country": "pe",
+                "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
             },
             url: `https://psp-qa.fpayapp.com/checkout/payments`,
             body: JSON.stringify(this.payBodyBuilder(detail)),
@@ -53,11 +62,8 @@ export default class FpayService {
     async getQR(token, url) {
         const configuration = {
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "fp-flow-country": "pe",
-            },
-            method: "GET"
+                "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
+            }, method: "GET"
         }
         let qr = ""
         const response = await fetch(url, configuration).then((response) => qr = response.text())
@@ -83,12 +89,8 @@ export default class FpayService {
     async getStatus(token, url) {
         const configuration = {
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "fp-flow-country": "pe",
-            },
-            url: url,
-            method: "GET"
+                "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
+            }, url: url, method: "GET"
         }
         const response = await cfetch(configuration)
         return response ? response.state : ""
@@ -97,9 +99,7 @@ export default class FpayService {
     async reversedlIntetionPay(token, merchantId) {
         const configuration = {
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "fp-flow-country": "pe",
+                "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
             },
             url: "https://psp-qa.fpayapp.com/checkout/payments",
             body: JSON.stringify(this.reversedBodyBuilder(merchantId)),
@@ -115,13 +115,8 @@ export default class FpayService {
         const resp = await this.updateStatus(transaction.merchant_unique_id, "ANULADO")
         const configuration = {
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "fp-flow-country": "pe",
-            },
-            url: url,
-            body: JSON.stringify(this.refusedBodyBuilder(transaction)),
-            method: "POST"
+                "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
+            }, url: url, body: JSON.stringify(this.refusedBodyBuilder(transaction)), method: "POST"
         }
         return await this.refund(configuration)
     }
@@ -131,15 +126,11 @@ export default class FpayService {
 
             if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
                 swal({
-                    title: 'Anulación de Comprobante Fallida',
-                    text: "",
-                    icon: 'warning'
+                    title: 'Anulación de Comprobante Fallida', text: "", icon: 'warning'
                 })
             } else {
                 swal({
-                    title: `Anulación de Comprobante Exitosa...! `,
-                    text: ``,
-                    icon: 'success'
+                    title: `Anulación de Comprobante Exitosa...! `, text: ``, icon: 'success'
                 })
             }
         })
@@ -162,10 +153,7 @@ export default class FpayService {
         })
         const precio = decimalAdjust("floor", detail.total, -2)
         const PAY_BODY = {
-            intent: "sale",
-            payment_method: "WALLET_QR",
-            pst_origen: "MI FACTURA PERU",
-            transaction: {
+            intent: "sale", payment_method: "WALLET_QR", pst_origen: "MI FACTURA PERU", transaction: {
                 merchant_unique_id: detail.merchantId,
                 purchase_order: detail.branchInfo.VentasFpay + 1, // envio orden, debe incrementarse
                 description: "Compra en " + detail.branchInfo.NombreComercial,
@@ -179,9 +167,7 @@ export default class FpayService {
                 on_behalf_of: detail.branchInfo.Codigo,
                 invoice_number: "15607881042363421", // 01 fecha transanccion, y hora con segundos + codigo anexo
                 item_list: {
-                    shipping_method: "DIGITAL",
-                    items: itemsArray,
-                    shipping_address: {
+                    shipping_method: "DIGITAL", items: itemsArray, shipping_address: {
                         line1: detail.branchInfo.Direccion,
                         city: detail.branchInfo.NombreUbigeo,
                         country_code: "PE",
@@ -191,18 +177,11 @@ export default class FpayService {
                     },
                 },
                 amount: {
-                    currency: "PEN",
-                    total: precio,
-                    details: {
-                        subtotal: precio,
-                        tax: 0,
-                        shipping: 0,
-                        shipping_discount: 0,
+                    currency: "PEN", total: precio, details: {
+                        subtotal: precio, tax: 0, shipping: 0, shipping_discount: 0,
                     },
                 },
-            },
-            additional_attributes: {},
-            // redirect_urls: {
+            }, additional_attributes: {}, // redirect_urls: {
             //     return_url:
             //         "http://www.conntesol.org/wp-content/uploads/2018/03/PaymentSuccessful-1.png",
             //     cancel_url: "http://www.sclance.com/pngs/error-png/error_png_451017.jpg",
@@ -254,30 +233,22 @@ export default class FpayService {
 
     async nuevoRegistroFpay(data, info) {
         const response = await fetch("/api/ventas/new/fpay", {
-            method: "POST",
-            body: JSON.stringify(this.body_resgistro(data, info)),
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
+            method: "POST", body: JSON.stringify(this.body_resgistro(data, info)), headers: {
+                Accept: "application/json", "Content-Type": "application/json",
             },
         });
     }
 
-    async updateStatus(merchantId, estado){
+    async updateStatus(merchantId, estado) {
         const response = await fetch("/api/ventas/update/fpay", {
-            method: "POST",
-            body: JSON.stringify({merchantId, estado}),
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
+            method: "POST", body: JSON.stringify({merchantId, estado}), headers: {
+                Accept: "application/json", "Content-Type": "application/json",
             },
         });
     }
 
-    async getFpayListCaja(IdCaja,IdTurno){
-       return  await fetch(
-            `/api/ventas/reporte/caja/ventas/fpay/${IdCaja}/${IdTurno}`
-        );
+    async getFpayListCaja(IdCaja, IdTurno) {
+        return await fetch(`/api/ventas/reporte/caja/ventas/fpay/${IdCaja}/${IdTurno}`);
     }
 }
 
