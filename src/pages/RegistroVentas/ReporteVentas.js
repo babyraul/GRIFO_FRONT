@@ -121,10 +121,6 @@ class ReporteVentas extends Component {
         });
     }
 
-    handleSelectSucursal(e) {
-        this.setState({IdSucursal: e.value});
-    }
-
     async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
         try {
             const response = await fetch(
@@ -132,11 +128,8 @@ class ReporteVentas extends Component {
             );
             const ReporteVentasSucursal = await response.json();
             const datos = ReporteVentasSucursal.respuesta;
-
             this.setState({
-                ReporteVentasSucursal: datos.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
-                }),
+                ReporteVentasSucursal: datos,
                 isLoading: false,
             });
 
@@ -147,6 +140,10 @@ class ReporteVentas extends Component {
         }
     }
 
+    handleSelectSucursal(e) {
+        this.setState({IdSucursal: e.value});
+    }
+
     async getReporteVentasRango(Inicio, Fin) {
         let idSucursal = this.getIdSucursal();
         try {
@@ -154,59 +151,14 @@ class ReporteVentas extends Component {
                 `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
             );
             const ReporteVentasRango = await response.json();
-
             this.setState({
-                ReporteVentasRango: ReporteVentasRango.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
-                }),
+                ReporteVentasRango: ReporteVentasRango.respuesta,
                 isLoading: false,
             });
 
             await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
 
             return ReporteVentasRango;
-        } catch (error) {
-            this.setState({error, isLoading: false});
-        }
-    }
-
-    async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
-        let idSucursal = this.getIdSucursal();
-        try {
-            const response = await fetch(
-                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente || "0"}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
-            );
-            const ReporteVentasClienteRango = await response.json();
-            this.setState({
-                ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
-                }),
-                isLoading: false,
-            });
-
-            await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
-            return ReporteVentasClienteRango;
-        } catch (error) {
-            this.setState({error, isLoading: false});
-        }
-    }
-
-    async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
-        let idSucursal = this.getIdSucursal();
-        try {
-            const response = await fetch(
-                `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
-            );
-            const ReporteVentasModalidadPago = await response.json();
-            this.setState({
-                ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
-                }),
-                isLoading: false,
-            });
-
-            await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
-            return ReporteVentasModalidadPago;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -226,12 +178,59 @@ class ReporteVentas extends Component {
 
 
             this.setState({
-                ReporteTotalVentas: Number(Number(ReporteTotalVentas).toFixed(6)),
-                ReporteTotalRedondeos: Number(Number(ReporteTotalRedondeos).toFixed(6)),
-                ReporteTotalPagadoVentas: Number(Number(ReporteTotalPagadoVentas).toFixed(6)),
-                totalAnulados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
-                totalAceptados: Number(Number(Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0)).toFixed(6)),
+                ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                }),
+                ReporteTotalRedondeos: ReporteTotalRedondeos.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }),
+                ReporteTotalPagadoVentas: ReporteTotalPagadoVentas.toLocaleString("en", {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                }),
+                totalAnulados: Ventas.filter(d => d.EstadoCE === ESTADO_CE.ANULADO).map(d => d.Total).reduce((a, b) => a + b, 0),
+                totalAceptados: Ventas.filter(d => d.EstadoCE === ESTADO_CE.ACEPTADO).map(d => d.Total).reduce((a, b) => a + b, 0),
             });
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
+    async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
+        let idSucursal = this.getIdSucursal();
+        try {
+            const response = await fetch(
+                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente || "0"}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
+            );
+            const ReporteVentasClienteRango = await response.json();
+            this.setState({
+                ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
+                isLoading: false,
+            });
+
+            await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
+            return ReporteVentasClienteRango;
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
+    async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
+        let idSucursal = this.getIdSucursal();
+        try {
+            const response = await fetch(
+                `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
+            );
+            const ReporteVentasModalidadPago = await response.json();
+            this.setState({
+                ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
+                isLoading: false,
+            });
+
+            await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
+            return ReporteVentasModalidadPago;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -403,11 +402,13 @@ class ReporteVentas extends Component {
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
+
                     {
                         content: "MODALIDAD DE PAGO",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
+
                     {
                         content: "CANTIDAD DE DÍAS",
                         colSpan: 1,
@@ -420,11 +421,6 @@ class ReporteVentas extends Component {
                     },
                     {
                         content: "ESTADO DEL COMPROBANTE",
-                        colSpan: 1,
-                        styles: {halign: "center", valign: "middle"}
-                    },
-                    {
-                        content: "TIPOS DE PAGO",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle"}
                     },
@@ -465,6 +461,11 @@ class ReporteVentas extends Component {
                     },
                     {
                         content: "TOTAL",
+                        colSpan: 1,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                    },
+                    {
+                        content: "MONEDA",
                         colSpan: 1,
                         styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
@@ -568,12 +569,6 @@ class ReporteVentas extends Component {
                     valign: "middle",
                     overflow: "linebreak"
                 },
-                tipoPagos: {
-                    cellWidth: 40,
-                    halign: "left",
-                    // valign: "middle",
-                    overflow: "linebreak"
-                },
 
                 Exportacion: {
                     cellWidth: 20,
@@ -604,6 +599,10 @@ class ReporteVentas extends Component {
                     halign: "right"
                 },
                 Total: {
+                    cellWidth: 15,
+                    halign: "right"
+                },
+                Moneda: {
                     cellWidth: 15,
                     halign: "right"
                 },
@@ -651,7 +650,6 @@ class ReporteVentas extends Component {
                 {header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito"},
                 {header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago"},
                 {header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE"},
-                {header: "TIPOS DE PAGO", dataKey: "tipoPagos"},
                 {header: "EXPORTACIÓN", dataKey: "Exportacion"},
                 {header: "GRAVADAS", dataKey: "Gravadas"},
                 {header: "EXONERADAS", dataKey: "Exoneradas"},
@@ -660,6 +658,7 @@ class ReporteVentas extends Component {
                 {header: "IGV", dataKey: "IGV"},
                 {header: "ICBPER", dataKey: "ICBPER"},
                 {header: "TOTAL", dataKey: "Total"},
+                {header: "MONEDA", dataKey: "Abreviatura"},
                 {header: "REDONDEO", dataKey: "Redondeo"},
                 {header: "TOTAL REDONDEO", dataKey: "TotalRedondeo"},
                 {header: "TIPO CAMBIO", dataKey: "TipoCambio"},
@@ -682,21 +681,22 @@ class ReporteVentas extends Component {
             ]
         });
         let finalTable = doc.autoTable.previous.finalY;
+        console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
         doc.setFontSize(12);
         doc.setFontStyle("bold")
         doc.setFontType("bold");
-        doc.text(
-            `TOTAL DE VENTAS:         S/. ${this.state.ReporteTotalVentas}`
-
-            , 15, finalTable + 10) //pageWidth -90
-        doc.text(
-            `TOTAL PAGADO:              S/. ${this.state.ReporteTotalPagadoVentas}`
-
-            , 15, finalTable + 20) //pageWidth -90
-        doc.text(
-            `TOTAL DE REDONDEO:   S/.   ${this.state.ReporteTotalRedondeos}`
-
-            , 15, finalTable + 30) //pageWidth -90
+        // doc.text(
+        //     `TOTAL DE VENTAS:         $. ${this.state.ReporteTotalVentas}`
+        //
+        //     , 15, finalTable + 10) //pageWidth -90
+        // doc.text(
+        //     `TOTAL PAGADO:              $. ${this.state.ReporteTotalPagadoVentas}`
+        //
+        //     , 15, finalTable + 20) //pageWidth -90
+        // doc.text(
+        //     `TOTAL DE REDONDEO:   $.   ${this.state.ReporteTotalRedondeos}`
+        //
+        //     , 15, finalTable + 30) //pageWidth -90
         doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
@@ -734,10 +734,6 @@ class ReporteVentas extends Component {
                     },
                     {
                         title: "Estado",
-                        width: {wpx: 300}
-                    },
-                    {
-                        title: "Tipos de pago",
                         width: {wpx: 300}
                     },
                     {
@@ -785,6 +781,10 @@ class ReporteVentas extends Component {
                         width: {wpx: 100}
                     },
                     {
+                        title: "Moneda",
+                        width: {wpx: 100}
+                    },
+                    {
                         title: "Redondeo",
                         width: {wpx: 100}
                     },
@@ -792,6 +792,7 @@ class ReporteVentas extends Component {
                         title: "Total Redondeado",
                         width: {wpx: 100}
                     },
+
                 ],
 
                 data: dataSet.map(row => {
@@ -839,12 +840,6 @@ class ReporteVentas extends Component {
                             }
                         },
                         {
-                            value: row.tipoPagos || "",
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
                             value: row.IdModalidadPago || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -869,31 +864,31 @@ class ReporteVentas extends Component {
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.Gravadas || 0.0, -2),
+                            value: row.Gravadas || 0.0,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.Exoneradas || 0.0, -2),
+                            value: row.Exoneradas || 0.0,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.Inafectas || 0.0, -2),
+                            value: row.Inafectas || 0.0,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.ISC || 0.0, -2),
+                            value: row.ISC || 0.0,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.IGV || 0.0, -2),
+                            value: row.IGV || 0.0,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -905,7 +900,13 @@ class ReporteVentas extends Component {
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.Total || 0.0, -2),
+                            value: row.Total || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Abreviatura,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -921,50 +922,51 @@ class ReporteVentas extends Component {
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
-                        }
+                        },
+
                     ];
                 })
             },
-            {
-                columns: [
-                    {
-                        title: "TOTAL DE VENTAS",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "TOTAL PAGADO",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "REDONDEO",
-                        width: {wpx: 60}
-                    }
-                ],
-
-                data: [
-                    [
-                        {
-                            value: this.state.ReporteTotalVentas,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: this.state.ReporteTotalPagadoVentas,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: this.state.ReporteTotalRedondeos,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        }
-                    ],
-
-                ]
-            }
+            // {
+            //     columns: [
+            //         {
+            //             title: "TOTAL DE VENTAS",
+            //             width: {wpx: 100}
+            //         },
+            //         {
+            //             title: "TOTAL PAGADO",
+            //             width: {wpx: 100}
+            //         },
+            //         {
+            //             title: "REDONDEO",
+            //             width: {wpx: 60}
+            //         }
+            //     ],
+            //
+            //     data: [
+            //         [
+            //             {
+            //                 value: this.state.ReporteTotalVentas,
+            //                 style: {
+            //                     fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+            //                 }
+            //             },
+            //             {
+            //                 value: this.state.ReporteTotalPagadoVentas,
+            //                 style: {
+            //                     fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+            //                 }
+            //             },
+            //             {
+            //                 value: this.state.ReporteTotalRedondeos,
+            //                 style: {
+            //                     fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+            //                 }
+            //             }
+            //         ],
+            //
+            //     ]
+            // }
         ];
     }
 
@@ -1008,18 +1010,6 @@ class ReporteVentas extends Component {
             let IdSucursal = this.state.IdSucursal;
             this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
         }
-    }
-
-    extractTiposPagos(tipoPagos) {
-        tipoPagos = tipoPagos && tipoPagos.length ? tipoPagos.split(",") : ""
-        const tipos = []
-        for (let i = 0; i < tipoPagos.length; i += 2) {
-            tipos.push({
-                tipo: tipoPagos[i],
-                monto: tipoPagos[i + 1]
-            })
-        }
-        return tipos
     }
 
     render() {
@@ -1147,7 +1137,7 @@ class ReporteVentas extends Component {
                         </button>
                         <button
                             type="button"
-                            className={"pagos__tipo--comprobante--item pago-comprobante-border-r pestaña-hvr"}
+                            className={"pagos__tipo--comprobante--item"}
                             onClick={() => {
                                 this.props.history.push("/registrosventas/reportes/sucursales");
                             }}
@@ -1316,26 +1306,12 @@ class ReporteVentas extends Component {
                                 columns={[
                                     {
                                         Header: "Info",
-                                        width: 90,
-                                        Cell: props => {
-                                            return (
-                                                <div>
-                                                <span onClick={() => this.onClickDetalleVenta(props)}>
+                                        width: 50,
+                                        Cell: props => (
+                                            <span onClick={() => this.onClickDetalleVenta(props)}>
                                                     <i className="fas fa-money-check"/>
                                                 </span>
-                                                    <button
-                                                        className="ml-1 btn btn-light"
-                                                        style={{fontSize: "1rem"}}
-                                                        onClick={e => {
-                                                            e.preventDefault()
-                                                            this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
-                                                        }}
-                                                    >
-                                                        <i className="fas fa-clone"/>
-                                                    </button>
-                                                </div>
-                                            )
-                                        }
+                                        )
                                     },
                                     {
                                         columns: [
@@ -1470,26 +1446,6 @@ class ReporteVentas extends Component {
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["Estado"]
-                                                    }),
-                                                filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background:
-                                                                rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                    ? "#ffcccc"
-                                                                    : null
-                                                        }
-                                                    };
-                                                }
-                                            },
-                                            {
-                                                Header: "Tipo Pago",
-                                                id: "tipoPagos",
-                                                accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {
-                                                        keys: ["tipoPagos"]
                                                     }),
                                                 filterAll: true,
                                                 getProps: (state, rowInfo, column) => {
@@ -1836,18 +1792,6 @@ class ReporteVentas extends Component {
                                 rowsText="filas"
                                 pageText="Página"
                                 pageSizeOptions={[10, 20, 25, 50, 100]}
-                                SubComponent={row => {
-                                    const tipoPagos = row.original._tipoPagos
-                                    return (
-                                        <>
-                                            Pagos
-                                            <ul>
-                                                {tipoPagos.map((t, i) =>
-                                                    <li key={i}>{t.tipo}: {decimalAdjust('floor', t.monto, -6)} S./</li>)}
-                                            </ul>
-                                        </>
-                                    )
-                                }}
                             />
                         </div>
 

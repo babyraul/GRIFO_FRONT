@@ -5,7 +5,7 @@ import FpayClock from "../../../../pages/RegistroVentas/images/icons8-clock.gif"
 import "./ModalFpay.css"
 import FpayService from "../../../../services/FpayService";
 import {decimalAdjust} from "../../../../Global";
-import {notificarError} from "../../../Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../../../Almacenes/AlmacenNotify";
 
 const MONTO_MANUAL = "MONTO MANUAL"
 const MONTO_UNICO = "MONTO UNICO"
@@ -13,7 +13,6 @@ const SEGUNDOS = 60
 const INICIO_TIMER = '00:00'
 
 // const BASE_TIMER = '00:0'
-
 
 export class ModalFpay extends React.Component {
     constructor(props) {
@@ -110,14 +109,15 @@ export class ModalFpay extends React.Component {
         this.props.onClose()
     }
 
-    cerrarBoton() {
+    async cerrarBoton() {
         if (this.links) {
-            this.anularPago()
+            const cancel = await this.anularPago()
         }
         this.cerrarModal()
     }
 
     async componentWillMount() {
+        const log = await  this.fpayService.getUserFpay()
         const response = await this.fpayService.authToken()
         this.setState({token: response})
         if(this.state.infoFpay !== {}){
@@ -205,7 +205,17 @@ export class ModalFpay extends React.Component {
             return null
         }
 
-        if (tiempo >= 1) {
+        if (tiempo == 0 && this.state.status != "paid") {
+            const cancel = await this.anularPago()
+            const status = await this.fpayService.getStatus(this.state.token, this.links.self.href)
+            if(status == 'reversed'){
+                notificarMsg("Fue Cancelado el proceso de pago, intente nuevamente")
+            }
+            this.cerrarModal()
+
+        }
+
+        if (tiempo >= 0) {
             const value = tiempo > 10 ? '00:' + tiempo : '00:0' + tiempo
             return setTimeout(() => {
                 this.setState({timer: value}, () => {
@@ -215,9 +225,7 @@ export class ModalFpay extends React.Component {
 
         }
 
-        if (tiempo == 0 && this.state.status != "paid") {
-            this.anularPago()
-        }
+
         this.setState({status: true})
         this.setState({gifTimer: ""})
         this.cerrarModal()
