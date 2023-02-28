@@ -407,7 +407,7 @@ class VentasPorProducto extends React.Component {
                             onClick={this.props.history.goBack}
                             className=""
                         />
-
+{/* 
                         <div className="ProcesarBotones">
 
                             <BotonPDF
@@ -441,28 +441,11 @@ class VentasPorProducto extends React.Component {
                             >
                                 Cargar
                             </BotonLetras>
-                        </div>
+                        </div> */}
 
                     </div>
 
-                    <div className="container ProcesarBotones mb-2">
-                        <label className="checkbox-togglePreventa">
-                            <label className="mr-2 mt-1">Stock con Comprobante</label>
-                            <div className="togglePreventa mr-1">
-                                <input
-                                    type="checkbox"
-                                    name="StockConComprobante"
-                                    className="toggle-state"
-                                    onChange={this.onChangeCheckBox}
-                                    checked={this.state.StockConComprobante}
-                                />
-                                <div className="togglePreventa-inner">
-                                    <div className="indicator" />
-                                </div>
-                                <div className="active-bg" />
-                            </div>
-                        </label>
-                    </div>
+                    
 
                     <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
                             <span className="align-self-center letra-fecha-fpay">Desde: </span>
@@ -540,6 +523,61 @@ class VentasPorProducto extends React.Component {
                                     placeholder={"Seleccione documentos"}
                                     isMulti
                                 />
+                            </div>
+
+
+                            <div className="container ProcesarBotones mb-2">
+                                <label className="checkbox-togglePreventa">
+                                    <label className="mr-2 mt-1">Stock con Comprobante</label>
+                                    <div className="togglePreventa mr-1">
+                                        <input
+                                            type="checkbox"
+                                            name="StockConComprobante"
+                                            className="toggle-state"
+                                            onChange={this.onChangeCheckBox}
+                                            checked={this.state.StockConComprobante}
+                                        />
+                                        <div className="togglePreventa-inner">
+                                            <div className="indicator" />
+                                        </div>
+                                        <div className="active-bg" />
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div className="ProcesarBotones">
+
+                                <BotonPDF
+                                    className="ml-2 mr-2"
+                                    title="Guardar PDF"
+                                    onClick={() => this.handleSavePDF()}
+                                    style={{ display: `${this.state.displayButton}` }}
+                                />
+
+                                <ExcelFile
+                                    element={
+                                        <BotonExcel
+                                            type="button"
+                                            title="Guardar Excel"
+                                            style={{ display: `${this.state.displayButton}` }} />
+                                    }
+                                    filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
+                                >
+                                    <ExcelSheet
+                                        dataSet={dataExport}
+                                        name="kardexFile"
+                                    >
+                                    </ExcelSheet>
+                                </ExcelFile>
+
+                                <BotonLetras
+                                    className="ml-2"
+                                    type="button"
+                                    disabled={this.state.load}
+                                    onClick={() => this.GetVentas()}
+                                >
+                                    Buscar
+                                </BotonLetras>
                             </div>
 
                             <div className="row mt-3">
