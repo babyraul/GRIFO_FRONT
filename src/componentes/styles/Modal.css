@@ -82,3 +82,9 @@
 .Modal > .contenedor > .header > button{
   padding: 0.5rem;
 }
+
+@media (max-width:768px) { 
+  .Modal > .contenedor {
+    width: 95%;
+  }
+}

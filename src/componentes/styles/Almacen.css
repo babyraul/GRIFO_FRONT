@@ -1,11 +1,12 @@
 
 .almacenForm{
   display: flex;
-  width: 80%;
+  /* width: 80%; */
   align-items: center;
   justify-content: center;
   flex-direction: column;
   margin-top: 25px;
+  padding-bottom: 25px;
   align-self: center;
 }
 
@@ -16,15 +17,22 @@
   margin-bottom: 20px;
 }
 
-.almacenForm .input__Almacen{
+.seccion-sucursal-m-2{
+  padding: 20px;
+  border: gray;
+  margin-bottom: 25px !important;
+  background-color: #ffffff;
+  box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
+}
+/* .almacenForm .input__Almacen{
   display: flex;
   flex-basis: 90%;
   margin-left: 20px;
-}
+} */
 
 .almacenForm .AlmacenBoton{
   align-self: flex-end;
-  margin-right: 20%;
+  /* margin-right: 20%; */
 }
 
 .almacenForm .labelValidAlmacen {
@@ -32,6 +40,30 @@
   font-weight: bold;
 }
 
+.buscar-text::before{
+  content: "Buscar";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
+.proveedor-text::before{
+  content: "Agregar Proveedor";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
+.buscar-text::before{
+  content: "Buscar Proveedor";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
+.item-text::before{
+  content: "Agregar Item";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
 /*confirm alert*/
 body.react-confirm-alert-body-element {
   overflow: hidden;
@@ -116,6 +148,16 @@ body.react-confirm-alert-body-element {
   cursor: pointer;
 }
 
+/* nav items */
+.nav-link{
+  background-color: white !important;
+  color: black !important;
+}
+.nav-link.active{
+  background-color: #01A59C !important;
+  color: white !important;
+}
+
 @-webkit-keyframes react-confirm-alert-fadeIn {
   from {
     opacity: 0;
@@ -152,3 +194,29 @@ body.react-confirm-alert-body-element {
   }
 }
 /*confirm alert end*/
+
+@media (max-width:530px) { 
+  .tabla-almacen{
+    display: block;
+    overflow-x: auto;
+  }
+
+  .contenido-card{
+    display: block !important;
+  }
+}
+
+@media (min-width:320px) { 
+    .seccion-sucursal-m-2{
+      display: block;
+      width: 100%;
+    }
+}
+
+  @media (min-width:1025px) { 
+    .seccion-sucursal-m-2{
+      display: block;
+      border: 0;
+      border-radius: 15px;
+    }
+}

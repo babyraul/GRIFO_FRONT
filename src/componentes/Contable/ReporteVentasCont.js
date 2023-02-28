@@ -138,6 +138,7 @@ export default class ReporteVentasCont extends React.Component {
 
                     <table id="tabla-ventas" hidden={true}
                         data-cols-width="14,14,14,15,15,15,16,16,16,20,20,20,20,20,20,20,20,20,15,15,15,20">
+                        <tbody>
                         <tr>
                             <td data-f-bold={true}>FORMATO 14.1: REGISTRO DE VENTA E INGRESOS</td>
                         </tr>
@@ -242,7 +243,7 @@ export default class ReporteVentasCont extends React.Component {
                                 NÚMERO
                             </td>
                         </tr>
-
+                        </tbody>        
                         {data.ventas.map((v, i) =>
                             <tr key={`row_data_${i}`}>
                                 <td>

@@ -438,12 +438,12 @@ const RegistrosVentasUI = props => {
 
                                         return (
                                             <>
-                                                <div class="dropdown drop-resp">
-                                                    <button class="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
+                                                <div className="dropdown drop-resp">
+                                                    <button className="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
                                                         
                                                     </button>
-                                                    <div class="dropdown-menu">
-                                                        <a class="dropdown-item" href="#">
+                                                    <div className="dropdown-menu">
+                                                        <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (
                                                                 <button
                                                                     className="btn btn-primary fas fa-file-import"
@@ -456,9 +456,9 @@ const RegistrosVentasUI = props => {
                                                                 </button>
                                                             )}
                                                         </a>
-                                                        <a class="dropdown-item" href="#">
-                                                            <a
-                                                                className="btn btn-outline-success fas fa-download ml-1 "
+                                                        <a className="dropdown-item" href="#">
+                                                            <button
+                                                                className="btn btn-outline-success fas fa-download"
                                                                 target="blank"
                                                                 href={xml}
                                                                 title={`Descargar XML`}
@@ -467,44 +467,44 @@ const RegistrosVentasUI = props => {
                                                                     doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
                                                                 }}
                                                             >
-                                                            </a>
+                                                            </button>
                                                         </a>
-                                                        <a class="dropdown-item" href="#">
-                                                            <a
-                                                                className="btn btn-outline-success fas fa-file-archive ml-1"
+                                                        <a className="dropdown-item" href="#">
+                                                            <button
+                                                                className="btn btn-outline-success fas fa-file-archive ancho-boton"
                                                                 target="blank"
                                                                 href={cdrZip}
                                                                 title="Descargar CDR"
                                                             >
-                                                            </a>
+                                                            </button>
                                                         </a>
-                                                        <a class="dropdown-item" href="#">
+                                                        <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (isActiveTurn ? (
                                                                 <button
-                                                                    className="btn btn-outline-dark far fa-minus-square ml-1"
+                                                                    className="btn btn-outline-dark far fa-minus-square ancho-boton"
                                                                     disabled={f.original.regresoStock || resEnvioSunat.ok}
                                                                     onClick={e => props.onRegresarStock(f.original)}
                                                                 >
                                                                 </button>
                                                             ) : null)}
                                                         </a>
-                                                        <a class="dropdown-item" href="#">
+                                                        <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (
                                                                 <button
-                                                                    className="btn btn-outline-danger fas fa-file-pdf ml-1"
+                                                                    className="btn btn-outline-danger fas fa-file-pdf ancho-boton"
                                                                     title="Imprimir PDF"
                                                                     onClick={e => {
-                                                                        props.onDownloadPdf(f.original.IdRegistroVenta, true)
+                                                                        props.onDownloadPdf(f.original.IdRegistroVenta, false)
                                                                     }}
                                                                 >
                                                                 </button>
                                                                 
                                                             )}
                                                         </a>
-                                                        <a class="dropdown-item" href="#">
+                                                        <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (
                                                                 <button
-                                                                    className="btn btn-info fas fa-envelope-open-text ml-1"
+                                                                    className="btn btn-info fas fa-envelope-open-text"
                                                                     disabled={f.original.EstadoCE === "Anulado" && "true"}
                                                                     title="Enviar Correo"
                                                                     onClick={
@@ -516,10 +516,10 @@ const RegistrosVentasUI = props => {
                                                                 </button>
                                                             )}
                                                         </a>
-                                                        <a class="dropdown-item" href="#">
+                                                        {/* <a className="dropdown-item" href="#">
                                                             {
-                                                                resAnulacionSunat.xmlFirmado ? (<a
-                                                                    className="btn btn-outline-info fas fa-file-archive ml-1"
+                                                                resAnulacionSunat.xmlFirmado ? (<button
+                                                                    className="btn btn-outline-info fas fa-file-archive"
                                                                     target="blank"
                                                                     href={resAnulacionSunat.xmlFirmado}
                                                                     title="XML Baja"
@@ -528,13 +528,13 @@ const RegistrosVentasUI = props => {
                                                                         doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
                                                                     }}
                                                                 >
-                                                                </a>) : null
+                                                                </button>) : null
                                                             }
-                                                        </a>
-                                                        <a class="dropdown-item" href="#">
+                                                        </a> */}
+                                                        <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (isActiveTurn ?
                                                                 <button
-                                                                    className="btn btn-danger fas fa-folder-minus ml-1"
+                                                                    className="btn btn-danger fas fa-folder-minus"
                                                                     title="Anular Comprobante"
                                                                     disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
                                                                     hidden={f.original.EstadoCE !== "Aceptado"}
