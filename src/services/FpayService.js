@@ -1,33 +1,25 @@
 import {cfetch} from "../helpers/wrappers";
 import {decimalAdjust} from "../Global";
-import {Productos} from "contatrib-utils";
 import FpayQR from "../pages/RegistroVentas/images/qr_fpay.png"
-import {notificarError, notificarMsg} from "../componentes/Almacenes/AlmacenNotify";
 import swal from "sweetalert";
-import moment from "moment";
-
-const CLIENT_ID = "889800381663683325069";
-const CLIENT_SECRET = "NRoltApb0rdN7uukEQIVSWx9tmq3zNa72aJreUz6f8az";
-//
-// const baseConfiguration = {
-//     headers: {
-//         "Content-Type": "application/json",
-//         "fp-flow-country": "pe",
-//     },
-// }
 
 
 export default class FpayService {
+    constructor() {
+        this.clientId = ""
+        this.clientSecret = ""
+        this.link = ""
+        this.logFpay = this.getUserFpay()
+    }
+
     async authToken() {
-        const userFpay = await this.getUserFpay()
-        const {Client_id,Client_secret} = userFpay.user
         const configuration = {
             headers: {
                 "Content-Type": "application/json",
                 "fp-flow-country": "pe",
-                "Authorization": `Basic ${Client_id}:${Client_secret}`,
+                "Authorization": `Basic ${this.clientId}:${this.clientSecret}`,
             },
-            url: `https://psp-qa.fpayapp.com/sso/oauth2/v2/token`,
+            url: `${this.link}/sso/oauth2/v2/token`,
             body: JSON.stringify({grant_type: "client_credentials"}),
             method: "POST"
         }
@@ -39,7 +31,10 @@ export default class FpayService {
         try {
             const response = await fetch(`/api/puntosVenta/fpay/user`);
             const usuario = await response.json();
-            return usuario;
+            const {Client_id,Client_secret, Link} = usuario.user
+            this.clientId = Client_id
+            this.clientSecret = Client_secret
+            this.link = Link
         } catch (error) {
             console.log({error})
         }
@@ -50,7 +45,7 @@ export default class FpayService {
             headers: {
                 "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
             },
-            url: `https://psp-qa.fpayapp.com/checkout/payments`,
+            url: `${this.link}/checkout/payments`,
             body: JSON.stringify(this.payBodyBuilder(detail)),
             method: "POST"
         }
@@ -101,7 +96,7 @@ export default class FpayService {
             headers: {
                 "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
             },
-            url: "https://psp-qa.fpayapp.com/checkout/payments",
+            url: `${this.link}/checkout/payments`,
             body: JSON.stringify(this.reversedBodyBuilder(merchantId)),
             method: "PUT"
         }

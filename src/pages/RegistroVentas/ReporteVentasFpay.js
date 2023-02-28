@@ -71,6 +71,7 @@ class ReporteVentasFpay extends Component {
     }
 
     async componentWillMount() {
+        const log = await  this.fpayService.getUserFpay()
         const response = await this.fpayService.authToken()
         this.setState({tokenFpay: response})
     }

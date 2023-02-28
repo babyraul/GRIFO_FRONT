@@ -117,6 +117,7 @@ export class ModalFpay extends React.Component {
     }
 
     async componentWillMount() {
+        const log = await  this.fpayService.getUserFpay()
         const response = await this.fpayService.authToken()
         this.setState({token: response})
         if(this.state.infoFpay !== {}){
