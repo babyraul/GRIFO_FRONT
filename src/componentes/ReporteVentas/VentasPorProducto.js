@@ -407,45 +407,8 @@ class VentasPorProducto extends React.Component {
                             onClick={this.props.history.goBack}
                             className=""
                         />
-{/* 
-                        <div className="ProcesarBotones">
-
-                            <BotonPDF
-                                className="ml-2 mr-2"
-                                title="Guardar PDF"
-                                onClick={() => this.handleSavePDF()}
-                                style={{ display: `${this.state.displayButton}` }}
-                            />
-
-                            <ExcelFile
-                                element={
-                                    <BotonExcel
-                                        type="button"
-                                        title="Guardar Excel"
-                                        style={{ display: `${this.state.displayButton}` }} />
-                                }
-                                filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
-                            >
-                                <ExcelSheet
-                                    dataSet={dataExport}
-                                    name="kardexFile"
-                                >
-                                </ExcelSheet>
-                            </ExcelFile>
-
-                            <BotonLetras
-                                className=""
-                                type="button"
-                                disabled={this.state.load}
-                                onClick={() => this.GetVentas()}
-                            >
-                                Cargar
-                            </BotonLetras>
-                        </div> */}
 
                     </div>
-
-                    
 
                     <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
                             <span className="align-self-center letra-fecha-fpay">Desde: </span>

@@ -42,6 +42,12 @@ export const BotonGuardarLetras = botonGenerator(
                                                   "Guardar"
                                                 );
 
+export const BotonCrearLetras = botonGenerator(
+                                                  "boton__verdeClaro--letras",
+                                                  (<span>Crear</span>),
+                                                  "Crear"
+                                                );                                                
+
 export const BotonLetras = botonGenerator("boton__verdeClaro--letras");
 
 export const BotonLetrasVerdeOscuro = botonGenerator("boton__verdeOscuro--letras");
