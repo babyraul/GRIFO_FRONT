@@ -440,7 +440,10 @@
 }
 /*React Table fin*/
 
-
+/*botones*/
+.ancho-boton{
+    width: 42px !important;
+}
 
 /* Reporte Ventas de Fpay vista responsive*/
 
