@@ -137,7 +137,7 @@ export default class FpayService {
                 })
             } else {
                 swal({
-                    title: 'Anulación Exitosa ',
+                    title: 'Anulación Exitosa',
                     text: "",
                     icon: 'success'
                 })
