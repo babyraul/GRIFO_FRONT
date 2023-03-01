@@ -126,24 +126,27 @@ export const handleSavePDF = async (data) => {
         data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema;
 
 
-    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " + infoPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
-    TipoMontoNumberSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? (data.MontoFinalEfectivoSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
+    TipoMontoNumberSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalEfectivoSistema) : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
-
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? (data.MontoFinalTarjetaVisaSistema) : ''}`);
-
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? (data.MontoFinalTarjetaAmericanSistema) : ''}`);
-
-    TipoMontoTextoSection.write(`${data.MontoFinalFpaySistema !== 0 ? "Fpay                   " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalFpaySistema !== 0 ? (data.MontoFinalFpaySistema) : ''}`);
+    // TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + infoPdf[0][0][0].Simbolo : ''}`);
+    // TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
 
 
-    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  " + infoPdf[0][0][0].Simbolo : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? (data.MontoFinalOtraTarjetaSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalTarjetaVisaSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalTarjetaAmericanSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalFpaySistema !== 0 ? "Fpay                   "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalFpaySistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalFpaySistema) : ''}`);
+
+
+    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalOtraTarjetaSistema) : ''}`);
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
@@ -187,20 +190,23 @@ export const handleSavePDF = async (data) => {
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
         data.MontoFinalOtraTarjetaSistema;
 
-    tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
-    tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
+    // tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
+    // tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
+    tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           "  : ''}`);
+    tipoVentaNumberSection.write(`${ventasContado !== 0 ? infoPdf[0][0][0].Simbolo + (decimalAdjust('floor', ventasContado, -2)) : ''}`);
 
 
-    tipoVentaTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             " + infoPdf[0][0][0].Simbolo : ''}`);
-    tipoVentaNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? (decimalAdjust('floor', data.MontoFinalCreditoSistema, -2)) : ''}`);
+
+    tipoVentaTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             "  : ''}`);
+    tipoVentaNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? infoPdf[0][0][0].Simbolo + (decimalAdjust('floor', data.MontoFinalCreditoSistema, -2)) : ''}`);
 
     tipoVentaTextoSection.write(` `);
     tipoVentaNumberSection.write(` `);
 
 
     const _total = data.MontoFinalCreditoSistema + ventasContado
-    tipoVentaTextoSection.write(`${_total !== 0 ? "TOTAL VENTAS          " + infoPdf[0][0][0].Simbolo : ''}`);
-    tipoVentaNumberSection.write(`${_total !== 0 ? (decimalAdjust('floor', _total, -2)) : ''}`);
+    tipoVentaTextoSection.write(`${_total !== 0 ? "TOTAL VENTAS          "   : ''}`);
+    tipoVentaNumberSection.write(`${_total !== 0 ? infoPdf[0][0][0].Simbolo + (decimalAdjust('floor', _total, -2)) : ''}`);
 
 
     const TotalStyle = new Style(8, "normal", 1);

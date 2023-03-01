@@ -125,7 +125,9 @@ export default class FpayService {
                 })
             } else {
                 swal({
-                    title: `Anulación de Comprobante Exitosa...! `, text: ``, icon: 'success'
+                    title: 'Anulación Exitosa',
+                    text: "",
+                    icon: 'success'
                 })
             }
         })
