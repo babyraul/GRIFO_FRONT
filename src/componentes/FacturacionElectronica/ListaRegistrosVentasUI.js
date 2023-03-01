@@ -469,7 +469,7 @@ const RegistrosVentasUI = props => {
                                                             >
                                                             </button>
                                                         </a>
-                                                        <a className="dropdown-item" href="#">
+                                                        {/* <a className="dropdown-item" href="#">
                                                             <button
                                                                 className="btn btn-outline-success fas fa-file-archive ancho-boton"
                                                                 target="blank"
@@ -477,7 +477,15 @@ const RegistrosVentasUI = props => {
                                                                 title="Descargar CDR"
                                                             >
                                                             </button>
-                                                        </a>
+                                                        </a> */}
+                                                        {cdrZip ? (
+                                                            <a
+                                                                className="btn btn-outline-success fas fa-file-archive ml-4 ancho-boton"
+                                                                target="blank"
+                                                                href={cdrZip}
+                                                                title="Descargar CDR"
+                                                            />
+                                                        ) : null}
                                                         <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (isActiveTurn ? (
                                                                 <button

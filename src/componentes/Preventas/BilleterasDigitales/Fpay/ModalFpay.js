@@ -354,14 +354,24 @@ export class ModalFpay extends React.Component {
                                     className="billetera-procesa-button">AGREGAR PAGO
                                 </button>
                             </div> */}
-                            <div className=" justify-content-end flex-column w-100 ">
-                                <button
-                                    className="cancelar-button"
-                                    onClick={this.cerrarBoton}
-                                    disabled={!this.state.deshabilitarProcesarPago}
-                                >CANCELAR
-                                </button>
-                            </div>
+                        {(() => {
+                            if (this.state.status == "paid") {
+                                return(
+                                    <div></div>
+                                )
+                            }else {  
+                                return(
+                                    <div className=" justify-content-end flex-column w-100 ">
+                                    <button
+                                        className="cancelar-button"
+                                        onClick={this.cerrarBoton}
+                                        disabled={!this.state.deshabilitarProcesarPago}
+                                    >CANCELAR
+                                    </button>
+                                </div>
+                                )
+                            }
+                        })()}
                         </div>
                     </div>
                 </div>
