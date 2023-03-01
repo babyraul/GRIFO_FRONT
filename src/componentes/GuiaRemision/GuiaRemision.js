@@ -7,7 +7,7 @@ import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
 import "react-moment";
 import moment from "moment";
-import {BotonGuardarLetras, BotonAdd, BotonCancelar, BotonAddDoc} from "../Plantillas/Botones";
+import {BotonCrearLetras, BotonAdd, BotonCancelar, BotonAddDoc} from "../Plantillas/Botones";
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
@@ -930,7 +930,6 @@ class GuiaRemision extends React.Component {
                          >
                             <div className="row AlmacenBoton pb-3 d-flex justify-content-end">
                                 <div className='add-pad pt-3'>Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>
-                                <div className='add-pad'><BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} /></div>
                             </div>
                             <div className="seccion-sucursal-m-2">
                                 <b className=" ">Ruc</b>
@@ -1400,7 +1399,7 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
                             <div className="AlmacenBoton">
-                                <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} />
+                                <BotonCrearLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} />
                             </div>
                         </div>
                     </form>

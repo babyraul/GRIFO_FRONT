@@ -6,7 +6,7 @@ import Notify from '../Notify';
 import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
 import "react-moment";
-import {BotonGuardarLetras, BotonCancelar} from "../Plantillas/Botones";
+import {BotonCrearLetras, BotonCancelar} from "../Plantillas/Botones";
 import PageLoading from '../PageLoading';
 
 class GuiaRemisionEdit extends React.Component {
@@ -1013,7 +1013,7 @@ class GuiaRemisionEdit extends React.Component {
                     <div className="almacenForm">
                         <div className="AlmacenBoton">
                             Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
-                            <BotonGuardarLetras className="ml-3" type="submit" onClick={this.editGuiaRemision}/>
+                            <BotonCrearLetras className="ml-3" type="submit" onClick={this.editGuiaRemision}/>
                         </div>
                         {/*  */}
                         {/* Ruc y Razon Social */}
