@@ -1200,6 +1200,28 @@ class ReporteVentasFpay extends Component {
 
                     {Reporte ? (
                         <div className="container mt-5">
+                            
+
+                            {OpcionFiltro === "Sucursal" && (
+                                <>
+                                    <div className="seccion-sucursal-m">
+                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
+                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                            <SelectSearch
+                                                name="IdSucursal"
+                                                value={this.state.IdSucursal}
+                                                onChange={this.handleSelectSucursal}
+                                                options={this.listSucursales(this.state.listaSucursales)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                                required
+                                            /> :
+                                            <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
+                                    </div>
+
+                                </>
+                            )}
+
                             {Reporte.length > 0 && (
                                 <>
                                     <div className="justify-content-between seccion-sucursal-m no-marg">
@@ -1222,9 +1244,19 @@ class ReporteVentasFpay extends Component {
                                             </h4>
                                         </div>
 
-                                        {!this.state.isLoading &&
-                                            <div className="align-self-center mb-2 seccion-btn-generar">
+                                        
+                                    </div>
+                                </>
+                            )}                
+
+
+                            <div className="seccion-btn-generar">
+                            {Reporte.length > 0 && (
+                                <>
+                                    {!this.state.isLoading &&
+                                            <div className="align-self-center mr-2 seccion-btn-generar">
                                                 <button
+                                                    style={{height: "49px"}}
                                                     className="boton__Rojo"
                                                     onClick={() => this.handleSavePDF(Reporte)}
                                                     title="Descarga reporte mensual de Ventas en PDF"
@@ -1248,32 +1280,8 @@ class ReporteVentasFpay extends Component {
                                                     />
                                                 </ExcelFile>
                                             </div>}
-                                    </div>
                                 </>
-                            )}
-
-                            {OpcionFiltro === "Sucursal" && (
-                                <>
-                                    <div className="seccion-sucursal-m">
-                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
-                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
-                                            <SelectSearch
-                                                name="IdSucursal"
-                                                value={this.state.IdSucursal}
-                                                onChange={this.handleSelectSucursal}
-                                                options={this.listSucursales(this.state.listaSucursales)}
-                                                className="select-search-box"
-                                                placeholder="Selecciona"
-                                                required
-                                            /> :
-                                            <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
-                                    </div>
-
-                                </>
-                            )}
-
-
-                            <div className="seccion-btn-generar">
+                            )}   
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
                                         className="btn btn-outline-primary btn-generar">
                                     Generar
