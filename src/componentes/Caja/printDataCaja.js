@@ -480,8 +480,8 @@ export const handleSavePDF = async (data) => {
 
     
     compMovFpaySection.write(`${"Fpay Aceptados".padEnd(40, " ")}${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00").padStart(10, " ")}S/`);
-    compMovFpaySection.write(`${"Fpay Rechazado".padEnd(40, " ")}${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00").padStart(9, " ")}S/`);
-    compMovFpaySection.write(`${"Fpay Anulado".padEnd(42, " ")}${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00").padStart(10, " ")}S/`);
+    compMovFpaySection.write(`${"Fpay Anulado".padEnd(40, " ")}${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00").padStart(9, " ")}S/`);
+    compMovFpaySection.write(`${"Fpay Rechazado".padEnd(42, " ")}${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00").padStart(10, " ")}S/`);
 
 
     window.open(doc.output("bloburl"), "_blank");

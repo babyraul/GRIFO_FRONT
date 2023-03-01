@@ -1003,7 +1003,7 @@ class ReporteVentasFpay extends Component {
 
     async anularVenta(props) {
         const {original} = props
-        const res = await this.anularVentaCaja(original)
+        // const res = await this.anularVentaCaja(original)
         const resp = await this.anularVentaFpay(original)
         let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
         let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
@@ -1013,9 +1013,10 @@ class ReporteVentasFpay extends Component {
 
     async anularVentaFpay(data) {
         try {
+            console.log({data})
             let isOK = await swal({
                 title: 'Cuidado...! ',
-                text: `Desea Anular el Comprobante: ` + data.NumeroComprobante,
+                text: `Desea anular la operación, ID:` + data.IdRegistroVentasFpay,
                 icon: 'error',
                 buttons: [
                     'No',
