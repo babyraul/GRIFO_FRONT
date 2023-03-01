@@ -456,7 +456,7 @@ const RegistrosVentasUI = props => {
                                                                 </button>
                                                             )}
                                                         </a>
-                                                        <a className="dropdown-item" href="#">
+                                                        {/* <a className="dropdown-item" href="#">
                                                             <button
                                                                 className="btn btn-outline-success fas fa-download"
                                                                 target="blank"
@@ -468,7 +468,21 @@ const RegistrosVentasUI = props => {
                                                                 }}
                                                             >
                                                             </button>
-                                                        </a>
+                                                        </a> */}
+                                                        {xml ? (
+                                                            <div className="mb-1">
+                                                            <a
+                                                                className="btn btn-outline-success fas fa-download ml-4 ancho-boton"
+                                                                target="blank"
+                                                                href={xml}
+                                                                title={`Descargar XML`}
+                                                                onClick={e => {
+                                                                    e.preventDefault();
+                                                                    doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
+                                                                }}
+                                                            />
+                                                            </div>
+                                                        ) : null}
                                                         {/* <a className="dropdown-item" href="#">
                                                             <button
                                                                 className="btn btn-outline-success fas fa-file-archive ancho-boton"
