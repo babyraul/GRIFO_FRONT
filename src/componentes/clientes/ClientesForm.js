@@ -51,8 +51,8 @@ class ClientesForm extends React.Component {
                     <div className="tab-pane fade show active p-3" id="pills-home" role="tabpanel"
                          aria-labelledby="pills-home-tab">
                         <div className="form-group row">
-                            <div className="col-3">
-                                <label>Tipo de Cliente</label>
+                            <div className="col-12 mb-2">
+                                <label><strong>Tipo de Cliente</strong></label>
                                 <select onChange={this.props.onChange} className="form-control" name="IdTipoCliente"
                                         value={this.props.formValues.IdTipoCliente}
                                     // disabled={this.props.accion === "Actualizar Cliente" ? true : false}
@@ -62,8 +62,8 @@ class ClientesForm extends React.Component {
                                     <option value="2">Extranjero</option>
                                 </select>
                             </div>
-                            <div className="col-3">
-                                <label>Tipo Persona</label>
+                            <div className="col-12 mb-2">
+                                <label><strong>Tipo Persona</strong></label>
                                 <select onChange={this.props.onChange} className="form-control" name="IdTipoPersona"
                                         value={this.props.formValues.IdTipoPersona}
                                     // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
@@ -75,8 +75,8 @@ class ClientesForm extends React.Component {
                                     <option value="3">No Domiciliado</option>}
                                 </select>
                             </div>
-                            <div className="col-3">
-                                <label>Tipo Documento</label>
+                            <div className="col-12 mb-2">
+                                <label><strong>Tipo Documento</strong></label>
                                 <select onChange={(e) => {
                                     this.evaluateShowApiUrls(e);
                                     this.props.onChange(e);
@@ -94,8 +94,8 @@ class ClientesForm extends React.Component {
                                     <option value="4">Carnet de Extranjería</option>}
                                 </select>
                             </div>
-                            <div className="col-3">
-                                <label> Nro Documento</label>
+                            <div className="col-12 mb-2">
+                                <label><strong>Nro Documento</strong></label>
                                 <div className="input-group mb-3">
                                     <input autoFocus onChange={this.props.onChange}
                                            className="form-control input__linea" type="text" name="NroTipoDocumento"
@@ -166,9 +166,9 @@ class ClientesForm extends React.Component {
                                     </div>
                                 </div>
                                 :
-                                <div className="row m-1">
-                                    <div className="form-group mr-2">
-                                        <label>Apellido Paterno</label>
+                                <div className="row mt-1">
+                                    <div className="form-group col-12">
+                                        <label><strong>Apellido Paterno</strong></label>
                                         <input onChange={this.props.onChange}
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="ApellidoPaterno"
@@ -176,8 +176,8 @@ class ClientesForm extends React.Component {
                                             // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
-                                    <div className="form-group mr-2">
-                                        <label>Apellido Materno</label>
+                                    <div className="form-group col-12">
+                                        <label><strong>Apellido Materno</strong></label>
                                         <input onChange={this.props.onChange}
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="ApellidoMaterno"
@@ -185,8 +185,8 @@ class ClientesForm extends React.Component {
                                             // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
-                                    <div className="form-group mr-2">
-                                        <label>Primer Nombre</label>
+                                    <div className="form-group col-12">
+                                        <label><strong>Primer Nombre</strong></label>
                                         <input onChange={this.props.onChange}
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="PrimerNombre"
@@ -194,8 +194,8 @@ class ClientesForm extends React.Component {
                                             // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
                                         />
                                     </div>
-                                    <div className="form-group mr-2">
-                                        <label>Segundo Nombre</label>
+                                    <div className="form-group col-12">
+                                        <label><strong>Segundo Nombre</strong></label>
                                         <input onChange={this.props.onChange}
                                                className="form-control text-uppercase input__linea" type="text"
                                                name="SegundoNombre"
@@ -213,77 +213,83 @@ class ClientesForm extends React.Component {
                     <div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel"
                          aria-labelledby="pills-ubigeo-tab">
                         <div className="form-group">
-                            <label>Región</label>
-                            <select onChange={this.props.onChangeRegion}
-                                    className="form-control custom-select col-3 m-2" name="Region"
+                            <div className='col-12 no-pad mb-2'>
+                                <label><strong>Región</strong></label>
+                                <select onChange={this.props.onChangeRegion}
+                                    className="form-control custom-select col-12" name="Region"
                                     value={this.props.formValues.Region}>
-                                <option value={null}>selecccione región</option>
-                                {
-                                    this.props.datareg.map((item) => {
-                                        return <option key={item.IdUbigeo}
-                                                       value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                    })
-                                }
-                            </select>
-                            <label>Provincia</label>
-                            <select onChange={this.props.onChangeProvincia}
-                                    className="form-control custom-select col-3 m-2" name="Provincia"
+                                    <option value={null}>selecccione región</option>
+                                    {
+                                        this.props.datareg.map((item) => {
+                                            return <option key={item.IdUbigeo}
+                                                value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                        })
+                                    }
+                                </select>
+                            </div>
+                            <div className='col-12 no-pad mb-2'>
+                                <label><strong>Provincia</strong></label>
+                                <select onChange={this.props.onChangeProvincia}
+                                    className="form-control custom-select col-12" name="Provincia"
                                     value={this.props.formValues.Provincia}>
-                                <option value={null}>selecccione provincia</option>
-                                {
-                                    this.props.dataprov.map((item) => {
-                                        return <option key={item.IdUbigeo}
-                                                       value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                    })
-                                }
-                            </select>
-                            <label>Distrito</label>
-                            <select onChange={this.props.onChangeDistrito}
-                                    className="form-control custom-select col-3 m-2" name="Distrito"
+                                    <option value={null}>selecccione provincia</option>
+                                    {
+                                        this.props.dataprov.map((item) => {
+                                            return <option key={item.IdUbigeo}
+                                                value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                        })
+                                    }
+                                </select>
+                            </div>
+                            <div className='col-12 no-pad mb-2'>
+                                <label><strong>Distrito</strong></label>
+                                <select onChange={this.props.onChangeDistrito}
+                                    className="form-control custom-select col-12" name="Distrito"
                                     value={this.props.formValues.Distrito}>
-                                <option value={null}>selecccione distrito</option>
-                                {
-                                    this.props.datadist.map((item) => {
-                                        return <option key={item.IdUbigeo}
-                                                       value={item.CodDistrito}> {item.NombreUbigeo} </option>
-                                    })
-                                }
-                            </select>
+                                    <option value={null}>selecccione distrito</option>
+                                    {
+                                        this.props.datadist.map((item) => {
+                                            return <option key={item.IdUbigeo}
+                                                value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                        })
+                                    }
+                                </select>
+                            </div>
                         </div>
                         <div className="form-group row">
                             <div className="col-12">
-                                <label>Dirección</label>
+                                <label><strong>Dirección</strong></label>
                                 <textarea onChange={this.props.onChange}
                                           className="form-control text-uppercase input__linea" type="text"
                                           name="Direccion"
                                           value={this.props.formValues.Direccion}/>
                             </div>
-                        </div>
+                        
 
-                        <div className="form-group row">
-                            <div className="col-3">
-                                <label>Telefono</label>
+                        
+                            <div className="col-12">
+                                <label><strong>Teléfono</strong></label>
                                 <input onChange={this.props.onChange} className="form-control input__linea" type="text"
                                        name="Telefono"
                                        value={this.props.formValues.Telefono}/>
                             </div>
-                            <div className="col-3">
-                                <label>Celular</label>
+                            <div className="col-12">
+                                <label><strong>Celular</strong></label>
                                 <input onChange={this.props.onChange} className="form-control input__linea" type="text"
                                        name="Celular"
                                        value={this.props.formValues.Celular}/>
                             </div>
-                            <div className="col-6">
-                                <label>Correo Electrónico</label>
+                            <div className="col-12">
+                                <label><strong>Correo Electrónico</strong></label>
 
                                 <input onChange={this.props.onChange} className="form-control input__linea" type="text"
                                        name="CorreoElectronico" placeholder="nombre@ejemplo.com"
                                        value={this.props.formValues.CorreoElectronico}/>
                             </div>
-                        </div>
-                        <div className="form-group row">
+                        
+                        
                             <div className="col-12">
-                                <label>Persona Contacto</label>
+                                <label><strong>Persona Contacto</strong></label>
                                 <input onChange={this.props.onChange}
                                        className="form-control text-uppercase input__linea" type="text"
                                        name="PersonaContacto"
@@ -416,7 +422,7 @@ class ClientesForm extends React.Component {
                 </div>
                 <div className="form-row justify-content-center" align="center">
                     <BotonCancelarSinLetras type="button" onClick={this.props.onClose}
-                                            className="mr-2">Cancelar</BotonCancelarSinLetras>
+                                            className="mr-2 mb-3">Cancelar</BotonCancelarSinLetras>
                     <BotonLetras type="submit" onClick={this.props.onSubmit}>{this.props.accion}</BotonLetras>
                     {this.props.respuestaInsert == 'Duplicado' && <p className="text-danger">Cliente Duplicado !!!</p>}
                 </div>
