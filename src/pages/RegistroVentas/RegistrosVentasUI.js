@@ -415,24 +415,24 @@ const RegistrosVentasUI = props => {
                                                     {<i class="fas fa-money-check"></i>}
                                                 </button>
 
-                                                {/* <button
-                          className="btn btn-outline-success"
-                          onClick={props.handleEnviarVenta(
-                            f.original.IdRegistroVenta
-                          )}
-                        >
-                          {<i class="fas fa-file-import"></i>}
-                        </button> */}
+                                                {/*<button*/}
+                                                {/*    className="btn btn-outline-success"*/}
+                                                {/*    onClick={props.handleEnviarVenta(*/}
+                                                {/*        f.original.IdRegistroVenta*/}
+                                                {/*    )}*/}
+                                                {/*>*/}
+                                                {/*    {<i class="fas fa-file-import"></i>}*/}
+                                                {/*</button>*/}
 
-                                                {/* <button
-                            IdRegistroVenta={f.value}
-                            value={f.original.IdRegistroVenta}
-                            type="button"
-                            className="btn btn-outline-danger ml-3"
-                          //   onClick={props.handleAnularVenta(f.original.IdRegistroVenta)}
-                          >
-                            {<i className="fas fa-trash-alt"></i>}
-                          </button> */}
+                                                {/*<button*/}
+                                                {/*    IdRegistroVenta={f.value}*/}
+                                                {/*    value={f.original.IdRegistroVenta}*/}
+                                                {/*    type="button"*/}
+                                                {/*    className="btn btn-outline-danger ml-3"*/}
+                                                {/*    onClick={props.handleAnularVenta(f.original.IdRegistroVenta)}*/}
+                                                {/*>*/}
+                                                {/*    {<i className="fas fa-trash-alt"></i>}*/}
+                                                {/*</button>*/}
                                             </div>
                                         );
                                     }
