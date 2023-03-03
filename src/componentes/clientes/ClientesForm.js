@@ -108,7 +108,7 @@ class ClientesForm extends React.Component {
                                             <button type="submit" className="btn btn-outline-secondary"
                                                     onClick={this.props.onSubmitDNI}
                                                 // disabled={this.props.accion === 'Actualizar Cliente' ? true : false}
-                                            >DNI</button>
+                                            >Buscar</button>
                                         }
                                         {
                                             this.props.formValues.IdTipoDocumento == "6" &&
