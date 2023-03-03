@@ -193,7 +193,6 @@ export class ModalFpay extends React.Component {
             return setTimeout(() => {
                 this.cerrarModal()
             }, 5000)
-            return
         }
 
         if (this.state.status == "rejected") {

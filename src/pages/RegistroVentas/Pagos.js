@@ -985,7 +985,7 @@ class Pagos extends Component {
 
     }
 
-    onAgregarPagoFpay(data) {
+    async onAgregarPagoFpay(data) {
         // Todo: fragmento
         let IdTipoPago = FPAY;
         let pagoEfectivoUnico = this.state.PagoEfectivoUnico
@@ -1012,11 +1012,8 @@ class Pagos extends Component {
                 ...this.state.Pagos, pagoActual,
             ],
         });
-        this.setState({
-            ifActiveFpay: true,
-        });
         const {branchInfo} = data
-        this.addNewInvoiceFpayCount(branchInfo.IdCaja)
+        const resp = await this.addNewInvoiceFpayCount(branchInfo.IdCaja)
     }
 
     render() {
