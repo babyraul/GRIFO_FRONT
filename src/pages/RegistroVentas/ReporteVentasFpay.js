@@ -1203,7 +1203,30 @@ class ReporteVentasFpay extends Component {
 
                     {Reporte ? (
                         <div className="container mt-5">
-                            {Reporte.length > 0 && (
+                            
+
+                            {OpcionFiltro === "Sucursal" && (
+                                <>
+                                    <div className="seccion-sucursal-m">
+                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
+                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                            <SelectSearch
+                                                name="IdSucursal"
+                                                value={this.state.IdSucursal}
+                                                onChange={this.handleSelectSucursal}
+                                                options={this.listSucursales(this.state.listaSucursales)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                                required
+                                            /> :
+                                            <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
+                                    </div>
+
+                                </>
+                            )}
+
+
+                        {Reporte.length > 0 && (
                                 <>
                                     <div className="justify-content-between seccion-sucursal-m no-marg">
                                         <div className="row mb-2 justify-content-center">
@@ -1229,7 +1252,7 @@ class ReporteVentasFpay extends Component {
                                             {/*</h4>*/}
                                         </div>
 
-                                        {!this.state.isLoading &&
+                                        {/* {!this.state.isLoading &&
                                             <div className="align-self-center mb-2 seccion-btn-generar">
                                                 <button
                                                     className="boton__Rojo"
@@ -1254,33 +1277,43 @@ class ReporteVentasFpay extends Component {
                                                         name="Ventas"
                                                     />
                                                 </ExcelFile>
-                                            </div>}
+                                            </div>} */}
                                     </div>
                                 </>
-                            )}
-
-                            {OpcionFiltro === "Sucursal" && (
-                                <>
-                                    <div className="seccion-sucursal-m">
-                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
-                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
-                                            <SelectSearch
-                                                name="IdSucursal"
-                                                value={this.state.IdSucursal}
-                                                onChange={this.handleSelectSucursal}
-                                                options={this.listSucursales(this.state.listaSucursales)}
-                                                className="select-search-box"
-                                                placeholder="Selecciona"
-                                                required
-                                            /> :
-                                            <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
-                                    </div>
-
-                                </>
-                            )}
-
+                            )}                    
 
                             <div className="seccion-btn-generar">
+                                {Reporte.length > 0 && (
+                                    <>
+                                        {!this.state.isLoading &&
+                                            <div className="align-self-center seccion-btn-generar">
+                                                <button
+                                                    className="boton__Rojo"
+                                                    style={{height : "49px"}}
+                                                    onClick={() => this.handleSavePDF(Reporte)}
+                                                    title="Descarga reporte mensual de Ventas en PDF"
+                                                >
+                                                    <i className="fas fa-file-pdf"/>
+                                                </button>
+                                                <ExcelFile
+                                                    element={
+                                                        <button
+                                                            className="boton__verdeOscuro ml-2 mr-2"
+                                                            title="Descarga reporte de Ventas en EXCEL"
+                                                        >
+                                                            <i className="fas fa-file-excel"/>
+                                                        </button>
+                                                    }
+                                                    filename="ReporteVentas"
+                                                >
+                                                    <ExcelSheet
+                                                        dataSet={dataExport}
+                                                        name="Ventas"
+                                                    />
+                                                </ExcelFile>
+                                            </div>}
+                                    </>
+                                )} 
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
                                         className="btn btn-outline-primary btn-generar">
                                     Generar
