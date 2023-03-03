@@ -1342,64 +1342,31 @@ class ReporteVentasFpay extends Component {
                                     columns={[
                                         {
                                             Header: "Acción",
-                                            width: 120,
-                                            id: "tipoPagos",
-                                                     accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
-                                                     filterMethod: (filter, rows) =>
-                                                         matchSorter(rows, filter.value, {
-                                                             keys: ["tipoPagos"]
-                                                         }),
-                                                     filterAll: true,
-                                                     getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    },
-                                            Cell: props => {
-                                                return (
-                                                    
-                                                    <div>
-                                                        
-                                                            
-                                                {/* {
-                                                     id: "tipoPagos",
-                                                     accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
-                                                     filterMethod: (filter, rows) =>
-                                                         matchSorter(rows, filter.value, {
-                                                             keys: ["tipoPagos"]
-                                                         }),
-                                                     filterAll: true,
-                                                     getProps: (state, rowInfo, column) => {
-                                                         return {
-                                                             style: {
-                                                                 background:
-                                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                         ? "#ffcccc"
-                                                                         : null
-                                                             }
-                                                         };
-                                                     }
-                                                 },             */}
-                                                        
-
-                                                        <button
-                                                            className="btn btn-danger fas fa-folder-minus ml-1"
-                                                            title="Anular Venta/ Devolución"
-                                                            // disabled={props.original.Estado === "ANULADO"}
-                                                            hidden={!(props.original.Estado === "PAGADO")}
-                                                            onClick={e => {
-                                                                e.preventDefault()
-                                                                this.anularVenta(props)
-                                                            }}
-                                                        >
-                                                        </button>
-                                                    </div>
-                                                )
+                                            id: "accionTipoPago",
+                                            Cell: row => {
+                                                const tipoPagos = row.original._tipoPagos.map(tp => tp.tipo).join(",");
+                                            return (
+                                            <div>
+                                                <button
+                                                    className="btn btn-danger fas fa-folder-minus ml-1 mr-1"
+                                                    title="Anular Venta/ Devolución"
+                                                    hidden={!(row.original.Estado === "PAGADO")}
+                                                    onClick={e => {
+                                                    e.preventDefault();
+                                                    this.anularVenta(row);
+                                                    }}
+                                                >
+                                                </button>
+                                                {tipoPagos &&
+                                                <button
+                                                    className="btn-tipopagos btn btn-info"
+                                                    type="button"
+                                                >
+                                                <span>{tipoPagos}</span>
+                                                </button>
+                                                }
+                                            </div>
+                                                );
                                             }
                                         },
                                         {
@@ -1575,26 +1542,26 @@ class ReporteVentasFpay extends Component {
                                                 //     }
                                                 // },
                                                 
-                                                //  {
-                                                //      Header: "Tipo Pago",
-                                                //      id: "tipoPagos",
-                                                //      accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
-                                                //      filterMethod: (filter, rows) =>
-                                                //          matchSorter(rows, filter.value, {
-                                                //              keys: ["tipoPagos"]
-                                                //          }),
-                                                //      filterAll: true,
-                                                //      getProps: (state, rowInfo, column) => {
-                                                //          return {
-                                                //              style: {
-                                                //                  background:
-                                                //                      rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                //                          ? "#ffcccc"
-                                                //                          : null
-                                                //              }
-                                                //          };
-                                                //      }
-                                                //  },
+                                                //   {
+                                                //       Header: "Tipo Pago",
+                                                //       id: "tipoPagos",
+                                                //       accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
+                                                //       filterMethod: (filter, rows) =>
+                                                //           matchSorter(rows, filter.value, {
+                                                //               keys: ["tipoPagos"]
+                                                //           }),
+                                                //       filterAll: true,
+                                                //       getProps: (state, rowInfo, column) => {
+                                                //           return {
+                                                //               style: {
+                                                //                   background:
+                                                //                       rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                           ? "#ffcccc"
+                                                //                           : null
+                                                //               }
+                                                //           };
+                                                //       }
+                                                //   },
 
                                                  {
                                                      Header: "Caja",

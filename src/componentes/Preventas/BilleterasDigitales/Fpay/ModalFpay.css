@@ -445,6 +445,12 @@
     width: 42px !important;
 }
 
+.btn-tipopagos{
+    height: 25px;
+    padding: 0px 10px;
+}
+
+
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
