@@ -478,8 +478,16 @@ export const handleSavePDF = async (data) => {
     fpaySection.write(`      INFORMACIÓN  DE MOVIMIENTOS FPAY`);
     fpaySection.drawBorder(false, true);
  
+    const compMovFpayTextStyleOne = new Style(9, "normal", 1, 'left');
+    const compMovFpaySectionOne = new Section(
+        doc,
+        4,
+        fpaySection.endY + 4,
+        compMovFpayTextStyleOne,
+        fpaySection.width,
+    );    
 
-    const compMovFpayTextStyle = new Style(9, "normal", 1, 'justify');
+    const compMovFpayTextStyle = new Style(9, "normal", 1, 'right');
     const compMovFpaySection = new Section(
         doc,
         4,
@@ -488,10 +496,12 @@ export const handleSavePDF = async (data) => {
         fpaySection.width,
     );
 
-    
-    compMovFpaySection.write(`${"Fpay Aceptados".padEnd(40, " ")} S/.${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00").padStart(9, " ")}`);
-    compMovFpaySection.write(`${"Fpay Anulado".padEnd(42, " ")} S/.${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00").padStart(9, " ")}`);
-    compMovFpaySection.write(`${"Fpay Rechazado".padEnd(40, " ")} S/.${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00").padStart(9, " ")}`);
+    compMovFpaySectionOne.write(`${"Fpay Aceptados"}`);
+    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySectionOne.write(`${"Fpay Anulado"}`);
+    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySectionOne.write(`${"Fpay Rechazado"}`);
+    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00")}`);
 
     window.open(doc.output("bloburl"), "_blank");
 }
