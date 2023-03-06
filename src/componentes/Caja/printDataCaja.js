@@ -496,7 +496,7 @@ export const handleSavePDF = async (data) => {
         fpaySection.width,
     );
 
-    compMovFpaySectionOne.write(`${"Fpay Aceptados"}`);
+    compMovFpaySectionOne.write(`${"Fpay Aceptados "}`);
     compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00")}`);
     compMovFpaySectionOne.write(`${"Fpay Anulado"}`);
     compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00")}`);
