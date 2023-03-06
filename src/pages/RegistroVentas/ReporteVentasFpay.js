@@ -1342,7 +1342,7 @@ class ReporteVentasFpay extends Component {
                                     columns={[
                                         {
                                             Header: "Acción",
-                                            id: "accionTipoPago",
+                                            id: "TipoPago",
                                             Cell: row => {
                                                 const tipoPagos = row.original._tipoPagos.map(tp => tp.tipo).join(",");
                                             return (

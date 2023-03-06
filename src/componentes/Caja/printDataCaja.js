@@ -127,26 +127,26 @@ export const handleSavePDF = async (data) => {
 
 
     TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
-    TipoMontoNumberSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalEfectivoSistema) : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalEfectivoSistema) : ''}`);
 
     // TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + infoPdf[0][0][0].Simbolo : ''}`);
     // TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
     TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
 
 
     TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalTarjetaVisaSistema) : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTarjetaVisaSistema) : ''}`);
 
     TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalTarjetaAmericanSistema) : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTarjetaAmericanSistema) : ''}`);
 
     TipoMontoTextoSection.write(`${data.MontoFinalFpaySistema !== 0 ? "Fpay                   "  : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalFpaySistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalFpaySistema) : ''}`);
 
 
     TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
@@ -193,12 +193,12 @@ export const handleSavePDF = async (data) => {
     // tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
     // tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
     tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           "  : ''}`);
-    tipoVentaNumberSection.write(`${ventasContado !== 0 ? infoPdf[0][0][0].Simbolo + (decimalAdjust('floor', ventasContado, -2)) : ''}`);
+    tipoVentaNumberSection.write(`${ventasContado !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (decimalAdjust('floor', ventasContado, -2)) : ''}`);
 
 
 
     tipoVentaTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "Ventas Crédito             "  : ''}`);
-    tipoVentaNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? infoPdf[0][0][0].Simbolo + (decimalAdjust('floor', data.MontoFinalCreditoSistema, -2)) : ''}`);
+    tipoVentaNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (decimalAdjust('floor', data.MontoFinalCreditoSistema, -2)) : ''}`);
 
     tipoVentaTextoSection.write(` `);
     tipoVentaNumberSection.write(` `);
@@ -206,7 +206,7 @@ export const handleSavePDF = async (data) => {
 
     const _total = data.MontoFinalCreditoSistema + ventasContado
     tipoVentaTextoSection.write(`${_total !== 0 ? "TOTAL VENTAS          "   : ''}`);
-    tipoVentaNumberSection.write(`${_total !== 0 ? infoPdf[0][0][0].Simbolo + (decimalAdjust('floor', _total, -2)) : ''}`);
+    tipoVentaNumberSection.write(`${_total !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (decimalAdjust('floor', _total, -2)) : ''}`);
 
 
     const TotalStyle = new Style(8, "normal", 1);
@@ -316,26 +316,30 @@ export const handleSavePDF = async (data) => {
     );
     const diferenciaSistema = MontoTotalSistema - MontoTotalFisico
 
-    DiferenciaTextoSection.write(`${MontoTotalSistema !== 0 ? "M. TOTAL SISTEMA " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${MontoTotalSistema !== 0 ? (MontoTotalSistema) : ''}`);
+    DiferenciaTextoSection.write(`${MontoTotalSistema !== 0 ? "M. TOTAL SISTEMA "  : ''}`);
+    DiferenciaNumberSection.write(`${MontoTotalSistema !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") +'. ' + (MontoTotalSistema).toFixed(2).padStart(1, " ") : ''}`);
 
-    DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? (MontoTotalFisico) : ''}`);
+    // DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + infoPdf[0][0][0].Simbolo : ''}`);
+    // DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? (MontoTotalFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${diferenciaSistema !== 0 ? "Diferencia                   " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${diferenciaSistema !== 0 ? decimalAdjust('floor', diferenciaSistema, -2) : ''}`);
+    DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO "  : ''}`);
+    DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ")+'. ' + (MontoTotalFisico).toFixed(2).padStart(1, " ") : ''}`);
 
-    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? "T. Mastercard             " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? (data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) : ''}`);
 
-    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) !== 0 ? "T. Visa                        " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) !== 0 ? (data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) : ''}`);
+    DiferenciaTextoSection.write(`${diferenciaSistema !== 0 ? "Diferencia "  : ''}`);
+    DiferenciaNumberSection.write(`${diferenciaSistema !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ")+'. ' + decimalAdjust('floor', diferenciaSistema, -2).toFixed(2) : ''}`);
 
-    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) !== 0 ? "T. American                " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) !== 0 ? (data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) : ''}`);
+    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? "T. Mastercard "  : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico) !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTarjetaMasterCardSistema - data.MontoFinalTarjetaMasterCardFisico).toFixed(2).padStart(1, " ") : ''}`);
 
-    DiferenciaTextoSection.write(`${(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) !== 0 ? "Otra Tarjeta                " + infoPdf[0][0][0].Simbolo : ''}`);
-    DiferenciaNumberSection.write(`${(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) !== 0 ? (data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) : ''}`);
+    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) !== 0 ? "T. Visa " : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico) !== 0 ? infoPdf[0][0][0].Simbolo +'. ' +(data.MontoFinalTarjetaVisaSistema - data.MontoFinalTarjetaVisaFisico).toFixed(2).padStart(1, " ") : ''}`);
+
+    DiferenciaTextoSection.write(`${(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) !== 0 ? "T. American                " : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico) !== 0 ? infoPdf[0][0][0].Simbolo +'. ' +(data.MontoFinalTarjetaAmericanSistema - data.MontoFinalTarjetaAmericanFisico).toFixed(2).padStart(1, " ") : ''}`);
+
+    DiferenciaTextoSection.write(`${(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) !== 0 ? "Otra Tarjeta                " : ''}`);
+    DiferenciaNumberSection.write(`${(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico) !== 0 ? infoPdf[0][0][0].Simbolo +'. ' +(data.MontoFinalOtraTarjetaSistema - data.MontoFinalOtraTarjetaFisico).toFixed(2).padStart(1, " ") : ''}`);
 
     const RedondeoTitleStyle = new Style(10, "bold", 1, 'center');
     const RedondeoTitleSection = new Section(
@@ -424,11 +428,11 @@ export const handleSavePDF = async (data) => {
     );
 
     const movsCajasAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
-    movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto} S./`))
+    movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: S/. ${m.Monto} `))
 
     let sum = 0;
     movsCajasAnulados.forEach(m => sum += m.Monto);
-    compAnuladosSection.write(`Monto Total de comprobantes anulados: ${sum} S./`)
+    compAnuladosSection.write(`Monto Total de comprobantes anulados: S/. ${sum} `)
 
 
     // mov venta section
@@ -474,21 +478,30 @@ export const handleSavePDF = async (data) => {
     fpaySection.write(`      INFORMACIÓN  DE MOVIMIENTOS FPAY`);
     fpaySection.drawBorder(false, true);
  
+    const compMovFpayTextStyleOne = new Style(9, "normal", 1, 'left');
+    const compMovFpaySectionOne = new Section(
+        doc,
+        4,
+        fpaySection.endY + 4,
+        compMovFpayTextStyleOne,
+        fpaySection.width,
+    );    
 
-    const compMovFpayTextStyle = new Style(9, "normal", 1);
+    const compMovFpayTextStyle = new Style(9, "normal", 1, 'right');
     const compMovFpaySection = new Section(
         doc,
         4,
         fpaySection.endY + 4,
         compMovFpayTextStyle,
-        fpaySection.width
+        fpaySection.width,
     );
 
-    
-    compMovFpaySection.write(`${"Fpay Aceptados".padEnd(40, " ")}${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00").padStart(10, " ")}S/`);
-    compMovFpaySection.write(`${"Fpay Anulado".padEnd(40, " ")}${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00").padStart(9, " ")}S/`);
-    compMovFpaySection.write(`${"Fpay Rechazado".padEnd(42, " ")}${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00").padStart(10, " ")}S/`);
-
+    compMovFpaySectionOne.write(`${"Fpay Aceptados"}`);
+    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySectionOne.write(`${"Fpay Anulado"}`);
+    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySectionOne.write(`${"Fpay Rechazado"}`);
+    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00")}`);
 
     window.open(doc.output("bloburl"), "_blank");
 }
