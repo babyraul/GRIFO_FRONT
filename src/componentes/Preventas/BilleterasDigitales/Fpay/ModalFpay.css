@@ -526,6 +526,31 @@
         .ancho-prueba{
             overflow: inherit !important;
         }
+
+        /*tabla formalizar pagos*/
+        .preventa__container .encabezado{
+            width: 90%;
+            height: -webkit-fill-available;
+        }
+        .preventa__container .preventa__cliente{
+            overflow: hidden;
+        }
+        .preventa__container .preventa{
+            display: block;
+        }
+        .preventa__container .preventa__container_data{
+            width: 100%;
+        }
+        #tableDetProdPreventa{
+            margin-left: 0;
+            width: 95%;
+        }
+        .preventa__container .tdDetallePreventa-resp{
+            display: flex;
+        }
+         .preventa__container .tdDetallePreventa-desk {
+            display: none;
+        } 
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -615,6 +640,31 @@
             width: 350px !important;
             /* max-width: 350px !important; */
         }
+
+        /*tabla formalizar pagos*/
+        .preventa__container .encabezado{
+            width: 100%;
+            height: auto;
+        }
+        .preventa__container .preventa{
+            display: flex;
+        }
+        .preventa__container .preventa__cliente{
+            overflow: inherit;
+        }
+        .preventa__container .preventa__container_data{
+            width: 50%;
+        }
+        #tableDetProdPreventa{
+            width: 100%;
+        }
+        .tdDetallePreventa-resp{
+            display: none;
+        }
+        .preventa__container .tdDetallePreventa-desk {
+            display: flex;
+        } 
+        
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 

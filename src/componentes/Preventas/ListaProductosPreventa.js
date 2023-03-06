@@ -11,7 +11,7 @@ class ListaProductosPreventa extends React.Component {
 
         return (
             <React.Fragment>
-                <div id="tableProdPreventa" className="lista_productos">
+                <div id="tableProdPreventa" className="lista_productos table-responsive">
                     <div className="lista_productos__item">
                         <table hidden={this.props.load} className="table table-hover">
                             <thead>
@@ -53,11 +53,11 @@ class ListaProductosPreventa extends React.Component {
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
                                             <td bgcolor={"#01a59c"}
-                                                style={{padding: 0}}>
+                                                style={{padding: '5px 0'}}>
                                                 <label
                                                     style={{color: "white"}}>{p.moneda}</label>
 
-                                                <div className="col-12">
+                                                <div className="">
                                                     <div style={{color: "white", textAlign: "end"}}>
                                                         {decimalAdjust('floor', p.precio, -2)}
                                                     </div>
