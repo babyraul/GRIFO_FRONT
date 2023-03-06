@@ -1229,16 +1229,16 @@ class ReporteVentasFpay extends Component {
                         {Reporte.length > 0 && (
                                 <>
                                     <div className="justify-content-between seccion-sucursal-m no-marg">
-                                        <div className="row mb-2 justify-content-center">
-                                            <h4 className="align-self-center col-12 col-sm-3">
+                                        <div className="row justify-content-center">
+                                            <h4 className="d-flex justify-content-center col-12 col-sm-4">
                                                 {" "}
                                                 Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
                                             </h4>
-                                            <h4 className="align-self-center col-12 col-sm-3">
+                                            <h4 className="d-flex justify-content-center col-12 col-sm-4">
                                                 {" "}
                                                 Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
                                             </h4>
-                                            <h4 className="align-self-center col-12 col-sm-3">
+                                            <h4 className="d-flex justify-content-center col-12 col-sm-4">
                                                 {" "}
                                                 Total Rechazados: {decimalAdjust('floor', this.state.totalRechazados, -4)}
                                             </h4>
@@ -1342,36 +1342,31 @@ class ReporteVentasFpay extends Component {
                                     columns={[
                                         {
                                             Header: "Acción",
-                                            width: 120,
-                                            Cell: props => {
-                                                return (
-                                                    <div>
-                                                        {/*<span onClick={() => this.onClickDetalleVenta(props)}>*/}
-                                                        {/*    <i className="fas fa-money-check"/>*/}
-                                                        {/*</span>*/}
-                                                        {/*    <button*/}
-                                                        {/*        className="ml-1 btn btn-light"*/}
-                                                        {/*        style={{fontSize: "1rem"}}*/}
-                                                        {/*        onClick={e => {*/}
-                                                        {/*            e.preventDefault()*/}
-                                                        {/*            this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)*/}
-                                                        {/*        }}*/}
-                                                        {/*    >*/}
-                                                        {/*        <i className="fas fa-clone"/>*/}
-                                                        {/*    </button>*/}
-                                                        <button
-                                                            className="btn btn-danger fas fa-folder-minus ml-1"
-                                                            title="Anular Venta/ Devolución"
-                                                            // disabled={props.original.Estado === "ANULADO"}
-                                                            hidden={!(props.original.Estado === "PAGADO")}
-                                                            onClick={e => {
-                                                                e.preventDefault()
-                                                                this.anularVenta(props)
-                                                            }}
-                                                        >
-                                                        </button>
-                                                    </div>
-                                                )
+                                            id: "accionTipoPago",
+                                            Cell: row => {
+                                                const tipoPagos = row.original._tipoPagos.map(tp => tp.tipo).join(",");
+                                            return (
+                                            <div>
+                                                <button
+                                                    className="btn btn-danger fas fa-folder-minus ml-1 mr-1"
+                                                    title="Anular Venta/ Devolución"
+                                                    hidden={!(row.original.Estado === "PAGADO")}
+                                                    onClick={e => {
+                                                    e.preventDefault();
+                                                    this.anularVenta(row);
+                                                    }}
+                                                >
+                                                </button>
+                                                {tipoPagos &&
+                                                <button
+                                                    className="btn-tipopagos btn btn-info"
+                                                    type="button"
+                                                >
+                                                <span>{tipoPagos}</span>
+                                                </button>
+                                                }
+                                            </div>
+                                                );
                                             }
                                         },
                                         {
@@ -1450,6 +1445,7 @@ class ReporteVentasFpay extends Component {
                                                     getProps: (state, rowInfo, column) => {
                                                         return {
                                                             style: {
+                                                                textAlign: "right",
                                                                 background:
                                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
                                                                         ? "#ffcccc"
@@ -1461,6 +1457,7 @@ class ReporteVentasFpay extends Component {
                                                 {
                                                     Header: "Terminal",
                                                     id: "TerminalId",
+                                                    width: 50,
                                                     accessor: d => d.TerminalId,
                                                     filterMethod: (filter, rows) =>
                                                         matchSorter(rows, filter.value, {
@@ -1470,6 +1467,7 @@ class ReporteVentasFpay extends Component {
                                                     getProps: (state, rowInfo, column) => {
                                                         return {
                                                             style: {
+                                                                textAlign: "right",
                                                                 background:
                                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
                                                                         ? "#ffcccc"
@@ -1481,6 +1479,7 @@ class ReporteVentasFpay extends Component {
                                                 {
                                                     Header: "Store",
                                                     id: "StoreId",
+                                                    width: 50,
                                                     accessor: d => d.StoreId,
                                                     filterMethod: (filter, rows) =>
                                                         matchSorter(rows, filter.value, {
@@ -1490,6 +1489,7 @@ class ReporteVentasFpay extends Component {
                                                     getProps: (state, rowInfo, column) => {
                                                         return {
                                                             style: {
+                                                                textAlign: "right",
                                                                 background:
                                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
                                                                         ? "#ffcccc"
@@ -1542,30 +1542,31 @@ class ReporteVentasFpay extends Component {
                                                 //     }
                                                 // },
                                                 
-                                                {
-                                                    Header: "Tipo Pago",
-                                                    id: "tipoPagos",
-                                                    accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
-                                                    filterMethod: (filter, rows) =>
-                                                        matchSorter(rows, filter.value, {
-                                                            keys: ["tipoPagos"]
-                                                        }),
-                                                    filterAll: true,
-                                                    getProps: (state, rowInfo, column) => {
-                                                        return {
-                                                            style: {
-                                                                background:
-                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                        ? "#ffcccc"
-                                                                        : null
-                                                            }
-                                                        };
-                                                    }
-                                                },
+                                                //   {
+                                                //       Header: "Tipo Pago",
+                                                //       id: "tipoPagos",
+                                                //       accessor: d => d._tipoPagos.map(d => d.tipo).join(","),
+                                                //       filterMethod: (filter, rows) =>
+                                                //           matchSorter(rows, filter.value, {
+                                                //               keys: ["tipoPagos"]
+                                                //           }),
+                                                //       filterAll: true,
+                                                //       getProps: (state, rowInfo, column) => {
+                                                //           return {
+                                                //               style: {
+                                                //                   background:
+                                                //                       rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                //                           ? "#ffcccc"
+                                                //                           : null
+                                                //               }
+                                                //           };
+                                                //       }
+                                                //   },
 
                                                  {
                                                      Header: "Caja",
                                                      id: "IdCaja",
+                                                     width: 50,
                                                      accessor: d => d.IdCaja,
                                                      filterMethod: (filter, rows) =>
                                                          matchSorter(rows, filter.value, {keys: ["IdCaja"]}),
@@ -1573,6 +1574,7 @@ class ReporteVentasFpay extends Component {
                                                      getProps: (state, rowInfo, column) => {
                                                          return {
                                                             style: {
+                                                                textAlign: "right",
                                                                background:
                                                                      rowInfo && rowInfo.row.Estado === "ANULADA"
                                                                          ? "#ffcccc"

@@ -152,7 +152,7 @@ class ClientesListaContainer extends React.Component {
         } else {
 
             return (
-                <div className='ventas-fpay-section-vh pt-5 pb-3'>
+                <div className='ventas-fpay-section-vh cienvh pt-5 pb-3'>
                     <div className="">
                         {/* <div className="card-header bg-dark text-white text-center">Lista de Clientes</div> */}
                         {/* <div className="card-body m-1"> */}
