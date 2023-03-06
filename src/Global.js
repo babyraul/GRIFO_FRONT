@@ -226,7 +226,7 @@ export function calcularTotales(items) {
 
     const total = baseConIgv + exonerados + inafectos + icbper;
 
-    const totalRedondeado = decimalAdjust('floor', total, -1);
+    const totalRedondeado = decimalAdjust('floor', total, -2);
     const redondeo = Math.abs((total - totalRedondeado).toFixed(12));
 
     return {
