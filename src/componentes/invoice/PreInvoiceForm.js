@@ -106,7 +106,7 @@ export default class PreInvoiceForm extends React.Component {
 
         return (
             <>
-                <div className="preventa">
+                <div className="preventa row">
                     <PreInvoiceSubForm
                         showSwitchStock={this.props.showSwitchStock}
                         defaultBgInProductDetail={this.props.defaultBgInProductDetail}

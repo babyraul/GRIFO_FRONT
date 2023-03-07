@@ -294,30 +294,34 @@ export default class PreInvoiceSubForm extends React.Component {
                                          }, this.onChange)
                                      }}/>
 
-                    <div className="preventa__cliente mt-1">
-
-                        <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
-                            this.setState((state, props) => {
-                                return {
-                                    payload: {
-                                        ...state.payload,
-                                        IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
-                                        _client: c
-                                    }
-                                }
-                            }, this.onChange)
-                        }}/>
-
-                        <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
-                            this.setState((state, props) => {
-                                return {
-                                    payload: {
-                                        ...state.payload,
-                                        alias: e
-                                    }
-                                }
-                            }, this.onChange)
-                        }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
+                    <div className="preventa__cliente mt-1 mb-1" style={{display: "block"}}>
+                        <div className="row">
+                            <div className="col-12 col-md-8 mb-1">
+                                <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
+                                                _client: c
+                                            }
+                                        }
+                                    }, this.onChange)
+                                }} />
+                            </div>
+                            <div className="col-12 col-md-4">
+                                <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                alias: e
+                                            }
+                                        }
+                                    }, this.onChange)
+                                }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"} />
+                            </div>
+                        </div>  
                     </div>
 
                     <ProductPicker

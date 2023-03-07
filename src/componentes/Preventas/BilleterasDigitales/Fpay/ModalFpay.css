@@ -539,7 +539,7 @@
             display: block;
         }
         .preventa__container .preventa__container_data{
-            width: 100%;
+            width: 95%;
         }
         #tableDetProdPreventa{
             margin-left: 0;
@@ -658,7 +658,7 @@
         #tableDetProdPreventa{
             width: 100%;
         }
-        .tdDetallePreventa-resp{
+        .preventa__container .tdDetallePreventa-resp{
             display: none;
         }
         .preventa__container .tdDetallePreventa-desk {
