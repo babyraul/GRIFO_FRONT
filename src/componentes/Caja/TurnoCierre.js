@@ -68,8 +68,8 @@ export default class TurnoCierre extends React.Component {
     }
 
     async componentDidMount() {
-        const log = await  this.fpayService.getUserFpay()
         this.setState({isLoading: true})
+        const log = await  this.fpayService.getUserFpay()
         await this.calcularTotales();
         this.setState({isLoading: false})
     }
@@ -227,7 +227,6 @@ export default class TurnoCierre extends React.Component {
         const totalFpayOk = Number(Number(fpayList.filter(d => d.Estado == 'PAGADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         const totalFpayBad = Number(Number(fpayList.filter(d => d.Estado == 'ANULADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         const totalFpayCancel = Number(Number(fpayList.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
-        console.log({totalFpayBad,totalFpayOk,totalFpayCancel})
         return [totalFpayOk, totalFpayBad,totalFpayCancel];
     }
 
