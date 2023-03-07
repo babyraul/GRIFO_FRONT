@@ -31,7 +31,7 @@ export default class DetallesProductoPreventa extends React.Component {
                     <thead>
                     <tr>
                         <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
-                            <div className='inputDet'>CANTIDADa</div>
+                            <div className='inputDet'>CANTIDAD</div>
                             <div className='inputDet'>/ PRECIO</div>
                             <div className='inputDet'>/ TOTAL</div>
                             <div className='inputDet'/>
@@ -217,7 +217,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                         <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`}>
                                             <div className="row">
                                                 <div className="col-12 col-md-6 d-flex">
-                                                    <div className="inputDet">
+                                                    <div className="" style={{width: "30%"}}>
                                                         <input
                                                             onClick={(e) => {
                                                                 e.target.select()
@@ -234,7 +234,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                         />
                                                     </div>
-                                                    <div className="inputDet">
+                                                    <div className="" style={{width: "30%"}}>
                                                         {canUpdatePrice ? (
 
                                                             <input
@@ -271,7 +271,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             />
                                                         )}
                                                     </div>
-                                                    <div className="inputDet">
+                                                    <div className="" style={{width: "30%"}}>
                                                         {this.props.canUpdateTotal ?
                                                             <input type="number"
                                                                 onChange={e => this.props.onChangeTotal(e, det)}
