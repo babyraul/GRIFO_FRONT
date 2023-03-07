@@ -1,9 +1,10 @@
 
 .preventa__container {
-    display: flex;
-    flex-flow: column;
+    /* display: flex; */
+    /* flex-flow: column;*/
+    display: block;
     align-items: center;
-    height: 100%;
+    /* height: 100%; */
 }
 
 .preventa__container .preventa {
@@ -403,7 +404,8 @@
 
 .preventa__container .lista_productos {
 
-    height: 100px;
+    /* height: 100px; */
+    height: 27.7rem;
     display: flex;
     flex-flow: column;
     justify-content: space-between;

@@ -105,7 +105,7 @@ export default class PreInvoiceForm extends React.Component {
         const {totales, isLoading} = this.state;
 
         return (
-            <>
+            <div className="w-100">
                 <div className="preventa row">
                     <PreInvoiceSubForm
                         showSwitchStock={this.props.showSwitchStock}
@@ -198,7 +198,7 @@ export default class PreInvoiceForm extends React.Component {
 
                     </div>
                 </div>
-            </>
+            </div>
         );
     }
 

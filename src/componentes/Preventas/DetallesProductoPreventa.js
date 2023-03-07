@@ -27,14 +27,14 @@ export default class DetallesProductoPreventa extends React.Component {
 
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito">
-                <table className="table table-hover">
+                <table className="table table-hover" style={{overflow: "hidden"}}>
                     <thead>
                     <tr>
-                        <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
-                            <div className='inputDet'>CANTIDAD</div>
+                        <th className="tdDetallePreventa" style={{fontSize: '18px'}}>
+                            <div className='inputDet'>CANTIDAD&nbsp;</div>
                             <div className='inputDet'>/ PRECIO</div>
                             <div className='inputDet'>/ TOTAL</div>
-                            <div className='inputDet'/>
+                            <div className='inputDet no-visible-resp'/>
                         </th>
                     </tr>
                     </thead>
@@ -217,7 +217,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                         <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`}>
                                             <div className="row">
                                                 <div className="col-12 col-md-6 d-flex">
-                                                    <div className="" style={{width: "30%"}}>
+                                                    <div className="col-4 no-pad" >
                                                         <input
                                                             onClick={(e) => {
                                                                 e.target.select()
@@ -234,7 +234,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                         />
                                                     </div>
-                                                    <div className="" style={{width: "30%"}}>
+                                                    <div className="col-4 no-pad" >
                                                         {canUpdatePrice ? (
 
                                                             <input
@@ -271,7 +271,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             />
                                                         )}
                                                     </div>
-                                                    <div className="" style={{width: "30%"}}>
+                                                    <div className="col-4 no-pad" >
                                                         {this.props.canUpdateTotal ?
                                                             <input type="number"
                                                                 onChange={e => this.props.onChangeTotal(e, det)}
@@ -285,7 +285,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         }
                                                     </div>
                                                 </div>
-                                                <div className="col-12 col-md-6 d-flex">
+                                                <div className="col-12 col-md-6 d-flex justify-content-center mt-3">
 
                                                     <div>
                                                         <BotonMenosPequeño

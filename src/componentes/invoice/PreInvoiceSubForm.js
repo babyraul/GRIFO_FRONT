@@ -277,7 +277,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
         return (
             <>
-                <div className="encabezado">
+                <div className="encabezado col-12 col-sm-6 no-pad">
 
                     <DocTypeSelector
                         hideDocKeys={this.props.hideDocKeys}
@@ -333,7 +333,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
                 </div>
 
-                <div className="preventa__container_data">
+                <div className="preventa__container_data col-12 col-sm-6 no-pad">
 
                     <div className="preventa__cliente2">
                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
