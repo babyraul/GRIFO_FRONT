@@ -59,7 +59,21 @@ class ModalBuscarCliente extends React.Component {
                             {
                                 columns: [
                                     {
-                                        Header: "Código",
+                                        Header: "Acción",
+                                        filterable: false,
+                                        headerClassName: "",
+                                        width: 80,
+                                        Cell: original => {
+                                            return (
+                                                <BotonBuscar
+                                                    title="Escoger Cliente"
+                                                    onClick={() => this.props.GetCliente(original.original)}
+                                                />
+                                            );
+                                        }
+                                    },
+                                    {
+                                        Header: "DNI / RUC",
                                         id: "NroTipoDocumento",
                                         headerClassName: "",
                                         width: 150,
@@ -82,21 +96,6 @@ class ModalBuscarCliente extends React.Component {
                                             matchSorter(rows, filter.value, {keys: ["NombreCliente"]}),
                                         filterAll: true,
                                     },
-                                    {
-                                        Header: "Acción",
-                                        filterable: false,
-                                        headerClassName: "",
-                                        width: 80,
-                                        Cell: original => {
-                                            return (
-                                                <BotonBuscar
-                                                    title="Escoger Cliente"
-                                                    onClick={() => this.props.GetCliente(original.original)}
-                                                />
-                                            );
-                                        }
-                                    },
-
                                 ]
                             },
                         ]}

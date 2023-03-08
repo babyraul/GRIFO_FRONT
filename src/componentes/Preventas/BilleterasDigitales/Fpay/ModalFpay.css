@@ -266,7 +266,7 @@
     border: 2px solid #01A59C;
 }
 
-.btn-generar:hover{
+.btn-generar:hover, .btn-generar-letra-normal:hover{
     background-color: white;
     color: #01A59C;
     border: 2px solid #01A59C;
@@ -450,6 +450,25 @@
     padding: 0px 10px;
 }
 
+/*seccion de formalizar vales*/
+.buscar-cliente-text::before{
+    content: "Buscar cliente";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .buscar-cliente-text::before{
+    color: #01A59C;
+}
+
+.agregar-cliente-text::before{
+    content: "Agregar cliente";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .agregar-cliente-text::before{
+    color: #01A59C;
+}
+
 
 /* Reporte Ventas de Fpay vista responsive*/
 
@@ -527,7 +546,7 @@
             overflow: inherit !important;
         }
 
-        /*tabla formalizar pagos*/
+        /*seccion formalizar pagos*/
         .preventa__container .encabezado{
             width: 90%;
             height: -webkit-fill-available;
@@ -561,6 +580,17 @@
             padding-right: 5px;
         }
 
+        .botones-desk{
+            display: none !important;
+        }
+        .botones-resp{
+            display: flex !important;
+        }
+
+        .oculto{
+            display: none;
+        }
+        /*seccion formalizar pagos fin*/
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -651,7 +681,7 @@
             /* max-width: 350px !important; */
         }
 
-        /*tabla formalizar pagos*/
+        /*seccion formalizar pagos*/
         .preventa__container .encabezado{
             width: 100%;
             height: auto;
@@ -682,6 +712,14 @@
             padding-left: 30px;
             padding-right: 30px;
         }
+
+        .botones-desk{
+            display: flex !important;
+        }
+        .botones-resp{
+            display: none !important;
+        }
+        /*seccion formalizar pagos fin*/
 
     }
     @media (min-width:1281px) { 

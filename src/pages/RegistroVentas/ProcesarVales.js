@@ -134,8 +134,7 @@ class ProcesarVales extends Component {
                     </div>
                     <div className="col-sm-auto mt-1">
                         <button onClick={this.fetchDataReporteExcel}
-                                className="btn btn-outline-success">Generar reporte
-                            productos
+                                className="btn-generar-letra-normal btn ">Obtener Reporte
                         </button>
                     </div>
                     <div className="col-sm-auto mt-1">

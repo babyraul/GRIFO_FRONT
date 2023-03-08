@@ -309,6 +309,9 @@ export default class PreInvoiceSubForm extends React.Component {
                                     }, this.onChange)
                                 }} />
                             </div>
+                            <div className="preventa__cliente2 botones-resp">
+                                {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
+                            </div>
                             <div className="col-12 col-md-4">
                                 <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
                                     this.setState((state, props) => {
@@ -335,7 +338,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
                 <div className="preventa__container_data col-12 col-sm-6 no-pad">
 
-                    <div className="preventa__cliente2">
+                    <div className="preventa__cliente2 botones-desk">
                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                     </div>
 
