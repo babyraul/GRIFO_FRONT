@@ -128,7 +128,7 @@ class ProcesarVales extends Component {
             </div>
         return (
             <>
-                <div className="row">
+                <div className="row ml-0 mr-0">
                     <div className="col-sm-9">
 
                     </div>

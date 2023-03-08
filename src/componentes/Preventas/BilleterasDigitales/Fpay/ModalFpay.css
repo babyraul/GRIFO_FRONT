@@ -537,20 +537,30 @@
         }
         .preventa__container .preventa{
             display: block;
+            margin: auto;
         }
         .preventa__container .preventa__container_data{
-            width: 100%;
+            width: 95%;
         }
         #tableDetProdPreventa{
             margin-left: 0;
-            width: 95%;
+            width: 100%;
         }
         .preventa__container .tdDetallePreventa-resp{
             display: flex;
         }
          .preventa__container .tdDetallePreventa-desk {
             display: none;
-        } 
+        }
+        .no-visible-resp{
+            display: none;
+        }
+
+        .preventa__container .totals__container--item-total span {
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -658,13 +668,21 @@
         #tableDetProdPreventa{
             width: 100%;
         }
-        .tdDetallePreventa-resp{
+        .preventa__container .tdDetallePreventa-resp{
             display: none;
         }
         .preventa__container .tdDetallePreventa-desk {
             display: flex;
         } 
-        
+        .no-visible-resp{
+            display: block;
+        }
+
+        .preventa__container .totals__container--item-total span {
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 

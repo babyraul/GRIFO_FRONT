@@ -94,8 +94,8 @@ export default class ProductPicker extends React.Component {
     render() {
         return (
             <>
-                <div className="PreVBuscarProducto">
-
+                <div className="PreVBuscarProducto row">
+                    <div className="w-100 col-12 col-md-6 mt-1">
                     <form style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
                         <input
                             type="text"
@@ -105,11 +105,12 @@ export default class ProductPicker extends React.Component {
                             onChange={this.onChangeSearch}
                         />
                     </form>
-
+                    </div>
+                    <div className="w-100 d-flex col-12 col-md-6 mt-3">
                     {
                         this.props.showSwitchStock && (
                             <>
-                                <label className="mr-2 mt-1">Stock con Comprobante</label>
+                                <label className="mr-2 mt-1 ml-auto">Stock con Comprobante</label>
                                 <label className="checkbox-togglePreventa">
                                     <div className="togglePreventa">
                                         <input
@@ -129,7 +130,7 @@ export default class ProductPicker extends React.Component {
                             </>
                         )
                     }
-
+                    </div>
                 </div>
 
                 <div className="form-group encabezadoPV">
