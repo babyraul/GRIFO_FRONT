@@ -1,4 +1,10 @@
 
+.preventa__container2 {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    /* height: 100%; */
+}
 .preventa__container {
     /* display: flex; */
     /* flex-flow: column;*/
@@ -63,6 +69,15 @@
     border-radius: 40px; */
 }
 
+.preventa__container2 .itemTotal {
+    padding-right: 20px;
+    background-color: #034b2f;
+    width: 130px;
+    color: white;
+    text-align: right;
+    height: 32px;
+}
+
 .preventa__container .itemTotal {
     padding-right: 20px;
     background-color: #034b2f;
@@ -99,6 +114,18 @@
     margin-bottom: 10px;
 }
 
+.preventa__container2 .preventa__tipo--comprobante--item {
+    background-color: #034b2f;
+    flex-grow: 1;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+    color: white;
+
+    transition: flex 0.5s;
+}
+
 .preventa__container .preventa__tipo--comprobante--item {
     background-color: #034b2f;
     flex-grow: 1;
@@ -122,6 +149,14 @@
     transition: flex 0.5s;
 }
 
+.preventa__container2 .preventa__tipo--comprobante--item:hover {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    transition: flex 0.5s;
+    color: white;
+    cursor: pointer;
+}
+
 .preventa__container .preventa__tipo--comprobante--item:hover {
     background-color: #01a59c;
     flex-grow: 1.2;
@@ -138,6 +173,16 @@
     cursor: pointer;
 }
 
+.preventa__container2 .preventa__tipo--comprobante--item--active {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+}
 
 .preventa__container .preventa__tipo--comprobante--item--active {
     background-color: #01a59c;
@@ -405,7 +450,7 @@
 .preventa__container .lista_productos {
 
     /* height: 100px; */
-    height: 27.7rem;
+    height: 28rem;
     display: flex;
     flex-flow: column;
     justify-content: space-between;
