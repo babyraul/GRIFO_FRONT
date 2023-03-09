@@ -128,16 +128,16 @@ class ProcesarVales extends Component {
             </div>
         return (
             <>
-                <div className="row ml-0 mr-0">
-                    <div className="col-sm-9">
+                <div className="row ml-0 mr-0 mt-3">
+                    <div className="col-12 col-sm-9">
 
                     </div>
-                    <div className="col-sm-auto mt-1">
+                    <div className="col-12 col-sm-auto mt-1 ">
                         <button onClick={this.fetchDataReporteExcel}
-                                className="btn-generar-letra-normal btn ">Obtener Reporte
+                                className="btn-generar-letra-normal btn obtener-reporte-resp">Obtener Reporte
                         </button>
                     </div>
-                    <div className="col-sm-auto mt-1">
+                    <div className="col-12 col-sm-auto mt-1">
                         {
                             this.state.datosProdsExcel.length ? (
                                 <div>

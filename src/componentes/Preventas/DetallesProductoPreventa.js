@@ -49,7 +49,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
                                 >
-                                    <td style={{padding: 0}}>
+                                    <td className="pt-3" style={{padding: 0}}>
                                         <div>
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>
@@ -214,7 +214,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`}>
+                                        <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`} style={{height:"100px", padding:"20px 0px 0px 0px"}}>
                                             <div className="row">
                                                 <div className="col-12 col-md-6 d-flex">
                                                     <div className="col-3 no-pad" >

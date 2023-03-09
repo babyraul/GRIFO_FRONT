@@ -468,7 +468,15 @@
 .btn-generar-letra-normal:hover .agregar-cliente-text::before{
     color: #01A59C;
 }
-
+.preventa__tipo--comprobante--select{
+    width: 95%;
+    margin: auto;
+    display: block;
+    height: 40px;
+    border: 2px solid #01A59C;
+    padding: 0px 10px;
+    border-radius: 5px;
+}
 
 /* Reporte Ventas de Fpay vista responsive*/
 
@@ -589,6 +597,17 @@
 
         .oculto{
             display: none;
+        }
+        .obtener-reporte-resp{
+            display: block;
+            width: 90%;
+            margin: auto;
+        }
+        .modo-desk{
+            display: none !important;
+        }
+        .modo-resp{
+            display: block !important;
         }
         /*seccion formalizar pagos fin*/
      }
@@ -717,6 +736,17 @@
             display: flex !important;
         }
         .botones-resp{
+            display: none !important;
+        }
+        .obtener-reporte-resp{
+            display: flex;
+            width: 100%;
+            margin: auto;
+        }
+        .modo-desk{
+            display: flex !important;
+        }
+        .modo-resp{
             display: none !important;
         }
         /*seccion formalizar pagos fin*/

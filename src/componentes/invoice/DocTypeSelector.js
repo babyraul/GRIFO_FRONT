@@ -47,23 +47,42 @@ export default class DocTypeSelector extends React.Component {
         const value = this.props.value;
 
         return (
-            <div className="preventa__tipo--comprobante">
-                {docs.map(d =>
-                    <button
+            <>
+            <div className="preventa__tipo--comprobante modo-desk">
+                 {docs.map(d =>
+                     <button
                         key={d.key}
-                        type="button"
+                         type="button"
                         className={
-                            (String(value) === String(d.key))
-                                ? "preventa__tipo--comprobante--item--active2"
-                                : "preventa__tipo--comprobante--item2"
-                        }
-                        value={d.key}
-                        onClick={this.onSelect}
-                    >
-                        {d.name}
-                    </button>
-                )}
+                             (String(value) === String(d.key))
+                                 ? "preventa__tipo--comprobante--item--active2"
+                                 : "preventa__tipo--comprobante--item2"
+                         }
+                         value={d.key}
+                         onClick={this.onSelect}
+                     >
+                         {d.name}
+                     </button>
+                 )}
             </div>
+            <div className="preventa__tipo--comprobante modo-resp">
+                <select
+                    value={value}
+                    onChange={this.onSelect}
+                    className="preventa__tipo--comprobante--select"
+                >
+                    {docs.map(d =>
+                        <option
+                            key={d.key}
+                            value={d.key}
+                            className="preventa__tipo--comprobante--option"
+                        >
+                            {d.name}
+                        </option>
+                    )}
+                </select>
+            </div>
+            </>
         );
     }
 }
