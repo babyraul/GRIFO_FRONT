@@ -140,7 +140,7 @@ class ProcesarVales extends Component {
                     <div className="col-12 col-sm-auto mt-1">
                         {
                             this.state.datosProdsExcel.length ? (
-                                <div>
+                                <div className="reporte-excel">
                                     <ExcelFile
                                         element={
                                             <button className="boton__verdeOscuro">

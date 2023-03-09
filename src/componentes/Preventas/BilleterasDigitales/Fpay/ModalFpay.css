@@ -469,7 +469,7 @@
     color: #01A59C;
 }
 .preventa__tipo--comprobante--select{
-    width: 95%;
+    width: 90%;
     margin: auto;
     display: block;
     height: 40px;
@@ -477,7 +477,12 @@
     padding: 0px 10px;
     border-radius: 5px;
 }
-
+.reporte-excel{
+    display: flex;
+    width: 90%;
+    margin: auto;
+    justify-content: flex-end;
+}
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -602,6 +607,7 @@
             display: block;
             width: 90%;
             margin: auto;
+            margin-right: 20px;
         }
         .modo-desk{
             display: none !important;
@@ -742,6 +748,7 @@
             display: flex;
             width: 100%;
             margin: auto;
+            margin-right: 0;
         }
         .modo-desk{
             display: flex !important;
