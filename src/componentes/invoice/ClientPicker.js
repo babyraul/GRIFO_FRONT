@@ -87,14 +87,14 @@ export default class ClientPicker extends React.Component {
                                 style={{width: "260px", height: "45px"}}
                             />
                         </div>
-                        {/* <div className="col-12">
+                        <div className="col-12">
                             <BotonSearchCliente2
                                 className="mt-3"
                                 onClick={() => this.setState({ showSearchClient: true })}
                                 title="Buscar Cliente en la lista"
                                 style={{width: "260px", height: "45px"}}
                             />
-                        </div> */}
+                        </div>
                     </div>
                     <div className="col-12 col-md-6 no-pad">
                     <input

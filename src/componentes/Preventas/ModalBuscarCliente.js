@@ -2,7 +2,7 @@ import React from 'react';
 import PageLoading from "../PageLoading.js";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
-import {BotonBuscar} from '../Plantillas/Botones.js';
+import {BotonBuscarCliente} from '../Plantillas/Botones.js';
 
 class ModalBuscarCliente extends React.Component {
     constructor() {
@@ -62,10 +62,10 @@ class ModalBuscarCliente extends React.Component {
                                         Header: "Acción",
                                         filterable: false,
                                         headerClassName: "",
-                                        width: 80,
+                                        width: 110,
                                         Cell: original => {
                                             return (
-                                                <BotonBuscar
+                                                <BotonBuscarCliente
                                                     title="Escoger Cliente"
                                                     onClick={() => this.props.GetCliente(original.original)}
                                                 />

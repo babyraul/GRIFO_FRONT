@@ -89,6 +89,9 @@ export const BotonBuscar = botonGenerator (
                                             (<i className="fas fa-download"/>),
                                             "Buscar"
                                           );
+export const BotonBuscarCliente = botonGenerator (
+                                            "btn-generar-letra-normal",(<a className="seleccionar-cliente-text"/>)
+                                          );
 
 export const BotonEditar = botonGenerator (
                                             "boton__outline-pequeno--y",

@@ -468,6 +468,16 @@
 .btn-generar-letra-normal:hover .agregar-cliente-text::before{
     color: #01A59C;
 }
+
+.seleccionar-cliente-text::before{
+    content: "Seleccionar";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .seleccionar-cliente-text::before{
+    color: #01A59C;
+}
+
 .preventa__tipo--comprobante--select{
     width: 90%;
     margin: auto;
