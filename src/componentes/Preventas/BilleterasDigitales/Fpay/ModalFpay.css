@@ -573,6 +573,7 @@
         .preventa__container .encabezado{
             width: 90%;
             height: -webkit-fill-available;
+            margin: auto;
         }
         .preventa__container .preventa__cliente{
             overflow: hidden;
@@ -583,6 +584,7 @@
         }
         .preventa__container .preventa__container_data{
             width: 95%;
+            margin: auto;
         }
         #tableDetProdPreventa{
             margin-left: 0;

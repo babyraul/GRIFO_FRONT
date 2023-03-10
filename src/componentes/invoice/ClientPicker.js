@@ -78,13 +78,13 @@ export default class ClientPicker extends React.Component {
                             title="Buscar Cliente en la lista"
                         />
                     </div>
-                    <div className="row col-12 col-md-6 mb-3 d-flex justify-content-center botones-resp">
-                        <div className="col-12">
+                    <div className="row col-12 col-md-6 mb-3 d-flex justify-content-center botones-resp" style={{margin: "auto"}}>
+                        <div className="col-12 no-pad">
                             <BotonAddCliente2
                                 onClick={() => this.setState({ showAddClient: true })}
-                                className=""
+                                className="w-100"
                                 title="Nuevo Cliente"
-                                style={{width: "260px", height: "45px"}}
+                                style={{height: "45px"}}
                             />
                         </div>
                         {/* <div className="col-12">
