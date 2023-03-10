@@ -666,7 +666,7 @@ const PagosUI = props => {
                         </span>
                     </div>
 
-                    <div className="totals__container--item col-12 col-sm-4 no-pad">
+                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-end">
                         <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
                                 {round(props.Total - props.TotalPagado, 2) > 0 &&
