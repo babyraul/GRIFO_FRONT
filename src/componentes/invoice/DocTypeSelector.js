@@ -65,7 +65,7 @@ export default class DocTypeSelector extends React.Component {
                      </button>
                  )}
             </div>
-            <div className="preventa__tipo--comprobante modo-resp">
+            <div className="preventa__tipo--comprobante modo-resp mt-3">
                 <select
                     value={value}
                     onChange={this.onSelect}

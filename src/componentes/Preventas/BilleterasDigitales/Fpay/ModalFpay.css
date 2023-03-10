@@ -628,15 +628,43 @@
             display: block !important;
         }
         /*seccion formalizar pagos fin*/
+
+        /*seccion caja generar pago*/
+        .encabezado-resp{
+            margin-top: 3rem;
+        }
+
+        .pagos__methods .btn{
+            height: 65px;
+            width: 76px;
+        }
+        .pagos__container .pagos__methods {
+            margin-right: 0px;
+        }
+
+        .pagos__container .info__input__container{
+            margin-bottom: 3rem;
+        }
+        .pagos__container .totals__container{
+            display: block;
+        }
+        /*seccion caja generar pago*/
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
     }
     @media (min-width:600px)  { 
     /* portrait tablets, portrait iPad, e-readers (Nook/Kindle), landscape 800x480 phones (Android) */ 
+
+    /*seccion caja generar pago*/
+    .pagos__container .totals__container{
+        display: flex;
+    }
+    /*seccion caja generar pago*/
+
     }
     @media (min-width:801px)  { 
-    /* tablet, landscape iPad, lo-res laptops ands desktops */ 
+    /* tablet, landscape iPad, lo-res laptops ands desktops */  
     }
     @media (min-width:1025px) { 
     /* big landscape tablets, laptops, and desktops */
@@ -770,6 +798,24 @@
         }
         /*seccion formalizar pagos fin*/
 
+        /*seccion caja generar pago*/
+        .encabezado-resp{
+            margin-top: 0;
+        }
+
+        .pagos__methods .btn{
+            height: 56px;
+            width: 65px;
+        }
+
+        .pagos__container .pagos__methods {
+            margin-right: 10px;
+        }
+        .pagos__container .info__input__container{
+            margin-bottom: 0rem;
+        }
+        
+        /*seccion caja generar pago*/
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 
