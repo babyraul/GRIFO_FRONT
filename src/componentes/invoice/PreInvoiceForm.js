@@ -117,7 +117,7 @@ export default class PreInvoiceForm extends React.Component {
                         onChange={this.onChangeSubForm} conf={conf}/>
                 </div>
 
-                <div className="totals__container mt-5">
+                <div className="totals__container mt-5 botones-desk">
                     <div className="totals__container--item">
                         {parseFloat(totales.Gravado) > 0 ?
                             <p>
@@ -183,7 +183,7 @@ export default class PreInvoiceForm extends React.Component {
                         }
                     </div>
                     <div className="totals__container--item-total">
-                            <span>{decimalAdjust('round', totales.totalMonto, -1)}
+                            <span className="letra-total">{decimalAdjust('round', totales.totalMonto, -1)}
                             </span>
                     </div>
                     <div className="totals__container--item">
@@ -191,11 +191,100 @@ export default class PreInvoiceForm extends React.Component {
                         <button
                             disabled={isLoading}
                             onClick={this.onAddPreInvoice}
-                            className="generar__boton btn btn-success"
+                            className="generar__boton btn btn-success boton-generar-resp letra-total"
                         >
                             {isLoading ? 'Cargando' : 'Generar'}
                         </button>
 
+                    </div>
+                </div>
+                <div className="totals__container mt-5 botones-resp">
+                    <div className="container-fluid no-pad">
+                        <div className="row">
+                            <div className="totals__container--item col-12">
+                                {parseFloat(totales.Gravado) > 0 ?
+                                    <p>
+                                        Gravado{" "}
+                                        <strong>
+                                            {Number(totales.Gravado).toFixed(2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                                {parseFloat(totales.Inafecto) > 0 ?
+                                    <p>
+                                        Inafecto{" "}
+                                        <strong>
+                                            {decimalAdjust('floor', totales.Inafecto, -2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                                {parseFloat(totales.Exonerado) > 0 ?
+                                    <p>
+                                        Exonerado{" "}
+                                        <strong>
+                                            {decimalAdjust('floor', totales.Exonerado, -2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                                {parseFloat(totales.Gratuitas) > 0 ?
+                                    <p>
+                                        Gratuitas{" "}
+                                        <strong>
+                                            {decimalAdjust('floor', totales.Gratuitas, -2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                                {parseFloat(totales.ICBPERPreventa) > 0 ?
+                                    <p>
+                                        ICBPER{" "}
+                                        <strong>
+                                            {decimalAdjust('floor', totales.ICBPERPreventa, -2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                                {parseFloat(totales.IGVPreventa) > 0 ?
+                                    <p>
+                                        IGV{" "}
+                                        <strong>
+                                            {Number(totales.IGVPreventa).toFixed(2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                                {parseFloat(totales.redondeo) > 0 ?
+                                    <p>
+                                        Redondeo <strong>
+                                            {decimalAdjust('round', totales.redondeo, -2)}
+                                        </strong>
+                                    </p>
+                                    : null
+                                }
+                            </div>
+                            <div className="container-fluid no-pad">
+                                <div className="row col-12 no-pad m-0">
+                                    <div className="totals__container--item-total col-6">
+                                        <span className="letra-total">{decimalAdjust('round', totales.totalMonto, -1)}
+                                        </span>
+                                    </div>
+                                    <div className="totals__container--item col-6 pr-0">
+
+                                        <button
+                                            disabled={isLoading}
+                                            onClick={this.onAddPreInvoice}
+                                            className="generar__boton btn btn-success boton-generar-resp letra-total"
+                                        >
+                                            {isLoading ? 'Cargando' : 'Generar'}
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -648,6 +648,26 @@
         .pagos__container .totals__container{
             display: block;
         }
+        .totals__container--item-total{
+            width: 20% !important;
+        }
+        .letra-total{
+            font-size: 30px !important;
+        }
+        .preventa__container .totals__container--item-total span{
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+        .boton-generar-resp{
+            width: 100% !important;
+        }
+        .tdDetallePreventa-resp input{
+            padding-right: 10px;
+        }
+        .total-resp{
+            width: 100% !important;
+            justify-content: center;
+        }
         /*seccion caja generar pago*/
      }
     @media (min-width:480px)  { 
@@ -659,6 +679,9 @@
     /*seccion caja generar pago*/
     .pagos__container .totals__container{
         display: flex;
+    }
+    .letra-total{
+        font-size: 3vw !important;
     }
     /*seccion caja generar pago*/
 
@@ -815,7 +838,12 @@
         .pagos__container .info__input__container{
             margin-bottom: 0rem;
         }
-        
+        .totals__container--item-total{
+            width: initial !important;
+        }
+        .boton-generar-resp{
+            width: initial !important;
+        }
         /*seccion caja generar pago*/
     }
     @media (min-width:1281px) { 

@@ -657,7 +657,7 @@ const PagosUI = props => {
                             </strong>
                         </p>
                     </div>
-                    <div className="totals__container--item-total col-12 col-sm-2">
+                    <div className="totals__container--item-total col-12 col-sm-2 total-resp">
                         <span style={{ display: "block", margin: "auto" }}>
                             {"S/" + props.Total.toLocaleString("en", {
                                 minimumFractionDigits: 2,
