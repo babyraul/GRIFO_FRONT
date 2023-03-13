@@ -266,7 +266,7 @@
     border: 2px solid #01A59C;
 }
 
-.btn-generar:hover{
+.btn-generar:hover, .btn-generar-letra-normal:hover{
     background-color: white;
     color: #01A59C;
     border: 2px solid #01A59C;
@@ -450,7 +450,49 @@
     padding: 0px 10px;
 }
 
+/*seccion de formalizar vales*/
+.buscar-cliente-text::before{
+    content: "Buscar cliente";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .buscar-cliente-text::before{
+    color: #01A59C;
+}
 
+.agregar-cliente-text::before{
+    content: "Agregar cliente";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .agregar-cliente-text::before{
+    color: #01A59C;
+}
+
+.seleccionar-cliente-text::before{
+    content: "Seleccionar";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .seleccionar-cliente-text::before{
+    color: #01A59C;
+}
+
+.preventa__tipo--comprobante--select{
+    width: 90%;
+    margin: auto;
+    display: block;
+    height: 40px;
+    border: 2px solid #01A59C;
+    padding: 0px 10px;
+    border-radius: 5px;
+}
+.reporte-excel{
+    display: flex;
+    width: 90%;
+    margin: auto;
+    justify-content: flex-end;
+}
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -527,10 +569,11 @@
             overflow: inherit !important;
         }
 
-        /*tabla formalizar pagos*/
+        /*seccion formalizar pagos*/
         .preventa__container .encabezado{
             width: 90%;
             height: -webkit-fill-available;
+            margin: auto;
         }
         .preventa__container .preventa__cliente{
             overflow: hidden;
@@ -541,6 +584,7 @@
         }
         .preventa__container .preventa__container_data{
             width: 95%;
+            margin: auto;
         }
         #tableDetProdPreventa{
             margin-left: 0;
@@ -561,15 +605,89 @@
             padding-right: 5px;
         }
 
+        .botones-desk{
+            display: none !important;
+        }
+        .botones-resp{
+            display: flex !important;
+        }
+
+        .oculto{
+            display: none;
+        }
+        .obtener-reporte-resp{
+            display: block;
+            width: 90%;
+            margin: auto;
+            margin-right: 20px;
+        }
+        .modo-desk{
+            display: none !important;
+        }
+        .modo-resp{
+            display: block !important;
+        }
+        /*seccion formalizar pagos fin*/
+
+        /*seccion caja generar pago*/
+        .encabezado-resp{
+            margin-top: 3rem;
+        }
+
+        .pagos__methods .btn{
+            height: 65px;
+            width: 76px;
+        }
+        .pagos__container .pagos__methods {
+            margin-right: 0px;
+        }
+
+        .pagos__container .info__input__container{
+            margin-bottom: 3rem;
+        }
+        .pagos__container .totals__container{
+            display: block;
+        }
+        .totals__container--item-total{
+            width: 20% !important;
+        }
+        .letra-total{
+            font-size: 30px !important;
+        }
+        .preventa__container .totals__container--item-total span{
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+        .boton-generar-resp{
+            width: 100% !important;
+        }
+        .tdDetallePreventa-resp input{
+            padding-right: 10px;
+        }
+        .total-resp{
+            width: 100% !important;
+            justify-content: center;
+        }
+        /*seccion caja generar pago*/
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
     }
     @media (min-width:600px)  { 
     /* portrait tablets, portrait iPad, e-readers (Nook/Kindle), landscape 800x480 phones (Android) */ 
+
+    /*seccion caja generar pago*/
+    .pagos__container .totals__container{
+        display: flex;
+    }
+    .letra-total{
+        font-size: 3vw !important;
+    }
+    /*seccion caja generar pago*/
+
     }
     @media (min-width:801px)  { 
-    /* tablet, landscape iPad, lo-res laptops ands desktops */ 
+    /* tablet, landscape iPad, lo-res laptops ands desktops */  
     }
     @media (min-width:1025px) { 
     /* big landscape tablets, laptops, and desktops */
@@ -651,7 +769,7 @@
             /* max-width: 350px !important; */
         }
 
-        /*tabla formalizar pagos*/
+        /*seccion formalizar pagos*/
         .preventa__container .encabezado{
             width: 100%;
             height: auto;
@@ -664,6 +782,7 @@
         }
         .preventa__container .preventa__container_data{
             width: 50%;
+            margin: 0;
         }
         #tableDetProdPreventa{
             width: 100%;
@@ -683,6 +802,49 @@
             padding-right: 30px;
         }
 
+        .botones-desk{
+            display: flex !important;
+        }
+        .botones-resp{
+            display: none !important;
+        }
+        .obtener-reporte-resp{
+            display: flex;
+            width: 100%;
+            margin: auto;
+            margin-right: 0;
+        }
+        .modo-desk{
+            display: flex !important;
+        }
+        .modo-resp{
+            display: none !important;
+        }
+        /*seccion formalizar pagos fin*/
+
+        /*seccion caja generar pago*/
+        .encabezado-resp{
+            margin-top: 0;
+        }
+
+        .pagos__methods .btn{
+            height: 56px;
+            width: 65px;
+        }
+
+        .pagos__container .pagos__methods {
+            margin-right: 10px;
+        }
+        .pagos__container .info__input__container{
+            margin-bottom: 0rem;
+        }
+        .totals__container--item-total{
+            width: initial !important;
+        }
+        .boton-generar-resp{
+            width: initial !important;
+        }
+        /*seccion caja generar pago*/
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 

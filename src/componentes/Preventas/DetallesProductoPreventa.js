@@ -49,7 +49,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
                                 >
-                                    <td style={{padding: 0}}>
+                                    <td className="pt-3" style={{padding: 0}}>
                                         <div>
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>
@@ -214,10 +214,10 @@ export default class DetallesProductoPreventa extends React.Component {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`}>
+                                        <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`} style={{height:"100px", padding:"20px 0px 0px 0px"}}>
                                             <div className="row">
                                                 <div className="col-12 col-md-6 d-flex">
-                                                    <div className="col-4 no-pad" >
+                                                    <div className="col-3 no-pad" >
                                                         <input
                                                             onClick={(e) => {
                                                                 e.target.select()
@@ -234,7 +234,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                         />
                                                     </div>
-                                                    <div className="col-4 no-pad" >
+                                                    <div className="col-3 no-pad" >
                                                         {canUpdatePrice ? (
 
                                                             <input
@@ -271,7 +271,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             />
                                                         )}
                                                     </div>
-                                                    <div className="col-4 no-pad" >
+                                                    <div className="col-3 no-pad" >
                                                         {this.props.canUpdateTotal ?
                                                             <input type="number"
                                                                 onChange={e => this.props.onChangeTotal(e, det)}
@@ -284,9 +284,58 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             decimalAdjust('round', det.Total, -2)
                                                         }
                                                     </div>
-                                                </div>
-                                                <div className="col-12 col-md-6 d-flex justify-content-center mt-3">
+                                                    <div className="col-3 dropdown drop-resp">
+                                                        <button className="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
 
+                                                        </button>
+                                                        <div className="dropdown-menu">
+                                                            <a className="dropdown-item" href="#">
+                                                                <BotonMenosPequeño
+                                                                    disabled={this.props.load}
+                                                                    className="ml-2"
+                                                                    type="button"
+                                                                    title="Disminuir en 1"
+                                                                    onClick={() =>
+                                                                        this.props.RestarCantidadDet(det)
+                                                                    }
+                                                                />
+                                                            </a>
+                                                            <a className="dropdown-item" href="#">
+                                                                <BotonAddPequeño
+                                                                    disabled={this.props.load}
+                                                                    className="ml-2"
+                                                                    type="button"
+                                                                    title="Aumentar en 1"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation()
+                                                                        this.props.AgregarCantidadDet(det)
+                                                                    }}
+                                                                />
+                                                            </a>
+                                                            <a className="dropdown-item" href="#">
+                                                                <BotonRemovePequeño
+                                                                    disabled={this.props.load}
+                                                                    className="ml-2"
+                                                                    type="button"
+                                                                    title="Quitar item"
+                                                                    onClick={() =>
+                                                                        this.props.RemoveProductoInList(det)
+                                                                    }
+                                                                />
+                                                            </a>
+                                                            <a className="dropdown-item" href="#">
+                                                                <BotonDown
+                                                                    disabled={this.props.load}
+                                                                    className="ml-2"
+                                                                    onClick={() => this.props.handleOpenModalDescuento(det)}
+                                                                    title="Descuento"
+                                                                />
+                                                            </a>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="col-12 col-md-6 d-flex justify-content-center mt-3" style={{visibility: "hidden"}}>
                                                     <div>
                                                         <BotonMenosPequeño
                                                             disabled={this.props.load}
@@ -297,7 +346,6 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                 this.props.RestarCantidadDet(det)
                                                             }
                                                         />
-
                                                         <BotonAddPequeño
                                                             disabled={this.props.load}
                                                             className="ml-2"
@@ -308,7 +356,6 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                 this.props.AgregarCantidadDet(det)
                                                             }}
                                                         />
-
                                                         <BotonRemovePequeño
                                                             disabled={this.props.load}
                                                             className="ml-2"
@@ -318,7 +365,6 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                 this.props.RemoveProductoInList(det)
                                                             }
                                                         />
-
                                                         <BotonDown
                                                             disabled={this.props.load}
                                                             className="ml-2"

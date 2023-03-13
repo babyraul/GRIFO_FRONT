@@ -66,8 +66,8 @@ const PagosUI = props => {
     return (
         <>
             <div className="pagos__container" tabIndex="-1">
-                <div className="pagos">
-                    <div className="preventa__container_data">
+                <div className="row pagos">
+                    <div className="preventa__container_data col-12 col-sm-6">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
                             <BotonCancelar
                                 to="/gestionpreventas"
@@ -199,7 +199,7 @@ const PagosUI = props => {
                         </div>
                     </div>
 
-                    <div className="encabezado">
+                    <div className="encabezado col-12 col-sm-6 encabezado-resp">
                         <div className="mt-1">PAGOS - {props.TipoModalidadPago}</div>
                         <div className="pagos__tipo--comprobante">
                             <button
@@ -267,7 +267,7 @@ const PagosUI = props => {
                             </div>
                         </div>
                         <div className="pagos__methods--container w-100">
-                            <div id="carousel-menu-method-pagos" className="carousel carousel-dark slide w-100" data-interval="false">
+                            <div id="carousel-menu-method-pagos" className="carousel carousel-dark slide w-100 botones-desk" data-interval="false">
                                 <div className="carousel-inner ">
                                     <div className="carousel-item active ">
                                         <div className="pagos__methods--container">
@@ -394,6 +394,157 @@ const PagosUI = props => {
                                     <span className="sr-only">Next</span>
                                 </a>
                             </div>
+                            <div id="carousel-menu-method-pagos-2" className="carousel carousel-dark slide w-100 botones-resp" data-interval="false">
+                                <div className="carousel-inner ">
+                                    <div className="carousel-item active ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={EfectivoImg}
+                                                    className="btn btn-outline-success"
+                                                    onClick={props.handleTipoPago(EFECTIVO)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Efectivo"
+                                                    tabIndex="1"
+                                                    disabled={props.PagoEfectivoUnico || props.creditoSelected}
+                                                    autoFocus
+                                                />
+                                            </div>                                
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={Mastercard}
+                                                    className="btn btn-outline-danger"
+                                                    onClick={props.handleTipoPago(MASTER)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Mastercard"
+                                                    disabled={props.creditoSelected}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={Visa}
+                                                    className="btn btn-outline-primary"
+                                                    onClick={props.handleTipoPago(VISA)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    disabled={props.creditoSelected}
+                                                    title="Visa"
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={American}
+                                                    className="btn btn-outline-info"
+                                                    onClick={props.handleTipoPago(AMERICAN)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="American Express"
+                                                    disabled={props.creditoSelected}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={OtrosPagos}
+                                                    className="btn btn-outline-warning"
+                                                    onClick={props.handleTipoPago(OTROS)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Otros métodos de pago"
+                                                    disabled={props.creditoSelected}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={Credito}
+                                                    className="btn btn-outline-danger"
+                                                    onClick={props.handleTipoPago(PAGO_CREDITO)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Crédito"
+                                                    disabled={disableCredit}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={Yape}
+                                                    className="btn btn-yape"
+                                                    onClick={props.handleTipoPago(YAPE)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Yape"
+                                                    disabled={props.creditoSelected}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={Fpay}
+                                                    className="btn btn-fpay"
+                                                    onClick={props.handleTipoPago(FPAY)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Fpay"
+                                                    disabled={props.creditoSelected}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos-2" role="button"
+                                   data-slide="prev">
+                                    <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span className="sr-only">Previous</span>
+                                </a>
+                                <a className="carousel-control-next" href="#carousel-menu-method-pagos-2" role="button"
+                                   data-slide="next">
+                                    <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span className="sr-only">Next</span>
+                                </a>
+                            </div> 
                         </div>
 
                         <div className="info__input__container">
@@ -413,6 +564,7 @@ const PagosUI = props => {
                             <div className="input__container">
                                 <label>Vuelto</label>
                                 <input
+                                    style={{overflow: "hidden"}}
                                     className="input"
                                     tabIndex="0"
                                     aria-label="Soles"
@@ -430,6 +582,7 @@ const PagosUI = props => {
                             <div className="input__container">
                                 <label>Observaciones</label>
                                 <input
+                                    style={{overflow: "hidden"}}
                                     className="input"
                                     aria-label="Observaciones"
                                     placeholder=""
@@ -442,33 +595,36 @@ const PagosUI = props => {
                     </div>
                 </div>
 
-                <div className="totals__container">
-                    <div className="totals__container--item">
+                <div className="totals__container row">
+                    <div className="totals__container--item col-12 col-sm-6">
                         <p value={props.TotalGravadas}>
                             <strong>
                                 {props.TotalGravadas > 0 &&
-                                    "Gravado S/ " +
-                                    Number(props.TotalGravadas).toFixed(2)}
+                                    <span>
+                                        <span>Gravado</span><br/>
+                                        <span style={{ whiteSpace: 'nowrap' }}>S/. {Number(props.TotalGravadas).toFixed(2)}</span>
+                                    </span>
+                                }
                             </strong>
                         </p>
                         <p value={props.TotalInafectas}>
                             <strong>
                                 {props.TotalInafectas > 0 &&
-                                    "Inafecto S/ " +
+                                    "Inafecto" + "S/. " +
                                     props.TotalInafectas}
                             </strong>
                         </p>
                         <p value={props.TotalExoneradas}>
                             <strong>
                                 {props.TotalExoneradas > 0 &&
-                                    "Exonerado S/ " +
+                                    "Exonerado" + "S/. " +
                                     props.TotalExoneradas}
                             </strong>
                         </p>
                         <p value={props.Gratuitas}>
                             <strong>
                                 {props.Gratuitas > 0 &&
-                                    "Gratuito S/ " +
+                                    "Gratuito" + "S/. " +
                                     props.Gratuitas}
                             </strong>
                         </p>
@@ -476,37 +632,42 @@ const PagosUI = props => {
                         <p value={props.TotalICBPER}>
                             <strong>
                                 {props.TotalICBPER > 0 &&
-                                    "ICBPER S/ " +
+                                    "ICBPER" + "S/. " +
                                     props.TotalICBPER}
                             </strong>
                         </p>
                         <p value={props.TotalIGV}>
                             <strong>
                                 {props.TotalIGV > 0 &&
-                                    "IGV S/ " +
-                                    Number(props.TotalIGV).toFixed(2)}
+                                    <span>
+                                        <span>IGV</span><br/>
+                                        <span style={{ whiteSpace: 'nowrap' }}>S/. {Number(props.TotalIGV).toFixed(2)}</span>
+                                    </span>
+                                }
                             </strong>
                         </p>
                         <p>
                             <strong>
                                 {props.redondeo > 0 &&
-                                    "Redondeo S/ " +
-                                    decimalAdjust('floor', props.redondeo, -2)}
+                                    <span>
+                                        <span>Redondeo</span><br/>
+                                        <span style={{ whiteSpace: 'nowrap' }}>S/. {decimalAdjust('floor', props.redondeo, -2)}</span>
+                                    </span>
+                                }
                             </strong>
                         </p>
                     </div>
-
-                    <div className="totals__container--item-total">
-            <span>
-              {"S/" + props.Total.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-              })}
-            </span>
+                    <div className="totals__container--item-total col-12 col-sm-2 total-resp">
+                        <span style={{ display: "block", margin: "auto" }}>
+                            {"S/" + props.Total.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            })}
+                        </span>
                     </div>
 
-                    <div className="totals__container--item">
-                        <p>
+                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-end">
+                        <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
                                 {round(props.Total - props.TotalPagado, 2) > 0 &&
                                     "Pendiente S/" +

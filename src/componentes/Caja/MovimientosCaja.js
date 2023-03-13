@@ -137,7 +137,7 @@ export default class MovimientosCaja extends React.Component {
 
         return (
             <React.Fragment>
-                <div className="preventa__container">
+                <div className="preventa__container2">
                     <div className="preventaaaa">
                         <div className="encabezado">
                             <div className="preventa__tipo--comprobante">
