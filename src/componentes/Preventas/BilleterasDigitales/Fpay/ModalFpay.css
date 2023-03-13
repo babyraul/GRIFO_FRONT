@@ -759,6 +759,7 @@
         }
         .preventa__container .preventa__container_data{
             width: 50%;
+            margin: 0;
         }
         #tableDetProdPreventa{
             width: 100%;
