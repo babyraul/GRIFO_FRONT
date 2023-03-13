@@ -668,6 +668,11 @@
             width: 100% !important;
             justify-content: center;
         }
+        .centrar-total{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
         /*seccion caja generar pago*/
      }
     @media (min-width:480px)  { 
