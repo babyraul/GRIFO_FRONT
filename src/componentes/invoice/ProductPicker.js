@@ -94,7 +94,7 @@ export default class ProductPicker extends React.Component {
     render() {
         return (
             <>
-                <div className="PreVBuscarProducto row">
+                <div className="PreVBuscarProducto row input-producto">
                     <div className="w-100 col-12 col-md-11 mt-1">
                     <form style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
                         <input

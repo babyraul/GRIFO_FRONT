@@ -850,6 +850,9 @@
         .boton-generar-resp{
             width: initial !important;
         }
+        /* .input-producto{
+            padding-left: 15px;
+        } */
         /*seccion caja generar pago*/
     }
     @media (min-width:1281px) { 

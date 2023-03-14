@@ -341,6 +341,7 @@
 #tableProdPreventa {
     overflow: auto;
     min-height: 100%; /*alto*/
+    /* padding-left: 10px; */
 }
 
 #tableProdPreventa th {
