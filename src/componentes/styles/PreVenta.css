@@ -396,6 +396,7 @@
     min-height: 80%; /*alto*/
     border-radius: 5px;
     max-width: 702px;
+    max-height: 600px;
 }
 
 #tableDetProdPreventa th {
