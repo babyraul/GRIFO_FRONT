@@ -313,7 +313,7 @@ class Dashboard extends Component {
 
         return (
             <div className="dashboard">
-                <div className="row w-100">
+                <div className="row w-100 m-0">
                     <div className="dashboardGraphicsBotons col-12 col-md-8 no-pad">
                         <div className="dashboard__graphics">
                             <div className="dashboard__graphicsDiaMes">
@@ -337,7 +337,7 @@ class Dashboard extends Component {
                     <div className="dashboardBotons col-12 col-md-4 no-pad">
                         <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
 
-                        <div className="row">
+                        <div className="row m-0">
                             <div type="button" className="dashboard__content--item-g col-12" title="Haz clic para ver detalles"
                                 onClick={this.handleVerVentasTurnosActivosEmpresa}>
                                 <div className="d-flex">
