@@ -314,7 +314,7 @@ class Dashboard extends Component {
         return (
             <div className="dashboard">
                 <div className="row w-100">
-                    <div className="dashboardGraphicsBotons col-12 col-md-8">
+                    <div className="dashboardGraphicsBotons col-12 col-md-8 no-pad">
                         <div className="dashboard__graphics">
                             <div className="dashboard__graphicsDiaMes">
                                 <div className="dashboard__graphicsDia m-3">
@@ -334,7 +334,7 @@ class Dashboard extends Component {
                             {renderBarChartMeses}
                         </div>
                     </div>
-                    <div className="dashboardBotons col-12 col-md-4">
+                    <div className="dashboardBotons col-12 col-md-4 no-pad">
                         <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
 
                         <div className="row">
