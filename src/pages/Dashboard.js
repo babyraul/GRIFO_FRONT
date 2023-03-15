@@ -313,86 +313,85 @@ class Dashboard extends Component {
 
         return (
             <div className="dashboard">
-                <div className="dashboardGraphicsBotons">
-                    <div className="dashboard__graphics">
-                        <div className="dashboard__graphicsDiaMes">
-                            <div className="dashboard__graphicsDia m-3">
-                                <div className="cardGraphics">
-                                    <h4 className="mt-2">VENTAS DEL DIA</h4>
-                                    {renderBarChartVentasDia}
+                <div className="row w-100">
+                    <div className="dashboardGraphicsBotons col-12 col-md-8">
+                        <div className="dashboard__graphics">
+                            <div className="dashboard__graphicsDiaMes">
+                                <div className="dashboard__graphicsDia m-3">
+                                    <div className="cardGraphics">
+                                        <h4 className="mt-2">VENTAS DEL DIA</h4>
+                                        {renderBarChartVentasDia}
+                                    </div>
+                                </div>
+                                <div className="dashboard__graphicsDia m-3">
+                                    <div className="cardGraphics">
+                                        <h4 className="mt-2">{this.state.MesActual}</h4>
+                                        {renderLineChartVentaMes}
+                                    </div>
                                 </div>
                             </div>
-                            <div className="dashboard__graphicsDia m-3">
-                                <div className="cardGraphics">
-                                    <h4 className="mt-2">{this.state.MesActual}</h4>
-                                    {renderLineChartVentaMes}
+                            <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
+                            {renderBarChartMeses}
+                        </div>
+                    </div>
+                    <div className="dashboardBotons col-12 col-md-4">
+                        <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
+
+                        <div className="row">
+                            <div type="button" className="dashboard__content--item-g col-12" title="Haz clic para ver detalles"
+                                onClick={this.handleVerVentasTurnosActivosEmpresa}>
+                                <div className="d-flex">
+                                    <i className="fas fa-cash-register"></i>
+                                    <span className="align-self-center">Ventas de los turnos activos</span>
+                                </div>
+                                <span>
+                                    {this.state.TotalVentas &&
+                                        "S/ " + this.state.TotalVentas.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                </span>
+                            </div>
+
+                            <div type="button" className="dashboard__content--item-d col-12" title="Haz click para ver detalles"
+                                onClick={this.handleVerProductosAgotarStock}>
+                                <div>
+                                    <i className="fas fa-boxes"></i>
+                                    Productos Agotados o Próximos en Agotar Stock
+                                </div>
+                                <span>
+                                    {this.state.TotalProductosAgotarStock &&
+                                        this.state.TotalProductosAgotarStock}
+                                </span>
+                            </div>
+                            <div hidden className="dashboard__content--item-g col-12" type="button"
+                                title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
+                                <div>
+                                    <i className="fas fa-hourglass-end"></i>
+                                    Productos Pendientes en Procesar Vales
+                                </div>
+                                <span>
+                                    {this.state.TotalProductosVales &&
+                                        this.state.TotalProductosVales}
+                                </span>
+                            </div>
+
+                            <div type="button" className="dashboard__content--item-d col-12" title="Haz click para ver detalles"
+                                onClick={this.handleIrProductosMasVendidos}>
+                                <div>
+                                    <i className="fas fa-barcode"></i>
+                                    Productos más Vendidos
+                                </div>
+
+                            </div>
+
+                            <div type="button" className="dashboard__content--item-g col-12" title="Haz click para ver detalles"
+                                onClick={this.handleReportesStock}>
+                                <div>
+                                    <i className="fas fa-boxes"></i>
+                                    Reportes de Stocks
                                 </div>
                             </div>
-                        </div>
-                        <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
-                        {renderBarChartMeses}
-                    </div>
-                </div>
-                <div className="dashboardBotons">
-                    <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
-                    {/* <div className="dashboard__content"> */}
-                    <div type="button" className="dashboard__content--item-g" title="Haz clic para ver detalles"
-                         onClick={this.handleVerVentasTurnosActivosEmpresa}>
-                        <div className="d-flex">
-                            <i className="fas fa-cash-register"></i>
-                            <span className="align-self-center">Ventas de los turnos activos</span>
-                        </div>
-                        <span>
-                {this.state.TotalVentas &&
-                "S/ " + this.state.TotalVentas.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                })}
-              </span>
-                    </div>
-                    {/* <div className="dashboard__content--item-d">
-              <div>
-              <i className="fas fa-boxes"></i>
-                Total de Compras registradas en los turnos activos
-              </div>
-            </div> */}
-                    <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles"
-                         onClick={this.handleVerProductosAgotarStock}>
-                        <div>
-                            <i className="fas fa-boxes"></i>
-                            Productos Agotados o Próximos en Agotar Stock
-                        </div>
-                        <span>
-                {this.state.TotalProductosAgotarStock &&
-                this.state.TotalProductosAgotarStock}
-              </span>
-                    </div>
-                    <div hidden className="dashboard__content--item-g" type="button"
-                         title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
-                        <div>
-                            <i className="fas fa-hourglass-end"></i>
-                            Productos Pendientes en Procesar Vales
-                        </div>
-                        <span>
-                {this.state.TotalProductosVales &&
-                this.state.TotalProductosVales}
-              </span>
-                    </div>
-
-                    <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles"
-                         onClick={this.handleIrProductosMasVendidos}>
-                        <div>
-                            <i className="fas fa-barcode"></i>
-                            Productos más Vendidos
-                        </div>
-
-                    </div>
-
-                    <div type="button" className="dashboard__content--item-g" title="Haz click para ver detalles"
-                         onClick={this.handleReportesStock}>
-                        <div>
-                            <i className="fas fa-boxes"></i>
-                            Reportes de Stocks
                         </div>
                     </div>
                 </div>

@@ -13,7 +13,7 @@ class RegistrosVenta extends React.Component {
 
         return (
             <div style={{width: "800px"}}>
-                <div align="right">
+                <div align="right" className='p-3'>
                     Selecciona un Mes
                     <MonthPickerInput
                         year={this.props.state.Year}
@@ -38,6 +38,7 @@ class RegistrosVenta extends React.Component {
                                 {
                                     Header: "Seleccionar",
                                     id: "IdRegistroVenta",
+                                    width: 100,
                                     accessor: d => d.IdRegistroVenta,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -55,6 +56,50 @@ class RegistrosVenta extends React.Component {
 
                                             </div>
                                         );
+                                    }
+                                },
+                                {
+                                    Header: "Serie",
+                                    id: "Serie",
+                                    width: 80,
+                                    accessor: d => d.Serie,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Serie"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                        ? "#ffcccc"
+                                                        : null,
+                                                        textAlign: "center"
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Num. Comprobante",
+                                    id: "NumeroComprobante",
+                                    width: 100,
+                                    accessor: d => d.NumeroComprobante,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["NumeroComprobante"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                        ? "#ffcccc"
+                                                        : null,
+                                                        textAlign: "center"
+                                            }
+                                        };
                                     }
                                 },
                                 {
@@ -78,6 +123,7 @@ class RegistrosVenta extends React.Component {
                                 {
                                     Header: "Fecha",
                                     id: "FechaEmision",
+                                    width: 150,
                                     accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
@@ -88,96 +134,59 @@ class RegistrosVenta extends React.Component {
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
                                                         ? "#ffcccc"
-                                                        : null
+                                                        : null,
+                                                textAlign: "center"
                                             }
                                         };
                                     }
                                 },
-                                {
-                                    Header: "Tipo Comprobante",
-                                    id: "TipoComprobante",
-                                    accessor: d => d.TipoComprobante,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["TipoComprobante"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Serie",
-                                    id: "Serie",
-                                    accessor: d => d.Serie,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Serie"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Numero Comprobante",
-                                    id: "NumeroComprobante",
-                                    accessor: d => d.NumeroComprobante,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["NumeroComprobante"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                },
-                                {
-                                    Header: "Total",
-                                    id: "Total",
-                                    accessor: d =>
-                                        d.Total.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }),
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Total"]
-                                        }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
-                                        return {
-                                            style: {
-                                                textAlign: "right",
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                        ? "#ffcccc"
-                                                        : null
-                                            }
-                                        };
-                                    }
-                                }
+                                // {
+                                //     Header: "Tipo Comprobante",
+                                //     id: "TipoComprobante",
+                                //     accessor: d => d.TipoComprobante,
+                                //     filterMethod: (filter, rows) =>
+                                //         matchSorter(rows, filter.value, {
+                                //             keys: ["TipoComprobante"]
+                                //         }),
+                                //     filterAll: true,
+                                //     getProps: (state, rowInfo, column) => {
+                                //         return {
+                                //             style: {
+                                //                 background:
+                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                //                         ? "#ffcccc"
+                                //                         : null
+                                //             }
+                                //         };
+                                //     }
+                                // },
+                                
+                                 
+                                // {
+                                //     Header: "Total",
+                                //     id: "Total",
+                                //     accessor: d =>
+                                //         d.Total.toLocaleString("en", {
+                                //             minimumFractionDigits: 2,
+                                //             maximumFractionDigits: 2
+                                //         }),
+                                //     filterMethod: (filter, rows) =>
+                                //         matchSorter(rows, filter.value, {
+                                //             keys: ["Total"]
+                                //         }),
+                                //     filterAll: true,
+                                //     getProps: (state, rowInfo, column) => {
+                                //         return {
+                                //             style: {
+                                //                 textAlign: "right",
+                                //                 background:
+                                //                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                //                         ? "#ffcccc"
+                                //                         : null
+                                //             }
+                                //         };
+                                //     }
+                                // }
                             ]
                         }
                     ]}

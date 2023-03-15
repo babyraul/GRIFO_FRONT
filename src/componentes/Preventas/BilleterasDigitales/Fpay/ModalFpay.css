@@ -862,3 +862,44 @@
             display: flex;
         }
     }
+
+      
+      @media (max-width: 768px) {
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-gap: 20px;
+            grid-template-columns: 1fr;
+          }
+          
+          .dashboard__graphicsBotons {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-gap: 20px;
+          }
+          
+          .dashboard__graphicsDiaMes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-gap: 20px;
+          }
+          
+          .dashboardBotons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-gap: 20px;
+          }
+       
+      
+        .dashboard__graphicsBotons {
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+      
+        .dashboard__graphicsDiaMes {
+          grid-template-columns: 1fr;
+        }
+      
+        .dashboardBotons {
+          grid-template-columns: 1fr;
+        }
+      }
