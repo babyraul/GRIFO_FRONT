@@ -196,8 +196,8 @@ const DetallePagoUI = props => {
                             <div className="row">
                                 <div className="col-8">
                             <input
-                                className="item__detalle__pago"
-                                style={{margin: "0", width: "120px"}}
+                                className="item__detalle__pago w-100"
+                                style={{margin: "0"}}
                                 type="number"
                                 autoFocus
                                 onFocus={props.handleFocus}

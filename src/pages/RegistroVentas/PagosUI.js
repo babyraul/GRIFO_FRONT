@@ -666,7 +666,7 @@ const PagosUI = props => {
                         </span>
                     </div>
 
-                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-end">
+                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex space-between">
                         <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
                                 {round(props.Total - props.TotalPagado, 2) > 0 &&
@@ -703,22 +703,33 @@ const PagosUI = props => {
 
                         {props.Venta && props.hasPayed ? (
                             <>
-                                <button
-                                    className="boton__verdeClaro--letras ml-1 ml-5"
-                                    onClick={() =>
-                                        props.printTicketVenta(props.Venta, props.DetallesVenta)
-                                    }
-                                    tabIndex="4"
-                                >
-                                    Ticket <i className="fas fa-print"/>
-                                </button>
-                                <button
-                                    onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
-                                    className="boton__verdeOscuro--letras ml-1"
-                                    tabIndex="5"
-                                >
-                                    A4 <i className="fas fa-print"/>
-                                </button>
+                                <div className="botones-desk">
+                                    <button
+                                        className="boton__verdeClaro--letras ml-1 ml-5"
+                                        onClick={() =>
+                                            props.printTicketVenta(props.Venta, props.DetallesVenta)
+                                        }
+                                        tabIndex="4"
+                                    >
+                                        Ticket <i className="fas fa-print" />
+                                    </button>
+                                    <button
+                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
+                                        className="boton__verdeOscuro--letras ml-1"
+                                        tabIndex="5"
+                                    >
+                                        A4 <i className="fas fa-print" />
+                                    </button>
+                                </div>
+                                <div className="botones-resp">
+                                    <button
+                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
+                                        className="boton__verdeOscuro--letras ml-1"
+                                        tabIndex="5"
+                                    >
+                                        A4 <i className="fas fa-print" />
+                                    </button>
+                                </div>
                             </>
                         ) : null}
                     </div>
