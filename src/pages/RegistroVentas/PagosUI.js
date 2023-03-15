@@ -1,6 +1,7 @@
 import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
+import downprintA4 from "../../helpers/DA4";
 import "./styles/Pagos.css";
 import {
     FACTURA, YAPE, FPAY, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
@@ -666,7 +667,7 @@ const PagosUI = props => {
                         </span>
                     </div>
 
-                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex space-between">
+                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-end">
                         <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
                                 {round(props.Total - props.TotalPagado, 2) > 0 &&
@@ -723,7 +724,7 @@ const PagosUI = props => {
                                 </div>
                                 <div className="botones-resp">
                                     <button
-                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
+                                        onClick={() => downprintA4(props.DetallesVenta, props.Venta, props.extImg)}
                                         className="boton__verdeOscuro--letras ml-1"
                                         tabIndex="5"
                                     >
