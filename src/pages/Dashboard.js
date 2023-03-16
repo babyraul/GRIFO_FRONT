@@ -335,7 +335,7 @@ class Dashboard extends Component {
                 </div>
                 <div className="dashboardBotons">
                     <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
-                    {/* <div className="dashboard__content"> */}
+                    
                     <div type="button" className="dashboard__content--item-g" title="Haz clic para ver detalles"
                          onClick={this.handleVerVentasTurnosActivosEmpresa}>
                         <div className="d-flex">
@@ -350,12 +350,7 @@ class Dashboard extends Component {
                 })}
               </span>
                     </div>
-                    {/* <div className="dashboard__content--item-d">
-              <div>
-              <i className="fas fa-boxes"></i>
-                Total de Compras registradas en los turnos activos
-              </div>
-            </div> */}
+
                     <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles"
                          onClick={this.handleVerProductosAgotarStock}>
                         <div>

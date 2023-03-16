@@ -1,6 +1,7 @@
 import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
+import downprintA4 from "../../helpers/DA4";
 import "./styles/Pagos.css";
 import {
     FACTURA, YAPE, FPAY, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
@@ -703,22 +704,33 @@ const PagosUI = props => {
 
                         {props.Venta && props.hasPayed ? (
                             <>
-                                <button
-                                    className="boton__verdeClaro--letras ml-1 ml-5"
-                                    onClick={() =>
-                                        props.printTicketVenta(props.Venta, props.DetallesVenta)
-                                    }
-                                    tabIndex="4"
-                                >
-                                    Ticket <i className="fas fa-print"/>
-                                </button>
-                                <button
-                                    onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
-                                    className="boton__verdeOscuro--letras ml-1"
-                                    tabIndex="5"
-                                >
-                                    A4 <i className="fas fa-print"/>
-                                </button>
+                                <div className="botones-desk">
+                                    <button
+                                        className="boton__verdeClaro--letras ml-1 ml-5"
+                                        onClick={() =>
+                                            props.printTicketVenta(props.Venta, props.DetallesVenta)
+                                        }
+                                        tabIndex="4"
+                                    >
+                                        Ticket <i className="fas fa-print" />
+                                    </button>
+                                    <button
+                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
+                                        className="boton__verdeOscuro--letras ml-1"
+                                        tabIndex="5"
+                                    >
+                                        A4 <i className="fas fa-print" />
+                                    </button>
+                                </div>
+                                <div className="botones-resp">
+                                    <button
+                                        onClick={() => downprintA4(props.DetallesVenta, props.Venta, props.extImg)}
+                                        className="boton__verdeOscuro--letras ml-1"
+                                        tabIndex="5"
+                                    >
+                                        A4 <i className="fas fa-print" />
+                                    </button>
+                                </div>
                             </>
                         ) : null}
                     </div>

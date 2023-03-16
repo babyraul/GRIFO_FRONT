@@ -493,6 +493,32 @@
     margin: auto;
     justify-content: flex-end;
 }
+
+@media (max-width:340px) { 
+    .dashboard {
+        font-size: 14px;
+      }
+      
+      .dashboardGraphicsBotons, .dashboardBotons {
+        display: block;
+      }
+      
+      .dashboard__graphicsDia, .dashboard__graphicsDiaMes {
+        margin-bottom: 10px;
+      }
+      
+      .cardGraphics {
+        width: 300px;
+      }
+      
+      .dashboard__content--item-g, .dashboard__content--item-d {
+        display: block;
+        margin-bottom: 10px;
+      }
+      
+}
+
+
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -668,6 +694,11 @@
             width: 100% !important;
             justify-content: center;
         }
+        .centrar-total{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
         /*seccion caja generar pago*/
      }
     @media (min-width:480px)  { 
@@ -782,7 +813,8 @@
         }
         .preventa__container .preventa__container_data{
             width: 50%;
-            margin: 0;
+            margin: auto;
+            margin-top: 0;
         }
         #tableDetProdPreventa{
             width: 100%;
@@ -844,6 +876,9 @@
         .boton-generar-resp{
             width: initial !important;
         }
+        /* .input-producto{
+            padding-left: 15px;
+        } */
         /*seccion caja generar pago*/
     }
     @media (min-width:1281px) { 
@@ -853,3 +888,5 @@
             display: flex;
         }
     }
+
+    

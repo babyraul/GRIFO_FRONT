@@ -63,7 +63,8 @@
 }
 
 .preventa__container .preventa__carrito {
-    height: 290px;
+    /* height: 290px; */
+    height: 100%;
     overflow: auto;
     /* border: solid 0.5px #464646;
     border-radius: 40px; */
@@ -279,12 +280,12 @@
     font-size: 3vw;
 }
 
-.preventa__container .preventa__carrito {
+/* .preventa__container .preventa__carrito {
     height: 290px;
     overflow: auto;
-    /* border: solid 0.5px #464646;
-    border-radius: 40px; */
-}
+     border: solid 0.5px #464646;
+    border-radius: 40px; 
+} */
 
 .preventa__container .toggle-inner {
     background-color: #01a59c;
@@ -340,6 +341,7 @@
 #tableProdPreventa {
     overflow: auto;
     min-height: 100%; /*alto*/
+    /* padding-left: 10px; */
 }
 
 #tableProdPreventa th {
@@ -394,6 +396,7 @@
     min-height: 80%; /*alto*/
     border-radius: 5px;
     max-width: 702px;
+    max-height: 600px;
 }
 
 #tableDetProdPreventa th {

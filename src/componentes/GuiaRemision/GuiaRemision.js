@@ -1238,11 +1238,13 @@ class GuiaRemision extends React.Component {
                                         placeholder="Seleccionar Vehiculo"
 
                                     />
+                                    <div className='seccion-btn-generar'>
                                     <button onClick={() => this.setState({ isOpenModalVehiculo: true })}
-                                        className="ml-2 mr-2 btn-generar"
+                                        className="ml-2 mr-2 btn-generar seccion-btn-generar"
                                         name="docOrigen" type="button">
                                         <span>AGREGAR</span>
                                     </button>
+                                    </div>
                                 </div>
                             </div>
                             <div className=" seccion-sucursal-m-2">
@@ -1258,13 +1260,13 @@ class GuiaRemision extends React.Component {
                                         placeholder="Seleccionar Piloto"
 
                                     />
-
+                                    <div className='seccion-btn-generar'>
                                     <button onClick={() => this.setState({ isOpenModalTrans: true })}
-                                        className="ml-2 mr-2 btn-generar"
+                                        className="ml-2 mr-2 btn-generar "
                                         name="docOrigen" type="button">
                                         <span>AGREGAR</span>
                                     </button>
-
+                                    </div>        
                                 </div>
 
                             </div>
