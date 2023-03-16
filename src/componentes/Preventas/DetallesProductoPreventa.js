@@ -43,7 +43,8 @@ export default class DetallesProductoPreventa extends React.Component {
                         this.props.detalles.map((det, i) => {
                             return (
                                 <tr
-                                    id={`det-${i}`}
+                                    // id={`det-${i}`}
+                                    id={`producto-${det.IdPresentacion}`}
                                     key={`det-${det.IdPresentacion}`}
                                     bgcolor={this.props.defaultBgInProductDetail ? null : det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
                                     className="trDetallePreventa"
@@ -289,7 +290,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                                         </button>
                                                         <div className="dropdown-menu">
-                                                            <a className="dropdown-item" href="#">
+                                                            <a className="dropdown-item">
                                                                 <BotonMenosPequeño
                                                                     disabled={this.props.load}
                                                                     className="ml-2"
@@ -300,7 +301,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                     }
                                                                 />
                                                             </a>
-                                                            <a className="dropdown-item" href="#">
+                                                            <a className="dropdown-item">
                                                                 <BotonAddPequeño
                                                                     disabled={this.props.load}
                                                                     className="ml-2"
@@ -312,7 +313,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                     }}
                                                                 />
                                                             </a>
-                                                            <a className="dropdown-item" href="#">
+                                                            <a className="dropdown-item">
                                                                 <BotonRemovePequeño
                                                                     disabled={this.props.load}
                                                                     className="ml-2"
@@ -323,7 +324,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                     }
                                                                 />
                                                             </a>
-                                                            <a className="dropdown-item" href="#">
+                                                            <a className="dropdown-item">
                                                                 <BotonDown
                                                                     disabled={this.props.load}
                                                                     className="ml-2"

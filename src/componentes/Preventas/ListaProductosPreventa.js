@@ -3,6 +3,14 @@ import {decimalAdjust, TIPO_STOCK} from "../../Global";
 
 class ListaProductosPreventa extends React.Component {
 
+    handleClick = (producto) => {
+        const rowId = `prod-${producto.IdProducto}-${producto.IdPresentacion}`;
+        const row = document.getElementById(rowId);
+        if (row) {
+            row.scrollIntoView({ behavior: 'smooth' });
+            this.props.AddProductoInList(producto);
+        }
+    }
 
     render() {
         const showDefaultColor = Boolean(this.props.showDefaultColor);
@@ -42,11 +50,12 @@ class ListaProductosPreventa extends React.Component {
                                     let color = showDefaultColor ? "" : (p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d")
 
                                     return (
-                                        <tr onClick={() => this.props.AddProductoInList(p)}
+                                        <tr onClick={() => this.handleClick(p)}
                                             className="prodPreventaTr"
                                             style={{cursor: "pointer"}}
                                             key={`prod-${p.IdProducto}-${p.IdPresentacion}`}
                                             title={`${p.descripcion}-${p.unidadMedida}`}
+                                            id={`prod-${p.IdProducto}-${p.IdPresentacion}`}
                                         >
                                             <td style={{fontSize: "14px"}}
                                                 bgcolor={color}>
