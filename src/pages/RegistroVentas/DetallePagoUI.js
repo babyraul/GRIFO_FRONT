@@ -135,7 +135,7 @@ const DetallePagoUI = props => {
                         {props.IdTipoPago === EFECTIVO && (
                             <input
                                 type="image"
-                                style={{margin: "5rem 20px 0 0"}}
+                                style={{margin: "1.5rem 20px 0 0"}}
                                 src={EfectivoImg}
                                 className="btn btn-outline-success item__detalle__pago--img"
                             />
@@ -143,7 +143,7 @@ const DetallePagoUI = props => {
                         {props.IdTipoPago === MASTER && (
                             <input
                                 type="image"
-                                style={{margin: "5rem 20px 0 0"}}
+                                style={{margin: "1.5rem 20px 0 0"}}
                                 src={Mastercard}
                                 className="btn btn-outline-danger item__detalle__pago--img"
                             />
@@ -151,7 +151,7 @@ const DetallePagoUI = props => {
                         {props.IdTipoPago === VISA && (
                             <input
                                 type="image"
-                                style={{margin: "5rem 20px 0 0"}}
+                                style={{margin: "1.5rem 20px 0 0"}}
                                 src={Visa}
                                 className="btn btn-outline-primary item__detalle__pago--img"
                             />
@@ -159,7 +159,7 @@ const DetallePagoUI = props => {
                         {props.IdTipoPago === AMERICAN && (
                             <input
                                 type="image"
-                                style={{margin: "5rem 20px 0 0"}}
+                                style={{margin: "1.5rem 20px 0 0"}}
                                 src={American}
                                 className="btn btn-outline-info item__detalle__pago--img"
                             />
@@ -167,7 +167,7 @@ const DetallePagoUI = props => {
                         {props.IdTipoPago === OTROS && (
                             <input
                                 type="image"
-                                style={{margin: "5rem 20px 0 0"}}
+                                style={{margin: "1.5rem 20px 0 0"}}
                                 src={OtrosPagos}
                                 className="btn btn-outline-warning item__detalle__pago--img"
                             />
@@ -176,7 +176,7 @@ const DetallePagoUI = props => {
                             <div>
                                 <input
                                     type="image"
-                                    style={{margin: "5rem 20px 0 0"}}
+                                    style={{margin: "1.5rem 20px 0 0"}}
                                     src={Credito}
                                     className="btn btn-outline-danger item__detalle__pago--img"
                                 />
@@ -186,15 +186,17 @@ const DetallePagoUI = props => {
                             <div>
                                 <input
                                     type="image"
-                                    style={{margin: "5rem 20px 0 0"}}
+                                    style={{margin: "1.5rem 20px 0 0"}}
                                     src={Fpay}
                                     className="btn btn-outline-danger item__detalle__pago--img"
                                 />
                             </div>
                         )}
                         <div className="card" style={{padding: "15px"}}>
+                            <div className="row">
+                                <div className="col-8">
                             <input
-                                className="item__detalle__pago"
+                                className="item__detalle__pago w-100"
                                 style={{margin: "0"}}
                                 type="number"
                                 autoFocus
@@ -206,27 +208,8 @@ const DetallePagoUI = props => {
                                 tabIndex="2"
                                 onKeyDown={props.handlePagoEnterKeyUp}
                             />
-
-                            {props.IdTipoPago !== PAGO_CREDITO ? (
-                                <input
-                                    type="text"
-                                    className="item__detalle__pago"
-                                    style={{margin: "0"}}
-                                    placeholder="Ref."
-                                    value={props.Referencia}
-                                    onChange={props.handleReferenciaPago}
-                                />
-                            ) : (
-                                <div>
-                                    <input
-                                        type="date"
-                                        className="item__detalle__pago"
-                                        value={moment(props.fechaPago).format("YYYY-MM-DD")}
-                                        onChange={props.handleSelectPlazosCredito}
-                                    />
                                 </div>
-                            )}
-
+                                <div className="col-4 pt-1">
                             {props.IdTipoPago === FPAY ? (
                                 <div className="invisible">
                                     <button
@@ -248,6 +231,8 @@ const DetallePagoUI = props => {
                                         </button>
                                     </div>
                             )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
