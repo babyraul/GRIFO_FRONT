@@ -3,7 +3,7 @@ import React, {Component} from "react";
 import "./styles/Dashboard.css";
 import "react-moment";
 import moment from "moment";
-import {PieChart, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Pie} from 'recharts';
+import {PieChart, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Pie, ResponsiveContainer} from 'recharts';
 import {round} from "../Global";
 import {
     BarChart, Bar, Cell, Legend,
@@ -252,14 +252,13 @@ class Dashboard extends Component {
         });
 
         const renderBarChartVentasDia = (
-            <BarChart
-                width={400}
-                height={250}
+            <ResponsiveContainer width="95%" height={250}>
+              <BarChart
                 data={reporteDia}
                 margin={{
-                    top: 5, right: 30, left: 20, bottom: 5,
+                  top: 5, right: 30, left: 20, bottom: 5,
                 }}
-            >
+              >
                 <CartesianGrid strokeDasharray="3 3"/>
                 <XAxis dataKey="name"/>
                 <YAxis/>
@@ -268,18 +267,18 @@ class Dashboard extends Component {
                 <Bar dataKey="Facturas" fill="#43C23F"/>
                 <Bar dataKey="Boletas" fill="#3182C8"/>
                 <Bar dataKey="Vales" fill="#ffc658"/>
-            </BarChart>
-        )
-
-        const renderLineChartVentaMes = (
-            <LineChart
-                width={400}
-                height={250}
+              </BarChart>
+            </ResponsiveContainer>
+          );
+          
+          const renderLineChartVentaMes = (
+            <ResponsiveContainer width="95%" height={250}>
+              <LineChart
                 data={reporteSemana}
                 margin={{
-                    top: 5, right: 30, left: 20, bottom: 5,
+                  top: 5, right: 30, left: 20, bottom: 5,
                 }}
-            >
+              >
                 <CartesianGrid strokeDasharray="3 3"/>
                 <XAxis dataKey="name"/>
                 <YAxis/>
@@ -287,18 +286,18 @@ class Dashboard extends Component {
                 <Legend/>
                 <Line type="monotone" dataKey="Ventas" stroke="#3182C8" activeDot={{r: 5}}/>
                 <Line type="monotone" dataKey="Compras" stroke="#F86816" activeDot={{r: 5}}/>
-            </LineChart>
-        )
-
-        const renderBarChartMeses = (
-            <BarChart
-                width={700}
-                height={250}
+              </LineChart>
+            </ResponsiveContainer>
+          );
+          
+          const renderBarChartMeses = (
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart
                 data={reporteMeses}
                 margin={{
-                    top: 5, right: 30, left: 20, bottom: 5,
+                  top: 5, right: 30, left: 20, bottom: 5,
                 }}
-            >
+              >
                 <CartesianGrid stroke='#f5f5f5'/>
                 <YAxis/>
                 <XAxis dataKey="name"/>
@@ -307,35 +306,44 @@ class Dashboard extends Component {
                 <Bar dataKey="Ventas" name="Ventas F/B" fill="#43C23F"/>
                 <Bar dataKey="Vales" fill="#3182C8"/>
                 <Bar dataKey="Compras" fill="#ffc658"/>
-
-            </BarChart>
-        )
+              </BarChart>
+            </ResponsiveContainer>
+          );
 
         return (
+            <section className="ventas-fpay-section-vh">
             <div className="dashboard">
-                <div className="row w-100 m-0">
-                    <div className="dashboardGraphicsBotons col-12 col-md-8 no-pad">
-                        <div className="dashboard__graphics">
-                            <div className="dashboard__graphicsDiaMes">
-                                <div className="dashboard__graphicsDia m-3">
+                <div className="row w-100 m-0 mt-5">
+                    <div className=" col-12 col-md-8 no-pad">
+                        <div className="">
+                            <div className="row justify-content-center" style={{margin: "auto"}}>
+                                <div className="col-12 col-sm-6 mt-3 mb-3">
                                     <div className="cardGraphics">
                                         <h4 className="mt-2">VENTAS DEL DIA</h4>
                                         {renderBarChartVentasDia}
                                     </div>
                                 </div>
-                                <div className="dashboard__graphicsDia m-3">
+                                <div className="col-12 col-sm-6 mt-3 mb-3">
                                     <div className="cardGraphics">
                                         <h4 className="mt-2">{this.state.MesActual}</h4>
                                         {renderLineChartVentaMes}
                                     </div>
                                 </div>
+                                <div className="col-12 col-sm-6 mt-3 mb-3">
+                                    <div className="cardGraphics">
+                                        <h4 className="mt-2" style={{textAlign:"center"}}>VENTAS 3 ÚLTIMOS MESES </h4>
+                                        {renderBarChartMeses}
+                                    </div>
+                                </div>
                             </div>
-                            <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
+                            {/* <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
+                            <div className="cardGraphics">
                             {renderBarChartMeses}
+                            </div> */}
                         </div>
                     </div>
-                    <div className="dashboardBotons col-12 col-md-4 no-pad">
-                        <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
+                    <div className="col-12 col-md-4 pt-5">
+                        <h4 className="pl-3">REPORTES PERSONALIZADOS</h4>
 
                         <div className="row m-0">
                             <div type="button" className="dashboard__content--item-g col-12" title="Haz clic para ver detalles"
@@ -396,6 +404,7 @@ class Dashboard extends Component {
                     </div>
                 </div>
             </div>
+            </section>
         );
     }
 }
