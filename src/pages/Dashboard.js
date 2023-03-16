@@ -314,7 +314,7 @@ class Dashboard extends Component {
             <section className="ventas-fpay-section-vh">
             <div className="dashboard">
                 <div className="row w-100 m-0 mt-5">
-                    <div className=" col-12 col-md-8 no-pad">
+                    <div className=" col-12 col-md-8 no-pad dashboard-sec-1">
                         <div className="">
                             <div className="row justify-content-center" style={{margin: "auto"}}>
                                 <div className="col-12 col-sm-6 mt-3 mb-3">
@@ -344,15 +344,14 @@ class Dashboard extends Component {
                     </div>
                     <div className="col-12 col-md-4 pt-5">
                         <h4 className="pl-3">REPORTES PERSONALIZADOS</h4>
-
-                        <div className="row m-0">
-                            <div type="button" className="dashboard__content--item-g col-12" title="Haz clic para ver detalles"
+                        <div className="row m-0 dashboard-sec-2">
+                            <div type="button" className="dashboard__content--item-g col-12 mt-5" title="Haz clic para ver detalles"
                                 onClick={this.handleVerVentasTurnosActivosEmpresa}>
                                 <div className="d-flex">
                                     <i className="fas fa-cash-register"></i>
                                     <span className="align-self-center">Ventas de los turnos activos</span>
                                 </div>
-                                <span>
+                                <span className="d-flex justify-content-end">
                                     {this.state.TotalVentas &&
                                         "S/ " + this.state.TotalVentas.toLocaleString("en", {
                                             minimumFractionDigits: 2,
@@ -361,30 +360,30 @@ class Dashboard extends Component {
                                 </span>
                             </div>
 
-                            <div type="button" className="dashboard__content--item-d col-12" title="Haz click para ver detalles"
+                            <div type="button" className="dashboard__content--item-d col-12 mt-5" title="Haz click para ver detalles"
                                 onClick={this.handleVerProductosAgotarStock}>
                                 <div>
                                     <i className="fas fa-boxes"></i>
                                     Productos Agotados o Próximos en Agotar Stock
                                 </div>
-                                <span>
+                                <span className="d-flex justify-content-end">
                                     {this.state.TotalProductosAgotarStock &&
                                         this.state.TotalProductosAgotarStock}
                                 </span>
                             </div>
-                            <div hidden className="dashboard__content--item-g col-12" type="button"
+                            <div hidden className="dashboard__content--item-g col-12 mt-5" type="button"
                                 title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
                                 <div>
                                     <i className="fas fa-hourglass-end"></i>
                                     Productos Pendientes en Procesar Vales
                                 </div>
-                                <span>
+                                <span className="d-flex justify-content-end"> 
                                     {this.state.TotalProductosVales &&
                                         this.state.TotalProductosVales}
                                 </span>
                             </div>
 
-                            <div type="button" className="dashboard__content--item-d col-12" title="Haz click para ver detalles"
+                            <div type="button" className="dashboard__content--item-d col-12 mt-5" title="Haz click para ver detalles"
                                 onClick={this.handleIrProductosMasVendidos}>
                                 <div>
                                     <i className="fas fa-barcode"></i>
@@ -393,7 +392,7 @@ class Dashboard extends Component {
 
                             </div>
 
-                            <div type="button" className="dashboard__content--item-g col-12" title="Haz click para ver detalles"
+                            <div type="button" className="dashboard__content--item-g col-12 mt-5" title="Haz click para ver detalles"
                                 onClick={this.handleReportesStock}>
                                 <div>
                                     <i className="fas fa-boxes"></i>
