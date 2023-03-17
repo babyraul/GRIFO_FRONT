@@ -1585,10 +1585,10 @@ class ReporteVentasFpay extends Component {
                                                     id: "FechaInicio",
                                                     width: 160,
                                                     show: OpcionFiltro == "Turno",
-                                                    accessor: d => d.FechaInicio,
+                                                    accessor: d => d.TurnoFechaInicio,
                                                     filterMethod: (filter, rows) =>
                                                         matchSorter(rows, filter.value, {
-                                                            keys: ["FechaInicio"]
+                                                            keys: ["TurnoFechaInicio"]
                                                         }),
                                                     filterAll: true,
                                                     getProps: (state, rowInfo, column) => {
@@ -1604,13 +1604,13 @@ class ReporteVentasFpay extends Component {
                                                 },
                                                 {
                                                     Header: "Fecha Fin Turno",
-                                                    id: "FechaFin",
+                                                    id: "TurnoFechaFin",
                                                     width: 160,
                                                     show: OpcionFiltro == "Turno",
-                                                    accessor: d => d.FechaFin,
+                                                    accessor: d => d.TurnoFechaFin,
                                                     filterMethod: (filter, rows) =>
                                                         matchSorter(rows, filter.value, {
-                                                            keys: ["FechaFin"]
+                                                            keys: ["TurnoFechaFin"]
                                                         }),
                                                     filterAll: true,
                                                     getProps: (state, rowInfo, column) => {
