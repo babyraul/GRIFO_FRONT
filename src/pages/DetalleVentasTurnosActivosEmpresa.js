@@ -327,16 +327,17 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
     return (
       <>
         {dataExcel ? (
-          <div>
-            <div className="container mt-5">
-              <div className="">
+          <section className="ventas-fpay-section-vh cienvh">
+            <div className="container">
+              <div className="pt-5">
                 <BotonCancelar to="/dashboard" />
               </div>
-              <div className="d-flex  justify-content-between align-items-center mb-2">
+              <div className="d-flex align-items-center mt-3 mb-2">
                 <h3 className="">
                   Detalle de Ventas en Turnos activos de la Empresa
                 </h3>
-                <div>
+              </div>
+              <div className="d-flex justify-content-end mb-3">
                   <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                     {<i className="fas fa-file-pdf"></i>}
                   </button>
@@ -354,7 +355,6 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
                     ></ExcelSheet>
                   </ExcelFile>
                 </div>
-              </div>
               <ReactTable
                 id="table-productos-to-xls"
                 data={this.state.DetalleVentasTurnosActivosEmpresa}
@@ -736,7 +736,7 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
                 pageSizeOptions={[10, 20, 25, 50, 100]}
               />
             </div>
-          </div>
+          </section>
         ) : (
           <div>Cargando Ventas</div>
         )}

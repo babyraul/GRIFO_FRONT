@@ -365,13 +365,13 @@ class ReportesStock extends Component {
 
 
     return (
-      <>
-        <div className="mb-2 mt-3 ml-5">
+      <section className="ventas-fpay-section cienvh-resp">
+        <div className="container">
+        <div className="mb-2 pt-3 pb-4">
           <BotonCancelar to="/dashboard" />
         </div>
-        <div className="container">
-          <h4 className="ml-3">Selecciona el Tipo de Stock a Consultar</h4>
-          <div class="accordion" id="accordionExample">
+          <h4 className="ml-3 mb-4">Selecciona el Tipo de Stock a Consultar</h4>
+          <div class="accordion pb-5" id="accordionExample">
             <div class="card">
               <div class="card-header" id="headingOne">
                 <h2 class="mb-0">
@@ -397,12 +397,13 @@ class ReportesStock extends Component {
                 <div class="card-body">
                   {stockDisponibleCompleto ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Disponible Completo
                           </h3>
-                          <div>
+                        </div>
+                        <div className="d-flex justify-content-end mb-2">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -427,7 +428,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockDisponibleCompleto}
@@ -551,12 +551,13 @@ class ReportesStock extends Component {
                 <div class="card-body">
                 {stockDisponibleConComprobante ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Disponible Con Comprobante
                           </h3>
-                          <div>
+                        </div>
+                        <div className="d-flex justify-content-end mb-3">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -581,7 +582,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockDisponibleConComprobante}
@@ -707,12 +707,13 @@ class ReportesStock extends Component {
                 <div class="card-body">
                 {stockDisponibleSinComprobante ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Disponible Sin Comprobante
                           </h3>
-                          <div>
+                        </div>
+                        <div className="d-flex justify-content-end mb-3">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -737,7 +738,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockDisponibleSinComprobante}
@@ -866,12 +866,13 @@ class ReportesStock extends Component {
             
                 {stockComprometidoCompleto ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Comprometido Completo
-                          </h3>
-                          <div>
+                          </h3>                          
+                        </div>
+                        <div className="d-flex justify-content-end mb-3">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -896,7 +897,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockComprometidoCompleto}
@@ -1023,12 +1023,13 @@ class ReportesStock extends Component {
             
                 {stockComprometidoConComprobante ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Comprometido con Comprobante
                           </h3>
-                          <div>
+                        </div>
+                        <div className="d-flex justify-content-end mb-3">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -1053,7 +1054,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockComprometidoConComprobante}
@@ -1181,12 +1181,13 @@ class ReportesStock extends Component {
             
                 {stockComprometidoSinComprobante ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Comprometido Sin Comprobante
                           </h3>
-                          <div>
+                        </div>
+                        <div className="d-flex justify-content-end mb-3">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -1211,7 +1212,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockComprometidoSinComprobante}
@@ -1338,12 +1338,13 @@ class ReportesStock extends Component {
             
                 {stockComprometidoVale ? (
                     <div>
-                      <div className="container mt-5">
+                      <div className="container">
                         <div className="d-flex  justify-content-between align-items-center mb-2 mt-2">
                           <h3 className="">
                             Detalle de Productos del Stock Comprometido Vale
-                          </h3>
-                          <div>
+                          </h3>                      
+                        </div>
+                        <div className="d-flex justify-content-end mb-3">
                             <button
                               className="boton__Rojo mr-2"
                               onClick={() =>
@@ -1368,7 +1369,6 @@ class ReportesStock extends Component {
                               ></ExcelSheet>
                             </ExcelFile>
                           </div>
-                        </div>
                         <ReactTable
                           id="table-productos-to-xls"
                           data={this.state.StockComprometidoVale}
@@ -1472,7 +1472,7 @@ class ReportesStock extends Component {
 
           </div>
         </div>
-      </>
+      </section>
     );
   }
 }

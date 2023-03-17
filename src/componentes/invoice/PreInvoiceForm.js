@@ -198,9 +198,9 @@ export default class PreInvoiceForm extends React.Component {
 
                     </div>
                 </div>
-                <div className="totals__container mt-5 botones-resp">
+                <div className="totals__container mt-5 botones-resp no-pad">
                     <div className="container-fluid no-pad">
-                        <div className="row">
+                        <div className="row" style={{margin: "0"}}>
                             <div className="totals__container--item col-12">
                                 {parseFloat(totales.Gravado) > 0 ?
                                     <p>
@@ -273,7 +273,7 @@ export default class PreInvoiceForm extends React.Component {
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="totals__container--item col-6 pr-0">
+                                    <div className="totals__container--item col-6 pr-0 no-pad">
 
                                         <button
                                             disabled={isLoading}
