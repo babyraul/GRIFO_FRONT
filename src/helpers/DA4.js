@@ -393,16 +393,16 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     return doc;
 }
 
-const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = [], doPrint = true) => {
-    const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
-    if (doPrint) {
-        doc.autoPrint();
-        const bloburl = doc.output("bloburl");
-        printBlob(bloburl)
-    } else
-        doc.save(`${Venta.Serie}-${Venta.NumeroComprobante}.pdf`)
+// const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = [], doPrint = true) => {
+//     const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
+//     if (doPrint) {
+//         doc.autoPrint();
+//         const bloburl = doc.output("bloburl");
+//         printBlob(bloburl)
+//     } else
+//         doc.save(`${Venta.Serie}-${Venta.NumeroComprobante}.pdf`)
 
-}
+// }
 
 const downprintA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = [], doPrint = true) => {
     const doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias);

@@ -469,6 +469,15 @@
     color: #01A59C;
 }
 
+.registrar-text::before{
+    content: "Registrar";
+    width: 50px;
+    color: white;
+}
+.btn-generar:hover .registrar-text::before{
+    color: #01A59C;
+}
+
 .seleccionar-cliente-text::before{
     content: "Seleccionar";
     width: 50px;
@@ -716,6 +725,10 @@
     }
     /*seccion caja generar pago*/
 
+    .cienvh-resp{
+        height: 100vh !important;
+    }
+
     }
     @media (min-width:801px)  { 
     /* tablet, landscape iPad, lo-res laptops ands desktops */  
@@ -880,6 +893,11 @@
             padding-left: 15px;
         } */
         /*seccion caja generar pago*/
+
+        .cienvh-resp{
+            height: auto !important;
+            min-height: 100%;
+        }
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 
