@@ -513,7 +513,7 @@ class AddEmpresa extends React.Component {
                     />
                 </div>
                 <form onSubmit={this.newEmpresa} className="container">
-                    <div className="almacenForm">
+                    <div className="container">
 
 
                         <EmpresasAddFormDatosSunat

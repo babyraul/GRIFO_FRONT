@@ -91,21 +91,23 @@ const Roles = () => {
         )
 
     return (
-        <div className="container py-4">
-            <div className="d-flex justify-content-end mb-3">
-                <BotonLetras onClick={() => setRol({Nombre: "", Empresas: []})}>
-                    <i className="fa fa-plus"/> Nuevo Rol
-                </BotonLetras>
-            </div>
+        <section className='ventas-fpay-section'>
+            <div className="container py-4">
+                <div className="d-flex justify-content-end mb-3">
+                    <BotonLetras onClick={() => setRol({ Nombre: "", Empresas: [] })}>
+                        Crear
+                    </BotonLetras>
+                </div>
 
-            {roles &&
-                <ReactTable
-                    data={roles}
-                    columns={columns}
-                    filterable
-                />
-            }
-        </div>
+                {roles &&
+                    <ReactTable
+                        data={roles}
+                        columns={columns}
+                        filterable
+                    />
+                }
+            </div>
+        </section>
     )
 }
 

@@ -90,12 +90,12 @@ class TransportistasAdd extends React.Component {
     render() {
         return (
             <React.Fragment>
-                <div className="ml-4 mt-4">
+                <div className="container mb-4 mt-4">
                     <BotonCancelar to="/empresas/transportistas"/>
                 </div>
                 <form onSubmit={this.newTransportista} className="d-flex justify-content-center">
-                    <div className="almacenForm">
-                        <div className="AlmacenBoton">
+                    <div className="container ">
+                        <div className="AlmacenBoton d-flex justify-content-end">
                             <BotonGuardarLetras type="submit"/>
                         </div>
                         <TransportistasForm

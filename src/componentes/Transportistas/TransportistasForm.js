@@ -8,9 +8,9 @@ class TransportistasForm extends React.Component{
     return(
         <React.Fragment>
             {/* Empleado y Categoria */}
-                <div className="almacenDiv">
+                <div className="container mt-4 no-pad">
                     <b className="ml-4"></b> 
-                    <div className="input__Almacen col-9">
+                    <div className="input__Almacen">
                         <SelectSearch
                             name="IdEmpleado"
                             value={this.props.state.IdEmpleado}
@@ -23,18 +23,18 @@ class TransportistasForm extends React.Component{
                     </div>
                 </div>
             {/* Numero Licencia y Estado */}
-            <div className="almacenDiv">
+            <div className="container no-pad">
                 <div className="input__Almacen">
-                    <b className="ml-4" >Numero Licencia</b> 
+                    <b className="" >Numero Licencia</b> 
                     <input required
                         name="NumeroLicencia" 
-                        className="input__linea col-3" 
+                        className="input__linea mb-3" 
                         type="text"
                         value={this.props.state.NumeroLicencia}
                         onChange={this.props.handleChangeUnicos}
                     />
-                    <b className="ml-4" >Categoria</b> 
-                    <select id="Categoria" required className="input__linea col-3" name="Categoria" onChange={this.props.handleChangeUnicos} value={this.props.state.Categoria} aria-haspopup="true" aria-expanded="false" >
+                    <b className="" >Categoria</b> 
+                    <select id="Categoria" required className="input__linea " name="Categoria" onChange={this.props.handleChangeUnicos} value={this.props.state.Categoria} aria-haspopup="true" aria-expanded="false" >
                         <option value="A-I" defaultValue>A-I</option>
                         <option value="A-IIa" >A-IIa</option>
                         <option value="A-IIb">A-IIb</option>

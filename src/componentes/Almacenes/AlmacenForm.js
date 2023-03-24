@@ -228,77 +228,77 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-            <div className="seccion-sucursal-m">
-              <b className="">*Ubicación</b>
-              <div className="mt-3 row pl-3 pr-3">
-                <select
-                  required
-                  className="col-12 col-sm-4"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  name="region"
-                  value={this.props.state.valueRegion}
-                  onChange={this.props.RegionChange}
-                >
-                  {this.props.state.ubigeoReg.map(obj => {
-                    return (
-                      <option key={obj.IdUbigeo} value={obj.CodRegion}>
-                        {obj.NombreUbigeo}
-                      </option>
-                    );
-                  })}
-                </select>
-                <select
-                  required
-                  className="col-12 col-sm-4"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  name="provincia"
-                  value={this.props.state.valueProvincia}
-                  onChange={this.props.ProvinciaChange}
-                >
-                  {this.props.state.ubigeoProv.map(obj => {
-                    return (
-                      <option key={obj.IdUbigeo} value={obj.CodProvincia}>
-                        {obj.NombreUbigeo}
-                      </option>
-                    );
-                  })}
-                </select>
-                <select
-                  required
-                  className="col-12 col-sm-4"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  id="distrito"
-                  value={this.props.state.valueDistrito}
-                  name="IdUbigeo"
-                  onChange={this.props.DistritoChange}
-                >
-                  {this.props.state.ubigeoDis.map(obj => {
-                    return (
-                      <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
-                        {obj.NombreUbigeo}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div> 
+              <div className="seccion-sucursal-m">
+                <b className="">*Ubicación</b>
+                <div className="mt-3 row pl-3 pr-3">
+                  <select
+                    required
+                    className="col-12 col-sm-4"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    name="region"
+                    value={this.props.state.valueRegion}
+                    onChange={this.props.RegionChange}
+                  >
+                    {this.props.state.ubigeoReg.map(obj => {
+                      return (
+                        <option key={obj.IdUbigeo} value={obj.CodRegion}>
+                          {obj.NombreUbigeo}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <select
+                    required
+                    className="col-12 col-sm-4"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    name="provincia"
+                    value={this.props.state.valueProvincia}
+                    onChange={this.props.ProvinciaChange}
+                  >
+                    {this.props.state.ubigeoProv.map(obj => {
+                      return (
+                        <option key={obj.IdUbigeo} value={obj.CodProvincia}>
+                          {obj.NombreUbigeo}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <select
+                    required
+                    className="col-12 col-sm-4"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    id="distrito"
+                    value={this.props.state.valueDistrito}
+                    name="IdUbigeo"
+                    onChange={this.props.DistritoChange}
+                  >
+                    {this.props.state.ubigeoDis.map(obj => {
+                      return (
+                        <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
+                          {obj.NombreUbigeo}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
               </div>
             </div>
 
             <div className="almacenDiv">
               <div className="seccion-sucursal-m">
                 <b className="">*Dirección</b>
-                  <input
-                    className="input__linea"
-                    name="Direccion"
-                    onChange={this.props.handleChange}
-                    type="text"
-                    value={this.props.state.Direccion}
-                    placeholder="Dirección..."
-                    required
-                  />                
+                <input
+                  className="input__linea"
+                  name="Direccion"
+                  onChange={this.props.handleChange}
+                  type="text"
+                  value={this.props.state.Direccion}
+                  placeholder="Dirección..."
+                  required
+                />
               </div>
             </div>
 

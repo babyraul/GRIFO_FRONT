@@ -42,7 +42,7 @@ function Layout({children, sesion}) {
                         </div>
                     </div>
                 </div>
-                <div className="w-100 vh-height-overflow">
+                <div className="w-100 vh-height-overflow ventas-fpay-section">
                     {children}
                 </div>
             </div>

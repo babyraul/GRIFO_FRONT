@@ -5,11 +5,11 @@ class VehiculosForm extends React.Component {
 
     render() {
         return (
-            <React.Fragment>
+            <div className='container no-pad'>
                 {/*  */}
                 {/* Placa y modelo */}
-                <div className="almacenDiv">
-                    <b className="ml-4">Placa</b>
+                <div className="almacenDiv pt-4">
+                    <b className="">Placa</b>
                     <div className="input__Almacen">
                         <input required
                                name="Placa"
@@ -20,8 +20,8 @@ class VehiculosForm extends React.Component {
                         />
                     </div>
                 </div>
-                <div className="almacenDiv">
-                    <b className="ml-4">Modelo</b>
+                <div className="almacenDiv pt-3">
+                    <b className="">Modelo</b>
                     <div className="input__Almacen">
                         <input required
                                name="Modelo"
@@ -33,7 +33,7 @@ class VehiculosForm extends React.Component {
                     </div>
                 </div>
 
-            </React.Fragment>
+            </div>
         )
 
     }

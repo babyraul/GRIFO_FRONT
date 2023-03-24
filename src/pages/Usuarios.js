@@ -94,11 +94,11 @@ const Usuarios = () => {
     ]
 
     return (
-        <>
+        <section className='ventas-fpay-section'>
             <div className="container py-4">
                 <div className="d-flex justify-content-end mb-2">
                     <BotonLetras onClick={() => setUsuario({Roles: []})}>
-                        <i className="fa fa-plus"/> Nuevo Usuario
+                        Crear
                     </BotonLetras>
                 </div>
 
@@ -121,7 +121,7 @@ const Usuarios = () => {
                     Usuario={usuario}
                 />
             </Modal>
-        </>
+        </section>
     )
 }
 

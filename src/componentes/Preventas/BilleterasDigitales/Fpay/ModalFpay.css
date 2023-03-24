@@ -223,7 +223,7 @@
 /* Reporte Ventas de Fpay */
 .ventas-fpay-section{
     background-image: url(fpay-background.jpg);
-	height: auto;
+	/* height: auto; */
 	width: 100%;
 	position: relative;
 	background-repeat: no-repeat;
@@ -613,6 +613,9 @@
             margin-top: 0rem;
         }
         /*Movimiento almacen fin*/
+        /* .ventas-fpay-section{
+            height: auto;
+        } */
         .ventas-fpay-section-vh{
             height: auto;
         }
@@ -741,6 +744,7 @@
             align-items: center;
         }
         /*seccion caja generar pago*/
+
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */ 
@@ -819,6 +823,9 @@
         .botones-proveedor{
             margin-top: 2rem;
         }
+        /* .ventas-fpay-section{
+            height: inherit;
+        } */
         /*Movimiento almacen fin*/
         .ventas-fpay-section-vh{
             height: 100vh;
@@ -929,7 +936,8 @@
         .cienvh-resp{
             height: auto !important;
             min-height: 100%;
-        }
+        }       
+
     }
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 
