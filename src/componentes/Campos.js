@@ -4,8 +4,8 @@ import "./styles/Campos.css"
 export const CampoInput = ({label, className, ...props}) => {
     return (
         <div className={`campo_input ${className}`}>
-            <label>{label}
-                <div><input {...props} /></div>
+            <label className='w-100'>{label}
+                <div><input className='w-100' {...props} /></div>
             </label>
         </div>
     )
