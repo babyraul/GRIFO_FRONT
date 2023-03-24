@@ -286,11 +286,8 @@ class Vehiculos extends React.Component {
                     );
                   })}
                 </select>
-                <div align="right" className="mt-2 mb-2"  >
+                <div className="mt-3 mb-3 d-flex justify-content-end"  >
                   {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
-                  <BotonAddAgregar
-                    hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="ml-3" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}
-                  />
                   <BotonPDF
                     hidden={this.state.mostrarButtonAdd}
                     title="Guardar PDF"
@@ -315,6 +312,9 @@ class Vehiculos extends React.Component {
                     >
                     </ExcelSheet>
                   </ExcelFile>
+                  <BotonAddAgregar
+                    hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="ml-3" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}
+                  />
                   {/* <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
                   {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                 </div>
