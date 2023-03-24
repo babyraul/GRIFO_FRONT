@@ -527,6 +527,38 @@
       
 }
 
+/*cerrar caja*/
+.borde-cerrar-caja{
+    border-radius: 15px;
+}
+#container.hidden {
+    display: none;
+  }
+
+.almacen-text::before{
+    content: "Registrar";
+    width: 50px;
+    color: white;
+}
+.btn-generar:hover .almacen-text::before{
+    color: #01A59C;
+}  
+/*cerrar caja fin*/
+
+/*Almacenes */
+
+/*Almacenes fin*/
+
+/*Empresas*/
+.agregar-text::before{
+    content: "Agregar";
+    width: 50px;
+    color: white;
+}
+.btn-generar:hover .agregar-text::before{
+    color: #01A59C;
+}
+/*Empresas fin*/
 
 /* Reporte Ventas de Fpay vista responsive*/
 

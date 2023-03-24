@@ -504,15 +504,15 @@ class AddEmpresa extends React.Component {
             return <PageLoading/>;
         }
         return (
-            <React.Fragment>
+            <section className='ventas-fpay-section'>
 
-                <div className="ml-4 mt-4">
+                <div className="container pt-4">
                     <BotonCancelar
                         onClick={() => this.props.history.goBack()}
-                        className="ml-4 mb-2 mt-2"
+                        className="mb-2 mt-2"
                     />
                 </div>
-                <form onSubmit={this.newEmpresa} className="d-flex justify-content-center">
+                <form onSubmit={this.newEmpresa} className="container">
                     <div className="almacenForm">
 
 
@@ -551,7 +551,7 @@ class AddEmpresa extends React.Component {
                         </div>
                     </div>
                 </form>
-            </React.Fragment>
+            </section>
         )
     }
 

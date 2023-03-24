@@ -6,7 +6,7 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonCancelar } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonCancelar, BotonAddAlmacen } from "../Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -273,7 +273,7 @@ class Almacenes extends React.Component {
     if (this.state.data.results.length === 0) {
       return (
         <React.Fragment>
-          <div className="p-5">
+          <div className="p-5 container">
           <div className="form-group">
             <BotonCancelar
                 onClick={this.props.history.goBack}
@@ -367,35 +367,15 @@ class Almacenes extends React.Component {
       //no hay coincidencias con la busqueda
       if (filtrarAlmacenes.length === 0) {
         return (
-          <React.Fragment>
-            <div className="p-5">
-                <div className="form-group">
-                  <BotonCancelar
-                    onClick={this.props.history.goBack}
-                    className="mr-2"
-                  />
-                  <label className="mr-3">Buscar por Empresa</label>
-                  <select
-                    required
-                    className="dropdown-toggle input__lineaMediana"
-                    aria-haspopup="true"
-                    name="empresa"
-                    value={this.state.buscarEmpresa}
-                    onChange={this.EmpresaChange}
-                  >
-                    <option>Seleccionar Empresa</option>
-                    {this.state.dataEmpresas.map(empresa => {
-                      return (
-                        <option
-                          key={empresa.RazonSocial}
-                          value={empresa.RazonSocial}
-                        >
-                          {empresa.RazonSocial}
-                        </option>
-                      );
-                    })}
-                  </select>
-                  <label className="mr-3 ml-3">Activos</label>
+          <section className="ventas-fpay-section-vh cienvh">
+            <div className="pt-5 container">
+              <div className="form-group d-flex justify-content-between">
+                <BotonCancelar
+                  onClick={this.props.history.goBack}
+                  className="mr-2"
+                />
+                <div>
+                  <label className="mr-3 ml-3 mt-3">Activos</label>
                   <label className="checkbox-toggle">
                     <div className="toggle">
                       <input
@@ -406,119 +386,150 @@ class Almacenes extends React.Component {
                         checked={this.state.Activo}
                       />
                       <div className="toggle-inner">
-                        <div className="indicator"/>
-                        </div>
-                      <div className="active-bg"/>
+                        <div className="indicator" />
+                      </div>
+                      <div className="active-bg" />
                     </div>
                   </label>
-                  <BotonAdd
-                    className = "ml-2"  
-                    to="/almacenes/add/" 
-                    title="Nuevo Almacén"
-                    />
-
-                  <BotonPDF
-                    className = "ml-2 mr-2"  
+                </div>
+              </div>
+              <div className="seccion-sucursal-m">
+                <label className="mr-3">Buscar por Empresa</label>
+                <select
+                  required
+                  className="dropdown-toggle input__lineaMediana w-100"
+                  aria-haspopup="true"
+                  name="empresa"
+                  value={this.state.buscarEmpresa}
+                  onChange={this.EmpresaChange}
+                >
+                  <option>Seleccionar Empresa</option>
+                  {this.state.dataEmpresas.map(empresa => {
+                    return (
+                      <option
+                        key={empresa.RazonSocial}
+                        value={empresa.RazonSocial}
+                      >
+                        {empresa.RazonSocial}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div className="d-flex justify-content-end">
+                <BotonPDF
+                  className="ml-2 mr-2"
                   title="Guardar PDF"
                   onClick={this.handleSavePDF}
-                  />
+                />
 
-                  <ExcelFile
-                    element={
-                      <BotonExcel type="button" title="Guardar Excel"/>
-                    }
-                    filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+                <ExcelFile
+                  element={
+                    <BotonExcel type="button" title="Guardar Excel" />
+                  }
+                  filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+                >
+                  <ExcelSheet
+                    dataSet={dataExport}
+                    name="AlmacenesFile"
                   >
-                    <ExcelSheet
-                      dataSet={dataExport}
-                      name="AlmacenesFile"
-                    >
-                    </ExcelSheet>
-                  </ExcelFile>
-
-                </div>
-              <div>
+                  </ExcelSheet>
+                </ExcelFile>
+              </div>
+              <div className="d-flex justify-content-end mt-3">
+                <BotonAddAlmacen
+                  className="ml-2"
+                  to="/almacenes/add/"
+                  title="Nuevo Almacén"
+                />
+              </div>
+              <div className="mt-3">
                 <h3>No se encontraron almacenes</h3>
               </div>
             </div>
-          </React.Fragment>
+          </section>
         );
       }
 
       return (
-        <React.Fragment>
-          <div className="p-5">
-            <div className="form-group">
-
+        <section className="ventas-fpay-section-vh cienvh">
+          <div className="pt-5 container">
+            <div className="form-group d-flex justify-content-between">
               <BotonCancelar
-                  onClick={this.props.history.goBack}
-                  className="mr-2"
+                onClick={this.props.history.goBack}
+                className="mr-2"
               />
-                  <label className="mr-3">Buscar por Empresa</label>
-                  <select
-                    required
-                    className="dropdown-toggle input__lineaMediana"
-                    aria-haspopup="true"
-                    name="empresa"
-                    value={this.state.buscarEmpresa}
-                    onChange={this.EmpresaChange}
-                  >
-                    <option>Seleccionar Empresa</option>
-                    {this.state.dataEmpresas.map(empresa => {
-                      return (
-                        <option
-                          key={empresa.RazonSocial}
-                          value={empresa.RazonSocial}
-                        >
-                          {empresa.RazonSocial}
-                        </option>
-                      );
-                    })}
-                  </select>
-                  <label className="mr-3 ml-3">Activos</label>
-                  <label className="checkbox-toggle">
-                    <div className="toggle">
-                      <input
-                        type="checkbox"
-                        name="Valorizacion"
-                        className="toggle-state"
-                        onChange={this.EstadoChange}
-                        checked={this.state.Activo}
-                      />
-                      <div className="toggle-inner">
-                        <div className="indicator"/>
-                        </div>
-                      <div className="active-bg"/>
-                    </div>
-                  </label>
-                  <BotonAdd
-                    className = "ml-2"  
-                    to="/almacenes/add/" 
-                    title="Nuevo Almacén"
+              <div>
+                <label className="mr-3 ml-3 mt-3">Activos</label>
+                <label className="checkbox-toggle">
+                  <div className="toggle">
+                    <input
+                      type="checkbox"
+                      name="Valorizacion"
+                      className="toggle-state"
+                      onChange={this.EstadoChange}
+                      checked={this.state.Activo}
                     />
-
-                  <BotonPDF
-                    className = "ml-2 mr-2"  
-                  title="Guardar PDF"
-                  onClick={this.handleSavePDF}
-                  />
-
-                  <ExcelFile
-                    element={
-                      <BotonExcel type="button" title="Guardar Excel"/>
-                    }
-                    filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
-                  >
-                    <ExcelSheet
-                      dataSet={dataExport}
-                      name="AlmacenesFile"
-                    >
-                    </ExcelSheet>
-                  </ExcelFile>
-
+                    <div className="toggle-inner">
+                      <div className="indicator" />
+                    </div>
+                    <div className="active-bg" />
+                  </div>
+                </label>
+              </div>
             </div>
-            
-            <div className="row">
+            <div className="seccion-sucursal-m">
+              <label className="mr-3">Buscar por Empresa</label>
+              <select
+                required
+                className="dropdown-toggle input__lineaMediana w-100"
+                aria-haspopup="true"
+                name="empresa"
+                value={this.state.buscarEmpresa}
+                onChange={this.EmpresaChange}
+              >
+                <option>Seleccionar Empresa</option>
+                {this.state.dataEmpresas.map(empresa => {
+                  return (
+                    <option
+                      key={empresa.RazonSocial}
+                      value={empresa.RazonSocial}
+                    >
+                      {empresa.RazonSocial}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+            <div className="d-flex justify-content-end">
+              <BotonPDF
+                className="ml-2 mr-2"
+                title="Guardar PDF"
+                onClick={this.handleSavePDF}
+              />
+
+              <ExcelFile
+                element={
+                  <BotonExcel type="button" title="Guardar Excel" />
+                }
+                filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+              >
+                <ExcelSheet
+                  dataSet={dataExport}
+                  name="AlmacenesFile"
+                >
+                </ExcelSheet>
+              </ExcelFile>
+            </div>
+            <div className="d-flex justify-content-end mt-3">
+              <BotonAddAlmacen
+                className="ml-2"
+                to="/almacenes/add/"
+                title="Nuevo Almacén"
+              />
+            </div>
+
+            <div className="row mt-3">
               <ReactTable
                 data={filtrarAlmacenes}
                 filterable
@@ -530,9 +541,9 @@ class Almacenes extends React.Component {
                     columns: [
                       {
                         Header: "Acción",
-                        filterable:false,
+                        filterable: false,
                         headerClassName: "",
-                        width:80,
+                        width: 80,
                         Cell: original => {
                           return (
                             <BotonEditar
@@ -546,7 +557,7 @@ class Almacenes extends React.Component {
                         id: "Nombre",
                         // accessor: "Nombre",
                         headerClassName: "",
-                        width:300,
+                        width: 300,
                         accessor: d => d.Nombre,
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, { keys: ["Nombre"] }),
@@ -557,7 +568,7 @@ class Almacenes extends React.Component {
                         id: "NombreSucursal",
                         // accessor: "NombreSucursal",
                         headerClassName: "",
-                        width:300,
+                        width: 300,
                         accessor: d => d.NombreSucursal,
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
@@ -582,7 +593,7 @@ class Almacenes extends React.Component {
                         id: "Clase",
                         // accessor: "Clase",
                         headerClassName: "",
-                        width:60,
+                        width: 60,
                         accessor: d => d.Clase,
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, { keys: ["Clase"] }),
@@ -593,8 +604,8 @@ class Almacenes extends React.Component {
                         id: "Direccion",
                         // accessor: "Direccion",
                         headerClassName: "",
-                        width:300,
-                        accessor: d => d.NombreUbigeo.concat(" - ",d.Direccion),
+                        width: 300,
+                        accessor: d => d.NombreUbigeo.concat(" - ", d.Direccion),
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
                             keys: ["Direccion"]
@@ -611,7 +622,7 @@ class Almacenes extends React.Component {
                             original.original.EsPrincipal
                           );
                         },
-                        accessor:d=>this.showPrincipal(d.EsPrincipal),
+                        accessor: d => this.showPrincipal(d.EsPrincipal),
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
                             keys: ["EsPrincipal"]
@@ -636,7 +647,7 @@ class Almacenes extends React.Component {
               />
             </div>
           </div>
-        </React.Fragment>
+        </section>
       );
     }
   }
