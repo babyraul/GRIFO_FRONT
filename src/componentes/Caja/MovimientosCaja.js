@@ -19,6 +19,7 @@ export default class MovimientosCaja extends React.Component {
             Observacion: '',
             modalIsOpen: false,
             modalIsOpenCierre: false,
+            mostrarTipoMovimiento: false
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -113,6 +114,9 @@ export default class MovimientosCaja extends React.Component {
         })
     }
 
+    handleClick = () => {
+        this.setState({ mostrarTipoMovimiento: true });
+      }
 
     render() {
         const {extImg, idTurno, idCaja} = this.props;
@@ -125,8 +129,16 @@ export default class MovimientosCaja extends React.Component {
                             <BotonCerrarCajaLetras
                                     className="mt-1 w-100 borde-cerrar-caja" onClick={this.handleClickNuevoCierre}
                                     title="Cerrar Caja"/>
-                            <div className="preventa__tipo--comprobante">
-                                {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                            <div>
+                                {!this.state.mostrarTipoMovimiento && (
+                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClick}>Registrar Movimiento</button>
+                                )}
+                                {this.state.mostrarTipoMovimiento && (
+                                    <div className="preventa__tipo--comprobante">
+                                        {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                                    </div>
+                                )}
+
                             </div>
                             <div className="preventa__tipo--comprobante">
                                 <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center w-100">

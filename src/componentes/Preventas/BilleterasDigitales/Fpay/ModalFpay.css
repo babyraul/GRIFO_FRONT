@@ -543,6 +543,16 @@
 .btn-generar:hover .almacen-text::before{
     color: #01A59C;
 }  
+
+.registrar-movimiento{
+    width: 100%;
+    border: none;
+    border-radius: 15px;
+    padding: 10px;
+    color: white;
+    font-size: 20px;
+    background-color: #01A59C;
+}
 /*cerrar caja fin*/
 
 /*Almacenes */
