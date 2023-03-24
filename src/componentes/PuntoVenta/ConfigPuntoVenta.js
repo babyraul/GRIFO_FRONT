@@ -200,16 +200,11 @@ class ConfigPuntoVenta extends React.Component {
 
         // if(this.state.dataPuntosVenta.length === 0 || this.state.dataPuntosVenta=== undefined){
         return (
-            <div style={{
-                alignContent: 'center',
-                marginTop: 20,
-                marginRight: 30,
-                marginLeft: 30,
-                marginBottom: 20
-            }}
+            <section className='ventas-fpay-section-vh cienvh'>
+            <div className='container pt-5'
             >
-                <div className="row">
-                    <div className="col">
+                <div className="">
+                    <div className="seccion-sucursal-m">
                         <label htmlFor="cbEmpresa">Empresa:</label>
                         <SelectEmpresa
                             id="cbEmpresa"
@@ -217,7 +212,7 @@ class ConfigPuntoVenta extends React.Component {
                             EmpresaChange={this.EmpresaChange}
                         />
                     </div>
-                    <div className="col">
+                    <div className="seccion-sucursal-m">
                         <label htmlFor="cbSucursal">Sucursal:</label>
                         <SelectSucursal
                             id={this.state.idSucursal}
@@ -228,12 +223,14 @@ class ConfigPuntoVenta extends React.Component {
                     </div>
                 </div>
 
-                <div className="row" align="right">
-                    <div className="col">
-                        <button className="btn btn-outline-primary fas fa-file mt-3 mb-1 mr-3"
+                <div className="d-flex justify-content-end" >
+                    <div className="">
+                        <button className="btn btn-generar mt-3 mb-3"
                                 title="Nuevo Punto de Venta"
                                 disabled={this.state.idSucursal <= 0 ? true : false}
-                                onClick={this.handleOpenModalNuevo}/>
+                                onClick={this.handleOpenModalNuevo}>
+                                <a className="agregar-text" />    
+                        </button>
                     </div>
                 </div>
                 <div className="row">
@@ -357,6 +354,7 @@ class ConfigPuntoVenta extends React.Component {
                     </Modal>
                 }
             </div>
+            </section>
         );
 
     }

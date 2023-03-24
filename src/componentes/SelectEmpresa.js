@@ -25,13 +25,19 @@ function SelectEmpresa({ Empresa, setEmpresa }) {
     }
 
     if (empresasOptions)
-        return  <SelectSearch
+        return  (
+            <section className=''>
+            <div className='container pt-5'>
+            <SelectSearch
                     value={Empresa && Empresa.ID}
                     onChange={handleSelectEmpresa}
                     options={empresasOptions}
                     placeholder="Seleccionar Empresa"
                     autofocus={!Empresa}
                 />
+            </div>
+            </section>
+        );
 
     return null;
 }
