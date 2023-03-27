@@ -57,6 +57,7 @@ class Empresas extends React.Component {
         this.handleSavePDF = this.handleSavePDF.bind(this)
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
         this.sendGuiaSunat = this.sendGuiaSunat.bind(this)
+        this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
     }
 
     componentDidMount() {
@@ -731,6 +732,21 @@ class Empresas extends React.Component {
         }
     }
 
+    async sendGuiaSunatVerifica(guia) {
+        console.log({guia})
+        const {ruc,SunatTicket } = guia
+        this.setState({isLoading: true})
+        let res = await fetch(`/api/guiaRemision/check-guia/${ruc}/${SunatTicket}?idGuia=${guia.IdGuiaRemision}`)
+        if (res.ok) {
+            let data = await res.json();
+            let a = data.ok ? notificarMsg("Se ha verificado con éxito la guía de remisión.") :
+                notificarError("Hubo un error al verificar la guia, intente nuevamente");
+            await this.obtenerGuiasRemision();
+        } else
+            notificarError("Hubo un error al verificar la guia, , asegurese que el envio es correcto")
+        this.setState({isLoading: false})
+    }
+
     render() {
         if (this.state.loading === false && this.state.dataGuia.length === 0)
             return <PageLoading/>;
@@ -809,6 +825,12 @@ class Empresas extends React.Component {
                                                                         title="Enviar a Operador"
                                                                         disabled={resEnvioOp.ok || this.state.isLoading}
                                                                         onClick={() => this.sendGuiaSunat(f.original)}
+                                                                    />
+                                                                    <button
+                                                                        className="btn btn-info fas fa-search"
+                                                                        title="Verificar"
+                                                                        disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                        onClick={() => this.sendGuiaSunatVerifica(f.original)}
                                                                     />
                                                                     {xml ? (
                                                                         <a
