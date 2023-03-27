@@ -97,7 +97,7 @@ export default class MovimientosCaja extends React.Component {
                 <select
                     id="TipoMovimiento"
                     name="TipoMovimiento"
-                    className="select-search-box__search"
+                    className="form-control"
                     value={this.state.TipoMovimiento}
                     onChange={this.handleChangeTipoMovimiento}
                 >
@@ -114,7 +114,7 @@ export default class MovimientosCaja extends React.Component {
         })
     }
 
-    handleClick = () => {
+    handleClickTipoMovimiento = () => {
         this.setState({ mostrarTipoMovimiento: true });
       }
 
@@ -131,7 +131,7 @@ export default class MovimientosCaja extends React.Component {
                                     title="Cerrar Caja"/>
                             <div>
                                 {!this.state.mostrarTipoMovimiento && (
-                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClick}>Registrar Movimiento</button>
+                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Registrar Movimiento</button>
                                 )}
                                 {this.state.mostrarTipoMovimiento && (
                                     <div className="preventa__tipo--comprobante">

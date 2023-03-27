@@ -402,21 +402,6 @@ const Form = ({ Rol, setRol }) => {
 							/>
 						</div>
 						<div className="container d-flex justify-content-center flex-wrap">
-							<div id="empresas" className="m-3 d-flex flex-column" style={{overflow: "auto", maxHeight: "65vh"}}>
-									{Empresas.map( Empresa => {
-										const {ID: IdEmpresa, RazonSocial} = Empresa
-										const checked = RolEmpresasState.some(_IdEmpresa => _IdEmpresa == IdEmpresa)
-										return (
-											<div key={IdEmpresa} className="d-flex align-items-center">
-												<CheckboxToggle
-														checked={checked}
-														onChange={handleEmpresaBuilder(IdEmpresa)}
-														labelText={RazonSocial}
-												/>
-											</div>
-										)
-									})}
-							</div>
 							<div id="rolPermisosMenus" style={{overflow: "hidden"}}>
 								
 								<div className="border" style={{overflow: "auto", height: "calc(100vh - 100px)"}}>
@@ -436,6 +421,21 @@ const Form = ({ Rol, setRol }) => {
 								</div>
 									{ renderMenuEmpresas(RolPermisosMenusTree) }
 								</div>
+							</div>
+							<div id="empresas" className="m-3 d-flex flex-column pt-3" style={{overflow: "auto", maxHeight: "65vh"}}>
+									{Empresas.map( Empresa => {
+										const {ID: IdEmpresa, RazonSocial} = Empresa
+										const checked = RolEmpresasState.some(_IdEmpresa => _IdEmpresa == IdEmpresa)
+										return (
+											<div key={IdEmpresa} className="d-flex align-items-center">
+												<CheckboxToggle
+														checked={checked}
+														onChange={handleEmpresaBuilder(IdEmpresa)}
+														labelText={RazonSocial}
+												/>
+											</div>
+										)
+									})}
 							</div>
 						</div>
 					</>
