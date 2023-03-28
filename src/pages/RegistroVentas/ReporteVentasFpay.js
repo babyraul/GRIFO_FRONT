@@ -26,7 +26,7 @@ class ReporteVentasFpay extends Component {
             ReporteTotalPagadoVentas: null,
             ReporteTotalRedondeos: null,
 
-            ReporteVentasClienteRango: [],
+            ReporteVentasTurnoRango: [],
             ReporteVentasModalidadPago: [],
             IdCliente: null,
             ModalidadPago: null,
@@ -37,6 +37,9 @@ class ReporteVentasFpay extends Component {
             Credito: false,
             Contado: true,
             listaSucursales: [],
+            listaCajas: [],
+            listaSucursalCajas: [],
+            listaUsuarios: [],
             ReporteVentasSucursal: [],
             IdSucursal: -1,
             FiltrarSucursal: false,
@@ -44,10 +47,16 @@ class ReporteVentasFpay extends Component {
             totalAceptados: 0,
             totalAnulados: 0,
             totalRechazados: 0,
-            tokenFpay: ""
+            tokenFpay: "",
+            IdTurnoCaja: 0,
+            IdCaja: 0,
+            IdUsuario: 0,
+            IdCajaSelector: 0,
+            hasChangeSucursal: null,
+            hasListCaja: null
         };
         this.fpayService = new FpayService();
-        this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
+        this.getReporteTurnoRango = this.getReporteTurnoRango.bind(this);
         this.getReporteTotalVentas = this.getReporteTotalVentas.bind(this);
         this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(this);
         this.getReporteVentasModalidadPago = this.getReporteVentasModalidadPago.bind(this);
@@ -64,14 +73,19 @@ class ReporteVentasFpay extends Component {
         this.getSucursales = this.getSucursales.bind(this);
         this.getReporteVentasSucursal = this.getReporteVentasSucursal.bind(this);
         this.handleSelectSucursal = this.handleSelectSucursal.bind(this);
+        this.handleSelectCaja = this.handleSelectCaja.bind(this);
+        this.handleSelectUsuario = this.handleSelectUsuario.bind(this);
         this.listSucursales = this.listSucursales.bind(this);
         this.ValidarRol = this.ValidarRol.bind(this);
         this.DatosUser = this.DatosUser.bind(this);
         this.onSearchVentas = this.onSearchVentas.bind(this);
+        this.fetchSucursalesPerm = this.fetchSucursalesPerm.bind(this);
+        this.OpcionesCaja = this.OpcionesCaja.bind(this);
     }
 
     async componentWillMount() {
-        const log = await  this.fpayService.getUserFpay()
+        const caja = await this.verificarTurno();
+        const log = await this.fpayService.getUserFpay()
         const response = await this.fpayService.authToken()
         this.setState({tokenFpay: response})
     }
@@ -79,6 +93,14 @@ class ReporteVentasFpay extends Component {
     componentDidMount() {
         this.DatosUser();
         this.getClientes();
+    }
+
+    async fetchSucursalesPerm() {
+        let res = await fetch('/api/ventas/has-perms/fpay/reporte')
+        if (res.ok) {
+            const data = await res.json()
+            this.setState({hasChangeSucursal: data.hasChangeSucursal, hasListCaja: data.hasListCaja})
+        }
     }
 
     async DatosUser() {
@@ -98,6 +120,7 @@ class ReporteVentasFpay extends Component {
         try {
             const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
             const data = await response.json();
+            console.log({data})
             this.setState({
                 FiltrarSucursal: true
             })
@@ -107,6 +130,9 @@ class ReporteVentasFpay extends Component {
             })
         }
         await this.getSucursales();
+        await this.getCajas();
+        await this.getUsuarios();
+        this.OpcionesCaja();
     }
 
     async getSucursales() {
@@ -118,10 +144,36 @@ class ReporteVentasFpay extends Component {
                 loading: false,
                 listaSucursales: data
             });
+            console.log({data})
         } catch (error) {
             this.setState({loading: false, error: error});
         }
-    };
+    }
+
+    async getCajas() {
+        this.setState({loading: true, error: null});
+        try {
+            const response = await fetch(`/api/turnos/cajas/`);
+            const data = await response.json();
+            console.log({data})
+            this.setState({
+                loading: false,
+                listaCajas: data
+            });
+        } catch (error) {
+            this.setState({loading: false, error: error});
+        }
+    }
+
+
+    async getUsuarios() {
+        const response = await fetch(`/api/turnos/usuarios`); //Trae turnos por Sucursal
+        const data = await response.json();
+        this.setState({
+            isLoading: false,
+            listaUsuarios: data.usuariosSucursal
+        })
+    }
 
     listSucursales(sucursales) {
         return sucursales.map(sucursal => {
@@ -132,8 +184,41 @@ class ReporteVentasFpay extends Component {
         });
     }
 
+    listCajas(cajas) {
+        return cajas.map(caja => {
+            return {
+                name: caja.Nombre,
+                value: caja.IdCaja
+            };
+        });
+    }
+
+    listUser(users) {
+        return users.map(user => {
+            return {
+                name: user.Usuario,
+                value: user.IdUsuario
+            };
+        });
+    }
+
     handleSelectSucursal(e) {
         this.setState({IdSucursal: e.value});
+        this.OpcionesCaja();
+    }
+
+    handleSelectCaja(e) {
+        this.setState({IdCajaSelector: e.value});
+    }
+
+    handleSelectUsuario(e) {
+        this.setState({IdUsuario: e.value});
+    }
+
+    OpcionesCaja() {
+        const cajasSucursal = this.state.listaCajas.cajasSucursal.filter(x => x.IdSucursal == this.state.IdSucursal)
+        console.log({cajasSucursal})
+        this.setState({listaSucursalCajas: cajasSucursal});
     }
 
     async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
@@ -157,27 +242,33 @@ class ReporteVentasFpay extends Component {
     }
 
 
-    async getReporteVentasRango(Inicio, Fin) {
-        let idSucursal = this.getIdSucursal();
+    async getReporteTurnoRango(Inicio, Fin, IdSucursal) {
+        //TODO: avance
+        const idCaja = this.state.IdCaja
+        const idTurnoCaja = this.state.IdCajaSelector
+        const idUsuario = this.state.IdUsuario
+        let queryParams = `idCaja=${idCaja}&idTurnoCaja=${idTurnoCaja}&idUsuario=${idUsuario}&idSucursal=${IdSucursal}`
+        console.log({queryParams})
+        console.log({state: this.state})
+        const urlPerm = `/api/ventas/reporte/caja/fpay/perm/fecha/${Inicio}/${Fin}?${queryParams}}`
+        const urlNoPerm = `/api/ventas/reporte/caja/fpay/fecha/${Inicio}/${Fin}?${queryParams}}`
+        let url = this.state.listaSucursales ? urlPerm : urlNoPerm
         try {
-            const response = await fetch(
-                `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`
-            );
-            const ReporteVentasRango = await response.json();
+            const response = await fetch(url);
+            const ReporteVentasTurnoRango = await response.json();
 
             this.setState({
-                ReporteVentasRango: ReporteVentasRango.respuesta.map(d => {
-                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
-                }),
+                ReporteVentasTurnoRango: ReporteVentasTurnoRango,
                 isLoading: false,
             });
 
-            await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
+            await this.getReporteTotalVentas(ReporteVentasTurnoRango.respuesta);
 
-            return ReporteVentasRango;
+            return ReporteVentasTurnoRango;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
+
     }
 
     async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
@@ -246,6 +337,23 @@ class ReporteVentasFpay extends Component {
             this.setState({error, isLoading: false});
         }
     }
+
+    verificarTurno = async () => {
+        this.setState({isLoading: true, error: null});
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            const data = await response.json();
+            this.setState({
+                IdTurnoCaja: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
+                IdCaja: data.Turno ? data.Turno[0][0].IdCaja : null,
+            });
+            if (this.state.IdTurno === null) {
+                this.props.history.push(`/gestionpreventas`);
+            }
+        } catch (error) {
+            this.setState({isLoading: false, error: error});
+        }
+    };
 
     async getClientes() {
         try {
@@ -1061,8 +1169,10 @@ class ReporteVentasFpay extends Component {
             isLoading: true
         })
 
-        if (TipoReporte === "VentaRango") {
-            this.getReporteVentasRango(Inicio, Fin);
+        if (TipoReporte === "Turno") {
+            console.log("Entra turno")
+            let IdSucursal = this.state.IdSucursal;
+            this.getReporteTurnoRango(Inicio, Fin, IdSucursal);
         }
         if (TipoReporte === "Cliente") {
             let IdCliente = this.state.IdCliente;
@@ -1099,10 +1209,12 @@ class ReporteVentasFpay extends Component {
         let ReporteTotalPagado = this.state.ReporteTotalPagadoVentas;
         let ReporteTotalRedondeo = this.state.ReporteTotalRedondeos;
 
-        if (OpcionFiltro === "Cliente") {
-            Reporte = this.state.ReporteVentasClienteRango;
+        if (OpcionFiltro === "Turno") {
+            console.log("Entro turno render")
+            Reporte = this.state.ReporteVentasTurnoRango;
         }
         if (OpcionFiltro === "VentaRango") {
+            console.log("Entro VentaRango render")
             Reporte = this.state.ReporteVentasRango;
         }
         if (OpcionFiltro === "Modalidad") {
@@ -1162,19 +1274,19 @@ class ReporteVentasFpay extends Component {
                                 <button
                                     type="button"
                                     className={
-                                        this.state.TipoReporte === "VentaRango"
+                                        this.state.TipoReporte === "Turno"
                                             ? "pagos__tipo--comprobante--item--active pestaña-hvr"
                                             : "pagos__tipo--comprobante--item pago-comprobante-border-l pestaña-hvr"
                                     }
                                     value={this.state.TipoReporte}
                                     onClick={() => {
-                                        this.handleTipoReporte("VentaRango");
+                                        this.handleTipoReporte("Turno");
                                     }}
                                 >
-                                    Todas las Ventas
+                                    Por Turnos
                                 </button>
                             ) : null}
-                            
+
                             <button
                                 type="button"
                                 className={
@@ -1203,7 +1315,57 @@ class ReporteVentasFpay extends Component {
 
                     {Reporte ? (
                         <div className="container mt-5">
-                            
+
+                            {OpcionFiltro === "Turno" && (
+                                <>
+                                    <div className="seccion-sucursal-m">
+                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
+                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                            <SelectSearch
+                                                name="IdSucursal"
+                                                value={this.state.IdSucursal}
+                                                onChange={this.handleSelectSucursal}
+                                                options={this.listSucursales(this.state.listaSucursales)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                                key={2}
+                                                required
+                                            /> :
+                                            <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
+                                    </div>
+
+                                    <div className="seccion-sucursal-m">
+                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Caja</h4>
+                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                            <SelectSearch
+                                                name="IdCaja"
+                                                value={this.state.IdCajaSelector}
+                                                onChange={this.handleSelectCaja}
+                                                options={this.listCajas(this.state.listaSucursalCajas)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                                key={10}
+                                                required
+                                            /> :
+                                            <label></label>}
+                                    </div>
+                                    <div className="seccion-sucursal-m">
+                                        <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Usuario</h4>
+                                        {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
+                                            <SelectSearch
+                                                name="IdSucursal"
+                                                value={this.state.IdUsuario}
+                                                onChange={this.handleSelectUsuario}
+                                                options={this.listUser(this.state.listaUsuarios)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                                key={5}
+                                                required
+                                            /> :
+                                            <label></label>}
+                                    </div>
+                                </>
+                            )}
 
                             {OpcionFiltro === "Sucursal" && (
                                 <>
@@ -1217,6 +1379,7 @@ class ReporteVentasFpay extends Component {
                                                 options={this.listSucursales(this.state.listaSucursales)}
                                                 className="select-search-box"
                                                 placeholder="Selecciona"
+                                                key={4}
                                                 required
                                             /> :
                                             <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
@@ -1226,7 +1389,7 @@ class ReporteVentasFpay extends Component {
                             )}
 
 
-                        {Reporte.length > 0 && (
+                            {Reporte.length > 0 && (
                                 <>
                                     <div className="justify-content-between seccion-sucursal-m no-marg">
                                         <div className="row justify-content-center">
@@ -1240,7 +1403,8 @@ class ReporteVentasFpay extends Component {
                                             </h4>
                                             <h4 className="d-flex justify-content-center col-12 col-sm-4">
                                                 {" "}
-                                                Total Rechazados: {decimalAdjust('floor', this.state.totalRechazados, -4)}
+                                                Total
+                                                Rechazados: {decimalAdjust('floor', this.state.totalRechazados, -4)}
                                             </h4>
                                             {/*<h4 className="align-self-center col-12 col-sm-3">*/}
                                             {/*    {" "}*/}
@@ -1280,7 +1444,7 @@ class ReporteVentasFpay extends Component {
                                             </div>} */}
                                     </div>
                                 </>
-                            )}                    
+                            )}
 
                             <div className="seccion-btn-generar">
                                 {Reporte.length > 0 && (
@@ -1289,7 +1453,7 @@ class ReporteVentasFpay extends Component {
                                             <div className="align-self-center seccion-btn-generar">
                                                 <button
                                                     className="boton__Rojo"
-                                                    style={{height : "49px"}}
+                                                    style={{height: "49px"}}
                                                     onClick={() => this.handleSavePDF(Reporte)}
                                                     title="Descarga reporte mensual de Ventas en PDF"
                                                 >
@@ -1313,7 +1477,7 @@ class ReporteVentasFpay extends Component {
                                                 </ExcelFile>
                                             </div>}
                                     </>
-                                )} 
+                                )}
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
                                         className="btn btn-outline-primary btn-generar">
                                     Generar
@@ -1339,33 +1503,35 @@ class ReporteVentasFpay extends Component {
                                         }
                                         this.getReporteTotalVentas(tmpData);
                                     }}
-                                    columns={[
+                                    columns={
+                                    [
                                         {
                                             Header: "Acción",
                                             id: "TipoPago",
+                                            width: 80,
                                             Cell: row => {
-                                                const tipoPagos = row.original._tipoPagos.map(tp => tp.tipo).join(",");
-                                            return (
-                                            <div>
-                                                <button
-                                                    className="btn btn-danger fas fa-folder-minus ml-1 mr-1"
-                                                    title="Anular Venta/ Devolución"
-                                                    hidden={!(row.original.Estado === "PAGADO")}
-                                                    onClick={e => {
-                                                    e.preventDefault();
-                                                    this.anularVenta(row);
-                                                    }}
-                                                >
-                                                </button>
-                                                {tipoPagos &&
-                                                <button
-                                                    className="btn-tipopagos btn btn-info"
-                                                    type="button"
-                                                >
-                                                <span>{tipoPagos}</span>
-                                                </button>
-                                                }
-                                            </div>
+                                                const tipoPagos = row.original.tipoPagos? true:false
+                                                return (
+                                                    <div>
+                                                        <button
+                                                            className="btn btn-danger fas fa-folder-minus ml-1 mr-1"
+                                                            title="Anular Venta/ Devolución"
+                                                            hidden={!(row.original.Estado === "PAGADO")}
+                                                            onClick={e => {
+                                                                e.preventDefault();
+                                                                this.anularVenta(row);
+                                                            }}
+                                                        >
+                                                        </button>
+                                                        {tipoPagos &&
+                                                            <button
+                                                                className="btn-tipopagos btn btn-info"
+                                                                type="button"
+                                                            >
+                                                                <span>{tipoPagos}</span>
+                                                            </button>
+                                                        }
+                                                    </div>
                                                 );
                                             }
                                         },
@@ -1395,10 +1561,56 @@ class ReporteVentasFpay extends Component {
                                                 {
                                                     Header: "Fecha Emisión",
                                                     id: "FechaEmision",
+                                                    width: 160,
+                                                    show: true,
                                                     accessor: d => d.FechaEmision,
                                                     filterMethod: (filter, rows) =>
                                                         matchSorter(rows, filter.value, {
                                                             keys: ["FechaEmision"]
+                                                        }),
+                                                    filterAll: true,
+                                                    getProps: (state, rowInfo, column) => {
+                                                        return {
+                                                            style: {
+                                                                background:
+                                                                    rowInfo && rowInfo.row.Estado === "ANUADA"
+                                                                        ? "#ffcccc"
+                                                                        : null
+                                                            }
+                                                        };
+                                                    }
+                                                },
+                                                {
+                                                    Header: "Fecha Inicio Turno",
+                                                    id: "FechaInicio",
+                                                    width: 160,
+                                                    show: OpcionFiltro == "Turno",
+                                                    accessor: d => d.TurnoFechaInicio,
+                                                    filterMethod: (filter, rows) =>
+                                                        matchSorter(rows, filter.value, {
+                                                            keys: ["TurnoFechaInicio"]
+                                                        }),
+                                                    filterAll: true,
+                                                    getProps: (state, rowInfo, column) => {
+                                                        return {
+                                                            style: {
+                                                                background:
+                                                                    rowInfo && rowInfo.row.Estado === "ANUADA"
+                                                                        ? "#ffcccc"
+                                                                        : null
+                                                            }
+                                                        };
+                                                    }
+                                                },
+                                                {
+                                                    Header: "Fecha Fin Turno",
+                                                    id: "TurnoFechaFin",
+                                                    width: 160,
+                                                    show: OpcionFiltro == "Turno",
+                                                    accessor: d => d.TurnoFechaFin,
+                                                    filterMethod: (filter, rows) =>
+                                                        matchSorter(rows, filter.value, {
+                                                            keys: ["TurnoFechaFin"]
                                                         }),
                                                     filterAll: true,
                                                     getProps: (state, rowInfo, column) => {
@@ -1448,6 +1660,29 @@ class ReporteVentasFpay extends Component {
                                                                 textAlign: "right",
                                                                 background:
                                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                        ? "#ffcccc"
+                                                                        : null
+                                                            }
+                                                        };
+                                                    }
+                                                },
+
+                                                {
+                                                    Header: "Usuario",
+                                                    id: "Usuario",
+                                                    show: OpcionFiltro == "Turno",
+                                                    accessor: d => d.Usuario,
+                                                    filterMethod: (filter, rows) =>
+                                                        matchSorter(rows, filter.value, {
+                                                            keys: ["Usuario"]
+                                                        }),
+                                                    filterAll: true,
+                                                    getProps: (state, rowInfo, column) => {
+                                                        return {
+                                                            style: {
+                                                                textAlign: "right",
+                                                                background:
+                                                                    rowInfo && rowInfo.row.Usuario === "ANULADA"
                                                                         ? "#ffcccc"
                                                                         : null
                                                             }
@@ -1541,7 +1776,7 @@ class ReporteVentasFpay extends Component {
                                                 //         };
                                                 //     }
                                                 // },
-                                                
+
                                                 //   {
                                                 //       Header: "Tipo Pago",
                                                 //       id: "tipoPagos",
@@ -1563,25 +1798,25 @@ class ReporteVentasFpay extends Component {
                                                 //       }
                                                 //   },
 
-                                                 {
-                                                     Header: "Caja",
-                                                     id: "IdCaja",
-                                                     width: 50,
-                                                     accessor: d => d.IdCaja,
-                                                     filterMethod: (filter, rows) =>
-                                                         matchSorter(rows, filter.value, {keys: ["IdCaja"]}),
-                                                     filterAll: true,
-                                                     getProps: (state, rowInfo, column) => {
-                                                         return {
+                                                {
+                                                    Header: "Caja",
+                                                    id: "IdCaja",
+                                                    width: 50,
+                                                    accessor: d => d.IdCaja,
+                                                    filterMethod: (filter, rows) =>
+                                                        matchSorter(rows, filter.value, {keys: ["IdCaja"]}),
+                                                    filterAll: true,
+                                                    getProps: (state, rowInfo, column) => {
+                                                        return {
                                                             style: {
                                                                 textAlign: "right",
-                                                               background:
-                                                                     rowInfo && rowInfo.row.Estado === "ANULADA"
-                                                                         ? "#ffcccc"
+                                                                background:
+                                                                    rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                        ? "#ffcccc"
                                                                         : null
-                                                             }
-                                                         };
-                                                     }
+                                                            }
+                                                        };
+                                                    }
                                                 },
                                                 // {
                                                 //     Header: "EstadoCE",
@@ -1926,7 +2161,7 @@ class ReporteVentasFpay extends Component {
                                                         if (tipoPagos) {
                                                             return (
                                                                 tipoPagos.map((t, i) =>
-                                                                    <li  key={i}>{t.tipo}: {decimalAdjust('floor', t.monto, -6)} S./</li>)
+                                                                    <li key={i}>{t.tipo}: {decimalAdjust('floor', t.monto, -6)} S./</li>)
                                                             )
                                                         } else {
                                                             return (<li>No se ha realizad pago</li>)
