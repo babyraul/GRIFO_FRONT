@@ -733,7 +733,6 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaSunatVerifica(guia) {
-        console.log({guia})
         const {ruc,SunatTicket } = guia
         this.setState({isLoading: true})
         let res = await fetch(`/api/guiaRemision/check-guia/${ruc}/${SunatTicket}?idGuia=${guia.IdGuiaRemision}`)
@@ -829,7 +828,7 @@ class Empresas extends React.Component {
                                                                     <button
                                                                         className="btn btn-info fas fa-search"
                                                                         title="Verificar"
-                                                                        disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                        disabled={f.original.SunatTicket? false : true}
                                                                         onClick={() => this.sendGuiaSunatVerifica(f.original)}
                                                                     />
                                                                     {xml ? (
