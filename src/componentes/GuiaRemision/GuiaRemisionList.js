@@ -824,14 +824,14 @@ class Empresas extends React.Component {
                                                                             disabled={resEnvioOp.ok || this.state.isLoading}
                                                                             onClick={() => this.sendGuiaSunat(f.original)}
                                                                         />
+                                                                        {f.original.SunatTicket ? (
                                                                         <button
                                                                             className="btn btn-info fas fa-search"
                                                                             title="Verificar"
                                                                             disabled={f.original.SunatTicket ? false : true}
                                                                             onClick={() => this.sendGuiaSunatVerifica(f.original)}
-                                                                        />
-
-                                                                        {!f.original.Cdr ? (
+                                                                        />):null}
+                                                                        {f.original.Cdr ? (
                                                                             <a
                                                                                 className="btn btn-outline-info far fa-file-archive ml-1 "
                                                                                 target="blank"
