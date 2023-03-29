@@ -733,11 +733,10 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaSunatVerifica(guia) {
-        const {ruc, SunatTicket} = guia
+        const {SunatTicket} = guia
         this.setState({isLoading: true})
         let res = await fetch(`/api/guiaRemision/check-guia/${SunatTicket}?idGuia=${guia.IdGuiaRemision}`)
         if (res.ok) {
-            let data = await res.json();
             notificarMsg("Se ha verificado con éxito la guía de remisión.")
             await this.obtenerGuiasRemision();
         } else
