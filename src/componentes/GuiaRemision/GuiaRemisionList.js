@@ -228,22 +228,19 @@ class Empresas extends React.Component {
         let logo = await logoP;
 
         const guia = this.state.dataGuia.guia;
-
         const nombreArchivo = guia.SerieGR + "-" + guia.NumeroComprobanteGR;
         let seNum = nombreArchivo.slice(1, -8)
-        // console.log(seNum)
 
-        JsBarcode("#barcode", `${seNum + guia.NumeroComprobanteGR}`, {
-            format: "itf",
-        });
-        const codBar = document.querySelector('img#barcode');
+        // JsBarcode("#barcode", `${seNum + guia.NumeroComprobanteGR}`, {
+        //     format: "itf",
+        // });
+        // const codBar = document.querySelector('img#barcode');
         // console.log(codBar)
-        //Inicia el documento
+        // Inicia el documento
         let doc = new jsPDF({});
 
-
         doc.addImage(logo, "JPEG", 5, 5, 60, 15);
-        doc.addImage(codBar.src, "JPEG", 78, 5, 40, 11);
+        // doc.addImage(codBar.src, "JPEG", 78, 5, 40, 11);
 
         const pageHeight =
             doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
