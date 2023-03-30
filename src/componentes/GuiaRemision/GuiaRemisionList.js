@@ -940,12 +940,11 @@ class Empresas extends React.Component {
                                         pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                                         SubComponent={row => {
                                             let resEnvioOp = convertStrToJson(row.original.resOperador);
-
                                             if (Object.keys(resEnvioOp).length) {
                                                 if (resEnvioOp.ok)
                                                     return (
                                                         <div className="alert alert-success p-3" width="70%">
-                                                            { `Descripción:  ${resEnvioOp.estadoCdr}`}
+                                                            { `Descripción:  ${resEnvioOp.status? resEnvioOp.status : ""}`}
                                                         </div>
                                                     )
                                                 else
