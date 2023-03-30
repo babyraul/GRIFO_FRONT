@@ -945,7 +945,7 @@ class Empresas extends React.Component {
                                                 if (resEnvioOp.ok)
                                                     return (
                                                         <div className="alert alert-success p-3" width="70%">
-                                                            {resEnvioOp.estadoCdr ? `Código: ${resEnvioOp.estadoCdr.estado} :::::: Descripción: ${resEnvioOp.estadoCdr.observaciones.join(',')} ` : ``}
+                                                            { `Descripción:  ${resEnvioOp.estadoCdr}`}
                                                         </div>
                                                     )
                                                 else
