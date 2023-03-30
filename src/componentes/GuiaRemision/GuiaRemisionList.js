@@ -827,7 +827,7 @@ class Empresas extends React.Component {
                                                                         <button
                                                                             className="btn btn-info fas fa-search"
                                                                             title="Verificar"
-                                                                            // disabled={f.original.Cdr? true: false}
+                                                                            disabled={f.original.Cdr? true: false}
                                                                             onClick={() => this.sendGuiaSunatVerifica(f.original)}
                                                                         />):null}
                                                                         {f.original.Cdr ? (
