@@ -730,9 +730,12 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaSunatVerifica(guia) {
-        const {SunatTicket} = guia
+        const {SunatTicket,SerieNumeroComprobante} = guia
+        console.log({guia})
         this.setState({isLoading: true})
-        let res = await fetch(`/api/guiaRemision/check-guia/${SunatTicket}?idGuia=${guia.IdGuiaRemision}`)
+        const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
+        const serieCorrelativo = arraySerieCorrelativo[0] + "-" + parseInt(arraySerieCorrelativo[1])
+        let res = await fetch(`/api/guiaRemision/check-guia/${SunatTicket}/${serieCorrelativo}?idGuia=${guia.IdGuiaRemision}`)
         if (res.ok) {
             notificarMsg("Se ha verificado con éxito la guía de remisión.")
             await this.obtenerGuiasRemision();
@@ -824,7 +827,7 @@ class Empresas extends React.Component {
                                                                         <button
                                                                             className="btn btn-info fas fa-search"
                                                                             title="Verificar"
-                                                                            disabled={f.original.Cdr? true: false}
+                                                                            // disabled={f.original.Cdr? true: false}
                                                                             onClick={() => this.sendGuiaSunatVerifica(f.original)}
                                                                         />):null}
                                                                         {f.original.Cdr ? (
