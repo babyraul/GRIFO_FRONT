@@ -7,7 +7,7 @@ import {
     CREDITO,
     YAPE,
     FPAY,
-    decimalAdjust as cDeficalAdjust,
+    // decimalAdjust as cDeficalAdjust,
     ESTADO_PREVENTA,
     FACTURA,
     IVAP,
@@ -21,7 +21,7 @@ import printTicket from "./Ticket";
 import swal from "sweetalert";
 import "react-moment";
 import moment from "moment";
-import calcularVenta, {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import calcularVenta from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import {enviaremail} from "../../helpers/funcionesGlobales";
 import printA4, {crearDocPDF} from "../../helpers/A4";

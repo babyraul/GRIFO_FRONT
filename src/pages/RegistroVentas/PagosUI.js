@@ -6,7 +6,7 @@ import "./styles/Pagos.css";
 import {
     FACTURA, YAPE, FPAY, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
 } from "../../Global";
-import LinkButton from "../../componentes/LinkButton";
+// import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
 import Visa from "./images/visa.png";
@@ -667,7 +667,7 @@ const PagosUI = props => {
                         </span>
                     </div>
 
-                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-end">
+                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-between">
                         <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
                                 {round(props.Total - props.TotalPagado, 2) > 0 &&

@@ -6,7 +6,7 @@ class ListaProductos extends React.Component {
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
                     <div className="lista_productos__item">
-                        <table className="table table-hover">
+                        <table className="table table-hover" >
                             <thead>
                             <tr>
                                 <th>Producto/Presentación</th>
