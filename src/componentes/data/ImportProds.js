@@ -44,76 +44,80 @@ export default class ImportProds extends React.Component {
 
     render() {
         return (
-            <div className="container">
-                <div className="row mt-2">
-                    {this.state.msg.length ? (
-                        <div className=" col-sm alert alert-info">
-                            {this.state.msg}
-                        </div>
-                    ) : null}
-                </div>
-                <div className="row">
-                    <div className="col-sm">
-                        <EmpresaPicker onSelectEmpresa={(e) => {
-                            this.setState((state, props) => {
-                                return {
-                                    payload: {
-                                        ...state.payload,
-                                        _empresa: e,
-                                        idEmpresa: e ? e.ID : null,
-                                    }
-                                }
-                            })
-                        }}/>
+            <section className="ventas-fpay-section-vh cienvh">
+                <div className="container pt-5">
+                    <div className="row mt-2">
+                        {this.state.msg.length ? (
+                            <div className=" col-sm alert alert-info">
+                                {this.state.msg}
+                            </div>
+                        ) : null}
                     </div>
-                </div>
-
-
-                <div className="row">
-                    <div className="col-sm">
-                        <AsyncSucursalPicker filterAll={true} onChangeSucursales={(e) => {
-                            this.setState((state, props) => {
-                                return {
-                                    payload: {
-                                        ...state.payload,
-                                        _sucursal: e,
-                                        idSucursal: e ? e.IdSucursal : null,
-                                    }
-                                }
-                            })
-                        }}/>
-                    </div>
-                </div>
-
-                <div className="row">
-                    <div className="col-sm">
-                        <div className="form-group">
-                            <label>Archivo CSV</label>
-                            <input type="file" className="form-control" onChange={e => {
-                                const target = e.target;
+                    <div className="row">
+                        <div className="col-sm">
+                            <EmpresaPicker onSelectEmpresa={(e) => {
                                 this.setState((state, props) => {
                                     return {
                                         payload: {
                                             ...state.payload,
-                                            prods: target.files.length ? target.files[0] : null,
+                                            _empresa: e,
+                                            idEmpresa: e ? e.ID : null,
                                         }
                                     }
                                 })
-                            }}/>
+                            }} />
                         </div>
                     </div>
-                </div>
 
-                <div className="row">
-                    <div className="col-sm">
-                        <button disabled={this.state.isLoading} className="btn btn-outline-primary"
-                                onClick={this.onSendImport}>
-                            Importar
-                        </button>
+
+                    <div className="row">
+                        <div className="col-sm">
+                            <AsyncSucursalPicker filterAll={true} onChangeSucursales={(e) => {
+                                this.setState((state, props) => {
+                                    return {
+                                        payload: {
+                                            ...state.payload,
+                                            _sucursal: e,
+                                            idSucursal: e ? e.IdSucursal : null,
+                                        }
+                                    }
+                                })
+                            }} />
+                        </div>
                     </div>
-                </div>
 
-            </div>
+                    <div className="row">
+                        <div className="col-sm">
+                            <div className="seccion-sucursal-m">
+                            <div className="form-group">
+                                <label>Archivo CSV</label>
+                                <input type="file" className="form-control" onChange={e => {
+                                    const target = e.target;
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                prods: target.files.length ? target.files[0] : null,
+                                            }
+                                        }
+                                    })
+                                }} />
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="row">
+                        <div className="col-sm d-flex justify-content-end">
+                            <button disabled={this.state.isLoading} className="btn btn-outline-primary btn-generar"
+                                onClick={this.onSendImport}>
+                                Importar
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
         )
     }
 

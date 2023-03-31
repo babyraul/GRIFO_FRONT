@@ -268,12 +268,12 @@ export default class PreInvoiceForm extends React.Component {
                             <div className="container-fluid no-pad">
                                 <div className="row col-12 no-pad m-0">
                                     <div className="totals__container--item-total col-6 pl-0" style={{backgroundColor: "#b2c3c0"}}>
-                                        <div className="container-fluid" style={{height: "10vh", backgroundColor: "#01a59c"}}>
-                                            <span className="letra-total centrar-total pt-3">{decimalAdjust('round', totales.totalMonto, -1)}
+                                        <div className="container-fluid d-flex justify-content-center" style={{height: "10vh", backgroundColor: "#01a59c"}}>
+                                            <span className="letra-total centrar-total">{decimalAdjust('round', totales.totalMonto, -1)}
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="totals__container--item col-6 pr-0 no-pad">
+                                    <div className="totals__container--item-total col-6 pr-0 no-pad">
 
                                         <button
                                             disabled={isLoading}

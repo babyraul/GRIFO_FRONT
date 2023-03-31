@@ -216,9 +216,9 @@ export default class DetallesProductoPreventa extends React.Component {
                                             </div>
                                         </div>
                                         <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`} style={{height:"75px", padding:"20px 0px 0px 0px"}}>
-                                            <div className="row">
-                                                <div className="col-12 col-md-6 d-flex">
-                                                    <div className="col-3 no-pad" >
+                                            <div className="">
+                                                <div className="d-flex">
+                                                    <div className="no-pad" >
                                                         <input
                                                             onClick={(e) => {
                                                                 e.target.select()
@@ -235,7 +235,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                         />
                                                     </div>
-                                                    <div className="col-3 no-pad" >
+                                                    <div className="no-pad" >
                                                         {canUpdatePrice ? (
 
                                                             <input
@@ -272,7 +272,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             />
                                                         )}
                                                     </div>
-                                                    <div className="col-3 no-pad" >
+                                                    <div className="no-pad" >
                                                         {this.props.canUpdateTotal ?
                                                             <input type="number"
                                                                 onChange={e => this.props.onChangeTotal(e, det)}
@@ -285,7 +285,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             decimalAdjust('round', det.Total, -2)
                                                         }
                                                     </div>
-                                                    <div className="col-3 dropdown drop-resp">
+                                                    <div className="dropdown drop-resp ml-2 mr-2">
                                                         <button className="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
 
                                                         </button>
@@ -336,7 +336,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="col-12 col-md-6 d-flex justify-content-center mt-3" style={{visibility: "hidden"}}>
+                                                {/* <div className="col-12 col-md-6 d-flex justify-content-center mt-3" style={{visibility: "hidden"}}>
                                                     <div>
                                                         <BotonMenosPequeño
                                                             disabled={this.props.load}
@@ -373,7 +373,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             title="Descuento"
                                                         />
                                                     </div>
-                                                </div>
+                                                </div> */}
                                             </div>
                                         </div>
                                     </td>

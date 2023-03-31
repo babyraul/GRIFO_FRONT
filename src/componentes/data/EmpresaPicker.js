@@ -39,7 +39,7 @@ export default class EmpresaPicker extends React.Component {
         if (this.state.isLoading)
             return <label>Cargando empresas</label>
         return (
-            <div className={this.props.divClass || "form-group"}>
+            <div className={this.props.divClass || "form-group seccion-sucursal-m"}>
                 <label>Seleccione empresa</label>
                 <select className="form-control" onChange={this.onSelectEmpresa}>
                     <option value="">Selecciona una empresa</option>

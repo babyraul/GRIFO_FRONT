@@ -7,7 +7,6 @@ import {
     CREDITO,
     YAPE,
     FPAY,
-    decimalAdjust as cDeficalAdjust,
     ESTADO_PREVENTA,
     FACTURA,
     IVAP,
@@ -21,7 +20,7 @@ import printTicket from "./Ticket";
 import swal from "sweetalert";
 import "react-moment";
 import moment from "moment";
-import calcularVenta, {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import calcularVenta from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import {enviaremail} from "../../helpers/funcionesGlobales";
 import printA4, {crearDocPDF} from "../../helpers/A4";
@@ -187,8 +186,11 @@ class Pagos extends Component {
         });
     }
 
+    // addNewInvoiceFpayCount = async (idCaja) => {
+    //     const response = await fetch(`/api/puntosVenta/billeterasDigitales/fpay/add/${idCaja}`);
+    // }
     addNewInvoiceFpayCount = async (idCaja) => {
-        const response = await fetch(`/api/puntosVenta/billeterasDigitales/fpay/add/${idCaja}`);
+        await fetch(`/api/puntosVenta/billeterasDigitales/fpay/add/${idCaja}`);
     }
 
     async componentDidMount() {
@@ -205,6 +207,24 @@ class Pagos extends Component {
         }
     }
 
+    // async setTotalPagado(Pagos) {
+    //     let pagado = await Pagos.map((pago) => {
+    //         if (pago.Monto > 0) {
+    //             return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
+    //         } else {
+    //             return 0.0;
+    //         }
+    //     });
+    //     const pagos = this.state.Pagos.length
+    //     let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
+    //     let acumulado = 0
+    //     if (pagos > 1) {
+    //         acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
+    //     }
+    //     await this.setState({
+    //         TotalPagado: pagado.reduce(reducer_pagos, 0),
+    //     });
+    // }
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
@@ -213,20 +233,14 @@ class Pagos extends Component {
                 return 0.0;
             }
         });
-
-
-        const pagos = this.state.Pagos.length
+    
         let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
-        let acumulado = 0
-        if (pagos > 1) {
-            acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
-        }
         await this.setState({
             TotalPagado: pagado.reduce(reducer_pagos, 0),
         });
-
-
     }
+    
+      
 
     async getVuelto() {
         if (this.state.TotalPagado > this.state.Total) {
@@ -316,7 +330,7 @@ class Pagos extends Component {
         }
         const pagoActual = {
             IdTipoPago,
-            Monto: acumulado == this.state.Total? 0 :this.state.Total - this.state.TotalPagado,
+            Monto: acumulado === this.state.Total? 0 :this.state.Total - this.state.TotalPagado,
             Referencia: null,
             FechaPago:
                 IdTipoPago === PAGO_CREDITO
@@ -528,16 +542,26 @@ class Pagos extends Component {
         await enviaremail(dataCorreo.data[0], docpdf);
     }
 
+    // async sendxml(IdRegistroVentas) {
+    //     try {
+    //         const response = await fetch(
+    //             `/api/configFactElectronica/ce/${IdRegistroVentas}`
+    //         );
+    //         const xmlresponse = await response.json();
+    //     } catch (error) {
+    //         this.setState({error, isLoading: false});
+    //     }
+    // }
     async sendxml(IdRegistroVentas) {
         try {
             const response = await fetch(
                 `/api/configFactElectronica/ce/${IdRegistroVentas}`
             );
-            const xmlresponse = await response.json();
+            return response.json();
         } catch (error) {
             this.setState({error, isLoading: false});
         }
-    }
+    }    
 
     async registrarVenta(ventaCalculada) {
         const totales = calcularTotales([...this.state.detallePreventa]);
@@ -1013,7 +1037,8 @@ class Pagos extends Component {
             ],
         });
         const {branchInfo} = data
-        const resp = await this.addNewInvoiceFpayCount(branchInfo.IdCaja)
+        // const resp = await this.addNewInvoiceFpayCount(branchInfo.IdCaja)
+        await this.addNewInvoiceFpayCount(branchInfo.IdCaja)
     }
 
     render() {

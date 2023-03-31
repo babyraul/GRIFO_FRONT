@@ -150,11 +150,11 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>setIdSucursal(e.value) } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados  && <SelectSearch value={IdEmpleado} onChange={ e=>setIdEmpleado(e.value) } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
 
-				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username"/>
-				<div className="contraseña">
-					<CampoInput label="Contraseña" 				value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	autoComplete="new-password" className="mr-5"/>
-					<CampoInput label="Confirmar contraseña"	value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	autoComplete="new-password"/>
-				</div>
+				<CampoInput label="Nombre de Usuario" value={usuario} onChange={ e=>setUsuario(e.target.value) } name="username" type="text" autoComplete="username"/>
+				
+					<CampoInput label="Contraseña" value={password} onChange={ e=>setPassword(e.target.value) } name="password" type="password"	autoComplete="new-password"/>
+					<CampoInput label="Confirmar contraseña" value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	autoComplete="new-password"/>
+				
 
 				<div className="roles">
 					{AllRoles && AllRoles.map( rol => {

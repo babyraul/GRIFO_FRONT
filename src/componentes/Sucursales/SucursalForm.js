@@ -5,24 +5,17 @@ import { BotonCancelar, BotonGuardarLetras } from "../Plantillas/Botones";
 class SucursalForm extends React.Component {
   render() {
     return (
-      <React.Fragment>
+      <section className="ventas-fpay-section">
 
-        <div className="ml-4 mt-4">
-          <BotonCancelar to="/sucursales"/>
+        <div className="container pt-4">
+          <BotonCancelar to="/sucursales" />
         </div>
 
         <form onSubmit={this.props.onSubmit} className="d-flex justify-content-center">
-          <div className="sucursalForm">
-
-            <div className="sucursalBoton">
-              {this.props.CambiarEstadoSede?this.props.CambiarEstadoSede:null}
-              <BotonGuardarLetras type="submit" className = "ml-2" />
-            </div>
-
+          <div className="container mt-5">
             <div className="sucursalDiv">
-
-              <b className="ml-4">*Empresa</b>
-              <div className="input__sucursal">
+              <div className="seccion-sucursal-m">
+                <b className="">*Empresa</b>
                 <select
                   required
                   className="input__linea "
@@ -42,11 +35,10 @@ class SucursalForm extends React.Component {
                 </select>
               </div>
             </div>
-              
-            <div className="sucursalDiv">
 
-              <b className="ml-4">Responsable</b>
-              <div className="input__sucursal">
+            <div className="sucursalDiv">
+              <div className="seccion-sucursal-m">
+                <b className="">Responsable</b>
                 <select
                   className="input__linea "
                   aria-haspopup="true"
@@ -69,70 +61,68 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-
-              <b className="ml-4">*Ubicación</b>
-              <div className="input__sucursal">
-                <select
-                  required
-                  className=""
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  name="region"
-                  value={this.props.state.valueRegion}
-                  onChange={this.props.RegionChange}
-                >
-                  {this.props.state.ubigeoReg.map(obj => {
-                    return (
-                      <option key={obj.IdUbigeo} value={obj.CodRegion}>
-                        {obj.NombreUbigeo}
-                      </option>
-                    );
-                  })}
-                </select>
-
-                <select
-                  required
-                  className=""
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  name="provincia"
-                  value={this.props.state.valueProvincia}
-                  onChange={this.props.ProvinciaChange}
-                >
-                  {this.props.state.ubigeoProv.map(obj => {
-                    return (
-                      <option key={obj.IdUbigeo} value={obj.CodProvincia}>
-                        {obj.NombreUbigeo}
-                      </option>
-                    );
-                  })}
-                </select>
-
-                <select
-                  required
-                  className=""
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  id="distrito"
-                  value={this.props.state.valueDistrito}
-                  name="IdUbigeo"
-                  onChange={this.props.DistritoChange}
-                >
-                  {this.props.state.ubigeoDis.map(obj => {
-                    return (
-                      <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
-                        {obj.NombreUbigeo}
-                      </option>
-                    );
-                  })}
-                </select>
-
+              <div className="seccion-sucursal-m">
+                <b className="">*Ubicación</b>
+                <div className="mt-3 row pl-3 pr-3">
+                  <select
+                    required
+                    className="col-12 col-sm-4"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    name="region"
+                    value={this.props.state.valueRegion}
+                    onChange={this.props.RegionChange}
+                  >
+                    {this.props.state.ubigeoReg.map(obj => {
+                      return (
+                        <option key={obj.IdUbigeo} value={obj.CodRegion}>
+                          {obj.NombreUbigeo}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <select
+                    required
+                    className="col-12 col-sm-4"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    name="provincia"
+                    value={this.props.state.valueProvincia}
+                    onChange={this.props.ProvinciaChange}
+                  >
+                    {this.props.state.ubigeoProv.map(obj => {
+                      return (
+                        <option key={obj.IdUbigeo} value={obj.CodProvincia}>
+                          {obj.NombreUbigeo}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <select
+                    required
+                    className="col-12 col-sm-4"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    id="distrito"
+                    value={this.props.state.valueDistrito}
+                    name="IdUbigeo"
+                    onChange={this.props.DistritoChange}
+                  >
+                    {this.props.state.ubigeoDis.map(obj => {
+                      return (
+                        <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
+                          {obj.NombreUbigeo}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
               </div>
             </div>
-            
+
             <div className="sucursalDiv">
-              <b className="ml-4">*Nombre Localidad</b>
-              <div className="input__sucursal">
+            <div className="seccion-sucursal-m">
+              <b className="">*Nombre Localidad</b>
                 <input
                   className="input__linea"
                   name="Nombre"
@@ -146,8 +136,8 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">*Dirección</b>
-              <div className="input__sucursal">
+            <div className="seccion-sucursal-m">
+              <b className="">*Dirección</b>
                 <input
                   className="input__linea"
                   name="Direccion"
@@ -161,8 +151,8 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">*Teléfono</b>
-              <div className="input__sucursal">
+            <div className="seccion-sucursal-m">
+              <b className="">*Teléfono</b>
                 <input
                   className="input__linea"
                   name="Telefono"
@@ -172,18 +162,18 @@ class SucursalForm extends React.Component {
                   placeholder="Teléfono..."
                   required
                 />
-                
+
               </div>
               <div className="labelValidSucursal">
-                  {this.props.state.Errores.Telefono.length > 0 && (
-                    <span>{this.props.state.Errores.Telefono}</span>
-                  )}
+                {this.props.state.Errores.Telefono.length > 0 && (
+                  <span>{this.props.state.Errores.Telefono}</span>
+                )}
               </div>
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">*Celular</b>
-              <div className="input__sucursal">
+            <div className="seccion-sucursal-m">
+              <b className="">*Celular</b>
                 <input
                   className="input__linea"
                   name="Celular"
@@ -202,8 +192,8 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">*Correo Electrónico</b>
-              <div className="input__sucursal">
+            <div className="seccion-sucursal-m">
+              <b className="">*Correo Electrónico</b>
                 <input
                   className="input__linea"
                   name="CorreoElectronico"
@@ -222,15 +212,15 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">Ubigeo:</b>
-              <div className="input__sucursal">
-              <b className="ml-4">{this.props.state.ubigeo}</b>
+            <div className="seccion-sucursal-m">
+              <b className="">Ubigeo:</b>
+                <b className="">{this.props.state.ubigeo}</b>
               </div>
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">*Código Establecimiento</b>
-              <div className="input__sucursal">
+            <div className="seccion-sucursal-m">
+              <b className="">*Código Establecimiento</b>
                 <input
                   className="input__linea"
                   name="Codigo"
@@ -243,14 +233,14 @@ class SucursalForm extends React.Component {
               </div>
             </div>
 
-            <div className="sucursalBoton">
-              {this.props.CambiarEstadoSede?this.props.CambiarEstadoSede:null}
-              <BotonGuardarLetras type="submit" className = "ml-2" />
+            <div className="sucursalBoton mb-3 d-flex justify-content-end">
+              {this.props.CambiarEstadoSede ? this.props.CambiarEstadoSede : null}
+              <BotonGuardarLetras type="submit" className="ml-2" />
             </div>
 
           </div>
         </form>
-      </React.Fragment>
+      </section>
     );
   }
 }
