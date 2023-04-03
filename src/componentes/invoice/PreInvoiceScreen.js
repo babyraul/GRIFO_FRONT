@@ -4,6 +4,7 @@ import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import PreInvoiceForm from "./PreInvoiceForm";
 import _ from "lodash";
 import {safe} from "../../helpers/utils";
+import Modal from "../Modal";
 
 export default class PreInvoiceScreen extends React.Component {
     constructor(props) {
@@ -13,9 +14,14 @@ export default class PreInvoiceScreen extends React.Component {
             conf: null,
             preventaId: null,
             endpointInvoice: "",
-            accessCode: ""
+            accessCode: "",
+            aperturarCaja: false,
+            puedeVender:false,
+            modalApertura: false
         }
         this.initialRoute = props.history.location
+        this.getAperturarCaja = this.getAperturarCaja.bind(this)
+        this.getTurno = this.getTurno.bind(this)
     }
 
     async componentDidMount() {
@@ -26,7 +32,36 @@ export default class PreInvoiceScreen extends React.Component {
             endpointInvoice: location.includes("/pre-invoice/edit/") ? "" : "/api/pre-invoice/add/v2",
             accessCode: accessCode
         })
+        await this.getAperturarCaja();
         this.fetchConfiguration();
+    }
+
+    async getAperturarCaja(){
+        let permiso = null
+        try {
+            const response =  await fetch(`/api/cajas/user/validar`);
+            const data = await response.json();
+            permiso =  data.ValidarUser == true? true : false
+        }catch (e) {
+          permiso = false
+        }
+        this.setState({aperturarCaja: permiso})
+        if(!permiso){
+            this.setState({puedeVender: true})
+            return
+        }
+        const turnoInfo = await this.getTurno()
+        const turno = turnoInfo.Turno[0][0]
+        const fechaInicio = new Date (turno.FechaInicio).toISOString().slice(0, 10)
+        const now = new Date().toISOString().slice(0, 10);
+        this.setState({modalApertura: fechaInicio == now ? false: true})
+        this.setState({puedeVender: fechaInicio == now ? true : false})
+    }
+
+    async getTurno(){
+        const response =  await fetch(`/api/cajas/verificar/Turno`);
+        const data = await response.json();
+        return data
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
@@ -61,11 +96,27 @@ export default class PreInvoiceScreen extends React.Component {
                 <PreInvoiceForm endpointInvoice={this.state.endpointInvoice}
                                 accessCode={this.state.accessCode}
                                 preventaId={this.state.preventaId}
+                                puedeVender={ this.state.puedeVender}
                                 showSwitchStock={true}
                                 conf={this.state.conf} onSuccessAdd={(v) => {
                     notificarMsg("Se ha realizado con éxito")
                     this.props.history.push(`/pagos/${v.IdPreventa}`)
                 }}/>
+
+                <Modal
+                    isOpen={this.state.modalApertura}
+                    onClose={() => this.setState({modalApertura: false})}
+                    title={"Aviso de apertura de caja"}
+                    handleKeyUp={this.onKeyUpModalCuotasCredito}
+                >
+                    <div className={this.state.showModalCuotasCredito ? "container" : null}
+                         style={this.state.showModalCuotasCredito ? {width: "400px"} : null}>
+                        <p>El turno de la caja actual es diferente a la fecha actual, se debe <strong>cerrar</strong>  y <strong>aperturar</strong>  nuevamente la caja</p>
+                        <button
+                            title={"este boton lo redireccionara a la pestaña de caja"}
+                        >Ir a caja</button>
+                    </div>
+                </Modal>
             </div>
         );
     }

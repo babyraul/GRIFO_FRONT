@@ -31,7 +31,7 @@ export default class DetallesProductoPreventa extends React.Component {
                     <thead>
                     <tr>
                         <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
-                            <div className='inputDet'>CANTIDADa</div>
+                            <div className='inputDet'>CANTIDAD</div>
                             <div className='inputDet'>/ PRECIO</div>
                             <div className='inputDet'>/ TOTAL</div>
                             <div className='inputDet'/>
