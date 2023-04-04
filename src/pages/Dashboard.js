@@ -3,13 +3,13 @@ import React, {Component} from "react";
 import "./styles/Dashboard.css";
 import "react-moment";
 import moment from "moment";
-import {PieChart, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Pie} from 'recharts';
+import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer} from 'recharts';
 import {round} from "../Global";
 import {
-    BarChart, Bar, Cell, Legend,
+    BarChart, Bar, Legend,
 } from 'recharts';
 
-const RADIAN = Math.PI / 180;
+// const RADIAN = Math.PI / 180;
 
 class Dashboard extends Component {
     constructor(props) {
@@ -79,24 +79,44 @@ class Dashboard extends Component {
         this.getTotalProductosPorAgotarStockEmpresa();
     }
 
+    // mesLetras = () => {
+    //     var month = new Array();
+    //     month[0] = "Enero";
+    //     month[1] = "Febrero";
+    //     month[2] = "Marzo";
+    //     month[3] = "Abril";
+    //     month[4] = "Mayo";
+    //     month[5] = "Junio";
+    //     month[6] = "Julio";
+    //     month[7] = "Agosto";
+    //     month[8] = "Setiembre";
+    //     month[9] = "Octubre";
+    //     month[10] = "Noviembre";
+    //     month[11] = "Diciembre";
+    //     this.setState({
+    //         MesActual: month[this.state.MesActual]
+    //     })
+    // }
     mesLetras = () => {
-        var month = new Array();
-        month[0] = "Enero";
-        month[1] = "Febrero";
-        month[2] = "Marzo";
-        month[3] = "Abril";
-        month[4] = "Mayo";
-        month[5] = "Junio";
-        month[6] = "Julio";
-        month[7] = "Agosto";
-        month[8] = "Setiembre";
-        month[9] = "Octubre";
-        month[10] = "Noviembre";
-        month[11] = "Diciembre";
+        const month = [
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Setiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+        ];
         this.setState({
             MesActual: month[this.state.MesActual]
-        })
+        });
     }
+    
 
     getVentasDelDia = async (Hoy) => {
         try {
@@ -235,9 +255,9 @@ class Dashboard extends Component {
 
     render() {
 
-        const reporteChart = this.state.ReporteVentasRango.map(venta => {
-            return {FechaEmision: venta.FechaEmision, Total: round(venta.Total, 2)};
-        });
+        // const reporteChart = this.state.ReporteVentasRango.map(venta => {
+        //     return {FechaEmision: venta.FechaEmision, Total: round(venta.Total, 2)};
+        // });
 
         const reporteDia = this.state.dataVentasDia.map(venta => {
             return {name: 'Ventas del Dia', Facturas: venta.Facturas, Boletas: venta.Boletas, Vales: venta.Vales,}
@@ -252,14 +272,13 @@ class Dashboard extends Component {
         });
 
         const renderBarChartVentasDia = (
-            <BarChart
-                width={400}
-                height={250}
+            <ResponsiveContainer width="95%" height={250}>
+              <BarChart
                 data={reporteDia}
                 margin={{
-                    top: 5, right: 30, left: 20, bottom: 5,
+                  top: 5, right: 30, left: 20, bottom: 5,
                 }}
-            >
+              >
                 <CartesianGrid strokeDasharray="3 3"/>
                 <XAxis dataKey="name"/>
                 <YAxis/>
@@ -268,18 +287,18 @@ class Dashboard extends Component {
                 <Bar dataKey="Facturas" fill="#43C23F"/>
                 <Bar dataKey="Boletas" fill="#3182C8"/>
                 <Bar dataKey="Vales" fill="#ffc658"/>
-            </BarChart>
-        )
-
-        const renderLineChartVentaMes = (
-            <LineChart
-                width={400}
-                height={250}
+              </BarChart>
+            </ResponsiveContainer>
+          );
+          
+          const renderLineChartVentaMes = (
+            <ResponsiveContainer width="95%" height={250}>
+              <LineChart
                 data={reporteSemana}
                 margin={{
-                    top: 5, right: 30, left: 20, bottom: 5,
+                  top: 5, right: 30, left: 20, bottom: 5,
                 }}
-            >
+              >
                 <CartesianGrid strokeDasharray="3 3"/>
                 <XAxis dataKey="name"/>
                 <YAxis/>
@@ -287,18 +306,18 @@ class Dashboard extends Component {
                 <Legend/>
                 <Line type="monotone" dataKey="Ventas" stroke="#3182C8" activeDot={{r: 5}}/>
                 <Line type="monotone" dataKey="Compras" stroke="#F86816" activeDot={{r: 5}}/>
-            </LineChart>
-        )
-
-        const renderBarChartMeses = (
-            <BarChart
-                width={700}
-                height={250}
+              </LineChart>
+            </ResponsiveContainer>
+          );
+          
+          const renderBarChartMeses = (
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart
                 data={reporteMeses}
                 margin={{
-                    top: 5, right: 30, left: 20, bottom: 5,
+                  top: 5, right: 30, left: 20, bottom: 5,
                 }}
-            >
+              >
                 <CartesianGrid stroke='#f5f5f5'/>
                 <YAxis/>
                 <XAxis dataKey="name"/>
@@ -307,96 +326,104 @@ class Dashboard extends Component {
                 <Bar dataKey="Ventas" name="Ventas F/B" fill="#43C23F"/>
                 <Bar dataKey="Vales" fill="#3182C8"/>
                 <Bar dataKey="Compras" fill="#ffc658"/>
-
-            </BarChart>
-        )
+              </BarChart>
+            </ResponsiveContainer>
+          );
 
         return (
+            <section className="ventas-fpay-section-vh">
             <div className="dashboard">
-                <div className="dashboardGraphicsBotons">
-                    <div className="dashboard__graphics">
-                        <div className="dashboard__graphicsDiaMes">
-                            <div className="dashboard__graphicsDia m-3">
-                                <div className="cardGraphics">
-                                    <h4 className="mt-2">VENTAS DEL DIA</h4>
-                                    {renderBarChartVentasDia}
+                <div className="row w-100 m-0 mt-5">
+                    <div className=" col-12 col-md-8 no-pad dashboard-sec-1">
+                        <div className="">
+                            <div className="row justify-content-center" style={{margin: "auto"}}>
+                                <div className="col-12 col-sm-6 mt-3 mb-3">
+                                    <div className="cardGraphics">
+                                        <h4 className="mt-2">VENTAS DEL DIA</h4>
+                                        {renderBarChartVentasDia}
+                                    </div>
+                                </div>
+                                <div className="col-12 col-sm-6 mt-3 mb-3">
+                                    <div className="cardGraphics">
+                                        <h4 className="mt-2">{this.state.MesActual}</h4>
+                                        {renderLineChartVentaMes}
+                                    </div>
+                                </div>
+                                <div className="col-12 col-sm-6 mt-3 mb-3">
+                                    <div className="cardGraphics">
+                                        <h4 className="mt-2" style={{textAlign:"center"}}>VENTAS 3 ÚLTIMOS MESES </h4>
+                                        {renderBarChartMeses}
+                                    </div>
                                 </div>
                             </div>
-                            <div className="dashboard__graphicsDia m-3">
-                                <div className="cardGraphics">
-                                    <h4 className="mt-2">{this.state.MesActual}</h4>
-                                    {renderLineChartVentaMes}
+                            {/* <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
+                            <div className="cardGraphics">
+                            {renderBarChartMeses}
+                            </div> */}
+                        </div>
+                    </div>
+                    <div className="col-12 col-md-4 pt-5">
+                        <h4 className="pl-3">REPORTES PERSONALIZADOS</h4>
+                        <div className="row m-0 dashboard-sec-2">
+                            <div type="button" className="dashboard__content--item-g col-12 mt-5" title="Haz clic para ver detalles"
+                                onClick={this.handleVerVentasTurnosActivosEmpresa}>
+                                <div className="d-flex">
+                                    <i className="fas fa-cash-register"></i>
+                                    <span className="align-self-center">Ventas de los turnos activos</span>
+                                </div>
+                                <span className="d-flex justify-content-end">
+                                    {this.state.TotalVentas &&
+                                        "S/ " + this.state.TotalVentas.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                </span>
+                            </div>
+
+                            <div type="button" className="dashboard__content--item-d col-12 mt-5" title="Haz click para ver detalles"
+                                onClick={this.handleVerProductosAgotarStock}>
+                                <div>
+                                    <i className="fas fa-boxes"></i>
+                                    Productos Agotados o Próximos en Agotar Stock
+                                </div>
+                                <span className="d-flex justify-content-end">
+                                    {this.state.TotalProductosAgotarStock &&
+                                        this.state.TotalProductosAgotarStock}
+                                </span>
+                            </div>
+                            <div hidden className="dashboard__content--item-g col-12 mt-5" type="button"
+                                title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
+                                <div>
+                                    <i className="fas fa-hourglass-end"></i>
+                                    Productos Pendientes en Procesar Vales
+                                </div>
+                                <span className="d-flex justify-content-end"> 
+                                    {this.state.TotalProductosVales &&
+                                        this.state.TotalProductosVales}
+                                </span>
+                            </div>
+
+                            <div type="button" className="dashboard__content--item-d col-12 mt-5" title="Haz click para ver detalles"
+                                onClick={this.handleIrProductosMasVendidos}>
+                                <div>
+                                    <i className="fas fa-barcode"></i>
+                                    Productos más Vendidos
+                                </div>
+
+                            </div>
+
+                            <div type="button" className="dashboard__content--item-g col-12 mt-5" title="Haz click para ver detalles"
+                                onClick={this.handleReportesStock}>
+                                <div>
+                                    <i className="fas fa-boxes"></i>
+                                    Reportes de Stocks
                                 </div>
                             </div>
-                        </div>
-                        <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
-                        {renderBarChartMeses}
-                    </div>
-                </div>
-                <div className="dashboardBotons">
-                    <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
-                    {/* <div className="dashboard__content"> */}
-                    <div type="button" className="dashboard__content--item-g" title="Haz clic para ver detalles"
-                         onClick={this.handleVerVentasTurnosActivosEmpresa}>
-                        <div className="d-flex">
-                            <i className="fas fa-cash-register"></i>
-                            <span className="align-self-center">Ventas de los turnos activos</span>
-                        </div>
-                        <span>
-                {this.state.TotalVentas &&
-                "S/ " + this.state.TotalVentas.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                })}
-              </span>
-                    </div>
-                    {/* <div className="dashboard__content--item-d">
-              <div>
-              <i className="fas fa-boxes"></i>
-                Total de Compras registradas en los turnos activos
-              </div>
-            </div> */}
-                    <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles"
-                         onClick={this.handleVerProductosAgotarStock}>
-                        <div>
-                            <i className="fas fa-boxes"></i>
-                            Productos Agotados o Próximos en Agotar Stock
-                        </div>
-                        <span>
-                {this.state.TotalProductosAgotarStock &&
-                this.state.TotalProductosAgotarStock}
-              </span>
-                    </div>
-                    <div hidden className="dashboard__content--item-g" type="button"
-                         title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
-                        <div>
-                            <i className="fas fa-hourglass-end"></i>
-                            Productos Pendientes en Procesar Vales
-                        </div>
-                        <span>
-                {this.state.TotalProductosVales &&
-                this.state.TotalProductosVales}
-              </span>
-                    </div>
-
-                    <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles"
-                         onClick={this.handleIrProductosMasVendidos}>
-                        <div>
-                            <i className="fas fa-barcode"></i>
-                            Productos más Vendidos
-                        </div>
-
-                    </div>
-
-                    <div type="button" className="dashboard__content--item-g" title="Haz click para ver detalles"
-                         onClick={this.handleReportesStock}>
-                        <div>
-                            <i className="fas fa-boxes"></i>
-                            Reportes de Stocks
                         </div>
                     </div>
                 </div>
             </div>
+            </section>
         );
     }
 }

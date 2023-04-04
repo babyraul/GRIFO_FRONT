@@ -1,9 +1,16 @@
 
-.preventa__container {
+.preventa__container2 {
     display: flex;
     flex-flow: column;
     align-items: center;
-    height: 100%;
+    /* height: 100%; */
+}
+.preventa__container {
+    /* display: flex; */
+    /* flex-flow: column;*/
+    display: block;
+    align-items: center;
+    /* height: 100%; */
 }
 
 .preventa__container .preventa {
@@ -38,7 +45,7 @@
 
 .preventa__container .preventa__cliente {
     margin-bottom: 10px;
-    flex-basis: 10%;
+    /* flex-basis: 10%; */
     display: flex;
     align-items: center;
 }
@@ -56,10 +63,20 @@
 }
 
 .preventa__container .preventa__carrito {
-    height: 290px;
+    /* height: 290px; */
+    height: 100%;
     overflow: auto;
     /* border: solid 0.5px #464646;
     border-radius: 40px; */
+}
+
+.preventa__container2 .itemTotal {
+    padding-right: 20px;
+    background-color: #034b2f;
+    width: 130px;
+    color: white;
+    text-align: right;
+    height: 32px;
 }
 
 .preventa__container .itemTotal {
@@ -98,6 +115,18 @@
     margin-bottom: 10px;
 }
 
+.preventa__container2 .preventa__tipo--comprobante--item {
+    background-color: #034b2f;
+    flex-grow: 1;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+    color: white;
+
+    transition: flex 0.5s;
+}
+
 .preventa__container .preventa__tipo--comprobante--item {
     background-color: #034b2f;
     flex-grow: 1;
@@ -121,6 +150,14 @@
     transition: flex 0.5s;
 }
 
+.preventa__container2 .preventa__tipo--comprobante--item:hover {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    transition: flex 0.5s;
+    color: white;
+    cursor: pointer;
+}
+
 .preventa__container .preventa__tipo--comprobante--item:hover {
     background-color: #01a59c;
     flex-grow: 1.2;
@@ -137,6 +174,16 @@
     cursor: pointer;
 }
 
+.preventa__container2 .preventa__tipo--comprobante--item--active {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+}
 
 .preventa__container .preventa__tipo--comprobante--item--active {
     background-color: #01a59c;
@@ -233,12 +280,12 @@
     font-size: 3vw;
 }
 
-.preventa__container .preventa__carrito {
+/* .preventa__container .preventa__carrito {
     height: 290px;
     overflow: auto;
-    /* border: solid 0.5px #464646;
-    border-radius: 40px; */
-}
+     border: solid 0.5px #464646;
+    border-radius: 40px; 
+} */
 
 .preventa__container .toggle-inner {
     background-color: #01a59c;
@@ -294,6 +341,7 @@
 #tableProdPreventa {
     overflow: auto;
     min-height: 100%; /*alto*/
+    /* padding-left: 10px; */
 }
 
 #tableProdPreventa th {
@@ -330,7 +378,7 @@
 
 .inputAlias {
     padding: 4px 4px 4px 12px;
-    /* width: 250px; */
+    width: 100%;
     flex-basis: 30%;
     border-top: 0px;
     border-left: 0px;
@@ -348,6 +396,7 @@
     min-height: 80%; /*alto*/
     border-radius: 5px;
     max-width: 702px;
+    max-height: 600px;
 }
 
 #tableDetProdPreventa th {
@@ -403,7 +452,8 @@
 
 .preventa__container .lista_productos {
 
-    height: 100px;
+    /* height: 100px; */
+    height: 28rem;
     display: flex;
     flex-flow: column;
     justify-content: space-between;

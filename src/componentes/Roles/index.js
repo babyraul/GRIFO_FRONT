@@ -1,12 +1,12 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import ReactTable from "react-table";
 import matchSorter from 'match-sorter';
 import "react-table/react-table.css";
 import Form from "./Form";
 import useRoles from '../../helpers/useRoles';
-import {BotonLetras, BotonEditar, BotonDelete} from '../Plantillas/Botones';
-import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
-import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import { BotonLetras, BotonEditar, BotonDelete } from '../Plantillas/Botones';
+import { defaultGetHeaders, pfetch } from "../../helpers/wrappers";
+import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 
 const Roles = () => {
 
@@ -20,9 +20,9 @@ const Roles = () => {
             Header: "Nombre",
             accessor: "Nombre",
             filterMethod: (filter, rows) =>
-                matchSorter(rows, filter.value, {keys: ["Nombre"]}),
+                matchSorter(rows, filter.value, { keys: ["Nombre"] }),
             filterAll: true,
-            style: {alignSelf: "center", paddingInline: "20px"}
+            style: { alignSelf: "center", paddingInline: "5px" }
         },
         {
             Header: "Empresas",
@@ -36,16 +36,16 @@ const Roles = () => {
                          * **row.Empresas** tiene el formato [{"IdEmpresa": 1, "RazonSocial": "Empresa1"}, {"IdEmpresa": 9, "RazonSocial": "Empresa2"}]
                          * Suponiendo el array de objetos anterior, el array devuelto deberia ser: ["Empresa1", "Empresa2"]
                          */
-                            row => row.Empresas.map(
+                        row => row.Empresas.map(
                             empresa => empresa.RazonSocial
                         )
                     ]
                 }),
             Cell: f => f.value.map(empresa => (
-                <li key={empresa.IdEmpresa}>{empresa.RazonSocial}</li>
+                <div key={empresa.IdEmpresa}>{empresa.RazonSocial}</div>
             )),
             filterAll: true,
-            style: {alignSelf: "center", paddingInline: "35px"}
+            style: { alignSelf: "center", paddingInline: "5px" }
         },
 
         // Columna donde están los botones para editar y eliminar usuario
@@ -54,58 +54,90 @@ const Roles = () => {
             filterable: false,
             Cell: (f) => {
                 return (
-                    <div className="d-flex justify-content-center">
-                        <BotonEditar className="mr-4" onClick={() => setRol(f.original)}/>
-                        <BotonDelete onClick={() => {
-                            setIsLoading(true)
-                            pfetch({
-                                fetch: {
-                                    url: "/api/roles/delete/" + f.original.IdRol,
-                                    method: "DELETE",
-                                    headers: defaultGetHeaders()
-                                },
-                                before: () => setIsLoading(true),
-                                then: () => notificarMsg("Se ha eliminado el rol con éxito"),
-                                formErrors: (e) => notificarError(e.message),
-                                finally: () => {
-                                    setIsLoading(false)
-                                    setReload(new Date().getSeconds())
-                                },
-                                error: () => notificarError("Ha ocurrido un error"),
-                            })
-                        }}/>
-                    </div>
+                    <>
+                        <div className="d-flex justify-content-center botones-desk">
+                            <BotonEditar className="mr-4" onClick={() => setRol(f.original)} />
+                            <BotonDelete onClick={() => {
+                                setIsLoading(true)
+                                pfetch({
+                                    fetch: {
+                                        url: "/api/roles/delete/" + f.original.IdRol,
+                                        method: "DELETE",
+                                        headers: defaultGetHeaders()
+                                    },
+                                    before: () => setIsLoading(true),
+                                    then: () => notificarMsg("Se ha eliminado el rol con éxito"),
+                                    formErrors: (e) => notificarError(e.message),
+                                    finally: () => {
+                                        setIsLoading(false)
+                                        setReload(new Date().getSeconds())
+                                    },
+                                    error: () => notificarError("Ha ocurrido un error"),
+                                })
+                            }} />
+                        </div>
+                        <div className="col-3 dropdown drop-resp botones-resp">
+                            <button className="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false"></button>
+                            <div className="dropdown-menu">
+                                <a className="dropdown-item">
+                                    <BotonEditar className="mr-4" onClick={() => setRol(f.original)} />
+                                </a>
+                                <a className="dropdown-item">
+                                    <BotonDelete onClick={() => {
+                                        setIsLoading(true)
+                                        pfetch({
+                                            fetch: {
+                                                url: "/api/roles/delete/" + f.original.IdRol,
+                                                method: "DELETE",
+                                                headers: defaultGetHeaders()
+                                            },
+                                            before: () => setIsLoading(true),
+                                            then: () => notificarMsg("Se ha eliminado el rol con éxito"),
+                                            formErrors: (e) => notificarError(e.message),
+                                            finally: () => {
+                                                setIsLoading(false)
+                                                setReload(new Date().getSeconds())
+                                            },
+                                            error: () => notificarError("Ha ocurrido un error"),
+                                        })
+                                    }} />
+                                </a>
+                            </div>
+                        </div>
+                    </>
                 );
             },
-            style: {alignSelf: "center"}
+            style: { alignSelf: "center" , overflow: "inherit"}
         },
     ]
 
-    if (Rol) return <Form {...{setRol, Rol}} />
+    if (Rol) return <Form {...{ setRol, Rol }} />
 
     if (isLoading)
         return (
             <div className="d-flex justify-content-center">
-                <div className="spinner-border" role="status"/>
+                <div className="spinner-border" role="status" />
             </div>
         )
 
     return (
-        <div className="container py-4">
-            <div className="d-flex justify-content-end mb-3">
-                <BotonLetras onClick={() => setRol({Nombre: "", Empresas: []})}>
-                    <i className="fa fa-plus"/> Nuevo Rol
-                </BotonLetras>
-            </div>
+        <section className='ventas-fpay-section'>
+            <div className="container py-4">
+                <div className="d-flex justify-content-end mb-3">
+                    <BotonLetras onClick={() => setRol({ Nombre: "", Empresas: [] })}>
+                        Crear
+                    </BotonLetras>
+                </div>
 
-            {roles &&
-                <ReactTable
-                    data={roles}
-                    columns={columns}
-                    filterable
-                />
-            }
-        </div>
+                {roles &&
+                    <ReactTable
+                        data={roles}
+                        columns={columns}
+                        filterable
+                    />
+                }
+            </div>
+        </section>
     )
 }
 

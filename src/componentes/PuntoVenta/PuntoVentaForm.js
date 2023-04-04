@@ -14,7 +14,7 @@ function PuntoVentaForm(props){
                     <input  type="text" className="form-control" name="MAC" 
                             onChange={props.handleChange} id="MAC_PuntoVenta" placeholder=""
                             value={props.form.MAC}/>
-                    <button className="" onClick={props.onClickMAC}>MAC</button>
+                    {/* <button className="" onClick={props.onClickMAC}>MAC</button> */}
                 </div>
                 <div className="form-group">
                     <label for="Funcionalidad_PuntoVenta">Funcionalidad</label>
@@ -36,8 +36,8 @@ function PuntoVentaForm(props){
                     </select>
                 </div>
                 <div className="form.row" align="center">
-                    <button type="submit" onClick={props.onClose} className="btn btn-secondary mr-2">Cancelar</button>
-                    <button type="submit" onClick={props.handleSubmit} className="btn btn-primary">{props.accion}</button>
+                    <button type="submit" onClick={props.onClose} className="btn btn-secondary mr-2" style={{backgroundColor: "#dc3545", border: "none"}}>Cancelar</button>
+                    <button type="submit" onClick={props.handleSubmit} className="btn btn-primary" style={{backgroundColor: "#01A59C", border: "none"}}>{props.accion}</button>
                 </div>
             </form>
     )

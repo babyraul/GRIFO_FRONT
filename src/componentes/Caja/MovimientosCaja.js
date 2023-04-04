@@ -1,5 +1,5 @@
 import React from "react";
-import {BotonAdd, BotonCerrarCajaLetras} from "../Plantillas/Botones";
+import {BotonAdd, BotonRegistrar, BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno";
 import Modal from "../Modal";
 import {notificarError} from "../Almacenes/AlmacenNotify";
@@ -19,6 +19,7 @@ export default class MovimientosCaja extends React.Component {
             Observacion: '',
             modalIsOpen: false,
             modalIsOpenCierre: false,
+            mostrarTipoMovimiento: false
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -90,39 +91,21 @@ export default class MovimientosCaja extends React.Component {
     }
 
     getBotonTipoComprobante(tipoMovimiento, NombreDocSunat) {
-        if (tipoMovimiento === "Entrada")
-            return (
-                <button
-                    type="button"
-                    className={
-                        this.state.TipoMovimiento === tipoMovimiento
-                            ? "preventa__tipo--comprobante--item--active"
-                            : "preventa__tipo--comprobante--item"
-                    }
+        return (
+            <div className="mt-2 seccion-sucursal-m-2">
+                <label htmlFor="TipoMovimiento">Tipo de Movimiento</label>
+                <select
+                    id="TipoMovimiento"
                     name="TipoMovimiento"
-                    onClick={this.handleChangeTipoMovimiento}
-                    value="Entrada"
+                    className="form-control"
+                    value={this.state.TipoMovimiento}
+                    onChange={this.handleChangeTipoMovimiento}
                 >
-                    {NombreDocSunat}
-                </button>
-            )
-        else
-            return (
-                <button
-                    type="button"
-                    className={
-                        this.state.TipoMovimiento === tipoMovimiento
-                            ? "preventa__tipo--comprobante--item--active"
-                            : "preventa__tipo--comprobante--item"
-                    }
-                    name="TipoMovimiento"
-                    onClick={this.handleChangeTipoMovimiento}
-                    value="Salida"
-                >
-                    {NombreDocSunat}
-                </button>
-            )
-
+                    <option value="Entrada" selected={this.state.TipoMovimiento === 'Entrada'} className="select-search-box__options">Entrada</option>
+                    <option value="Salida" selected={this.state.TipoMovimiento === 'Salida'} className="select-search-box__options">Salida</option>
+                </select>
+            </div>
+        );
     }
 
     handleClickNuevoCierre(e) {
@@ -131,43 +114,55 @@ export default class MovimientosCaja extends React.Component {
         })
     }
 
+    handleClickTipoMovimiento = () => {
+        this.setState({ mostrarTipoMovimiento: true });
+      }
 
     render() {
         const {extImg, idTurno, idCaja} = this.props;
 
         return (
-            <React.Fragment>
-                <div className="preventa__container">
-                    <div className="preventaaaa">
+            <section className="ventas-fpay-section-vh cienvh">
+                <div className="preventa__container2">
+                    <div className="container mt-5">
                         <div className="encabezado">
-                            <div className="preventa__tipo--comprobante">
-                                {this.getBotonTipoComprobante("Entrada", "Entrada")}
-                                {this.getBotonTipoComprobante("Salida", "Salida")}
-                                <BotonCerrarCajaLetras
-                                    className="ml-2 mt-1" onClick={this.handleClickNuevoCierre}
+                            <BotonCerrarCajaLetras
+                                    className="mt-1 w-100 borde-cerrar-caja" onClick={this.handleClickNuevoCierre}
                                     title="Cerrar Caja"/>
+                            <div>
+                                {!this.state.mostrarTipoMovimiento && (
+                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Registrar Movimiento</button>
+                                )}
+                                {this.state.mostrarTipoMovimiento && (
+                                    <div className="preventa__tipo--comprobante">
+                                        {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                                    </div>
+                                )}
+
                             </div>
                             <div className="preventa__tipo--comprobante">
-                                <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center">
-                                    <div className="almacenDiv">
-                                        <b className="ml-4">Monto:</b>
-                                        <div className="input__Almacen">
-                                            <input className="input__linea" name="Monto"
-                                                   onChange={this.handleChange}
-                                                   onFocus={(e) => e.target.select()}
-                                                   type="number" step="any" min="0.01"
-                                                   value={this.state.Monto}>
-                                            </input>
-                                        </div>
-                                        <div className="input__Almacen">
-                                            <b className="ml-4">Observación:</b>
+                                <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center w-100">
+                                    <div className="almacenDiv w-100">
+                                        <div className="seccion-sucursal-m-2">
+                                            <b className="">Monto:</b>
                                             <div className="input__Almacen">
-                                                <input className="input__linea" onChange={this.handleChange}
-                                                       name="Observacion"
-                                                       value={this.state.Observacion}/>
+                                                <input className="input__linea pl-2" name="Monto"
+                                                    onChange={this.handleChange}
+                                                    onFocus={(e) => e.target.select()}
+                                                    type="number" step="any" min="0.01"
+                                                    value={this.state.Monto}>
+                                                </input>
                                             </div>
-                                            <div align="right">
-                                                <BotonAdd className="mt-2 mb-2"/>
+                                            <div className="input__Almacen mt-2">
+                                                <b className="">Observación:</b>
+                                                <div className="input__Almacen">
+                                                    <input className="input__linea pl-2" onChange={this.handleChange}
+                                                        name="Observacion"
+                                                        value={this.state.Observacion} />
+                                                </div>
+                                                <div align="right" className="pt-3">
+                                                    <BotonRegistrar className="mt-2 mb-2" />
+                                                </div>
                                             </div>
                                         </div>
                                         {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs}/>}
@@ -185,7 +180,7 @@ export default class MovimientosCaja extends React.Component {
                     <TurnoCierre extImg={extImg} idTurno={idTurno} idCaja={idCaja}
                                  movsCaja={this.state.movs} montoInicial={this.props.montoInicial}/>
                 </Modal>
-            </React.Fragment>
+            </section>
         )
     }
 }

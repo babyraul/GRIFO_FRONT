@@ -69,13 +69,13 @@ class VehiculosAdd extends React.Component{
         return(
             <React.Fragment>
 
-                <div className="ml-4 mt-4">
+                <div className="container mb-4 mt-4">
                     <BotonCancelar to="/empresas/vehiculos"/>
                 </div>
 
                 <form onSubmit={this.newVehiculo} className="d-flex justify-content-center">
-                    <div className="almacenForm">
-                        <div className="AlmacenBoton">
+                    <div className="container">
+                        <div className="AlmacenBoton d-flex justify-content-end">
                             <BotonGuardarLetras type="submit"/>
                         </div>
                         {/* <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button> */}

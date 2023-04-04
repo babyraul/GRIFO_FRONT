@@ -277,7 +277,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
         return (
             <>
-                <div className="encabezado">
+                <div className="encabezado col-12 col-sm-6 no-pad">
 
                     <DocTypeSelector
                         hideDocKeys={this.props.hideDocKeys}
@@ -294,30 +294,37 @@ export default class PreInvoiceSubForm extends React.Component {
                                          }, this.onChange)
                                      }}/>
 
-                    <div className="preventa__cliente mt-1">
-
-                        <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
-                            this.setState((state, props) => {
-                                return {
-                                    payload: {
-                                        ...state.payload,
-                                        IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
-                                        _client: c
-                                    }
-                                }
-                            }, this.onChange)
-                        }}/>
-
-                        <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
-                            this.setState((state, props) => {
-                                return {
-                                    payload: {
-                                        ...state.payload,
-                                        alias: e
-                                    }
-                                }
-                            }, this.onChange)
-                        }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias"}/>
+                    <div className="preventa__cliente mt-1 mb-1" style={{display: "block"}}>
+                        <div className="row">
+                            <div className="col-12 col-md-8 mb-1">
+                                <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
+                                                _client: c
+                                            }
+                                        }
+                                    }, this.onChange)
+                                }} />
+                            </div>
+                            <div className="preventa__cliente2 botones-resp">
+                                {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
+                            </div>
+                            <div className="col-12 col-md-4 mt-4">
+                                <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
+                                    this.setState((state, props) => {
+                                        return {
+                                            payload: {
+                                                ...state.payload,
+                                                alias: e
+                                            }
+                                        }
+                                    }, this.onChange)
+                                }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias - Placa"} />
+                            </div>
+                        </div>  
                     </div>
 
                     <ProductPicker
@@ -329,9 +336,9 @@ export default class PreInvoiceSubForm extends React.Component {
 
                 </div>
 
-                <div className="preventa__container_data">
+                <div className="preventa__container_data col-12 col-sm-6 no-pad">
 
-                    <div className="preventa__cliente2">
+                    <div className="preventa__cliente2 botones-desk">
                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                     </div>
 

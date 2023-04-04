@@ -1,7 +1,7 @@
 
 .almacenForm{
   display: flex;
-  /* width: 80%; */
+  width: 80%;
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -40,8 +40,8 @@
   font-weight: bold;
 }
 
-.buscar-text::before{
-  content: "Buscar";
+.buscar-text-doc::before{
+  content: "Buscar Documento";
   display: inline-block;
   /* margin-left: auto !important; */
   justify-content: flex-end;

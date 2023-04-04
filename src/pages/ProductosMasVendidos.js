@@ -271,32 +271,55 @@ class ProductosMasVendidos extends Component {
         return (
             <>
                 {this.state.ProductosMasVendidos ? (
-                    <div>
-                        <div className="container mt-5">
-                            <div className="">
-                                <BotonCancelar to="/dashboard"/>
+                    <section className="ventas-fpay-section">
+                        <div className="container ">
+                            <div className="pt-5">
+                                <BotonCancelar to="/dashboard" />
                             </div>
-                            <div className="d-flex  justify-content-between align-items-center">
+                            <div
+                                className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m mt-3"
+                            >
+                                <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                                <input
+                                    type="date"
+                                    onChange={this.handleFechaInicio}
+                                    defaultValue={this.state.FechaInicio}
+                                    className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                />
+                                <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                                <input
+                                    type="date"
+                                    onChange={this.handleFechaFin}
+                                    defaultValue={this.state.FechaFin}
+                                    className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                />
+                            </div>
+                            <div className="d-flex align-items-center justify-content-between row mb-3">
+                                <div className="col-12 col-sm-6">
                                 <h3 className="">Productos más vendidos</h3>
-                                <div
-                                    className="d-flex justify-content-center"
-                                >
-                                    <span className="align-self-center">Inicio: </span>
-                                    <input
-                                        type="date"
-                                        onChange={this.handleFechaInicio}
-                                        value={this.state.FechaInicio}
-                                        className="mr-1 mt-3 mb-3 form-control"
-                                    />
-                                    <span className="align-self-center">Fin: </span>
-                                    <input
-                                        type="date"
-                                        onChange={this.handleFechaFin}
-                                        value={this.state.FechaFin}
-                                        className="mr-1 mt-3 mb-3 form-control"
-                                    />
                                 </div>
-                                <div>
+                                <div className="d-flex justify-content-end col-sm-auto col-12 col-sm-6">
+                                    ¿Solo de ventas?
+                                    <input type="checkbox" checked={this.state.cc} onChange={e => {
+                                        this.setState({cc: e.target.checked})
+                                    }}/>
+                                </div>                              
+                            </div>
+                            <div className="mb-3">
+                                <div className="seccion-sucursal-m col-sm">
+                                    <label className="sucursal-text-color pad-15-fpay" htmlFor="idSucursal">Sucursal</label>
+                                    <select name="idSucursal" id="idSucursal" className="form-control"
+                                            onChange={e => this.setState({idSucursal: e.target.value})}>
+                                        {
+                                            [...this.state.sucursales].map(s =>
+                                                (<option key={`opt_${s.IdSucursal}`}
+                                                         value={s.IdSucursal}>{s.Nombre}</option>)
+                                            )
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="d-flex justify-content-end mb-3">
                                     <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                                         {<i className="fas fa-file-pdf"/>}
                                     </button>
@@ -313,34 +336,12 @@ class ProductosMasVendidos extends Component {
                                             name="Productos"
                                         />
                                     </ExcelFile>
-                                </div>
                             </div>
-                            <div className="row mb-3">
-                                <div className="col-sm">
-                                    <label htmlFor="idSucursal">Sucursal</label>
-                                    <select name="idSucursal" id="idSucursal" className="form-control"
-                                            onChange={e => this.setState({idSucursal: e.target.value})}>
-                                        {
-                                            [...this.state.sucursales].map(s =>
-                                                (<option key={`opt_${s.IdSucursal}`}
-                                                         value={s.IdSucursal}>{s.Nombre}</option>)
-                                            )
-                                        }
-                                    </select>
-                                </div>
-                                <div className="col-sm-auto mt-4">
-                                    ¿Solo de ventas?
-                                    <input type="checkbox" checked={this.state.cc} onChange={e => {
-                                        this.setState({cc: e.target.checked})
-                                    }}/>
-                                </div>
-                                <div className="col-sm-auto mt-4">
+                            <div className="d-flex justify-content-end col-sm-auto mb-3 no-pad">
                                     <button onClick={this.onClickExtraerMasVendidos}
-                                            className="btn btn-outline-primary">Generar
+                                            className="btn btn-outline-primary btn-generar">Generar
                                     </button>
-                                </div>
-                            </div>
-
+                                </div>        
                             <ReactTable
                                 id="table-productos-to-xls"
                                 data={this.state.ProductosMasVendidos}
@@ -401,7 +402,7 @@ class ProductosMasVendidos extends Component {
                                 pageSizeOptions={[10, 20, 25, 50, 100]}
                             />
                         </div>
-                    </div>
+                    </section>
                 ) : (
                     <div>Cargando Productos</div>
                 )}

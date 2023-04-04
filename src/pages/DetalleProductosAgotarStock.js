@@ -209,16 +209,17 @@ class DetalleProductosAgotarStock extends Component {
         return (
             <>
                 {dataExcel ? (
-                    <div>
-                        <div className="container mt-5">
-                            <div className="">
+                    <section className="ventas-fpay-section cienvh">
+                        <div className="container">
+                            <div className="pt-5">
                                 <BotonCancelar to="/dashboard"/>
                             </div>
-                            <div className="d-flex  justify-content-between align-items-center">
+                            <div className="d-flex align-items-center mb-2 mt-3">
                                 <h3 className="">
                                     Detalle de Productos próximos a agotar Stock
-                                </h3>
-                                <div className="mb-2">
+                                </h3>                                
+                            </div>
+                            <div className="d-flex justify-content-end mb-3">
                                     <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                                         {<i className="fas fa-file-pdf"></i>}
                                     </button>
@@ -236,7 +237,6 @@ class DetalleProductosAgotarStock extends Component {
                                         />
                                     </ExcelFile>
                                 </div>
-                            </div>
                             <ReactTable
                                 id="table-productos-to-xls"
                                 data={this.state.ProductosAgotarStock}
@@ -340,7 +340,7 @@ class DetalleProductosAgotarStock extends Component {
                                 pageSizeOptions={[10, 20, 25, 50, 100]}
                             />
                         </div>
-                    </div>
+                    </section>
                 ) : (
                     <div>Cargando Productos</div>
                 )}

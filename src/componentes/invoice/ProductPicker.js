@@ -94,42 +94,69 @@ export default class ProductPicker extends React.Component {
     render() {
         return (
             <>
-                <div className="PreVBuscarProducto">
-
+                <div className="PreVBuscarProducto row input-producto">
+                    <div className="w-100 col-12 col-md-11 mt-1">
                     <form style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
                         <input
                             type="text"
                             placeholder="Buscar Producto"
-                            className="input__linea mr-2"
+                            className=" mr-2 w-100
+                            DocClientePreventa
+                            "
                             value={this.state.search}
                             onChange={this.onChangeSearch}
                         />
                     </form>
-
-                    {
-                        this.props.showSwitchStock && (
-                            <>
-                                <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <label className="checkbox-togglePreventa">
-                                    <div className="togglePreventa">
-                                        <input
-                                            type="checkbox"
-                                            name="filtroTipoStock"
-                                            className="toggle-state"
-                                            onChange={this.onChangeOtherStock}
-                                            checked={this.state.isStockGood}
-                                            disabled={this.state.isLoading}
-                                        />
-                                        <div className="togglePreventa-inner">
-                                            <div className="indicator"/>
+                    </div>
+                    <div className="w-100 d-flex col-12 col-md-1 mt-3 botones-desk no-pad">
+                        {
+                            this.props.showSwitchStock && (
+                                <>
+                                    <label className="checkbox-togglePreventa no-pad" title="Stock con Comprobante">
+                                        <div className="togglePreventa">
+                                            <input
+                                                type="checkbox"
+                                                name="filtroTipoStock"
+                                                className="toggle-state"
+                                                onChange={this.onChangeOtherStock}
+                                                checked={this.state.isStockGood}
+                                                disabled={this.state.isLoading}
+                                            />
+                                            <div className="togglePreventa-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
                                         </div>
-                                        <div className="active-bg"/>
-                                    </div>
-                                </label>
-                            </>
-                        )
-                    }
-
+                                    </label>
+                                </>
+                            )
+                        }
+                    </div>
+                    <div className="w-100 d-flex col-12 col-md-3 mt-3 botones-resp">
+                        {
+                            this.props.showSwitchStock && (
+                                <>
+                                    <label className="mr-2 mt-1 ml-auto">Stock con Comprobante</label>
+                                    <label className="checkbox-togglePreventa">
+                                        <div className="togglePreventa">
+                                            <input
+                                                type="checkbox"
+                                                name="filtroTipoStock"
+                                                className="toggle-state"
+                                                onChange={this.onChangeOtherStock}
+                                                checked={this.state.isStockGood}
+                                                disabled={this.state.isLoading}
+                                            />
+                                            <div className="togglePreventa-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
+                                        </div>
+                                    </label>
+                                </>
+                            )
+                        }
+                    </div>
                 </div>
 
                 <div className="form-group encabezadoPV">

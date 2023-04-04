@@ -77,7 +77,7 @@ class AperturarTurnosMovcaja extends React.Component {
                                     idCaja={this.state.IdCaja}/>
         return (
             <div>
-                <div className="preventa__container">
+                <div className="preventa__container2">
                     <div className="preventaaaa">
                         <BotonLetrasVerdeOscuro className="mt-2"
                                                 onClick={this.handleClickNuevo}>Aperturar</BotonLetrasVerdeOscuro>

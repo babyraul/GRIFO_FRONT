@@ -7,7 +7,7 @@ import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
 import "react-moment";
 import moment from "moment";
-import {BotonCrearLetras, BotonAdd, BotonCancelar, BotonAddDoc} from "../Plantillas/Botones";
+import {BotonCrearLetras, BotonCancelar, BotonAddDoc} from "../Plantillas/Botones";
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
@@ -285,7 +285,7 @@ class GuiaRemision extends React.Component {
     CargarDistritosLlegada = async (codprov) => {
         // console.log("codprov",codprov)
         const dataD = await this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === this.state.RegionLlegada && item.CodProvincia === codprov && item.CodDistrito != "00"
+            return item.CodRegion === this.state.RegionLlegada && item.CodProvincia === codprov && item.CodDistrito !== "00"
         });
 
         // console.log(this.state.DistritoLlegada)
@@ -527,7 +527,7 @@ class GuiaRemision extends React.Component {
 
     handleChangeRegionSalida = (e) => {
         const dataP = this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia != "00"
+            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia !== "00"
         });
         // console.log(dataP);
         this.setState({
@@ -542,7 +542,7 @@ class GuiaRemision extends React.Component {
 
     handleChangeRegionLlegada = (e) => {
         const dataP = this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia != "00"
+            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia !== "00"
         });
         // console.log(dataP);
         this.setState({
@@ -557,7 +557,7 @@ class GuiaRemision extends React.Component {
 
     handleChangeProvinciaLlegada = (e) => {
         const dataD = this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === this.state.RegionLlegada && item.CodProvincia === e.target.value && item.CodDistrito != "00"
+            return item.CodRegion === this.state.RegionLlegada && item.CodProvincia === e.target.value && item.CodDistrito !== "00"
         });
         this.setState({
             datadistLlegada: dataD,
@@ -584,9 +584,7 @@ class GuiaRemision extends React.Component {
     };
 
     handleVehiculoChange(e) {
-        //console.log(e.value)
-        this.state.IdVehiculo = e.value
-        // console.log("IdVehiculo ", e.value)
+        this.setState({ IdVehiculo: e.value });
     }
 
     ListaVehiculos = (Vehiculos) => {
@@ -597,18 +595,15 @@ class GuiaRemision extends React.Component {
     }
 
     handleTransportistaChange(e) {
-        //console.log(e.value)
-        this.state.IdTransportista = e.value
         this.setState({
+            IdTransportista: e.value,
             HabilitarCoPiloto: false
-        })
-        // console.log("IdTransportista ", e.value)
+        });
     }
 
     handleCoTransportistaChange(e) {
-        //console.log(e.value)
-        this.state.IdCoTransportista = e.value
-        // console.log("IdCoTransportista ", e.value)
+        this.setState({ IdCoTransportista: e.value });
+        // this.state.IdCoTransportista = e.value
     }
 
     ListaTransportistas = (Transportistas) => {
@@ -620,39 +615,36 @@ class GuiaRemision extends React.Component {
 
     handleAlmacenChange = async (e) => {
         console.log(e.value)
-        this.state.IdAlmacen = e.value
-
-        await this.cargarUbigeoAlmacen(e.value)
-        // console.log("IdAlmacen ", e.value)
-    }
+        this.setState({ IdAlmacen: e.value });     
+        await this.cargarUbigeoAlmacen(e.value);
+      }
+      
 
     cargarUbigeoAlmacen = async (IdAlmacen) => {
         const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
-            return obj.IdAlmacen == IdAlmacen //&& obj.IdSucursal == this.state.IdSucursal no recuerdo para que fue esta condicional
+          return obj.IdAlmacen === IdAlmacen //&& obj.IdSucursal == this.state.IdSucursal no recuerdo para que fue esta condicional
         })
         console.log(Almacen)
         const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
-            return obj.IdUbigeo == Almacen[0].IdUbigeo
+          return obj.IdUbigeo === Almacen[0].IdUbigeo
         })
-
-
+      
         await this.CargarProvincias(UbigeoSalida[0].CodRegion);
         await this.CargarDistritos(UbigeoSalida[0].CodProvincia);
-
+      
         this.setState({
-            IdUbigeoSalida: Almacen[0].IdUbigeo,
-            RegionSalida: UbigeoSalida[0].CodRegion,
-            ProvinciaSalida: UbigeoSalida[0].CodProvincia,
-            DistritoSalida: UbigeoSalida[0].CodDistrito,
-            DireccionDeSalida: Almacen[0].Direccion
+          IdUbigeoSalida: Almacen[0].IdUbigeo,
+          RegionSalida: UbigeoSalida[0].CodRegion,
+          ProvinciaSalida: UbigeoSalida[0].CodProvincia,
+          DistritoSalida: UbigeoSalida[0].CodDistrito,
+          DireccionDeSalida: Almacen[0].Direccion
         })
-
-    }
+      }      
 
     CargarProvincias = async (codreg) => {
         // console.log("codreg",codreg)
         const dataP = await this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === codreg && item.CodDistrito === "00" && item.CodProvincia != "00"
+            return item.CodRegion === codreg && item.CodDistrito === "00" && item.CodProvincia !== "00"
         });
         // console.log(dataP);
         this.setState({
@@ -667,7 +659,7 @@ class GuiaRemision extends React.Component {
     CargarDistritos = async (codprov) => {
         // console.log("codprov",codprov)
         const dataD = await this.state.dataUbigeos.results.filter((item) => {
-            return item.CodRegion === this.state.RegionSalida && item.CodProvincia === codprov && item.CodDistrito != "00"
+            return item.CodRegion === this.state.RegionSalida && item.CodProvincia === codprov && item.CodDistrito !== "00"
         });
         this.setState({
             datadistSalida: dataD,
@@ -687,10 +679,10 @@ class GuiaRemision extends React.Component {
 
     handleChangeCheckBox = (e) => {
         const coTransportistas = this.state.dataTransportistas.Transportistas.filter(coTransportista => {
-            return coTransportista.IdTransportista != this.state.IdTransportista
+            return coTransportista.IdTransportista !== this.state.IdTransportista
         })
 
-        if (this.state.HabilitarCoPiloto == false) {
+        if (this.state.HabilitarCoPiloto === false) {
             // Aqui debe ir la llamada a crear la nueva lista sin el id del transportista seleccionado
             if (this.state.IdTransportista != null) {
                 if (coTransportistas.length > 0) {
@@ -733,65 +725,126 @@ class GuiaRemision extends React.Component {
         });
     }
 
+    // handleChangePeso = (e, item) => {
+    //     if (this.state.IdTipoDocumentoSunat === 2 || this.state.IdTipoDocumentoSunat === 4) {
+    //         this.state.DetallesVentaNuevo.map(obj => {
+    //             if (obj.IdDetalleVenta == item.IdDetalleVenta) {
+    //                 obj.Peso = e.target.value
+    //             }
+    //         })
+    //     } else {
+    //         this.state.DetallesVentaNuevo.map(obj => {
+    //             if (obj.IdDetalleVale == item.IdDetalleVale) {
+    //                 obj.Peso = e.target.value
+    //             }
+    //         })
+    //     }
+
+    //     this.calcularPesoTotal()
+    //     this.setState(this.state.DetallesVentaNuevo)
+    // }
     handleChangePeso = (e, item) => {
-        // console.log(e.target, " - ", item)
-        if (this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4) {
-            this.state.DetallesVentaNuevo.map(obj => {
-                if (obj.IdDetalleVenta == item.IdDetalleVenta) {
-                    obj.Peso = e.target.value
-                }
-            })
-        } else {
-            this.state.DetallesVentaNuevo.map(obj => {
-                if (obj.IdDetalleVale == item.IdDetalleVale) {
-                    obj.Peso = e.target.value
-                }
-            })
-        }
-
-        this.calcularPesoTotal()
-        this.setState(this.state.DetallesVentaNuevo)
-        // console.log(this.state.DetallesVentaNuevo)
-    }
-
-    obBlurInputNumerIsEmpty = (e, item) => {
-
-        this.state.DetallesVentaNuevo.map(obj => {
-            if (obj.IdDetalleVenta == item.IdDetalleVenta) {
-                if (e.target.value == '') {
-                    obj.Peso = 0
-                }
+        const updatedDetallesVentaNuevo = this.state.DetallesVentaNuevo.map(obj => {
+          if (this.state.IdTipoDocumentoSunat === 2 || this.state.IdTipoDocumentoSunat === 4) {
+            if (obj.IdDetalleVenta === item.IdDetalleVenta) {
+              return { ...obj, Peso: e.target.value };
             }
-        })
-        this.setState(this.state.DetallesVentaNuevo)
-    }
+          } else {
+            if (obj.IdDetalleVale === item.IdDetalleVale) {
+              return { ...obj, Peso: e.target.value };
+            }
+          }
+          return obj;
+        });
+      
+        this.setState({ DetallesVentaNuevo: updatedDetallesVentaNuevo }, () => {
+          this.calcularPesoTotal();
+        });
+      };
+      
 
+    // obBlurInputNumerIsEmpty = (e, item) => {
+
+    //     this.state.DetallesVentaNuevo.map(obj => {
+    //         if (obj.IdDetalleVenta == item.IdDetalleVenta) {
+    //             if (e.target.value == '') {
+    //                 obj.Peso = 0
+    //             }
+    //         }
+    //     })
+    //     this.setState(this.state.DetallesVentaNuevo)
+    // }
+    obBlurInputNumerIsEmpty = (e, item) => {
+        const updatedDetallesVentaNuevo = this.state.DetallesVentaNuevo.map(obj => {
+          if (obj.IdDetalleVenta === item.IdDetalleVenta) {
+            if (e.target.value === '') {
+              return { ...obj, Peso: 0 };
+            }
+          }
+          return obj;
+        });
+      
+        this.setState({ DetallesVentaNuevo: updatedDetallesVentaNuevo });
+      };      
+
+    // calcularPesoTotal = () => {
+    //     let total = 0
+    //     this.state.DetallesVentaNuevo.map(obj => {
+    //         if (obj.Peso == '') {
+    //             total = total + 0
+    //         } else {
+    //             total = total + parseFloat(obj.Peso)
+    //         }
+
+    //     })
+    //     this.setState({
+    //         Peso: total
+    //     })
+    // }
     calcularPesoTotal = () => {
         let total = 0
-        this.state.DetallesVentaNuevo.map(obj => {
-            if (obj.Peso == '') {
-                total = total + 0
-            } else {
-                total = total + parseFloat(obj.Peso)
-            }
-
+        this.state.DetallesVentaNuevo.forEach(obj => {
+          if (obj.Peso === '') {
+            total = total + 0
+          } else {
+            total = total + parseFloat(obj.Peso)
+          }
         })
+      
         this.setState({
-            Peso: total
+          Peso: total
         })
-        // console.log(this.state.Peso)
-    }
+      }
+      
 
+    // handleChangeObservacion = (e, item) => {
+
+    //     this.state.DetallesVentaNuevo.map(obj => {
+    //         if (obj.IdDetalleVenta == item.IdDetalleVenta) {
+    //             obj.Observacion = e.target.value
+    //         }
+    //     })
+    //     this.setState(this.state.DetallesVentaNuevo)
+    // }
     handleChangeObservacion = (e, item) => {
-
-        this.state.DetallesVentaNuevo.map(obj => {
-            if (obj.IdDetalleVenta == item.IdDetalleVenta) {
-                obj.Observacion = e.target.value
-            }
-        })
-        this.setState(this.state.DetallesVentaNuevo)
-        // console.log(this.state.DetallesVentaNuevo)
-    }
+        const { DetallesVentaNuevo } = this.state;
+      
+        const updatedDetalles = DetallesVentaNuevo.map(obj => {
+          if (obj.IdDetalleVenta === item.IdDetalleVenta) {
+            return {
+              ...obj,
+              Observacion: e.target.value
+            };
+          }
+      
+          return obj;
+        });
+      
+        this.setState({
+          DetallesVentaNuevo: updatedDetalles
+        });
+      }
+      
 
     newGuiaRemision = async (e) => {
         e.preventDefault();
@@ -917,7 +970,7 @@ class GuiaRemision extends React.Component {
             return <PageLoading/>;
         }
         return (
-            <section className='ventas-fpay-section pt-3'>
+            <section className='pt-3'>
                 <div className='container'>
                     <div className="  mt-4">
                         <BotonCancelar to="/GuiaRemision/List" />
@@ -926,7 +979,7 @@ class GuiaRemision extends React.Component {
                     // className="d-flex justify-content-center"
                     >
                         <div
-                         className="almacenForm"
+                         className=""
                          >
                             <div className="row AlmacenBoton pb-3 d-flex justify-content-end">
                                 <div className='add-pad pt-3'>Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>
@@ -1238,11 +1291,13 @@ class GuiaRemision extends React.Component {
                                         placeholder="Seleccionar Vehiculo"
 
                                     />
+                                    <div className='seccion-btn-generar'>
                                     <button onClick={() => this.setState({ isOpenModalVehiculo: true })}
-                                        className="ml-2 mr-2 btn-generar"
+                                        className="ml-2 mr-2 btn-generar seccion-btn-generar"
                                         name="docOrigen" type="button">
                                         <span>AGREGAR</span>
                                     </button>
+                                    </div>
                                 </div>
                             </div>
                             <div className=" seccion-sucursal-m-2">
@@ -1258,13 +1313,13 @@ class GuiaRemision extends React.Component {
                                         placeholder="Seleccionar Piloto"
 
                                     />
-
+                                    <div className='seccion-btn-generar'>
                                     <button onClick={() => this.setState({ isOpenModalTrans: true })}
-                                        className="ml-2 mr-2 btn-generar"
+                                        className="ml-2 mr-2 btn-generar "
                                         name="docOrigen" type="button">
                                         <span>AGREGAR</span>
                                     </button>
-
+                                    </div>        
                                 </div>
 
                             </div>
@@ -1398,7 +1453,7 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className="AlmacenBoton">
+                            <div className="seccion-btn-generar mb-5">
                                 <BotonCrearLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} />
                             </div>
                         </div>

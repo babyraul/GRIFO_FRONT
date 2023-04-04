@@ -1,5 +1,5 @@
 import React from "react";
-import {BotonAddCliente, BotonSearchCliente} from "../Plantillas/Botones";
+import {BotonAddCliente2, BotonSearchCliente2} from "../Plantillas/Botones";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from "../clientes/ClientesNuevo";
 import Modal from "../Modal";
@@ -65,43 +65,66 @@ export default class ClientPicker extends React.Component {
     render() {
         return (
             <>
-                <BotonAddCliente
-                    onClick={() => this.setState({showAddClient: true})}
-                    className="mr-2"
-                    title="Nuevo Cliente"
-                />
-
-                <BotonSearchCliente
-                    className="ml-2 mr-2"
-                    onClick={() => this.setState({showSearchClient: true})}
-                    title="Buscar Cliente en la lista"
-                />
-
-                <input
-                    className="DocClientePreventa mr-2"
-                    style={{width: "30%"}}
-                    onChange={this.onSearchChange}
-                    type="text"
-                    value={this.state.doc}
-                    placeholder="DNI/RUC"
-                    disabled={this.state.isLoading}
-                />
-
-                <ModalCliente isOpen={this.state.showAddClient}
-                              onClose={() => this.setState({showAddClient: false})}
-                              title="NUEVO CLIENTE">
-                    <ClienteNuevo onClose={() => this.setState({showAddClient: false})}
-                                  AsignarValorDoc={this.onSelectClient}
+                <div className="row col-12 no-pad ml-0">
+                    <div className="col-12 col-md-6 mb-3 d-flex flex-column justify-content-center botones-desk" style={{paddingLeft: "0px"}}>
+                        <BotonAddCliente2
+                            onClick={() => this.setState({ showAddClient: true })}
+                            className="mr-2"
+                            title="Nuevo Cliente"
+                            // style={{width: "75%"}}
+                        />
+                        <BotonSearchCliente2
+                            className="mt-2 mr-2"
+                            onClick={() => this.setState({ showSearchClient: true })}
+                            title="Buscar Cliente en la lista"
+                            // style={{width: "75%"}}
+                        />
+                    </div>
+                    <div className="row col-12 col-md-6 mb-3 d-flex justify-content-center botones-resp" style={{margin: "auto"}}>
+                        <div className="col-12 no-pad">
+                            <BotonAddCliente2
+                                onClick={() => this.setState({ showAddClient: true })}
+                                className="w-100"
+                                title="Nuevo Cliente"
+                                style={{height: "45px"}}
+                            />
+                        </div>
+                        {/* <div className="col-12">
+                            <BotonSearchCliente2
+                                className="mt-3"
+                                onClick={() => this.setState({ showSearchClient: true })}
+                                title="Buscar Cliente en la lista"
+                                style={{width: "260px", height: "45px"}}
+                            />
+                        </div> */}
+                    </div>
+                    <div className="col-12 col-md-6 no-pad mt-4">
+                    <input
+                        className="DocClientePreventa mr-2"
+                        style={{ width: "100%" }}
+                        onChange={this.onSearchChange}
+                        type="text"
+                        value={this.state.doc}
+                        placeholder="DNI/RUC"
+                        disabled={this.state.isLoading}
                     />
-                </ModalCliente>
+                    </div>
+                </div>    
+                    <ModalCliente isOpen={this.state.showAddClient}
+                        onClose={() => this.setState({ showAddClient: false })}
+                        title="NUEVO CLIENTE">
+                        <ClienteNuevo onClose={() => this.setState({ showAddClient: false })}
+                            AsignarValorDoc={this.onSelectClient}
+                        />
+                    </ModalCliente>
 
-                <Modal title="BUSCAR CLIENTE" isOpen={this.state.showSearchClient}
-                       onClose={() => this.setState({showSearchClient: false})}>
-                    <ModalBuscarCliente
-                        GetCliente={this.onSelectClient}
-                    />
-                </Modal>
-
+                    <Modal title="BUSCAR CLIENTE" isOpen={this.state.showSearchClient}
+                        onClose={() => this.setState({ showSearchClient: false })}>
+                        <ModalBuscarCliente
+                            GetCliente={this.onSelectClient}
+                        />
+                    </Modal>
+                
             </>
         );
     }

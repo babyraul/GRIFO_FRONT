@@ -7,8 +7,10 @@
 .pagos__container .pagos {
   display: flex;
   justify-content: space-between;
-  width: 80%;
+  width: 90%;
   margin-top: 20px;
+  margin-left: auto;
+  margin-right: auto;
   flex-grow: 1;
 }
 .pagos__container .encabezado {
@@ -17,13 +19,13 @@
   justify-content: start;
   flex-basis: 50%;
   margin-bottom: 10px;
-  margin-left: 20px;
+  /* margin-left: 20px; */
   max-height: calc(100vh - 240px);
 }
 .pagos__tipo--comprobante {
   display: flex;
   margin-bottom: 10px;
-  width: 58.5%;
+  /* width: 58.5%; */
 }
 .pagos__tipo--comprobante--item {
   background-color: #034b2f;
@@ -167,10 +169,10 @@
   color: white;
   border: none;
   background-color: transparent;
-  font-size: 40px;
+  font-size: 34px;
   box-shadow: 0 18px 20px 0 rgba(1, 165, 156, 0.57);
-  padding-left: 30px;
-  padding-right: 30px;
+  /* padding-left: 30px; */
+  /* padding-right: 30px; */
 }
 .pagos__container .totals__container--item-total-pendiente {
   flex-grow: 1;
@@ -258,7 +260,7 @@
   justify-content: flex-start;
   width: 100%;
   max-height: calc(100vh - 200px);
-  margin-right: 10px;
+  /* margin-right: 10px; */
 }
 .pagos__container .preventa__cliente {
   margin-bottom: 10px;

@@ -68,6 +68,7 @@ export default class TurnoCierre extends React.Component {
     }
 
     async componentDidMount() {
+        
         const log = await  this.fpayService.getUserFpay()
         this.setState({isLoading: true})
         await this.calcularTotales();
@@ -149,18 +150,18 @@ export default class TurnoCierre extends React.Component {
         let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
         let [totalOkFpay, totalBadFpay,totalFpayCancel] = await this.calcularTotalFpay();
 
-        let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
+        // let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
+        let totalAnuladosTarjetas = 0;
         let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
-
         let redondeoOk = await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
         let redondeoBad = await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
 
         this.setState({
             MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivo, -2)),
             MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivo, -2)),
-            MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster, -2)),
-            MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa, -2)),
-            MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican, -2)),
+            MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster - totalBadMaster, -2)),
+            MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa - totalBadVisa, -2)),
+            MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican - totalBadAmerican, -2)),
             MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros - totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
             MontoFinalFpaySistema: Number(decimalAdjust('floor', totalOkFpay, -2)),

@@ -827,7 +827,7 @@ class ReporteVentas extends Component {
                             </button>
                             <button
                                 type="button"
-                                className={"pagos__tipo--comprobante--item"}
+                                className={"pagos__tipo--comprobante--item pestaña-hvr pago-comprobante-border-r"}
                                 onClick={() => {
                                     this.props.history.push("/registrosventas/reportes/sucursales");
                                 }}

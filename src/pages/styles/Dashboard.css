@@ -4,69 +4,11 @@
   flex-wrap: wrap;
   justify-content: space-between;
   /* align-items: center; */
-  height: 100%;
-  margin-top: 40px;
+  /* height: 100%; */
+  /* margin-top: 40px; */
   /* min-width: 1000px; */
 }
 
-.dashboardBotons {
-  flex-basis: 25%;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  height: 100%;
-}
-
-.dashboardBotonsEncabezado {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  width: 100%;
-  margin-top: 3px;
-  margin-left: 5px;
-}
-
-.dashboardGraphicsBotons {
-  flex-basis: 75%;
-  display: flex;
-
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  /* height: 100%; */
-}
-
-.dashboard__graphics {
-  flex-basis: 100%;
-  display: flex;
-  align-items: center;
-
-  justify-content: center;
-  width: 100%;
-  margin-top: 0px;
-  flex-direction: column;
-  /* margin-bottom: 10%; */
-} 
-
-.dashboard__graphicsDiaMes {
-  flex-basis: 100%;  
-  /* flex-wrap: wrap; */
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin-top: 0px;
-  flex-direction: row;
-}
-
-.dashboard__graphicsDia {
-  flex-basis: 40%;
-  display: flex;
-  justify-content: center;
-  /* width: 100%; */
-  flex-direction: column;
-}
 
 .cardGraphics {
   display: flex;
@@ -98,11 +40,11 @@
 }
 
 .dashboard__content--item-d {
-  display: flex;
-  flex-grow: 1;
-  flex-direction: column;
+  /* display: flex; */
+  /* flex-grow: 1; */
+  /* flex-direction: column; */
   background-color: #034b2f;
-  margin: 20px;
+  margin: 20px 15px;
   color: white;
   padding: 10px;
   transition: box-shadow 0.4s;
@@ -135,13 +77,13 @@
 }
 
 .dashboard__content--item-g {
-  display: flex;
-  flex-grow: 1;
-  flex-direction: column;
+  /* display: flex; */
+  /* flex-grow: 1; */
+  /* flex-direction: column; */
   align-items: center;
   justify-content: space-between;
   background-color: #01a59c;
-  margin: 20px;
+  margin: 20px 15px;
   color: white;
   padding: 10px;
   min-height: 100px;
@@ -175,53 +117,64 @@
   margin-right: 20px;
 }
 
-.dashboard__footer {
-  display: flex;
-  margin-top: 0px;
-  justify-content: flex-end;
-  align-items: flex-start;
-  width: 100%;
-  padding: 5px;
+.dashboard-sec-2{
+  display: block;
+  padding: 20px;
+}
+/* Dashboard Responsive*/
+
+
+
+@media (min-width: 320px) {
+  
+  .dashboard__content--item-g {
+    padding: 10px;
+    min-height: 100px;
+    max-width: 280px;
+    margin-left: 0;
+  }
+
+  .dashboard__content--item-d {
+    padding: 10px;
+    min-height: 100px;
+    max-width: 280px;
+    margin-left: 0;
+  }
+  
 }
 
-@media (max-width: 1357px) {
-  .dashboard__graphics {
-    flex-basis: none;
-    
-  }
-  .dashboardBotons {
-    flex-basis: 100%;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    height: 50%;
-    min-width: 680px;
+@media (min-width: 960px) {
+  
+  .dashboard__content--item-g {
+    padding: 10px;
+    min-height: 100px;
+    max-width: 280px;
   }
 
-  .dashboardBotonsEncabezado {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    width: 100%;
-    margin-top: 3px;
-    margin-left: 5px;
+  .dashboard__content--item-d {
+    padding: 10px;
+    min-height: 100px;
+    max-width: 280px;
   }
 }
 
-@media (max-width: 1679px){
-
-  .dashboard__graphicsDiaMes {
-    flex-basis: 100%;  
-    flex-wrap: wrap;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin-top: 0px;
-    flex-direction: row;
+@media (min-width: 1025px) {
+  
+  .dashboard__content--item-g {
+    padding: 10px;
+    min-height: 100px;
+    max-width: 280px;
+    margin-left: 15px;
   }
 
+  .dashboard__content--item-d {
+    padding: 10px;
+    min-height: 100px;
+    max-width: 280px;
+    margin-left: 15px;
+  }
 
-
+  .dashboard-sec-1{
+    margin-top: 5rem;
+  }
 }

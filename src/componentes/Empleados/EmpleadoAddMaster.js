@@ -140,8 +140,8 @@ class EmpleadoAddMaster extends React.Component {
 
   render() {
     return (
-      <React.Fragment>
-          <div className="ml-4 mt-4">
+      <section className="ventas-fpay-section">
+          <div className="container pt-4">
             <BotonCancelar to="/empleados/master"/>
           </div>
           {/*formulario de empleado*/}
@@ -152,9 +152,9 @@ class EmpleadoAddMaster extends React.Component {
             state={this.state}
             volver="/empleados/master"
             Empresa={
-              <div className="EmpleadoDocumento">
-                <b className="ml-4">*Empresa</b>
-                <div className="input__EmpleadoDiv">
+              <div className=" mt-5">
+                <div className="seccion-sucursal-m">
+                <b className="">*Empresa</b>
                   <select
                       required
                       className="input__linea"
@@ -176,7 +176,7 @@ class EmpleadoAddMaster extends React.Component {
               </div>
             }
             />
-      </React.Fragment>
+      </section>
     );
   }
 }

@@ -261,15 +261,15 @@ export const handleSavePDF = async (data) => {
 
     const totalSalidas = data.totales.salidas;
     const totalEntradas = data.totales.entradas;
+      
+    DatosTextoSection.write(`${data.MontoInicial !== 0 ? "Monto de apertura            " : ''}`);
+    DatosNumberSection.write(`${data.MontoInicial !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoInicial) : ''}`);
 
-    DatosTextoSection.write(`${data.MontoInicial !== 0 ? "Monto de apertura            " + infoPdf[0][0][0].Simbolo : ''}`);
-    DatosNumberSection.write(`${data.MontoInicial !== 0 ? (data.MontoInicial) : ''}`);
+    DatosTextoSection.write(`${totalEntradas !== 0 ? "Total entradas                       " : ''}`);
+    DatosNumberSection.write(`${totalEntradas !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (totalEntradas) : ''}`);
 
-    DatosTextoSection.write(`${totalEntradas !== 0 ? "Total entradas                       " + infoPdf[0][0][0].Simbolo : ''}`);
-    DatosNumberSection.write(`${totalEntradas !== 0 ? (totalEntradas) : ''}`);
-
-    DatosTextoSection.write(`${totalSalidas !== 0 ? "Total salidas                          " + infoPdf[0][0][0].Simbolo : ''}`);
-    DatosNumberSection.write(`${totalSalidas !== 0 ? (totalSalidas) : ''}`);
+    DatosTextoSection.write(`${totalSalidas !== 0 ? "Total salidas                          " : ''}`);
+    DatosNumberSection.write(`${totalSalidas !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (totalSalidas) : ''}`);
 
     DatosTextoSection.write(` `);
     DatosNumberSection.write(` `);
@@ -496,12 +496,12 @@ export const handleSavePDF = async (data) => {
         fpaySection.width,
     );
 
-    compMovFpaySectionOne.write(`${"Fpay Aceptados "}`);
-    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySectionOne.write(`${"Fpay Aceptados"}`);
+    compMovFpaySection.write(`S/. ${(!isNaN(data.totales.totalOkFpay)? data.totales.totalOkFpay.toFixed(2) : "0.00")}`);
     compMovFpaySectionOne.write(`${"Fpay Anulado"}`);
-    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySection.write(`S/. ${(!isNaN(data.totales.totalBadFpay)? data.totales.totalBadFpay.toFixed(2) : "0.00")}`);
     compMovFpaySectionOne.write(`${"Fpay Rechazado"}`);
-    compMovFpaySection.write(`S/.${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00")}`);
+    compMovFpaySection.write(`S/. ${(!isNaN(data.totales.totalCancelFpay)? data.totales.totalCancelFpay.toFixed(2) : "0.00")}`);
 
     window.open(doc.output("bloburl"), "_blank");
 }

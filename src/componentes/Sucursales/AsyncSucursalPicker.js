@@ -33,7 +33,7 @@ export default class AsyncSucursalPicker extends React.Component {
 
     render() {
         return (
-            <div className={this.props.divClass || "form-group"}>
+            <div className={this.props.divClass || "form-group seccion-sucursal-m"}>
                 <label>Seleccione sucursales</label>
                 <AsyncSelect
                     defaultOptions={true}

@@ -89,6 +89,9 @@ export const BotonBuscar = botonGenerator (
                                             (<i className="fas fa-download"/>),
                                             "Buscar"
                                           );
+export const BotonBuscarCliente = botonGenerator (
+                                            "btn-generar-letra-normal",(<a className="seleccionar-cliente-text"/>)
+                                          );
 
 export const BotonEditar = botonGenerator (
                                             "boton__outline-pequeno--y",
@@ -106,10 +109,14 @@ export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas
 export const BotonExcelDos = botonGenerator("btn-generar",(<a className="text-descargar"/>));
 
 // export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
-export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className=""/>));
-export const BotonAddDoc = botonGenerator("btn-generar",(<a className=" buscar-text"/>));
+export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="as fa-plus"/>));
+export const BotonAddDoc = botonGenerator("btn-generar",(<a className=" buscar-text-doc"/>));
+export const BotonRegistrar = botonGenerator("btn-generar",(<a className="registrar-text"/>));
+export const BotonAddAlmacen = botonGenerator("btn-generar",(<a className="almacen-text"/>));
+export const BotonAddAgregar = botonGenerator("btn-generar",(<a className="agregar-text"/>));
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
+export const BotonAddCliente2 = botonGenerator("btn-generar-letra-normal",(<a className="agregar-cliente-text"/>));
 
 export const BotonDelete = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-trash-alt"/>));
 
@@ -150,6 +157,7 @@ export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i class
 export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));
 
 export const BotonSearchCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-search"/>));
+export const BotonSearchCliente2 = botonGenerator("btn-generar-letra-normal",(<a className="buscar-cliente-text"/>));
 
 export const BotonSearchProveedor = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-search"/>));
 export const BotonSearchProveedorDos = botonGenerator("btn-generar-letra-normal",(<a className="buscar-text"/>));

@@ -2,7 +2,7 @@ import React from 'react';
 import '../styles/Empleados.css';
 import PageLoading from "../PageLoading.js";
 import EmpleadosList from './EmpleadosList'
-import { BotonAdd, BotonCancelar } from '../Plantillas/Botones';
+import { BotonAdd, BotonCancelar, BotonAddAlmacen } from '../Plantillas/Botones';
 
 class EmpleadosMaster extends React.Component{
     constructor(){
@@ -199,214 +199,221 @@ class EmpleadosMaster extends React.Component{
             //no hay coincidencias con la busqueda
             if (filtrarEmpleados.length === 0) {
                 return(
-                    <React.Fragment>
-                        <div className="p-5">
-                        
-                        <div className="buscadorEmpresa ">
+                    <section className='ventas-fpay-section-vh cienvh'>
+                        <div className="pt-5 container">
+                            <div className='form-group d-flex justify-content-between'>
+                                <BotonCancelar
+                                    onClick={this.props.history.goBack}
+                                    className="mr-2"
+                                />
+                                <div className="RadioEstadoEmpl pt-3">
+                                    <div className="custom-control custom-radio mr-2">
+                                        <input
+                                            type="radio"
+                                            className="custom-control-input"
+                                            value={this.state.buscarEstado}
+                                            name="groupOfDefaultRadios"
+                                            id="EmpActivo"
+                                            checked={this.state.buscarEstado === "activo"}
+                                            onClick={() => this.EstadoChange("activo")}
+                                        />
+                                        <label
+                                            className="custom-control-label"
+                                            htmlFor={"EmpActivo"}
+                                            style={{ fontWeight: "bold" }}
+                                        >
+                                            Activos
+                                        </label>
+                                    </div>
+
+                                    <div className="custom-control custom-radio mr-2">
+                                        <input
+                                            type="radio"
+                                            className="custom-control-input"
+                                            value={this.state.buscarEstado}
+                                            name="groupOfDefaultRadios"
+                                            id="EmpInactivo"
+                                            checked={this.state.buscarEstado === "inactivo"}
+                                            onClick={() => this.EstadoChange("inactivo")}
+                                        />
+                                        <label
+                                            className="custom-control-label"
+                                            htmlFor={"EmpInactivo"}
+                                            style={{ fontWeight: "bold" }}
+                                        >
+                                            Inactivos
+                                        </label>
+                                    </div>
+
+                                    <div className="custom-control custom-radio">
+                                        <input
+                                            type="radio"
+                                            className="custom-control-input"
+                                            value={this.state.buscarEstado}
+                                            name="groupOfDefaultRadios"
+                                            id="EmpSuspendido"
+                                            checked={this.state.buscarEstado === "suspendido"}
+                                            onClick={() => this.EstadoChange("suspendido")}
+                                        />
+                                        <label
+                                            className="custom-control-label"
+                                            htmlFor={"EmpSuspendido"}
+                                            style={{ fontWeight: "bold" }}
+                                        >
+                                            Suspendidos
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className='seccion-sucursal-m'>
+                                <div className="w-100">
+                                    <select
+                                        required
+                                        className="dropdown-toggle input__linea mb-2"
+                                        aria-haspopup="true"
+                                        name="empresa"
+                                        value={this.state.buscarEmpresa}
+                                        onChange={this.EmpresaChange}
+                                    >
+                                        <option>Buscar Empleados por Empresa</option>
+                                        {this.state.dataEmpresas.map(empresa => {
+                                            return (
+                                                <option
+                                                    key={empresa.RazonSocial}
+                                                    value={empresa.RazonSocial}
+                                                >
+                                                    {empresa.RazonSocial}
+                                                </option>
+                                            );
+                                        })}
+                                    </select>
+                                </div>
+                            </div>
+                            <div className='d-flex justify-content-end'>
+                            <BotonAddAlmacen
+                                        to="/empleados/addMaster/"
+                                        title="Nuevo Empleado"
+                                        className="ml-2"
+                                    /> 
+                            </div>                           
+                            <div className="mt-2">
+                                <h3>No hay Resultados</h3>
+                            </div>
+                        </div>
+                    </section>
+                )
+            }
+            return(
+            <section className='ventas-fpay-section-vh cienvh'>
+                    <div className="pt-5 container">
+                        <div className='form-group d-flex justify-content-between'>
                             <BotonCancelar
                                 onClick={this.props.history.goBack}
                                 className="mr-2"
                             />
-                            <select
-                                required
-                                className="dropdown-toggle input__linea mb-2"
-                                aria-haspopup="true"
-                                name="empresa"
-                                value={this.state.buscarEmpresa}
-                                onChange={this.EmpresaChange}
-                            >
-                                <option>Buscar Empleados por Empresa</option>
-                                {this.state.dataEmpresas.map(empresa => {
-                                return (
-                                    <option
-                                    key={empresa.RazonSocial}
-                                    value={empresa.RazonSocial}
+                            <div className="RadioEstadoEmpl pt-3">
+                                <div className="custom-control custom-radio mr-2">
+                                    <input
+                                        type="radio"
+                                        className="custom-control-input"
+                                        value={this.state.buscarEstado}
+                                        name="groupOfDefaultRadios"
+                                        id="EmpActivo"
+                                        checked={this.state.buscarEstado === "activo"}
+                                        onClick={() => this.EstadoChange("activo")}
+                                    />
+                                    <label
+                                        className="custom-control-label"
+                                        htmlFor={"EmpActivo"}
+                                        style={{ fontWeight: "bold" }}
                                     >
-                                    {empresa.RazonSocial}
-                                    </option>
-                                );
-                                })}
-                            </select>
-                            <BotonAdd 
-                                to="/empleados/addMaster/" 
+                                        Activos
+                                    </label>
+                                </div>
+
+                                <div className="custom-control custom-radio mr-2">
+                                    <input
+                                        type="radio"
+                                        className="custom-control-input"
+                                        value={this.state.buscarEstado}
+                                        name="groupOfDefaultRadios"
+                                        id="EmpInactivo"
+                                        checked={this.state.buscarEstado === "inactivo"}
+                                        onClick={() => this.EstadoChange("inactivo")}
+                                    />
+                                    <label
+                                        className="custom-control-label"
+                                        htmlFor={"EmpInactivo"}
+                                        style={{ fontWeight: "bold" }}
+                                    >
+                                        Inactivos
+                                    </label>
+                                </div>
+
+                                <div className="custom-control custom-radio">
+                                    <input
+                                        type="radio"
+                                        className="custom-control-input"
+                                        value={this.state.buscarEstado}
+                                        name="groupOfDefaultRadios"
+                                        id="EmpSuspendido"
+                                        checked={this.state.buscarEstado === "suspendido"}
+                                        onClick={() => this.EstadoChange("suspendido")}
+                                    />
+                                    <label
+                                        className="custom-control-label"
+                                        htmlFor={"EmpSuspendido"}
+                                        style={{ fontWeight: "bold" }}
+                                    >
+                                        Suspendidos
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div className='seccion-sucursal-m'>
+                            <div className="w-100">
+                                <select
+                                    required
+                                    className="dropdown-toggle input__linea mb-2"
+                                    aria-haspopup="true"
+                                    name="empresa"
+                                    value={this.state.buscarEmpresa}
+                                    onChange={this.EmpresaChange}
+                                >
+                                    <option>Buscar Empleados por Empresa</option>
+                                    {this.state.dataEmpresas.map(empresa => {
+                                        return (
+                                            <option
+                                                key={empresa.RazonSocial}
+                                                value={empresa.RazonSocial}
+                                            >
+                                                {empresa.RazonSocial}
+                                            </option>
+                                        );
+                                    })}
+                                </select>
+                            </div>
+                        </div>
+                        <div className='d-flex justify-content-end'>
+                            <BotonAddAlmacen
+                                to="/empleados/addMaster/"
                                 title="Nuevo Empleado"
                                 className="ml-2"
                             />
-                        </div>   
-
-                        <div className="RadioEstadoEmpl">
-                            <div className="custom-control custom-radio mr-2">
-                                <input
-                                    type="radio"
-                                    className="custom-control-input"
-                                    value={this.state.buscarEstado}
-                                    name="groupOfDefaultRadios"
-                                    id="EmpActivo"
-                                    checked={this.state.buscarEstado==="activo"}
-                                    onClick={()=>this.EstadoChange("activo")}
-                                />
-                                <label
-                                    className="custom-control-label"
-                                    htmlFor={"EmpActivo"}
-                                    style={{fontWeight:"bold"}}
-                                >
-                                    Activos
-                                </label> 
-                            </div>
-                            
-                            <div className="custom-control custom-radio mr-2">
-                                <input
-                                    type="radio"
-                                    className="custom-control-input"
-                                    value={this.state.buscarEstado}
-                                    name="groupOfDefaultRadios"
-                                    id="EmpInactivo"
-                                    checked={this.state.buscarEstado==="inactivo"}
-                                    onClick={()=>this.EstadoChange("inactivo")}
-                                />
-                                <label
-                                    className="custom-control-label"
-                                    htmlFor={"EmpInactivo"}
-                                    style={{fontWeight:"bold"}}
-                                >
-                                    Inactivos
-                                </label> 
-                            </div>
-
-                            <div className="custom-control custom-radio">
-                                <input
-                                    type="radio"
-                                    className="custom-control-input"
-                                    value={this.state.buscarEstado}
-                                    name="groupOfDefaultRadios"
-                                    id="EmpSuspendido"
-                                    checked={this.state.buscarEstado==="suspendido"}
-                                    onClick={()=>this.EstadoChange("suspendido")}
-                                />
-                                <label
-                                    className="custom-control-label"
-                                    htmlFor={"EmpSuspendido"}
-                                    style={{fontWeight:"bold"}}
-                                >
-                                    Suspendidos
-                                </label> 
-                            </div>
                         </div>
+
 
                         <div className="mt-2">
-                            <h3>No hay Resultados</h3>
-                        </div>
-                        </div>
-                    </React.Fragment>
-                )
-            }
-            return(
-            <React.Fragment>
-                <div className="p-5">
-                    
-                    <div className="buscadorEmpresa ">
-                        <BotonCancelar
-                            onClick={this.props.history.goBack}
-                            className="mr-2"
-                        />
-                        <select
-                            required
-                            className="dropdown-toggle input__linea mb-2"
-                            aria-haspopup="true"
-                            name="empresa"
-                            value={this.state.buscarEmpresa}
-                            onChange={this.EmpresaChange}
-                        >
-                            <option>Buscar Empleados por Empresa</option>
-                            {this.state.dataEmpresas.map(empresa => {
-                            return (
-                                <option
-                                key={empresa.RazonSocial}
-                                value={empresa.RazonSocial}
-                                >
-                                {empresa.RazonSocial}
-                                </option>
-                            );
-                            })}
-                        </select>
-                        <BotonAdd 
-                            to="/empleados/addMaster/" 
-                            title="Nuevo Empleado"
-                            className="ml-2"
-                        />
-                    </div>   
-
-                    <div className="RadioEstadoEmpl">
-                        <div className="custom-control custom-radio mr-2">
-                            <input
-                                type="radio"
-                                className="custom-control-input"
-                                value={this.state.buscarEstado}
-                                name="groupOfDefaultRadios"
-                                id="EmpActivo"
-                                checked={this.state.buscarEstado==="activo"}
-                                onClick={()=>this.EstadoChange("activo")}
-                            />
-                            <label
-                                className="custom-control-label"
-                                htmlFor={"EmpActivo"}
-                                style={{fontWeight:"bold"}}
-                            >
-                                Activos
-                            </label> 
-                        </div>
-                        
-                        <div className="custom-control custom-radio mr-2">
-                            <input
-                                type="radio"
-                                className="custom-control-input"
-                                value={this.state.buscarEstado}
-                                name="groupOfDefaultRadios"
-                                id="EmpInactivo"
-                                checked={this.state.buscarEstado==="inactivo"}
-                                onClick={()=>this.EstadoChange("inactivo")}
-                            />
-                            <label
-                                className="custom-control-label"
-                                htmlFor={"EmpInactivo"}
-                                style={{fontWeight:"bold"}}
-                            >
-                                Inactivos
-                            </label> 
-                        </div>
-
-                        <div className="custom-control custom-radio">
-                            <input
-                                type="radio"
-                                className="custom-control-input"
-                                value={this.state.buscarEstado}
-                                name="groupOfDefaultRadios"
-                                id="EmpSuspendido"
-                                checked={this.state.buscarEstado==="suspendido"}
-                                onClick={()=>this.EstadoChange("suspendido")}
-                            />
-                            <label
-                                className="custom-control-label"
-                                htmlFor={"EmpSuspendido"}
-                                style={{fontWeight:"bold"}}
-                            >
-                                Suspendidos
-                            </label> 
-                        </div>
-                    </div>
-                    
-
-                    <div className="mt-2">
-                        {/* ******************************
+                            {/* ******************************
                         *****TABLA LISTA DE EMPLEADOS*****
                         **********************************/}
-                        <EmpleadosList
-                            filtrarEmpleados={filtrarEmpleados}
-                            link="/empleados/editMaster/"
-                        />
+                            <EmpleadosList
+                                filtrarEmpleados={filtrarEmpleados}
+                                link="/empleados/editMaster/"
+                            />
+                        </div>
                     </div>
-                </div>
-            </React.Fragment>
+            </section>
             )
         }
     }
