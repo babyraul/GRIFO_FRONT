@@ -202,11 +202,7 @@ export default class PreInvoiceForm extends React.Component {
 
                     </div>
                 </div>
-<<<<<<< HEAD
 
-
-            </>
-=======
                 <div className="totals__container mt-5 botones-resp no-pad">
                     <div className="container-fluid no-pad">
                         <div className="row" style={{margin: "0"}}>
@@ -299,7 +295,6 @@ export default class PreInvoiceForm extends React.Component {
                     </div>
                 </div>
             </div>
->>>>>>> 2aeeff474e81d87f23abeffc52d7fa5f2f540008
         );
     }
 

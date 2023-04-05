@@ -30,13 +30,9 @@ export default class DetallesProductoPreventa extends React.Component {
                 <table className="table table-hover" style={{overflow: "hidden"}}>
                     <thead>
                     <tr>
-<<<<<<< HEAD
-                        <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
-                            <div className='inputDet'>CANTIDAD</div>
-=======
+
                         <th className="tdDetallePreventa" style={{fontSize: '18px'}}>
                             <div className='inputDet'>CANTIDAD&nbsp;</div>
->>>>>>> 2aeeff474e81d87f23abeffc52d7fa5f2f540008
                             <div className='inputDet'>/ PRECIO</div>
                             <div className='inputDet'>/ TOTAL</div>
                             <div className='inputDet no-visible-resp'/>
