@@ -70,8 +70,8 @@ export default class TurnoCierre extends React.Component {
     async componentDidMount() {
         
         const log = await  this.fpayService.getUserFpay()
-        this.setState({isLoading: true})
         await this.calcularTotales();
+        this.setState({isLoading: true})
         this.setState({isLoading: false})
     }
 
