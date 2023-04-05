@@ -744,6 +744,10 @@ class Empresas extends React.Component {
         this.setState({isLoading: false})
     }
 
+    async sendGuiaDarBaja(guia) {
+        const {IdGuiaRemision} = guia
+    }
+
     render() {
         if (this.state.loading === false && this.state.dataGuia.length === 0)
             return <PageLoading/>;
