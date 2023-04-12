@@ -51,6 +51,11 @@ export default class PreInvoiceScreen extends React.Component {
             return
         }
         const turnoInfo = await this.getTurno()
+        if (!turnoInfo.Turno) {
+            this.setState({puedeVender: false})
+            notificarMsg("Se ha detectado que la caja se encuentra cerrada", "warning")
+            return
+        }
         const turno = turnoInfo.Turno[0][0]
         const fechaInicio = new Date(turno.FechaInicio).toISOString().slice(0, 10)
         const now = new Date().toISOString().slice(0, 10);
