@@ -6,6 +6,8 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
 import $ from 'jquery';
 import {getPayloadFromPreVenta} from "../../helpers/utils";
+import Modal from "../Modal";
+import {CuotasCreditoModal} from "../Preventas/CuotasCreditoModal";
 
 let _isMounted = false;
 
@@ -25,15 +27,17 @@ export default class PreInvoiceForm extends React.Component {
         })
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
         this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
+
     }
 
-    componentDidMount() {
+    async componentDidMount() {
         this.isMounted = true
     }
 
     componentWillUnmount() {
         this.isMounted = false
     }
+
 
     onChangeSubForm(data) {
         const totales = calcularTotales(data.detalles)
@@ -101,7 +105,7 @@ export default class PreInvoiceForm extends React.Component {
     }
 
     render() {
-        const {conf} = this.props;
+        const {conf, puedeVender} = this.props;
         const {totales, isLoading} = this.state;
 
         return (
@@ -189,7 +193,7 @@ export default class PreInvoiceForm extends React.Component {
                     <div className="totals__container--item">
 
                         <button
-                            disabled={isLoading}
+                            disabled={isLoading || !puedeVender}
                             onClick={this.onAddPreInvoice}
                             className="generar__boton btn btn-success boton-generar-resp letra-total"
                         >
@@ -198,6 +202,7 @@ export default class PreInvoiceForm extends React.Component {
 
                     </div>
                 </div>
+
                 <div className="totals__container mt-5 botones-resp no-pad">
                     <div className="container-fluid no-pad">
                         <div className="row" style={{margin: "0"}}>

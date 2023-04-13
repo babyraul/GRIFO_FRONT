@@ -1121,7 +1121,6 @@ class ReporteVentasFpay extends Component {
 
     async anularVentaFpay(data) {
         try {
-            console.log({data})
             let isOK = await swal({
                 title: 'Cuidado...! ',
                 text: `Desea anular la operación, ID:` + data.IdRegistroVentasFpay,

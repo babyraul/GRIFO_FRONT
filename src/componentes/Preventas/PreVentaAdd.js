@@ -151,6 +151,7 @@ class PreVentaAdd extends React.Component {
         this.addDet = this.addDet.bind(this);
         this.onBlurCantidad = this.onBlurCantidad.bind(this)
         this.onBlurPrecioVenta = this.onBlurPrecioVenta.bind(this)
+
     }
 
     async componentDidMount() {
@@ -165,11 +166,12 @@ class PreVentaAdd extends React.Component {
         await this.getConfigVendeConListaPrecios();
         await this.fetchConfigAlias();
         await this.checkConfSearchProds();
+
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreVenta())
         this.getProductos();
-    };
+    }
 
     async checkConfSearchProds() {
         this.setState({load: true})
@@ -1711,7 +1713,7 @@ class PreVentaAdd extends React.Component {
                                     type="submit"
                                     onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
                                 >
-                                    Generar
+                                        Generar
                                     {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
                                 </button>
                             )}

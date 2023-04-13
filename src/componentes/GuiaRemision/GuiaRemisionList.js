@@ -58,6 +58,7 @@ class Empresas extends React.Component {
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
         this.sendGuiaSunat = this.sendGuiaSunat.bind(this)
         this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
+        this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
     }
 
     componentDidMount() {
@@ -731,7 +732,6 @@ class Empresas extends React.Component {
 
     async sendGuiaSunatVerifica(guia) {
         const {SunatTicket,SerieNumeroComprobante} = guia
-        console.log({guia})
         this.setState({isLoading: true})
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
         const serieCorrelativo = arraySerieCorrelativo[0] + "-" + parseInt(arraySerieCorrelativo[1])
@@ -742,6 +742,11 @@ class Empresas extends React.Component {
         } else
             notificarError("Hubo un error al verificar la guia, , asegurese que el envio es correcto")
         this.setState({isLoading: false})
+    }
+
+    async sandDarBajaGuia(guia) {
+        const {IdGuiaRemision} = guia
+
     }
 
     render() {
