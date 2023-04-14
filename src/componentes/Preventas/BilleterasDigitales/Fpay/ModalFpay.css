@@ -584,6 +584,15 @@
 .borde-15{
     border-radius: 15px;
 }
+.primera-btn {
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+  }
+  
+  .tercera-btn {
+    border-top-right-radius: 15px;
+    border-bottom-right-radius: 15px;
+  }
 /*Vender fin*/
 
 /*Almacenes */
