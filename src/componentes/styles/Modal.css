@@ -60,6 +60,7 @@
   background-color: white;
 
   --topbar-height: 3.5rem;
+  border-radius: 15px 15px 15px 15px;
 }
 .Modal > .contenedor > .header {
   display: flex;
@@ -68,6 +69,7 @@
   padding: 0.5rem 1rem;
   align-items: center;
   height: var(--topbar-height);
+  border-radius: 15px 15px 0 0;
 }
 .Modal > .contenedor > .body {
   overflow-y: auto;
@@ -84,8 +86,20 @@
   padding: 0.5rem;
 }
 
-@media (max-width:768px) { 
+@media (min-width:320px) { 
   .Modal > .contenedor {
-    /* width: 95%; */
+    width: 95%; 
+  }
+}
+
+@media (min-width:768px) { 
+  .Modal > .contenedor {
+    width:40%; 
+  }
+}
+
+@media (min-width:1024px) { 
+  .Modal > .contenedor {
+    width:40%; 
   }
 }

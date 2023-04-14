@@ -76,13 +76,13 @@ class AperturarTurnosMovcaja extends React.Component {
                                     idTurno={this.state.IdTurno}
                                     idCaja={this.state.IdCaja}/>
         return (
-            <div>
+            <div style={{marginTop:"200px"}}>
                 <div className="preventa__container2">
-                    <div className="preventaaaa">
-                        <div className='alert alert-warning mt-5'>
-                            Caja cerrada. Por favor ingrese un monto de apertura y una observación (opcional).
+                    <div className="container">
+                        <div className='mt-5 instruccion-caja' style={{textAlign: 'justify'}}>
+                        Antes de usar la caja, por favor ingrese la cantidad exacta de dinero que hay en ella. Esto será utilizado como fondo inicial de apertura. También puede añadir una observación opcional. La caja permanecerá cerrada hasta que realice esta acción. ¡Gracias!
                         </div>
-                        <BotonLetrasVerdeOscuro className="d-flex justify-content-center mt-2 aperturar-caja  m-auto"
+                        <BotonLetrasVerdeOscuro className="mt-5 d-flex justify-content-center mt-2 aperturar-caja ml-auto mr-auto"
                                                 onClick={this.handleClickNuevo}>Aperturar Caja</BotonLetrasVerdeOscuro>
                     </div>
                 </div>

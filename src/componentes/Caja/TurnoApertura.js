@@ -14,7 +14,7 @@ export default class TurnoApertura extends React.Component {
             IdCaja: 0,
             GuardarEnAperturarCaja: false,
             ObservacionApertura: '',
-            // MontoInicial: 0,
+            MontoInicial: 0,
             Observacion: '',
             isLoading: false
         }
@@ -104,16 +104,20 @@ export default class TurnoApertura extends React.Component {
                         <div className="mt-3">
                             <b className="ml-2 mt-4 mr-2">Monto Apertura: </b>
                             <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
-                                <input
-                                    name="MontoInicial"
-                                    className="input_sin_linea mt-2"
-                                    type="number" step="any" min="0"
-                                    value={this.state.MontoInicial}
-                                    onFocus={(e) => e.target.select()}
-                                    onChange={this.handleChange}
-                                    onBlur={this.montoAperturaVacio}
-                                    placeholder="S/."
-                                />
+                                <div className="row add-pad">
+                                    <div className="mt-3 ml-2">
+                                        S/.
+                                    </div>
+                                    <input
+                                        name="MontoInicial"
+                                        className="input_sin_linea mt-2 ml-1"
+                                        type="number" step="any" min="0"
+                                        value={this.state.MontoInicial}
+                                        onFocus={(e) => e.target.select()}
+                                        onChange={this.handleChange}
+                                        onBlur={this.montoAperturaVacio}
+                                    />
+                                </div>
                             </div>
                         </div>
 
@@ -131,7 +135,7 @@ export default class TurnoApertura extends React.Component {
                         </div>
                         <div align="center" className="mb-2">
                             <BotonAperturarCaja title="Aperturar Caja"
-                                            className="mt-3 mb-3"
+                                            className="mt-3 mb-3 boton-aperturar"
                                             type="button"
                                             onClick={this.AperturarTurno}/>
                         </div>

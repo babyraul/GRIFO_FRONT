@@ -556,6 +556,13 @@
 
 .aperturar-caja{
     border-radius: 15px;
+    width: 40%;
+    padding: 15px;
+}
+.instruccion-caja{
+    background-color: #01A59C;
+    color: white;
+    padding: 20px;
 }
 .modal-aperturar-caja{
     width: 90%;
@@ -574,9 +581,15 @@
     padding: 5px;
     border: gray;
     border-radius: 15px;
-    margin-bottom: 25px !important;
+    /* margin-bottom: 25px !important; */
     background-color: #ffffff;
     box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
+}
+.boton-aperturar{
+    padding: 15px;
+    width: 70%;
+    font-size: 20px;
+    font-weight: 600;
 }
 /*cerrar caja fin*/
 
@@ -606,6 +619,11 @@
     padding-bottom: 2.5px;
     border-radius: 15px;
 }  
+.switch-comprobante{
+    position: absolute;
+    top: 11%;
+    left: 2%;
+}
 /*Vender fin*/
 
 /*Almacenes */
@@ -808,11 +826,17 @@
             justify-content: center;
             align-items: center;
         }
+        .aperturar-caja{
+            width: 80%;
+        }
         /*seccion caja generar pago*/
 
      }
     @media (min-width:480px)  { 
-    /* smartphones, Android phones, landscape iPhone */ 
+    /* smartphones, Android phones, landscape iPhone */
+    .aperturar-caja{
+        width: 40%;
+    } 
     }
     @media (min-width:600px)  { 
     /* portrait tablets, portrait iPad, e-readers (Nook/Kindle), landscape 800x480 phones (Android) */ 
@@ -843,6 +867,9 @@
             .pagos__methods .btn {
                 height: 56px;
                 width: 65px;
+            }
+            .aperturar-caja{
+                width: 40%;
             }
     }
     @media (min-width:1024px) { 

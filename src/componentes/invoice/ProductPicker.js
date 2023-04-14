@@ -95,7 +95,7 @@ export default class ProductPicker extends React.Component {
         return (
             <>
                 <div className="PreVBuscarProducto row input-producto">
-                    <div className="w-100 col-12 mt-1 mb-1 botones-desk pad-15 d-flex justify-content-end">
+                    <div className="w-100 col-12 mt-1 mb-1 botones-desk pad-15 d-flex justify-content-end switch-comprobante">
                         {
                             this.props.showSwitchStock && (
                                 <>

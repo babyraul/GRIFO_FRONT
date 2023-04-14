@@ -277,7 +277,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
         return (
             <>
-                <div className="encabezado col-12 col-sm-6 no-pad">
+                <div className="encabezado col-12 col-sm-6 no-pad" style={{position:"relative"}}>
 
                     <DocTypeSelector
                         hideDocKeys={this.props.hideDocKeys}
@@ -296,7 +296,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
                     <div className="preventa__cliente mt-1 mb-1" style={{display: "block"}}>
                         <div className="row contenedor-muestra-clientes">
-                            <div className="col-12 col-md-8 mb-1">
+                            <div className="col-12 col-md-8 mb-1" style={{zIndex: "99"}}>
                                 <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
                                     this.setState((state, props) => {
                                         return {
@@ -315,7 +315,7 @@ export default class PreInvoiceSubForm extends React.Component {
                             <div className="preventa__cliente2 botones-resp">
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                             </div>
-                            <div className="col-12 col-md-3">
+                            <div className="col-12 col-md-3" style={{zIndex:"99"}}>
                                 <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
                                     this.setState((state, props) => {
                                         return {
@@ -327,30 +327,6 @@ export default class PreInvoiceSubForm extends React.Component {
                                     }, this.onChange)
                                 }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias - Placa"} />
                             </div>
-                            <div className="col-12 col-md-1 mt-1 botones-desk no-pad">
-                        {
-                            this.props.showSwitchStock && (
-                                <>
-                                    <label className="checkbox-togglePreventa-2 no-pad" title="Stock con Comprobante">
-                                        <div className="togglePreventa">
-                                            <input
-                                                type="checkbox"
-                                                name="filtroTipoStock"
-                                                className="toggle-state"
-                                                onChange={this.onChangeOtherStock}
-                                                checked={this.state.isStockGood}
-                                                disabled={this.state.isLoading}
-                                            />
-                                            <div className="togglePreventa-inner">
-                                                <div className="indicator" />
-                                            </div>
-                                            <div className="active-bg" />
-                                        </div>
-                                    </label>
-                                </>
-                            )
-                        }
-                    </div>
                         </div>  
                     </div>
 
@@ -365,9 +341,9 @@ export default class PreInvoiceSubForm extends React.Component {
 
                 <div className="preventa__container_data col-12 col-sm-6 no-pad">
 
-                    <div className="preventa__cliente2 botones-desk">
+                    {/* <div className="preventa__cliente2 botones-desk">
                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
-                    </div>
+                    </div> */}
 
                     <DetallesProductoPreventa
                         defaultBgInProductDetail={this.props.defaultBgInProductDetail}
