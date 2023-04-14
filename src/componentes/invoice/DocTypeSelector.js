@@ -73,18 +73,18 @@ export default class DocTypeSelector extends React.Component {
                             className={
                                 (String(value) === String(d.key))
                                     ? (index === 0)
-                                        ? "preventa__tipo--comprobante--item--active2 primera-btn"
+                                        ? "preventa__tipo--comprobante--item--active2 primer-btn"
                                         : (index === 1)
-                                            ? "preventa__tipo--comprobante--item--active2 segunda-btn"
+                                            ? "preventa__tipo--comprobante--item--active2 segundo-btn"
                                             : (index === 2)
-                                                ? "preventa__tipo--comprobante--item--active2 tercera-btn"
+                                                ? "preventa__tipo--comprobante--item--active2 tercer-btn"
                                                 : "preventa__tipo--comprobante--item2"
                                     : (index === 0)
-                                        ? "preventa__tipo--comprobante--item2 primera-btn"
+                                        ? "preventa__tipo--comprobante--item2 primer-btn"
                                         : (index === 1)
-                                            ? "preventa__tipo--comprobante--item2 segunda-btn"
+                                            ? "preventa__tipo--comprobante--item2 segundo-btn"
                                             : (index === 2)
-                                                ? "preventa__tipo--comprobante--item2 tercera-btn"
+                                                ? "preventa__tipo--comprobante--item2 tercer-btn"
                                                 : "preventa__tipo--comprobante--item2"
                             }
                             value={d.key}

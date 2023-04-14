@@ -584,12 +584,12 @@
 .borde-15{
     border-radius: 15px;
 }
-.primera-btn {
+.primer-btn {
     border-top-left-radius: 15px;
     border-bottom-left-radius: 15px;
   }
   
-  .tercera-btn {
+.tercer-btn {
     border-top-right-radius: 15px;
     border-bottom-right-radius: 15px;
   }
