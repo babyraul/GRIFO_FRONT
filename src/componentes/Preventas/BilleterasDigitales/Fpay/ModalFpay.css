@@ -593,6 +593,19 @@
     border-top-right-radius: 15px;
     border-bottom-right-radius: 15px;
   }
+.contenedor-muestra-clientes{
+    position: relative;
+}
+.muestra-clientes{
+    position: absolute;
+    left: 30%;
+    top: 20%;
+}
+.botones-agregar-buscar{
+    padding-top: 2.5px;
+    padding-bottom: 2.5px;
+    border-radius: 15px;
+}  
 /*Vender fin*/
 
 /*Almacenes */
@@ -818,10 +831,21 @@
     }
 
     }
-    @media (min-width:801px)  { 
-    /* tablet, landscape iPad, lo-res laptops ands desktops */  
+    @media (min-width:900px) {
+        /* tablet, landscape iPad, lo-res laptops ands desktops */
+            .botones-desk {
+                display: flex !important;
+            }
+    
+            .botones-resp {
+                display: none !important;
+            }
+            .pagos__methods .btn {
+                height: 56px;
+                width: 65px;
+            }
     }
-    @media (min-width:1025px) { 
+    @media (min-width:1024px) { 
     /* big landscape tablets, laptops, and desktops */
         .navbar_titulo{
         font-size: 14px;

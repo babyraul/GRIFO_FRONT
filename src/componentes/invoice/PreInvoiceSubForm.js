@@ -295,7 +295,7 @@ export default class PreInvoiceSubForm extends React.Component {
                                      }}/>
 
                     <div className="preventa__cliente mt-1 mb-1" style={{display: "block"}}>
-                        <div className="row">
+                        <div className="row contenedor-muestra-clientes">
                             <div className="col-12 col-md-8 mb-1">
                                 <ClientPicker defaultClient={payload.NroTipoDocumento} onSelectClient={c => {
                                     this.setState((state, props) => {
@@ -309,10 +309,13 @@ export default class PreInvoiceSubForm extends React.Component {
                                     }, this.onChange)
                                 }} />
                             </div>
+                            <div className="preventa__cliente2 botones-desk muestra-clientes">
+                                {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
+                            </div>
                             <div className="preventa__cliente2 botones-resp">
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                             </div>
-                            <div className="col-12 col-md-4 mt-4">
+                            <div className="col-12 col-md-3">
                                 <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
                                     this.setState((state, props) => {
                                         return {
@@ -324,6 +327,30 @@ export default class PreInvoiceSubForm extends React.Component {
                                     }, this.onChange)
                                 }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias - Placa"} />
                             </div>
+                            <div className="col-12 col-md-1 mt-1 botones-desk no-pad">
+                        {
+                            this.props.showSwitchStock && (
+                                <>
+                                    <label className="checkbox-togglePreventa-2 no-pad" title="Stock con Comprobante">
+                                        <div className="togglePreventa">
+                                            <input
+                                                type="checkbox"
+                                                name="filtroTipoStock"
+                                                className="toggle-state"
+                                                onChange={this.onChangeOtherStock}
+                                                checked={this.state.isStockGood}
+                                                disabled={this.state.isLoading}
+                                            />
+                                            <div className="togglePreventa-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
+                                        </div>
+                                    </label>
+                                </>
+                            )
+                        }
+                    </div>
                         </div>  
                     </div>
 
