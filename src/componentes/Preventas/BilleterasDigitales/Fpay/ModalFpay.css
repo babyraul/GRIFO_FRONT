@@ -641,8 +641,16 @@
 }
 /*Empresas fin*/
 
-
-
+/* Cambiar el color de fondo y el ancho de la barra de desplazamiento */
+::-webkit-scrollbar {
+    background-color: #f2f2f2;
+    width: 8px;
+  }
+  
+  /* Cambiar el color del pulgar de la barra de desplazamiento */
+  ::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+  }
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
