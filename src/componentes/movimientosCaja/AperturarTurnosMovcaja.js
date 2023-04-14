@@ -79,8 +79,11 @@ class AperturarTurnosMovcaja extends React.Component {
             <div>
                 <div className="preventa__container2">
                     <div className="preventaaaa">
-                        <BotonLetrasVerdeOscuro className="mt-2"
-                                                onClick={this.handleClickNuevo}>Aperturar</BotonLetrasVerdeOscuro>
+                        <div className='alert alert-warning mt-5'>
+                            Caja cerrada. Por favor ingrese un monto de apertura y una observación (opcional).
+                        </div>
+                        <BotonLetrasVerdeOscuro className="d-flex justify-content-center mt-2 aperturar-caja  m-auto"
+                                                onClick={this.handleClickNuevo}>Aperturar Caja</BotonLetrasVerdeOscuro>
                     </div>
                 </div>
                 <Modal

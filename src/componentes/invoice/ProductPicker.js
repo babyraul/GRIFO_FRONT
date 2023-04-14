@@ -101,8 +101,7 @@ export default class ProductPicker extends React.Component {
                             type="text"
                             placeholder="Buscar Producto"
                             className=" mr-2 w-100
-                            DocClientePreventa
-                            "
+                            DocClientePreventa borde-15"
                             value={this.state.search}
                             onChange={this.onChangeSearch}
                         />

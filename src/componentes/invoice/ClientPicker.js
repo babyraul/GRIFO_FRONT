@@ -100,7 +100,7 @@ export default class ClientPicker extends React.Component {
                     </div>
                     <div className="col-12 col-md-6 no-pad mt-4">
                     <input
-                        className="DocClientePreventa mr-2"
+                        className="DocClientePreventa mr-2 borde-15"
                         style={{ width: "100%" }}
                         onChange={this.onSearchChange}
                         type="text"

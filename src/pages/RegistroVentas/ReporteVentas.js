@@ -7,7 +7,7 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import {BotonCancelar} from "../../componentes/Plantillas/Botones";
+// import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
 import {decimalAdjust, ESTADO_CE} from "../../Global";
 
@@ -286,20 +286,20 @@ class ReporteVentas extends Component {
 
             , 80, 10);
 
-        Inicio == Fin ? doc.text(`PERIODO: ${Inicio}`
+        Inicio === Fin ? doc.text(`PERIODO: ${Inicio}`
 
             , 40, 20) : doc.text(`PERIODO: ${Inicio} - ${Fin}`
 
             , 40, 20);
         // console.log(this.state.ReporteVentasClienteRango[0].RazonSocial)
         // //
-        this.state.TipoReporte == "Cliente" && this.state.IdCliente != null && this.state.ReporteVentasClienteRango.length > 0 ? doc.text(`CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`
+        this.state.TipoReporte === "Cliente" && this.state.IdCliente != null && this.state.ReporteVentasClienteRango.length > 0 ? doc.text(`CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`
 
             , 130, 20) : doc.text(``
 
             , 130, 20)
 
-        this.state.TipoReporte == "Modalidad" ? this.state.Credito == true ? doc.text(`MODALIDAD DE PAGO: CRÉDITO`
+        this.state.TipoReporte === "Modalidad" ? this.state.Credito === true ? doc.text(`MODALIDAD DE PAGO: CRÉDITO`
 
             , 130, 20) : doc.text(`MODALIDAD DE PAGO: CONTADO`
 
@@ -308,7 +308,7 @@ class ReporteVentas extends Component {
             , 130, 20)
         // console.log(this.state.ReporteVentasSucursal[0])
         // //
-        this.state.TipoReporte == "Sucursal" && this.state.IdSucursal != null ? doc.text(`SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`
+        this.state.TipoReporte === "Sucursal" && this.state.IdSucursal != null ? doc.text(`SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`
 
             , 130, 20) : doc.text(``
 
@@ -482,7 +482,7 @@ class ReporteVentas extends Component {
                 header: "NUMERO", dataKey: "NumeroComprobanteModificado"
             }]
         });
-        let finalTable = doc.autoTable.previous.finalY;
+        // let finalTable = doc.autoTable.previous.finalY;
         console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
         doc.setFontSize(12);
         doc.setFontStyle("bold")

@@ -7,7 +7,7 @@ class PreProcesarValesModalDescuentos extends React.Component{
                 <div className="row form-group col-12">
                     {this.props.ItemDescuento.NombreProducto}
                 </div>    
-                {this.props.ItemDescuento.NombrePresentacion == "PRINCIPAL"? null :
+                {this.props.ItemDescuento.NombrePresentacion === "PRINCIPAL"? null :
                 <div className="row form-group col-12">
                     {this.props.ItemDescuento.NombrePresentacion}
                 </div>

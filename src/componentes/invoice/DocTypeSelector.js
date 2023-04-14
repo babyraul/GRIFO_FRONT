@@ -60,6 +60,13 @@ export default class DocTypeSelector extends React.Component {
                          }
                          value={d.key}
                          onClick={this.onSelect}
+                         style={
+                            d.key === "1"
+                                ? { borderTopLeftRadius: "15px" }
+                                : d.key === "3"
+                                    ? { borderTopRightRadius: "15px" }
+                                    : {}
+                        }
                      >
                          {d.name}
                      </button>

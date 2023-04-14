@@ -553,7 +553,38 @@
     font-size: 20px;
     background-color: #01A59C;
 }
+
+.aperturar-caja{
+    border-radius: 15px;
+}
+.modal-aperturar-caja{
+    width: 90%;
+    margin: auto;
+}
+.aperturar-caja-text::before{
+    content: "Aperturar";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .aperturar-caja-text::before{
+    color: #01A59C;
+}
+
+.seccion-sucursal-modal{
+    padding: 5px;
+    border: gray;
+    border-radius: 15px;
+    margin-bottom: 25px !important;
+    background-color: #ffffff;
+    box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
+}
 /*cerrar caja fin*/
+
+/*Vender*/
+.borde-15{
+    border-radius: 15px;
+}
+/*Vender fin*/
 
 /*Almacenes */
 
@@ -569,6 +600,8 @@
     color: #01A59C;
 }
 /*Empresas fin*/
+
+
 
 /* Reporte Ventas de Fpay vista responsive*/
 

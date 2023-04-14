@@ -131,7 +131,7 @@ export default class MovimientosCaja extends React.Component {
                                     title="Cerrar Caja"/>
                             <div>
                                 {!this.state.mostrarTipoMovimiento && (
-                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Registrar Movimiento</button>
+                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Seleccione el Tipo de Movimiento</button>
                                 )}
                                 {this.state.mostrarTipoMovimiento && (
                                     <div className="preventa__tipo--comprobante">

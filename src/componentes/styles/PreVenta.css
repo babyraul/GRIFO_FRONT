@@ -384,6 +384,7 @@
     border-left: 0px;
     border-right: 0px;
     outline: none;
+    border-radius: 15px;
 }
 
 .inputAlias:focus {
