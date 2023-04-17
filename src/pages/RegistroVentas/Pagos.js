@@ -30,6 +30,7 @@ import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal
 import {ModalFpay} from "../../componentes/Preventas/BilleterasDigitales/Fpay/ModalFpay";
 import {ACTION, ENTITY} from "contatrib-utils";
 import ModalFpay2 from "../../componentes/ModalFpay2";
+import {notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 
 class Pagos extends Component {
 
@@ -170,6 +171,7 @@ class Pagos extends Component {
                 IdCaja: data.Turno ? data.Turno[0][0].IdCaja : null,
             });
             if (this.state.IdTurno === null) {
+                notificarMsg("La caja se encuentra cerrada, se debe aperturar", "warning")
                 this.props.history.push(`/gestionpreventas`);
             }
         } catch (error) {
