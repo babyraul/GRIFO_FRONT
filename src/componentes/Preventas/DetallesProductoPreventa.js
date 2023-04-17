@@ -26,12 +26,12 @@ export default class DetallesProductoPreventa extends React.Component {
         let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
 
         return (
-            <div id="tableDetProdPreventa" className="preventa__carrito">
+            <div id="tableDetProdPreventa" className="preventa__carrito mt-2">
                 <table className="table table-hover" style={{overflow: "hidden"}}>
                     <thead>
                     <tr>
 
-                        <th className="tdDetallePreventa" style={{fontSize: '18px'}}>
+                        <th className="tdDetallePreventa" style={{fontSize: '18px',borderRadius: '15px 15px 0 0'}}>
                             <div className='inputDet'>CANTIDAD&nbsp;</div>
                             <div className='inputDet'>/ PRECIO</div>
                             <div className='inputDet'>/ TOTAL</div>

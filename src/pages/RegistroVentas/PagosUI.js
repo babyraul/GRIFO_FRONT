@@ -286,7 +286,7 @@ const PagosUI = props => {
                                                     autoFocus
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={Mastercard}
@@ -299,7 +299,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={Visa}
@@ -312,6 +312,10 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
                                             <div className="pagos__methods">
                                                 <input
                                                     type="image"
@@ -325,7 +329,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={OtrosPagos}
@@ -338,11 +342,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods  ml-2">
                                                 <input
                                                     type="image"
                                                     src={Credito}
@@ -355,6 +355,10 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">                                       
                                             <div className="pagos__methods">
                                                 <input
                                                     type="image"
@@ -368,7 +372,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={Fpay}

@@ -31,6 +31,7 @@ const DetallePagoUI = props => {
                                 type="image"
                                 src={EfectivoImg}
                                 className="btn btn-outline-success item__detalle__pago--img"
+                                alt="Tipo pago Efectivo"
                             />
                         )}
                         {props.IdTipoPago === MASTER && (
@@ -38,6 +39,7 @@ const DetallePagoUI = props => {
                                 type="image"
                                 src={Mastercard}
                                 className="btn btn-outline-danger item__detalle__pago--img"
+                                alt="Tipo pago Master Card"
                             />
                         )}
                         {props.IdTipoPago === VISA && (
@@ -45,6 +47,7 @@ const DetallePagoUI = props => {
                                 type="image"
                                 src={Visa}
                                 className="btn btn-outline-primary item__detalle__pago--img"
+                                alt="Tipo pago Visa"
                             />
                         )}
                         {props.IdTipoPago === AMERICAN && (
@@ -52,6 +55,7 @@ const DetallePagoUI = props => {
                                 type="image"
                                 src={American}
                                 className="btn btn-outline-info item__detalle__pago--img"
+                                alt="Tipo pago American"
                             />
                         )}
                         {props.IdTipoPago === OTROS && (
@@ -59,6 +63,7 @@ const DetallePagoUI = props => {
                                 type="image"
                                 src={OtrosPagos}
                                 className="btn btn-outline-warning item__detalle__pago--img"
+                                alt="Tipo pago Otros"
                             />
                         )}
                         {props.IdTipoPago === PAGO_CREDITO && (
@@ -67,6 +72,7 @@ const DetallePagoUI = props => {
                                     type="image"
                                     src={Credito}
                                     className="btn btn-outline-danger item__detalle__pago--img"
+                                    alt="Tipo pago Crédito"
                                 />
                             </div>
                         )}
@@ -76,6 +82,7 @@ const DetallePagoUI = props => {
                                     type="image"
                                     src={Fpay}
                                     className="btn btn-outline-danger item__detalle__pago--img"
+                                    alt="Tipo pago FPay"
                                 />
                             </div>
                         )}
@@ -138,6 +145,7 @@ const DetallePagoUI = props => {
                                 style={{margin: "1.5rem 20px 0 0"}}
                                 src={EfectivoImg}
                                 className="btn btn-outline-success item__detalle__pago--img"
+                                alt="Tipo pago Efecto"
                             />
                         )}
                         {props.IdTipoPago === MASTER && (
@@ -146,6 +154,7 @@ const DetallePagoUI = props => {
                                 style={{margin: "1.5rem 20px 0 0"}}
                                 src={Mastercard}
                                 className="btn btn-outline-danger item__detalle__pago--img"
+                                alt="Tipo pago Master Card"
                             />
                         )}
                         {props.IdTipoPago === VISA && (
@@ -154,6 +163,7 @@ const DetallePagoUI = props => {
                                 style={{margin: "1.5rem 20px 0 0"}}
                                 src={Visa}
                                 className="btn btn-outline-primary item__detalle__pago--img"
+                                alt="Tipo pago Visa"
                             />
                         )}
                         {props.IdTipoPago === AMERICAN && (
@@ -162,6 +172,7 @@ const DetallePagoUI = props => {
                                 style={{margin: "1.5rem 20px 0 0"}}
                                 src={American}
                                 className="btn btn-outline-info item__detalle__pago--img"
+                                alt="Tipo pago American"
                             />
                         )}
                         {props.IdTipoPago === OTROS && (
@@ -170,6 +181,7 @@ const DetallePagoUI = props => {
                                 style={{margin: "1.5rem 20px 0 0"}}
                                 src={OtrosPagos}
                                 className="btn btn-outline-warning item__detalle__pago--img"
+                                alt="Tipo pago Otros"
                             />
                         )}
                         {props.IdTipoPago === PAGO_CREDITO && (
@@ -179,6 +191,7 @@ const DetallePagoUI = props => {
                                     style={{margin: "1.5rem 20px 0 0"}}
                                     src={Credito}
                                     className="btn btn-outline-danger item__detalle__pago--img"
+                                    alt="Tipo pago Crédito"
                                 />
                             </div>
                         )}
@@ -189,6 +202,7 @@ const DetallePagoUI = props => {
                                     style={{margin: "1.5rem 20px 0 0"}}
                                     src={Fpay}
                                     className="btn btn-outline-danger item__detalle__pago--img"
+                                    alt="Tipo pago FPay"
                                 />
                             </div>
                         )}

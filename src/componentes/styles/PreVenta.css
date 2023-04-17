@@ -54,7 +54,7 @@
     margin-top: 25px;
     margin-left: 5%;
     margin-bottom: 20px;
-    font-size: 25px;
+    font-size: 16px;
 }
 
 .preventa__container .preventa__cliente--contenido {
@@ -294,7 +294,7 @@
 .preventa__container .PreVBuscarProducto {
     display: flex;
     justify-content: space-around;
-    padding-bottom: 5%;
+    /* padding-bottom: 5%; */
 }
 
 .preventa__container .trDetallePreventa {
@@ -376,6 +376,19 @@
     border-bottom: 2px solid #464646;
 }
 
+.DocProductoPreventa {
+    padding: 10px 4px 10px 12px;
+    width: 120px;
+    border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    outline: none;
+}
+
+.DocProductoPreventa:focus {
+    border-bottom: 2px solid #464646;
+}
+
 .inputAlias {
     padding: 4px 4px 4px 12px;
     width: 100%;
@@ -384,6 +397,7 @@
     border-left: 0px;
     border-right: 0px;
     outline: none;
+    border-radius: 15px;
 }
 
 .inputAlias:focus {
@@ -656,5 +670,72 @@
 }
 
 .checkbox-togglePreventa .toggle-state:checked:enabled ~ .active-bg {
+    background: #01A59C
+}
+
+.checkbox-togglePreventa-2 {
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+    padding: 4px;
+}
+
+.checkbox-togglePreventa-2 .togglePreventa {
+    isolation: isolate;
+    position: relative;
+    height: 16px;
+    width: 34px;
+    border-radius: 15px;
+    background: #b7b7b7;
+    overflow: hidden;
+}
+
+.checkbox-togglePreventa-2 .togglePreventa-inner {
+    z-index: 2;
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    height: 14px;
+    width: 32px;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.checkbox-togglePreventa-2 input:disabled ~ .togglePreventa-inner {
+    background: #eaeaea;
+}
+
+.checkbox-togglePreventa-2 .active-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 200%;
+    transform: translate3d(-100%, 0, 0);
+    transition: transform 0.05s linear 0.17s;
+}
+
+.checkbox-togglePreventa-2 .toggle-state {
+    display: none;
+}
+
+.checkbox-togglePreventa-2 .indicator {
+    height: 100%;
+    width: 200%;
+    background: white;
+    border-radius: 13px;
+    transform: translate3d(-75%, 0, 0);
+    transition: transform 0.2s cubic-bezier(0.85, 0.05, 0.18, 1.35);
+}
+
+.checkbox-togglePreventa-2 .toggle-state:checked ~ .active-bg {
+    transform: translate3d(-50%, 0, 0);
+}
+
+.checkbox-togglePreventa-2 .toggle-state:checked ~ .togglePreventa-inner .indicator {
+    transform: translate3d(25%, 0, 0);
+}
+
+.checkbox-togglePreventa-2 .toggle-state:checked:enabled ~ .active-bg {
     background: #01A59C
 }

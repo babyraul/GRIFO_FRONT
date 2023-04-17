@@ -553,7 +553,78 @@
     font-size: 20px;
     background-color: #01A59C;
 }
+
+.aperturar-caja{
+    border-radius: 15px;
+    width: 40%;
+    padding: 15px;
+}
+.instruccion-caja{
+    background-color: #01A59C;
+    color: white;
+    padding: 20px;
+}
+.modal-aperturar-caja{
+    width: 90%;
+    margin: auto;
+}
+.aperturar-caja-text::before{
+    content: "Aperturar";
+    width: 50px;
+    color: white;
+}
+.btn-generar-letra-normal:hover .aperturar-caja-text::before{
+    color: #01A59C;
+}
+
+.seccion-sucursal-modal{
+    padding: 5px;
+    border: gray;
+    border-radius: 15px;
+    /* margin-bottom: 25px !important; */
+    background-color: #ffffff;
+    box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
+}
+.boton-aperturar{
+    padding: 15px;
+    width: 70%;
+    font-size: 20px;
+    font-weight: 600;
+}
 /*cerrar caja fin*/
+
+/*Vender*/
+.borde-15{
+    border-radius: 15px;
+}
+.primer-btn {
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+  }
+  
+.tercer-btn {
+    border-top-right-radius: 15px;
+    border-bottom-right-radius: 15px;
+  }
+.contenedor-muestra-clientes{
+    position: relative;
+}
+.muestra-clientes{
+    position: absolute;
+    left: 30%;
+    top: 20%;
+}
+.botones-agregar-buscar{
+    padding-top: 2.5px;
+    padding-bottom: 2.5px;
+    border-radius: 15px;
+}  
+.switch-comprobante{
+    position: absolute;
+    top: 11%;
+    left: 2%;
+}
+/*Vender fin*/
 
 /*Almacenes */
 
@@ -570,6 +641,16 @@
 }
 /*Empresas fin*/
 
+/* Cambiar el color de fondo y el ancho de la barra de desplazamiento */
+::-webkit-scrollbar {
+    background-color: #f2f2f2;
+    width: 8px;
+  }
+  
+  /* Cambiar el color del pulgar de la barra de desplazamiento */
+  ::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+  }
 /* Reporte Ventas de Fpay vista responsive*/
 
 @media (min-width:320px)  { 
@@ -753,11 +834,17 @@
             justify-content: center;
             align-items: center;
         }
+        .aperturar-caja{
+            width: 80%;
+        }
         /*seccion caja generar pago*/
 
      }
     @media (min-width:480px)  { 
-    /* smartphones, Android phones, landscape iPhone */ 
+    /* smartphones, Android phones, landscape iPhone */
+    .aperturar-caja{
+        width: 40%;
+    } 
     }
     @media (min-width:600px)  { 
     /* portrait tablets, portrait iPad, e-readers (Nook/Kindle), landscape 800x480 phones (Android) */ 
@@ -776,10 +863,24 @@
     }
 
     }
-    @media (min-width:801px)  { 
-    /* tablet, landscape iPad, lo-res laptops ands desktops */  
+    @media (min-width:900px) {
+        /* tablet, landscape iPad, lo-res laptops ands desktops */
+            .botones-desk {
+                display: flex !important;
+            }
+    
+            .botones-resp {
+                display: none !important;
+            }
+            .pagos__methods .btn {
+                height: 56px;
+                width: 65px;
+            }
+            .aperturar-caja{
+                width: 40%;
+            }
     }
-    @media (min-width:1025px) { 
+    @media (min-width:1024px) { 
     /* big landscape tablets, laptops, and desktops */
         .navbar_titulo{
         font-size: 14px;
