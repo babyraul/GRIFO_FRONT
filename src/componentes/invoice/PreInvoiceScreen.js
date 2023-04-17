@@ -5,6 +5,7 @@ import PreInvoiceForm from "./PreInvoiceForm";
 import _ from "lodash";
 import {safe} from "../../helpers/utils";
 import Modal from "../Modal";
+import moment from "moment"
 
 export default class PreInvoiceScreen extends React.Component {
     constructor(props) {
@@ -57,8 +58,9 @@ export default class PreInvoiceScreen extends React.Component {
             return
         }
         const turno = turnoInfo.Turno[0][0]
-        const fechaInicio = new Date(turno.FechaInicio).toISOString().slice(0, 10)
-        const now = new Date().toISOString().slice(0, 10);
+        const fechaInicio = moment(turno.FechaInicio).format("YYYY-MM-DD")
+        const now =  moment().format("YYYY-MM-DD")
+        console.log({fechaInicio,now})
         this.setState({modalApertura: fechaInicio == now ? false : true})
         this.setState({puedeVender: fechaInicio == now ? true : false})
     }
