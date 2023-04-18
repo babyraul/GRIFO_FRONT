@@ -5,7 +5,7 @@ import Modal from "../Modal";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import TurnoCierre from "./TurnoCierre";
 import _ from 'lodash';
-
+import {registroMovCajaPDF} from "./printDataCaja";
 export default class MovimientosCaja extends React.Component {
 
     constructor(props) {
@@ -29,7 +29,7 @@ export default class MovimientosCaja extends React.Component {
 
     async componentDidMount() {
         this.setState({isLoading: true})
-        await this.obtenerMovimientos();
+        await this.obtenerMovimientos(this.state);
         this.setState({isLoading: false})
     }
 
@@ -48,6 +48,8 @@ export default class MovimientosCaja extends React.Component {
         this.setState({isLoading: true})
         await this.addMovimientoCaja()
         await this.obtenerMovimientos();
+        const data = {idTurno: this.props.idTurno, data: {...this.state}}
+        await registroMovCajaPDF(data);
         this.setState({isLoading: false})
     }
 
