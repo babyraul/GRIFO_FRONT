@@ -3,6 +3,8 @@ import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
 import moment from "moment";
+
+
 export const registroMovCajaPDF = async (data) =>{
     let infoPdf = await TraerInfoPDF(data.idTurno);
     const mmPageSize = [80, 3276];
@@ -78,7 +80,7 @@ export const registroMovCajaPDF = async (data) =>{
 
 
 
-    const TipoMovStyle = new Style(10, "normal", 1, 'center');
+    const TipoMovStyle = new Style(10, "normal", 1, 'left');
     const TipoMovSection = new Section(
         doc,
         3,
@@ -88,18 +90,44 @@ export const registroMovCajaPDF = async (data) =>{
         null,
         1
     );
-    TipoMovSection.write(`      TIPO DE MOVIMIENTO:      ${data.data.TipoMovimiento.toUpperCase()}        ` +`MONTO: S./ ${decimalAdjust('round', data.data.Monto , -2)}` , );
+    TipoMovSection.write(`TIPO DE MOVIMIENTO: ${data.data.TipoMovimiento.toUpperCase()}        ` +`MONTO: S./ ${decimalAdjust('round', data.data.Monto , -2)}` , );
     TipoMovSection.drawBorder(false, true)
 
-    // const totalEntregarStyle = new Style(8, "bold", 1);
-    // const totalEntregarSection = new Section(
-    //     doc,
-    //     usuarioSection.x,
-    //     TipoMovSection.endY + 2,
-    //     totalEntregarStyle,
-    //     usuarioSection.width
-    // );
-    // totalEntregarSection.write();
+
+    const ObservacionStyle = new Style(10, "normal", 1, 'left');
+    const ObservacionSection = new Section(
+        doc,
+        3,
+        TipoMovSection.endY + 2,
+        ObservacionStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    ObservacionSection.write(`OBSERVACION: ${data.data.Observacion? data.data.Observacion.toUpperCase() : 'No hay observaciones.'}`);
+
+    const LineaStyle = new Style(10, "normal", 1, 'left');
+    const LineaSection = new Section(
+        doc,
+        3,
+        ObservacionSection.endY + 4,
+        LineaStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    LineaSection.write(`________________` , );
+    const FirmaStyle = new Style(10, "normal", 1, 'left');
+    const FirmaSection = new Section(
+        doc,
+        3,
+        LineaSection.endY + 1,
+        FirmaStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    FirmaSection.write(`           firma` , );
     window.open(doc.output("bloburl"), "_blank");
 }
 
