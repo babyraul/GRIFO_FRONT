@@ -51,7 +51,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
                                 >
-                                    <td className="pt-3 pl-3" style={{padding: 0}}>
+                                    <td className="pt-3 pl-3">
                                         <div>
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>

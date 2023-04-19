@@ -19,7 +19,7 @@ import Fpay from "./images/fpy.jpeg";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import {BotonCancelar} from "../../componentes/Plantillas/Botones";
+import {BotonCancelar, BotonNuevaPreventa} from "../../componentes/Plantillas/Botones";
 
 function getDetallesPago(
     Pagos,
@@ -70,8 +70,8 @@ const PagosUI = props => {
                 <div className="row pagos">
                     <div className="preventa__container_data col-12 col-sm-6">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
-                            <BotonCancelar
-                                to="/pre-invoice/add"
+                            <BotonNuevaPreventa
+                                to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
                             />
@@ -687,10 +687,11 @@ const PagosUI = props => {
                         </p>
 
                         {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
-                            props.hasPayed ? <BotonCancelar
+                            props.hasPayed ? <BotonNuevaPreventa
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
+                                style={{height:"100%"}}
                             /> : <button
                                 className="pagos__boton"
                                 onClick={props.handlePagar}
@@ -715,6 +716,7 @@ const PagosUI = props => {
                                             props.printTicketVenta(props.Venta, props.DetallesVenta)
                                         }
                                         tabIndex="4"
+                                        style={{height:"100%", borderRadius:"15px"}}
                                     >
                                         Ticket <i className="fas fa-print" />
                                     </button>
@@ -722,6 +724,7 @@ const PagosUI = props => {
                                         onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                         className="boton__verdeOscuro--letras ml-1"
                                         tabIndex="5"
+                                        style={{height:"100%", borderRadius:"15px"}}
                                     >
                                         A4 <i className="fas fa-print" />
                                     </button>

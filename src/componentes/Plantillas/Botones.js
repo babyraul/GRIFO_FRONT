@@ -60,12 +60,14 @@ export const BotonCancelar = botonGenerator (
                                               "boton__pequeno--y",
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
-                                            );
+                                            );                                        
 export const BotonCancelar2 = botonGenerator (
                                               "boton__pequeno--y2",
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
                                             );
+export const BotonNuevaPreventa = botonGenerator("btn-generar",(<a className="nueva-preventa-text"/>));
+
 export const BotonCancelarLetras = botonGenerator (
                                                     "boton__amarillo--letras",
                                                     (<span>Cancelar</span>),
