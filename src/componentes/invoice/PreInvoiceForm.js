@@ -281,7 +281,7 @@ export default class PreInvoiceForm extends React.Component {
                                     <div className="totals__container--item-total col-6 pr-0 no-pad">
 
                                         <button
-                                            disabled={isLoading}
+                                            // disabled={isLoading}
                                             onClick={this.onAddPreInvoice}
                                             className="generar__boton btn btn-success boton-generar-resp letra-total"
                                         >

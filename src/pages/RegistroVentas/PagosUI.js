@@ -71,7 +71,7 @@ const PagosUI = props => {
                     <div className="preventa__container_data col-12 col-sm-6">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
                             <BotonCancelar
-                                to="/gestionpreventas"
+                                to="/pre-invoice/add"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
                             />
