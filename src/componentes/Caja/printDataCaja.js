@@ -4,6 +4,134 @@ import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
 import moment from "moment";
 
+
+export const registroMovCajaPDF = async (data) =>{
+    let infoPdf = await TraerInfoPDF(data.idTurno);
+    const mmPageSize = [80, 3276];
+
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+    var doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: ptPageSize
+    });
+
+    let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
+
+    const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+
+    const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
+    const logo = await logoP;
+    doc.addImage(logo, "JPEG", 9, 5, 60, 18);
+
+    const ComprobanteStyle = new Style(10, "bold", 1.3, 'center');
+    const ComprobanteSection = new Section(
+        doc,
+        3,
+        26,
+        ComprobanteStyle,
+        74,
+        null,
+        1
+    );
+    console.log({data})
+    ComprobanteSection.write(["MOVIMIENTO DE CAJA" , `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
+    ComprobanteSection.drawBorder(false, true);
+
+    /** Empresa Info**/
+
+    const EmpresaTittleStyle = new Style(9, "normal", 1);
+    const EmpresaTittleSection = new Section(
+        doc,
+        4,
+        ComprobanteSection.endY + 3.2,
+        EmpresaTittleStyle,
+        ComprobanteSection.width
+    );
+
+    EmpresaTittleSection.write(`${infoPdf[0][0][0].Ruc}`);
+    EmpresaTittleSection.write(`${infoPdf[0][0][0].RazonSocial}`.toUpperCase());
+
+    const EmpresaDataStyle = new Style(7, "normal", 1);
+    const EmpresaDataSection = new Section(
+        doc,
+        EmpresaTittleSection.x,
+        EmpresaTittleSection.endY + 3.2,
+        EmpresaDataStyle,
+        EmpresaTittleSection.width
+    );
+    EmpresaDataSection.write(`${infoPdf[0][0][0].Direccion}`.toUpperCase());
+    EmpresaDataSection.write(`${infoPdf[0][0][0].Nombre}`.toUpperCase());
+
+    const usuarioStyle = new Style(8, "normal", 1);
+    const usuarioSection = new Section(
+        doc,
+        EmpresaDataSection.x,
+        EmpresaDataSection.endY + 4,
+        usuarioStyle,
+        EmpresaDataSection.width
+    );
+
+    usuarioSection.write(`FECHA DE EMISIÓN: ${moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
+    usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
+    usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
+    usuarioSection.write(` `);
+
+
+
+    const TipoMovStyle = new Style(10, "normal", 1, 'left');
+    const TipoMovSection = new Section(
+        doc,
+        3,
+        usuarioSection.endY + 2,
+        TipoMovStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    TipoMovSection.write(`TIPO DE MOVIMIENTO: ${data.data.TipoMovimiento.toUpperCase()}        ` +`MONTO: S./ ${decimalAdjust('round', data.data.Monto , -2)}` , );
+    TipoMovSection.drawBorder(false, true)
+
+
+    const ObservacionStyle = new Style(10, "normal", 1, 'left');
+    const ObservacionSection = new Section(
+        doc,
+        3,
+        TipoMovSection.endY + 2,
+        ObservacionStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    ObservacionSection.write(`OBSERVACION: ${data.data.Observacion? data.data.Observacion.toUpperCase() : 'No hay observaciones.'}`);
+
+    const LineaStyle = new Style(10, "normal", 1, 'left');
+    const LineaSection = new Section(
+        doc,
+        3,
+        ObservacionSection.endY + 4,
+        LineaStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    LineaSection.write(`________________` , );
+    const FirmaStyle = new Style(10, "normal", 1, 'left');
+    const FirmaSection = new Section(
+        doc,
+        3,
+        LineaSection.endY + 1,
+        FirmaStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+    FirmaSection.write(`           firma` , );
+    window.open(doc.output("bloburl"), "_blank");
+}
+
+
 export const handleSavePDF = async (data) => {
     let infoPdf = await TraerInfoPDF(data.idTurno);
     const mmPageSize = [80, 3276];
@@ -77,6 +205,8 @@ export const handleSavePDF = async (data) => {
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
     usuarioSection.write(` `);
+
+
 
 
     const totalEntregarStyle = new Style(8, "bold", 1);
@@ -526,3 +656,4 @@ export async function numeroALetras(total) {
         return '';
     }
 }
+

@@ -70,8 +70,8 @@ export default class TurnoCierre extends React.Component {
     async componentDidMount() {
         
         const log = await  this.fpayService.getUserFpay()
-        this.setState({isLoading: true})
         await this.calcularTotales();
+        this.setState({isLoading: true})
         this.setState({isLoading: false})
     }
 
@@ -362,7 +362,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={FpayLogo}/> Fpay</td>
-                                    <td align="center">S/. {totales.mtoTotalFpay}</td>
+                                    <td align="center">S/. {totales.mtoTotalFpay? totales.mtoTotalFpa : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -384,13 +384,13 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td>Total Anulados</td>
-                                    <td align="center">S/. {decimalAdjust('floor', totalAnulados, -6)}</td>
+                                    <td align="center">S/. {decimalAdjust('floor', 0 || totalAnulados? totalAnulados: 0, -6)}</td>
                                 </tr>
                                 </tbody>
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {decimalAdjust('floor', totalSistema, -2)} </label>
+                                    Sistema: {decimalAdjust('floor', totalSistema? totalSistema: 0, -2)} </label>
                             </div>
                             <div align="center">
                                 <label>Monto Final Total Físico: {totalFisico}

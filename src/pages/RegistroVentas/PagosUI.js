@@ -19,7 +19,7 @@ import Fpay from "./images/fpy.jpeg";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import {BotonCancelar} from "../../componentes/Plantillas/Botones";
+import {BotonCancelar, BotonNuevaPreventa} from "../../componentes/Plantillas/Botones";
 
 function getDetallesPago(
     Pagos,
@@ -70,7 +70,7 @@ const PagosUI = props => {
                 <div className="row pagos">
                     <div className="preventa__container_data col-12 col-sm-6">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
-                            <BotonCancelar
+                            <BotonNuevaPreventa
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
@@ -286,7 +286,7 @@ const PagosUI = props => {
                                                     autoFocus
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={Mastercard}
@@ -299,7 +299,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={Visa}
@@ -312,6 +312,10 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
                                             <div className="pagos__methods">
                                                 <input
                                                     type="image"
@@ -325,7 +329,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={OtrosPagos}
@@ -338,11 +342,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods  ml-2">
                                                 <input
                                                     type="image"
                                                     src={Credito}
@@ -355,6 +355,10 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">                                       
                                             <div className="pagos__methods">
                                                 <input
                                                     type="image"
@@ -368,7 +372,7 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods">
+                                            <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
                                                     src={Fpay}
@@ -683,10 +687,11 @@ const PagosUI = props => {
                         </p>
 
                         {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
-                            props.hasPayed ? <BotonCancelar
+                            props.hasPayed ? <BotonNuevaPreventa
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
+                                style={{height:"100%"}}
                             /> : <button
                                 className="pagos__boton"
                                 onClick={props.handlePagar}
@@ -711,6 +716,7 @@ const PagosUI = props => {
                                             props.printTicketVenta(props.Venta, props.DetallesVenta)
                                         }
                                         tabIndex="4"
+                                        style={{height:"100%", borderRadius:"15px"}}
                                     >
                                         Ticket <i className="fas fa-print" />
                                     </button>
@@ -718,6 +724,7 @@ const PagosUI = props => {
                                         onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
                                         className="boton__verdeOscuro--letras ml-1"
                                         tabIndex="5"
+                                        style={{height:"100%", borderRadius:"15px"}}
                                     >
                                         A4 <i className="fas fa-print" />
                                     </button>

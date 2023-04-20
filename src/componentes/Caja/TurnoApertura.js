@@ -1,5 +1,5 @@
 import React from "react";
-import {BotonAperturar} from "../Plantillas/Botones";
+import {BotonAperturar, BotonAperturarCaja} from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
 import {notificarError} from "../Almacenes/AlmacenNotify";
@@ -86,13 +86,13 @@ export default class TurnoApertura extends React.Component {
 
     render() {
         return (
-            <React.Fragment>
+            <section className="modal-aperturar-caja">
                 <form>
                     <div className="">
                         <div className="mt-4">
                             <b className="ml-2 mt-4 mr-2">Caja: </b>
-                            <div className="input__Almacen mr-2 ml-2">
-                                <select required className="input__linea mt-2 ml-2 mr-2 col-11" name="IdCaja"
+                            <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
+                                <select required className="input_sin_linea" name="IdCaja"
                                         onChange={this.handleChange} value={this.state.IdCaja}>{
                                     this.state.dataC.Cajas.map((obj) => {
                                         return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option>
@@ -101,42 +101,47 @@ export default class TurnoApertura extends React.Component {
                             </div>
                         </div>
 
-                        <div className="">
+                        <div className="mt-3">
                             <b className="ml-2 mt-4 mr-2">Monto Apertura: </b>
-                            <div className="input__Almacen mr-2 ml-2">
-                                <input
-                                    name="MontoInicial"
-                                    className="input__linea mt-2 ml-2 mr-2 col-11"
-                                    type="number" step="any" min="0"
-                                    value={this.state.MontoInicial}
-                                    onFocus={(e) => e.target.select()}
-                                    onChange={this.handleChange}
-                                    onBlur={this.montoAperturaVacio}
-                                />
+                            <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
+                                <div className="row add-pad">
+                                    <div className="mt-3 ml-2">
+                                        S/.
+                                    </div>
+                                    <input
+                                        name="MontoInicial"
+                                        className="input_sin_linea mt-2 ml-1"
+                                        type="number" step="any" min="0"
+                                        value={this.state.MontoInicial}
+                                        onFocus={(e) => e.target.select()}
+                                        onChange={this.handleChange}
+                                        onBlur={this.montoAperturaVacio}
+                                    />
+                                </div>
                             </div>
                         </div>
 
-                        <div className="almacenDiv">
+                        <div className="mt-3 ">
                             <b className="ml-2 mt-4 mr-2">Observación: </b>
-                            <div className="input__Almacen mr-2 ml-2">
+                            <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
                                 <input
                                     type="text"
                                     name="ObservacionApertura"
-                                    className="input__linea mt-2 ml-2 mr-2 col-11"
+                                    className="input_sin_linea mt-2"
                                     value={this.state.ObservacionApertura}
                                     onChange={this.handleChange}
                                 />
                             </div>
                         </div>
                         <div align="center" className="mb-2">
-                            <BotonAperturar title="Aperturar Caja"
-                                            className="ml-4 mt-2"
+                            <BotonAperturarCaja title="Aperturar Caja"
+                                            className="mt-3 mb-3 boton-aperturar"
                                             type="button"
                                             onClick={this.AperturarTurno}/>
                         </div>
                     </div>
                 </form>
-            </React.Fragment>
+            </section>
         )
     }
 }

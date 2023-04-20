@@ -60,12 +60,14 @@ export const BotonCancelar = botonGenerator (
                                               "boton__pequeno--y",
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
-                                            );
+                                            );                                        
 export const BotonCancelar2 = botonGenerator (
                                               "boton__pequeno--y2",
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
                                             );
+export const BotonNuevaPreventa = botonGenerator("btn-generar",(<a className="nueva-preventa-text"/>));
+
 export const BotonCancelarLetras = botonGenerator (
                                                     "boton__amarillo--letras",
                                                     (<span>Cancelar</span>),
@@ -147,6 +149,7 @@ export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r",(<i cl
 export const BotonCashRegister = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-cash-register"></i>));
 export const BotonCashRegisterAperturar = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-cash-register"></i>));
 export const BotonAperturar = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-lock-open"></i>))
+export const BotonAperturarCaja = botonGenerator("btn-generar-letra-normal",(<a className="aperturar-caja-text"></a>))
 
 export const BotonInformacion = botonGenerator("boton__outline-pequeno--y",(<i className="fas fa-info"></i>))
 

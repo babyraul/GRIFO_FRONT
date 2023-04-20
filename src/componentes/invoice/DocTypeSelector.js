@@ -48,7 +48,7 @@ export default class DocTypeSelector extends React.Component {
 
         return (
             <>
-            <div className="preventa__tipo--comprobante modo-desk">
+            {/* <div className="preventa__tipo--comprobante modo-desk">
                  {docs.map(d =>
                      <button
                         key={d.key}
@@ -64,7 +64,36 @@ export default class DocTypeSelector extends React.Component {
                          {d.name}
                      </button>
                  )}
-            </div>
+            </div> */}
+                <div className="preventa__tipo--comprobante modo-desk">
+                    {docs.map((d, index) => (
+                        <button
+                            key={d.key}
+                            type="button"
+                            className={
+                                (String(value) === String(d.key))
+                                    ? (index === 0)
+                                        ? "preventa__tipo--comprobante--item--active2 primer-btn"
+                                        : (index === 1)
+                                            ? "preventa__tipo--comprobante--item--active2 segundo-btn"
+                                            : (index === 2)
+                                                ? "preventa__tipo--comprobante--item--active2 tercer-btn"
+                                                : "preventa__tipo--comprobante--item2"
+                                    : (index === 0)
+                                        ? "preventa__tipo--comprobante--item2 primer-btn"
+                                        : (index === 1)
+                                            ? "preventa__tipo--comprobante--item2 segundo-btn"
+                                            : (index === 2)
+                                                ? "preventa__tipo--comprobante--item2 tercer-btn"
+                                                : "preventa__tipo--comprobante--item2"
+                            }
+                            value={d.key}
+                            onClick={this.onSelect}
+                        >
+                            {d.name}
+                        </button>
+                    ))}
+                </div>
             <div className="preventa__tipo--comprobante modo-resp mt-3">
                 <select
                     value={value}

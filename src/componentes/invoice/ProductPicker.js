@@ -95,20 +95,7 @@ export default class ProductPicker extends React.Component {
         return (
             <>
                 <div className="PreVBuscarProducto row input-producto">
-                    <div className="w-100 col-12 col-md-11 mt-1">
-                    <form style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
-                        <input
-                            type="text"
-                            placeholder="Buscar Producto"
-                            className=" mr-2 w-100
-                            DocClientePreventa
-                            "
-                            value={this.state.search}
-                            onChange={this.onChangeSearch}
-                        />
-                    </form>
-                    </div>
-                    <div className="w-100 d-flex col-12 col-md-1 mt-3 botones-desk no-pad">
+                    <div className="w-100 col-12 mt-1 mb-1 botones-desk pad-15 d-flex justify-content-end switch-comprobante">
                         {
                             this.props.showSwitchStock && (
                                 <>
@@ -131,6 +118,18 @@ export default class ProductPicker extends React.Component {
                                 </>
                             )
                         }
+                    </div>
+                    <div className="w-100 col-12 mt-1">
+                        <form style={{ display: "contents" }} onSubmit={this.onSubmitSearch}>
+                            <input
+                                type="text"
+                                placeholder="Buscar Producto"
+                                className=" mr-2 w-100
+                                DocProductoPreventa borde-15"
+                                value={this.state.search}
+                                onChange={this.onChangeSearch}
+                            />
+                        </form>
                     </div>
                     <div className="w-100 d-flex col-12 col-md-3 mt-3 botones-resp">
                         {

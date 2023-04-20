@@ -26,7 +26,7 @@ class ListaProductosPreventa extends React.Component {
                             <tr>
                                 <th style={{borderTopLeftRadius: "10px"}}><span>Producto / </span><span>Presentación</span></th>
                                 <th>Precio</th>
-                                {showStock ? <th style={{borderTopRightRadius: "10px"}}>Stock</th> : null}
+                                {showStock ? <th style={{borderTopRightRadius: "0px"}}>Stock</th> : null}
                             </tr>
                             </thead>
                             <tbody>

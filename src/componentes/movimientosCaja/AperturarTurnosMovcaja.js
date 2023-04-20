@@ -61,6 +61,7 @@ class AperturarTurnosMovcaja extends React.Component {
         try {
             const response = await fetch(`/api/cajas/user/validar`);
             const data = await response.json();
+            console.log({data})
             this.setState({
                 modalIsOpen: true
             })
@@ -76,11 +77,14 @@ class AperturarTurnosMovcaja extends React.Component {
                                     idTurno={this.state.IdTurno}
                                     idCaja={this.state.IdCaja}/>
         return (
-            <div>
+            <div style={{marginTop:"200px"}}>
                 <div className="preventa__container2">
-                    <div className="preventaaaa">
-                        <BotonLetrasVerdeOscuro className="mt-2"
-                                                onClick={this.handleClickNuevo}>Aperturar</BotonLetrasVerdeOscuro>
+                    <div className="container">
+                        <div className='mt-5 instruccion-caja' style={{textAlign: 'justify'}}>
+                        Antes de usar la caja, por favor ingrese la cantidad exacta de dinero que hay en ella. Esto será utilizado como fondo inicial de apertura. También puede añadir una observación opcional. La caja permanecerá cerrada hasta que realice esta acción. ¡Gracias!
+                        </div>
+                        <BotonLetrasVerdeOscuro className="mt-5 d-flex justify-content-center mt-2 aperturar-caja ml-auto mr-auto"
+                                                onClick={this.handleClickNuevo}>Aperturar Caja</BotonLetrasVerdeOscuro>
                     </div>
                 </div>
                 <Modal
