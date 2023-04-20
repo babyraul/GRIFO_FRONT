@@ -171,13 +171,24 @@ class Pagos extends Component {
                 IdCaja: data.Turno ? data.Turno[0][0].IdCaja : null,
             });
             if (this.state.IdTurno === null) {
-                notificarMsg("La caja se encuentra cerrada, se debe aperturar", "warning")
+                await this.validarUsuarioCaja()
                 this.props.history.push(`/gestionpreventas`);
             }
         } catch (error) {
             this.setState({isLoading: false, error: error});
         }
     };
+
+    async validarUsuarioCaja(){
+        try {
+            const responseValidar = await fetch(`/api/cajas/user/validar`);
+            const validarUser = await responseValidar.json();
+            notificarMsg("La caja se encuentra cerrada, se debe aperturar", "warning")
+        }catch (e) {
+            console.log("")
+        }
+        // return  validarUser.ValidarUser == true ? true : false
+    }
 
     getInfoDocSunat = async (idCaja) => {
         const response = await fetch(`/api/puntosVenta/billeterasDigitales/pv/${idCaja}`);
