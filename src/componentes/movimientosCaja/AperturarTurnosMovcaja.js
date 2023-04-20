@@ -61,6 +61,7 @@ class AperturarTurnosMovcaja extends React.Component {
         try {
             const response = await fetch(`/api/cajas/user/validar`);
             const data = await response.json();
+            console.log({data})
             this.setState({
                 modalIsOpen: true
             })
