@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import downprintA4 from "../../helpers/DA4";
@@ -62,7 +62,14 @@ function getDetallesPago(
 
 const PagosUI = props => {
 
+    const [showNuevaPreventa, setShowNuevaPreventa] = useState(false);
+
     let disableCredit = props.Pagos.length ? props.Pagos.find(p => p.IdTipoPago !== PAGO_CREDITO) : false;
+
+    const handleFirstButtonClick = () => {
+        setShowNuevaPreventa(true);
+        props.handlePagar();
+      };
 
     return (
         <>
@@ -70,24 +77,25 @@ const PagosUI = props => {
                 <div className="row pagos">
                     <div className="preventa__container_data col-12 col-sm-6">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
+                            {showNuevaPreventa && (
                             <BotonNuevaPreventa
                                 to="/gestionpreventas"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
                             />
-                            {props.isLoading ? null :
-                                props.hasPayed ? null : <button
-                                    hidden={props.hasHidden}
+                            )}
+                            {/* {props.isLoading ? null :
+                                props.hasPayed ? null : <button                                                                      
                                     type="button"
                                     className="boton__verdeClaro ml-1"
                                     title="Editar Preventa"
-                                    onClick={() =>
-                                        props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+                                    onClick={() => 
+                                        props.setRedirect("/preVentas/edit/" + props.IdPreventa)                                       
                                     }
                                 >
                                     <i className="fa fa-edit"/>
                                 </button>
-                            }
+                            } */}
                         </div>
                         <div className="preventa__cliente">
                             <input
@@ -694,7 +702,7 @@ const PagosUI = props => {
                                 style={{height:"100%"}}
                             /> : <button
                                 className="pagos__boton"
-                                onClick={props.handlePagar}
+                                onClick={handleFirstButtonClick}
                                 tabIndex="3"
                                 hidden={
                                     !props.detallePreventa.length
