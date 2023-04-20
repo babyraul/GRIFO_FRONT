@@ -25,6 +25,7 @@
 .pagos__tipo--comprobante {
   display: flex;
   margin-bottom: 10px;
+  border-radius: 15px;
   /* width: 58.5%; */
 }
 .pagos__tipo--comprobante--item {
@@ -56,6 +57,7 @@
   border: none;
   height: 60px;
   margin-top: 5px;
+  border-radius: 15px;
 }
 
 .pagos__container .pagos__methods--container {
@@ -160,6 +162,7 @@
   background-color: #01a59c;
   align-items: center;
   display: flex;
+  border-radius: 15px;
 }
 .pagos__container .totals__container--item-total span {
   flex-basis: 40%;
@@ -171,6 +174,7 @@
   background-color: transparent;
   font-size: 34px;
   box-shadow: 0 18px 20px 0 rgba(1, 165, 156, 0.57);
+  border-radius: 15px;
   /* padding-left: 30px; */
   /* padding-right: 30px; */
 }
@@ -179,9 +183,11 @@
   display: flex;
   justify-content: left;
   align-items: center;
+  border-radius: 15px;
 }
 .pagos__container .totals__container--item-total-pendiente p {
   margin-right: 5px;
+  border-radius: 15px;
 }
 
 .pagos__container .info__input__container {
@@ -245,6 +251,7 @@
   font-size: 40px;
   color:white;
   border: none;
+  border-radius: 15px;
 }
 /* .pagos__container .pagos__boton:focus{
   background-color: #01a59c;
