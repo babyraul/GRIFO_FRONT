@@ -58,11 +58,7 @@ class Empresas extends React.Component {
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
         this.sendGuiaSunat = this.sendGuiaSunat.bind(this)
         this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
-<<<<<<< HEAD
         this.sendGuiaDarBaja = this.sendGuiaDarBaja.bind(this)
-=======
-        this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
->>>>>>> 9077bebee0789539a6ccb9af4c135fe238197996
     }
 
     componentDidMount() {
@@ -735,12 +731,7 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaSunatVerifica(guia) {
-<<<<<<< HEAD
-        const {SunatTicket, SerieNumeroComprobante} = guia
-        console.log({guia})
-=======
         const {SunatTicket,SerieNumeroComprobante} = guia
->>>>>>> 9077bebee0789539a6ccb9af4c135fe238197996
         this.setState({isLoading: true})
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
         const serieCorrelativo = arraySerieCorrelativo[0] + "-" + parseInt(arraySerieCorrelativo[1])
@@ -753,7 +744,6 @@ class Empresas extends React.Component {
         this.setState({isLoading: false})
     }
 
-<<<<<<< HEAD
     async sendGuiaDarBaja(guia) {
         const {IdGuiaRemision,SerieNumeroComprobante} = guia
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
@@ -767,11 +757,6 @@ class Empresas extends React.Component {
         } else
             notificarError("Hubo un error al dar la baja de la guia, , asegurese que el envio es correcto")
         this.setState({isLoading: false})
-=======
-    async sandDarBajaGuia(guia) {
-        const {IdGuiaRemision} = guia
-
->>>>>>> 9077bebee0789539a6ccb9af4c135fe238197996
     }
 
     render() {
