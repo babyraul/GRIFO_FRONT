@@ -35,7 +35,6 @@ export const registroMovCajaPDF = async (data) =>{
         null,
         1
     );
-    console.log({data})
     ComprobanteSection.write(["MOVIMIENTO DE CAJA" , `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
     ComprobanteSection.drawBorder(false, true);
 

@@ -167,7 +167,7 @@ export default class MovimientosCaja extends React.Component {
                                                 </div>
                                             </div>
                                         </div>
-                                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs}/>}
+                                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs} idTurno={this.props.idTurno}/>}
                                     </div>
                                 </form>
                             </div>
