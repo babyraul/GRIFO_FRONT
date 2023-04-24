@@ -259,6 +259,20 @@
     border: 2px solid #01A59C;
 }
 
+.btn-anular{
+    background-color: #ff253a;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #ff253a;
+}
+
+.btn-anular:hover, .btn-anular-letra-normal:hover{
+    background-color: white;
+    color: #ff253a;
+    border: 2px solid #ff253a;
+}
+
 .btn-generar-letra-normal{
     background-color: #01A59C;
     color: #FFFFFF;

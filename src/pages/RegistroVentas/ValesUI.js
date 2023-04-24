@@ -265,7 +265,7 @@ const ValesUI = props => {
                                 {
                                     Header: "Opciones",
                                     id: "IdVale",
-                                    width: 200,
+                                    width: 300,
                                     accessor: d => d.IdVale,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
@@ -287,27 +287,29 @@ const ValesUI = props => {
 
 
                                                 <button
-                                                    className="boton__outline-pequeno--c ml-1"
+                                                    // className="boton__outline-pequeno--c ml-1"
+                                                    className="btn-generar mr-1" style={{fontSize: "1rem"}}
                                                     onClick={props.handleVerVale(f.original.IdVale)}
                                                     title="Ver detalle del Vale"
                                                 >
-                                                    <i className="fas fa-money-check"/>
+                                                    <i className=""/>Detalle
                                                 </button>
 
-                                                <button onClick={(e) => {
+                                                <button style={{fontSize: "1rem"}} onClick={(e) => {
                                                     e.preventDefault()
                                                     props.goToPreventa(f.original.IdPreventa)
-                                                }} className="btn btn-light">
-                                                    <i className="fas fa-clone"/>
+                                                }} className="btn-generar mr-1">
+                                                    <i className=""/>Duplicar
                                                 </button>
 
                                                 {
                                                     f.original.Estado === "PENDIENTE" && props.hasDeletePerm ?
                                                         (<button
-                                                            className="btn btn-outline-danger ml-1 fas fa-folder-minus"
+                                                            className="btn-anular"
                                                             onClick={() => props.handleAnularVale(f.original)}
                                                             title="Anular vale"
-                                                        >
+                                                            style={{fontSize: "1rem"}}
+                                                        >Anular
                                                         </button>) : null
                                                 }
                                             </div>
@@ -326,6 +328,7 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
+                                                textAlign: 'center',
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"
@@ -382,6 +385,7 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
+                                                textAlign: 'center',
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"
@@ -401,6 +405,7 @@ const ValesUI = props => {
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
                                         return {
+                                            textAlign: 'center',
                                             style: {
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
@@ -422,6 +427,7 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
+                                                textAlign: 'center',
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"
@@ -445,7 +451,7 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
-                                                textAlign: "right",
+                                                textAlign: 'center',
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"
@@ -464,6 +470,7 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
+                                                textAlign: 'center',
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"
@@ -504,6 +511,7 @@ const ValesUI = props => {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
+                                                textAlign: 'center',
                                                 background:
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"

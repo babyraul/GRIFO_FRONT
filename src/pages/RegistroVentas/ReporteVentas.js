@@ -1013,6 +1013,7 @@ class ReporteVentas extends Component {
                                             getProps: (state, rowInfo, column) => {
                                                 return {
                                                     style: {
+                                                        textAlign: 'center',
                                                         background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                                     }
                                                 };
@@ -1043,6 +1044,7 @@ class ReporteVentas extends Component {
                                             getProps: (state, rowInfo, column) => {
                                                 return {
                                                     style: {
+                                                        textAlign: 'center',
                                                         background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                                     }
                                                 };
@@ -1058,6 +1060,7 @@ class ReporteVentas extends Component {
                                             getProps: (state, rowInfo, column) => {
                                                 return {
                                                     style: {
+                                                        textAlign: 'center',
                                                         background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                                     }
                                                 };
