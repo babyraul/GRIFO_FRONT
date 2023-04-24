@@ -981,19 +981,21 @@ class ReporteVentas extends Component {
                                         this.getReporteTotalVentas(tmpData);
                                     }}
                                     columns={[{
-                                        Header: "Info", width: 100, Cell: props => (<div>
+                                        Header: "Info", width: 200, Cell: props => (<div>
                                             <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                    <i className="fas fa-money-check"/>
+                                                <button className="btn-generar" style={{fontSize: "1rem"}}>
+                                                    <i/>Reimprimir
+                                                </button>
                                             </span>
                                                 <button
-                                                    className="ml-1 btn btn-light"
+                                                    className="ml-1 btn-generar"
                                                     style={{fontSize: "1rem"}}
                                                     onClick={e => {
                                                         e.preventDefault()
                                                         this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
                                                     }}
                                                 >
-                                                    <i className="fas fa-clone"/>
+                                                    <i className=""/>Duplicar
                                                 </button>
                                             </div>
 
