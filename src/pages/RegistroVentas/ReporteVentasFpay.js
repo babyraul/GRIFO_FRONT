@@ -1133,7 +1133,7 @@ class ReporteVentasFpay extends Component {
             if (isOK) {
                 const infoPago = JSON.parse(data.Info)
                 const detailPagos = infoPago ? infoPago : {}
-                const response = await this.fpayService.refundIntentionPay(this.state.tokenFpay, detailPagos)
+                await this.fpayService.refundIntentionPay(this.state.tokenFpay, detailPagos)
             }
         } catch (e) {
             notificarError("No se puede anular esta venta")

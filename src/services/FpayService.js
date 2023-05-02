@@ -101,22 +101,28 @@ export default class FpayService {
     }
 
     async refundIntentionPay(token, detail) {
-        const {transaction, links,gateway} = detail
+        const {transaction, links} = detail
         const listLinks = this.getLinks(links)
         const url = listLinks.refund_method.href
-        const code = gateway.resume.authorizations.code
-        await this.updateStatus(transaction.merchant_unique_id, "ANULADO")
-        await this.updateAuthCode(transaction.merchant_unique_id, code)
         const configuration = {
             headers: {
                 "Authorization": `Bearer ${token}`, "Content-Type": "application/json", "fp-flow-country": "pe",
-            }, url: url, body: JSON.stringify(this.refusedBodyBuilder(transaction,code)), method: "POST"
+            }, url: url, body: JSON.stringify(this.refusedBodyBuilder(transaction)), method: "POST"
         }
-        return await this.refund(configuration)
+        const refund = await this.refund(configuration)
+        console.log("refund")
+        console.log({refund})
+        const code = refund.gateway.resume.authorizations.code
+        console.log({code})
+        await this.updateAuthCode(transaction.merchant_unique_id, code)
+        await this.updateStatus(transaction.merchant_unique_id, "ANULADO")
+
+
     }
 
     async refund(configuration) {
-        const response = await cfetch(configuration).then((resp) => {
+        let data = ""
+        await cfetch(configuration).then((resp) => {
 
             if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 404 || resp.statusCode == 500) {
                 swal({
@@ -129,8 +135,9 @@ export default class FpayService {
                     icon: 'success'
                 })
             }
+           data = resp
         })
-        return response
+        return data
     }
 
 
@@ -195,13 +202,12 @@ export default class FpayService {
         return REFUSED_BODY
     }
 
-    refusedBodyBuilder(transaction,code) {
+    refusedBodyBuilder(transaction) {
         const REFUSED_BODY = {
             "refunded_amount": transaction.amount.total,
             "refund_merchant_unique_id": transaction.merchant_unique_id,
             "operation_type": transaction.invoice_type,
             "items": transaction.item_list.items,
-            "authorization_code": code
         }
         return REFUSED_BODY
     }
@@ -245,7 +251,7 @@ export default class FpayService {
     }
 
     async updateAuthCode(merchantId, code) {
-        await fetch("/api/ventas/update/fpay//auth_code", {
+        await fetch("/api/ventas/update/fpay/auth_code", {
             method: "POST", body: JSON.stringify({merchantId, code}), headers: {
                 Accept: "application/json", "Content-Type": "application/json",
             },
