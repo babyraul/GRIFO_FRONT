@@ -163,9 +163,9 @@ const NewProductUI = (props) => {
                         aria-labelledby="pills-producto-tab"
                     >
                         <form>
-                            <div className="mr-5 ml-5">
-                                <div className="mr-5 ml-5">
-                                    <div className="form-group">
+                            <div className="">
+                                <div className="">
+                                    <div className="seccion-sucursal-m-2 form-group mt-3">
                                         <label className="">Nombre</label>
                                         <input
                                             type="text"
@@ -177,7 +177,7 @@ const NewProductUI = (props) => {
                                             required
                                         />
                                     </div>
-                                    <div className="form-group">
+                                    <div className="seccion-sucursal-m-2 form-group">
                                         <label className="">Código de Barras</label>
                                         <input
                                             type="text"
@@ -188,11 +188,11 @@ const NewProductUI = (props) => {
                                             className="input__linea"
                                         />
                                     </div>
-                                    <div className="row">
-                                        <div className="col-2">
+                                    <div className="seccion-sucursal-m-2">
+                                        <div className="">
                                             <label>Unidad de Medida</label>
                                         </div>
-                                        <div className="col-10">
+                                        <div className="">
                                             <SelectSearch
                                                 name="IdUnidad"
                                                 value={props.producto.IdUnidad}
@@ -204,7 +204,7 @@ const NewProductUI = (props) => {
                                             />
                                         </div>
                                     </div>
-                                    <div className="form-group">
+                                    <div className="seccion-sucursal-m-2 form-group">
                                         <label className="">Stock Mínimo</label>
                                         <input
                                             type="text"
@@ -215,7 +215,7 @@ const NewProductUI = (props) => {
                                             required
                                         />
                                     </div>
-                                    <div className="form-group">
+                                    <div className="seccion-sucursal-m-2 form-group">
                                         <label className="">Descripción, palabras claves (separadas por comas)</label>
                                         <textarea
                                             name="Descripcion"
@@ -226,14 +226,14 @@ const NewProductUI = (props) => {
                                         />
                                     </div>
                                 </div>
-                                <div className="mr-5 ml-5">
-                                    <div className="form-group">
+                                <div className="">
+                                    <div className="seccion-sucursal-m-2 form-group">
                                         <div>
                                             <div className="row">
-                                                <div className="col-2">
+                                                <div className="col-12">
                                                     <label>Tipo de Existencia</label>
                                                 </div>
-                                                <div className="col-10">
+                                                <div className="col-12">
                                                     <SelectSearch
                                                         name="IdTipoExistencia"
                                                         value={props.producto.IdTipoExistencia}
@@ -246,7 +246,7 @@ const NewProductUI = (props) => {
                                                 </div>
                                             </div>
                                             <div className="row">
-                                                <div className="col-2">
+                                                <div className="col-6">
                                                     <label>Tipo de Tributos</label>
                                                 </div>
                                                 <div className="input-group col-6">
@@ -508,158 +508,162 @@ const NewProductUI = (props) => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="mr-5 ml-5">
-                                    <div className="form-group mr-5">
-                                        <div className="row">
-                                            <div className="col-10">
-                                                {/* <div className="col-2"> */}
-                                                <label>Commodity</label>
-                                                {/* </div> */}
-                                                <input
-                                                    type="text"
-                                                    value={props.busquedaPorCommodity}
-                                                    onChange={props.handleOnChangeBusquedaCommodity}
-                                                    onKeyDown={function (event) {
-                                                        if (event.key === "Enter") {
-                                                            event.preventDefault();
-                                                            props.buscarPorCommodity();
-                                                        }
-                                                    }}
-                                                    className="input__linea mb-3"
-                                                    placeholder="Escriba la descripción del para buscar"
-                                                />
+                                <div className="">
+                                    <div className="form-group">
+                                        <div className="seccion-sucursal-m-2">
+                                            <div className="row ">
+                                                <div className="col-lg-10 col-sm-8">
+                                                    {/* <div className="col-2"> */}
+                                                    <label>Commodity</label>
+                                                    {/* </div> */}
+                                                    <input
+                                                        type="text"
+                                                        value={props.busquedaPorCommodity}
+                                                        onChange={props.handleOnChangeBusquedaCommodity}
+                                                        onKeyDown={function (event) {
+                                                            if (event.key === "Enter") {
+                                                                event.preventDefault();
+                                                                props.buscarPorCommodity();
+                                                            }
+                                                        }}
+                                                        className="input__linea mb-3"
+                                                        placeholder="Escriba la descripción del para buscar"
+                                                    />
+                                                </div>
+                                                <div className="col-lg-2 col-sm-4 d-flex justify-content-end" align="left">
+                                                    <BotonBuscar
+                                                        type="button"
+                                                        className="mt-3"
+                                                        onClick={props.buscarPorCommodity}
+                                                    />
+                                                </div>
                                             </div>
-                                            <div className="col-2" align="left">
-                                                <BotonBuscar
-                                                    type="button"
-                                                    className="mt-3"
-                                                    onClick={props.buscarPorCommodity}
-                                                />
+                                            <div>
+                                                <div className="mt-3">
+                                                    <SelectSearch
+                                                        name="IdCommodity"
+                                                        value={props.producto.IdCommodity}
+                                                        onChange={props.seleccionarcommodity}
+                                                        options={listCommodities(props.commodities)}
+                                                        className="select-search-box"
+                                                        placeholder="Selecciona"
+                                                        required
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
-                                        <div>
-                                            <div className="">
+                                        <div className="seccion-sucursal-m-2">
+                                            <div className="row">
+                                                <div className="col-lg-10 col-sm-8">
+                                                    <label>Osce</label>
+
+                                                    <input
+                                                        type="text"
+                                                        value={props.busquedaOsce}
+                                                        onChange={props.handleOnChangeBusquedaOsce}
+                                                        onKeyDown={function (event) {
+                                                            if (event.key === "Enter") {
+                                                                event.preventDefault();
+                                                                props.buscarPorOsce();
+                                                            }
+                                                        }}
+                                                        className="input__linea mb-3"
+                                                        placeholder="Escriba la descripción del para buscar"
+                                                    />
+                                                </div>
+                                                <div className="col-lg-2 col-sm-4 d-flex justify-content-end" align="left">
+                                                    <BotonBuscar
+                                                        type="button"
+                                                        className="mt-3"
+                                                        onClick={props.buscarPorOsce}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="mt-3">
                                                 <SelectSearch
-                                                    name="IdCommodity"
-                                                    value={props.producto.IdCommodity}
-                                                    onChange={props.seleccionarcommodity}
-                                                    options={listCommodities(props.commodities)}
+                                                    name="IdProductoOsce"
+                                                    value={props.producto.IdProductoOsce}
+                                                    onChange={props.seleccionarosce}
+                                                    options={listProductosOsce(props.osces)}
                                                     className="select-search-box"
                                                     placeholder="Selecciona"
-                                                    required
                                                 />
                                             </div>
-                                        </div>
-                                        <div className="row">
-                                            <div className="col-10">
-                                                <label>Osce</label>
-
-                                                <input
-                                                    type="text"
-                                                    value={props.busquedaOsce}
-                                                    onChange={props.handleOnChangeBusquedaOsce}
-                                                    onKeyDown={function (event) {
-                                                        if (event.key === "Enter") {
-                                                            event.preventDefault();
-                                                            props.buscarPorOsce();
-                                                        }
-                                                    }}
-                                                    className="input__linea mb-3"
-                                                    placeholder="Escriba la descripción del para buscar"
-                                                />
+                                            <div className="row">
+                                                <div className="col-2">
+                                                    <label>Segmento</label>
+                                                </div>
+                                                <div className="col-10">
+                                                    <label
+                                                        type="text"
+                                                        value={props.producto.IdSegmento}
+                                                        readOnly
+                                                        className="mb-3"
+                                                    >
+                                                        {props.clasificacionSunat.Segmento}
+                                                    </label>
+                                                </div>
                                             </div>
-                                            <div className="col-2" align="left">
-                                                <BotonBuscar
-                                                    type="button"
-                                                    className="mt-3"
-                                                    onClick={props.buscarPorOsce}
-                                                />
+                                            <div className="row">
+                                                <div className="col-2">
+                                                    <label>Familias</label>
+                                                </div>
+                                                <div className="col-10">
+                                                    <label
+                                                        type="text"
+                                                        value={props.clasificacionSunat.IdFamilia}
+                                                        readOnly
+                                                        className="mb-3"
+                                                    >
+                                                        {props.clasificacionSunat.Familia}
+                                                    </label>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="">
-                                            <SelectSearch
-                                                name="IdProductoOsce"
-                                                value={props.producto.IdProductoOsce}
-                                                onChange={props.seleccionarosce}
-                                                options={listProductosOsce(props.osces)}
-                                                className="select-search-box"
-                                                placeholder="Selecciona"
-                                            />
-                                        </div>
-                                        <div className="row">
-                                            <div className="col-2">
-                                                <label>Segmento</label>
+                                            <div className="row">
+                                                <div className="col-2">
+                                                    <label>Clase</label>
+                                                </div>
+                                                <div className="col-10">
+                                                    <label
+                                                        type="text"
+                                                        value={props.clasificacionSunat.IdClase}
+                                                        readOnly
+                                                        className="mb-3"
+                                                    >
+                                                        {props.clasificacionSunat.Clase}
+                                                    </label>
+                                                </div>
                                             </div>
-                                            <div className="col-10">
-                                                <label
-                                                    type="text"
-                                                    value={props.producto.IdSegmento}
-                                                    readOnly
-                                                    className="mb-3"
-                                                >
-                                                    {props.clasificacionSunat.Segmento}
-                                                </label>
+                                            {" "}
+                                            <div className="row">
+                                                <div className="col-2">
+                                                    <label>Commodity</label>
+                                                </div>
+                                                <div className="col-10">
+                                                    <label
+                                                        type="text"
+                                                        value={props.clasificacionSunat.IdCommodity}
+                                                        readOnly
+                                                        className="mb-3"
+                                                    >
+                                                        {props.clasificacionSunat.Commodity}
+                                                    </label>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="row">
-                                            <div className="col-2">
-                                                <label>Familias</label>
-                                            </div>
-                                            <div className="col-10">
-                                                <label
-                                                    type="text"
-                                                    value={props.clasificacionSunat.IdFamilia}
-                                                    readOnly
-                                                    className="mb-3"
-                                                >
-                                                    {props.clasificacionSunat.Familia}
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div className="row">
-                                            <div className="col-2">
-                                                <label>Clase</label>
-                                            </div>
-                                            <div className="col-10">
-                                                <label
-                                                    type="text"
-                                                    value={props.clasificacionSunat.IdClase}
-                                                    readOnly
-                                                    className="mb-3"
-                                                >
-                                                    {props.clasificacionSunat.Clase}
-                                                </label>
-                                            </div>
-                                        </div>
-                                        {" "}
-                                        <div className="row">
-                                            <div className="col-2">
-                                                <label>Commodity</label>
-                                            </div>
-                                            <div className="col-10">
-                                                <label
-                                                    type="text"
-                                                    value={props.clasificacionSunat.IdCommodity}
-                                                    readOnly
-                                                    className="mb-3"
-                                                >
-                                                    {props.clasificacionSunat.Commodity}
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div className="row">
-                                            <div className="col-2">
-                                                <label>Osce</label>
-                                            </div>
-                                            <div className="col-10">
-                                                <label
-                                                    type="text"
-                                                    value={props.clasificacionSunat.IdProductoOsce}
-                                                    readOnly
-                                                    className="mb-3"
-                                                >
-                                                    {props.clasificacionSunat.ProductoOsce}
-                                                </label>
+                                            <div className="row">
+                                                <div className="col-2">
+                                                    <label>Osce</label>
+                                                </div>
+                                                <div className="col-10">
+                                                    <label
+                                                        type="text"
+                                                        value={props.clasificacionSunat.IdProductoOsce}
+                                                        readOnly
+                                                        className="mb-3"
+                                                    >
+                                                        {props.clasificacionSunat.ProductoOsce}
+                                                    </label>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
