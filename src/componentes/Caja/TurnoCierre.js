@@ -279,7 +279,8 @@ export default class TurnoCierre extends React.Component {
 
         if (this.state.isLoading)
             return (
-                <div className="d-flex justify-content-center">
+                <div className="row d-flex justify-content-center mt-5 mb-5 w-100">
+                    <div className="col-12 d-flex justify-content-center mb-3">Cerrando Caja, espere por favor</div>
                     <div className="spinner-border" role="status"/>
                 </div>
             )
