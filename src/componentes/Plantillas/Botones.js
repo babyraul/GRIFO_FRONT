@@ -86,11 +86,17 @@ export const BotonCerrarCajaLetras = botonGenerator (
                                                     "Cancelar"
                                                   );
 
+// export const BotonBuscar = botonGenerator (
+//                                             "boton__pequeno--g",
+//                                             (<i className="fas fa-download"/>),
+//                                             "Buscar"
+//                                           );
+
 export const BotonBuscar = botonGenerator (
-                                            "boton__pequeno--g",
-                                            (<i className="fas fa-download"/>),
-                                            "Buscar"
+                                            "btn-generar",
+                                            (<a className="buscar-text-general"/>)
                                           );
+
 export const BotonBuscarCliente = botonGenerator (
                                             "btn-generar-letra-normal",(<a className="seleccionar-cliente-text"/>)
                                           );

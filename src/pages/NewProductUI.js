@@ -530,7 +530,7 @@ const NewProductUI = (props) => {
                                                         placeholder="Escriba la descripción del para buscar"
                                                     />
                                                 </div>
-                                                <div className="col-lg-2 col-sm-4 d-flex justify-content-end" align="left">
+                                                <div className="col-lg-2 col-sm-4" align="right">
                                                     <BotonBuscar
                                                         type="button"
                                                         className="mt-3"
@@ -571,7 +571,7 @@ const NewProductUI = (props) => {
                                                         placeholder="Escriba la descripción del para buscar"
                                                     />
                                                 </div>
-                                                <div className="col-lg-2 col-sm-4 d-flex justify-content-end" align="left">
+                                                <div className="col-lg-2 col-sm-4" align="right">
                                                     <BotonBuscar
                                                         type="button"
                                                         className="mt-3"
