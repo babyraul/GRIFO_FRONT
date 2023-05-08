@@ -245,7 +245,7 @@ const NewProductUI = (props) => {
                                                     />
                                                 </div>
                                             </div>
-                                            <div className="row">
+                                            <div className="col-12 row">
                                                 <div className="col-6">
                                                     <label>Tipo de Tributos</label>
                                                 </div>
@@ -334,8 +334,8 @@ const NewProductUI = (props) => {
                                                 </div>
                                             </div>
                                             {props.tributoSeleccionado === String(TRIBUTO.IGV) && (
-                                                <div className="row">
-                                                    <div className="col-2">
+                                                <div className="row col-12 mt-3">
+                                                    <div className="col-6">
                                                         <label>Otros Tributos</label>
                                                     </div>
                                                     <div className="input-group col-6">
@@ -386,14 +386,14 @@ const NewProductUI = (props) => {
                                                     </div>
                                                 </div>
                                             )}
-                                            <div className="row">
-                                                <div className="col-10">
+                                            <div className="row mt-3">
+                                                <div className="col-12">
                                                     {props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                                                     props.ISC === false &&
                                                     props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                                                     props.ICBPER === false && (
                                                         <>
-                                                            <div className="col-2">
+                                                            <div className="col-12">
                                                                 <label>Tipo de Afectación</label>
                                                             </div>
                                                             <SelectSearch
