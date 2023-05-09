@@ -49,9 +49,10 @@ class BuscarClientePorDoc extends React.Component {
                 {this.props.aliasAsText ? (
                         <div className="col-12 mt-3">
                         <textarea
-                            style={{width: "100%", borderColor: "#01a59c", borderWidth: "3px", borderTopColor: "#01a59c"}}
+                            style={{width: "100%", borderBottom: "2px solid #464646"}}
                             placeholder={this.props.placeholder}
                             name="Alias"
+                            className="DocClientePreventa mr-2"
                             onChange={this.props.AliasChange}>{this.props.Alias}</textarea></div>
                     )
                     : (<input
