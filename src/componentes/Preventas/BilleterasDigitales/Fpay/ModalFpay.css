@@ -699,6 +699,13 @@
     margin-top: 20px;
   }
 
+/* Cotizaciones */
+.centrado-cot{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 
 @media (min-width:320px)  { 
     /* smartphones, portrait iPhone, portrait 480x320 phones (Android) */

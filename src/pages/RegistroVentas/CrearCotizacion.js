@@ -777,7 +777,7 @@ export default class CrearCotizacion extends React.Component {
                                 AliasChange={this.AliasChange}
                             />
 
-                            <div>
+                            <div className="mt-1">
                                 <input
                                     type="text"
                                     id="InputBuscarProd"
@@ -790,7 +790,7 @@ export default class CrearCotizacion extends React.Component {
                                     autoFocus/>
                             </div>
 
-                            <div className="form-group encabezadoPV">
+                            <div className="form-group encabezadoPV mt-3">
                                 <ListaProductosPreventa
                                     load={this.state.load}
                                     productos={productos}
