@@ -48,7 +48,7 @@ class ModalBuscarCliente extends React.Component {
         }
         return (
             <React.Fragment>
-                <div className="p-5">
+                <div className="container mt-3 mb-3">
                     <ReactTable
                         //  width='100%'
                         data={this.state.data}
