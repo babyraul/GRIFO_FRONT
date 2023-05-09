@@ -526,11 +526,11 @@ const NewProductUI = (props) => {
                                                                 props.buscarPorCommodity();
                                                             }
                                                         }}
-                                                        className="input__linea mb-3"
+                                                        className="input__linea mb-1"
                                                         placeholder="Escriba la descripción del para buscar"
                                                     />
                                                 </div>
-                                                <div className="col-lg-2 col-sm-4" align="right">
+                                                <div className="col-lg-2 col-sm-4" align="center">
                                                     <BotonBuscar
                                                         type="button"
                                                         className="mt-3"
@@ -567,11 +567,11 @@ const NewProductUI = (props) => {
                                                                 props.buscarPorOsce();
                                                             }
                                                         }}
-                                                        className="input__linea mb-3"
+                                                        className="input__linea mb-1"
                                                         placeholder="Escriba la descripción del para buscar"
                                                     />
                                                 </div>
-                                                <div className="col-lg-2 col-sm-4" align="right">
+                                                <div className="col-lg-2 col-sm-4" align="center">
                                                     <BotonBuscar
                                                         type="button"
                                                         className="mt-3"
