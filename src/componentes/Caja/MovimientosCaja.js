@@ -53,6 +53,8 @@ export default class MovimientosCaja extends React.Component {
         const data = {idTurno: this.props.idTurno, data: {...this.state}}
         await registroMovCajaPDF(data);
         this.setState({buttonAddMov: true})
+        this.setState({Observacion: ''})
+        this.setState({Monto: 0})
         this.setState({isLoading: false})
     }
 
