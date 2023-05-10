@@ -29,7 +29,7 @@ export const registroMovCajaPDF = async (data) =>{
     const ComprobanteSection = new Section(
         doc,
         3,
-        26,
+        2,
         ComprobanteStyle,
         74,
         null,
