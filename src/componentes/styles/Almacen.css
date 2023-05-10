@@ -64,6 +64,13 @@
   /* margin-left: auto !important; */
   justify-content: flex-end;
 }
+.buscar-text-general::before{
+  content: "Buscar";
+  display: inline-block;
+  /* margin-left: auto !important; */
+  justify-content: flex-end;
+}
+
 /*confirm alert*/
 body.react-confirm-alert-body-element {
   overflow: hidden;

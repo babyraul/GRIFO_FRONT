@@ -76,10 +76,9 @@ export default class TurnoCierre extends React.Component {
     }
 
     async componentDidMount() {
-
-        const log = await this.fpayService.getUserFpay()
-        await this.calcularTotales();
         this.setState({isLoading: true})
+        await this.fpayService.getUserFpay()
+        await this.calcularTotales();
         this.setState({isLoading: false})
     }
 
@@ -160,7 +159,6 @@ export default class TurnoCierre extends React.Component {
 
     async calcularTotales() {
         let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.props.movsCaja);
-        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
         let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
@@ -168,8 +166,9 @@ export default class TurnoCierre extends React.Component {
         let [totalOkTunki, totalBadTunki] = await this.calcularTotalTunki();
         let [totalOkRappi, totalBadRappi] = await this.calcularTotalRappi();
         let [totalOkPlin, totalBadPlin] = await this.calcularTotalPlin();
-        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
+        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkFpay, totalBadFpay, totalFpayCancel] = await this.calcularTotalFpay();
+        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
 
         // let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let totalAnuladosTarjetas = 0;
@@ -254,6 +253,7 @@ export default class TurnoCierre extends React.Component {
         const totalOtrosBad = await this.getTotalByComprobante(OTROS, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalOtrosOk, totalOtrosBad];
     }
+
     async calcularTotalYape() {
         const totalOtrosOk = await this.getTotalByComprobante(YAPE, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
         const totalOtrosBad = await this.getTotalByComprobante(YAPE, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
@@ -277,7 +277,6 @@ export default class TurnoCierre extends React.Component {
         const totalOtrosBad = await this.getTotalByComprobante(PLIN, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
         return [totalOtrosOk, totalOtrosBad];
     }
-
 
 
     async calcularTotalFpay() {
@@ -346,8 +345,11 @@ export default class TurnoCierre extends React.Component {
 
         if (this.state.isLoading)
             return (
-                <div className="d-flex justify-content-center">
-                    <div className="spinner-border" role="status"/>
+                <div className="row d-flex justify-content-center mt-5 mb-5 w-100">
+                    {/* <div className="col-12 d-flex justify-content-center mb-3">Cerrando Caja, espere por favor</div>
+                    <div className="spinner-border" role="status"/> */}
+                    <div className="loader mr-3"></div>
+                    <p id="texto-dinamico">Cerrando Caja...</p>
                 </div>
             )
         return (

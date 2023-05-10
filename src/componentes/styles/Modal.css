@@ -90,11 +90,23 @@
   .Modal > .contenedor {
     width: 95%; 
   }
+  .Modal > .contenedor > .header > label{
+    font-size: 1rem;
+  }
+  .det-pago-letra{
+    font-size: 12px;
+  }
 }
 
 @media (min-width:768px) { 
   .Modal > .contenedor {
     width:40%; 
+  }
+  .Modal > .contenedor > .header > label{
+    font-size: 1.5rem;
+  }
+  .det-pago-letra{
+    font-size: 16px;
   }
 }
 
