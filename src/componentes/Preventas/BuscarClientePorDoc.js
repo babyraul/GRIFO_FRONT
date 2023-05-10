@@ -7,33 +7,36 @@ class BuscarClientePorDoc extends React.Component {
         return (
 
             <div className="preventa__cliente mt-1 row" style={this.props.style}>
-                <div className="col-12 row m-auto">
-                    <div className="col-md-6 col-12 mb-3">
+                <div className="col-12 mb-3">
                         <BotonCancelar
                             hidden={_.isUndefined(this.props.hideGoBack) ? false : (this.props.hideGoBack)}
                             onClick={this.props.goBack}
                             className="mr-2"
                         />
                     </div>
-                    <div className="col-md-6 col-12 row m-auto">
-                        <div className="col-6">
+                <div className="col-12 row p-0 m-auto">
+                <div className="col-12 col-lg-4 p-0">    
+                    <div className="col-12 row m-auto">
+                        <div className="col-12">
                             <BotonAddCliente2
                                 hidden={_.isUndefined(this.props.hideAddCliente) ? false : (this.props.hideAddCliente)}
                                 onClick={this.props.handleClickNuevo}
-                                title="Nuevo Cliente" className="h-100"
+                                title="Nuevo Cliente" style={{width: "100%",height: "45px"}} className="mt-3"
                             />
                         </div>
-                        <div className="col-6">
+                        <div className="col-12">
                             <BotonSearchCliente2
                                 hidden={_.isUndefined(this.props.hideSearchCliente) ? false : (this.props.hideSearchCliente)}
-                                className="ml-2 mr-2 h-100"
+                                style={{width: "100%",height: "45px"}}
                                 onClick={this.props.handleClickBuscar}
                                 title="Buscar Cliente en la lista"
+                                className="mt-3"
                             />
                         </div>
                     </div>
                 </div>
-                <div className="col-12 mt-3">
+                <div className="col-12 col-lg-8">
+                <div className="col-12 mt-3 p-0">
                 <input
                     className="DocClientePreventa mr-2"
                     style={{width: "100%"}}
@@ -47,7 +50,7 @@ class BuscarClientePorDoc extends React.Component {
                 />
                 </div>
                 {this.props.aliasAsText ? (
-                        <div className="col-12 mt-3">
+                        <div className="col-12 mt-3 p-0">
                         <textarea
                             style={{width: "100%", borderBottom: "2px solid #464646"}}
                             placeholder={this.props.placeholder}
@@ -66,6 +69,8 @@ class BuscarClientePorDoc extends React.Component {
                         placeholder={this.props.placeholder || "Alias (opcional)"}
                     />)
                 }
+                </div>
+                </div>
             </div>
 
         );

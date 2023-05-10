@@ -282,8 +282,13 @@ export default class TurnoCierre extends React.Component {
                 <div className="row d-flex justify-content-center mt-5 mb-5 w-100">
                     {/* <div className="col-12 d-flex justify-content-center mb-3">Cerrando Caja, espere por favor</div>
                     <div className="spinner-border" role="status"/> */}
-                    <div class="loader mr-3"></div>
-                    <p id="texto-dinamico">Cerrando Caja...</p>
+                    <div className="d-flex">
+                        <div class="loader mr-3"></div>
+                        <div class="texto-carga mt-2">
+                            <span class="texto-1 texto-dinamico">Cerrando Caja</span>
+                            <span class="texto-2 texto-dinamico">Cargando Montos</span>
+                        </div>
+                    </div>
                 </div>
             )
         return (
