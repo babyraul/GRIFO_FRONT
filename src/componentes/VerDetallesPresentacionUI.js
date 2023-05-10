@@ -421,6 +421,7 @@ function VerDetallesPresentacionUI(props) {
                         id="pills-precios"
                         role="tabpanel"
                         aria-labelledby="pills-precios-tab"
+                        style={{width:"90%", margin:"auto"}}
                     >
                         <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*No se olviden darle al botón
                             'Actualizar' una vez haya modificado un precio. (hacer esto por precio)</h6>

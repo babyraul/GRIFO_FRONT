@@ -24,9 +24,9 @@ class ListaProductosPreventa extends React.Component {
                         <table hidden={this.props.load} className="table table-hover">
                             <thead>
                             <tr>
-                                <th style={{borderTopLeftRadius: "10px"}}><span>Producto / </span><span>Presentación</span></th>
-                                <th>Precio</th>
-                                {showStock ? <th style={{borderTopRightRadius: "0px"}}>Stock</th> : null}
+                                <th style={{borderTopLeftRadius: "10px", backgroundColor: "#034b2f", color:"white"}}><span>Producto / </span><span>Presentación</span></th>
+                                <th style={{backgroundColor: "#034b2f", color:"white"}}>Precio</th>
+                                {showStock ? <th style={{borderTopRightRadius: "0px",backgroundColor: "#034b2f", color:"white"}}>Stock</th> : null}
                             </tr>
                             </thead>
                             <tbody>

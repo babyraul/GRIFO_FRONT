@@ -8,7 +8,7 @@ export default class TablaPagoMovComponent extends React.Component {
         const {pagos, onProcesar, onEliminar, readOnly, onChangeFields, isLoading, fechaEditable} = this.props;
 
         return (
-            <table className="table table-hover">
+            <table className="table table-hover table-responsive">
                 <thead>
                 <tr>
                     <th scope="col">Fecha</th>
