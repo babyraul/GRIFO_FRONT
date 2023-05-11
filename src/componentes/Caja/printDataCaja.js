@@ -4,6 +4,47 @@ import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
 import moment from "moment";
 
+export const ticketProductoPDF = async (product) =>{
+    const mmPageSize = [80, 3276];
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+    var doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: ptPageSize
+    });
+    const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    console.log({product})
+    const ProductoStyle = new Style(20, "bold", 0.5, 'center');
+    const ProductoSection = new Section(
+        doc,
+        3,
+        2,
+        ProductoStyle,
+        74,
+        null,
+        1
+    );
+    ProductoSection.write(["  " , `${product.nombre}`.toUpperCase()]); //mostrar dos string en el mismo write
+    ProductoSection.drawBorder(false, true, false,false);
+
+    const PrecioTittleStyle = new Style(15, "normal", 1,'center',1);
+    const PrecioTittleSection = new Section(
+        doc,
+        4,
+        ProductoSection.endY + 4.2,
+        PrecioTittleStyle,
+        ProductoSection.width,
+        null,
+        0,
+        2
+
+    );
+
+    PrecioTittleSection.write(`S/ ${product.Precio}`);
+    PrecioTittleSection.drawBorder(false, false, false,true);
+    window.open(doc.output("bloburl"), "_blank");
+}
 
 export const registroMovCajaPDF = async (data) =>{
     let infoPdf = await TraerInfoPDF(data.idTurno);
