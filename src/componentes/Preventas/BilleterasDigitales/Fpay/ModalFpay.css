@@ -746,6 +746,8 @@
 }
 
 
+
+
 @media (min-width:320px)  { 
     /* smartphones, portrait iPhone, portrait 480x320 phones (Android) */
         .navbar_titulo{
@@ -935,6 +937,24 @@
         }
         /*seccion caja generar pago*/
 
+        /*cotizaciones*/
+        .espacio-movil{
+            margin-bottom: 5rem !important;
+        }
+        .caja-descripcion{
+            position: absolute;
+            top: 1185%;
+            left: 0;
+            z-index: 9999999;
+            display: none;
+        }
+        .overflow-movil{
+            overflow: visible !important;
+        }
+        .caja-ruc-movil{
+            top: 155%;
+        }
+
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */
@@ -974,6 +994,23 @@
             }
             .aperturar-caja{
                 width: 40%;
+            }
+
+            /*cotizaciones*/
+            .espacio-movil{
+            margin-bottom: 20px !important;
+            }
+            .caja-descripcion{
+                width: 90%;
+                position: absolute;
+                top: 1030%;
+                left: 117%;
+                display: inherit;
+            }
+            .caja-ruc-movil{
+                position: absolute;
+                padding: 0px;
+                top: 131%;
             }
     }
     @media (min-width:1024px) { 
