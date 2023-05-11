@@ -777,7 +777,7 @@ export default class CrearCotizacion extends React.Component {
                                 AliasChange={this.AliasChange}
                             />
                             <div className="row ml-0 mr-0">
-                                <div className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil seccion-sucursal-m-2" style={{paddingTop:"10px",paddingBottom:"10px", borderRadius: "15px 0 0 15px", fontSize:"15px", boxShadow:"none"}}>
+                                <div className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil seccion-sucursal-m-2 letra-movil" style={{paddingTop:"10px",paddingBottom:"10px", borderRadius: "15px 0 0 15px",boxShadow:"none"}}>
                                 {
                                     (this.state.dataCliente.IdTipoDocumento) ?
                                         (
