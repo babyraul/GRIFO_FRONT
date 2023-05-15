@@ -339,7 +339,7 @@ class ProductosUI extends React.Component {
                                         {
                                             Header: "Opciones",
                                             id: "id",
-                                            width: 200,
+                                            width: 220,
                                             accessor: d => d.id,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {
@@ -372,10 +372,10 @@ class ProductosUI extends React.Component {
                                                             value={f.original.id}
                                                             type="button"
                                                             className="btn-generar ml-1"
-                                                            onClick={() => this.printProduct(f.original)}
+                                                            onClick={() => this.printProduct(f.original.id)}
                                                             style={{ fontSize: "16px" }}
                                                         >
-                                                            {<a className="">Precio</a>}
+                                                            {<a className="">Imprimir</a>}
                                                         </button>
                                                     </div>
                                                 );
