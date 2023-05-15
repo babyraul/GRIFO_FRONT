@@ -322,6 +322,7 @@ export default class TurnoCierre extends React.Component {
             salidasComprobante: this.state.totales.salidasComprobante
         };
 
+
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
             totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis + totales.mtoTotalFpay +
             totales.mtoTotalYape + totales.mtoTotalTunki + totales.mtoTotalRappi + totales.mtoTotalPlin;
@@ -329,20 +330,19 @@ export default class TurnoCierre extends React.Component {
         const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
             + data.totalBadCredito + data.totalEfectBad;
-
-        const totalFisico = Number(this.state.MontoFinalEfectivoFisico) +
+        const totalFisico =
+            Number(this.state.MontoFinalEfectivoFisico) +
             Number(this.state.MontoFinalTarjetaMasterCardFisico) +
             Number(this.state.MontoFinalFpay) +
-            Number(this.state.mtoTotalYape) +
-            Number(this.state.mtoTotalTunki) +
-            Number(this.state.mtoTotalRappi) +
-            Number(this.state.mtoTotalPlin) +
+            Number(this.state.MontoFinalYape) +
+            Number(this.state.MontoFinalRappi) +
+            Number(this.state.MontoFinalPlin) +
+            Number(this.state.MontoFinalTunki) +
             Number(this.state.MontoFinalTarjetaVisaFisico) +
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
 
         const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial
-
         if (this.state.isLoading)
             return (
                 <div className="row d-flex justify-content-center mt-5 mb-5 w-100">
