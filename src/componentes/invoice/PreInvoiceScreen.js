@@ -5,6 +5,7 @@ import PreInvoiceForm from "./PreInvoiceForm";
 import _ from "lodash";
 import {safe} from "../../helpers/utils";
 import Modal from "../Modal";
+import moment from "moment"
 
 export default class PreInvoiceScreen extends React.Component {
     constructor(props) {
@@ -51,9 +52,15 @@ export default class PreInvoiceScreen extends React.Component {
             return
         }
         const turnoInfo = await this.getTurno()
+        if (!turnoInfo.Turno) {
+            this.setState({puedeVender: false})
+            notificarMsg("Se ha detectado que la caja se encuentra cerrada", "warning")
+            return
+        }
         const turno = turnoInfo.Turno[0][0]
-        const fechaInicio = new Date(turno.FechaInicio).toISOString().slice(0, 10)
-        const now = new Date().toISOString().slice(0, 10);
+        const fechaInicio = moment(turno.FechaInicio).format("YYYY-MM-DD")
+        const now =  moment().format("YYYY-MM-DD")
+        console.log({fechaInicio,now})
         this.setState({modalApertura: fechaInicio == now ? false : true})
         this.setState({puedeVender: fechaInicio == now ? true : false})
     }
@@ -114,23 +121,6 @@ export default class PreInvoiceScreen extends React.Component {
 
                         <div className="alert alert-warning mt-3" role="alert">
                             <h4 className="alert-heading">Aviso!</h4>
-                            {/*<p>El turno de la caja actual es diferente a la fecha actual, se*/}
-                            {/*    debe <strong>cerrar</strong> y <strong>aperturar</strong> nuevamente la caja.</p>*/}
-
-                            {/*<p>*/}
-                            {/*    Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido*/}
-                            {/*    completada. Le recordamos que es importante cumplir con esta responsabilidad para*/}
-                            {/*    garantizar la precisión de nuestras operaciones y el correcto funcionamiento de nuestro*/}
-                            {/*    sistema contable. Por favor, revise su registro de ventas y asegúrese de completar la*/}
-                            {/*    tarea de cierre de*/}
-                            {/*    caja lo antes posible.*/}
-                            {/*</p>*/}
-                            {/*<hr/>*/}
-                            {/*<p>*/}
-                            {/*    Si tiene alguna pregunta o necesita ayuda para completar esta tarea, no dude en ponerse*/}
-                            {/*    en contacto con nuestro equipo.*/}
-                            {/*    Agradecemos su cooperación y compromiso en este asunto.*/}
-                            {/*</p>*/}
                             <p>
                                 Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido completada.
                             </p>

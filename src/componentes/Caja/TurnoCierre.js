@@ -69,9 +69,9 @@ export default class TurnoCierre extends React.Component {
 
     async componentDidMount() {
         
+        this.setState({isLoading: true})
         const log = await  this.fpayService.getUserFpay()
         await this.calcularTotales();
-        this.setState({isLoading: true})
         this.setState({isLoading: false})
     }
 
@@ -143,12 +143,12 @@ export default class TurnoCierre extends React.Component {
     }
     async calcularTotales() {
         let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.props.movsCaja);
-        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
         let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
-        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
+        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
         let [totalOkFpay, totalBadFpay,totalFpayCancel] = await this.calcularTotalFpay();
+        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
 
         // let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let totalAnuladosTarjetas = 0;
@@ -225,9 +225,9 @@ export default class TurnoCierre extends React.Component {
     async calcularTotalFpay() {
         const response = await this.getListFpay()
         const fpayList = await response.json();
+        const totalFpayCancel = Number(Number(fpayList.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         const totalFpayOk = Number(Number(fpayList.filter(d => d.Estado == 'PAGADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         const totalFpayBad = Number(Number(fpayList.filter(d => d.Estado == 'ANULADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
-        const totalFpayCancel = Number(Number(fpayList.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         return [totalFpayOk, totalFpayBad,totalFpayCancel];
     }
 
@@ -370,7 +370,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={FpayLogo}/> Fpay</td>
-                                    <td align="center">S/. {totales.mtoTotalFpay}</td>
+                                    <td align="center">S/. {totales.mtoTotalFpay? totales.mtoTotalFpa : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -392,13 +392,13 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td>Total Anulados</td>
-                                    <td align="center">S/. {decimalAdjust('floor', totalAnulados, -6)}</td>
+                                    <td align="center">S/. {decimalAdjust('floor', 0 || totalAnulados? totalAnulados: 0, -6)}</td>
                                 </tr>
                                 </tbody>
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {decimalAdjust('floor', totalSistema, -2)} </label>
+                                    Sistema: {decimalAdjust('floor', totalSistema? totalSistema: 0, -2)} </label>
                             </div>
                             <div align="center">
                                 <label>Monto Final Total Físico: {totalFisico}
