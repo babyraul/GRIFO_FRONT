@@ -13,11 +13,15 @@ export const ticketProductoPDF = async (product) => {
         HojaOrientacion,
         SeccionPrincipalAltura,
         SeccionPrincipalAncho,
-        SeccionPrincipalAlineacion
+        SeccionPrincipalAlineacion,
+        SeccionPrincipalEjeY,
+        SeccionPrincipalEjeX,
+        TextoPrecioTamano,
+        TextoPrincipalTamano
     } = pdf
     const mmPageSize = [HojaAltura, HojaAncho];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
-    const orientacion = HojaOrientacion == 'vertical'?  'portrait' :'landscape'
+    const orientacion = HojaOrientacion == 'vertical' ? 'portrait' : 'landscape'
     var doc = new jsPDF({
         orientation: orientacion,
         unit: "mm",
@@ -25,11 +29,11 @@ export const ticketProductoPDF = async (product) => {
     });
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-    const ProductoStyle = new Style(20, "bold", 0.5, SeccionPrincipalAlineacion);
+    const ProductoStyle = new Style(TextoPrincipalTamano, "bold", 0.5, SeccionPrincipalAlineacion);
     const ProductoSection = new Section(
         doc,
-        3,
-        2,
+        SeccionPrincipalEjeX,
+        SeccionPrincipalEjeY,
         ProductoStyle,
         SeccionPrincipalAncho,
         null,
@@ -37,10 +41,10 @@ export const ticketProductoPDF = async (product) => {
     );
     ProductoSection.write(["  ", `${product.nombre}`.toUpperCase()]); //mostrar dos string en el mismo write
     ProductoSection.drawBorder(true, true, true, false);
-    const PrecioTittleStyle = new Style(15, "normal", 0.5, 'center');
+    const PrecioTittleStyle = new Style(TextoPrecioTamano, "normal", 0.5, 'center');
     const PrecioTittleSection = new Section(
         doc,
-        3,
+        SeccionPrincipalEjeX,
         ProductoSection.endY,
         PrecioTittleStyle,
         ProductoSection.width + 2,
@@ -49,7 +53,7 @@ export const ticketProductoPDF = async (product) => {
         2
     );
 
-    PrecioTittleSection.write(`S/ ${product.Precio}`);
+    PrecioTittleSection.write(`S/ ${isNaN(product.Precio) ? 0 : decimalAdjust("floor", product.Precio, -2)}`);
     PrecioTittleSection.drawBorder(true, false, true, true);
     window.open(doc.output("bloburl"), "_blank");
 }
