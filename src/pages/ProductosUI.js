@@ -12,6 +12,7 @@ import {BotonEditar, BotonCancelar} from "../componentes/Plantillas/Botones";
 import swal from "sweetalert";
 import ProductoService from "../services/ProductoService";
 import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
+import {ticketProductoPDF} from "../componentes/Caja/printDataCaja";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -234,6 +235,7 @@ class ProductosUI extends React.Component {
         this.prodService = new ProductoService();
         this.generarReporte = this.generarReporte.bind(this);
         this.fetchAllProds = this.fetchAllProds.bind(this);
+        this.printProduct = this.printProduct.bind(this);
     }
 
     async generarReporte() {
@@ -246,6 +248,10 @@ class ProductosUI extends React.Component {
         });
         if (willGenerate)
             this.fetchAllProds();
+    }
+    async printProduct(product){
+        await ticketProductoPDF(product)
+        return
     }
 
 
@@ -333,7 +339,7 @@ class ProductosUI extends React.Component {
                                         {
                                             Header: "Opciones",
                                             id: "id",
-                                            width: 130,
+                                            width: 180,
                                             accessor: d => d.id,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {
@@ -357,6 +363,16 @@ class ProductosUI extends React.Component {
                                                             onClick={props.handleOnDeleteProducto(f.original.id)}
                                                         >
                                                             {<i className="fas fa-trash-alt"></i>}
+                                                        </button>
+
+                                                        <button
+                                                            id={f.value}
+                                                            value={f.original.id}
+                                                            type="button"
+                                                            className="boton__outline-pequeno--r ml-3"
+                                                            onClick={() => this.printProduct(f.original)}
+                                                        >
+                                                            {<i className="fas fa-tag"></i>}
                                                         </button>
                                                     </div>
                                                 );
