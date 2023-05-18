@@ -984,7 +984,7 @@ class ReporteVentas extends Component {
                                         Header: "Info", width: 200, Cell: props => (<div>
                                             <span onClick={() => this.onClickDetalleVenta(props)}>
                                                 <button className="btn-generar" style={{fontSize: "1rem"}}>
-                                                    <i/>Reimprimir
+                                                    Reimprimir
                                                 </button>
                                             </span>
                                                 <button
@@ -995,7 +995,7 @@ class ReporteVentas extends Component {
                                                         this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
                                                     }}
                                                 >
-                                                    <i className=""/>Duplicar
+                                                    Duplicar
                                                 </button>
                                             </div>
 
