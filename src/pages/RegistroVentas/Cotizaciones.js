@@ -39,6 +39,7 @@ export default class Cotizaciones extends React.Component {
         this.onPrintTicket = this.onPrintTicket.bind(this);
         this.onCloseModal = this.onCloseModal.bind(this);
         this.sendEmail = this.sendEmail.bind(this);
+        this.emitirVenta = this.emitirVenta.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
     }
 
@@ -115,6 +116,11 @@ export default class Cotizaciones extends React.Component {
 
     openEmailModal(cotizacion) {
         this.setState({showEmailModal: true, selectedCot: cotizacion, email: cotizacion.CorreoElectronico})
+    }
+
+    emitirVenta(cotizacion){
+        console.log({cotizacion})
+        this.props.history.push(`/pre-invoice/add/${cotizacion.IdProceso}`)
     }
 
     async fetchAndMappData(cotizacion) {
@@ -222,16 +228,16 @@ export default class Cotizaciones extends React.Component {
                     </span>
                     <div className="col-sm">
                         <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                            name="fechaInicio" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                            value={this.state.fechaInicio} />
+                               name="fechaInicio" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                               value={this.state.fechaInicio}/>
                     </div>
                     <span className="align-self-center letra-fecha-fpay">
                         Hasta:
                     </span>
                     <div className="col-sm">
                         <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                            name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                            value={this.state.fechaFin} />
+                               name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                               value={this.state.fechaFin}/>
                     </div>
                 </div>
 
@@ -252,12 +258,12 @@ export default class Cotizaciones extends React.Component {
                         </div>
                     </div>
                 </div>
-                
+
                 <div className="container">
                     <div className="seccion-btn-generar mt-3">
                         <div className="seccion-btn-generar mr-3">
                             <button onClick={this.fetchCotizaciones} disabled={this.state.isLoading}
-                                className="btn btn-outline-primary btn-generar">
+                                    className="btn btn-outline-primary btn-generar">
                                 Filtrar
                             </button>
                         </div>
@@ -285,7 +291,7 @@ export default class Cotizaciones extends React.Component {
                                                 id: "serieNum",
                                                 width: "180",
                                                 accessor: d => d.serieNum,
-                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["serieNum"] }),
+                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["serieNum"]}),
                                                 filterable: true
                                             },
                                             {
@@ -293,7 +299,7 @@ export default class Cotizaciones extends React.Component {
                                                 id: "razonSocial",
                                                 width: "180",
                                                 accessor: d => d.razonSocial,
-                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["razonSocial"] }),
+                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["razonSocial"]}),
                                                 filterable: true
                                             },
                                             {
@@ -312,24 +318,39 @@ export default class Cotizaciones extends React.Component {
                                                     return (
                                                         <div className="btn btn-group">
                                                             <button onClick={() => this.onDetalleCotizacion(d.original)}
-                                                                className="btn btn-outline-info"
-                                                                disabled={this.state.isLoading}>
-                                                                Detalle
+                                                                    className="btn btn-outline-info"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"Detalle"}
+                                                            >
+                                                                <i className="fas fa-info-circle"></i>
                                                             </button>
                                                             <button onClick={() => this.onPrintPdf(d.original)}
-                                                                className="btn btn-outline-danger"
-                                                                disabled={this.state.isLoading}>
-                                                                PDF
+                                                                    className="btn btn-outline-danger ml-1"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"PDF"}
+                                                            >
+                                                                <i className="far fa-file-pdf"></i>
                                                             </button>
                                                             <button onClick={() => this.onPrintTicket(d.original)}
-                                                                className="btn btn-outline-dark"
-                                                                disabled={this.state.isLoading}>
-                                                                Ticket
+                                                                    className="btn btn-outline-dark ml-1"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"Ticket"}
+                                                            >
+                                                                <i className="fas fa-ticket-alt"></i>
                                                             </button>
                                                             <button onClick={() => this.openEmailModal(d.original)}
-                                                                className="btn btn-outline-secondary"
-                                                                disabled={this.state.isLoading}>
-                                                                Enviar Correo cliente
+                                                                    className="btn btn-outline-secondary ml-1"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"Enviar un correo"}
+                                                            >
+                                                                <i className="fas fa-envelope-open-text"></i>
+                                                            </button>
+                                                            <button onClick={() => this.emitirVenta(d.original)}
+                                                                    className="btn btn-outline-success ml-1"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"Emitir venta"}
+                                                            >
+                                                                <i className="fas fa-share-square"></i>
                                                             </button>
                                                         </div>
                                                     )
@@ -341,7 +362,7 @@ export default class Cotizaciones extends React.Component {
                             />
                         </div>
                     </div>
-                </div>              
+                </div>
                 <Modal isOpen={this.state.showEmailModal} onClose={this.onCloseModal} title={"Enviar correo"}
                        handleKeyUp={this.onKeyUpModal}>
                     <div style={{width: "300px", height: "100px"}}>
