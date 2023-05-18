@@ -145,8 +145,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         null,                           // parent: sección padre a la que se asociará esta sección (opcional)
         2                               // marginBottom: margen inferior de la sección
     );
-    pagoSection.write(`TIPO MONEDA :                                                 ${Venta.Abreviatura}`, clienteStyle);
-    
+    pagoSection.write(`TIPO MONEDA :                                                 ${Venta.Abreviatura}`, clienteStyle);   
     pagoSection.drawBox(1)
 
     const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
