@@ -21,21 +21,20 @@ export const registroMovCajaPDF = async (data) =>{
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-    const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
-    const logo = await logoP;
-    doc.addImage(logo, "JPEG", 9, 5, 60, 18);
+    //const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
+    //const logo = await logoP;
+    //doc.addImage(logo, "JPEG", 9, 5, 60, 18);
 
     const ComprobanteStyle = new Style(10, "bold", 1.3, 'center');
     const ComprobanteSection = new Section(
         doc,
         3,
-        26,
+        2,
         ComprobanteStyle,
         74,
         null,
         1
     );
-    console.log({data})
     ComprobanteSection.write(["MOVIMIENTO DE CAJA" , `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
     ComprobanteSection.drawBorder(false, true);
 
