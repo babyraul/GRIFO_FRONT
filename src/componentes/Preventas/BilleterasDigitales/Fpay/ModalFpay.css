@@ -692,12 +692,60 @@
   }
   
   /* Estilos para el texto dinámico */
-  #texto-dinamico {
+  .texto-dinamico {
     font-size: 24px;
     font-weight: bold;
     color: #01a59c;
-    margin-top: 20px;
+    margin-top: 0;
   }
+  .texto-carga {
+    position: relative;
+    display: inline-block;
+    width: 195px;
+  }
+  
+  .texto-carga span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    animation: cambio-texto 2s linear infinite;
+  }
+  
+  .texto-carga .texto-1 {
+    animation-delay: 0s;
+  }
+  
+  .texto-carga .texto-2 {
+    animation-delay: 1s;
+  }
+  
+  @keyframes cambio-texto {
+    0% {
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+/* Cotizaciones */
+.centrado-cot{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
 
 
 @media (min-width:320px)  { 
@@ -889,6 +937,27 @@
         }
         /*seccion caja generar pago*/
 
+        /*cotizaciones*/
+        .espacio-movil{
+            margin-bottom: 5rem !important;
+        }
+        .caja-descripcion{
+            position: absolute;
+            top: 1185%;
+            left: 0;
+            z-index: 9999999;
+            display: none;
+        }
+        .overflow-movil{
+            overflow: visible !important;
+        }
+        .caja-ruc-movil{
+            top: 155%;
+        }
+        .letra-movil{
+            font-size: 13px !important;
+        }
+
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */
@@ -928,6 +997,26 @@
             }
             .aperturar-caja{
                 width: 40%;
+            }
+
+            /*cotizaciones*/
+            .espacio-movil{
+            margin-bottom: 20px !important;
+            }
+            .caja-descripcion{
+                width: 90%;
+                position: absolute;
+                top: 1030%;
+                left: 117%;
+                display: inherit;
+            }
+            .caja-ruc-movil{
+                position: absolute;
+                padding: 0px;
+                top: 131%;
+            }
+            .letra-movil{
+                font-size: 15px !important;
             }
     }
     @media (min-width:1024px) { 

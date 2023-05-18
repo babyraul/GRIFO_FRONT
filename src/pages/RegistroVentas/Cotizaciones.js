@@ -286,7 +286,8 @@ export default class Cotizaciones extends React.Component {
                                                 width: "180",
                                                 accessor: d => d.serieNum,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["serieNum"] }),
-                                                filterable: true
+                                                filterable: true,
+                                                className: "centrado-cot"
                                             },
                                             {
                                                 Header: "Cliente",
@@ -294,19 +295,21 @@ export default class Cotizaciones extends React.Component {
                                                 width: "180",
                                                 accessor: d => d.razonSocial,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["razonSocial"] }),
-                                                filterable: true
+                                                filterable: true,
+                                                className: "centrado-cot"
                                             },
                                             {
                                                 Header: "Importe total",
                                                 id: "total",
                                                 width: "150",
                                                 filterable: true,
-                                                Cell: (d) => decimalAdjust('floor', d.original.total, -2)
+                                                Cell: (d) => decimalAdjust('floor', d.original.total, -2),
+                                                className: "centrado-cot"
 
                                             },
                                             {
                                                 Header: "Acciones",
-                                                width: "400",
+                                                width: "500",
                                                 filterable: false,
                                                 Cell: (d) => {
                                                     return (
@@ -330,6 +333,12 @@ export default class Cotizaciones extends React.Component {
                                                                 className="btn btn-outline-secondary"
                                                                 disabled={this.state.isLoading}>
                                                                 Enviar Correo cliente
+                                                            </button>
+                                                            <button 
+                                                                // onClick={() => this.openEmailModal(d.original)}
+                                                                className="btn btn-outline-secondary"
+                                                                disabled={this.state.isLoading}>
+                                                                Emitir Venta
                                                             </button>
                                                         </div>
                                                     )

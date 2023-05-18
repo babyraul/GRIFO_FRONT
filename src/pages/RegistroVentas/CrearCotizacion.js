@@ -776,34 +776,8 @@ export default class CrearCotizacion extends React.Component {
                                 aliasAsText={true}
                                 AliasChange={this.AliasChange}
                             />
-
-                            <div>
-                                <input
-                                    type="text"
-                                    id="InputBuscarProd"
-                                    placeholder="Buscar Producto"
-                                    className="input__linea mr-2"
-                                    onKeyUp={this.handleEnterKeyUp}
-                                    disabled={this.state.searchDisabled}
-                                    value={this.state.buscar}
-                                    onChange={this.handleChange}
-                                    autoFocus/>
-                            </div>
-
-                            <div className="form-group encabezadoPV">
-                                <ListaProductosPreventa
-                                    load={this.state.load}
-                                    productos={productos}
-                                    showStock={false}
-                                    AddProductoInList={this.AddProductoInList}
-                                    checkedTipoStock={true}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="preventa__container_data">
-
-                            <div className="preventa__cliente2">
+                            <div className="row ml-0 mr-0">
+                                <div className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil seccion-sucursal-m-2 letra-movil" style={{paddingTop:"10px",paddingBottom:"10px", borderRadius: "15px 0 0 15px",boxShadow:"none"}}>
                                 {
                                     (this.state.dataCliente.IdTipoDocumento) ?
                                         (
@@ -814,7 +788,46 @@ export default class CrearCotizacion extends React.Component {
                                         )
                                         : "CLIENTE NO REGISTRADO"
                                 }
+                                </div>
                             </div>
+                            <div className="mt-1">
+                                <input
+                                    type="text"
+                                    id="InputBuscarProd"
+                                    placeholder="Buscar Producto"
+                                    className="seccion-sucursal-m-2 borde-15 w-100 mr-2"
+                                    onKeyUp={this.handleEnterKeyUp}
+                                    disabled={this.state.searchDisabled}
+                                    value={this.state.buscar}
+                                    onChange={this.handleChange}
+                                    autoFocus/>
+                            </div>
+
+                            <div className="form-group encabezadoPV mt-3">
+                                <ListaProductosPreventa
+                                    load={this.state.load}
+                                    productos={productos}
+                                    showStock={false}
+                                    AddProductoInList={this.AddProductoInList}
+                                    checkedTipoStock={true}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="preventa__container_data mt-5 espacio-movil">
+
+                            {/* <div className="preventa__cliente2">
+                                {
+                                    (this.state.dataCliente.IdTipoDocumento) ?
+                                        (
+                                            (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
+                                                this.state.dataCliente.ApellidoPaterno
+                                                    .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                                : this.state.dataCliente.RazonSocial
+                                        )
+                                        : "CLIENTE NO REGISTRADO"
+                                }
+                            </div> */}
 
                             <DetalleCotizaciones
                                 load={this.state.load}
