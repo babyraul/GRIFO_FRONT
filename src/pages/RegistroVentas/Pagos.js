@@ -5,7 +5,6 @@ import {
     calcularTotales,
     CONTADO,
     CREDITO,
-    YAPE,
     FPAY,
     ESTADO_PREVENTA,
     FACTURA,
@@ -323,8 +322,6 @@ class Pagos extends Component {
     handleTipoPago(IdTipoPago) {
         if (IdTipoPago === PAGO_CREDITO)
             return () => this.setState({showModalCuotasCredito: true})
-        if (IdTipoPago === YAPE)
-            return () => this.setState({showModalYape: true})
         if (IdTipoPago === FPAY)
             return () => this.setState({showModalFpay: true})
         return () => this.addDetallePago(IdTipoPago);
