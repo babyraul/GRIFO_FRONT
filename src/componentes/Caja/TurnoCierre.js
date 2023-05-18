@@ -6,6 +6,10 @@ import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png
 import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
 import credito from "../../pages/RegistroVentas/images/credito.png";
 import FpayLogo from "../../pages/RegistroVentas/images/fpy.jpeg"
+import YapeLogo from "../../pages/RegistroVentas/images/yape.png"
+import TunkiLogo from "../../pages/RegistroVentas/images/tunki logo.png"
+import RappiLogo from "../../pages/RegistroVentas/images/rappi logo.png"
+import PlinLogo from "../../pages/RegistroVentas/images/plin logo.png"
 import {
     AMERICAN,
     decimalAdjust,
@@ -15,8 +19,8 @@ import {
     ESTADO_VENTA, FPAY,
     MASTER,
     OTROS,
-    PAGO_CREDITO,
-    VISA
+    PAGO_CREDITO, PLIN, RAPPI, TUNKI,
+    VISA, YAPE
 } from "../../Global";
 import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import _ from 'lodash';
@@ -36,6 +40,10 @@ export default class TurnoCierre extends React.Component {
             MontoFinalTarjetaVisaFisico: 0,
             MontoFinalTarjetaAmericanFisico: 0,
             MontoFinalFpay: 0,
+            MontoFinalYape: 0,
+            MontoFinalTunki: 0,
+            MontoFinalRappi: 0,
+            MontoFinalPlin: 0,
             MontoFinalOtraTarjetaFisico: 0,
             redondeoRVAceptados: 0,
             redondeoRVAnulados: 0,
@@ -68,9 +76,8 @@ export default class TurnoCierre extends React.Component {
     }
 
     async componentDidMount() {
-        
         this.setState({isLoading: true})
-        const log = await  this.fpayService.getUserFpay()
+        await this.fpayService.getUserFpay()
         await this.calcularTotales();
         this.setState({isLoading: false})
     }
@@ -83,6 +90,10 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTarjetaVisaSistema) +
             Number(this.state.MontoFinalTarjetaAmericanSistema) +
             Number(this.state.MontoFinalFpay) +
+            Number(this.state.MontoFinalYape) +
+            Number(this.state.MontoFinalTunki) +
+            Number(this.state.MontoFinalRappi) +
+            Number(this.state.MontoFinalPlin) +
             Number(this.state.MontoFinalOtraTarjetaSistema);
 
 
@@ -109,6 +120,10 @@ export default class TurnoCierre extends React.Component {
                     MontoFinalTarjetaMasterCardFisico: this.state.MontoFinalTarjetaMasterCardFisico,
                     MontoFinalTarjetaVisaFisico: this.state.MontoFinalTarjetaVisaFisico,
                     MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico,
+                    MontoFinalYape: this.state.MontoFinalYape,
+                    MontoFinalTunki: this.state.MontoFinalTunki,
+                    MontoFinalRappi: this.state.MontoFinalRappi,
+                    MontoFinalPlin: this.state.MontoFinalPlin,
                     MontoFinalFpay: this.state.MontoFinalFpay,
                     MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
                     MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
@@ -138,16 +153,21 @@ export default class TurnoCierre extends React.Component {
         window.location.reload();
     }
 
-    async getListFpay(){
-        return await this.fpayService.getFpayListCaja(this.props.idCaja,this.props.idTurno)
+    async getListFpay() {
+        return await this.fpayService.getFpayListCaja(this.props.idCaja, this.props.idTurno)
     }
+
     async calcularTotales() {
         let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.props.movsCaja);
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
         let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
         let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
+        let [totalOkYape, totalBadYape] = await this.calcularTotalYape();
+        let [totalOkTunki, totalBadTunki] = await this.calcularTotalTunki();
+        let [totalOkRappi, totalBadRappi] = await this.calcularTotalRappi();
+        let [totalOkPlin, totalBadPlin] = await this.calcularTotalPlin();
         let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
-        let [totalOkFpay, totalBadFpay,totalFpayCancel] = await this.calcularTotalFpay();
+        let [totalOkFpay, totalBadFpay, totalFpayCancel] = await this.calcularTotalFpay();
         let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
 
         // let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
@@ -165,6 +185,10 @@ export default class TurnoCierre extends React.Component {
             MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros - totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
             MontoFinalFpaySistema: Number(decimalAdjust('floor', totalOkFpay, -2)),
+            MontoFinalYapeSistema: Number(decimalAdjust('floor', totalOkYape, -2)),
+            MontoFinalTunkiSistema: Number(decimalAdjust('floor', totalOkTunki, -2)),
+            MontoFinalRappiSistema: Number(decimalAdjust('floor', totalOkRappi, -2)),
+            MontoFinalPlinSistema: Number(decimalAdjust('floor', totalOkPlin, -2)),
             Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
             redondeoRVAceptados: redondeoOk,
             redondeoRVAnulados: redondeoBad,
@@ -183,6 +207,14 @@ export default class TurnoCierre extends React.Component {
                 totalBadCredito: decimalAdjust('floor', totalBadCredito, -2),
                 totalOkFpay: decimalAdjust('floor', totalOkFpay, -2),
                 totalBadFpay: decimalAdjust('floor', totalBadFpay, -2),
+                totalOkYape: decimalAdjust('floor', totalOkYape, -2),
+                totalBadYape: decimalAdjust('floor', totalBadYape, -2),
+                totalOkTunki: decimalAdjust('floor', totalOkTunki, -2),
+                totalBadTunki: decimalAdjust('floor', totalBadTunki, -2),
+                totalOkRappi: decimalAdjust('floor', totalOkRappi, -2),
+                totalBadRappi: decimalAdjust('floor', totalBadRappi, -2),
+                totalOkPlin: decimalAdjust('floor', totalOkPlin, -2),
+                totalBadPlin: decimalAdjust('floor', totalBadPlin, -2),
                 totalCancelFpay: decimalAdjust('floor', totalFpayCancel, -2),
                 totalEfectOk: decimalAdjust('floor', totalEfectOk, -2),
                 totalEfectBad: decimalAdjust('floor', totalEfectBad, -2),
@@ -222,13 +254,38 @@ export default class TurnoCierre extends React.Component {
         return [totalOtrosOk, totalOtrosBad];
     }
 
+    async calcularTotalYape() {
+        const totalOtrosOk = await this.getTotalByComprobante(YAPE, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
+        const totalOtrosBad = await this.getTotalByComprobante(YAPE, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+    async calcularTotalTunki() {
+        const totalOtrosOk = await this.getTotalByComprobante(TUNKI, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
+        const totalOtrosBad = await this.getTotalByComprobante(TUNKI, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+    async calcularTotalRappi() {
+        const totalOtrosOk = await this.getTotalByComprobante(RAPPI, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
+        const totalOtrosBad = await this.getTotalByComprobante(RAPPI, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+    async calcularTotalPlin() {
+        const totalOtrosOk = await this.getTotalByComprobante(PLIN, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
+        const totalOtrosBad = await this.getTotalByComprobante(PLIN, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
+        return [totalOtrosOk, totalOtrosBad];
+    }
+
+
     async calcularTotalFpay() {
         const response = await this.getListFpay()
         const fpayList = await response.json();
-        const totalFpayCancel = Number(Number(fpayList.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         const totalFpayOk = Number(Number(fpayList.filter(d => d.Estado == 'PAGADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
         const totalFpayBad = Number(Number(fpayList.filter(d => d.Estado == 'ANULADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
-        return [totalFpayOk, totalFpayBad,totalFpayCancel];
+        const totalFpayCancel = Number(Number(fpayList.filter(d => d.Estado == 'RECHAZADO').map(d => d.Monto).reduce((a, b) => a + b, 0)).toFixed(6))
+        return [totalFpayOk, totalFpayBad, totalFpayCancel];
     }
 
     async calcularCreditos() {
@@ -255,34 +312,43 @@ export default class TurnoCierre extends React.Component {
             mtoTotalAmericanSis: this.state.MontoFinalTarjetaAmericanSistema,
             mtoTotalOtroSis: this.state.MontoFinalOtraTarjetaSistema,
             mtoTotalFpay: this.state.MontoFinalFpaySistema,
+            mtoTotalYape: this.state.MontoFinalYapeSistema,
+            mtoTotalTunki: this.state.MontoFinalTunkiSistema,
+            mtoTotalRappi: this.state.MontoFinalRappiSistema,
+            mtoTotalPlin: this.state.MontoFinalPlinSistema,
             mtoTotalCreditoSis: this.state.MontoFinalCreditoSistema,
             saldo: this.state.Saldo,
             salidas: this.state.totales.salidas,
             salidasComprobante: this.state.totales.salidasComprobante
         };
 
+
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
-            totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis + totales.mtoTotalFpay;
+            totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis + totales.mtoTotalFpay +
+            totales.mtoTotalYape + totales.mtoTotalTunki + totales.mtoTotalRappi + totales.mtoTotalPlin;
 
         const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
             + data.totalBadCredito + data.totalEfectBad;
-
-        const totalFisico = Number(this.state.MontoFinalEfectivoFisico) +
+        const totalFisico =
+            Number(this.state.MontoFinalEfectivoFisico) +
             Number(this.state.MontoFinalTarjetaMasterCardFisico) +
             Number(this.state.MontoFinalFpay) +
+            Number(this.state.MontoFinalYape) +
+            Number(this.state.MontoFinalRappi) +
+            Number(this.state.MontoFinalPlin) +
+            Number(this.state.MontoFinalTunki) +
             Number(this.state.MontoFinalTarjetaVisaFisico) +
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
 
         const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial
-
         if (this.state.isLoading)
             return (
                 <div className="row d-flex justify-content-center mt-5 mb-5 w-100">
                     {/* <div className="col-12 d-flex justify-content-center mb-3">Cerrando Caja, espere por favor</div>
                     <div className="spinner-border" role="status"/> */}
-                    <div class="loader mr-3"></div>
+                    <div className="loader mr-3"></div>
                     <p id="texto-dinamico">Cerrando Caja...</p>
                 </div>
             )
@@ -365,12 +431,52 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={FpayLogo}/> Fpay</td>
-                                    <td align="center">S/. {totales.mtoTotalFpay? totales.mtoTotalFpa : 0}</td>
+                                    <td align="center">S/. {totales.mtoTotalFpay ? totales.mtoTotalFpay : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Fpay" name="MontoFinalFpay"
                                                defaultValue={this.state.MontoFinalFpay}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img width={"110px"} height={"75px"} src={YapeLogo}/> Yape</td>
+                                    <td align="center">S/. {totales.mtoTotalYape ? totales.mtoTotalYape : 0}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="Fpay" name="MontoFinalYape"
+                                               defaultValue={this.state.MontoFinalYape}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img width={"110px"} height={"75px"} src={TunkiLogo}/> Tunki</td>
+                                    <td align="center">S/. {totales.mtoTotalTunki ? totales.mtoTotalTunki : 0}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="Fpay" name="MontoFinalTunki"
+                                               defaultValue={this.state.MontoFinalTunki}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img width={"110px"} height={"75px"} src={RappiLogo}/> Rappi</td>
+                                    <td align="center">S/. {totales.mtoTotalRappi ? totales.mtoTotalRappi : 0}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="Fpay" name="MontoFinalRappi"
+                                               defaultValue={this.state.MontoFinalRappi}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img width={"110px"} height={"75px"} src={PlinLogo}/> Plin</td>
+                                    <td align="center">S/. {totales.mtoTotalPlin ? totales.mtoTotalPlin : 0}</td>
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="Fpay" name="MontoFinalPlin"
+                                               defaultValue={this.state.MontoFinalPlin}/>
                                     </td>
                                 </tr>
                                 <tr>
@@ -387,13 +493,13 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td>Total Anulados</td>
-                                    <td align="center">S/. {decimalAdjust('floor', 0 || totalAnulados? totalAnulados: 0, -6)}</td>
+                                    <td align="center">S/. {decimalAdjust('floor', 0 || totalAnulados ? totalAnulados : 0, -6)}</td>
                                 </tr>
                                 </tbody>
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {decimalAdjust('floor', totalSistema? totalSistema: 0, -2)} </label>
+                                    Sistema: {decimalAdjust('floor', totalSistema ? totalSistema : 0, -2)} </label>
                             </div>
                             <div align="center">
                                 <label>Monto Final Total Físico: {totalFisico}

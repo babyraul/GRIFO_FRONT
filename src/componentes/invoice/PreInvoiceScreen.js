@@ -60,7 +60,6 @@ export default class PreInvoiceScreen extends React.Component {
         const turno = turnoInfo.Turno[0][0]
         const fechaInicio = moment(turno.FechaInicio).format("YYYY-MM-DD")
         const now =  moment().format("YYYY-MM-DD")
-        console.log({fechaInicio,now})
         this.setState({modalApertura: fechaInicio == now ? false : true})
         this.setState({puedeVender: fechaInicio == now ? true : false})
     }

@@ -74,22 +74,22 @@ export const registroMovCajaPDF = async (data) => {
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-    const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
-    const logo = await logoP;
-    doc.addImage(logo, "JPEG", 9, 5, 60, 18);
+    //const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
+    //const logo = await logoP;
+    //doc.addImage(logo, "JPEG", 9, 5, 60, 18);
 
     const ComprobanteStyle = new Style(10, "bold", 1.3, 'center');
     const ComprobanteSection = new Section(
         doc,
         3,
-        26,
+        2,
         ComprobanteStyle,
         74,
         null,
         1
     );
-    console.log({data})
-    ComprobanteSection.write(["MOVIMIENTO DE CAJA", `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
+
+    ComprobanteSection.write(["MOVIMIENTO DE CAJA" , `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
     ComprobanteSection.drawBorder(false, true);
 
     /** Empresa Info**/
@@ -324,9 +324,21 @@ export const handleSavePDF = async (data) => {
     TipoMontoTextoSection.write(`${data.MontoFinalFpaySistema !== 0 ? "Fpay                   " : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalFpaySistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalFpaySistema) : ''}`);
 
+    TipoMontoTextoSection.write(`${data.MontoFinalYapeSistema !== 0 ? "Yape                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalYapeSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalYapeSistema) : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalPlinSistema !== 0 ? "Plin                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalPlinSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalPlinSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalTunkiSistema !== 0 ? "Tunki                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTunkiSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTunkiSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalRappiSistema !== 0 ? "Rappi                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalRappiSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalRappiSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);

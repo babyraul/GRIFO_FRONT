@@ -19,7 +19,9 @@ export default class MovimientosCaja extends React.Component {
             Observacion: '',
             modalIsOpen: false,
             modalIsOpenCierre: false,
-            mostrarTipoMovimiento: false
+            mostrarTipoMovimiento: false,
+            buttonAddMov: false
+
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -45,12 +47,16 @@ export default class MovimientosCaja extends React.Component {
 
     async onSubmitHandler(e) {
         e.preventDefault()
+        this.setState({buttonAddMov: true})
         this.setState({isLoading: true})
         await this.addMovimientoCaja()
         await this.obtenerMovimientos();
         const data = {idTurno: this.props.idTurno, data: {...this.state}}
         await registroMovCajaPDF(data);
+        this.setState({Observacion: ''})
+        this.setState({Monto: 0})
         this.setState({isLoading: false})
+        this.setState({buttonAddMov: false})
     }
 
     async addMovimientoCaja() {
@@ -163,11 +169,11 @@ export default class MovimientosCaja extends React.Component {
                                                         value={this.state.Observacion} />
                                                 </div>
                                                 <div align="right" className="pt-3">
-                                                    <BotonRegistrar className="mt-2 mb-2" />
+                                                    <BotonRegistrar className="mt-2 mb-2"  disabled={this.state.buttonAddMov} />
                                                 </div>
                                             </div>
                                         </div>
-                                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs}/>}
+                                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs} idTurno={this.props.idTurno}/>}
                                     </div>
                                 </form>
                             </div>

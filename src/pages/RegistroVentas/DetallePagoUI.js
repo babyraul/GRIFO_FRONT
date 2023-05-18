@@ -7,7 +7,7 @@ import {
     AMERICAN,
     OTROS,
     PAGO_CREDITO,
-    FPAY, decimalAdjust
+    FPAY, decimalAdjust, PLIN, RAPPI, TUNKI, YAPE
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -16,7 +16,16 @@ import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
 import Fpay from "./images/fpy.jpeg";
+import Yape from "./images/yape.png";
+import Plin from "./images/plin logo.png";
+import Rappi from "./images/rappi logo.png";
+import Tunki from "./images/tunki logo.png";
 import moment from "moment";
+
+function getDatosMetodoPago(name){
+
+}
+
 
 const DetallePagoUI = props => {
 
@@ -82,7 +91,47 @@ const DetallePagoUI = props => {
                                     type="image"
                                     src={Fpay}
                                     className="btn btn-outline-danger item__detalle__pago--img"
-                                    alt="Tipo pago FPay"
+                                    alt="Tipo pago Fpay"
+                                />
+                            </div>
+                        )}
+                        {props.IdTipoPago === PLIN && (
+                            <div>
+                                <input
+                                    type="image"
+                                    src={Plin}
+                                    className="btn btn-outline-info item__detalle__pago--img"
+                                    alt="Tipo pago Plin"
+                                />
+                            </div>
+                        )}
+                        {props.IdTipoPago === RAPPI&& (
+                            <div>
+                                <input
+                                    type="image"
+                                    src={Rappi}
+                                    className="btn btn-outline-warning item__detalle__pago--img"
+                                    alt="Tipo pago Rappi"
+                                />
+                            </div>
+                        )}
+                        {props.IdTipoPago === TUNKI && (
+                            <div>
+                                <input
+                                    type="image"
+                                    src={Tunki}
+                                    className="btn btn-outline-danger item__detalle__pago--img"
+                                    alt="Tipo pago Tunki"
+                                />
+                            </div>
+                        )}
+                        {props.IdTipoPago === YAPE && (
+                            <div>
+                                <input
+                                    type="image"
+                                    src={Yape}
+                                    className="btn btn-outline-danger item__detalle__pago--img"
+                                    alt="Tipo pago Yape"
                                 />
                             </div>
                         )}
@@ -209,45 +258,46 @@ const DetallePagoUI = props => {
                         <div className="card" style={{padding: "15px"}}>
                             <div className="row">
                                 <div className="col-8">
-                            <input
-                                className="item__detalle__pago w-100"
-                                style={{margin: "0"}}
-                                type="number"
-                                autoFocus
-                                onFocus={props.handleFocus}
-                                placeholder="Monto"
-                                value={decimalAdjust('round', props.Monto, -2)}
-                                onChange={props.handleMontoPago}
-                                // disabled={props.IdTipoPago === FPAY}
-                                tabIndex="2"
-                                onKeyDown={props.handlePagoEnterKeyUp}
-                            />
+                                    <input
+                                        className="item__detalle__pago w-100"
+                                        style={{margin: "0"}}
+                                        type="number"
+                                        autoFocus
+                                        onFocus={props.handleFocus}
+                                        placeholder="Monto"
+                                        value={decimalAdjust('round', props.Monto, -2)}
+                                        onChange={props.handleMontoPago}
+                                        // disabled={props.IdTipoPago === FPAY}
+                                        tabIndex="2"
+                                        onKeyDown={props.handlePagoEnterKeyUp}
+                                    />
                                 </div>
                                 <div className="col-4 pt-1">
-                            {props.IdTipoPago === FPAY ? (
-                                <div className="invisible">
-                                    <button
-                                        type="button"
-                                        className="boton__outline-pequeno--r"
-                                        onClick={props.handleRemovePago}
-                                    >
-                                        {<i className="fas fa-trash-alt" />}
-                                    </button>
-                                </div>
-                            ) : (
-                                    <div className="d-flex justify-content-end">
-                                        <button
-                                            type="button"
-                                            className="boton__outline-pequeno--r"
-                                            onClick={props.handleRemovePago}
-                                        >
-                                            {<i className="fas fa-trash-alt" />}
-                                        </button>
-                                    </div>
-                            )}
+                                    {props.IdTipoPago === FPAY ? (
+                                        <div className="invisible">
+                                            <button
+                                                type="button"
+                                                className="boton__outline-pequeno--r"
+                                                onClick={props.handleRemovePago}
+                                            >
+                                                {<i className="fas fa-trash-alt"/>}
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="d-flex justify-content-end">
+                                            <button
+                                                type="button"
+                                                className="boton__outline-pequeno--r"
+                                                onClick={props.handleRemovePago}
+                                            >
+                                                {<i className="fas fa-trash-alt"/>}
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </div>
