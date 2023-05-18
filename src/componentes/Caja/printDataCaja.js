@@ -275,8 +275,26 @@ export const handleSavePDF = async (data) => {
     TipoMontoNumberSection.write(`${data.MontoFinalFpaySistema !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalFpaySistema) : ''}`);
 
 
+    TipoMontoTextoSection.write(`${data.MontoFinalYapeSistema !== 0 ? "Yape                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalYapeSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalYapeSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalPlinSistema !== 0 ? "Plin                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalPlinSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalPlinSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalTunkiSistema !== 0 ? "Tunki                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalTunkiSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTunkiSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${data.MontoFinalRappiSistema !== 0 ? "Rappi                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalRappiSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalRappiSistema) : ''}`);
+
+
     TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+
+
+    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
+    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
