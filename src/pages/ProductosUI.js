@@ -372,7 +372,7 @@ class ProductosUI extends React.Component {
                                                             value={f.original.id}
                                                             type="button"
                                                             className="btn-generar ml-1"
-                                                            onClick={() => this.printProduct(f.original.id)}
+                                                            onClick={() => this.printProduct(f.original)}
                                                             style={{ fontSize: "16px" }}
                                                         >
                                                             {<a className="">Imprimir</a>}
