@@ -107,16 +107,18 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         null,                           // parent: sección padre a la que se asociará esta sección (opcional)
         3                               // marginBottom: margen inferior de la sección
     );
+    // clienteSection.write(`                                                                  `);
     clienteSection.write(`CLIENTE                       : ${Venta.RazonSocial}`, clienteStyle);
     clienteSection.write(`DOC. IDENTIDAD         : ${Venta.NroTipoDocumento}`);
     if (Venta.ClienteDireccion) {
         clienteSection.write(`DIRECCIÓN                  : ${Venta.ClienteDireccion}`);
     }
-    clienteSection.write(`FECHA DE EMISIÓN    : ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
-    
     if (Venta.aliasPlaca)
         clienteSection.write(`ALIAS/PLACA          : ${Venta.aliasPlaca}`, new Style(9, "bold", 1.5));
-    
+
+    clienteSection.write(`                                                                  `);
+
+
     clienteSection.drawBox(1)
 
 
@@ -145,11 +147,13 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         null,                           // parent: sección padre a la que se asociará esta sección (opcional)
         2                               // marginBottom: margen inferior de la sección
     );
-    pagoSection.write(`TIPO MONEDA :                                                 ${Venta.Abreviatura}`, clienteStyle);   
+    
+    pagoSection.write(`TIPO MONEDA :                                                 ${Venta.Abreviatura}`, clienteStyle);
+    pagoSection.write(`TIPO PAGO :                                           ${Venta.IdModalidadPago}`, clienteStyle);   
     pagoSection.drawBox(1)
 
     
-    const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
+    const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 7;
     doc.setFontSize(8);
     doc.autoTable({
         body: DetalleVentaFormateado,
