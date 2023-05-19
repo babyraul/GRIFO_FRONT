@@ -244,6 +244,7 @@
     background-color: #01a59c;
     align-items: center;
     display: flex;
+    justify-content: center;
     border-radius: 15px;
 }
 

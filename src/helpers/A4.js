@@ -31,7 +31,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const logoP = loadLogoByRUC(Venta.Ruc, "logo", extImg);
 
     const logo = await logoP;
-    doc.addImage(logo, "JPEG", 10, 11, 50, 13);
+    doc.addImage(logo, "JPEG", 10, 16, 50, 13);
 
     const pageHeight =
         doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
@@ -72,7 +72,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const ComprobanteSection = new Section(
         doc,
         130,
-        8,
+        11,
         ComprobanteStyle,
         70,
         null,
@@ -99,11 +99,13 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     const clienteStyle = new Style(8, "normal", 1.5);
     const clienteSection = new Section(
-        doc,
-        10,
-        EmpresaDataSection.endY + 5,
-        clienteStyle,
-        110
+        doc,                            // documento pdf
+        10,                             // x: posición horizontal de la sección en la página
+        EmpresaDataSection.endY + 5,    // y: posición vertical de la sección en la página
+        clienteStyle,                   // style: estilo que se aplicará al texto contenido en la sección
+        115,                            // width: ancho de la sección en unidades de medida
+        null,                           // parent: sección padre a la que se asociará esta sección (opcional)
+        3                               // marginBottom: margen inferior de la sección
     );
     clienteSection.write(`CLIENTE                       : ${Venta.RazonSocial}`, clienteStyle);
     clienteSection.write(`DOC. IDENTIDAD         : ${Venta.NroTipoDocumento}`);
@@ -111,11 +113,42 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         clienteSection.write(`DIRECCIÓN                  : ${Venta.ClienteDireccion}`);
     }
     clienteSection.write(`FECHA DE EMISIÓN    : ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
-    clienteSection.write(`TIPO MONEDA             : ${Venta.Abreviatura}`, clienteStyle);
+    
     if (Venta.aliasPlaca)
         clienteSection.write(`ALIAS/PLACA          : ${Venta.aliasPlaca}`, new Style(9, "bold", 1.5));
+    
+    clienteSection.drawBox(1)
 
 
+    const fechaStyle = new Style(8, "bold", 1.5, 'center');
+    const fechaSection = new Section(
+        doc,                            // documento pdf
+        130,                             // x: posición horizontal de la sección en la página
+        EmpresaDataSection.endY + 5,    // y: posición vertical de la sección en la página
+        fechaStyle,                   // style: estilo que se aplicará al texto contenido en la sección
+        70,                            // width: ancho de la sección en unidades de medida
+        null,                           // parent: sección padre a la que se asociará esta sección (opcional)
+        1                               // marginBottom: margen inferior de la sección
+    );
+    fechaSection.write(`FECHA EMISION:`, fechaStyle);
+    fechaSection.write(`${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
+    
+    fechaSection.drawBox(1)
+
+    const pagoStyle = new Style(8, "bold", 1.5, 'center');
+    const pagoSection = new Section(
+        doc,                            // documento pdf
+        130,                             // x: posición horizontal de la sección en la página
+        EmpresaDataSection.endY + 15,    // y: posición vertical de la sección en la página
+        pagoStyle,                   // style: estilo que se aplicará al texto contenido en la sección
+        70,                            // width: ancho de la sección en unidades de medida
+        null,                           // parent: sección padre a la que se asociará esta sección (opcional)
+        2                               // marginBottom: margen inferior de la sección
+    );
+    pagoSection.write(`TIPO MONEDA :                                                 ${Venta.Abreviatura}`, clienteStyle);   
+    pagoSection.drawBox(1)
+
+    
     const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
     doc.setFontSize(8);
     doc.autoTable({
