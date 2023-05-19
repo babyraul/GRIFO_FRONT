@@ -148,6 +148,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     pagoSection.write(`TIPO MONEDA :                                                 ${Venta.Abreviatura}`, clienteStyle);   
     pagoSection.drawBox(1)
 
+    
     const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
     doc.setFontSize(8);
     doc.autoTable({
