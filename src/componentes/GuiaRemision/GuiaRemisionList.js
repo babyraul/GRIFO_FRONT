@@ -58,7 +58,7 @@ class Empresas extends React.Component {
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
         this.sendGuiaSunat = this.sendGuiaSunat.bind(this)
         this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
-        this.sendGuiaSunatVerifica = this.sendGuiaSunatVerifica.bind(this)
+        this.sendGuiaDarBaja = this.sendGuiaDarBaja.bind(this)
     }
 
     componentDidMount() {
@@ -744,9 +744,19 @@ class Empresas extends React.Component {
         this.setState({isLoading: false})
     }
 
-    async sandDarBajaGuia(guia) {
-        const {IdGuiaRemision} = guia
+    async sendGuiaDarBaja(guia) {
+        const {IdGuiaRemision,SerieNumeroComprobante} = guia
+        const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
+        const serie = arraySerieCorrelativo[0]
+        const correlativo = parseInt(arraySerieCorrelativo[1])
 
+        let res = await fetch(`/api/guiaRemision/dar-baja-guia/${serie}/${correlativo}?idGuia=${IdGuiaRemision}`)
+        if (res.ok) {
+            notificarMsg("Se ha dado de baja con éxito la guía de remisión.")
+            await this.obtenerGuiasRemision();
+        } else
+            notificarError("Hubo un error al dar la baja de la guia, , asegurese que el envio es correcto")
+        this.setState({isLoading: false})
     }
 
     render() {
@@ -822,19 +832,21 @@ class Empresas extends React.Component {
                                                                             onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
                                                                             className="mr-2"
                                                                         />
+                                                                        {/*{f.original.SunatTicket? (*/}
                                                                         <button
                                                                             className="btn btn-primary fas fa-file-import"
                                                                             title="Enviar a Operador"
                                                                             disabled={resEnvioOp.ok || this.state.isLoading}
                                                                             onClick={() => this.sendGuiaSunat(f.original)}
                                                                         />
+                                                                        {/*):null}*/}
                                                                         {f.original.SunatTicket ? (
-                                                                        <button
-                                                                            className="btn btn-info fas fa-search"
-                                                                            title="Verificar"
-                                                                            disabled={f.original.Cdr? true: false}
-                                                                            onClick={() => this.sendGuiaSunatVerifica(f.original)}
-                                                                        />):null}
+                                                                            <button
+                                                                                className="btn btn-info fas fa-search ml-1"
+                                                                                title="Verificar"
+                                                                                disabled={f.original.Cdr ? true : false}
+                                                                                onClick={() => this.sendGuiaSunatVerifica(f.original)}
+                                                                            />) : null}
                                                                         {f.original.Cdr ? (
                                                                             <a
                                                                                 className="btn btn-outline-info far fa-file-archive ml-1 "
@@ -861,14 +873,24 @@ class Empresas extends React.Component {
                                                                             />
                                                                         ) : null}
 
-                                                                        {cdrZip ? (
+                                                                        {f.original.Cdr ? (
                                                                             <a
-                                                                                className="btn btn-outline-success fas fa-file-archive ml-1"
-                                                                                target="blank"
-                                                                                href={cdrZip}
-                                                                                title="Descargar CDR"
+                                                                                className="btn btn-outline-danger far fa-thumbs-down ml-1"
+                                                                                title="Dar de baja"
+                                                                                onClick={() => this.sendGuiaDarBaja(f.original)}
                                                                             />
                                                                         ) : null}
+
+                                                                        {/*{cdrZip ? (*/}
+                                                                        {/*    <a*/}
+                                                                        {/*        className="btn btn-outline-success fas fa-file-archive ml-1"*/}
+                                                                        {/*        target="blank"*/}
+                                                                        {/*        href={cdrZip}*/}
+                                                                        {/*        title="Descargar CDR"*/}
+                                                                        {/*    />*/}
+                                                                        {/*) : null}*/}
+
+
 
                                                                     </div>
                                                                 </React.Fragment>
@@ -949,7 +971,7 @@ class Empresas extends React.Component {
                                                 if (resEnvioOp.ok)
                                                     return (
                                                         <div className="alert alert-success p-3" width="70%">
-                                                            { `Descripción:  ${resEnvioOp.status? resEnvioOp.status : ""}`}
+                                                            {`Descripción:  ${resEnvioOp.status ? resEnvioOp.status : ""}`}
                                                         </div>
                                                     )
                                                 else

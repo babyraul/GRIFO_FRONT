@@ -21,11 +21,11 @@ export default class DetalleCotizaciones extends React.Component {
 
     render() {
         return (
-            <div id="tableDetProdPreventa" className="preventa__carrito">
+            <div id="tableDetProdPreventa" className="preventa__carrito mt-3">
                 <table className="table table-hover">
                     <thead>
                     <tr>
-                        <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
+                        <th className="tdDetallePreventa" style={{fontSize: '20px',backgroundColor: "#01A59C", color: "white"}}>
                             <div className='inputDet'>CANTIDAD</div>
                             <div className='inputDet'>/ PRECIO</div>
                             <div className='inputDet'>/ TOTAL</div>
@@ -95,7 +95,7 @@ export default class DetalleCotizaciones extends React.Component {
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
                                                     step="1"
                                                     min="1"
-                                                    name="Cantidad"
+                                                    name="Cantidada"
                                                     value={det.cantidad}
                                                     className="inputCantidadDet"
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}

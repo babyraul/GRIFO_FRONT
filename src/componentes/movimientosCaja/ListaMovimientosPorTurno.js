@@ -2,9 +2,19 @@ import React from 'react';
 import Moment from 'react-moment';
 import 'moment/locale/es';
 import "../styles/ListaMovimientos.css"
+import {registroMovCajaPDF} from "../Caja/printDataCaja";
 
 class ListMovimientos extends React.Component {
+    constructor(props) {
+        super(props);
 
+    this.imprimirPDF = this.imprimirPDF.bind(this);
+    }
+
+    async imprimirPDF(obj) {
+        const data = {idTurno: this.props.idTurno, data: {...obj, TipoMovimiento: obj.Tipo}}
+        await registroMovCajaPDF(data);
+    }
     render() {
         let verTipoMov = this.props.verTipoMov === undefined || this.props.verTipoMov === null ? true : Boolean(this.props.verTipoMov);
         return (
@@ -19,6 +29,7 @@ class ListMovimientos extends React.Component {
                                 <th hidden={!verTipoMov}>Tipo</th>
                                 <th>Monto</th>
                                 <th>Observacion</th>
+                                <th></th>
                             </tr>
                             </thead>
                             <tbody>
@@ -33,6 +44,10 @@ class ListMovimientos extends React.Component {
                                             {verTipoMov ? (<td>{obj.Tipo}</td>) : null}
                                             <td>S/. {obj.Monto}</td>
                                             <td>{obj.Observacion}</td>
+                                            <td>
+                                                <button type={"button"} onClick={() =>{this.imprimirPDF(obj).then()}} className={"btn btn-info"}><i className="far fa-file-pdf"></i>
+                                                </button>
+                                            </td>
 
                                         </tr>)
                                 })

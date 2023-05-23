@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import {Link} from "react-router-dom";
@@ -115,6 +115,20 @@ function listTipoAfectaciones(afectaciones) {
 }
 
 const NewProductUI = (props) => {
+
+    const [mostrarSelectSearchCommodity, setMostrarSelectSearchCommodity] = useState(false);
+    const [mostrarSelectSearchOsce, setMostrarSelectSearchOsce] = useState(false);
+
+    const handleOnClickBuscarCommodity = () => {
+    props.buscarPorCommodity();
+    setMostrarSelectSearchCommodity(true);
+    };
+
+    const handleOnClickBuscarOsce = () => {
+    props.buscarPorOsce();
+    setMostrarSelectSearchOsce(true);
+    };
+
     return (
         <>
             <div className="container">
@@ -534,10 +548,11 @@ const NewProductUI = (props) => {
                                                     <BotonBuscar
                                                         type="button"
                                                         className="mt-3"
-                                                        onClick={props.buscarPorCommodity}
+                                                        onClick={handleOnClickBuscarCommodity}
                                                     />
                                                 </div>
                                             </div>
+                                            {mostrarSelectSearchCommodity && (
                                             <div>
                                                 <div className="mt-3">
                                                     <SelectSearch
@@ -551,6 +566,7 @@ const NewProductUI = (props) => {
                                                     />
                                                 </div>
                                             </div>
+                                            )}
                                         </div>
                                         <div className="seccion-sucursal-m-2">
                                             <div className="row">
@@ -575,10 +591,11 @@ const NewProductUI = (props) => {
                                                     <BotonBuscar
                                                         type="button"
                                                         className="mt-3"
-                                                        onClick={props.buscarPorOsce}
+                                                        onClick={handleOnClickBuscarOsce}
                                                     />
                                                 </div>
                                             </div>
+                                            {mostrarSelectSearchOsce && (
                                             <div className="mt-3">
                                                 <SelectSearch
                                                     name="IdProductoOsce"
@@ -589,7 +606,8 @@ const NewProductUI = (props) => {
                                                     placeholder="Selecciona"
                                                 />
                                             </div>
-                                            <div className="row">
+                                            )}
+                                            <div className="row mt-3">
                                                 <div className="col-2">
                                                     <label>Segmento</label>
                                                 </div>
