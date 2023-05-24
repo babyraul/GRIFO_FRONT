@@ -111,13 +111,16 @@ export const BotonPDFList = botonGenerator (
                                             (<i className="fas fa-file-pdf"/>)
                                           );
 
-export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-pdf"/>));
 
-export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas fa-file-excel"/>));
+// export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-pdf"/>));                                          
+export const BotonPDF = botonGenerator("btn btn-outline-primary btn-pdf-mfp",(<a className="">Descargar PDF</a>));
+
+// export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas fa-file-excel"/>));
+export const BotonExcel = botonGenerator("btn btn-outline-primary btn-excel-mfp",(<a className="">Descargar Excel</a>));
 export const BotonExcelDos = botonGenerator("btn-verde-mfp",(<a className="text-descargar"/>));
 
 // export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
-export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="as fa-plus"/>));
+export const BotonAdd = botonGenerator("boton__verdeClaro",(<a className=""/>));
 export const BotonAddDoc = botonGenerator("btn-verde-mfp",(<a className=" buscar-text-doc"/>));
 export const BotonRegistrar = botonGenerator("btn-verde-mfp",(<a className="registrar-text"/>));
 export const BotonAddAlmacen = botonGenerator("btn-verde-mfp",(<a className="almacen-text"/>));
@@ -125,6 +128,7 @@ export const BotonAddAgregar = botonGenerator("btn-verde-mfp",(<a className="agr
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
 export const BotonAddCliente2 = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-cliente-text"/>));
+export const BotonAddEmpleado = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-empleado-text"></a>));
 
 export const BotonDelete = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-trash-alt"/>));
 

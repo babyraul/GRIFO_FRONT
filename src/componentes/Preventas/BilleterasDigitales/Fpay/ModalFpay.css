@@ -259,6 +259,35 @@
     border: 2px solid #01A59C;
 }
 
+.btn-excel-mfp{
+    background-color: #206b42;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #206b42;
+}
+
+.btn-excel-mfp:hover, .btn-excel-mfp-letra-normal:hover{
+    background-color: white;
+    color: #206b42;
+    border: 2px solid #206b42;
+}
+
+.btn-pdf-mfp{
+    background-color: #dc3545;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #dc3545;
+}
+
+.btn-pdf-mfp:hover, .btn-pdf-mfp-letra-normal:hover{
+    background-color: white;
+    color: #dc3545;
+    border: 2px solid #dc3545;
+}
+
+
 .btn-anular{
     background-color: #ff253a;
     color: #FFFFFF;
@@ -291,7 +320,7 @@
     font-family: sans-serif;
     padding: 0px 5px; 
 }
-.caja-fondo-blanco{
+.caja-fondo-verde{
     padding: 20px;
     border: 2px solid #01a59c;
     border-radius: 15px;
@@ -480,6 +509,15 @@
     color: white;
 }
 .btn-verde-mfp-letra-normal:hover .agregar-cliente-text::before{
+    color: #01A59C;
+}
+
+.agregar-empleado-text::before{
+    content: "Agregar Empleado";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp-letra-normal:hover .agregar-empleado-text::before{
     color: #01A59C;
 }
 

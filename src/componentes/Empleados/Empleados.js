@@ -4,7 +4,7 @@ import PageLoading from "../PageLoading.js";
 import EmpleadosList from './EmpleadosList'
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonPDF,BotonExcel, BotonAdd, BotonCancelar } from '../Plantillas/Botones';
+import { BotonPDF,BotonExcel, BotonAdd, BotonAddEmpleado, BotonCancelar } from '../Plantillas/Botones';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -235,7 +235,7 @@ class Empleados extends React.Component{
                         />
 
                         <div className="ProcesarBotones">
-                          <BotonAdd
+                          <BotonAddEmpleado
                             className = "ml-2" 
                             to="/empleados/add/" 
                             title="Nuevo Empleado"
@@ -346,7 +346,7 @@ class Empleados extends React.Component{
                             />
 
                             <div className="ProcesarBotones">
-                              <BotonAdd
+                              <BotonAddEmpleado
                                 className = "ml-2" 
                                 to="/empleados/add/" 
                                 title="Nuevo Empleado"
@@ -447,7 +447,7 @@ class Empleados extends React.Component{
                     />
 
                     <div className="ProcesarBotones">
-                      <BotonAdd
+                      <BotonAddEmpleado
                         className = "ml-2" 
                         to="/empleados/add/" 
                         title="Nuevo Empleado"

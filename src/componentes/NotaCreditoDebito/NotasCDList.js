@@ -276,8 +276,8 @@ class NotasCDList extends React.Component {
                         <div className="d-flex justify-content-end mb-4">
                             <ExcelFile
                                 element={
-                                    <button className="boton__verdeOscuro">
-                                        <i className="fas fa-file-excel" />
+                                    <button className="btn btn-primary btn-excel-mfp">
+                                        Descargar Excel
                                     </button>
                                 }
                                 filename="ReporteNotasCD"

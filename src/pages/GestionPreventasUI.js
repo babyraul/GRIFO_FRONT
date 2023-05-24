@@ -160,15 +160,15 @@ const GestionPreventasUI = props => {
                             </div>
                             <div className="row mr-0 ml-0">
                                 {/* <div className=""> */}
-                                    <button className="boton__Rojo ml-0 mr-2" onClick={props.pdfViewer}>
-                                        {<i className="fas fa-file-pdf"></i>}
+                                    <button className="btn btn-pdf-mfp ml-0 mr-2" style={{height:"fit-content"}} onClick={props.pdfViewer}>
+                                        {<a className="">Descargar PDF</a>}
                                     </button>
                                 {/* </div> */}
                                 {/* <div className=""> */}
                                     <ExcelFile
                                         element={
-                                            <button className="boton__verdeOscuro">
-                                                <i className="fas fa-file-excel"></i>
+                                            <button className="btn btn-excel-mfp">
+                                                <a className="">Descargar Excel</a>
                                             </button>
                                         }
                                         filename="ReportePreventasPendientes"

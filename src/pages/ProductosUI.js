@@ -294,7 +294,7 @@ class ProductosUI extends React.Component {
                             </LinkButton>
 
                             <button
-                                className="btn-verde-mfp"
+                                className="btn-excel-mfp"
                                 title="Descargar datos en EXCEL"
                                 disabled={this.state.isLoading}
                                 onClick={this.generarReporte}
