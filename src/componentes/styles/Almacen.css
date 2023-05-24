@@ -17,7 +17,7 @@
   margin-bottom: 20px;
 }
 
-.seccion-sucursal-m-2{
+.caja-fondo-blanco-m-2{
   padding: 20px;
   border: gray;
   margin-bottom: 25px !important;
@@ -214,14 +214,14 @@ body.react-confirm-alert-body-element {
 }
 
 @media (min-width:320px) { 
-    .seccion-sucursal-m-2{
+    .caja-fondo-blanco-m-2{
       display: block;
       width: 100%;
     }
 }
 
   @media (min-width:1025px) { 
-    .seccion-sucursal-m-2{
+    .caja-fondo-blanco-m-2{
       display: block;
       border: 0;
       border-radius: 15px;

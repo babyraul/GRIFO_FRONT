@@ -388,7 +388,7 @@ const RegistrosVentasUI = props => {
                             type="date"
                         />
                     </div>
-                    <div className="col-12 mt-3 seccion-sucursal-m">
+                    <div className="col-12 mt-3 caja-fondo-blanco-m">
                         <h5 className="sucursal-text-color">Sucursal:</h5>
                         <SelectSucursal
                             id={props.IdSucursal}
@@ -398,9 +398,9 @@ const RegistrosVentasUI = props => {
                         />
                     </div>
                 </div>
-                <div className="mt-3 mb-3 seccion-btn-generar">
+                <div className="mt-3 mb-3 seccion-btn-verde-mfp">
                         <button disabled={props.IsLoading} onClick={props.onReportHandler}
-                                className="btn btn-outline-primary btn-generar">
+                                className="btn btn-outline-primary btn-verde-mfp">
                             {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
                         </button>
                 </div>           

@@ -286,7 +286,7 @@ class ProductosUI extends React.Component {
                             className=""
                         />
                         <div className="ProcesarBotones">
-                            <LinkButton to="/productos/new" className="btn-generar mr-2"
+                            <LinkButton to="/productos/new" className="btn-verde-mfp mr-2"
                                 // title="Añadir Nuevo Producto"
                                 >
                                 {/* <i className="fas fa-plus" /> */}
@@ -294,7 +294,7 @@ class ProductosUI extends React.Component {
                             </LinkButton>
 
                             <button
-                                className="btn-generar"
+                                className="btn-verde-mfp"
                                 title="Descargar datos en EXCEL"
                                 disabled={this.state.isLoading}
                                 onClick={this.generarReporte}
@@ -350,7 +350,7 @@ class ProductosUI extends React.Component {
                                                     <div align="center">
                                                         <LinkButton
                                                             to={`/productos/edit/${f.value}`}
-                                                            className="btn-generar"
+                                                            className="btn-verde-mfp"
                                                             onClick={props.handleOnClickProducto(f.original.id)}
                                                             style={{ fontSize: "16px" }}
                                                         >
@@ -371,7 +371,7 @@ class ProductosUI extends React.Component {
                                                             id={f.value}
                                                             value={f.original.id}
                                                             type="button"
-                                                            className="btn-generar ml-1"
+                                                            className="btn-verde-mfp ml-1"
                                                             onClick={() => this.printProduct(f.original)}
                                                             style={{ fontSize: "16px" }}
                                                         >

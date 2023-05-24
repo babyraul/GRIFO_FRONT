@@ -410,7 +410,7 @@ class VentasPorProducto extends React.Component {
 
                     </div>
 
-                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
                             <span className="align-self-center letra-fecha-fpay">Desde: </span>
                             <div className="col-sm ">
                                     <input
@@ -446,7 +446,7 @@ class VentasPorProducto extends React.Component {
 
                             {
                                 this.state.sucursales.length ? (
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m">
                                         <h5 htmlFor="idSucursal" className="sucursal-text-color">Sucursal</h5>
                                         <select name="idSucursal" id="idSucursal"
                                             className="form-control"
@@ -464,7 +464,7 @@ class VentasPorProducto extends React.Component {
                                 ) : null
                             }
 
-                            <div className="mt-3 seccion-sucursal-m">
+                            <div className="mt-3 caja-fondo-blanco-m">
                                 <h5 className="sucursal-text-color">Busque los productos</h5>
                                 <AsyncSelect
                                     defaultOptions={true}
@@ -475,7 +475,7 @@ class VentasPorProducto extends React.Component {
                                 />
                             </div>
 
-                            <div className="mt-3 seccion-sucursal-m">
+                            <div className="mt-3 caja-fondo-blanco-m">
                                 <h5 className="sucursal-text-color">Seleccione documentos (Si no se selecciona, son todos)</h5>
                                 <AsyncSelect
                                     defaultOptions={true}

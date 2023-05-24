@@ -14,7 +14,7 @@ class AlmacenForm extends React.Component {
         <form onSubmit={this.props.onSubmit} className="d-flex justify-content-center">
           <div className="container mt-5">
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Empresa</b>
                 <select
                   required
@@ -37,7 +37,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Localidad/Sede</b>
                 <select
                   required
@@ -62,7 +62,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">Responsable</b>
                 <select
                   className="input__linea "
@@ -105,7 +105,7 @@ class AlmacenForm extends React.Component {
             </div> */}
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Teléfono</b>
 
                 <input
@@ -128,7 +128,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Celular</b>
                 <input
                   className="input__linea"
@@ -150,7 +150,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Clase</b>
 
                 <select
@@ -175,7 +175,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m d-flex justify-content-end">
+              <div className="caja-fondo-blanco-m d-flex justify-content-end">
                 <b className="ml-4">Valorización</b>
                 <label className="checkbox-toggle">
                   <div className="toggle">
@@ -213,7 +213,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Nombre / Descripción</b>
                 <input
                   className="input__linea"
@@ -228,7 +228,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Ubicación</b>
                 <div className="mt-3 row pl-3 pr-3">
                   <select
@@ -288,7 +288,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Dirección</b>
                 <input
                   className="input__linea"
@@ -303,7 +303,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Última Entrada</b>
                 <input
                   className="input__linea"
@@ -327,7 +327,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Última Salida</b>
                 <input
                   className="input__linea"
@@ -351,7 +351,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Última Transferencia</b>
                 <input
                   className="input__linea"
@@ -375,7 +375,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <div className="seccion-sucursal-m">
+              <div className="caja-fondo-blanco-m">
                 <b className="">*Último Ajuste</b>
                 <input
                   className="input__linea"

@@ -583,7 +583,7 @@ class MovimientoAlmacenLista extends React.Component {
         return (
             <div className='ventas-fpay-section'>
                 <div className="pt-3">
-                    {/* <div className='justify-content-center contenedor-fecha-fpay seccion-sucursal-m no-marg'>
+                    {/* <div className='justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m no-marg'>
                     <div className="col-sm-auto mt-1 ">
                         Rango de fechas
                     </div>
@@ -597,7 +597,7 @@ class MovimientoAlmacenLista extends React.Component {
                     </div>
                 </div> */}
                     <div
-                        className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m mt-3"
+                        className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m mt-3"
                     >
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
@@ -621,7 +621,7 @@ class MovimientoAlmacenLista extends React.Component {
                         <div className="col-12 no-pad">
                             {this.state.FiltrarSucursal ? (
                                 <>
-                                    <div className='seccion-sucursal-m'>
+                                    <div className='caja-fondo-blanco-m'>
                                         <label className='sucursal-text-color' htmlFor="sucursales">Seleccione una sucursal</label>
                                         <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="w-100 select-search-box__search"
                                             onChange={this.onChangeSucursal}>
@@ -649,15 +649,15 @@ class MovimientoAlmacenLista extends React.Component {
                                 </ExcelFile>
                                 <button
                                     // title="Nuevo Movimiento"
-                                    className="ml-3 btn btn-outline-primary btn-generar mb-2"
+                                    className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
                                     type="button"
                                     onClick={this.handleClickNuevo}>
                                     Agregar movimiento  
                                 </button>
 
                                 <div className="ml-3">
-                                    <div className="seccion-btn-generar">
-                                        <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary btn-generar">Generar
+                                    <div className="seccion-btn-verde-mfp">
+                                        <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary btn-verde-mfp">Generar
                                         </button>
                                     </div>
 

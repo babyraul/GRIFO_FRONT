@@ -103,7 +103,7 @@ export default class PagoMovs extends React.Component {
             <div className="ventas-fpay-section">
                 <div 
                     className="pt-5">
-                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:
                         </span>
@@ -117,7 +117,7 @@ export default class PagoMovs extends React.Component {
                     </div>
 
                     <div className="container mt-3">
-                        <div className="seccion-sucursal-m">
+                        <div className="caja-fondo-blanco-m">
                             <span className="sucursal-text-color pad-15-fpay">
                                 Proveedor
                             </span>
@@ -131,9 +131,9 @@ export default class PagoMovs extends React.Component {
                                 />
                             </div>
                         </div>
-                        <div className="col-sm-auto seccion-btn-generar no-pad">
+                        <div className="col-sm-auto seccion-btn-verde-mfp no-pad">
                                 <button disabled={this.state.isLoading} onClick={this.buscarDeudas}
-                                    className="btn btn-outline-primary btn-generar">
+                                    className="btn btn-outline-primary btn-verde-mfp">
                                     Buscar
                                 </button>
                         </div>

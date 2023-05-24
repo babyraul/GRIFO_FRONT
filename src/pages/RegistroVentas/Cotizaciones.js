@@ -216,7 +216,7 @@ export default class Cotizaciones extends React.Component {
         return (
             <section className="ventas-fpay-section pt-5 pb-5">
 
-                <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:
                     </span>
@@ -236,7 +236,7 @@ export default class Cotizaciones extends React.Component {
                 </div>
 
                 <div className="container">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m">
                         <h5 className="sucursal-text-color pad-15-fpay">
                             Cliente
                         </h5>
@@ -254,15 +254,15 @@ export default class Cotizaciones extends React.Component {
                 </div>
                 
                 <div className="container">
-                    <div className="seccion-btn-generar mt-3">
-                        <div className="seccion-btn-generar mr-3">
+                    <div className="seccion-btn-verde-mfp mt-3">
+                        <div className="seccion-btn-verde-mfp mr-3">
                             <button onClick={this.fetchCotizaciones} disabled={this.state.isLoading}
-                                className="btn btn-outline-primary btn-generar">
+                                className="btn btn-outline-primary btn-verde-mfp">
                                 Filtrar
                             </button>
                         </div>
-                        <div className="seccion-btn-generar">
-                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                        <div className="seccion-btn-verde-mfp">
+                            <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
                                 e.preventDefault();
                                 this.props.history.push('/cotizaciones/crear')
                             }}>

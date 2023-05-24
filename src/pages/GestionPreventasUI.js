@@ -141,7 +141,7 @@ const GestionPreventasUI = props => {
                 <div className="container">
                     <div className="row justify-content-between mb-3 mr-0 ml-0">
                         <LinkButton
-                            className="btn-generar mb-3"
+                            className="btn-verde-mfp mb-3"
                             to="/pre-invoice/add"
                         >
                             {/* <i className="fas fa-plus" /> */}

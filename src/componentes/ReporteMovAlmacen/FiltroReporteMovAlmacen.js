@@ -21,7 +21,7 @@ export default class FiltroReporteMovAlmacen extends React.Component {
         const {payload} = this.state;
         return (
             <>
-                <div className="justify-content-center seccion-sucursal-m contenedor-fecha-fpay">
+                <div className="justify-content-center caja-fondo-blanco-m contenedor-fecha-fpay">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:</span>
                         <input className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" type="date" value={payload.fechaInicio}
@@ -67,8 +67,8 @@ export default class FiltroReporteMovAlmacen extends React.Component {
                         </div>
                     </div>
                     <div className="">
-                        <div className="seccion-btn-generar">
-                            <button disabled={this.props.isLoading} className="btn btn-outline-primary btn-generar"
+                        <div className="seccion-btn-verde-mfp">
+                            <button disabled={this.props.isLoading} className="btn btn-outline-primary btn-verde-mfp"
                                 onClick={() => this.props.onFiltrarPressed(payload)}>
                                 Filtrar
                             </button>

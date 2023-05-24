@@ -277,7 +277,7 @@ class ProductosMasVendidos extends Component {
                                 <BotonCancelar to="/dashboard" />
                             </div>
                             <div
-                                className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m mt-3"
+                                className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m mt-3"
                             >
                                 <span className="align-self-center letra-fecha-fpay">Desde: </span>
                                 <input
@@ -306,7 +306,7 @@ class ProductosMasVendidos extends Component {
                                 </div>                              
                             </div>
                             <div className="mb-3">
-                                <div className="seccion-sucursal-m col-sm">
+                                <div className="caja-fondo-blanco-m col-sm">
                                     <label className="sucursal-text-color pad-15-fpay" htmlFor="idSucursal">Sucursal</label>
                                     <select name="idSucursal" id="idSucursal" className="form-control"
                                             onChange={e => this.setState({idSucursal: e.target.value})}>
@@ -339,7 +339,7 @@ class ProductosMasVendidos extends Component {
                             </div>
                             <div className="d-flex justify-content-end col-sm-auto mb-3 no-pad">
                                     <button onClick={this.onClickExtraerMasVendidos}
-                                            className="btn btn-outline-primary btn-generar">Generar
+                                            className="btn btn-outline-primary btn-verde-mfp">Generar
                                     </button>
                                 </div>        
                             <ReactTable

@@ -249,9 +249,9 @@ class Vehiculos extends React.Component {
                                         </div>
                                     </label>
                                 </div>
-                                <div className='seccion-btn-generar pt-3'>
+                                <div className='seccion-btn-verde-mfp pt-3'>
                                 <BotonAdd
-                                    title="Nuevo Vehiculo" className="btn btn-outline-primary btn-generar letra14" state={this.state} to={`/vehiculos/add`}
+                                    title="Nuevo Vehiculo" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state} to={`/vehiculos/add`}
                                 >Crear Vehículo</BotonAdd>
                                     <BotonPDF
                                         hidden={this.state.mostrarButtonAdd}

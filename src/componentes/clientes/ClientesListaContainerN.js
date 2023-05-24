@@ -159,7 +159,7 @@ class ClientesListaContainer extends React.Component {
                         <div align="right" className="mb-5 container">
                             {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
                             <button
-                                className="btn btn-outline-primary btn-generar"
+                                className="btn btn-outline-primary btn-verde-mfp"
                                 title="Nuevo Cliente"
                                 type="button"
                                 onClick={this.handleClickNuevo}>

@@ -110,7 +110,7 @@ export default class Creditos extends Component {
     render() {
         return (
             <section className="ventas-fpay-section pt-5">
-                <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:
                     </span>
@@ -128,7 +128,7 @@ export default class Creditos extends Component {
                 </div>
 
                 <div className="container mt-3">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m">
                         <h5 className="sucursal-text-color">
                             Cliente
                         </h5>
@@ -142,9 +142,9 @@ export default class Creditos extends Component {
                             />
                         </div>
                     </div>
-                    <div className="seccion-btn-generar">
+                    <div className="seccion-btn-verde-mfp">
                         <button disabled={this.state.isLoading} onClick={this.buscarDeudas}
-                                className="btn btn-outline-primary btn-generar">
+                                className="btn btn-outline-primary btn-verde-mfp">
                             Buscar
                         </button>
                     </div>

@@ -100,7 +100,7 @@ export default class MovimientosCaja extends React.Component {
 
     getBotonTipoComprobante(tipoMovimiento, NombreDocSunat) {
         return (
-            <div className="mt-2 seccion-sucursal-m-2">
+            <div className="mt-2 caja-fondo-blanco-m-2">
                 <label htmlFor="TipoMovimiento">Tipo de Movimiento</label>
                 <select
                     id="TipoMovimiento"
@@ -151,7 +151,7 @@ export default class MovimientosCaja extends React.Component {
                             <div className="preventa__tipo--comprobante">
                                 <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center w-100">
                                     <div className="almacenDiv w-100">
-                                        <div className="seccion-sucursal-m-2">
+                                        <div className="caja-fondo-blanco-m-2">
                                             <b className="">Monto:</b>
                                             <div className="input__Almacen">
                                                 <input className="input__linea pl-2" name="Monto"
