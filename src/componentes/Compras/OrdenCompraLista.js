@@ -10,7 +10,8 @@ import {
     BotonDelete,
     BotonAdd,
     BotonLetras,
-    BotonPDFpequeno
+    BotonPDFpequeno,
+    BotonAddOC
 } from '../Plantillas/Botones';
 import swal from "sweetalert";
 import {pdf} from "@react-pdf/renderer";
@@ -437,11 +438,11 @@ class OrdenCompraLista extends React.Component {
                 <div className="m-5">
                     <div align="right" className="mr-4 mb-2">
                         {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                        <BotonAdd
+                        <BotonAddOC
                             title="Nueva Orden de Compra"
                             type="button"
                             onClick={this.handleClickNuevo}>
-                        </BotonAdd>
+                        </BotonAddOC>
                     </div>
                     <div>
                         <ReactTable

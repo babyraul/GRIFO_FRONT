@@ -521,6 +521,15 @@
     color: #01A59C;
 }
 
+.agregar-oc-text::before{
+    content: "Agregar Orden de Compra";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .agregar-oc-text::before{
+    color: #01A59C;
+}
+
 .registrar-text::before{
     content: "Registrar";
     width: 50px;

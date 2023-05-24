@@ -125,6 +125,7 @@ export const BotonAddDoc = botonGenerator("btn-verde-mfp",(<a className=" buscar
 export const BotonRegistrar = botonGenerator("btn-verde-mfp",(<a className="registrar-text"/>));
 export const BotonAddAlmacen = botonGenerator("btn-verde-mfp",(<a className="almacen-text"/>));
 export const BotonAddAgregar = botonGenerator("btn-verde-mfp",(<a className="agregar-text"/>));
+export const BotonAddOC = botonGenerator("btn-verde-mfp",(<a className="agregar-oc-text"/>));
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
 export const BotonAddCliente2 = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-cliente-text"/>));
