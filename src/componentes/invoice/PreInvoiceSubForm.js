@@ -46,16 +46,31 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     componentDidMount() {
-        if (this.props.preventaId) {
-            this.fetchPreventa(this.props.preventaId)
-            this.fetchDetallesPreventa(this.props.preventaId)
+        if (!this.props.preventaId) {
+            return
         }
+        const isNumber = !_.isNaN(Number(this.props.preventaId))
+        let urlPreventa = "/api/gestionPreventas/preventa/"
+        let urlDetalle = "/api/gestionPreventas/detallepreventa/"
+        let code = this.props.preventaId
+        let type = "p"
+        if (!isNumber) {
+            let isStringCode = this.props.preventaId.includes("c-")
+            console.log()
+            code = isStringCode ? this.props.preventaId.split("-")[1] : ""
+            urlDetalle = "/api/cotizaciones/detalles/"
+            type = "c"
+        }
+        if(type == "p"){
+        this.fetchPreventa(code, urlPreventa, type)
+        }
+        this.fetchDetallesPreventa(code, urlDetalle, type)
     }
 
-    fetchPreventa(id) {
+    fetchPreventa(id, url) {
         pfetch({
             fetch: {
-                url: "/api/gestionPreventas/preventa/" + id,
+                url: url + id,
                 method: "GET",
                 headers: defaultGetHeaders()
             },
@@ -75,16 +90,18 @@ export default class PreInvoiceSubForm extends React.Component {
         })
     }
 
-    fetchDetallesPreventa(id) {
+    fetchDetallesPreventa(id, url, type) {
         pfetch({
             fetch: {
-                url: `/api/gestionPreventas/detallepreventa/${id}`,
+                url: url + id,
                 method: "GET",
                 headers: defaultGetHeaders()
             },
             before: () => this.setState({isLoadingDetails: true}),
             then: (data) => {
-                this.updateState(data.respuesta.map(d => {
+                const detalle = type == "c"? data.dets : data.respuesta
+                console.log({data})
+                this.updateState(detalle.map(d => {
                     return {
                         ...d,
                         oldPrecios: [],
@@ -277,22 +294,22 @@ export default class PreInvoiceSubForm extends React.Component {
 
         return (
             <>
-                <div className="encabezado col-12 col-sm-6 no-pad" style={{position:"relative"}}>
+                <div className="encabezado col-12 col-sm-6 no-pad" style={{position: "relative"}}>
 
                     <DocTypeSelector
                         hideDocKeys={this.props.hideDocKeys}
                         value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
-                                     onChange={d => {
-                                         this.setState((state, props) => {
-                                             return {
-                                                 payload: {
-                                                     ...state.payload,
-                                                     _docType: d,
-                                                     IdTipoDocumentoSunat: d ? d.key : d,
-                                                 }
-                                             }
-                                         }, this.onChange)
-                                     }}/>
+                        onChange={d => {
+                            this.setState((state, props) => {
+                                return {
+                                    payload: {
+                                        ...state.payload,
+                                        _docType: d,
+                                        IdTipoDocumentoSunat: d ? d.key : d,
+                                    }
+                                }
+                            }, this.onChange)
+                        }}/>
 
                     <div className="preventa__cliente mt-1 mb-1" style={{display: "block"}}>
                         <div className="row contenedor-muestra-clientes">
@@ -307,7 +324,7 @@ export default class PreInvoiceSubForm extends React.Component {
                                             }
                                         }
                                     }, this.onChange)
-                                }} />
+                                }}/>
                             </div>
                             <div className="preventa__cliente2 botones-desk muestra-clientes">
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
@@ -315,7 +332,7 @@ export default class PreInvoiceSubForm extends React.Component {
                             <div className="preventa__cliente2 botones-resp">
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                             </div>
-                            <div className="col-12 col-md-3" style={{zIndex:"99"}}>
+                            <div className="col-12 col-md-3" style={{zIndex: "99"}}>
                                 <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
                                     this.setState((state, props) => {
                                         return {
@@ -325,9 +342,9 @@ export default class PreInvoiceSubForm extends React.Component {
                                             }
                                         }
                                     }, this.onChange)
-                                }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias - Placa"} />
+                                }} placeholder={conf.useAliasAsOther ? "Placa (opcional)" : "Alias - Placa"}/>
                             </div>
-                        </div>  
+                        </div>
                     </div>
 
                     <ProductPicker

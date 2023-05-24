@@ -120,7 +120,7 @@ export default class Cotizaciones extends React.Component {
 
     emitirVenta(cotizacion){
         console.log({cotizacion})
-        this.props.history.push(`/pre-invoice/add/${cotizacion.IdProceso}`)
+        this.props.history.push(`/pre-invoice/add/${"c-" + cotizacion.id}`)
     }
 
     async fetchAndMappData(cotizacion) {

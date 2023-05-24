@@ -28,8 +28,10 @@ export default class PreInvoiceScreen extends React.Component {
     async componentDidMount() {
         const location = await safe(() => this.props.history.location.pathname, "")
         const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")
+        let id = this.props.match.params.id
+
         this.setState({
-            preventaId: !_.isNaN(Number(this.props.match.params.id)) ? this.props.match.params.id : null,
+            preventaId: id,
             endpointInvoice: location.includes("/pre-invoice/edit/") ? "" : "/api/pre-invoice/add/v2",
             accessCode: accessCode
         })
@@ -71,6 +73,7 @@ export default class PreInvoiceScreen extends React.Component {
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
+        console.log({props: this.props})
         if (this.props.location !== this.initialRoute) {
             window.location.reload()
         }
