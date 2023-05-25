@@ -44,7 +44,10 @@ class ListaProductosPreventa extends React.Component {
                                             p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE).Stock :
                                             p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE).Stock;
 
-                                        stock = (currentStock - preVentaStock) / p.TipoCambio;
+                                        const valeCurrentStock = p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.STOCK_COMPROMETIDO_VALE).Stock
+
+                                        stock = (currentStock) / p.TipoCambio;
+                                        console.log({p,stock})
                                     }
 
                                     let color = showDefaultColor ? "" : (p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d")
