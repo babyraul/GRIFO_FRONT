@@ -1062,7 +1062,6 @@ class PreVentaAdd extends React.Component {
     getTotales = (items) => {
         const itemsTmp = [...items];
         const totales = calcularTotales(itemsTmp);
-        console.log("totales ", totales)
         return totales;
     }
 

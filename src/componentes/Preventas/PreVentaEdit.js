@@ -356,11 +356,7 @@ class PreVentaEdit extends React.Component {
 
     montoTotalDetalle(items) {
         const itemsTmp = [...items];
-
         const totales = calcularTotales(itemsTmp);
-
-        console.log("totales ", totales)
-
         this.setState({
             Gravado: totales.gravados,
             Inafecto: decimalAdjust('floor', totales.inafectos, -2),
