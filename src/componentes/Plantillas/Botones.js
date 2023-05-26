@@ -48,7 +48,7 @@ export const BotonCrearLetras = botonGenerator(
                                                   "Crear"
                                                 );                                                
 
-export const BotonLetras = botonGenerator("boton__verdeClaro--letras");
+export const BotonLetras = botonGenerator("btn btn-verde-mfp");
 
 export const BotonLetrasVerdeOscuro = botonGenerator("boton__verdeOscuro--letras");
 
