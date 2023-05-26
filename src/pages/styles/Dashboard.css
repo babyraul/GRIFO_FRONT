@@ -50,6 +50,7 @@
   transition: box-shadow 0.4s;
   min-height: 100px;
   max-width: 280px;
+  border-radius: 15px;
 }
 
 .dashboard__content--item-d span {
@@ -88,7 +89,7 @@
   padding: 10px;
   min-height: 100px;
   max-width: 280px;
-
+  border-radius: 15px;
   transition: box-shadow 0.4s;
 }
 
