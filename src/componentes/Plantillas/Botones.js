@@ -101,11 +101,14 @@ export const BotonBuscarCliente = botonGenerator (
                                             "btn-verde-mfp-letra-normal",(<a className="seleccionar-cliente-text"/>)
                                           );
 
-export const BotonEditar = botonGenerator (
-                                            "boton__outline-pequeno--y",
-                                            (<i className="fas fa-edit"/>),
-                                            "Editar"
-                                          );
+ export const BotonEditar = botonGenerator (
+                                             "boton__outline-pequeno--y",
+                                             (<i className="fas fa-edit"/>),
+                                             "Editar"
+                                           );
+
+export const BotonEditarCliente = botonGenerator ("btn-verde-mfp-letra-normal",(<a className="editar-cliente-text"/>),"Editar");
+
 export const BotonPDFList = botonGenerator (
                                             "boton__Rojo--Pequeño",
                                             (<i className="fas fa-file-pdf"/>)

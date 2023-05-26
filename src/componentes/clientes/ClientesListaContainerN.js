@@ -9,7 +9,7 @@ import Modal from './ClienteModal';
 // import Modal from '../Modal';
 import ClienteEditar from './ClientesEditar';
 import ClienteNuevo from './ClientesNuevo';
-import {BotonEditar, BotonAdd} from '../Plantillas/Botones';
+import {BotonEditar, BotonAdd, BotonEditarCliente} from '../Plantillas/Botones';
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
@@ -193,7 +193,7 @@ class ClientesListaContainer extends React.Component {
                                                         return "Cargando"
                                                     return (
                                                         <div align="center">
-                                                            <BotonEditar
+                                                            <BotonEditarCliente
                                                                 id={f.value}
                                                                 type="button"
                                                                 value={f.original.NombreCliente}
@@ -208,7 +208,7 @@ class ClientesListaContainer extends React.Component {
 
 
                                                             <button onClick={() => this.onDeleteClient(f.original)}
-                                                                className={`ml-1 btn ${f.original.Estado === 'Activo' ? 'btn-outline-danger' : 'btn-outline-success'}`}>
+                                                                className={`ml-1 ${f.original.Estado === 'Activo' ? 'btn-anular-letra-normal' : 'btn-verde-mfp-letra-normal'}`}>
                                                                 {f.original.Estado === 'Activo' ? 'Desactivar' : 'Activar'}
                                                             </button>
                                                         </div>

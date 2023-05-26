@@ -296,6 +296,13 @@
     border: 2px solid #ff253a;
 }
 
+.btn-anular-letra-normal{
+    background-color: #ff253a;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #ff253a;
+}
+
 .btn-anular:hover, .btn-anular-letra-normal:hover{
     background-color: white;
     color: #ff253a;
@@ -545,6 +552,15 @@
     color: white;
 }
 .btn-verde-mfp-letra-normal:hover .seleccionar-cliente-text::before{
+    color: #01A59C;
+}
+
+.editar-cliente-text::before{
+    content: "Seleccionar";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp-letra-normal:hover .editar-cliente-text::before{
     color: #01A59C;
 }
 
