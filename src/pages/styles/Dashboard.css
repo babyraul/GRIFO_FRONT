@@ -154,6 +154,7 @@
   text-align: center;
   border-bottom-left-radius: 15px;
   border-bottom-right-radius: 15px;
+  font-size: 14px;
 }
 
 .compras-data-2 {
@@ -162,6 +163,7 @@
   border: 1px solid white;
   padding: 8px;
   text-align: center;
+  font-size: 14px;
 }
 
 .vales-data {
@@ -170,6 +172,7 @@
   border: 1px solid white;
   padding: 8px;
   text-align: center;
+  font-size: 14px;
 }
 
 .ventas-data {
@@ -178,6 +181,7 @@
   border: 1px solid white;
   padding: 8px;
   text-align: center;
+  font-size: 14px;
 }
 
 .total-data {
@@ -188,6 +192,7 @@
   text-align: center;
   border-bottom-left-radius: 15px;
   border-bottom-right-radius: 15px;
+  font-size: 14px;
 }
 /* Dashboard Responsive*/
 
