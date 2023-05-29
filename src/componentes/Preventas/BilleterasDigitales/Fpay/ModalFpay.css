@@ -322,6 +322,37 @@
     border: 2px solid #01A59C;
 }
 
+.btn-naranja-mfp{
+    background-color: #ff6600;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #ff6600;;
+}
+
+.btn-naranja-mfp-letra-normal{
+    background-color: #ff6600;;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #ff6600;;
+}
+
+.btn-naranja-mfp:hover, .btn-naranja-mfp-letra-normal:hover{
+    background-color: white;
+    color: #ff6600;;
+    border: 2px solid #ff6600;
+}
+
+.editar-text::before{
+    content: "Editar";
+    width: 50px;
+    color: white;
+}
+
+.btn-naranja-mfp-letra-normal:hover .editar-text::before{
+    color: #c44b12;
+}
+
 .text-descargar::before{
     content: "Descargar Archivo";
     font-family: sans-serif;

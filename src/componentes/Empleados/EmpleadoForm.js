@@ -7,7 +7,7 @@ class EmpleadoForm extends React.Component {
       <React.Fragment>
 
         <form onSubmit={this.props.onSubmit} className="d-flex justify-content-center">
-          <div className="container">
+          <div className="container mt-5">
 
             {this.props.Empresa ? this.props.Empresa : null}
 

@@ -132,11 +132,11 @@ const NewProductUI = (props) => {
     return (
         <>
             <div className="container">
-                <BotonCancelar
+                {/* <BotonCancelar
                     type="button"
                     onClick={props.handleCancelar}
                     className="mb-3"
-                ></BotonCancelar>
+                ></BotonCancelar> */}
                 <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
                     <li className="nav-item">
                         <a

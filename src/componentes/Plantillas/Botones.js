@@ -101,11 +101,13 @@ export const BotonBuscarCliente = botonGenerator (
                                             "btn-verde-mfp-letra-normal",(<a className="seleccionar-cliente-text"/>)
                                           );
 
- export const BotonEditar = botonGenerator (
-                                             "boton__outline-pequeno--y",
-                                             (<i className="fas fa-edit"/>),
-                                             "Editar"
-                                           );
+//  export const BotonEditar = botonGenerator (
+//                                              "boton__outline-pequeno--y",
+//                                              (<i className="fas fa-edit"/>),
+//                                              "Editar"
+//                                            );
+export const BotonEditar = botonGenerator ("btn-naranja-mfp-letra-normal",(<a className="editar-text"/>)
+);
 
 export const BotonEditarCliente = botonGenerator ("btn-verde-mfp-letra-normal",(<a className="editar-cliente-text"/>),"Editar");
 

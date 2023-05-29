@@ -350,7 +350,7 @@ class ProductosUI extends React.Component {
                                                     <div align="center">
                                                         <LinkButton
                                                             to={`/productos/edit/${f.value}`}
-                                                            className="btn-verde-mfp"
+                                                            className="btn-naranja-mfp"
                                                             onClick={props.handleOnClickProducto(f.original.id)}
                                                             style={{ fontSize: "16px" }}
                                                         >
