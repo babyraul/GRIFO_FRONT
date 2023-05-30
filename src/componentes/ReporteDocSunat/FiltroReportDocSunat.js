@@ -78,7 +78,7 @@ export default class FiltroReportDocSunat extends React.Component {
         return (
             <>
                     <div className="no-pad">
-                        <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
+                        <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                             <span className="align-self-center letra-fecha-fpay">
                                 Desde:
                             </span>
@@ -122,7 +122,7 @@ export default class FiltroReportDocSunat extends React.Component {
                     <div className="mt-3 container">
                         {showDocs ? (
                             <>
-                                <div className="caja-fondo-blanco-m">
+                                <div className="caja-fondo-blanco-m-2">
                                     <span className="sucursal-text-color pad-15-fpay">
                                         Seleccione documentos
                                     </span>
@@ -142,7 +142,7 @@ export default class FiltroReportDocSunat extends React.Component {
 
                         {showSucursales ?
                             <>
-                                <div className="caja-fondo-blanco-m">
+                                <div className="caja-fondo-blanco-m-2">
                                     <span className="sucursal-text-color pad-15-fpay">
                                         Sucursales
                                     </span>

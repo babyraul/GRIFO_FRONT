@@ -122,7 +122,7 @@ class PreciosMaster extends React.Component {
                 <form onSubmit={this.añadirOrEditarPrecio} className="d-flex justify-content-center">
                     <div className="container">
                         <div className="almacenDiv pt-3">
-                            <div className="caja-fondo-blanco-m">
+                            <div className="caja-fondo-blanco-m-2">
                                 <b className="">Precio:  </b>
 
                                 <input name="PrecioNombre"

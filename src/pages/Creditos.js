@@ -110,7 +110,7 @@ export default class Creditos extends Component {
     render() {
         return (
             <section className="ventas-fpay-section pt-5">
-                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:
                     </span>
@@ -128,7 +128,7 @@ export default class Creditos extends Component {
                 </div>
 
                 <div className="container mt-3">
-                    <div className="caja-fondo-blanco-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <h5 className="sucursal-text-color">
                             Cliente
                         </h5>

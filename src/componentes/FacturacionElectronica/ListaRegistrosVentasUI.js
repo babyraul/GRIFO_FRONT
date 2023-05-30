@@ -388,7 +388,7 @@ const RegistrosVentasUI = props => {
                             type="date"
                         />
                     </div>
-                    <div className="col-12 mt-3 caja-fondo-blanco-m">
+                    <div className="col-12 mt-3 caja-fondo-blanco-m-2">
                         <h5 className="sucursal-text-color">Sucursal:</h5>
                         <SelectSucursal
                             id={props.IdSucursal}

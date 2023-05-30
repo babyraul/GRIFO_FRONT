@@ -40,7 +40,7 @@ export default class ProductoPicker extends React.Component {
 
     render() {
         return (
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
                 <label className="sucursal-text-color">Busque los productos</label>
                 <AsyncSelect
                     isClearable={true}

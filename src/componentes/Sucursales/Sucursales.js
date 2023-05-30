@@ -385,7 +385,7 @@ class Sucursales extends React.Component {
                   </label>
                 </div>
               </div>
-              <div className="caja-fondo-blanco-m">
+              <div className="caja-fondo-blanco-m-2">
                 <label className="mr-3">Buscar por Empresa</label>
                 <select
                   required
@@ -470,7 +470,7 @@ class Sucursales extends React.Component {
                 </label>
               </div>
             </div>
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <label className="mr-3">Buscar por Empresa</label>
               <select
                 required

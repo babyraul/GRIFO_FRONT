@@ -88,7 +88,7 @@ export default class ImportProds extends React.Component {
 
                     <div className="row">
                         <div className="col-sm">
-                            <div className="caja-fondo-blanco-m">
+                            <div className="caja-fondo-blanco-m-2">
                             <div className="form-group">
                                 <label>Archivo CSV</label>
                                 <input type="file" className="form-control" onChange={e => {

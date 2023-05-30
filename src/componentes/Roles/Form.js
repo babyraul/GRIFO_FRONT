@@ -393,7 +393,7 @@ const Form = ({ Rol, setRol }) => {
 							<BotonCancelar onClick={()=>setRol(null)}/>
 							<BotonGuardarLetras onClick={handleSaveChanges}/>
 						</div>
-						<div className="m-3 d-flex flex-column caja-fondo-blanco-m">
+						<div className="m-3 d-flex flex-column caja-fondo-blanco-m-2">
 							<CampoInput
 								label="Nombre de Rol"
 								value={Nombre}

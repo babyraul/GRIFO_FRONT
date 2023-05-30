@@ -204,7 +204,7 @@ class ConfigPuntoVenta extends React.Component {
             <div className='container pt-5'
             >
                 <div className="">
-                    <div className="caja-fondo-blanco-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <label htmlFor="cbEmpresa">Empresa:</label>
                         <SelectEmpresa
                             id="cbEmpresa"
@@ -212,7 +212,7 @@ class ConfigPuntoVenta extends React.Component {
                             EmpresaChange={this.EmpresaChange}
                         />
                     </div>
-                    <div className="caja-fondo-blanco-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <label htmlFor="cbSucursal">Sucursal:</label>
                         <SelectSucursal
                             id={this.state.idSucursal}

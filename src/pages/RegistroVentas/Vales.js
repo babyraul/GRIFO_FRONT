@@ -269,7 +269,7 @@ class Vales extends Component {
         return (
             <section className="ventas-fpay-section">
                 <div className="pt-5">
-                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
                             type="date"
@@ -302,7 +302,7 @@ class Vales extends Component {
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</button>
                     </div>
-                    <div className="caja-fondo-blanco-m mt-3">
+                    <div className="caja-fondo-blanco-m-2 mt-3">
                         <div className="col-sm-auto sucursal-text-color no-pad">
                             Cliente
                         </div>

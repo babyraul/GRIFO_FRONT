@@ -10,7 +10,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
             return (
                 <React.Fragment>
                     <div className="almacenDiv">
-                        <div className="caja-fondo-blanco-m">
+                        <div className="caja-fondo-blanco-m-2">
                             <b className="">*Representante Legal </b>
                             <input name="RepresentanteLegal"
                                    className="input__linea "
@@ -26,7 +26,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
 
                     <div className="almacenDiv">
-                        <div className="caja-fondo-blanco-m">
+                        <div className="caja-fondo-blanco-m-2">
                             <b className="">*Sector </b>
                             <select id="Sector" className="input__linea " name="Sector"
                                     onChange={this.props.handleChange} value={this.props.state.Sector}
@@ -44,7 +44,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>            
 
                     <div className="almacenDiv">
-                        <div className="caja-fondo-blanco-m">
+                        <div className="caja-fondo-blanco-m-2">
                             <b className="">*Teléfono de Encargado </b>
                             <input
                                 className="input__linea"
@@ -100,7 +100,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     
 
                     <div className="almacenDiv">
-                        <div className="caja-fondo-blanco-m">
+                        <div className="caja-fondo-blanco-m-2">
                             <b className="ml-1">*Correo Electrónico </b>
                             <input name="CorreoElectronico"
                                 className="input__linea "

@@ -103,7 +103,7 @@ export default class PagoMovs extends React.Component {
             <div className="ventas-fpay-section">
                 <div 
                     className="pt-5">
-                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:
                         </span>
@@ -117,7 +117,7 @@ export default class PagoMovs extends React.Component {
                     </div>
 
                     <div className="container mt-3">
-                        <div className="caja-fondo-blanco-m">
+                        <div className="caja-fondo-blanco-m-2">
                             <span className="sucursal-text-color pad-15-fpay">
                                 Proveedor
                             </span>

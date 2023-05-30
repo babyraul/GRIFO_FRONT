@@ -21,7 +21,7 @@ export default class FiltroReporteMovAlmacen extends React.Component {
         const {payload} = this.state;
         return (
             <>
-                <div className="justify-content-center caja-fondo-blanco-m contenedor-fecha-fpay">
+                <div className="justify-content-center caja-fondo-blanco-m-2 contenedor-fecha-fpay">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:</span>
                         <input className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" type="date" value={payload.fechaInicio}

@@ -281,12 +281,44 @@
     border: 2px solid #dc3545;
 }
 
+.btn-pdf-mfp-letra-normal{
+    background-color: #dc3545;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #dc3545;
+}
+
 .btn-pdf-mfp:hover, .btn-pdf-mfp-letra-normal:hover{
     background-color: white;
     color: #dc3545;
     border: 2px solid #dc3545;
 }
 
+.btn-correo-mfp{
+    background-color: #17a2b8;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #17a2b8;
+}
+
+.btn-correo-mfp:hover {
+    background-color: white;
+    color: #17a2b8;
+    border: 2px solid #17a2b8;
+}
+
+.btn-reiniciar-mfp{
+    background-color: #ffc107;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #ffc107;
+}
+
+.btn-reiniciar-mfp:hover {
+    background-color: white;
+    color: #ffc107;
+    border: 2px solid #ffc107;
+}
 
 .btn-anular{
     background-color: #ff253a;
@@ -755,6 +787,16 @@
     color: #01A59C;
 }
 /*Empresas fin*/
+
+/*ordenes de compra*/
+.pdf-text::before{
+    content: "Descargar PDF";
+    width: 50px;
+    color: white;
+}
+.btn-pdf-mfp:hover .pdf-text::before{
+    color: #dc3545;
+}
 
 /* Cambiar el color de fondo y el ancho de la barra de desplazamiento */
 ::-webkit-scrollbar {

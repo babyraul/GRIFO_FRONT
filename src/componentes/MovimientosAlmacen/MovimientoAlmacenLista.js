@@ -583,7 +583,7 @@ class MovimientoAlmacenLista extends React.Component {
         return (
             <div className='ventas-fpay-section'>
                 <div className="pt-3">
-                    {/* <div className='justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m no-marg'>
+                    {/* <div className='justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 no-marg'>
                     <div className="col-sm-auto mt-1 ">
                         Rango de fechas
                     </div>
@@ -597,7 +597,7 @@ class MovimientoAlmacenLista extends React.Component {
                     </div>
                 </div> */}
                     <div
-                        className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m mt-3"
+                        className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3"
                     >
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
@@ -618,10 +618,10 @@ class MovimientoAlmacenLista extends React.Component {
                     </div>
                     <div className="container">
 
-                        <div className="col-12 no-pad caja-fondo-blanco-m">
+                        <div className="col-12 no-pad caja-fondo-blanco-m-2">
                             {this.state.FiltrarSucursal ? (
                                 <>
-                                    <div className="caja-fondo-blanco-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <label className="sucursal-text-color" htmlFor="sucursales">Seleccione una sucursal</label>
                                         <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="w-100 select-search-box__search"
                                             onChange={this.onChangeSucursal}>

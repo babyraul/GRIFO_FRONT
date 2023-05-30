@@ -12,7 +12,7 @@ class EmpleadoForm extends React.Component {
             {this.props.Empresa ? this.props.Empresa : null}
 
             <div className="">
-              <div className="caja-fondo-blanco-m">
+              <div className="caja-fondo-blanco-m-2">
                 <b className="">*DNI</b>
 
                 <input
@@ -41,7 +41,7 @@ class EmpleadoForm extends React.Component {
             </div>
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">*Nombres</b>
               <input
                 className="input__linea"
@@ -61,7 +61,7 @@ class EmpleadoForm extends React.Component {
 
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">*Apellidos</b>
               <input
                 className="input__linea"
@@ -81,7 +81,7 @@ class EmpleadoForm extends React.Component {
 
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">Teléfono</b>
               <input
                 className="input__linea"
@@ -100,7 +100,7 @@ class EmpleadoForm extends React.Component {
 
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">*Celular</b>
               <input
                 className="input__linea"
@@ -120,7 +120,7 @@ class EmpleadoForm extends React.Component {
 
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">*Correo</b>
               <input
                 className="input__linea"
@@ -140,7 +140,7 @@ class EmpleadoForm extends React.Component {
 
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">*Dirección</b>
               <input
                 className="input__linea"
@@ -155,7 +155,7 @@ class EmpleadoForm extends React.Component {
 
 
 
-            <div className="caja-fondo-blanco-m">
+            <div className="caja-fondo-blanco-m-2">
               <b className="">*Fecha de Ingreso</b>
               <input
                 className="input__linea"

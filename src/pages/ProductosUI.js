@@ -281,10 +281,10 @@ class ProductosUI extends React.Component {
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
                     <div className="ProcesarBoton mt-1 mb-3">
-                        <BotonCancelar
+                        {/* <BotonCancelar
                             onClick={props.history.goBack}
                             className=""
-                        />
+                        /> */}
                         <div className="ProcesarBotones">
                             <LinkButton to="/productos/new" className="btn-verde-mfp mr-2"
                                 // title="Añadir Nuevo Producto"

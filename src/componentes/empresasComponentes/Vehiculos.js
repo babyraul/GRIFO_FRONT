@@ -263,7 +263,7 @@ class Vehiculos extends React.Component {
           <div className="container pt-3">
 
             <div className="almacenDiv">
-              <div className="caja-fondo-blanco-m">
+              <div className="caja-fondo-blanco-m-2">
                 <b className="ml-1">Empresa</b>
 
                 <select

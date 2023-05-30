@@ -130,7 +130,7 @@ const ValesUI = props => {
         <>
             <div className="container mt-5">
                 
-                <div className="d-flex row mb-3 caja-fondo-blanco-m ml-1 mr-1">
+                <div className="d-flex row mb-3 caja-fondo-blanco-m-2 ml-1 mr-1">
                     {/* <div className="mb-3" align="right"> */}
                             {/* <div className="col-sm no-pad">
                             <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {

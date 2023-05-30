@@ -227,14 +227,14 @@ class Empleados extends React.Component{
         if (this.state.data.empleados.length===0) {
             return(
                 <React.Fragment>
-                    <div className="p-5">
+                    <div className="container mt-5">
                       <div className="ProcesarBoton mt-1">
-                        <BotonCancelar
+                        {/* <BotonCancelar
                           onClick={this.props.history.goBack}
                           className="ml-4"
-                        />
+                        /> */}
 
-                        <div className="ProcesarBotones">
+                        <div className="ProcesarBotones mb-3">
                           <BotonAddEmpleado
                             className = "ml-2" 
                             to="/empleados/add/" 
@@ -338,14 +338,14 @@ class Empleados extends React.Component{
             if (filtrarEmpleados.length === 0) {
                 return(
                     <React.Fragment>
-                        <div className="p-5">
+                        <div className="container mt-5">
                           <div className="ProcesarBoton mt-1">
-                            <BotonCancelar
+                            {/* <BotonCancelar
                               onClick={this.props.history.goBack}
                               className="ml-4"
-                            />
+                            /> */}
 
-                            <div className="ProcesarBotones">
+                            <div className="ProcesarBotones mb-3">
                               <BotonAddEmpleado
                                 className = "ml-2" 
                                 to="/empleados/add/" 
@@ -439,14 +439,14 @@ class Empleados extends React.Component{
             }
             return(
             <React.Fragment>
-                <div className="p-5">
+                <div className="container mt-5">
                   <div className="ProcesarBoton mt-1">
-                    <BotonCancelar
+                    {/* <BotonCancelar
                       onClick={this.props.history.goBack}
                       className="ml-4"
-                    />
+                    /> */}
 
-                    <div className="ProcesarBotones">
+                    <div className="ProcesarBotones mb-3">
                       <BotonAddEmpleado
                         className = "ml-2" 
                         to="/empleados/add/" 

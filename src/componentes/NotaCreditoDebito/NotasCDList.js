@@ -291,7 +291,7 @@ class NotasCDList extends React.Component {
                     </div>
                 </div>
 
-                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:
                     </span>
