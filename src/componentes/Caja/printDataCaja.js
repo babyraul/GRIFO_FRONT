@@ -380,7 +380,7 @@ export const handleSavePDF = async (data) => {
 
     let ventasContado = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema;
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalYapeSistema + data.MontoFinalPlinSistema + data.MontoFinalTunkiSistema + data.MontoFinalRappiSistema;
 
     // tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
     // tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
