@@ -395,7 +395,7 @@ class turnosDetalle extends React.Component {
                         </div>
                     </div>
 
-                    <div className="caja-fondo-blanco-m-2 row mt-3">
+                    <div className="caja-fondo-blanco-m-2 row mt-3 ml-auto mr-auto">
                         <div className="col-sm-auto">
                             <b style={{color: "red"}}>* </b> Cajas:
                         </div>
@@ -435,7 +435,7 @@ class turnosDetalle extends React.Component {
                     </div>
 
                     <div hidden={this.state.mostrarTurno}>
-                        <div className="row mt-3 caja-fondo-blanco-m-2">
+                        <div className="row mt-3 caja-fondo-blanco-m-2 ml-auto mr-auto">
                             <div className="col-sm-auto">
                                 <b style={{color: "red"}}>* </b> Turnos:
                             </div>
@@ -485,7 +485,7 @@ class turnosDetalle extends React.Component {
                         {
                             Object.keys(this.state.datosReporte).length ? (
                                 <div>
-                                    <div className="row mt-3 caja-fondo-blanco-m-2">
+                                    <div className="row mt-3 caja-fondo-blanco-m-2 ml-auto mr-auto">
                                         <div className="col-sm">
                                             <label>Comprobantes emitidos</label> <br/>
                                             <ul>
