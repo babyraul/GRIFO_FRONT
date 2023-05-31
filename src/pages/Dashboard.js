@@ -371,7 +371,7 @@ class Dashboard extends Component {
               <div key={index}  className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-3">
                 <div className="name-data">{venta.Mes}</div>              
                 <div className="vales-data"><img src={vale} alt="Vale" className="mr-1"/>Vales: {venta.Vales}</div>
-                <div className="compras-data-2"><img src={etiqueta} alt="Etiqueta" className="mr-1"/>Compras: {venta.Compras}: </div>
+                <div className="compras-data-2"><img src={etiqueta} alt="Etiqueta" className="mr-1"/>Compras: {venta.Compras}</div>
                 <div className="total-data">Total: {venta.Total}</div>
               </div>
             ))}
