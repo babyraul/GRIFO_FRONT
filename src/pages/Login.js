@@ -96,7 +96,7 @@ const Login = ({location}) => {
                         className="align-self-center"
                         title="www.contatrib.com"
                     >
-                        <img className="align-self-center" src="/logoEM.png" height="30" width="117" alt="logo em"></img>
+                        <img className="align-self-center" src="logoEM2.png" height="30" width="117" alt="logo em"></img>
                     </a>
                 </div>
             </div>
