@@ -92,7 +92,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
     getDataCotizacion(data) {
         const detalle = data.dets
-        const cotizacion = detalle.map(d => {
+        return detalle.map(d => {
             return {
                 ...d,
                 IdStock: d.idStock,
@@ -108,7 +108,6 @@ export default class PreInvoiceSubForm extends React.Component {
                 Gratuito: 0
             }
         })
-        return cotizacion
 
     }
 
