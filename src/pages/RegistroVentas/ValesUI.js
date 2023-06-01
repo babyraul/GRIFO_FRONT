@@ -142,7 +142,7 @@ const ValesUI = props => {
                             <a
                                 onClick={props.onSelectAllVales}
                                 className="">
-                                <img className="icon-vale" src={SelectAll} />
+                                <img className="icon-vale" src={SelectAll} alt="icono vale"/>
                                 <p className="icon-name">Seleccionar todos los pendientes</p>
                             </a>
                             </div>
@@ -151,7 +151,7 @@ const ValesUI = props => {
                             {props.hasEditPerm ? (<a
                                 onClick={props.onProcesarVales}
                                 className="">
-                                <img className="icon-vale" src={Process} />
+                                <img className="icon-vale" src={Process} alt="icono vale"/>
                                 <p className="icon-name">Procesar Vales</p>
                             </a>) : null}
                             </div>

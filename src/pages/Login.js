@@ -38,7 +38,7 @@ const Login = ({location}) => {
                 <div className="login__principal">
                     <div className="login__hijo__central">
                         <div className="d-flex align-items-center flex-column">
-                            <img src={logo}/>
+                            <img src={logo} alt="logo"/>
                             <h6 className="mt-2">Sistema de Facturación Electrónica</h6>
                         </div>
                         <form
@@ -96,7 +96,7 @@ const Login = ({location}) => {
                         className="align-self-center"
                         title="www.contatrib.com"
                     >
-                        <img className="align-self-center" src="/logoEM.png" height="30" width="117"></img>
+                        <img className="align-self-center" src="/logoEM.png" height="30" width="117" alt="logo em"></img>
                     </a>
                 </div>
             </div>

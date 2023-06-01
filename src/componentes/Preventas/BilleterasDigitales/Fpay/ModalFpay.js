@@ -284,7 +284,7 @@ export class ModalFpay extends React.Component {
                                         return (
                                             <div
                                                 className="rounded w-100 h-100 d-flex justify-content-center align-items-center align-content-center">
-                                                <img className={"qr-fpay-metodo-pago"} src={this.state.qr}/>
+                                                <img className={"qr-fpay-metodo-pago"} src={this.state.qr} alt="fpay pago"/>
                                             </div>
                                         )
                                     }
@@ -320,7 +320,7 @@ export class ModalFpay extends React.Component {
                                         <div>
                                             <label className="title-rejected-time pt-4"> El modal se cerrará en
                                                 los proximos 5 segundos</label>
-                                            <img src={this.state.gifTimer} alt=""></img>
+                                            <img src={this.state.gifTimer} alt="timer"></img>
                                         </div>
                                     </div>)
                                 } else if (this.state.status == "rejected") {
@@ -329,7 +329,7 @@ export class ModalFpay extends React.Component {
                                         <div>
                                             <label className="title-rejected-time mx-1"> El modal se cerrará en
                                                 los proximos 5 segundos</label>
-                                            <img src={this.state.gifTimer} alt=""></img>
+                                            <img src={this.state.gifTimer} alt="timer gif"></img>
                                         </div>
                                     </div>)
                                 } else {
@@ -342,7 +342,7 @@ export class ModalFpay extends React.Component {
                                             </div>
                                             <div
                                                 className="d-flex justify-content-center align-items-center align-content-center">
-                                                <img src={this.state.gifTimer} alt=""></img>
+                                                <img src={this.state.gifTimer} alt="timer gif"></img>
                                                 <label className="title-end-time mx-1">TIEMPO RESTANTE: </label>
                                                 <label className="title-time">{this.state.timer}</label>
                                             </div>
