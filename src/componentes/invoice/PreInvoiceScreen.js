@@ -73,7 +73,6 @@ export default class PreInvoiceScreen extends React.Component {
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
-        console.log({props: this.props})
         if (this.props.location !== this.initialRoute) {
             window.location.reload()
         }

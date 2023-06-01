@@ -746,7 +746,6 @@ export default class CrearCotizacion extends React.Component {
             },
             body: JSON.stringify(payload)
         })
-        console.log({payload})
         if (res.ok) {
             window.localStorage.removeItem('cotizacionId')
             this.props.history.push("/cotizaciones")

@@ -57,7 +57,6 @@ export default class PreInvoiceSubForm extends React.Component {
         let type = "p"
         if (!isNumber) {
             let isStringCode = this.props.preventaId.includes("c-")
-            console.log()
             code = isStringCode ? this.props.preventaId.split("-")[1] : ""
             urlDetalle = "/api/cotizaciones/detalles/"
             type = "c"
@@ -123,7 +122,6 @@ export default class PreInvoiceSubForm extends React.Component {
             before: () => this.setState({isLoadingDetails: true}),
             then: (data) => {
                 const detalle = type == "c" ? this.getDataCotizacion(data) : data.respuesta
-                console.log({detalle})
                 this.updateState(detalle.map(d => {
                     return {
                         ...d,
