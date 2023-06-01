@@ -43,6 +43,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.onChangeAfectFree = this.onChangeAfectFree.bind(this)
         this.onChangeTotal = this.onChangeTotal.bind(this)
         this.onSelectPrice = this.onSelectPrice.bind(this)
+        this.getDataCotizacion = this.getDataCotizacion.bind(this)
     }
 
     componentDidMount() {
@@ -61,8 +62,8 @@ export default class PreInvoiceSubForm extends React.Component {
             urlDetalle = "/api/cotizaciones/detalles/"
             type = "c"
         }
-        if(type == "p"){
-        this.fetchPreventa(code, urlPreventa, type)
+        if (type == "p") {
+            this.fetchPreventa(code, urlPreventa, type)
         }
         this.fetchDetallesPreventa(code, urlDetalle, type)
     }
@@ -90,6 +91,28 @@ export default class PreInvoiceSubForm extends React.Component {
         })
     }
 
+    getDataCotizacion(data) {
+        const detalle = data.dets
+        const cotizacion = detalle.map(d => {
+            return {
+                ...d,
+                IdStock: d.idStock,
+                Cantidad: d.cantidad,
+                IdPresentacion: d.idPresentacion,
+                PrecioVenta: d.precioVenta,
+                PrecioReferencial: d.precioVenta,
+                TipoCambio: d.tipoCambio,
+                IdAfectacionIgv: d.idAfectacionIgv,
+                ValorUnitario: d.valorUnitario,
+                Total: d.total,
+                Descuento: 0,
+                Gratuito: 0
+            }
+        })
+        return cotizacion
+
+    }
+
     fetchDetallesPreventa(id, url, type) {
         pfetch({
             fetch: {
@@ -99,8 +122,8 @@ export default class PreInvoiceSubForm extends React.Component {
             },
             before: () => this.setState({isLoadingDetails: true}),
             then: (data) => {
-                const detalle = type == "c"? data.dets : data.respuesta
-                console.log({data})
+                const detalle = type == "c" ? this.getDataCotizacion(data) : data.respuesta
+                console.log({detalle})
                 this.updateState(detalle.map(d => {
                     return {
                         ...d,

@@ -23,7 +23,9 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     render() {
+        console.log("canUpdatePrice")
         let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
+        console.log("canUpdatePrice end")
 
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito mt-2">
