@@ -1363,6 +1363,7 @@ class ReporteVentas extends Component {
                                         }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                             keys: ["_tipoPagos"]
                                         }), filterAll: true, getProps: (state, rowInfo, column) => {
+
                                             return {
                                                 style: {
                                                     textAlign: "right",
