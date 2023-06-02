@@ -18,7 +18,7 @@ class BuscarClientePorDoc extends React.Component {
                 <div className="col-12 col-lg-4 offset-lg-8 mt-3 caja-ruc-movil"  style={{position: "absolute", padding:"0"}}>
                     <input
                         className="caja-fondo-blanco-m-2 letra-movil"
-                        style={{ width: "100%", height:"43px", boxShadow:"none", borderRadius: "0 15px 15px 0", paddingTop:"10px",paddingBottom:"10px"}}
+                        style={{ width: "100%", height:"47px", boxShadow:"none", borderRadius: "0 15px 15px 0", paddingTop:"10px",paddingBottom:"10px"}}
                         name="Documento"
                         onChange={this.props.DocChange}
                         type="text"
