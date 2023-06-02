@@ -519,6 +519,36 @@ const ValesUI = props => {
                                             }
                                         };
                                     }
+                                },
+                                {
+                                    Header: "Tipo de pago",
+                                    id: "TipoPago",
+                                    accessor: d => {
+                                        return d._tipoPagos.map(t => {
+                                            return (
+                                                <div key={d.IdPreventa}>
+                                                    <span
+                                                        className="badge rounded-pill text-bg-primary">{t.tipo}</span>
+                                                </div>
+                                            );
+                                        });
+                                    },
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Abreviatura"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: 'center',
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
                                 }
                             ]
                         }
