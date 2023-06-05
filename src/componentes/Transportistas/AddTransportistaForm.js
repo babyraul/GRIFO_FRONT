@@ -86,9 +86,9 @@ export default class AddTransportistaForm extends React.Component {
                     </div>
                     
                 </div>
-                <div className="seccion-btn-generar mt-3">
+                <div className="seccion-btn-verde-mfp mt-3">
                         <button disabled={isLoading} onClick={this.searchPerson}
-                                className="btn-generar btn btn-outline-secondary">
+                                className="btn-verde-mfp btn btn-outline-secondary">
                             Buscar
                         </button>
                 </div>              
@@ -141,9 +141,9 @@ export default class AddTransportistaForm extends React.Component {
                 </div>
 
                 <div className="mt-3 mb-3">
-                    <div className="seccion-btn-generar">
+                    <div className="seccion-btn-verde-mfp">
                         <button onClick={this.saveTransportista} disabled={isLoading}
-                                className="btn-generar btn btn-outline-primary">Registrar
+                                className="btn-verde-mfp btn btn-outline-primary">Registrar
                         </button>
                     </div>
                 </div>

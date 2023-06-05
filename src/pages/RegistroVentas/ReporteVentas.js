@@ -760,7 +760,7 @@ class ReporteVentas extends Component {
                         </div>
                     </div>
                     <div
-                        className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m"
+                        className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2"
                         // style={{width: "40%", marginLeft: "30%"}}
                     >
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
@@ -839,7 +839,7 @@ class ReporteVentas extends Component {
 
                     {Reporte ? (<div className="container mt-5">
                             {Reporte.length > 0 && (<>
-                                    <div className="justify-content-between seccion-sucursal-m no-marg">
+                                    <div className="justify-content-between caja-fondo-blanco-m-2 no-marg">
                                         <div className="row mb-2">
                                             <h4 className="align-self-center col-12 col-sm-3">
                                                 {" "}
@@ -860,7 +860,7 @@ class ReporteVentas extends Component {
                                         </div>
 
                                         {!this.state.isLoading &&
-                                            <div className="align-self-center mb-2 seccion-btn-generar">
+                                            <div className="align-self-center mb-2 seccion-btn-verde-mfp">
                                                 <button
                                                     className="boton__Rojo"
                                                     onClick={() => this.handleSavePDF(Reporte)}
@@ -886,7 +886,7 @@ class ReporteVentas extends Component {
                                     </div>
                                 </>)}
                             {OpcionFiltro === "Cliente" && (<>
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Cliente</h4>
                                         <SelectSearch
                                             name="IdCliente"
@@ -900,7 +900,7 @@ class ReporteVentas extends Component {
                                     </div>
                                 </>)}
                             {OpcionFiltro === "Sucursal" && (<>
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
                                         {this.state.FiltrarSucursal && this.state.listaSucursales.length ? <SelectSearch
                                                 name="IdSucursal"
@@ -916,7 +916,7 @@ class ReporteVentas extends Component {
 
                                 </>)}
                             {OpcionFiltro === "Modalidad" && (<>
-                                    <div className="input-group seccion-sucursal-m centrado">
+                                    <div className="input-group caja-fondo-blanco-m-2 centrado">
                                         <h4 className="mr-2 no-marg sucursal-text-color pad-15-fpay">Selecciona una
                                             modalidad de pago:</h4>
                                         <div className="custom-control custom-radio mr-3 radio-texto">
@@ -957,9 +957,9 @@ class ReporteVentas extends Component {
                                     </div>
                                 </>)}
 
-                            <div className="seccion-btn-generar">
+                            <div className="seccion-btn-verde-mfp">
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
-                                        className="btn btn-outline-primary btn-generar">
+                                        className="btn btn-outline-primary btn-verde-mfp">
                                     Generar
                                 </button>
                             </div>
@@ -983,12 +983,12 @@ class ReporteVentas extends Component {
                                     columns={[{
                                         Header: "Info", width: 200, Cell: props => (<div>
                                             <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                <button className="btn-generar" style={{fontSize: "1rem"}}>
+                                                <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
                                                     Reimprimir
                                                 </button>
                                             </span>
                                                 <button
-                                                    className="ml-1 btn-generar"
+                                                    className="ml-1 btn-verde-mfp"
                                                     style={{fontSize: "1rem"}}
                                                     onClick={e => {
                                                         e.preventDefault()

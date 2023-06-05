@@ -117,17 +117,17 @@ export class RequestsAccessScreen extends React.Component {
                                     {
                                         columns: [
                                             {
-                                                Header: "Opciones",
+                                                Header: "Acciones",
                                                 id: "id",
-                                                width: 88,
+                                                width: 100,
                                                 accessor: d => d.id,
                                                 filterable: false,
                                                 Cell: f => {
                                                     return (
                                                         <button disabled={isLoading} title="Reiniciar intentos"
                                                             onClick={() => this.onResetAttempts(f.original.id)}
-                                                            className="btn btn-outline-warning">
-                                                            <i className="fas fa-redo" />
+                                                            className="btn-reiniciar-mfp">
+                                                            Reiniciar
                                                         </button>
                                                     )
                                                 }

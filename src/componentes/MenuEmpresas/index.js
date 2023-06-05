@@ -134,7 +134,7 @@ const MenuEmpresas = ({Empresa}) => {
         <div className="d-flex justify-content-center">
             <div className="mt-3 container">
                 <div className="d-flex justify-content-end mb-3">
-                    <input className="btn btn-primary btn-generar" type="button" value="Guardar" onClick={handleSaveChanges}/>
+                    <input className="btn btn-primary btn-verde-mfp" type="button" value="Guardar" onClick={handleSaveChanges}/>
                 </div>
                 {menuEmpresasTree && renderMenuEmpresas(menuEmpresasTree)}
             </div>

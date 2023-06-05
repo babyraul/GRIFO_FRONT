@@ -78,7 +78,7 @@ export default class FiltroReportDocSunat extends React.Component {
         return (
             <>
                     <div className="no-pad">
-                        <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                        <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                             <span className="align-self-center letra-fecha-fpay">
                                 Desde:
                             </span>
@@ -122,7 +122,7 @@ export default class FiltroReportDocSunat extends React.Component {
                     <div className="mt-3 container">
                         {showDocs ? (
                             <>
-                                <div className="seccion-sucursal-m">
+                                <div className="caja-fondo-blanco-m-2">
                                     <span className="sucursal-text-color pad-15-fpay">
                                         Seleccione documentos
                                     </span>
@@ -142,7 +142,7 @@ export default class FiltroReportDocSunat extends React.Component {
 
                         {showSucursales ?
                             <>
-                                <div className="seccion-sucursal-m">
+                                <div className="caja-fondo-blanco-m-2">
                                     <span className="sucursal-text-color pad-15-fpay">
                                         Sucursales
                                     </span>
@@ -161,14 +161,14 @@ export default class FiltroReportDocSunat extends React.Component {
                         }
 
 
-                        <div className="col-sm-auto seccion-btn-generar no-pad">
+                        <div className="col-sm-auto seccion-btn-verde-mfp no-pad">
                             <button onClick={() => {
                                 let tmpPayload = { ...payload }
                                 tmpPayload._sucursales = showSucursales ? payload._sucursales : [this.props.sucursal]
                                 tmpPayload.idSucursales = showSucursales ? payload.idSucursales : [this.props.sucursal.IdSucursal]
                                 this.props.onFilterPressed(tmpPayload)
                             }}
-                                className="btn btn-outline-primary btn-generar" disabled={this.props.isLoading}>
+                                className="btn btn-outline-primary btn-verde-mfp" disabled={this.props.isLoading}>
                                 Filtrar
                             </button>
                         </div>

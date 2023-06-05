@@ -29,7 +29,7 @@ class VehiculosDeEmpresaList extends React.Component {
                                 //   <div align="center">
                                     <BotonEditar
                                         to={`${this.props.state.return}` + original.original.IdVehiculo}
-                                        className="btn btn-outline-primary"
+                                        className="d-flex justify-content-center m-auto"
                                         title="Editar"
                                     />
                                 // </div>

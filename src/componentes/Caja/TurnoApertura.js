@@ -91,7 +91,7 @@ export default class TurnoApertura extends React.Component {
                     <div className="">
                         <div className="mt-4">
                             <b className="ml-2 mt-4 mr-2">Caja: </b>
-                            <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
+                            <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
                                 <select required className="input_sin_linea" name="IdCaja"
                                         onChange={this.handleChange} value={this.state.IdCaja}>{
                                     this.state.dataC.Cajas.map((obj) => {
@@ -103,7 +103,7 @@ export default class TurnoApertura extends React.Component {
 
                         <div className="mt-3">
                             <b className="ml-2 mt-4 mr-2">Monto Apertura: </b>
-                            <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
+                            <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
                                 <div className="row add-pad">
                                     <div className="mt-3 ml-2">
                                         S/.
@@ -123,7 +123,7 @@ export default class TurnoApertura extends React.Component {
 
                         <div className="mt-3 ">
                             <b className="ml-2 mt-4 mr-2">Observación: </b>
-                            <div className="input__Almacen mr-2 ml-2 seccion-sucursal-modal">
+                            <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
                                 <input
                                     type="text"
                                     name="ObservacionApertura"

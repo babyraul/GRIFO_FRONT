@@ -771,12 +771,12 @@ class Empresas extends React.Component {
                     <div id="productosContainer">
                         <div className="container pt-5">
                             <div className="row mb-3">
-                                <div className="container mb-3 seccion-btn-generar">
+                                <div className="container mb-3 seccion-btn-verde-mfp">
                                     <button
                                         // to= "/GuiaRemision"
                                         onClick={this.verificarSerie}
                                         title="Nueva Guía de Remisión"
-                                        className="btn btn-outline-primary btn-generar mr-3"
+                                        className="btn btn-outline-primary btn-verde-mfp mr-3"
                                     >
                                         <span>Nueva Guía</span>
                                     </button>

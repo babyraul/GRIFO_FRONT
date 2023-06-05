@@ -8,7 +8,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
             <React.Fragment>
 
                 <div className="almacenDiv">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <b className="">*Ruc</b>
                         <input required
                             name="RucPre"
@@ -30,7 +30,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 </div>
 
                 <div className="almacenDiv">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <b className="">Razón Social</b>
                         <input required
                             name="RazonSocial"
@@ -48,7 +48,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 </div>
 
                 <div className="almacenDiv">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <b className="">Domicilio Fiscal</b>
                         <input required
                             name="Direccion"
@@ -66,7 +66,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 </div>
 
                 <div className="almacenDiv ">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <b className="">Nombre Comercial</b>
                         <input
                             required
@@ -80,7 +80,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 </div>
 
                 <div className="almacenDiv">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <div className="">
                         <b className="">Condición del Contribuyente </b>
                         <input required
@@ -105,7 +105,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 </div>
 
                 <div className="almacenDiv">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <b className="">Código Ubigeo </b>
                         <input required
                             name="Ubigeo"

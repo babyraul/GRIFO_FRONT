@@ -59,20 +59,6 @@ class ModalBuscarCliente extends React.Component {
                             {
                                 columns: [
                                     {
-                                        Header: "Acción",
-                                        filterable: false,
-                                        headerClassName: "",
-                                        width: 110,
-                                        Cell: original => {
-                                            return (
-                                                <BotonBuscarCliente
-                                                    title="Escoger Cliente"
-                                                    onClick={() => this.props.GetCliente(original.original)}
-                                                />
-                                            );
-                                        }
-                                    },
-                                    {
                                         Header: "DNI / RUC",
                                         id: "NroTipoDocumento",
                                         headerClassName: "",
@@ -82,7 +68,12 @@ class ModalBuscarCliente extends React.Component {
                                             matchSorter(rows, filter.value, {
                                                 keys: ["NroTipoDocumento"]
                                             }),
-                                        filterAll: true
+                                        filterAll: true,
+                                        Cell: row => (
+                                            <div style={{textAlign:"center"}}>
+                                              {row.value}
+                                            </div>
+                                          )
                                     },
 
                                     {
@@ -95,6 +86,22 @@ class ModalBuscarCliente extends React.Component {
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["NombreCliente"]}),
                                         filterAll: true,
+                                    },
+                                    {
+                                        Header: "Acción",
+                                        filterable: false,
+                                        headerClassName: "",
+                                        width: 200,
+                                        Cell: original => {
+                                            return (
+                                                <div style={{textAlign:"center"}}>
+                                                <BotonBuscarCliente
+                                                    title="Escoger Cliente"
+                                                    onClick={() => this.props.GetCliente(original.original)}
+                                                />
+                                                </div>
+                                            );
+                                        }
                                     },
                                 ]
                             },
