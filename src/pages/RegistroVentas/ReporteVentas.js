@@ -1351,12 +1351,13 @@ class ReporteVentas extends Component {
                                 },
                                     {
                                         Header: "Tipos de pago", id: "TipoPago",
+                                        width:200,
                                         accessor: d => {
                                             return d._tipoPagos.map(t => {
                                                 return (
                                                     <div key={d.IdPreventa}>
                                                     <span
-                                                        className="badge rounded-pill text-bg-primary">{t.tipo}</span>
+                                                        className="badge badge-primary">{t.tipo} : S./ {decimalAdjust('floor', t.monto, -6)} </span>
                                                     </div>
                                                 );
                                             });
@@ -1366,7 +1367,7 @@ class ReporteVentas extends Component {
 
                                             return {
                                                 style: {
-                                                    textAlign: "right",
+                                                    textAlign: "left",
                                                     background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                                 }
                                             };
