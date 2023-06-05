@@ -153,7 +153,7 @@ class EmpleadoAddMaster extends React.Component {
             volver="/empleados/master"
             Empresa={
               <div className=" mt-5">
-                <div className="seccion-sucursal-m">
+                <div className="caja-fondo-blanco-m-2">
                 <b className="">*Empresa</b>
                   <select
                       required

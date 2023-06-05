@@ -50,6 +50,7 @@
   transition: box-shadow 0.4s;
   min-height: 100px;
   max-width: 280px;
+  border-radius: 15px;
 }
 
 .dashboard__content--item-d span {
@@ -88,7 +89,7 @@
   padding: 10px;
   min-height: 100px;
   max-width: 280px;
-
+  border-radius: 15px;
   transition: box-shadow 0.4s;
 }
 
@@ -120,6 +121,78 @@
 .dashboard-sec-2{
   display: block;
   padding: 20px;
+}
+
+.cuadro-dashboard-1{
+  background-color: white;
+  border: 2px solid #01A59C;
+  border-radius: 15px;
+  padding-top: 10px;
+  /* padding-bottom: 10px; */
+  padding-left: 0;
+  padding-right: 0;
+  box-shadow: 5px 5px 5px 0px rgba(133,133,133,0.75);
+}
+
+.seccion-ventas-mes{
+  width: 90%;
+  justify-content: space-evenly;
+  margin: auto;
+}
+
+.name-data {
+  color: grey;
+  font-weight: 700;
+  text-align: center;
+}
+
+.compras-data {
+  background-color: rgb(1 165 156);
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  font-size: 14px;
+}
+
+.compras-data-2 {
+  background-color: rgb(1 165 156);
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.vales-data {
+  background-color: #456d67;
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.ventas-data {
+  background-color: #456d67;
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.total-data {
+  background-color: rgb(3 75 47);
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  font-size: 14px;
 }
 /* Dashboard Responsive*/
 

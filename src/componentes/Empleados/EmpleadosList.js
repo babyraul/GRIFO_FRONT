@@ -20,13 +20,13 @@ class EmpleadosList extends React.Component {
             {
               columns: [
                 {
-                  Header: "Editar",
+                  Header: "Acciones",
                   filterable: false,
                   headerClassName: "",
-                  width: 80,
+                  width: 100,
                   Cell: original => {
                     return (
-                      <BotonEditar
+                      <BotonEditar className="d-flex justify-content-center m-auto"
                         to={`${this.props.link}` + original.original.IdEmpleado}
                       />
                     );

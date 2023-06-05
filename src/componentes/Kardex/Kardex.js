@@ -276,7 +276,7 @@ class Kardex extends React.Component {
                     </div>
 
                     <div className="imgcomprobante">
-                        <img src={sunat}/>
+                        <img src={sunat} alt="sunat"/>
                     </div>
 
                     <div className="kardex__container">

@@ -129,32 +129,32 @@ const ValesUI = props => {
     return (
         <>
             <div className="container mt-5">
-
-                <div className="d-flex row mb-3 seccion-sucursal-m ml-1 mr-1">
+                
+                <div className="d-flex row mb-3 caja-fondo-blanco-m-2 ml-1 mr-1">
                     {/* <div className="mb-3" align="right"> */}
-                    {/* <div className="col-sm no-pad">
-                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                            {/* <div className="col-sm no-pad">
+                            <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</button>
                         </div> */}
-                    <div className="col-3 no-pad">
-                        <a
-                            onClick={props.onSelectAllVales}
-                            className="">
-                            <img className="icon-vale" src={SelectAll}/>
-                            <p className="icon-name">Seleccionar todos los pendientes</p>
-                        </a>
-                    </div>
+                            <div className="col-3 no-pad">
+                            <a
+                                onClick={props.onSelectAllVales}
+                                className="">
+                                <img className="icon-vale" src={SelectAll} alt="icono vale"/>
+                                <p className="icon-name">Seleccionar todos los pendientes</p>
+                            </a>
+                            </div>
 
-                    <div className="col-3 no-pad">
-                        {props.hasEditPerm ? (<a
-                            onClick={props.onProcesarVales}
-                            className="">
-                            <img className="icon-vale" src={Process}/>
-                            <p className="icon-name">Procesar Vales</p>
-                        </a>) : null}
-                    </div>
+                            <div className="col-3 no-pad">
+                            {props.hasEditPerm ? (<a
+                                onClick={props.onProcesarVales}
+                                className="">
+                                <img className="icon-vale" src={Process} alt="icono vale"/>
+                                <p className="icon-name">Procesar Vales</p>
+                            </a>) : null}
+                            </div>
 
                     <div className="col-3 no-pad">
                         <button
@@ -288,7 +288,7 @@ const ValesUI = props => {
 
                                                 <button
                                                     // className="boton__outline-pequeno--c ml-1"
-                                                    className="btn-generar mr-1" style={{fontSize: "1rem"}}
+                                                    className="btn-verde-mfp mr-1" style={{fontSize: "1rem"}}
                                                     onClick={props.handleVerVale(f.original.IdVale)}
                                                     title="Ver detalle del Vale"
                                                 >
@@ -298,7 +298,7 @@ const ValesUI = props => {
                                                 <button style={{fontSize: "1rem"}} onClick={(e) => {
                                                     e.preventDefault()
                                                     props.goToPreventa(f.original.IdPreventa)
-                                                }} className="btn-generar mr-1">
+                                                }} className="btn-verde-mfp mr-1">
                                                     <i className=""/>Duplicar
                                                 </button>
 

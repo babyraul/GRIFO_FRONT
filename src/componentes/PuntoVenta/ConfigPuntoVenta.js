@@ -204,7 +204,7 @@ class ConfigPuntoVenta extends React.Component {
             <div className='container pt-5'
             >
                 <div className="">
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <label htmlFor="cbEmpresa">Empresa:</label>
                         <SelectEmpresa
                             id="cbEmpresa"
@@ -212,7 +212,7 @@ class ConfigPuntoVenta extends React.Component {
                             EmpresaChange={this.EmpresaChange}
                         />
                     </div>
-                    <div className="seccion-sucursal-m">
+                    <div className="caja-fondo-blanco-m-2">
                         <label htmlFor="cbSucursal">Sucursal:</label>
                         <SelectSucursal
                             id={this.state.idSucursal}
@@ -225,7 +225,7 @@ class ConfigPuntoVenta extends React.Component {
 
                 <div className="d-flex justify-content-end" >
                     <div className="">
-                        <button className="btn btn-generar mt-3 mb-3"
+                        <button className="btn btn-verde-mfp mt-3 mb-3"
                                 title="Nuevo Punto de Venta"
                                 disabled={this.state.idSucursal <= 0 ? true : false}
                                 onClick={this.handleOpenModalNuevo}>

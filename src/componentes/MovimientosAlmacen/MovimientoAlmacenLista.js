@@ -583,7 +583,7 @@ class MovimientoAlmacenLista extends React.Component {
         return (
             <div className='ventas-fpay-section'>
                 <div className="pt-3">
-                    {/* <div className='justify-content-center contenedor-fecha-fpay seccion-sucursal-m no-marg'>
+                    {/* <div className='justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 no-marg'>
                     <div className="col-sm-auto mt-1 ">
                         Rango de fechas
                     </div>
@@ -597,7 +597,7 @@ class MovimientoAlmacenLista extends React.Component {
                     </div>
                 </div> */}
                     <div
-                        className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m mt-3"
+                        className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3"
                     >
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
@@ -618,11 +618,11 @@ class MovimientoAlmacenLista extends React.Component {
                     </div>
                     <div className="container">
 
-                        <div className="col-12 no-pad">
+                        <div className="col-12 no-pad caja-fondo-blanco-m-2">
                             {this.state.FiltrarSucursal ? (
                                 <>
-                                    <div className='seccion-sucursal-m'>
-                                        <label className='sucursal-text-color' htmlFor="sucursales">Seleccione una sucursal</label>
+                                    <div className="caja-fondo-blanco-m-2">
+                                        <label className="sucursal-text-color" htmlFor="sucursales">Seleccione una sucursal</label>
                                         <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="w-100 select-search-box__search"
                                             onChange={this.onChangeSucursal}>
                                             {[...this.state.sucursales].map((s, i) => (
@@ -630,7 +630,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         </select>
                                     </div>
                                 </>
-                            ) : (<label>{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}
+                            ) : (<label className="sucursal-text-color container">{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}
                         </div>
 
                         <div className="col-12 mt-4 no-pad">
@@ -639,8 +639,8 @@ class MovimientoAlmacenLista extends React.Component {
                                 <div className='row justify-content-end ml-0 mr-0'>
                                 <ExcelFile
                                     element={
-                                        <button className="boton__verdeOscuro mb-2">
-                                            <i className="fas fa-file-excel"></i>
+                                        <button className="btn btn-outline-primary btn-excel-mfp">
+                                            <a className="">Descargar Excel</a>
                                         </button>
                                     }
                                     filename="MovimientoAlmacen"
@@ -649,15 +649,15 @@ class MovimientoAlmacenLista extends React.Component {
                                 </ExcelFile>
                                 <button
                                     // title="Nuevo Movimiento"
-                                    className="ml-3 btn btn-outline-primary btn-generar mb-2"
+                                    className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
                                     type="button"
                                     onClick={this.handleClickNuevo}>
                                     Agregar movimiento  
                                 </button>
 
                                 <div className="ml-3">
-                                    <div className="seccion-btn-generar">
-                                        <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary btn-generar">Generar
+                                    <div className="seccion-btn-verde-mfp">
+                                        <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary btn-verde-mfp">Generar
                                         </button>
                                     </div>
 

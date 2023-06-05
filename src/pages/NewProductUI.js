@@ -132,11 +132,11 @@ const NewProductUI = (props) => {
     return (
         <>
             <div className="container">
-                <BotonCancelar
+                {/* <BotonCancelar
                     type="button"
                     onClick={props.handleCancelar}
                     className="mb-3"
-                ></BotonCancelar>
+                ></BotonCancelar> */}
                 <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
                     <li className="nav-item">
                         <a
@@ -179,7 +179,7 @@ const NewProductUI = (props) => {
                         <form>
                             <div className="">
                                 <div className="">
-                                    <div className="seccion-sucursal-m-2 form-group mt-3">
+                                    <div className="caja-fondo-blanco-m-2 form-group mt-3">
                                         <label className="">Nombre</label>
                                         <input
                                             type="text"
@@ -191,7 +191,7 @@ const NewProductUI = (props) => {
                                             required
                                         />
                                     </div>
-                                    <div className="seccion-sucursal-m-2 form-group">
+                                    <div className="caja-fondo-blanco-m-2 form-group">
                                         <label className="">Código de Barras</label>
                                         <input
                                             type="text"
@@ -202,7 +202,7 @@ const NewProductUI = (props) => {
                                             className="input__linea"
                                         />
                                     </div>
-                                    <div className="seccion-sucursal-m-2">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <div className="">
                                             <label>Unidad de Medida</label>
                                         </div>
@@ -218,7 +218,7 @@ const NewProductUI = (props) => {
                                             />
                                         </div>
                                     </div>
-                                    <div className="seccion-sucursal-m-2 form-group">
+                                    <div className="caja-fondo-blanco-m-2 form-group">
                                         <label className="">Stock Mínimo</label>
                                         <input
                                             type="text"
@@ -229,7 +229,7 @@ const NewProductUI = (props) => {
                                             required
                                         />
                                     </div>
-                                    <div className="seccion-sucursal-m-2 form-group">
+                                    <div className="caja-fondo-blanco-m-2 form-group">
                                         <label className="">Descripción, palabras claves (separadas por comas)</label>
                                         <textarea
                                             name="Descripcion"
@@ -241,7 +241,7 @@ const NewProductUI = (props) => {
                                     </div>
                                 </div>
                                 <div className="">
-                                    <div className="seccion-sucursal-m-2 form-group">
+                                    <div className="caja-fondo-blanco-m-2 form-group">
                                         <div>
                                             <div className="row">
                                                 <div className="col-12">
@@ -524,7 +524,7 @@ const NewProductUI = (props) => {
                                 </div>
                                 <div className="">
                                     <div className="form-group">
-                                        <div className="seccion-sucursal-m-2">
+                                        <div className="caja-fondo-blanco-m-2">
                                             <div className="row ">
                                                 <div className="col-lg-10 col-sm-8">
                                                     {/* <div className="col-2"> */}
@@ -568,7 +568,7 @@ const NewProductUI = (props) => {
                                             </div>
                                             )}
                                         </div>
-                                        <div className="seccion-sucursal-m-2">
+                                        <div className="caja-fondo-blanco-m-2">
                                             <div className="row">
                                                 <div className="col-lg-10 col-sm-8">
                                                     <label>Osce</label>

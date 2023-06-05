@@ -268,7 +268,7 @@ class NotasCDList extends React.Component {
                     <div className="row mr-1 ml-1">
                         <div className="">
                             <button
-                                className="btn btn-success btn-generar mr-2"
+                                className="btn btn-success btn-verde-mfp mr-2"
                                 title="nuevo"
                                 onClick={this.handleOpenModal}
                             >Crear Nota</button>
@@ -276,8 +276,8 @@ class NotasCDList extends React.Component {
                         <div className="d-flex justify-content-end mb-4">
                             <ExcelFile
                                 element={
-                                    <button className="boton__verdeOscuro">
-                                        <i className="fas fa-file-excel" />
+                                    <button className="btn btn-primary btn-excel-mfp">
+                                        Descargar Excel
                                     </button>
                                 }
                                 filename="ReporteNotasCD"
@@ -291,7 +291,7 @@ class NotasCDList extends React.Component {
                     </div>
                 </div>
 
-                <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:
                     </span>

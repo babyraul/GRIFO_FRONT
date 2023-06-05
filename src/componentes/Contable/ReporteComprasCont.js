@@ -132,8 +132,8 @@ export default class ReporteComprasCont extends React.Component {
 
 
                     {data.compras.length ?
-                        <button onClick={this.exportData} className="boton__verdeOscuro mt-3" style={{ float: "right" }}>
-                            <i className="fas fa-file-excel" />
+                        <button onClick={this.exportData} className="btn-excel-mfp mt-3" style={{ float: "right" }}>
+                            <a className="">Descargar Excel</a>
                         </button> :
                         <div className="alert alert-info mt-3">
                             No se han encontrado registros.

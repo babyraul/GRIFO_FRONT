@@ -4,7 +4,7 @@ import PageLoading from "../PageLoading.js";
 import EmpleadosList from './EmpleadosList'
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonPDF,BotonExcel, BotonAdd, BotonCancelar } from '../Plantillas/Botones';
+import { BotonPDF,BotonExcel, BotonAdd, BotonAddEmpleado, BotonCancelar } from '../Plantillas/Botones';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -227,15 +227,15 @@ class Empleados extends React.Component{
         if (this.state.data.empleados.length===0) {
             return(
                 <React.Fragment>
-                    <div className="p-5">
+                    <div className="container mt-5">
                       <div className="ProcesarBoton mt-1">
-                        <BotonCancelar
+                        {/* <BotonCancelar
                           onClick={this.props.history.goBack}
                           className="ml-4"
-                        />
+                        /> */}
 
-                        <div className="ProcesarBotones">
-                          <BotonAdd
+                        <div className="ProcesarBotones mb-3">
+                          <BotonAddEmpleado
                             className = "ml-2" 
                             to="/empleados/add/" 
                             title="Nuevo Empleado"
@@ -338,15 +338,15 @@ class Empleados extends React.Component{
             if (filtrarEmpleados.length === 0) {
                 return(
                     <React.Fragment>
-                        <div className="p-5">
+                        <div className="container mt-5">
                           <div className="ProcesarBoton mt-1">
-                            <BotonCancelar
+                            {/* <BotonCancelar
                               onClick={this.props.history.goBack}
                               className="ml-4"
-                            />
+                            /> */}
 
-                            <div className="ProcesarBotones">
-                              <BotonAdd
+                            <div className="ProcesarBotones mb-3">
+                              <BotonAddEmpleado
                                 className = "ml-2" 
                                 to="/empleados/add/" 
                                 title="Nuevo Empleado"
@@ -439,15 +439,15 @@ class Empleados extends React.Component{
             }
             return(
             <React.Fragment>
-                <div className="p-5">
+                <div className="container mt-5">
                   <div className="ProcesarBoton mt-1">
-                    <BotonCancelar
+                    {/* <BotonCancelar
                       onClick={this.props.history.goBack}
                       className="ml-4"
-                    />
+                    /> */}
 
-                    <div className="ProcesarBotones">
-                      <BotonAdd
+                    <div className="ProcesarBotones mb-3">
+                      <BotonAddEmpleado
                         className = "ml-2" 
                         to="/empleados/add/" 
                         title="Nuevo Empleado"
