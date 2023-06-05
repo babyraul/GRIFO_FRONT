@@ -1,6 +1,6 @@
 import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
-import {BOLETA, calcularTotales, decimalAdjust, FACTURA} from "../../Global";
+import {BOLETA, calcularTotales, decimalAdjust, FACTURA, VALE} from "../../Global";
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
@@ -192,13 +192,23 @@ export default class PreInvoiceForm extends React.Component {
                     </div>
                     <div className="totals__container--item">
 
-                        <button
-                            disabled={isLoading || !puedeVender}
-                            onClick={this.onAddPreInvoice}
-                            className="generar__boton btn btn-success boton-generar-resp letra-total"
-                        >
-                            {isLoading ? 'Cargando' : 'Generar'}
-                        </button>
+                        { this.props.hideDocKeys == VALE?
+                            <button
+                                disabled={isLoading}
+                                onClick={this.onAddPreInvoice}
+                                className="generar__boton btn btn-success boton-generar-resp letra-total"
+                            >
+                                {isLoading ? 'Cargando' : 'Generar'}
+                            </button>
+                            :
+                            <button
+                                disabled={isLoading || !puedeVender}
+                                onClick={this.onAddPreInvoice}
+                                className="generar__boton btn btn-success boton-generar-resp letra-total"
+                            >
+                                {isLoading ? 'Cargando' : 'Generar'}
+                            </button>
+                        }
 
                     </div>
                 </div>
@@ -264,17 +274,20 @@ export default class PreInvoiceForm extends React.Component {
                                 {parseFloat(totales.redondeo) > 0 ?
                                     <p>
                                         Redondeo <strong>
-                                            {decimalAdjust('round', totales.redondeo, -2)}
-                                        </strong>
+                                        {decimalAdjust('round', totales.redondeo, -2)}
+                                    </strong>
                                     </p>
                                     : null
                                 }
                             </div>
                             <div className="container-fluid no-pad">
                                 <div className="row col-12 no-pad m-0">
-                                    <div className="totals__container--item-total col-6 pl-0" style={{backgroundColor: "#b2c3c0"}}>
-                                        <div className="container-fluid d-flex justify-content-center" style={{height: "10vh", backgroundColor: "#01a59c"}}>
-                                            <span className="letra-total centrar-total">{decimalAdjust('round', totales.totalMonto, -1)}
+                                    <div className="totals__container--item-total col-6 pl-0"
+                                         style={{backgroundColor: "#b2c3c0"}}>
+                                        <div className="container-fluid d-flex justify-content-center"
+                                             style={{height: "10vh", backgroundColor: "#01a59c"}}>
+                                            <span
+                                                className="letra-total centrar-total">{decimalAdjust('round', totales.totalMonto, -1)}
                                             </span>
                                         </div>
                                     </div>
