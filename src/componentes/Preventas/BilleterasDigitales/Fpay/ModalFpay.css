@@ -14,7 +14,6 @@
     height: 647px;
     left: 698px;
     top: 122px;
-    /* background: #FFFFFF; */
 }
 
 .monto-label{
@@ -721,7 +720,6 @@
     padding: 5px;
     border: gray;
     border-radius: 15px;
-    /* margin-bottom: 25px !important; */
     background-color: #ffffff;
     box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
 }
@@ -1316,9 +1314,7 @@
         .boton-generar-resp{
             width: initial !important;
         }
-        /* .input-producto{
-            padding-left: 15px;
-        } */
+        
         /*seccion caja generar pago*/
 
         .cienvh-resp{
