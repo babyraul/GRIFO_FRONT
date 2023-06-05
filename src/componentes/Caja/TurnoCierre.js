@@ -185,10 +185,10 @@ export default class TurnoCierre extends React.Component {
             MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros - totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
             MontoFinalFpaySistema: Number(decimalAdjust('floor', totalOkFpay, -2)),
-            MontoFinalYapeSistema: Number(decimalAdjust('floor', totalOkYape, -2)),
-            MontoFinalTunkiSistema: Number(decimalAdjust('floor', totalOkTunki, -2)),
-            MontoFinalRappiSistema: Number(decimalAdjust('floor', totalOkRappi, -2)),
-            MontoFinalPlinSistema: Number(decimalAdjust('floor', totalOkPlin, -2)),
+            MontoFinalYapeSistema: Number(decimalAdjust('floor', totalOkYape - totalBadYape, -2)),
+            MontoFinalTunkiSistema: Number(decimalAdjust('floor', totalOkTunki - totalBadTunki, -2)),
+            MontoFinalRappiSistema: Number(decimalAdjust('floor', totalOkRappi - totalBadRappi, -2)),
+            MontoFinalPlinSistema: Number(decimalAdjust('floor', totalOkPlin - totalBadPlin, -2)),
             Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
             redondeoRVAceptados: redondeoOk,
             redondeoRVAnulados: redondeoBad,
@@ -329,7 +329,7 @@ export default class TurnoCierre extends React.Component {
 
         const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
-            + data.totalBadCredito + data.totalEfectBad;
+            + data.totalBadCredito + data.totalEfectBad + data.totalBadPlin + data.totalBadTunki + data.totalBadRappi + data.totalBadYape;
         const totalFisico =
             Number(this.state.MontoFinalEfectivoFisico) +
             Number(this.state.MontoFinalTarjetaMasterCardFisico) +
