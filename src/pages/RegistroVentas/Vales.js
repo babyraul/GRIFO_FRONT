@@ -151,9 +151,10 @@ class Vales extends Component {
         fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}${queryIdSucursal}`)
             .then(response => response.json())
             .then(vales => {
+                console.log({vales})
                     this.setState({
                         vales: vales.respuesta.map(v => {
-                            return {...v, isChecked: false}
+                            return {...v, isChecked: false, _tipoPagos: this.extractTiposPagos(v.tipoPagos)}
                         }),
                         total: vales.respuesta.map(v => v.Total).reduce((a, b) => a + b, 0),
                         totalPendientes: vales.respuesta.filter(v => v.Estado === 'PENDIENTE').map(v => v.Total).reduce((a, b) => a + b, 0),
@@ -163,6 +164,18 @@ class Vales extends Component {
                 }
             )
             .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    extractTiposPagos(tipoPagos) {
+        tipoPagos = tipoPagos && tipoPagos.length ? tipoPagos.split(",") : ""
+        const tipos = []
+        for (let i = 0; i < tipoPagos.length; i += 2) {
+            tipos.push({
+                tipo: tipoPagos[i],
+                monto: tipoPagos[i + 1]
+            })
+        }
+        return tipos
     }
 
     handleVerVale(IdVale) {

@@ -156,42 +156,42 @@ const ValesUI = props => {
                             </a>) : null}
                             </div>
 
-                            <div className="col-3 no-pad">
-                            <button
-                                className="boton__Rojo icon-vale"
-                                onClick={props.pdfViewer}
-                            >
-                                <i className="fas fa-file-pdf" />
-                                <p className="icon-name">pdf</p>
-                            </button>
-                            </div>
-                            
-                            <div className="col-3 no-pad">
-                            <ExcelFile
-                                element={
-                                    <button
-                                        className="boton__verdeOscuro icon-vale"
+                    <div className="col-3 no-pad">
+                        <button
+                            className="boton__Rojo icon-vale"
+                            onClick={props.pdfViewer}
+                        >
+                            <i className="fas fa-file-pdf"/>
+                            <p className="icon-name">pdf</p>
+                        </button>
+                    </div>
 
-                                    >
-                                        <i className="fas fa-file-excel" />
-                                    </button>
-                                    
-                                }
-                                filename="ReporteVales"
-                                
-                            >
-                                <ExcelSheet
-                                    dataSet={dataExport}
-                                    name="Vales"
+                    <div className="col-3 no-pad">
+                        <ExcelFile
+                            element={
+                                <button
+                                    className="boton__verdeOscuro icon-vale"
+
                                 >
-                                </ExcelSheet>
-                                
-                            </ExcelFile>
-                            <p className="icon-name">excel</p>
-                            </div>
+                                    <i className="fas fa-file-excel"/>
+                                </button>
+
+                            }
+                            filename="ReporteVales"
+
+                        >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="Vales"
+                            >
+                            </ExcelSheet>
+
+                        </ExcelFile>
+                        <p className="icon-name">excel</p>
+                    </div>
                     {/* </div> */}
-                </div>                 
-                    {/* <div className="row mb-3" align="right">
+                </div>
+                {/* <div className="row mb-3" align="right">
                         <div className="col-sm">
 
                             <button
@@ -219,7 +219,7 @@ const ValesUI = props => {
                             </ExcelFile>
                         </div>
                     </div> */}
-                
+
 
                 <div className="row mt-5">
                     <div className="col-sm-auto">
@@ -238,7 +238,7 @@ const ValesUI = props => {
                             Total de todos los vales: {decimalAdjust('floor', props.total, -6)}
                         </label>
                     </div>
-                </div>            
+                </div>
 
                 <ReactTable
                     id="Vales"
@@ -503,6 +503,36 @@ const ValesUI = props => {
                                     Header: "Moneda",
                                     id: "Abreviatura",
                                     accessor: d => d.Abreviatura,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Abreviatura"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: 'center',
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Tipo de pago",
+                                    id: "TipoPago",
+                                    accessor: d => {
+                                        return d._tipoPagos.map(t => {
+                                            return (
+                                                <div key={d.IdPreventa}>
+                                                    <span
+                                                        className="badge badge-primary">{t.tipo} : S./ {decimalAdjust('floor', t.monto, -6)} </span>
+                                                </div>
+                                            );
+                                        });
+                                    },
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
                                             keys: ["Abreviatura"]
