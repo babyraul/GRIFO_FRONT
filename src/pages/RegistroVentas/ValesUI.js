@@ -129,69 +129,69 @@ const ValesUI = props => {
     return (
         <>
             <div className="container mt-5">
-                
+
                 <div className="d-flex row mb-3 seccion-sucursal-m ml-1 mr-1">
                     {/* <div className="mb-3" align="right"> */}
-                            {/* <div className="col-sm no-pad">
+                    {/* <div className="col-sm no-pad">
                             <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</button>
                         </div> */}
-                            <div className="col-3 no-pad">
-                            <a
-                                onClick={props.onSelectAllVales}
-                                className="">
-                                <img className="icon-vale" src={SelectAll} />
-                                <p className="icon-name">Seleccionar todos los pendientes</p>
-                            </a>
-                            </div>
+                    <div className="col-3 no-pad">
+                        <a
+                            onClick={props.onSelectAllVales}
+                            className="">
+                            <img className="icon-vale" src={SelectAll}/>
+                            <p className="icon-name">Seleccionar todos los pendientes</p>
+                        </a>
+                    </div>
 
-                            <div className="col-3 no-pad">
-                            {props.hasEditPerm ? (<a
-                                onClick={props.onProcesarVales}
-                                className="">
-                                <img className="icon-vale" src={Process} />
-                                <p className="icon-name">Procesar Vales</p>
-                            </a>) : null}
-                            </div>
+                    <div className="col-3 no-pad">
+                        {props.hasEditPerm ? (<a
+                            onClick={props.onProcesarVales}
+                            className="">
+                            <img className="icon-vale" src={Process}/>
+                            <p className="icon-name">Procesar Vales</p>
+                        </a>) : null}
+                    </div>
 
-                            <div className="col-3 no-pad">
-                            <button
-                                className="boton__Rojo icon-vale"
-                                onClick={props.pdfViewer}
-                            >
-                                <i className="fas fa-file-pdf" />
-                                <p className="icon-name">pdf</p>
-                            </button>
-                            </div>
-                            
-                            <div className="col-3 no-pad">
-                            <ExcelFile
-                                element={
-                                    <button
-                                        className="boton__verdeOscuro icon-vale"
+                    <div className="col-3 no-pad">
+                        <button
+                            className="boton__Rojo icon-vale"
+                            onClick={props.pdfViewer}
+                        >
+                            <i className="fas fa-file-pdf"/>
+                            <p className="icon-name">pdf</p>
+                        </button>
+                    </div>
 
-                                    >
-                                        <i className="fas fa-file-excel" />
-                                    </button>
-                                    
-                                }
-                                filename="ReporteVales"
-                                
-                            >
-                                <ExcelSheet
-                                    dataSet={dataExport}
-                                    name="Vales"
+                    <div className="col-3 no-pad">
+                        <ExcelFile
+                            element={
+                                <button
+                                    className="boton__verdeOscuro icon-vale"
+
                                 >
-                                </ExcelSheet>
-                                
-                            </ExcelFile>
-                            <p className="icon-name">excel</p>
-                            </div>
+                                    <i className="fas fa-file-excel"/>
+                                </button>
+
+                            }
+                            filename="ReporteVales"
+
+                        >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="Vales"
+                            >
+                            </ExcelSheet>
+
+                        </ExcelFile>
+                        <p className="icon-name">excel</p>
+                    </div>
                     {/* </div> */}
-                </div>                 
-                    {/* <div className="row mb-3" align="right">
+                </div>
+                {/* <div className="row mb-3" align="right">
                         <div className="col-sm">
 
                             <button
@@ -219,7 +219,7 @@ const ValesUI = props => {
                             </ExcelFile>
                         </div>
                     </div> */}
-                
+
 
                 <div className="row mt-5">
                     <div className="col-sm-auto">
@@ -238,7 +238,7 @@ const ValesUI = props => {
                             Total de todos los vales: {decimalAdjust('floor', props.total, -6)}
                         </label>
                     </div>
-                </div>            
+                </div>
 
                 <ReactTable
                     id="Vales"
@@ -503,6 +503,36 @@ const ValesUI = props => {
                                     Header: "Moneda",
                                     id: "Abreviatura",
                                     accessor: d => d.Abreviatura,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Abreviatura"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: 'center',
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Tipo de pago",
+                                    id: "TipoPago",
+                                    accessor: d => {
+                                        return d._tipoPagos.map(t => {
+                                            return (
+                                                <div key={d.IdPreventa}>
+                                                    <span
+                                                        className="badge badge-primary">{t.tipo} : S./ {decimalAdjust('floor', t.monto, -6)} </span>
+                                                </div>
+                                            );
+                                        });
+                                    },
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {
                                             keys: ["Abreviatura"]
