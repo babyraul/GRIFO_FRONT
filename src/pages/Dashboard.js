@@ -383,7 +383,7 @@ class Dashboard extends Component {
             <section className="ventas-fpay-section-vh">
             <div className="dashboard">
                 <div className="row w-100 m-0 mt-5">
-                    <div className=" col-12 col-md-8 no-pad dashboard-sec-1">
+                    <div className=" col-12  no-pad dashboard-sec-1">
                         <div className="">
                             <div className="row justify-content-center" style={{margin: "auto"}}>
                                 <div className="col-12  mt-3 mb-3">
@@ -411,9 +411,9 @@ class Dashboard extends Component {
                             </div> */}
                         </div>
                     </div>
-                    <div className="col-12 col-md-4 pt-5">
-                        <h4 className="pl-3">REPORTES PERSONALIZADOS</h4>
-                        <div className="row m-0 dashboard-sec-2">
+                    <div className="col-12  pt-5">
+                        <h4 className="d-flex justify-content-center">REPORTES PERSONALIZADOS</h4>
+                        <div className="row w-100 m-0 mt-3 d-flex justify-content-center mb-5">
                             <div type="button" className="dashboard__content--item-g col-12 mt-5" title="Haz clic para ver detalles"
                                 onClick={this.handleVerVentasTurnosActivosEmpresa}>
                                 <div className="d-flex">
