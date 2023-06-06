@@ -31,7 +31,7 @@ export default class TipoDocMovPicker extends React.Component {
 
     render() {
         return (
-            <div className="seccion-sucursal-m">
+            <div className="caja-fondo-blanco-m-2">
                 <label className="sucursal-text-color">Seleccione documentos (Si no se selecciona, son todos)</label>
                 <AsyncSelect
                     defaultOptions={true}

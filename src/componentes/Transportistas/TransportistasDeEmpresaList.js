@@ -24,11 +24,12 @@ class TransportistasDeEmpresaList extends React.Component {
                             filterable: false,
                             // headerClassName: "card-header bg-dark text-white",
                             width: 150,
+                            align: "center",
                             Cell: original => {
                               return (
                                     <BotonEditar
                                         to={`${this.props.state.return}` + original.original.IdTransportista}
-                                        className="btn btn-outline-primary"
+                                        className="d-flex justify-content-center m-auto"
                                         title="Editar"
                                     />
                             );

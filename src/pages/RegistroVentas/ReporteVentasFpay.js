@@ -1245,7 +1245,7 @@ class ReporteVentasFpay extends Component {
                         </div>
                     </div>
                     <div
-                        className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m"
+                        className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2"
                     >
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
@@ -1317,7 +1317,7 @@ class ReporteVentasFpay extends Component {
 
                             {OpcionFiltro === "Turno" && (
                                 <>
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
                                         {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                             <SelectSearch
@@ -1333,7 +1333,7 @@ class ReporteVentasFpay extends Component {
                                             <label>{this.state.user && this.state.user.RazonSocial ? this.state.user.RazonSocial : "Sucursal del usuario en sesión"}</label>}
                                     </div>
 
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Caja</h4>
                                         {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                             <SelectSearch
@@ -1348,7 +1348,7 @@ class ReporteVentasFpay extends Component {
                                             /> :
                                             <label></label>}
                                     </div>
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <h4 className="sucursal-text-color pad-15-fpay">Selecciona el Usuario</h4>
                                         {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                             <SelectSearch
@@ -1368,7 +1368,7 @@ class ReporteVentasFpay extends Component {
 
                             {OpcionFiltro === "Sucursal" && (
                                 <>
-                                    <div className="seccion-sucursal-m">
+                                    <div className="caja-fondo-blanco-m-2">
                                         <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
                                         {this.state.FiltrarSucursal && this.state.listaSucursales.length ?
                                             <SelectSearch
@@ -1390,7 +1390,7 @@ class ReporteVentasFpay extends Component {
 
                             {Reporte.length > 0 && (
                                 <>
-                                    <div className="justify-content-between seccion-sucursal-m no-marg">
+                                    <div className="justify-content-between caja-fondo-blanco-m-2 no-marg">
                                         <div className="row justify-content-center">
                                             <h4 className="d-flex justify-content-center col-12 col-sm-4">
                                                 {" "}
@@ -1416,7 +1416,7 @@ class ReporteVentasFpay extends Component {
                                         </div>
 
                                         {/* {!this.state.isLoading &&
-                                            <div className="align-self-center mb-2 seccion-btn-generar">
+                                            <div className="align-self-center mb-2 seccion-btn-verde-mfp">
                                                 <button
                                                     className="boton__Rojo"
                                                     onClick={() => this.handleSavePDF(Reporte)}
@@ -1445,11 +1445,11 @@ class ReporteVentasFpay extends Component {
                                 </>
                             )}
 
-                            <div className="seccion-btn-generar">
+                            <div className="seccion-btn-verde-mfp">
                                 {Reporte.length > 0 && (
                                     <>
                                         {!this.state.isLoading &&
-                                            <div className="align-self-center seccion-btn-generar">
+                                            <div className="align-self-center seccion-btn-verde-mfp">
                                                 <button
                                                     className="boton__Rojo"
                                                     style={{height: "49px"}}
@@ -1478,7 +1478,7 @@ class ReporteVentasFpay extends Component {
                                     </>
                                 )}
                                 <button onClick={this.onSearchVentas} disabled={this.state.isLoading}
-                                        className="btn btn-outline-primary btn-generar">
+                                        className="btn btn-outline-primary btn-verde-mfp">
                                     Generar
                                 </button>
                             </div>

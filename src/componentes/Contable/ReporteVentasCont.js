@@ -126,7 +126,7 @@ export default class ReporteVentasCont extends React.Component {
                                         Registros encontrados, descargue el siguiente archivo.
                                     </div>
                                     <div className=" mt-3 d-flex justify-content-center col-12 no-pad">
-                                        <button onClick={this.exportData} className="btn btn-outline-primary btn-generar">
+                                        <button onClick={this.exportData} className="btn btn-outline-primary btn-verde-mfp">
                                             Descargar Archivo
                                         </button>
                                     </div>

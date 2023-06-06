@@ -14,7 +14,6 @@
     height: 647px;
     left: 698px;
     top: 122px;
-    /* background: #FFFFFF; */
 }
 
 .monto-label{
@@ -246,17 +245,78 @@
 .sucursal-text-color{
     color: #35605a;
 }
-.seccion-btn-generar{
+.seccion-btn-verde-mfp{
     display: flex;
     justify-content: flex-end;
 }
 
-.btn-generar{
+.btn-verde-mfp{
     background-color: #01A59C;
     color: #FFFFFF;
     border-radius: 10px;
     font-size: 22px;
     border: 2px solid #01A59C;
+}
+
+.btn-excel-mfp{
+    background-color: #206b42;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #206b42;
+}
+
+.btn-excel-mfp:hover, .btn-excel-mfp-letra-normal:hover{
+    background-color: white;
+    color: #206b42;
+    border: 2px solid #206b42;
+}
+
+.btn-pdf-mfp{
+    background-color: #dc3545;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #dc3545;
+}
+
+.btn-pdf-mfp-letra-normal{
+    background-color: #dc3545;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #dc3545;
+}
+
+.btn-pdf-mfp:hover, .btn-pdf-mfp-letra-normal:hover{
+    background-color: white;
+    color: #dc3545;
+    border: 2px solid #dc3545;
+}
+
+.btn-correo-mfp{
+    background-color: #17a2b8;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #17a2b8;
+}
+
+.btn-correo-mfp:hover {
+    background-color: white;
+    color: #17a2b8;
+    border: 2px solid #17a2b8;
+}
+
+.btn-reiniciar-mfp{
+    background-color: #ffc107;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #ffc107;
+}
+
+.btn-reiniciar-mfp:hover {
+    background-color: white;
+    color: #ffc107;
+    border: 2px solid #ffc107;
 }
 
 .btn-anular{
@@ -267,23 +327,61 @@
     border: 2px solid #ff253a;
 }
 
+.btn-anular-letra-normal{
+    background-color: #ff253a;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #ff253a;
+}
+
 .btn-anular:hover, .btn-anular-letra-normal:hover{
     background-color: white;
     color: #ff253a;
     border: 2px solid #ff253a;
 }
 
-.btn-generar-letra-normal{
+.btn-verde-mfp-letra-normal{
     background-color: #01A59C;
     color: #FFFFFF;
     border-radius: 10px;
     border: 2px solid #01A59C;
 }
 
-.btn-generar:hover, .btn-generar-letra-normal:hover{
+.btn-verde-mfp:hover, .btn-verde-mfp-letra-normal:hover{
     background-color: white;
     color: #01A59C;
     border: 2px solid #01A59C;
+}
+
+.btn-naranja-mfp{
+    background-color: #ff6600;
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-size: 22px;
+    border: 2px solid #ff6600;;
+}
+
+.btn-naranja-mfp-letra-normal{
+    background-color: #ff6600;;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #ff6600;;
+}
+
+.btn-naranja-mfp:hover, .btn-naranja-mfp-letra-normal:hover{
+    background-color: white;
+    color: #ff6600;;
+    border: 2px solid #ff6600;
+}
+
+.editar-text::before{
+    content: "Editar";
+    width: 50px;
+    color: white;
+}
+
+.btn-naranja-mfp-letra-normal:hover .editar-text::before{
+    color: #c44b12;
 }
 
 .text-descargar::before{
@@ -291,7 +389,7 @@
     font-family: sans-serif;
     padding: 0px 5px; 
 }
-.seccion-sucursal{
+.caja-fondo-verde{
     padding: 20px;
     border: 2px solid #01a59c;
     border-radius: 15px;
@@ -299,7 +397,7 @@
     background-color: #01a59c2e;
 }
 
-.seccion-sucursal-m{
+.caja-fondo-blanco-m{
     padding: 20px;
     border: gray;
     margin-bottom: 25px !important;
@@ -470,7 +568,7 @@
     width: 50px;
     color: white;
 }
-.btn-generar-letra-normal:hover .buscar-cliente-text::before{
+.btn-verde-mfp-letra-normal:hover .buscar-cliente-text::before{
     color: #01A59C;
 }
 
@@ -479,7 +577,25 @@
     width: 50px;
     color: white;
 }
-.btn-generar-letra-normal:hover .agregar-cliente-text::before{
+.btn-verde-mfp-letra-normal:hover .agregar-cliente-text::before{
+    color: #01A59C;
+}
+
+.agregar-empleado-text::before{
+    content: "Agregar Empleado";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp-letra-normal:hover .agregar-empleado-text::before{
+    color: #01A59C;
+}
+
+.agregar-oc-text::before{
+    content: "Agregar Orden de Compra";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .agregar-oc-text::before{
     color: #01A59C;
 }
 
@@ -488,7 +604,7 @@
     width: 50px;
     color: white;
 }
-.btn-generar:hover .registrar-text::before{
+.btn-verde-mfp:hover .registrar-text::before{
     color: #01A59C;
 }
 
@@ -497,7 +613,16 @@
     width: 50px;
     color: white;
 }
-.btn-generar-letra-normal:hover .seleccionar-cliente-text::before{
+.btn-verde-mfp-letra-normal:hover .seleccionar-cliente-text::before{
+    color: #01A59C;
+}
+
+.editar-cliente-text::before{
+    content: "Seleccionar";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp-letra-normal:hover .editar-cliente-text::before{
     color: #01A59C;
 }
 
@@ -554,7 +679,7 @@
     width: 50px;
     color: white;
 }
-.btn-generar:hover .almacen-text::before{
+.btn-verde-mfp:hover .almacen-text::before{
     color: #01A59C;
 }  
 
@@ -587,15 +712,14 @@
     width: 50px;
     color: white;
 }
-.btn-generar-letra-normal:hover .aperturar-caja-text::before{
+.btn-verde-mfp-letra-normal:hover .aperturar-caja-text::before{
     color: #01A59C;
 }
 
-.seccion-sucursal-modal{
+.caja-fondo-blanco-modal{
     padding: 5px;
     border: gray;
     border-radius: 15px;
-    /* margin-bottom: 25px !important; */
     background-color: #ffffff;
     box-shadow: 4px 4px 5px 0px rgba(122,121,121,0.50);
 }
@@ -646,7 +770,7 @@
     width: 50px;
     color: white;
 }
-.btn-generar:hover .nueva-preventa-text::before{
+.btn-verde-mfp:hover .nueva-preventa-text::before{
     color: #01A59C;
 }
 /*Almacenes fin*/
@@ -657,10 +781,20 @@
     width: 50px;
     color: white;
 }
-.btn-generar:hover .agregar-text::before{
+.btn-verde-mfp:hover .agregar-text::before{
     color: #01A59C;
 }
 /*Empresas fin*/
+
+/*ordenes de compra*/
+.pdf-text::before{
+    content: "Descargar PDF";
+    width: 50px;
+    color: white;
+}
+.btn-pdf-mfp:hover .pdf-text::before{
+    color: #dc3545;
+}
 
 /* Cambiar el color de fondo y el ancho de la barra de desplazamiento */
 ::-webkit-scrollbar {
@@ -784,7 +918,7 @@
         .ReactTable .-pagination{
             display: block;
         }
-        .seccion-sucursal-m{
+        .caja-fondo-blanco-m{
             display: block;
         }
 
@@ -1055,7 +1189,7 @@
         .ReactTable .-pagination{
             display: flex;
         }
-        .seccion-sucursal-m{
+        .caja-fondo-blanco-m{
             /* padding: 0; */
             border: 0;
             border-radius: 15px;
@@ -1180,9 +1314,7 @@
         .boton-generar-resp{
             width: initial !important;
         }
-        /* .input-producto{
-            padding-left: 15px;
-        } */
+        
         /*seccion caja generar pago*/
 
         .cienvh-resp{

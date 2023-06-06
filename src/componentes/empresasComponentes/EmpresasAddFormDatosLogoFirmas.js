@@ -98,7 +98,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                             <br/>*/}
                                 
                                 <div id="visorLogo"/>
-                                    <img name="Logo" src={this.props.state.Logo}></img>
+                                    <img name="Logo" src={this.props.state.Logo} alt="logo visor"></img>
                                 </div>
                                                 {/* #### FIRMA #### */}
                             <div className="input-group col-12">
@@ -124,7 +124,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                                     {/* <progress value={this.props.state.uploadValueFirma} max="100"></progress>
                                     <br/> */}
                                 <div id="visorFirma"/>
-                                    <img name="Firma" src={this.props.state.Firma}></img>
+                                    <img name="Firma" src={this.props.state.Firma} alt="firma"></img>
                                 </div>
                         </React.Fragment>
         );

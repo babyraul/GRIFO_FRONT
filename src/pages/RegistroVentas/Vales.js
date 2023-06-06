@@ -151,9 +151,10 @@ class Vales extends Component {
         fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}${queryIdSucursal}`)
             .then(response => response.json())
             .then(vales => {
+                console.log({vales})
                     this.setState({
                         vales: vales.respuesta.map(v => {
-                            return {...v, isChecked: false}
+                            return {...v, isChecked: false, _tipoPagos: this.extractTiposPagos(v.tipoPagos)}
                         }),
                         total: vales.respuesta.map(v => v.Total).reduce((a, b) => a + b, 0),
                         totalPendientes: vales.respuesta.filter(v => v.Estado === 'PENDIENTE').map(v => v.Total).reduce((a, b) => a + b, 0),
@@ -163,6 +164,18 @@ class Vales extends Component {
                 }
             )
             .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    extractTiposPagos(tipoPagos) {
+        tipoPagos = tipoPagos && tipoPagos.length ? tipoPagos.split(",") : ""
+        const tipos = []
+        for (let i = 0; i < tipoPagos.length; i += 2) {
+            tipos.push({
+                tipo: tipoPagos[i],
+                monto: tipoPagos[i + 1]
+            })
+        }
+        return tipos
     }
 
     handleVerVale(IdVale) {
@@ -269,7 +282,7 @@ class Vales extends Component {
         return (
             <section className="ventas-fpay-section">
                 <div className="pt-5">
-                    <div className="justify-content-center contenedor-fecha-fpay seccion-sucursal-m">
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
                             type="date"
@@ -296,13 +309,13 @@ class Vales extends Component {
                             this.setState({ idSucursal: d })
                         }} />
                     </div>           
-                    <div className="col-sm no-pad seccion-btn-generar">
-                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                    <div className="col-sm no-pad seccion-btn-verde-mfp">
+                            <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</button>
                     </div>
-                    <div className="seccion-sucursal-m mt-3">
+                    <div className="caja-fondo-blanco-m-2 mt-3">
                         <div className="col-sm-auto sucursal-text-color no-pad">
                             Cliente
                         </div>
@@ -317,11 +330,11 @@ class Vales extends Component {
                         </div>
                     </div>
                    
-                    <div className="mt-1 seccion-btn-generar">
+                    <div className="mt-1 seccion-btn-verde-mfp">
                             <button onClick={() =>
                                 this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
                                     this.state.cliente.value : null, this.state.idSucursal)
-                            } className="btn btn-outline-primary btn-generar">
+                            } className="btn btn-outline-primary btn-verde-mfp">
                                 Filtrar
                             </button>
                         </div>

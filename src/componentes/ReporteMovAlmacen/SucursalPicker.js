@@ -76,7 +76,7 @@ export default class SucursalPicker extends React.Component {
         if (this.props.colStyle)
             return (
                 <>
-                    <div className="row seccion-sucursal-m no-marg">
+                    <div className="row caja-fondo-blanco-m-2 no-marg">
                         <div className="col-sm-auto sucursal-text-color no-pad">
                             {Boolean(this.props.multiple) ? 'Seleccione las sucursales' : 'Seleccione la sucursal'}
                         </div>
@@ -95,7 +95,7 @@ export default class SucursalPicker extends React.Component {
                 </>
             )
         return (
-            <div className="seccion-sucursal-m">
+            <div className="caja-fondo-blanco-m-2">
                 <label className="sucursal-text-color">{Boolean(this.props.multiple) ? 'Seleccione las sucursales' : 'Seleccione la sucursal'}</label>
                 <select className="form-control"
                         id={"SelectSucursales"} multiple={Boolean(this.props.multiple)}

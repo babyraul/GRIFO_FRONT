@@ -175,7 +175,7 @@ class EditarEmpleado extends React.Component {
     return (
       <React.Fragment>
               <div className="ml-4 mt-4">
-                  <BotonCancelar to="/empleados"/>
+                  {/* <BotonCancelar to="/empleados"/> */}
               </div>
               {/*formulario de empleado*/}
               <EmpleadoForm

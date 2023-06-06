@@ -106,9 +106,9 @@ class PreventasList extends React.Component {
             const data = await response.json();
             console.log(data.respuesta)
 
-            for (let i = 0; i < data.respuesta.length; i++) {
-                this.ActualizarStockComprometidoPreventa(data.respuesta[i], 0 - data.respuesta[i].Cantidad, IdPreventa)
-            }
+            // for (let i = 0; i < data.respuesta.length; i++) {
+            //     this.ActualizarStockComprometidoPreventa(data.respuesta[i], 0 - data.respuesta[i].Cantidad, IdPreventa)
+            // }
 
         } catch (error) {
             this.setState({loading: false, error: error});

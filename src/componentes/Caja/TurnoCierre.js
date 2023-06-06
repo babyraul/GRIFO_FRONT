@@ -185,10 +185,10 @@ export default class TurnoCierre extends React.Component {
             MontoFinalOtraTarjetaSistema: Number(decimalAdjust('floor', totalOkOtros - totalBadOtros, -2)),
             MontoFinalCreditoSistema: Number(decimalAdjust('floor', totalOkCredito - totalBadCredito, -2)),
             MontoFinalFpaySistema: Number(decimalAdjust('floor', totalOkFpay, -2)),
-            MontoFinalYapeSistema: Number(decimalAdjust('floor', totalOkYape, -2)),
-            MontoFinalTunkiSistema: Number(decimalAdjust('floor', totalOkTunki, -2)),
-            MontoFinalRappiSistema: Number(decimalAdjust('floor', totalOkRappi, -2)),
-            MontoFinalPlinSistema: Number(decimalAdjust('floor', totalOkPlin, -2)),
+            MontoFinalYapeSistema: Number(decimalAdjust('floor', totalOkYape - totalBadYape, -2)),
+            MontoFinalTunkiSistema: Number(decimalAdjust('floor', totalOkTunki - totalBadTunki, -2)),
+            MontoFinalRappiSistema: Number(decimalAdjust('floor', totalOkRappi - totalBadRappi, -2)),
+            MontoFinalPlinSistema: Number(decimalAdjust('floor', totalOkPlin - totalBadPlin, -2)),
             Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
             redondeoRVAceptados: redondeoOk,
             redondeoRVAnulados: redondeoBad,
@@ -329,7 +329,7 @@ export default class TurnoCierre extends React.Component {
 
         const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
-            + data.totalBadCredito + data.totalEfectBad;
+            + data.totalBadCredito + data.totalEfectBad + data.totalBadPlin + data.totalBadTunki + data.totalBadRappi + data.totalBadYape;
         const totalFisico =
             Number(this.state.MontoFinalEfectivoFisico) +
             Number(this.state.MontoFinalTarjetaMasterCardFisico) +
@@ -383,7 +383,7 @@ export default class TurnoCierre extends React.Component {
                                 </thead>
                                 <tbody>
                                 <tr>
-                                    <td><img src={EfectivoLogo}/>Efectivo</td>
+                                    <td><img src={EfectivoLogo} alt="efectivo"/>Efectivo</td>
                                     <td align="center">S/. {totales.mtoTotalEfecSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -393,7 +393,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img src={MasterCardLogo}/>Tarjeta MasterCard</td>
+                                    <td><img src={MasterCardLogo} alt="mastercard"/>Tarjeta MasterCard</td>
                                     <td align="center">S/. {totales.mtoTotalMasterSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -403,7 +403,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img src={VisaLogo}/>Tarjeta Visa</td>
+                                    <td><img src={VisaLogo} alt="visa"/>Tarjeta Visa</td>
                                     <td align="center">S/. {totales.mtoTotalVisaSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -413,7 +413,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img src={AmericanLogo}/>Tarjeta American Express</td>
+                                    <td><img src={AmericanLogo} alt="american express"/>Tarjeta American Express</td>
                                     <td align="center">S/. {totales.mtoTotalAmericanSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -423,7 +423,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img src={otrasTarjetas}/>Otra Tarjeta</td>
+                                    <td><img src={otrasTarjetas} alt="tarjeta"/>Otra Tarjeta</td>
                                     <td align="center">S/. {totales.mtoTotalOtroSis}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -433,7 +433,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img width={"110px"} height={"75px"} src={FpayLogo}/> Fpay</td>
+                                    <td><img width={"110px"} height={"75px"} src={FpayLogo} alt="fpay"/> Fpay</td>
                                     <td align="center">S/. {totales.mtoTotalFpay ? totales.mtoTotalFpay : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -443,7 +443,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img width={"110px"} height={"75px"} src={YapeLogo}/> Yape</td>
+                                    <td><img width={"110px"} height={"75px"} src={YapeLogo} alt="yape"/> Yape</td>
                                     <td align="center">S/. {totales.mtoTotalYape ? totales.mtoTotalYape : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -453,7 +453,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img width={"110px"} height={"75px"} src={TunkiLogo}/> Tunki</td>
+                                    <td><img width={"110px"} height={"75px"} src={TunkiLogo} alt="tunki"/> Tunki</td>
                                     <td align="center">S/. {totales.mtoTotalTunki ? totales.mtoTotalTunki : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -463,7 +463,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img width={"110px"} height={"75px"} src={RappiLogo}/> Rappi</td>
+                                    <td><img width={"110px"} height={"75px"} src={RappiLogo} alt="rappi"/> Rappi</td>
                                     <td align="center">S/. {totales.mtoTotalRappi ? totales.mtoTotalRappi : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -473,7 +473,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img width={"110px"} height={"75px"} src={PlinLogo}/> Plin</td>
+                                    <td><img width={"110px"} height={"75px"} src={PlinLogo} alt="plin"/> Plin</td>
                                     <td align="center">S/. {totales.mtoTotalPlin ? totales.mtoTotalPlin : 0}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -483,7 +483,7 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img src={credito}/>Ventas a Crèdito</td>
+                                    <td><img src={credito} alt="credito"/>Ventas a Crèdito</td>
                                     <td align="center">S/. {totales.mtoTotalCreditoSis}</td>
                                 </tr>
                                 <tr>
