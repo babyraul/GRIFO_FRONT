@@ -14,8 +14,6 @@ import vale from "../componentes/images/vale.png";
 import boleta from "../componentes/images/boleto.png";
 
 
-// const RADIAN = Math.PI / 180;
-
 class Dashboard extends Component {
     constructor(props) {
         super(props);
@@ -84,24 +82,6 @@ class Dashboard extends Component {
         this.getTotalProductosPorAgotarStockEmpresa();
     }
 
-    // mesLetras = () => {
-    //     var month = new Array();
-    //     month[0] = "Enero";
-    //     month[1] = "Febrero";
-    //     month[2] = "Marzo";
-    //     month[3] = "Abril";
-    //     month[4] = "Mayo";
-    //     month[5] = "Junio";
-    //     month[6] = "Julio";
-    //     month[7] = "Agosto";
-    //     month[8] = "Setiembre";
-    //     month[9] = "Octubre";
-    //     month[10] = "Noviembre";
-    //     month[11] = "Diciembre";
-    //     this.setState({
-    //         MesActual: month[this.state.MesActual]
-    //     })
-    // }
     mesLetras = () => {
         const month = [
             "ENERO",
@@ -260,9 +240,6 @@ class Dashboard extends Component {
 
     render() {
 
-        // const reporteChart = this.state.ReporteVentasRango.map(venta => {
-        //     return {FechaEmision: venta.FechaEmision, Total: round(venta.Total, 2)};
-        // });
 
         const reporteDia = this.state.dataVentasDia.map(venta => {
             return {name: 'Ventas del Dia', Facturas: venta.Facturas, Boletas: venta.Boletas, Vales: venta.Vales,}
@@ -276,25 +253,6 @@ class Dashboard extends Component {
             return {name: venta.Mes, Compras: venta.Compras, Ventas: venta.Total, Vales: venta.Vales,}
         });
 
-        // const renderBarChartVentasDia = (
-        //      <ResponsiveContainer width="95%" height={250}>
-        //        <BarChart
-        //          data={reporteDia}
-        //          margin={{
-        //            top: 5, right: 30, left: 20, bottom: 5,
-        //          }}
-        //        >
-        //          <CartesianGrid strokeDasharray="3 3"/>
-        //          <XAxis dataKey="name"/>
-        //          <YAxis/>
-        //          <Tooltip/>
-        //          <Legend/>
-        //          <Bar dataKey="Facturas" fill="#43C23F"/>
-        //          <Bar dataKey="Boletas" fill="#3182C8"/>
-        //          <Bar dataKey="Vales" fill="#ffc658"/>
-        //        </BarChart>
-        //      </ResponsiveContainer>
-        //    );
           
            const renderBarChartVentasDia = (
             
@@ -309,25 +267,6 @@ class Dashboard extends Component {
                </div>
              );
             
-
-        //   const renderLineChartVentaMes = (
-        //     <ResponsiveContainer width="95%" height={250}>
-        //       <LineChart
-        //         data={reporteSemana}
-        //         margin={{
-        //           top: 5, right: 30, left: 20, bottom: 5,
-        //         }}
-        //       >
-        //         <CartesianGrid strokeDasharray="3 3"/>
-        //         <XAxis dataKey="name"/>
-        //         <YAxis/>
-        //         <Tooltip/>
-        //         <Legend/>
-        //         <Line type="monotone" dataKey="Ventas" stroke="#3182C8" activeDot={{r: 5}}/>
-        //         <Line type="monotone" dataKey="Compras" stroke="#F86816" activeDot={{r: 5}}/>
-        //       </LineChart>
-        //     </ResponsiveContainer>
-        //   );
           
            const renderLineChartVentaMes = (
             
@@ -342,27 +281,6 @@ class Dashboard extends Component {
           </div>
              );      
 
-
-
-        //   const renderBarChartMeses = (
-        //     <ResponsiveContainer width="100%" height={250}>
-        //       <BarChart
-        //         data={reporteMeses}
-        //         margin={{
-        //           top: 5, right: 30, left: 20, bottom: 5,
-        //         }}
-        //       >
-        //         <CartesianGrid stroke='#f5f5f5'/>
-        //         <YAxis/>
-        //         <XAxis dataKey="name"/>
-        //         <Tooltip/>
-        //         <Legend/>
-        //         <Bar dataKey="Ventas" name="Ventas F/B" fill="#43C23F"/>
-        //         <Bar dataKey="Vales" fill="#3182C8"/>
-        //         <Bar dataKey="Compras" fill="#ffc658"/>
-        //       </BarChart>
-        //     </ResponsiveContainer>
-        //   );
 
           const renderBarChartMeses = (
             
@@ -383,7 +301,7 @@ class Dashboard extends Component {
             <section className="ventas-fpay-section-vh">
             <div className="dashboard">
                 <div className="row w-100 m-0 mt-5">
-                    <div className=" col-12 col-md-8 no-pad dashboard-sec-1">
+                    <div className=" col-12  no-pad dashboard-sec-1">
                         <div className="">
                             <div className="row justify-content-center" style={{margin: "auto"}}>
                                 <div className="col-12  mt-3 mb-3">
@@ -411,9 +329,9 @@ class Dashboard extends Component {
                             </div> */}
                         </div>
                     </div>
-                    <div className="col-12 col-md-4 pt-5">
-                        <h4 className="pl-3">REPORTES PERSONALIZADOS</h4>
-                        <div className="row m-0 dashboard-sec-2">
+                    <div className="col-12  pt-5">
+                        <h4 className="d-flex justify-content-center">REPORTES PERSONALIZADOS</h4>
+                        <div className="row w-100 m-0 mt-3 d-flex justify-content-center mb-5">
                             <div type="button" className="dashboard__content--item-g col-12 mt-5" title="Haz clic para ver detalles"
                                 onClick={this.handleVerVentasTurnosActivosEmpresa}>
                                 <div className="d-flex">
