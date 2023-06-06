@@ -515,6 +515,8 @@
     width: 100%;
 }
 
+
+
 /*Movimiento almacen*/
 
 
@@ -1091,6 +1093,10 @@
         .letra-movil{
             font-size: 13px !important;
         }
+        /*reporte de ventas*/
+        .seccion-btn-pdf-excel{
+            text-align: center;
+        }
 
      }
     @media (min-width:480px)  { 
@@ -1151,6 +1157,9 @@
             }
             .letra-movil{
                 font-size: 15px !important;
+            }
+            .seccion-btn-pdf-excel{
+                text-align: initial;
             }
     }
     @media (min-width:1024px) { 
