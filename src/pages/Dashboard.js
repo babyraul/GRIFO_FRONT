@@ -3,16 +3,6 @@ import React, {Component} from "react";
 import "./styles/Dashboard.css";
 import "react-moment";
 import moment from "moment";
-import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer} from 'recharts';
-import {round} from "../Global";
-import {
-    BarChart, Bar, Legend,
-} from 'recharts';
-import carro from "../componentes/images/carro.png";
-import etiqueta from "../componentes/images/etiqueta-de-venta.png";
-import vale from "../componentes/images/vale.png";
-import boleta from "../componentes/images/boleto.png";
-
 
 class Dashboard extends Component {
     constructor(props) {
