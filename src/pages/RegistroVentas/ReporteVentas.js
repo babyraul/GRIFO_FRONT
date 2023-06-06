@@ -1008,6 +1008,7 @@ class ReporteVentas extends Component {
                                                     style={{fontSize: "1rem"}}
                                                     onClick={e => {
                                                         e.preventDefault()
+                                                        console.log({props})
                                                         this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
                                                     }}
                                                 >
