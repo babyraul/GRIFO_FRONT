@@ -260,8 +260,8 @@ class Dashboard extends Component {
                  {this.state.dataVentasDia.map((venta, index) => (
                    <div key={index} className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-3">
                      <div className="name-data">Facturas: {venta.Facturas}</div>
-                     <div className="ventas-data"><img src={boleta} alt="Boleta" className="mr-1"/>Boletas: {venta.Boletas}</div>
-                     <div className="compras-data"><img src={vale} alt="Vale" className="mr-1"/>Vales: {venta.Vales}</div>
+                     <div className="ventas-data">Boletas: {venta.Boletas}</div>
+                     <div className="compras-data">Vales: {venta.Vales}</div>
                    </div>
                  ))}
                </div>
@@ -274,8 +274,8 @@ class Dashboard extends Component {
             {this.state.dataSemanas.map((venta, index) => (
               <div key={index}  className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-2">
                 <div className="name-data">{venta.Semana}</div>
-                <div className="ventas-data"><img src={carro} alt="Carro" className="mr-1"/>Ventas: {venta.Ventas}</div>
-                <div className="compras-data"><img src={etiqueta} alt="Etiqueta" className="mr-1"/>Compras: {venta.Compras}</div>
+                <div className="ventas-data">Ventas: {venta.Ventas}</div>
+                <div className="compras-data">Compras: {venta.Compras}</div>
               </div>
             ))}
           </div>
@@ -288,8 +288,8 @@ class Dashboard extends Component {
             {this.state.dataVentasPorMeses.map((venta, index) => (
               <div key={index}  className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-3">
                 <div className="name-data">{venta.Mes}</div>              
-                <div className="vales-data"><img src={vale} alt="Vale" className="mr-1"/>Vales: {venta.Vales}</div>
-                <div className="compras-data-2"><img src={etiqueta} alt="Etiqueta" className="mr-1"/>Compras: {venta.Compras}</div>
+                <div className="vales-data">Vales: {venta.Vales}</div>
+                <div className="compras-data-2">Compras: {venta.Compras}</div>
                 <div className="total-data">Total: {venta.Total}</div>
               </div>
             ))}
