@@ -422,7 +422,7 @@ class ClientesForm extends React.Component {
                 </div>
                 <div className="form-row justify-content-center" align="center">
                     <BotonCancelarSinLetras type="button" onClick={this.props.onClose}
-                                            className="mr-2 mb-3">Cancelar</BotonCancelarSinLetras>
+                                            className="mr-2">Cancelar</BotonCancelarSinLetras>
                     <BotonLetras type="submit" onClick={this.props.onSubmit}>{this.props.accion}</BotonLetras>
                     {this.props.respuestaInsert == 'Duplicado' && <p className="text-danger">Cliente Duplicado !!!</p>}
                 </div>
