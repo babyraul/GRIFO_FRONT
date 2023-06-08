@@ -537,7 +537,7 @@ export default class ProcessVale extends React.Component {
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm-12">
-                        <table className="table table-hover">
+                        <table className="table table-hover table-responsive">
                             <thead>
                             <tr>
                                 <td>Presentación</td>
@@ -662,7 +662,7 @@ export default class ProcessVale extends React.Component {
                         </span>
                     </div>
                 </div>
-                <div className="row mt-3 caja-fondo-blanco-m-2">
+                <div className="row mt-3 caja-fondo-blanco-m-2 m-0">
                     <div className="col-sm-auto">
                         Tipo de pago
                     </div>
