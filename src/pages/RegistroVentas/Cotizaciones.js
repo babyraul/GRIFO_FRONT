@@ -354,12 +354,6 @@ export default class Cotizaciones extends React.Component {
                                                             >
                                                                 <i className="fas fa-share-square"></i>
                                                             </button>
-                                                            <button 
-                                                                // onClick={() => this.openEmailModal(d.original)}
-                                                                className="btn btn-outline-secondary"
-                                                                disabled={this.state.isLoading}>
-                                                                Emitir Venta
-                                                            </button>
                                                         </div>
                                                     )
                                                 }

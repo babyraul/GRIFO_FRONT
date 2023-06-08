@@ -92,6 +92,16 @@ export default class PreInvoiceSubForm extends React.Component {
 
     getDataCotizacion(data) {
         const detalle = data.dets
+        const cotizacion = data.cot
+
+        this.setState((state) => {
+            return {
+                payload: {
+                    ...state.payload,
+                    ...cotizacion,
+                }
+            }
+        })
         return detalle.map(d => {
             return {
                 ...d,
