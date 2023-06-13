@@ -202,6 +202,7 @@ export const handleSavePDF = async (data) => {
 
     const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
     const logo = await logoP;
+    console.log({logo})
     doc.addImage(logo, "JPEG", 9, 5, 60, 18);
 
 

@@ -3,6 +3,7 @@ import {BotonAperturar, BotonAperturarCaja} from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 
 export default class TurnoApertura extends React.Component {
 
@@ -21,6 +22,7 @@ export default class TurnoApertura extends React.Component {
         this.handleChange = this.handleChange.bind(this);
         this.montoAperturaVacio = this.montoAperturaVacio.bind(this);
         this.AperturarTurno = this.AperturarTurno.bind(this);
+        this.updateLogo = this.updateLogo.bind(this);
     }
 
     async componentDidMount() {
@@ -33,6 +35,7 @@ export default class TurnoApertura extends React.Component {
         try {
             const response = await fetch(`/api/cajas/cajas/SinTurnos`);
             const data = await response.json();
+            console.log({data})
             if (data.Cajas.length !== 0)
                 this.setState({
                     dataC: data,
@@ -61,6 +64,11 @@ export default class TurnoApertura extends React.Component {
         }
     }
 
+    async updateLogo(ruc, extImg = 'png'){
+        const logoP = loadLogoByRUC(ruc, 'logo', extImg);
+        const logo = await logoP;
+    }
+
     async AperturarTurno(e) {
         e.preventDefault();
         try {
@@ -77,6 +85,8 @@ export default class TurnoApertura extends React.Component {
                 }
             })
             const rpta = await res.json()
+            const currentCaja = this.state.dataC.Cajas.find(x => x.IdCaja == this.state.IdCaja)
+            this.updateLogo(currentCaja.Ruc, currentCaja.extensionImg)
             window.location.reload();
         } catch (err) {
             console.log("err ", err)
