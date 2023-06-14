@@ -393,6 +393,15 @@ class ProductosUI extends React.Component {
                                             filterAll: true
                                         },
                                         {
+                                            Header: "CodigoBarra",
+                                            id: "CodigoBarra",
+                                            width: 110,
+                                            accessor: d => d.CodigoBarra,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["CodigoBarra"] }),
+                                            filterAll: true
+                                        },
+                                        {
                                             Header: "Nombre",
                                             id: "nombre",
                                             width: 350,
