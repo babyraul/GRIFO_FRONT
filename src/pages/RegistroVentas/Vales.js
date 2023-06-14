@@ -151,7 +151,6 @@ class Vales extends Component {
         fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}${queryIdCliente}${queryIdSucursal}`)
             .then(response => response.json())
             .then(vales => {
-                console.log({vales})
                     this.setState({
                         vales: vales.respuesta.map(v => {
                             return {...v, isChecked: false, _tipoPagos: this.extractTiposPagos(v.tipoPagos)}
