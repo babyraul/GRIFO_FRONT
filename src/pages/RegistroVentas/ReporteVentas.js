@@ -875,20 +875,20 @@ class ReporteVentas extends Component {
                             </div>
 
                             {!this.state.isLoading &&
-                                <div className="align-self-center mb-2 seccion-btn-generar">
+                                <div className="mt-4 mb-4 seccion-btn-generar seccion-btn-pdf-excel">
                                     <button
-                                        className="boton__Rojo"
+                                        className="btn-pdf-mfp mb-3"
                                         onClick={() => this.handleSavePDF(Reporte)}
                                         title="Descarga reporte mensual de Ventas en PDF"
                                     >
-                                        <i className="fas fa-file-pdf"/>
+                                        Descargar PDF
                                     </button>
                                     <ExcelFile
                                         element={<button
-                                            className="boton__verdeOscuro ml-2"
+                                            className="btn-excel-mfp ml-2"
                                             title="Descarga reporte de Ventas en EXCEL"
                                         >
-                                            <i className="fas fa-file-excel"/>
+                                            Descargar Excel
                                         </button>}
                                         filename="ReporteVentas"
                                     >
