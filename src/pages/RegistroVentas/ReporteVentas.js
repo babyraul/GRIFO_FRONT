@@ -123,7 +123,6 @@ class ReporteVentas extends Component {
             const response = await fetch(`/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`);
             const ReporteVentasSucursal = await response.json();
             const datos = ReporteVentasSucursal.respuesta;
-            console.log({datos})
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
                     return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
