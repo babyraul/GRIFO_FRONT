@@ -116,7 +116,6 @@
   background-color: white;
   border: 2px solid #01A59C;
   border-radius: 15px;
-  padding-top: 10px;
   padding-left: 0;
   padding-right: 0;
   box-shadow: 5px 5px 5px 0px rgba(133,133,133,0.75);
@@ -129,9 +128,14 @@
 }
 
 .name-data {
-  color: grey;
+  color: white;
   font-weight: 700;
   text-align: center;
+  padding: 8px;
+  background-color: #88c9c5;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+  border: 1px solid white;
 }
 
 .compras-data {
@@ -143,6 +147,7 @@
   border-bottom-left-radius: 15px;
   border-bottom-right-radius: 15px;
   font-size: 14px;
+  font-weight: 700;
 }
 
 .compras-data-2 {
@@ -152,6 +157,7 @@
   padding: 8px;
   text-align: center;
   font-size: 14px;
+  font-weight: 700;
 }
 
 .vales-data {
@@ -161,6 +167,7 @@
   padding: 8px;
   text-align: center;
   font-size: 14px;
+  font-weight: 700;
 }
 
 .ventas-data {
@@ -170,6 +177,7 @@
   padding: 8px;
   text-align: center;
   font-size: 14px;
+  font-weight: 700;
 }
 
 .total-data {
@@ -181,6 +189,7 @@
   border-bottom-left-radius: 15px;
   border-bottom-right-radius: 15px;
   font-size: 14px;
+  font-weight: 700;
 }
 /* Dashboard Responsive*/
 
