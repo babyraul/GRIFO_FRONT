@@ -73,6 +73,7 @@ class Productos extends React.Component {
         })
             .then(data => {
                 this.setState({isLoading: false});
+
                 return data;
             })
             .then(response => response.json())
@@ -403,6 +404,7 @@ class Productos extends React.Component {
         }
         this.setState({data: [], filterParams: params});
         let prods = await this.prodService.filtrarProds(params)
+        console.log({prods})
         if (prods) {
             this.setState({data: prods.productos})
             this.setTableState({pages: prods.pages})
