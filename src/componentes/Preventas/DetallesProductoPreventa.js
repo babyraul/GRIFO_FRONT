@@ -12,7 +12,7 @@ export default class DetallesProductoPreventa extends React.Component {
         super(props);
         this.state = {
             cantidadInput: 1,
-            verPrecios: false
+            verPrecios: true
         }
         this.verificarPrecioCosto = this.verificarPrecioCosto.bind(this);
     }
@@ -27,7 +27,8 @@ export default class DetallesProductoPreventa extends React.Component {
 
     async verificarPrecioCosto() {
         try {
-            await fetch(`/api/prices/precioCosto/validar`);
+            const responseVal =await fetch(`/api/prices/precioCosto/validar`);
+            const data = await responseVal.json();
             this.setState({verPrecios: true})
         } catch (e) {
             this.setState({verPrecios: false})
@@ -110,23 +111,19 @@ export default class DetallesProductoPreventa extends React.Component {
                                                             </select>
                                                         ) : null
                                                     }
-                                                    {() => {
-                                                        if (this.state.verPrecios) {
-                                                            return (
-                                                                <div>
-                                                                    <p>Precio Costo:</p>
-                                                                    <p>
-                                                                        {det.PrecioCosto
-                                                                            .toLocaleString("en-GB", {
-                                                                                minimumFractionDigits: 2,
-                                                                                maximumFractionDigits: 2
-                                                                            })}
-                                                                    </p>
-                                                                </div>
-                                                            )
-
-                                                        }
-                                                    }}
+                                                    {this.state.verPrecios ?
+                                                        (
+                                                            <div>
+                                                                Precio Costo:
+                                                                    {det.PrecioCosto
+                                                                        .toLocaleString("en-GB", {
+                                                                            minimumFractionDigits: 2,
+                                                                            maximumFractionDigits: 2
+                                                                        })}
+                                                            </div>
+                                                        ) :
+                                                        null
+                                                    }
                                                 </div>
                                             </div>
                                         </div>
