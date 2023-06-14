@@ -12,7 +12,7 @@ import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenN
 import moment from "moment";
 import ModalCliente from "../../componentes/clientes/ClienteModal";
 import ClienteNuevo from "../../componentes/clientes/ClientesNuevo";
-import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
+import BuscarClientePorDocVale from "../../componentes/Preventas/BuscarClientePorDocVale";
 import Modal from "../../componentes/Modal";
 import DescuentoVales from "../../componentes/Vales/DescuentoVales";
 
@@ -488,21 +488,24 @@ export default class ProcessVale extends React.Component {
 
         return (
             <div className="container">
-                <div className="row mt-3">
-                    <div className="col-sm-auto">
+                <div className="row mt-5">
+                    {/* <div className="col-sm-auto">
                         <a href="#" onClick={e => {
                             e.preventDefault()
                             this.props.history.push("/vales")
                         }}>Regresar</a>
-                    </div>
+                    </div> */}
                     <div className="col-sm-auto">
                         <h5>Documento a emitir: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : ''}</h5>
                     </div>
                 </div>
                 <div className="row mt-3">
-                    <div className="col-sm">
-                        <BuscarClientePorDoc
-                            style={{display: "flex", width: '600px'}}
+                <div className="col-12">
+                        {this.state.cliente.label}
+                    </div>
+                    <div className="col-12">
+                        <BuscarClientePorDocVale
+                            style={{display: "flex"}}
                             hideGoBack={true}
                             hideAddCliente={false}
                             hideSearchCliente={true}
@@ -518,18 +521,16 @@ export default class ProcessVale extends React.Component {
                             placeholder={this.state.aliasPlaceholder}
                         />
                     </div>
-                    <div className="col-sm">
-                        {this.state.cliente.label}
-                    </div>
+                    
                 </div>
                 <div className="row mt-4">
                     <div className="col-sm-12">
                         <button style={{float: "right"}} onClick={this.onSeleccionarTodosHandler}
-                                className="btn btn-outline-primary">
+                                className="btn btn-verde-mfp-letra-normal">
                             Seleccionar todos
                         </button>
                         <button style={{float: "right"}} onClick={() => this.setState({showModalDesc: true})}
-                                className="btn btn-outline-secondary ">
+                                className="btn btn-verde-mfp-letra-normal mr-2">
                             Bajar precio
                         </button>
                     </div>
@@ -661,11 +662,11 @@ export default class ProcessVale extends React.Component {
                         </span>
                     </div>
                 </div>
-                <div className="row mt-3">
+                <div className="row mt-3 caja-fondo-blanco-m-2">
                     <div className="col-sm-auto">
                         Tipo de pago
                     </div>
-                    <div className="col-sm">
+                    <div className="col-sm mt-2">
                         <select name="idTipoPago" onChange={this.onChangeValuePago}
                                 value={idTipoPago ? idTipoPago : "-1"} className="form-control">
                             <option value="-1" key="-1">Seleccionar</option>
@@ -693,13 +694,13 @@ export default class ProcessVale extends React.Component {
                     </div>
                 ) : null}
                 <div className="row mt-3">
-                    <div className="col-sm">
+                    <div className="col-sm d-flex justify-content-end">
                         {error || detalles.length === 0 ? (
                             <div className="alert alert-danger">
                                 Ha ocurrido un error o no tiene detalles a procesar - {error}
                             </div>
                         ) : <button onClick={this.process} disabled={isLoading}
-                                    className="btn btn-outline-primary">
+                                    className="btn btn-verde-mfp-letra-normal">
                             Convertir
                         </button>}
 
