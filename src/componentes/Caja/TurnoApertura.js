@@ -3,7 +3,6 @@ import {BotonAperturar, BotonAperturarCaja} from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
 import {notificarError} from "../Almacenes/AlmacenNotify";
-import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 
 export default class TurnoApertura extends React.Component {
 
@@ -64,10 +63,6 @@ export default class TurnoApertura extends React.Component {
         }
     }
 
-    async updateLogo(ruc, extImg = 'png'){
-        const logoP = loadLogoByRUC(ruc, 'logo', extImg);
-        const logo = await logoP;
-    }
 
     async AperturarTurno(e) {
         e.preventDefault();
@@ -85,8 +80,6 @@ export default class TurnoApertura extends React.Component {
                 }
             })
             const rpta = await res.json()
-            const currentCaja = this.state.dataC.Cajas.find(x => x.IdCaja == this.state.IdCaja)
-            this.updateLogo(currentCaja.Ruc, currentCaja.extensionImg)
             window.location.reload();
         } catch (err) {
             console.log("err ", err)
