@@ -288,7 +288,7 @@ class Vales extends Component {
                             type="date"
                             onChange={this.onChangeFechaInicioHandler}
                             value={this.state.fechaInicio}
-                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
                         />
                         <span className="align-self-center letra-fecha-fpay">Hasta: </span>
@@ -296,7 +296,7 @@ class Vales extends Component {
                             type="date"
                             onChange={this.onChangeFechaFinHandler}
                             value={this.state.fechaFin}
-                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
                         />
                     </div>

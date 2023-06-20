@@ -83,7 +83,7 @@ export default class FiltroReportDocSunat extends React.Component {
                                 Desde:
                             </span>
 
-                            <input type="date" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            <input type="date" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 onChange={e => this.setState({
                                     payload: {
                                         ...this.state.payload,
@@ -96,7 +96,7 @@ export default class FiltroReportDocSunat extends React.Component {
                                 Hasta:
                             </span>
 
-                            <input type="date" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            <input type="date" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 onChange={e => this.setState({
                                     payload: {
                                         ...this.state.payload,

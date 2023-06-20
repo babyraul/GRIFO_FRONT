@@ -403,18 +403,14 @@ class VentasPorProducto extends React.Component {
             return (
                 <section className="ventas-fpay-section pt-3 pb-5">
                     <div className="container ProcesarBoton mt-1 mb-2">
-                        <BotonCancelar
-                            onClick={this.props.history.goBack}
-                            className=""
-                        />
-
+                        
                     </div>
 
                     <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                             <span className="align-self-center letra-fecha-fpay">Desde: </span>
                             <div className="col-sm ">
                                     <input
-                                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                         name="FechaInicio"
                                         onChange={this.FechaChange}
                                         type="date"
@@ -428,7 +424,7 @@ class VentasPorProducto extends React.Component {
                             <span className="align-self-center letra-fecha-fpay">Hasta: </span>
                             <div className="col-sm ">
                                     <input
-                                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                         name="FechaFin"
                                         onChange={this.FechaChange}
                                         disabled={this.state.load}

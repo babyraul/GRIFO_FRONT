@@ -266,6 +266,13 @@
     border: 2px solid #206b42;
 }
 
+.btn-excel-mfp-letra-normal{
+    background-color: #206b42;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #206b42;
+}
+
 .btn-excel-mfp:hover, .btn-excel-mfp-letra-normal:hover{
     background-color: white;
     color: #206b42;
@@ -1329,7 +1336,11 @@
         .cienvh-resp{
             height: auto !important;
             min-height: 100%;
-        }       
+        }
+        
+        .preventa__container .lista_productos{
+            height: 20rem;
+        }
 
     }
     @media (min-width:1281px) { 
@@ -1337,7 +1348,13 @@
         .pagos__tipo--comprobante{
             width: 100%;
             display: flex;
-        }
+        }       
+    }
+
+    @media (min-width:1600px) {  
+        .preventa__container .lista_productos{
+            height: 28rem;
+        }  
     }
 
       

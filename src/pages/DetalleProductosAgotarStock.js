@@ -5,7 +5,7 @@ import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import "react-moment";
-import {BotonCancelar} from "../componentes/Plantillas/Botones";
+// import {BotonCancelar} from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -212,7 +212,7 @@ class DetalleProductosAgotarStock extends Component {
                     <section className="ventas-fpay-section cienvh">
                         <div className="container">
                             <div className="pt-5">
-                                <BotonCancelar to="/dashboard"/>
+                                
                             </div>
                             <div className="d-flex align-items-center mb-2 mt-3">
                                 <h3 className="">
