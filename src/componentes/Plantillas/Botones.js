@@ -136,7 +136,7 @@ export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className=
 export const BotonAddCliente2 = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-cliente-text"/>));
 export const BotonAddEmpleado = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-empleado-text"></a>));
 
-export const BotonDelete = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-trash-alt"/>));
+export const BotonDelete = botonGenerator("btn-anular-letra-normal",(<a className="eliminar-text"/>));
 
 export const BotonMenos = botonGenerator("boton__Rojo",(<i className="fas fa-minus"/>));
 
@@ -159,7 +159,8 @@ export const BotonAddProveedorDos = botonGenerator("btn-verde-mfp-letra-normal",
 
 export const BotonDeletePequeno = botonGenerator("boton__outline-maspequeno--r",(<i className="fas fa-trash-alt"/>));
 
-export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-check-square"/>));
+// export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-check-square"/>));
+export const BotonProcesarPequeno = botonGenerator("btn-verde-mfp-letra-normal",(<a className="procesar-text"/>));
 
 // export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-file-pdf"/>));
 export const BotonPDFpequeno = botonGenerator("btn-pdf-mfp-letra-normal",(<a className="pdf-text"/>));
