@@ -4,6 +4,7 @@ import Notify from "../componentes/Notify";
 import useLogin from "../helpers/useLogin";
 import "./styles/Login.css";
 import logo from "../componentes/images/mifacturaperu.png";
+import logofooter from "../componentes/images/logoEM2.png";
 
 const Login = ({location}) => {
     const login = useLogin();
@@ -96,7 +97,7 @@ const Login = ({location}) => {
                         className="align-self-center"
                         title="www.contatrib.com"
                     >
-                        <img className="align-self-center" src="logoEM2.png" height="30" width="117" alt="logo em"></img>
+                        <img className="align-self-center" src={logofooter} height="32" width="117" alt="logo em"></img>
                     </a>
                 </div>
             </div>

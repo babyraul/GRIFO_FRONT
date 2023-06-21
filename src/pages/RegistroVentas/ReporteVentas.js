@@ -123,7 +123,6 @@ class ReporteVentas extends Component {
             const response = await fetch(`/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`);
             const ReporteVentasSucursal = await response.json();
             const datos = ReporteVentasSucursal.respuesta;
-            console.log({datos})
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
                     return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
@@ -1003,17 +1002,18 @@ class ReporteVentas extends Component {
                                                     Reimprimir
                                                 </button>
                                             </span>
-                                                <button
-                                                    className="ml-1 btn-verde-mfp"
-                                                    style={{fontSize: "1rem"}}
-                                                    onClick={e => {
-                                                        e.preventDefault()
-                                                        this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
-                                                    }}
-                                                >
-                                                    Duplicar
-                                                </button>
-                                            </div>
+                                        <button
+                                            className="ml-1 btn-verde-mfp"
+                                            style={{fontSize: "1rem"}}
+                                            onClick={e => {
+                                                e.preventDefault()
+                                                console.log({props})
+                                                this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
+                                            }}
+                                        >
+                                            Duplicar
+                                        </button>
+                                    </div>
 
                                 )
                             }, {
@@ -1108,16 +1108,20 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "Estado",
-                                    id: "Estado",
-                                    accessor: d => d.Estado,
-                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                        keys: ["Estado"]
-                                    }),
-                                    filterAll: true,
+                                    Header: "Tipos de pago", id: "tipoPagos",
+                                    width: 300,
+                                    accessor: d => {
+                                        return d._tipoPagos.map(t => {
+                                            return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+                                        });
+                                    }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                        keys: ["tipoPagos"]
+                                    }), filterAll: true,
                                     getProps: (state, rowInfo, column) => {
+
                                         return {
                                             style: {
+                                                textAlign: "left",
                                                 background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                             }
                                         };
@@ -1127,7 +1131,7 @@ class ReporteVentas extends Component {
                                     id: "EstadoCE",
                                     accessor: d => d.EstadoCE,
                                     filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                        keys: ["Estado"]
+                                        keys: ["EstadoCE"]
                                     }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
@@ -1349,30 +1353,7 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 },
-                                    {
-                                        Header: "Tipos de pago", id: "TipoPago",
-                                        width:200,
-                                        accessor: d => {
-                                            return d._tipoPagos.map(t => {
-                                                return (
-                                                    <div key={d.IdPreventa}>
-                                                    <span
-                                                        className="badge badge-primary">{t.tipo} : S./ {decimalAdjust('floor', t.monto, -6)} </span>
-                                                    </div>
-                                                );
-                                            });
-                                        }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                            keys: ["_tipoPagos"]
-                                        }), filterAll: true, getProps: (state, rowInfo, column) => {
 
-                                            return {
-                                                style: {
-                                                    textAlign: "left",
-                                                    background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
-                                                }
-                                            };
-                                        }
-                                    }
                                 ]
                             }]}
                             defaultPageSize={10}
