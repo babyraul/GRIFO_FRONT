@@ -6,7 +6,7 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonCancelar, BotonAddAlmacen } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonAddAlmacen } from "../Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -275,10 +275,6 @@ class Almacenes extends React.Component {
         <React.Fragment>
           <div className="p-5 container">
           <div className="form-group">
-            <BotonCancelar
-                onClick={this.props.history.goBack}
-                className="mr-2"
-            />
                   <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required
@@ -370,10 +366,6 @@ class Almacenes extends React.Component {
           <section className="ventas-fpay-section-vh cienvh">
             <div className="pt-5 container">
               <div className="form-group d-flex justify-content-between">
-                <BotonCancelar
-                  onClick={this.props.history.goBack}
-                  className="mr-2"
-                />
                 <div>
                   <label className="mr-3 ml-3 mt-3">Activos</label>
                   <label className="checkbox-toggle">
@@ -455,10 +447,6 @@ class Almacenes extends React.Component {
         <section className="ventas-fpay-section-vh cienvh">
           <div className="pt-5 container">
             <div className="form-group d-flex justify-content-between">
-              <BotonCancelar
-                onClick={this.props.history.goBack}
-                className="mr-2"
-              />
               <div>
                 <label className="mr-3 ml-3 mt-3">Activos</label>
                 <label className="checkbox-toggle">

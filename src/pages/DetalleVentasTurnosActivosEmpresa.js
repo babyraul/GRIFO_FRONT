@@ -330,7 +330,7 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
           <section className="ventas-fpay-section-vh cienvh">
             <div className="container">
               <div className="pt-5">
-                <BotonCancelar to="/dashboard" />
+                
               </div>
               <div className="d-flex align-items-center mt-3 mb-2">
                 <h3 className="">

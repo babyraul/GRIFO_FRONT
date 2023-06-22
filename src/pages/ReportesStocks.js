@@ -368,7 +368,6 @@ class ReportesStock extends Component {
       <section className="ventas-fpay-section cienvh-resp">
         <div className="container">
         <div className="mb-2 pt-3 pb-4">
-          <BotonCancelar to="/dashboard" />
         </div>
           <h4 className="ml-3 mb-4">Selecciona el Tipo de Stock a Consultar</h4>
           <div class="accordion pb-5" id="accordionExample">
@@ -405,19 +404,19 @@ class ReportesStock extends Component {
                         </div>
                         <div className="d-flex justify-content-end mb-2">
                             <button
-                              className="boton__Rojo mr-2"
+                              className="btn-pdf-mfp mr-2"
                               onClick={() =>
                                 this.handleSavePDF(
                                   this.state.StockDisponibleCompleto
                                 )
                               }
                             >
-                              {<i className="fas fa-file-pdf"></i>}
+                              Descargar pdf
                             </button>
                             <ExcelFile
                               element={
-                                <button className="boton__verdeOscuro">
-                                  <i className="fas fa-file-excel"></i>
+                                <button className="btn-excel-mfp">
+                                  Descargar excel
                                 </button>
                               }
                               filename="ReporteProductosStock"
