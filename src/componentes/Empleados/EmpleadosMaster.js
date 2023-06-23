@@ -257,7 +257,7 @@ class EmpleadosMaster extends React.Component{
                                     </div>
                                 </div>
                             </div>
-                            <div className='caja-fondo-blanco-m'>
+                            <div className='caja-fondo-blanco-m-2'>
                                 <div className="w-100">
                                     <select
                                         required
@@ -358,7 +358,7 @@ class EmpleadosMaster extends React.Component{
                                 </div>
                             </div>
                         </div>
-                        <div className='caja-fondo-blanco-m'>
+                        <div className='caja-fondo-blanco-m-2'>
                             <div className="w-100">
                                 <select
                                     required

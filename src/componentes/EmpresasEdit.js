@@ -693,10 +693,10 @@ class EmpresasEdit extends React.Component {
         return (
             <React.Fragment>
                 <div className="ml-4 mt-4">
-                    <BotonCancelar to="/empresas"/>
+                    
                 </div>
                 <form onSubmit={this.editEmpresa} className="d-flex justify-content-center">
-                    <div className="almacenForm">
+                    <div className="almacenForm container">
                         <div className="AlmacenBoton">
                             <BotonGuardarLetras type="submit"/>
                         </div>

@@ -170,11 +170,11 @@ export const BotonAperturarCaja = botonGenerator("btn-verde-mfp-letra-normal",(<
 
 export const BotonInformacion = botonGenerator("boton__outline-pequeno--y",(<i className="fas fa-info"></i>))
 
-export const BotonMonedas = botonGenerator("boton__Amarillo--SinLetras",(<i className="fas fa-tags"></i>));
-export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i className="fas fa-car"></i>));
-export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-truck"></i>));
+export const BotonMonedas = botonGenerator("btn-verde-mfp",(<a className="precios-text"></a>));
+export const BotonVehiculos = botonGenerator("btn-verde-mfp",(<a className="vehiculos-text"></a>));
+export const BotonConductores = botonGenerator("btn-verde-mfp",(<a className="conductores-text"></a>));
 export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-check-square"></i>));
-export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));
+export const BotonConfiguracion = botonGenerator("btn-verde-mfp-letra-normal",(<a className="config-text"></a>));
 
 export const BotonSearchCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-search"/>));
 export const BotonSearchCliente2 = botonGenerator("btn-verde-mfp-letra-normal",(<a className="buscar-cliente-text"/>));

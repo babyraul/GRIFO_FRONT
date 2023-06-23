@@ -793,6 +793,42 @@
 .btn-verde-mfp:hover .agregar-text::before{
     color: #01A59C;
 }
+
+.precios-text::before{
+    content: "Precios";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .precios-text::before{
+    color: #01A59C;
+}
+
+.vehiculos-text::before{
+    content: "Vehiculos";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .vehiculos-text::before{
+    color: #01A59C;
+}
+
+.conductores-text::before{
+    content: "Conductores";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .conductores-text::before{
+    color: #01A59C;
+}
+
+.config-text::before{
+    content: "Config.";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp-letra-normal:hover .config-text::before{
+    color: #01A59C;
+}
 /*Empresas fin*/
 
 /*ordenes de compra*/
@@ -1339,7 +1375,7 @@
         }
         
         .preventa__container .lista_productos{
-            height: 20rem;
+            height: 12rem;
         }
 
     }
