@@ -7,6 +7,7 @@ import moment from "moment";
 export const ticketProductoPDF = async (product) => {
     const response = await fetch(`/api/puntosVenta/pdf/custom`);
     const pdf = await response.json();
+    console.log({product})
     const {
         HojaAltura,
         HojaAncho,
@@ -53,7 +54,7 @@ export const ticketProductoPDF = async (product) => {
         2
     );
 
-    PrecioTittleSection.write(`S/ ${isNaN(product.Precio) ? 0 : decimalAdjust("floor", product.Precio, -2)}`);
+    PrecioTittleSection.write(`S/ ${isNaN(product.PrecioConIgv) ? 0 : decimalAdjust("floor", product.PrecioConIgv, -2)}`);
     PrecioTittleSection.drawBorder(true, false, true, true);
     window.open(doc.output("bloburl"), "_blank");
 }
