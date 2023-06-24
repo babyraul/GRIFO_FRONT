@@ -76,6 +76,7 @@ export const ESTADO_CE = {
     ANULADO: "Anulado",
     PENDIENTE: "Pendiente",
     RECHAZADO: "Rechazado",
+    NINGUNO: "",
 }
 
 export const TIPOS_DOC_SUNAT = {

@@ -3,16 +3,11 @@
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: space-between;
-  /* align-items: center; */
-  /* height: 100%; */
-  /* margin-top: 40px; */
-  /* min-width: 1000px; */
 }
 
 
 .cardGraphics {
   display: flex;
-  /* flex-basis: 50%; */
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -40,9 +35,6 @@
 }
 
 .dashboard__content--item-d {
-  /* display: flex; */
-  /* flex-grow: 1; */
-  /* flex-direction: column; */
   background-color: #034b2f;
   margin: 20px 15px;
   color: white;
@@ -50,6 +42,7 @@
   transition: box-shadow 0.4s;
   min-height: 100px;
   max-width: 280px;
+  border-radius: 15px;
 }
 
 .dashboard__content--item-d span {
@@ -77,9 +70,6 @@
 }
 
 .dashboard__content--item-g {
-  /* display: flex; */
-  /* flex-grow: 1; */
-  /* flex-direction: column; */
   align-items: center;
   justify-content: space-between;
   background-color: #01a59c;
@@ -88,7 +78,7 @@
   padding: 10px;
   min-height: 100px;
   max-width: 280px;
-
+  border-radius: 15px;
   transition: box-shadow 0.4s;
 }
 
@@ -120,6 +110,86 @@
 .dashboard-sec-2{
   display: block;
   padding: 20px;
+}
+
+.cuadro-dashboard-1{
+  background-color: white;
+  border: 2px solid #01A59C;
+  border-radius: 15px;
+  padding-left: 0;
+  padding-right: 0;
+  box-shadow: 5px 5px 5px 0px rgba(133,133,133,0.75);
+}
+
+.seccion-ventas-mes{
+  width: 90%;
+  justify-content: space-evenly;
+  margin: auto;
+}
+
+.name-data {
+  color: white;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px;
+  background-color: #88c9c5;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+  border: 1px solid white;
+}
+
+.compras-data {
+  background-color: rgb(1 165 156);
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.compras-data-2 {
+  background-color: rgb(1 165 156);
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vales-data {
+  background-color: #456d67;
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ventas-data {
+  background-color: #456d67;
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.total-data {
+  background-color: rgb(3 75 47);
+  color:white;
+  border: 1px solid white;
+  padding: 8px;
+  text-align: center;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  font-size: 14px;
+  font-weight: 700;
 }
 /* Dashboard Responsive*/
 

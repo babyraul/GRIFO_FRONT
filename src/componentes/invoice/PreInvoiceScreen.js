@@ -28,8 +28,10 @@ export default class PreInvoiceScreen extends React.Component {
     async componentDidMount() {
         const location = await safe(() => this.props.history.location.pathname, "")
         const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")
+        let id = this.props.match.params.id
+
         this.setState({
-            preventaId: !_.isNaN(Number(this.props.match.params.id)) ? this.props.match.params.id : null,
+            preventaId: id,
             endpointInvoice: location.includes("/pre-invoice/edit/") ? "" : "/api/pre-invoice/add/v2",
             accessCode: accessCode
         })
@@ -127,7 +129,7 @@ export default class PreInvoiceScreen extends React.Component {
 
                         <div className="d-flex justify-content-center my-2">
                             <button
-                                className="btn btn-generar"
+                                className="btn btn-verde-mfp"
                                 onClick={() => {
                                     notificarMsg("Es necesario cerrar y abrir nuevamente. el turno de la caja y las fechas no coinciden, para garantizar una gestión financiera adecuada. Esto implica hacer un recuento de todo el efectivo, cheques y otros medios de pago, registrar los montos en un informe de cierre de caja y abrir un nuevo turno de caja con la fecha actual. Es recomendable hacerlo con regularidad para mantener una contabilidad precisa.", "warning")
                                     this.props.history.push(`/AperturarTurnosMovcaja`)

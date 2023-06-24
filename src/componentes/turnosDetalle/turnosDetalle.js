@@ -235,7 +235,7 @@ class turnosDetalle extends React.Component {
             }
 
             for (let i = 0; i < objReporte.tiposPago.length; i++) {
-                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
+                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO},${ESTADO_CE.NINGUNO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
                 objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
 
                 if (objReporte.tiposPago[i].isTarjeta)
@@ -353,45 +353,49 @@ class turnosDetalle extends React.Component {
 
                 <div className="container">
 
-                    <div className="row">
-                        <div className="col-sm">
-                            <BotonCancelar2
+                    <div className="row mt-5">
+                        <div className="col-sm ">
+                            {/* <BotonCancelar2
                                 onClick={() => this.props.history.goBack()}
                                 className="ml-4 mb-2 mt-2"
-                            />
+                            /> */}
                         </div>
                     </div>
 
-                    <div className="row mt-3">
-                        <div className="col-sm-auto">
-                            <b style={{color: "red"}}>* </b> Inicio:
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
+                        <div className='col-12 col-md-6'>
+                            <div className="col-sm-auto">
+                                <b style={{ color: "red" }}>* </b> Inicio:
+                            </div>
+                            <div className="col-sm">
+                                <input required
+                                    name="fechaBusquedaInicio"
+                                    className="input__lineaTurnos"
+                                    onChange={this.handleChangeFechaBusqueda}
+                                    defaultValue={this.state.fechaBusquedaInicio}
+                                    type="date"
+                                    max={this.ToDay()} />
+                            </div>
                         </div>
-                        <div className="col-sm">
-                            <input required
-                                   name="fechaBusquedaInicio"
-                                   className="input__lineaTurnos"
-                                   onChange={this.handleChangeFechaBusqueda}
-                                   defaultValue={this.state.fechaBusquedaInicio}
-                                   type="date"
-                                   max={this.ToDay()}/>
-                        </div>
-                        <div className="col-sm-auto">
-                            <b style={{color: "red"}}>* </b> Cierre:
-                        </div>
-                        <div className="col-sm">
-                            <input required
-                                   name="fechaBusquedaFin"
-                                   className="input__lineaTurnos ml-2"
-                                   onChange={this.handleChangeFechaBusqueda}
-                                   defaultValue={this.state.fechaBusquedaFin}
-                                   type="date"
-                                   min={this.state.fechaBusquedaInicio === '' ? this.ToDay(new Date()) : this.state.fechaBusquedaInicio}
-                                   max={this.ToDay()}
-                            />
+                        <div className='col-12 col-md-6'>
+                            <div className="col-sm-auto">
+                                <b style={{ color: "red" }}>* </b> Cierre:
+                            </div>
+                            <div className="col-sm">
+                                <input required
+                                    name="fechaBusquedaFin"
+                                    className="input__lineaTurnos ml-2"
+                                    onChange={this.handleChangeFechaBusqueda}
+                                    defaultValue={this.state.fechaBusquedaFin}
+                                    type="date"
+                                    min={this.state.fechaBusquedaInicio === '' ? this.ToDay(new Date()) : this.state.fechaBusquedaInicio}
+                                    max={this.ToDay()}
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <div className="row mt-3">
+                    <div className="caja-fondo-blanco-m-2 row mt-3 ml-auto mr-auto">
                         <div className="col-sm-auto">
                             <b style={{color: "red"}}>* </b> Cajas:
                         </div>
@@ -405,8 +409,8 @@ class turnosDetalle extends React.Component {
                                     })}
                             </select>
                         </div>
-                        <div className="col-sm-auto">
-                            <b style={{color: "red"}}>* </b> Usuario:F
+                        <div className="col-sm-auto mt-3">
+                            <b style={{color: "red"}}>* </b> Usuario:
                         </div>
                         <div className="col-sm">
                             <select required className="input__lineaTurnos" name="IdUsuario"
@@ -420,23 +424,18 @@ class turnosDetalle extends React.Component {
                         </div>
                     </div>
 
-                    <div className="row mt-3">
-                        <div className="col-sm-10">
-
-                        </div>
-                        <div className="col-sm">
-                            <button className="btn btn-link"
+                    <div className="mt-3 d-flex justify-content-end">                       
+                        <button className="btn btn-verde-mfp"
                                     onClick={() => {
                                         this.obtenerTurnos(this.state.IdCaja, true)
                                     }}
-                            >
-                                Cargar Turnos
-                            </button>
-                        </div>
+                        >
+                            Cargar Turnos
+                        </button>
                     </div>
 
                     <div hidden={this.state.mostrarTurno}>
-                        <div className="row mt-3">
+                        <div className="row mt-3 caja-fondo-blanco-m-2 ml-auto mr-auto">
                             <div className="col-sm-auto">
                                 <b style={{color: "red"}}>* </b> Turnos:
                             </div>
@@ -460,16 +459,11 @@ class turnosDetalle extends React.Component {
                             </div>
                         </div>
 
-                        <div className="row mt-3">
-                            <div className="col-sm-10">
-
-                            </div>
-                            <div className="col-sm">
-                                <BotonLetras onClick={this.onClickGenerarReport}
-                                             disabled={this.state.isLoadingReporte}>
-                                    {this.state.isLoadingReporte ? "Cargando" : "Generar reporte"}
-                                </BotonLetras>
-                            </div>
+                        <div className="mt-3 d-flex justify-content-end">
+                            <BotonLetras onClick={this.onClickGenerarReport}
+                                            disabled={this.state.isLoadingReporte}>
+                                {this.state.isLoadingReporte ? "Cargando" : "Generar reporte"}
+                            </BotonLetras>
                         </div>
 
                         <div className="row mt-3">
@@ -491,7 +485,7 @@ class turnosDetalle extends React.Component {
                         {
                             Object.keys(this.state.datosReporte).length ? (
                                 <div>
-                                    <div className="row mt-3">
+                                    <div className="row mt-3 caja-fondo-blanco-m-2 ml-auto mr-auto">
                                         <div className="col-sm">
                                             <label>Comprobantes emitidos</label> <br/>
                                             <ul>
@@ -521,7 +515,7 @@ class turnosDetalle extends React.Component {
                                         <div className="col-sm-auto">
                                             {this.state.showPrintCaja && <button disabled={this.state.isLoading}
                                                                                  onClick={this.extractCajaInfo}
-                                                                                 className="btn btn-outline-primary">
+                                                                                 className="btn btn-verde-mfp">
                                                 {this.state.isLoading ? 'Cargando' : 'Imprimir ticket de caja'}
                                             </button>}
                                         </div>

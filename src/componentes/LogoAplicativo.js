@@ -11,7 +11,7 @@ export default function LogoAplicativo(props) {
             <div className="login__hijo__central">
                 <div className="d-flex align-items-center flex-column">
                     <h1 className="mt-2">Bienvenido, {Nombres}</h1>
-                    <img src={logo} height="20%" width="20%"/>
+                    <img src={logo} alt="logo" height="20%" width="20%"/>
                 </div>
             </div>
         </div>

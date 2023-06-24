@@ -72,7 +72,7 @@ export default class ReporteDocSunatScreen extends React.Component {
                                         // <button className="boton__verdeOscuro" style={{ float: "right" }}>
                                         //     Descargar Excel<i className="fas fa-file-excel" />
                                         // </button>
-                                        <button className="btn btn-outline-primary btn-generar">
+                                        <button className="btn btn-outline-primary btn-verde-mfp">
                                             Descargar Archivo
                                         </button>
                                     }

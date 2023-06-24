@@ -110,10 +110,7 @@ export default class FpayService {
             }, url: url, body: JSON.stringify(this.refusedBodyBuilder(transaction)), method: "POST"
         }
         const refund = await this.refund(configuration)
-        console.log("refund")
-        console.log({refund})
         const code = refund.gateway.resume.authorizations.code
-        console.log({code})
         await this.updateAuthCode(transaction.merchant_unique_id, code)
         await this.updateStatus(transaction.merchant_unique_id, "ANULADO")
 

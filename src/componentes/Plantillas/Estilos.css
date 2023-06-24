@@ -1,7 +1,7 @@
 .boton__verdeClaro {
   min-width: 62px;
   min-height: 47px;
-
+  border-radius: 15px;
   border: none;
   background-color: #01a59c;
   color: white;
@@ -18,7 +18,7 @@
 .boton__verdeClaro--Pequeño {
   width: 42px;
   height: 35px;
-
+  border-radius: 15px;
   border: none;
   background-color: #01a59c;
   color: white;
@@ -39,7 +39,7 @@
   background-color: #01a59c;
   color: white;
   font-size: 20px; 
-  
+  border-radius: 15px;
   height: 47px;
 }
 
@@ -51,7 +51,7 @@
 
 .boton__Rojo--letras {
   padding: 10px;
-
+  border-radius: 15px;
   min-width: 110px;
   border: none;
   background-color: #dc3545;
@@ -67,7 +67,7 @@
 
 .boton__VerdeApertura--letras {
   padding: 10px;
-
+  border-radius: 15px;
   min-width: 110px;
   border: none;
   background-color: #01a59c;
@@ -84,7 +84,7 @@
 .boton__Rojo {
   width: 55px;
   height: 47px;
-
+  border-radius: 15px;
   border: none;
   background-color: #dc3545;
   color: white;
@@ -101,7 +101,7 @@
 .boton__Rojo--Pequeño {
   width: 42px;
   height: 35px;
-
+  border-radius: 15px;
   border: none;
   background-color: #dc3545;
   color: white;
@@ -118,7 +118,7 @@
 .boton__verdeOscuro {
   width: 55px;
   height: 49px;
-
+  border-radius: 15px;
   border: none;
   background-color: #034b2f;
   color: white;
@@ -134,7 +134,7 @@
 .boton__verdeOscuro--letras {
   padding: 10px;
   min-width: 110px;
-
+  border-radius: 15px;
   border: none;
   background-color: #034b2f;
   color: white;
@@ -154,12 +154,13 @@
   background-color: #ab7437;
   color: white;
   font-size: 20px;
+  border-radius: 15px;
 }
 
 .boton__Amarillo--SinLetras {
   width: 62px;
   height: 47px;
-
+  border-radius: 15px;
   border: none;
   background-color: #ab7437;
   color: white;
@@ -176,7 +177,7 @@
 .boton__Negro--SinLetras {
   width: 62px;
   height: 47px;
-
+  border-radius: 15px;
   border: none;
   background-color: #000;
   color: white;
@@ -339,7 +340,7 @@
   height: 40px !important;
   border-radius: 0 !important;
   color: #464646 !important;
-  text-align: left !important;
+  text-align: center !important;
   width: 100%;
 }
 

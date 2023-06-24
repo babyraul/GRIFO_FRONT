@@ -134,13 +134,13 @@ class ProveedoresLista extends React.Component{
             return (
                 <section className='ventas-fpay-section-vh cienvh pt-5'>
                     <div className="container">
-                            <div align ="right" className="seccion-btn-generar pt-3">
+                            <div align ="right" className="seccion-btn-verde-mfp pt-3">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
                                 <button 
                                     title="Nuevo Proveedor"
                                     type="button"
                                     onClick={this.handleClickNuevo}
-                                    className="btn btn-outline-primary btn-generar">
+                                    className="btn btn-outline-primary btn-verde-mfp">
                                     Crear Proveedor
                                 </button>
                                 {/* <button 

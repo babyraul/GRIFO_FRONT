@@ -259,7 +259,7 @@ class Transportistas extends React.Component {
           <form className="d-flex justify-content-center">
             <div className="container">
               <div className="almacenDiv">
-                <div className="seccion-sucursal-m">
+                <div className="caja-fondo-blanco-m">
                   <b className="labelAlmacen mr-3">Empresa</b>
                   <select
                     required

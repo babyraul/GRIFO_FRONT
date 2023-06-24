@@ -130,10 +130,10 @@ const ValesUI = props => {
         <>
             <div className="container mt-5">
                 
-                <div className="d-flex row mb-3 seccion-sucursal-m ml-1 mr-1">
+                <div className="d-flex row mb-3 caja-fondo-blanco-m-2 ml-1 mr-1">
                     {/* <div className="mb-3" align="right"> */}
                             {/* <div className="col-sm no-pad">
-                            <button className="btn btn-outline-primary btn-generar" href="#" onClick={e => {
+                            <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
                                 e.preventDefault()
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</button>
@@ -142,7 +142,7 @@ const ValesUI = props => {
                             <a
                                 onClick={props.onSelectAllVales}
                                 className="">
-                                <img className="icon-vale" src={SelectAll} />
+                                <img className="icon-vale" src={SelectAll} alt="icono vale"/>
                                 <p className="icon-name">Seleccionar todos los pendientes</p>
                             </a>
                             </div>
@@ -151,47 +151,47 @@ const ValesUI = props => {
                             {props.hasEditPerm ? (<a
                                 onClick={props.onProcesarVales}
                                 className="">
-                                <img className="icon-vale" src={Process} />
+                                <img className="icon-vale" src={Process} alt="icono vale"/>
                                 <p className="icon-name">Procesar Vales</p>
                             </a>) : null}
                             </div>
 
-                            <div className="col-3 no-pad">
-                            <button
-                                className="boton__Rojo icon-vale"
-                                onClick={props.pdfViewer}
-                            >
-                                <i className="fas fa-file-pdf" />
-                                <p className="icon-name">pdf</p>
-                            </button>
-                            </div>
-                            
-                            <div className="col-3 no-pad">
-                            <ExcelFile
-                                element={
-                                    <button
-                                        className="boton__verdeOscuro icon-vale"
+                    <div className="col-3 no-pad">
+                        <button
+                            className="boton__Rojo icon-vale"
+                            onClick={props.pdfViewer}
+                        >
+                            <i className="fas fa-file-pdf"/>
+                            <p className="icon-name">pdf</p>
+                        </button>
+                    </div>
 
-                                    >
-                                        <i className="fas fa-file-excel" />
-                                    </button>
-                                    
-                                }
-                                filename="ReporteVales"
-                                
-                            >
-                                <ExcelSheet
-                                    dataSet={dataExport}
-                                    name="Vales"
+                    <div className="col-3 no-pad">
+                        <ExcelFile
+                            element={
+                                <button
+                                    className="boton__verdeOscuro icon-vale"
+
                                 >
-                                </ExcelSheet>
-                                
-                            </ExcelFile>
-                            <p className="icon-name">excel</p>
-                            </div>
+                                    <i className="fas fa-file-excel"/>
+                                </button>
+
+                            }
+                            filename="ReporteVales"
+
+                        >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="Vales"
+                            >
+                            </ExcelSheet>
+
+                        </ExcelFile>
+                        <p className="icon-name">excel</p>
+                    </div>
                     {/* </div> */}
-                </div>                 
-                    {/* <div className="row mb-3" align="right">
+                </div>
+                {/* <div className="row mb-3" align="right">
                         <div className="col-sm">
 
                             <button
@@ -219,7 +219,7 @@ const ValesUI = props => {
                             </ExcelFile>
                         </div>
                     </div> */}
-                
+
 
                 <div className="row mt-5">
                     <div className="col-sm-auto">
@@ -238,7 +238,7 @@ const ValesUI = props => {
                             Total de todos los vales: {decimalAdjust('floor', props.total, -6)}
                         </label>
                     </div>
-                </div>            
+                </div>
 
                 <ReactTable
                     id="Vales"
@@ -288,7 +288,7 @@ const ValesUI = props => {
 
                                                 <button
                                                     // className="boton__outline-pequeno--c ml-1"
-                                                    className="btn-generar mr-1" style={{fontSize: "1rem"}}
+                                                    className="btn-verde-mfp mr-1" style={{fontSize: "1rem"}}
                                                     onClick={props.handleVerVale(f.original.IdVale)}
                                                     title="Ver detalle del Vale"
                                                 >
@@ -298,7 +298,7 @@ const ValesUI = props => {
                                                 <button style={{fontSize: "1rem"}} onClick={(e) => {
                                                     e.preventDefault()
                                                     props.goToPreventa(f.original.IdPreventa)
-                                                }} className="btn-generar mr-1">
+                                                }} className="btn-verde-mfp mr-1">
                                                     <i className=""/>Duplicar
                                                 </button>
 
@@ -516,6 +516,26 @@ const ValesUI = props => {
                                                     rowInfo && rowInfo.row.Estado === "ANULADO"
                                                         ? "#ffcccc"
                                                         : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Tipos de pago", id: "tipoPagos",
+                                    width: 300,
+                                    accessor: d => {
+                                        return d._tipoPagos.map(t => {
+                                            return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+                                        });
+                                    }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                        keys: ["tipoPagos"]
+                                    }), filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+
+                                        return {
+                                            style: {
+                                                textAlign: "left",
+                                                background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                             }
                                         };
                                     }

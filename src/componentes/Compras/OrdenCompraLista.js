@@ -10,7 +10,8 @@ import {
     BotonDelete,
     BotonAdd,
     BotonLetras,
-    BotonPDFpequeno
+    BotonPDFpequeno,
+    BotonAddOC
 } from '../Plantillas/Botones';
 import swal from "sweetalert";
 import {pdf} from "@react-pdf/renderer";
@@ -434,14 +435,14 @@ class OrdenCompraLista extends React.Component {
             );
         } else {
             return (
-                <div className="m-5">
-                    <div align="right" className="mr-4 mb-2">
+                <div className="container mt-5">
+                    <div align="right" className="mb-3">
                         {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                        <BotonAdd
+                        <BotonAddOC
                             title="Nueva Orden de Compra"
                             type="button"
                             onClick={this.handleClickNuevo}>
-                        </BotonAdd>
+                        </BotonAddOC>
                     </div>
                     <div>
                         <ReactTable
@@ -456,7 +457,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdOrdenCompra",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: '230',
+                                            width: '250',
                                             filterable: false,
                                             Cell: (f) => {
                                                 if (!f) {
@@ -487,7 +488,7 @@ class OrdenCompraLista extends React.Component {
                                                             title="Descargar PDF"
                                                         />
                                                         <button
-                                                            className="btn btn-info mr-2"
+                                                            className="btn-correo-mfp mr-2"
                                                             title="Enviar Correo"
                                                             // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
                                                             onClick={
@@ -496,7 +497,7 @@ class OrdenCompraLista extends React.Component {
                                                                 }
                                                             }
                                                         >
-                                                            {<i className="fas fa-envelope-open-text"/>}
+                                                            Enviar Correo
                                                         </button>
 
                                                         <BotonDelete

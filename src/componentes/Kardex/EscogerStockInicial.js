@@ -22,7 +22,7 @@ class EscogerStockInicial extends React.Component{
 
                             <div className="KardexDocumento mb-4 mt-4" >
                                 <div className="imgcomprobante">
-                                   <img src={sunat}/> 
+                                   <img src={sunat} alt="comprobante"/> 
                                 </div>
                                 <div className="input__KardexDivSmall imgcomprobante mt-4">
                                     <BotonLetras
@@ -35,7 +35,7 @@ class EscogerStockInicial extends React.Component{
 
                             <div className="KardexDocumento mb-4" >
                                 <div className="imgcomprobante">
-                                   <img src={sinComprobantes} style={{height: '83px'}}/> 
+                                   <img src={sinComprobantes} style={{height: '83px'}} alt="sin comprobante"/> 
                                 </div>
                                 <div className="input__KardexDivSmall imgcomprobante mt-2">
                                     <BotonLetras

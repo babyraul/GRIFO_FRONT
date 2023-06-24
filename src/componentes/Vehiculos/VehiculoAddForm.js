@@ -70,9 +70,9 @@ export default class VehiculoAddForm extends React.Component {
                 </div>
 
                 
-                    <div className="seccion-btn-generar pb-3">
+                    <div className="seccion-btn-verde-mfp pb-3">
                         <button disabled={isLoading}
-                                onClick={this.saveVehiculo} className="btn-generar btn btn-outline-primary">
+                                onClick={this.saveVehiculo} className="btn-verde-mfp btn btn-outline-primary">
                             Registrar
                         </button>
                     </div>
