@@ -21,7 +21,6 @@ export default class TurnoApertura extends React.Component {
         this.handleChange = this.handleChange.bind(this);
         this.montoAperturaVacio = this.montoAperturaVacio.bind(this);
         this.AperturarTurno = this.AperturarTurno.bind(this);
-        this.updateLogo = this.updateLogo.bind(this);
     }
 
     async componentDidMount() {

@@ -46,6 +46,7 @@ class AperturarTurnosMovcaja extends React.Component {
                     IdTurno: data.Turno[0][0].IdTurnoCaja,
                     hasTurno: data.Turno[0].length > 0,
                 })
+
             }
         } catch (error) {
             this.setState({error: error})
