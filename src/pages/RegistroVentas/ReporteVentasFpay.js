@@ -120,7 +120,6 @@ class ReporteVentasFpay extends Component {
         try {
             const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
             const data = await response.json();
-            console.log({data})
             this.setState({
                 FiltrarSucursal: true
             })
@@ -144,7 +143,6 @@ class ReporteVentasFpay extends Component {
                 loading: false,
                 listaSucursales: data
             });
-            console.log({data})
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -155,7 +153,6 @@ class ReporteVentasFpay extends Component {
         try {
             const response = await fetch(`/api/turnos/cajas/`);
             const data = await response.json();
-            console.log({data})
             this.setState({
                 loading: false,
                 listaCajas: data
@@ -217,7 +214,6 @@ class ReporteVentasFpay extends Component {
 
     OpcionesCaja() {
         const cajasSucursal = this.state.listaCajas.cajasSucursal.filter(x => x.IdSucursal == this.state.IdSucursal)
-        console.log({cajasSucursal})
         this.setState({listaSucursalCajas: cajasSucursal});
     }
 
@@ -248,8 +244,6 @@ class ReporteVentasFpay extends Component {
         const idTurnoCaja = this.state.IdCajaSelector
         const idUsuario = this.state.IdUsuario
         let queryParams = `idCaja=${idCaja}&idTurnoCaja=${idTurnoCaja}&idUsuario=${idUsuario}&idSucursal=${IdSucursal}`
-        console.log({queryParams})
-        console.log({state: this.state})
         const urlPerm = `/api/ventas/reporte/caja/fpay/perm/fecha/${Inicio}/${Fin}?${queryParams}}`
         const urlNoPerm = `/api/ventas/reporte/caja/fpay/fecha/${Inicio}/${Fin}?${queryParams}}`
         let url = this.state.listaSucursales ? urlPerm : urlNoPerm

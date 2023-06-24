@@ -521,31 +521,21 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
-                                    Header: "Tipo de pago",
-                                    id: "TipoPago",
+                                    Header: "Tipos de pago", id: "tipoPagos",
+                                    width: 300,
                                     accessor: d => {
                                         return d._tipoPagos.map(t => {
-                                            return (
-                                                <div key={d.IdPreventa}>
-                                                    <span
-                                                        className="badge badge-primary">{t.tipo} : S./ {decimalAdjust('floor', t.monto, -6)} </span>
-                                                </div>
-                                            );
+                                            return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
                                         });
-                                    },
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {
-                                            keys: ["Abreviatura"]
-                                        }),
-                                    filterAll: true,
+                                    }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                        keys: ["tipoPagos"]
+                                    }), filterAll: true,
                                     getProps: (state, rowInfo, column) => {
+
                                         return {
                                             style: {
-                                                textAlign: 'center',
-                                                background:
-                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
-                                                        ? "#ffcccc"
-                                                        : null
+                                                textAlign: "left",
+                                                background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                             }
                                         };
                                     }

@@ -515,6 +515,8 @@
     width: 100%;
 }
 
+
+
 /*Movimiento almacen*/
 
 
@@ -1079,7 +1081,7 @@
             position: absolute;
             top: 1185%;
             left: 0;
-            z-index: 9999999;
+            z-index: 99;
             display: none;
         }
         .overflow-movil{
@@ -1090,6 +1092,10 @@
         }
         .letra-movil{
             font-size: 13px !important;
+        }
+        /*reporte de ventas*/
+        .seccion-btn-pdf-excel{
+            text-align: center;
         }
 
      }
@@ -1151,6 +1157,9 @@
             }
             .letra-movil{
                 font-size: 15px !important;
+            }
+            .seccion-btn-pdf-excel{
+                text-align: initial;
             }
     }
     @media (min-width:1024px) { 

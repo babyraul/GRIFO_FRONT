@@ -108,7 +108,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuAlmacen"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5 style={{cursor: "pointer"}}><i className="fas fa-warehouse"/>Almacen</h5>
+                        <h5 style={{cursor: "pointer"}}>Almacen</h5>
                     </div>
                 </div>
                 <div id="subMenuAlmacen" className="collapse subMenus__container">
@@ -124,7 +124,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuCompras"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5 style={{cursor: "pointer"}}><i className="fas fa-shopping-cart"/>Compras</h5>
+                        <h5 style={{cursor: "pointer"}}>Compras</h5>
                     </div>
                 </div>
                 <div id="subMenuCompras" className="collapse subMenus__container">
@@ -139,7 +139,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuAdministracion"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5 style={{cursor: "pointer"}}><i className="fas fa-cogs"/>Administración</h5>
+                        <h5 style={{cursor: "pointer"}}>Administración</h5>
                     </div>
                 </div>
                 <div id="subMenuAdministracion" className="collapse subMenus__container">
@@ -154,7 +154,7 @@ function MenuItem({children, Ruta, Nombre}) {
                      data-toggle="collapse"
                      aria-expanded="false"
                 >
-                    <h5><i className="fas fa-desktop"></i> <Link to={Ruta || "#"}>Dashboard</Link></h5>
+                    <h5><Link to={Ruta || "#"}>Dashboard</Link></h5>
                 </div>
             </>
         );
@@ -166,7 +166,7 @@ function MenuItem({children, Ruta, Nombre}) {
                      data-toggle="collapse"
                      aria-expanded="false">
 
-                    <h5><i className="fas fa-truck"></i> <Link to={Ruta || "#"}>Kardex</Link></h5>
+                    <h5><Link to={Ruta || "#"}>Kardex</Link></h5>
                 </div>
                 {/* <div id="subMenuKardex" className="collapse subMenus__container">
         {subMenuList}
@@ -181,7 +181,7 @@ function MenuItem({children, Ruta, Nombre}) {
                      data-toggle="collapse"
                      aria-expanded="false">
 
-                    <h5><i className="fas fa-truck"/> <Link to={Ruta || "#"}>Stock Inicial</Link></h5>
+                    <h5><Link to={Ruta || "#"}>Stock Inicial</Link></h5>
                 </div>
                 {/* <div id="subMenuKardex" className="collapse subMenus__container">
         {subMenuList}
@@ -195,7 +195,7 @@ function MenuItem({children, Ruta, Nombre}) {
                     <div className="menu__nombreIcon collapsed" href="#subMenuVentas"
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5 style={{cursor: "pointer"}}><i className="fas fa-file-invoice"/>Ventas</h5>
+                        <h5 style={{cursor: "pointer"}}>Ventas</h5>
                     </div>
                 </div>
                 <div id="subMenuVentas" className="collapse subMenus__container">
@@ -211,7 +211,7 @@ function MenuItem({children, Ruta, Nombre}) {
                      data-toggle="collapse"
                      aria-expanded="false"
                 >
-                    <h5><i className="fas fa-cash-register"/> <Link to={Ruta}>Vender</Link></h5>
+                    <h5><Link to={Ruta}>Vender</Link></h5>
                 </div>
             </>
         );
