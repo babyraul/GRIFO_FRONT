@@ -1396,10 +1396,57 @@
         }
         
         .preventa__container .lista_productos{
-            height: 12rem;
+            height: 8rem;
         }
+        .togglePreventa{
+            margin-top: 2rem;
+        } 
 
     }
+
+    @media (min-width:1100px) {  
+        .preventa__container .lista_productos{
+            height: 8rem;
+        }  
+    }
+
+    @media (min-width:1200px) {  
+        .preventa__container .lista_productos{
+            height: 8rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        }  
+    }
+
+    @media (min-width:1300px) {  
+        .preventa__container .lista_productos{
+            height: 11rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        }  
+    }
+
+    @media (min-width:1360px) {  
+        .preventa__container .lista_productos{
+            height: 11rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        }  
+    }
+
+    @media (min-width:1400px) {  
+        .preventa__container .lista_productos{
+            height: 18rem;
+        }
+        .togglePreventa{
+            margin-top: 1rem;
+        }  
+    }
+
+
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 
         .pagos__tipo--comprobante{
@@ -1410,8 +1457,29 @@
 
     @media (min-width:1600px) {  
         .preventa__container .lista_productos{
+            height: 18rem;
+        }
+        .togglePreventa{
+            margin-top: 1rem;
+        }    
+    }
+
+    @media (min-width:1680px) {  
+        .preventa__container .lista_productos{
+            height: 27rem;
+        }
+        .togglePreventa{
+            margin-top: 0rem;
+        }    
+    }
+
+    @media (min-width:1900px) {  
+        .preventa__container .lista_productos{
             height: 28rem;
-        }  
+        }
+        .togglePreventa{
+            margin-top: 0rem;
+        }    
     }
 
       
