@@ -2,7 +2,7 @@ import React from 'react';
 import '../styles/Empleados.css';
 import PageLoading from "../PageLoading.js";
 import EmpleadosList from './EmpleadosList'
-import { BotonAdd, BotonCancelar, BotonAddAlmacen } from '../Plantillas/Botones';
+import { BotonAdd, BotonAddAlmacen } from '../Plantillas/Botones';
 
 class EmpleadosMaster extends React.Component{
     constructor(){
@@ -89,10 +89,6 @@ class EmpleadosMaster extends React.Component{
                 <React.Fragment>
                     <div className="p-5">
                         <div className="buscadorEmpresa ">
-                            <BotonCancelar
-                                onClick={this.props.history.goBack}
-                                className="mr-2"
-                            />
                             <select
                                 required
                                 className="dropdown-toggle input__linea mb-2"
@@ -201,11 +197,7 @@ class EmpleadosMaster extends React.Component{
                 return(
                     <section className='ventas-fpay-section-vh cienvh'>
                         <div className="pt-5 container">
-                            <div className='form-group d-flex justify-content-between'>
-                                <BotonCancelar
-                                    onClick={this.props.history.goBack}
-                                    className="mr-2"
-                                />
+                            <div className='form-group d-flex justify-content-end'>
                                 <div className="RadioEstadoEmpl pt-3">
                                     <div className="custom-control custom-radio mr-2">
                                         <input
@@ -265,7 +257,7 @@ class EmpleadosMaster extends React.Component{
                                     </div>
                                 </div>
                             </div>
-                            <div className='caja-fondo-blanco-m'>
+                            <div className='caja-fondo-blanco-m-2'>
                                 <div className="w-100">
                                     <select
                                         required
@@ -306,11 +298,7 @@ class EmpleadosMaster extends React.Component{
             return(
             <section className='ventas-fpay-section-vh cienvh'>
                     <div className="pt-5 container">
-                        <div className='form-group d-flex justify-content-between'>
-                            <BotonCancelar
-                                onClick={this.props.history.goBack}
-                                className="mr-2"
-                            />
+                        <div className='form-group d-flex justify-content-end'>
                             <div className="RadioEstadoEmpl pt-3">
                                 <div className="custom-control custom-radio mr-2">
                                     <input
@@ -370,7 +358,7 @@ class EmpleadosMaster extends React.Component{
                                 </div>
                             </div>
                         </div>
-                        <div className='caja-fondo-blanco-m'>
+                        <div className='caja-fondo-blanco-m-2'>
                             <div className="w-100">
                                 <select
                                     required

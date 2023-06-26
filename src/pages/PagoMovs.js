@@ -107,12 +107,12 @@ export default class PagoMovs extends React.Component {
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:
                         </span>
-                            <input type="date" onChange={this.onChangeFecha} name='fechaInicio' className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            <input type="date" onChange={this.onChangeFecha} name='fechaInicio' className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 value={this.state.fechaInicio} />
                         <span className="align-self-center letra-fecha-fpay">
                             Hasta:
                         </span>
-                            <input type="date" onChange={this.onChangeFecha} name='fechaFin' className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            <input type="date" onChange={this.onChangeFecha} name='fechaFin' className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 value={this.state.fechaFin} />
                     </div>
 

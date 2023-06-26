@@ -274,7 +274,7 @@ class ProductosMasVendidos extends Component {
                     <section className="ventas-fpay-section">
                         <div className="container ">
                             <div className="pt-5">
-                                <BotonCancelar to="/dashboard" />
+                                
                             </div>
                             <div
                                 className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3"
@@ -284,14 +284,14 @@ class ProductosMasVendidos extends Component {
                                     type="date"
                                     onChange={this.handleFechaInicio}
                                     defaultValue={this.state.FechaInicio}
-                                    className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                    className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 />
                                 <span className="align-self-center letra-fecha-fpay">Hasta: </span>
                                 <input
                                     type="date"
                                     onChange={this.handleFechaFin}
                                     defaultValue={this.state.FechaFin}
-                                    className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                                    className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 />
                             </div>
                             <div className="d-flex align-items-center justify-content-between row mb-3">

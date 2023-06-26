@@ -227,16 +227,16 @@ export default class Cotizaciones extends React.Component {
                     </span>
                     <div className="col-sm">
                         <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                               name="fechaInicio" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                               value={this.state.fechaInicio}/>
+                            name="fechaInicio" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                            value={this.state.fechaInicio} />
                     </div>
                     <span className="align-self-center letra-fecha-fpay">
                         Hasta:
                     </span>
                     <div className="col-sm">
                         <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                               name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                               value={this.state.fechaFin}/>
+                            name="fechaFin" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                            value={this.state.fechaFin} />
                     </div>
                 </div>
 

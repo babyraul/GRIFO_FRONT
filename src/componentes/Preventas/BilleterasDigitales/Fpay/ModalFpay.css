@@ -266,6 +266,13 @@
     border: 2px solid #206b42;
 }
 
+.btn-excel-mfp-letra-normal{
+    background-color: #206b42;
+    color: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid #206b42;
+}
+
 .btn-excel-mfp:hover, .btn-excel-mfp-letra-normal:hover{
     background-color: white;
     color: #206b42;
@@ -805,6 +812,42 @@
     color: white;
 }
 .btn-verde-mfp:hover .agregar-text::before{
+    color: #01A59C;
+}
+
+.precios-text::before{
+    content: "Precios";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .precios-text::before{
+    color: #01A59C;
+}
+
+.vehiculos-text::before{
+    content: "Vehiculos";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .vehiculos-text::before{
+    color: #01A59C;
+}
+
+.conductores-text::before{
+    content: "Conductores";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp:hover .conductores-text::before{
+    color: #01A59C;
+}
+
+.config-text::before{
+    content: "Config.";
+    width: 50px;
+    color: white;
+}
+.btn-verde-mfp-letra-normal:hover .config-text::before{
     color: #01A59C;
 }
 /*Empresas fin*/
@@ -1350,15 +1393,93 @@
         .cienvh-resp{
             height: auto !important;
             min-height: 100%;
-        }       
+        }
+        
+        .preventa__container .lista_productos{
+            height: 8rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        } 
 
     }
+
+    @media (min-width:1100px) {  
+        .preventa__container .lista_productos{
+            height: 8rem;
+        }  
+    }
+
+    @media (min-width:1200px) {  
+        .preventa__container .lista_productos{
+            height: 8rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        }  
+    }
+
+    @media (min-width:1300px) {  
+        .preventa__container .lista_productos{
+            height: 11rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        }  
+    }
+
+    @media (min-width:1360px) {  
+        .preventa__container .lista_productos{
+            height: 11rem;
+        }
+        .togglePreventa{
+            margin-top: 2rem;
+        }  
+    }
+
+    @media (min-width:1400px) {  
+        .preventa__container .lista_productos{
+            height: 18rem;
+        }
+        .togglePreventa{
+            margin-top: 1rem;
+        }  
+    }
+
+
     @media (min-width:1281px) { 
     /* hi-res laptops and desktops */ 
         .pagos__tipo--comprobante{
             width: 100%;
             display: flex;
+        }       
+    }
+
+    @media (min-width:1600px) {  
+        .preventa__container .lista_productos{
+            height: 18rem;
         }
+        .togglePreventa{
+            margin-top: 1rem;
+        }    
+    }
+
+    @media (min-width:1680px) {  
+        .preventa__container .lista_productos{
+            height: 27rem;
+        }
+        .togglePreventa{
+            margin-top: 0rem;
+        }    
+    }
+
+    @media (min-width:1900px) {  
+        .preventa__container .lista_productos{
+            height: 28rem;
+        }
+        .togglePreventa{
+            margin-top: 0rem;
+        }    
     }
 
       

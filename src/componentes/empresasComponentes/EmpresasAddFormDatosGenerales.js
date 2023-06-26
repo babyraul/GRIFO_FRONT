@@ -152,8 +152,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
             );
         } else {
             return (
-                <React.Fragment>
-                    <div className="almacenDiv">
+                <div className="container">
+                    <div className="almacenDiv caja-fondo-blanco-m-2">
                         <b className="col-3">Ruc</b>
                         <div className="input__Almacen">
                             <input
@@ -165,7 +165,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         </div>
                     </div>
 
-                    <div className="almacenDiv">
+                    <div className="almacenDiv caja-fondo-blanco-m-2">
                         <b className="col-3">Razón Social </b>
                         <div className="input__Almacen">
                             <input
@@ -181,24 +181,28 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             )}
                         </div>
                     </div>
-                    <div className="almacenDiv">
-                        <div className="input__Almacen">
-                            <b className="ml-1">*Representante Legal </b>
-                            <input name="RepresentanteLegal"
-                                   className="input__linea col-3"
-                                   placeholder="Representante Legal..."
-                                   defaultValue={this.props.state.RepresentanteLegal}
-                                   onChange={this.props.handleChange}
-                                   type="text"/>
-                            <b className="ml-4">*Sector </b>
-                            <select id="Sector" className="input__linea col-3" name="Sector"
+                    <div className="almacenDiv caja-fondo-blanco-m-2">
+                        <div className="input__Almacen row">
+                            <div className="col-12 col-sm-6">
+                                <b className="">*Representante Legal</b>
+                                <input name="RepresentanteLegal"
+                                    className="input__linea "
+                                    placeholder="Representante Legal..."
+                                    defaultValue={this.props.state.RepresentanteLegal}
+                                    onChange={this.props.handleChange}
+                                    type="text" />
+                            </div>
+                            <div className="col-12 col-sm-6">
+                                <b className="">*Sector </b>
+                                <select id="Sector" className="input__linea " name="Sector"
                                     onChange={this.props.handleChange} value={this.props.state.Sector}
                                     aria-haspopup="true" aria-expanded="false">
-                                <option value="Comercial" defaultValue>Comercial</option>
-                                <option value="Servicios">Servicios</option>
-                                <option value="Industrial">Industrial</option>
-                                <option value="Otros">Otros</option>
-                            </select>
+                                    <option value="Comercial" defaultValue>Comercial</option>
+                                    <option value="Servicios">Servicios</option>
+                                    <option value="Industrial">Industrial</option>
+                                    <option value="Otros">Otros</option>
+                                </select>
+                            </div>
                         </div>
                         <div className="labelValidAlmacen">
                             {this.props.state.Errores.RepresentanteLegal.length > 0 && (
@@ -206,7 +210,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         </div>
                     </div>
 
-                    <div className="almacenDiv">
+                    <div className="almacenDiv caja-fondo-blanco-m-2">
                         <div className="input__Almacen">
                             <b className="ml-1">*Teléfono de Encargado </b>
                             <input
@@ -227,7 +231,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 <span>{this.props.state.Errores.Telefono}</span>)}
                         </div>
                     </div>
-                    <div hidden={this.props.state.mostrarTelefonosOpcionales} className="almacenDiv">
+                    <div hidden={this.props.state.mostrarTelefonosOpcionales} className="almacenDiv caja-fondo-blanco-m-2">
                         <div className="input__Almacen">
                             <b className="ml-1">Teléfono Dos </b>
                             <input
@@ -259,7 +263,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         </div>
                     </div>
 
-                    <div className="almacenDiv">
+                    <div className="almacenDiv caja-fondo-blanco-m-2">
                         <div className="input__Almacen">
                             <b className="ml-1">*Correo Electrónico </b>
                             <input name="CorreoElectronico"
@@ -278,7 +282,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 <span>{this.props.state.Errores.CorreoElectronico}</span>)}
                         </div>
                     </div>
-                    <div hidden={this.props.state.mostrarCorreosOpcionales} className="almacenDiv">
+                    <div hidden={this.props.state.mostrarCorreosOpcionales} className="almacenDiv caja-fondo-blanco-m-2">
                         <div className="input__Almacen">
                             <b className="ml-1">Correo Elect. Dos </b>
                             <input name="CorreoElectronicoDos"
@@ -305,7 +309,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         </div>
                     </div>
 
-                </React.Fragment>
+                </div>
             );
         }
     }

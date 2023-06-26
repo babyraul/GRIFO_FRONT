@@ -41,7 +41,7 @@ function MenuItem({children, Ruta, Nombre}) {
                          href="#subMenuEmpresa" /* d-flex w-100 align-items-center justify-content-between */
                          data-toggle="collapse"
                          aria-expanded="false">
-                        <h5 style={{cursor: "pointer"}}><i className="fas fa-building"/> Empresas</h5>
+                        <h5 style={{cursor: "pointer"}}>Empresas</h5>
                     </div>
                 </div>
                 <div id="subMenuEmpresa" className="collapse subMenus__container">

@@ -783,7 +783,7 @@ class ReporteVentas extends Component {
                         type="date"
                         onChange={this.handleFechaInicio}
                         value={this.state.FechaInicio}
-                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay align-self-center"
+                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay align-self-center"
                         style={styleCalendar}
                     />
                     <span className="align-self-center letra-fecha-fpay">Hasta: </span>
@@ -791,7 +791,7 @@ class ReporteVentas extends Component {
                         type="date"
                         onChange={this.handleFechaFin}
                         value={this.state.FechaFin}
-                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                         style={styleCalendar}
                     />
                 </div>
