@@ -33,6 +33,7 @@ export default class TurnoApertura extends React.Component {
         try {
             const response = await fetch(`/api/cajas/cajas/SinTurnos`);
             const data = await response.json();
+            console.log({data})
             if (data.Cajas.length !== 0)
                 this.setState({
                     dataC: data,
@@ -60,6 +61,7 @@ export default class TurnoApertura extends React.Component {
             })
         }
     }
+
 
     async AperturarTurno(e) {
         e.preventDefault();

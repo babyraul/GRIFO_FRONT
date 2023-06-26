@@ -6,6 +6,7 @@ import {
 } from "../Plantillas/Botones";
 import MovimientosCaja from "../Caja/MovimientosCaja";
 import TurnoApertura from "../Caja/TurnoApertura";
+import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 
 
 class AperturarTurnosMovcaja extends React.Component {
@@ -37,6 +38,7 @@ class AperturarTurnosMovcaja extends React.Component {
             const response = await fetch(`/api/cajas/verificar/Turno`);
             if (response.ok) {
                 const data = await response.json();
+                console.log({data})
                 this.setState({
                     extImg: data.extImg,
                     IdCaja: data.Turno[0][0].IdCaja,
@@ -44,11 +46,14 @@ class AperturarTurnosMovcaja extends React.Component {
                     IdTurno: data.Turno[0][0].IdTurnoCaja,
                     hasTurno: data.Turno[0].length > 0,
                 })
+
             }
         } catch (error) {
             this.setState({error: error})
         }
     }
+
+
 
     handleCloseModal = () => {
         this.setState({

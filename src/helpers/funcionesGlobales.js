@@ -1,6 +1,5 @@
 import matchSorter from "match-sorter";
 
-
 export const enviaremail = async (data, docpdf) => {
     try {
         var blob = await docpdf.output('blob');
@@ -29,12 +28,24 @@ export const enviaremail = async (data, docpdf) => {
 
 export const loadLogoByRUC = async (RUC, tipoImagen, extImg = 'png') => {
     //
-    return new Promise(resolve => {
-        let img = new Image();
-        img.onload = () => resolve(img);
-        img.crossOrigin = "anonymous";
-        img.src = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${RUC}/Img/logo_${RUC}.${extImg}`; //"https://themes.getbootstrap.com/wp-content/uploads/2021/01/Geeks-UI-Bootstrap-5-Template-400x300.jpg" //
-    });
+    try {
+        //const logoRequest = loadImagePublic("/" + RUC + "." + extImg);
+        const logoRequestDir = loadImagePublic("/logos_empresas/"+ RUC + "." + extImg);
+        const logo = await  logoRequestDir
+        if(logo.includes("data:text")){
+            throw new TypeError("no se ha encontrado logo en public");
+        }
+        return logo
+    } catch (e) {
+        return new Promise(resolve => {
+            let img = new Image();
+            img.onload = () => resolve(img);
+            img.crossOrigin = "anonymous";
+            img.src = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${RUC}/Img/logo_${RUC}.${extImg}`;
+        });
+    }
+
+
 }
 
 
@@ -46,6 +57,7 @@ export const loadImagePublic = (url) =>
                 new Promise((resolve, reject) => {
                     const reader = new FileReader();
                     reader.onloadend = () => resolve(reader.result);
+                    console.log({reader})
                     reader.onerror = reject;
                     reader.readAsDataURL(blob);
                 })
