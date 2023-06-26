@@ -384,6 +384,27 @@
     color: #c44b12;
 }
 
+.procesar-text::before{
+    content: "Procesar";
+    width: 50px;
+    color: white;
+}
+
+.btn-verde-mfp-letra-normal:hover .procesar-text::before{
+    color: #01A59C;
+}
+
+.eliminar-text::before{
+    content: "Eliminar";
+    width: 50px;
+    color: white;
+}
+
+.btn-pdf-mfp-letra-normal:hover .eliminar-text::before{
+    color: #ff253a;
+}
+
+
 .text-descargar::before{
     content: "Descargar Archivo";
     font-family: sans-serif;
