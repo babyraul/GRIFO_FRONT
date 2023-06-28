@@ -54,7 +54,7 @@ export const ticketProductoPDF = async (product) => {
         2
     );
 
-    PrecioTittleSection.write(`S/ ${isNaN(product.PrecioConIgv) ? 0 : decimalAdjust("floor", product.PrecioConIgv, -2)}`);
+    PrecioTittleSection.write(`S/ ${isNaN(product.PrecioConIgv) ? 0 : decimalAdjust("round", product.PrecioConIgv, -2)}`);
     PrecioTittleSection.drawBorder(true, false, true, true);
     window.open(doc.output("bloburl"), "_blank");
 }
