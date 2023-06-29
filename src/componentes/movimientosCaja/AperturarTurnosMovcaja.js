@@ -38,7 +38,6 @@ class AperturarTurnosMovcaja extends React.Component {
             const response = await fetch(`/api/cajas/verificar/Turno`);
             if (response.ok) {
                 const data = await response.json();
-                console.log({data})
                 this.setState({
                     extImg: data.extImg,
                     IdCaja: data.Turno[0][0].IdCaja,
