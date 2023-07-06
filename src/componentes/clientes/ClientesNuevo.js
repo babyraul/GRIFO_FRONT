@@ -45,6 +45,7 @@ class ClientesNuevo extends React.Component {
                 Distrito: "",
                 IdEmpresa: "1",
                 Estado: "Activo",
+                Zona: ""
             },
             data: {
                 results: []
@@ -150,6 +151,7 @@ class ClientesNuevo extends React.Component {
                         Situacion: this.state.form.Situacion ? this.state.form.Situacion : null,
                         IdEmpresa: 1,
                         Estado: this.state.form.Estado,
+                        Zona: this.state.form.Zona
                     })
                 };
                 const response = await fetch(`/api/clientes`, config);

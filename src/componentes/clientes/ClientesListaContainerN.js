@@ -240,7 +240,7 @@ class ClientesListaContainer extends React.Component {
                                                 id: "NombreCliente",
                                                 // accessor: "NombreCliente",
                                                 // headerClassName:'card-header bg-dark text-white',
-                                                width: '700',
+                                                width: '600',
                                                 accessor: d => d.NombreCliente,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
@@ -252,6 +252,24 @@ class ClientesListaContainer extends React.Component {
                                                         },
                                                     };
                                                 },
+                                            },
+
+                                            {
+                                                Header: "Zona",
+                                                id: "Zona",
+                                                width: '400',
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.Zona,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Zona"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
+                                                }
                                             },
 
                                             {

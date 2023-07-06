@@ -255,6 +255,13 @@ class ClientesForm extends React.Component {
                                     }
                                 </select>
                             </div>
+                            <div className='col-12 no-pad mb-2'>
+                                <label><strong>Zona</strong></label>
+                                <textarea onChange={this.props.onChange}
+                                          className="form-control text-uppercase input__linea" type="text"
+                                          name="Zona"
+                                          value={this.props.formValues.Zona}/>
+                            </div>
                         </div>
                         <div className="form-group row">
                             <div className="col-12">
