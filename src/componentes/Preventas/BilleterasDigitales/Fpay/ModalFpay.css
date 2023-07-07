@@ -407,10 +407,12 @@
     color: white;
 }
 
-.btn-pdf-mfp-letra-normal:hover .eliminar-text::before{
+.btn-anular-letra-normal:hover .eliminar-text::before{
     color: #ff253a;
 }
-
+.btn-pdf-mfp-letra-normal:hover{
+    color: #ff253a;
+}
 
 .text-descargar::before{
     content: "Descargar Archivo";
@@ -858,7 +860,10 @@
     width: 50px;
     color: white;
 }
-.btn-pdf-mfp:hover .pdf-text::before{
+.btn-pdf-mfp:hover .pdf-text::before:hover{
+    color: #dc3545;
+}
+.btn-pdf-mfp-letra-normal:hover .pdf-text::before{
     color: #dc3545;
 }
 

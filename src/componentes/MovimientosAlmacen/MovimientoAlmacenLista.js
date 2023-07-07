@@ -695,7 +695,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdMovimientoAlmacen",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: '230',
+                                            width: '320',
                                             filterable: false,
                                             Cell: (f) => {
                                                 if (!f) {
