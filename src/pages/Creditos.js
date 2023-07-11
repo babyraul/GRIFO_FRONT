@@ -190,14 +190,14 @@ export default class Creditos extends Component {
                                         {
                                             Header: "Serie-Correlativo",
                                             id: "numSerie",
-                                            width: "150",
+                                            width: "130",
                                             accessor: d => d.numSerie,
                                             filterable: true
                                         },
                                         {
                                             Header: "Importe total",
                                             id: "Total",
-                                            width: "150",
+                                            width: "100",
                                             filterable: true,
                                             Cell: (d) => decimalAdjust('floor', d.original.Total, -2)
                                         },
@@ -221,6 +221,20 @@ export default class Creditos extends Component {
                                             id: "estado",
                                             width: "100",
                                             accessor: d => d.estado,
+                                            filterable: true
+                                        },
+                                        {
+                                            Header: "Ultima fecha de pago",
+                                            id: "ultimaFecha",
+                                            width: "100",
+                                            accessor: d => d.ultimaFecha,
+                                            filterable: true
+                                        },
+                                        {
+                                            Header: "Dias de retraso",
+                                            id: "dias_retraso",
+                                            width: "50",
+                                            accessor: d => d.dias_retraso > 0 ? d.dias_retraso : 0,
                                             filterable: true
                                         },
                                         {
