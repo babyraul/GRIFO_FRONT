@@ -520,9 +520,8 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     onFechaInicioChange(e) {
-        this.setState({
-            fechaInicio: e.target.value
-        })
+        const fechaInicio = e.target.value;
+        this.setState({fechaInicio});
     }
 
     onFechaFinChange(e) {
@@ -604,6 +603,7 @@ class MovimientoAlmacenLista extends React.Component {
                             type="date"
                             onChange={this.onFechaInicioChange}
                             defaultValue={this.state.fechaInicio}
+                            value={this.state.fechaInicio}
                             className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
                         />
@@ -618,22 +618,28 @@ class MovimientoAlmacenLista extends React.Component {
                     </div>
                     <div className="container">
 
-                        <div className="col-12 no-pad caja-fondo-blanco-m-2">
+                        <div className={`col-12 no-pad ${this.state.FiltrarSucursal ? '' : 'caja-fondo-blanco-m-2'}`}>
                             {this.state.FiltrarSucursal ? (
                                 <>
                                     <div className="caja-fondo-blanco-m-2">
                                         <label className="sucursal-text-color" htmlFor="sucursales">Seleccione una
                                             sucursal</label>
+                                        {/*<select value={this.state.idSucursal} name="sucursales" id="sucursales"*/}
+                                        {/*        className="w-100 select-search-box__search"*/}
+                                        {/*        onChange={this.onChangeSucursal}>*/}
+                                        {/*</select>*/}
                                         <select value={this.state.idSucursal} name="sucursales" id="sucursales"
                                                 className="w-100 select-search-box__search"
                                                 onChange={this.onChangeSucursal}>
                                             {[...this.state.sucursales].map((s, i) => (
-                                                <option key={i} value={s.IdSucursal}>{s.Nombre}</option>))}
+                                                <option key={i} value={s.IdSucursal}>{s.Nombre}</option>
+                                            ))}
                                         </select>
                                     </div>
                                 </>
                             ) : (<label
-                                className="sucursal-text-color container">{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>)}
+                                    className="sucursal-text-color container">{this.state.user.sucursal.Nombre || "Sucursal del usuario en sesión"}</label>
+                            )}
                         </div>
 
                         <div className="col-12 mt-4 no-pad">
@@ -699,7 +705,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdMovimientoAlmacen",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: '320',
+                                            width: '360',
                                             filterable: false,
                                             Cell: (f) => {
                                                 if (!f) {
