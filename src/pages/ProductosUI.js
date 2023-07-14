@@ -120,12 +120,12 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.precioUnidadDolar.toLocaleString("en", {
+                        value: row && row.precioUnidadDolar ? row.precioUnidadDolar.toLocaleString("en", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
-                        }),
+                        }) : "",
                         style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                         }
                     },
                     {
@@ -305,7 +305,7 @@ class ProductosUI extends React.Component {
                                 <ExcelFile
                                     element={
                                         <button disabled={this.state.isLoading}
-                                            className="btn btn-outline-success">Descargar</button>
+                                            className="btn btn-verde-mfp ml-2">Descargar</button>
                                     }
                                     filename="ReporteProductos"
                                 >
