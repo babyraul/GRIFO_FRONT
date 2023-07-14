@@ -263,7 +263,6 @@ class ProductosUI extends React.Component {
             sorted: [],
             filtered: []
         }, {filterAll: "1"})
-
         if (prods) {
             const dataExport = getDataExportExcel(prods.productos);
             this.setState({dataProds: dataExport})
@@ -413,10 +412,10 @@ class ProductosUI extends React.Component {
                                         {
                                             Header: "Stock Sunat",
                                             id: "StockDisponibleConComprobante",
-                                            accessor: d => d.StockDisponibleConComprobante,
+                                            accessor: d => d.sdcc,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {
-                                                    keys: ["StockDisponibleConComprobante"]
+                                                    keys: ["sdcc"]
                                                 }),
                                             filterAll: true
                                         },
