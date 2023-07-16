@@ -26,7 +26,8 @@ export default class TipoDocMovPicker extends React.Component {
     }
 
     onChangeTipoDoc(e) {
-        this.props.onChangeTipoDoc(e);
+        let ids = e ? e.map(x => x.value) : [];
+        this.props.onChangeTipoDoc(ids);
     }
 
     render() {
