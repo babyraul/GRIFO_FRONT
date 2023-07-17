@@ -305,7 +305,7 @@ class ProductosUI extends React.Component {
                                 <ExcelFile
                                     element={
                                         <button disabled={this.state.isLoading}
-                                            className="btn btn-verde-mfp ml-2">Descargar</button>
+                                            className="btn btn-naranja-mfp ml-2">Descargar</button>
                                     }
                                     filename="ReporteProductos"
                                 >
