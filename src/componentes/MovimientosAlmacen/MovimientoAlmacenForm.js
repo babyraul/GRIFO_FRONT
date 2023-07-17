@@ -67,6 +67,7 @@ class MovimientoAlmacenForm extends React.Component {
         let total = this.props.form.Total;
 
         let precioCosto = this.props.form.Precio;
+        let flete = this.props.form.Flete;
         let precioCostoIgv = precioCosto * 1.18;
 
         let precioUnidadDolar = this.props.form.precioUnidadDolar;
@@ -367,6 +368,22 @@ class MovimientoAlmacenForm extends React.Component {
                                         />
                                     </div>
                                 ) : null}
+
+                                <div className="col-12 mt-3">
+                                    <label><strong>Flete</strong></label>
+                                    <NumericInput
+                                        disabled={isEgreso}
+                                        className="form-control form-control-sm"
+                                        name="Flete"
+                                        min={0}
+                                        max={10000}
+                                        step={1}
+                                        precision={6}
+                                        onClick={e => e.target.select()}
+                                        onChange={this.props.handleChangeFlete}
+                                        value={flete}
+                                    />
+                                </div>
 
                                 <div className="col-12 mt-3">
                                     <label><strong>Cantidad</strong></label>
