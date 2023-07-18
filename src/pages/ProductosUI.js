@@ -298,7 +298,7 @@ class ProductosUI extends React.Component {
                                 disabled={this.state.isLoading}
                                 onClick={this.generarReporte}
                             >
-                                <a className="">Descargar Excel</a>
+                                <a className="">Excel</a>
                             </button>
 
                             {this.state.dataProds.length ? (
