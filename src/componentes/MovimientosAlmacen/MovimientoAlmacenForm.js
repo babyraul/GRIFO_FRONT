@@ -1,19 +1,11 @@
 import React from "react"
-import DatePicker from "react-datepicker";
 import MovimientoAlmacenDetalle from './MovimientoAlmacenDetalle'
 import NumericInput from 'react-numeric-input';
 import ListaOC from '../Compras/OrdenCompraListSearch'
 import Modal from '../clientes/ClienteModal';
-import ModalProveedor from "../clientes/ClienteModal";
+import ModalProveedor from '../clientes/ClienteModal';
 
-import {
-    // BotonAddProveedor,
-    BotonAddPequeño,
-    // BotonSearchProveedor,
-    BotonSearchProveedorDos,
-    BotonAddProveedorDos,
-    BotonAddItem
-} from '../Plantillas/Botones'
+import {BotonAddItem, BotonAddProveedorDos, BotonSearchProveedorDos} from '../Plantillas/Botones'
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
@@ -241,6 +233,22 @@ class MovimientoAlmacenForm extends React.Component {
                                     />
                                 </div>
 
+                                {this.props.form.IdTipoDocumentoSunat == 2 || this.props.form.IdTipoDocumentoSunat == 4 || this.props.form.IdTipoDocumentoSunat == 10 ?
+                                    <div className="form-group col-12">
+                                        <label htmlFor="total_mov"><strong>Total</strong></label>
+                                        <input name="total"
+                                               id="total_mov"
+                                               className="form-control"
+                                               onClick={e => e.target.select()}
+                                               onChange={this.props.handleChangeTotal}
+                                               type="text"
+                                               value={this.props.form.total}
+                                        />
+                                    </div>
+                                    :
+                                    null
+                                }
+
                                 {
                                     this.props.form.EsCompraLocal ?
                                         <div className="input-group col-12">
@@ -270,7 +278,6 @@ class MovimientoAlmacenForm extends React.Component {
 
                             </div>
 
-                            
 
                             <div className="form-row">
                                 <div className="col">
