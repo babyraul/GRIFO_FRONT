@@ -245,6 +245,60 @@ export function calcularTotales(items) {
     }
 }
 
+export function calcularTotalesDetMovAlmacen(items) {
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
+        .map(i => {
+            return {...i, PrecioVenta: i.PrecioVenta / 1.18}
+        })
+        .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / 1.18))
+        .reduce((a, b) => a + b, 0)
+
+    const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito)
+        .map(i => i.Total)
+        .reduce((a, b) => a + b, 0);
+
+    const fletes = items.map(i => getFlete(i)).reduce((a, b) => a + b, 0);
+
+    const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito)
+        .map(i => i.Total)
+        .reduce((a, b) => a + b, 0);
+
+    const gratuitos = items.filter(i => i.Gratuito)
+        .map(i => i.Total)
+        .reduce((a, b) => a + b, 0);
+
+    const icbper = items
+        .filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER))
+        .map(i => i.Cantidad * 0.3)
+        .reduce((a, b) => a + b, 0);
+
+    const baseConIgv = (gravados * 1.18)
+
+    const total = baseConIgv + exonerados + inafectos + icbper + fletes ;
+
+    const totalRedondeado = decimalAdjust('floor', total, -1);
+    const redondeo = Math.abs((total - totalRedondeado).toFixed(12));
+
+    return {
+        gravados,
+        exonerados,
+        inafectos,
+        gratuitos,
+        icbper,
+        total,
+        totalRedondeado,
+        redondeo,
+        fletes
+    }
+}
+
+function getFlete(item){
+    if(!item.Flete || item.Flete == null || isNaN(item.Flete)){
+        return 0;
+    }
+    return parseInt(item.Flete)
+}
+
 export function calculateCotizaciones(items) {
     let esFree = (x) => x.Gratuito === "1" || x.Gratuito === 1 || x.Gratuito === true;
 

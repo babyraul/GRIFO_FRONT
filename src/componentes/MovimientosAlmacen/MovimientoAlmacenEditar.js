@@ -3,7 +3,7 @@ import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 import {
-    calcularTotales,
+    calcularTotales, calcularTotalesDetMovAlmacen,
     decimalAdjust,
     EXONERADA,
     ID_TIPO_TRANSACCION,
@@ -696,7 +696,8 @@ class MovimientoAlmacenEditar extends React.Component {
             const {
                 Cantidad,
                 Precio,
-                Tributos
+                Tributos,
+                Flete
             } = item
             return ({
                 ...item,
@@ -705,14 +706,14 @@ class MovimientoAlmacenEditar extends React.Component {
                 TasaISC: 0,
                 Cantidad: Cantidad,
                 Total: Number(decimalAdjust('floor', Cantidad * Precio, -2)),
+                Flete: Flete,
                 Gratuito: 0,
                 Descuento: 0,
                 IdAfectacionIgv: 1,
                 codAfectIgv: item.codAfectIgv,
             })
         });
-        const totalesMA = calcularTotales(lista);
-        console.log(totalesMA)
+        const totalesMA = calcularTotalesDetMovAlmacen(lista);
         this.setState({
             form: {
                 ...this.state.form,
