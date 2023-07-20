@@ -25,6 +25,12 @@ function MovimientoAlmacenDetalle(props) {
 
                 },
                 {
+                    Header: "Flete",
+                    accessor: "Flete",
+                    Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
+
+                },
+                {
                     Header: "Cantidad",
                     accessor: "Cantidad",
                     Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
