@@ -404,8 +404,9 @@ class Productos extends React.Component {
         }
         this.setState({data: [], filterParams: params});
         let prods = await this.prodService.filtrarProds(params)
-        if (prods) {
-            this.setState({data: prods.productos})
+        const prodsClean = prods.productos.filter(x => x)
+        if (prodsClean) {
+            this.setState({data: prodsClean})
             this.setTableState({pages: prods.pages})
         } else
             notificarError("No se ha podido filtrar los productos")
