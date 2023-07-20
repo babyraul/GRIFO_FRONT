@@ -1,14 +1,11 @@
 import React from "react";
 import "./styles/Productos.css";
 import LinkButton from "../componentes/LinkButton";
-import NewProduct from "./NewProduct";
-import Modal from "../componentes/Modal";
 import "jspdf-autotable";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
-import {BotonEditar, BotonCancelar} from "../componentes/Plantillas/Botones";
 import swal from "sweetalert";
 import ProductoService from "../services/ProductoService";
 import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
@@ -19,6 +16,7 @@ const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 
 function getDataExportExcel(dataSet) {
+    const data = dataSet.filter(x => x);
     return [
         {
             columns: [
@@ -93,7 +91,7 @@ function getDataExportExcel(dataSet) {
                 },
             ],
 
-            data: dataSet.map(row => {
+            data: data.map(row => {
                 return [
                     {
                         value: row.codigo,
@@ -114,16 +112,17 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.StockDisponibleConComprobante,
+                        value: row.sdcc,
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
                     },
                     {
-                        value: row && row.precioUnidadDolar ? row.precioUnidadDolar.toLocaleString("en", {
+
+                      value: row.precioUnidadDolar? row.precioUnidadDolar.toLocaleString("en", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
-                        }) : "",
+                        }) : 0,
                         style: {
                             fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                         }
@@ -249,7 +248,8 @@ class ProductosUI extends React.Component {
         if (willGenerate)
             this.fetchAllProds();
     }
-    async printProduct(product){
+
+    async printProduct(product) {
         await ticketProductoPDF(product)
         return
     }
@@ -266,10 +266,8 @@ class ProductosUI extends React.Component {
         if (prods) {
             const dataExport = getDataExportExcel(prods.productos);
             this.setState({dataProds: dataExport})
-            console.log("prods getDataExportExcel ")
         } else
             notificarError("No se ha podido extraer todos los productos.")
-            console.log("error getDataExportExcel ")
         this.setState({isLoading: false})
     }
 
@@ -287,7 +285,7 @@ class ProductosUI extends React.Component {
                         <div className="ProcesarBotones">
                             <LinkButton to="/productos/new" className="btn-verde-mfp mr-2"
                                 // title="Añadir Nuevo Producto"
-                                >
+                            >
                                 {/* <i className="fas fa-plus" /> */}
                                 <span className="text-22px-20pxresp">Crear Producto</span>
                             </LinkButton>
@@ -305,7 +303,9 @@ class ProductosUI extends React.Component {
                                 <ExcelFile
                                     element={
                                         <button disabled={this.state.isLoading}
+
                                             className="btn btn-naranja-mfp ml-2">Descargar</button>
+
                                     }
                                     filename="ReporteProductos"
                                 >
@@ -351,7 +351,7 @@ class ProductosUI extends React.Component {
                                                             to={`/productos/edit/${f.value}`}
                                                             className="btn-naranja-mfp"
                                                             onClick={props.handleOnClickProducto(f.original.id)}
-                                                            style={{ fontSize: "16px" }}
+                                                            style={{fontSize: "16px"}}
                                                         >
                                                             {<a className="">Editar</a>}
                                                         </LinkButton>
@@ -361,7 +361,7 @@ class ProductosUI extends React.Component {
                                                             type="button"
                                                             className="btn-anular ml-1"
                                                             onClick={props.handleOnDeleteProducto(f.original.id)}
-                                                            style={{ fontSize: "16px" }}
+                                                            style={{fontSize: "16px"}}
                                                         >
                                                             {<a className="">Borrar</a>}
                                                         </button>
@@ -372,7 +372,7 @@ class ProductosUI extends React.Component {
                                                             type="button"
                                                             className="btn-verde-mfp ml-1"
                                                             onClick={() => this.printProduct(f.original)}
-                                                            style={{ fontSize: "16px" }}
+                                                            style={{fontSize: "16px"}}
                                                         >
                                                             {<a className="">Imprimir</a>}
                                                         </button>
@@ -388,7 +388,7 @@ class ProductosUI extends React.Component {
                                             width: 90,
                                             accessor: d => d.codigo,
                                             filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["codigo"] }),
+                                                matchSorter(rows, filter.value, {keys: ["codigo"]}),
                                             filterAll: true
                                         },
                                         {
@@ -397,7 +397,7 @@ class ProductosUI extends React.Component {
                                             width: 110,
                                             accessor: d => d.CodigoBarra,
                                             filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["CodigoBarra"] }),
+                                                matchSorter(rows, filter.value, {keys: ["CodigoBarra"]}),
                                             filterAll: true
                                         },
                                         {
@@ -406,7 +406,7 @@ class ProductosUI extends React.Component {
                                             width: 350,
                                             accessor: d => d.nombre,
                                             filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["nombre"] }),
+                                                matchSorter(rows, filter.value, {keys: ["nombre"]}),
                                             filterAll: true
                                         },
                                         {
