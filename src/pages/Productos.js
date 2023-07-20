@@ -404,7 +404,6 @@ class Productos extends React.Component {
         }
         this.setState({data: [], filterParams: params});
         let prods = await this.prodService.filtrarProds(params)
-        console.log({prods})
         if (prods) {
             this.setState({data: prods.productos})
             this.setTableState({pages: prods.pages})
