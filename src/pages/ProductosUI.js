@@ -120,12 +120,12 @@ function getDataExportExcel(dataSet) {
                         }
                     },
                     {
-                        value: row.precioUnidadDolar.toLocaleString("en", {
+                        value: row && row.precioUnidadDolar ? row.precioUnidadDolar.toLocaleString("en", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
-                        }),
+                        }) : "",
                         style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                         }
                     },
                     {
@@ -298,14 +298,14 @@ class ProductosUI extends React.Component {
                                 disabled={this.state.isLoading}
                                 onClick={this.generarReporte}
                             >
-                                <a className="">Descargar Excel</a>
+                                <a className="">Excel</a>
                             </button>
 
                             {this.state.dataProds.length ? (
                                 <ExcelFile
                                     element={
                                         <button disabled={this.state.isLoading}
-                                            className="btn btn-outline-success">Descargar</button>
+                                            className="btn btn-naranja-mfp ml-2">Descargar</button>
                                     }
                                     filename="ReporteProductos"
                                 >
