@@ -66,7 +66,6 @@ class MovimientoAlmacenForm extends React.Component {
         let precioUnidadDolarIgv = this.props.form.precioIgvDolar;
 
         let tipoDoc = this.props.form.tipoDoc;
-
         let infoSerie = tipoDoc && tipoDoc.datosSerie ? tipoDoc.datosSerie.split(",") : null;
 
         let dataSerie = {
@@ -454,6 +453,7 @@ class MovimientoAlmacenForm extends React.Component {
                                             <div className="d-flex justify-content-around p-2 contenido-card">
                                                 <p> {`Base: ${decimalAdjust('floor', base, -1)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
+                                                <p> {`Total Flete: ${flete}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
                                                 <p> {`IGV: ${decimalAdjust('floor', igv, -2)}`} </p>
                                                 <p> {`Total: ${decimalAdjust('floor', total, -2)}`} </p>
