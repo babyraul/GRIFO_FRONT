@@ -4,7 +4,22 @@ import printA4 from "../../helpers/A4";
 import downprintA4 from "../../helpers/DA4";
 import "./styles/Pagos.css";
 import {
-    FACTURA, YAPE, FPAY, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, TUNKI,RAPPI,PLIN, decimalAdjust
+    FACTURA,
+    YAPE,
+    FPAY,
+    BOLETA,
+    VALE,
+    round,
+    EFECTIVO,
+    MASTER,
+    VISA,
+    AMERICAN,
+    OTROS,
+    PAGO_CREDITO,
+    TUNKI,
+    RAPPI,
+    PLIN,
+    decimalAdjust
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -62,6 +77,8 @@ function getDetallesPago(
     });
 }
 
+
+
 const PagosUI = props => {
 
     const [showNuevaPreventa, setShowNuevaPreventa] = useState(false);
@@ -86,18 +103,19 @@ const PagosUI = props => {
                                     tabIndex="0"
                                 />
                             )}
-                            {/* {props.isLoading ? null :
-                                props.hasPayed ? null : <button                                                                      
-                                    type="button"
-                                    className="boton__verdeClaro ml-1"
-                                    title="Editar Preventa"
-                                    onClick={() => 
-                                        props.setRedirect("/preVentas/edit/" + props.IdPreventa)                                       
-                                    }
-                                >
-                                    <i className="fa fa-edit"/>
-                                </button>
-                            } */}
+                            {props.isLoading ? null :
+                                props.hasPayed ? null :
+                                    props.permisosEditar ? <button
+                                        type="button"
+                                        className="boton__verdeClaro ml-1"
+                                        title="Editar Preventa"
+                                        onClick={() =>
+                                            props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+                                        }
+                                    >
+                                        <i className="fa fa-edit"/>
+                                    </button> : null
+                            }
                         </div>
                         <div className="preventa__cliente">
                             <input

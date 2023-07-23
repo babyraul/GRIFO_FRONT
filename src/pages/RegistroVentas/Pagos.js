@@ -87,6 +87,7 @@ class Pagos extends Component {
             IdCaja: "",
             docSunat: "",
             ifActiveFpay: false,
+            permisosEditar: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -120,6 +121,7 @@ class Pagos extends Component {
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
+        this.verificarEditarVenta = this.verificarEditarVenta.bind(this);
     }
 
     async fetchCuentasBancarias() {
@@ -178,6 +180,16 @@ class Pagos extends Component {
         }
     };
 
+    async verificarEditarVenta() {
+        try {
+            const responseVal =await fetch(`/api/ventas/editarVenta/validar`);
+            const data = await responseVal.json();
+            this.setState({permisosEditar: true})
+        } catch (e) {
+            this.setState({permisosEditar: false})
+        }
+    }
+
     async validarUsuarioCaja(){
         try {
             const responseValidar = await fetch(`/api/cajas/user/validar`);
@@ -207,6 +219,7 @@ class Pagos extends Component {
 
     async componentDidMount() {
         await this.verificarTurno();
+        await this.verificarEditarVenta();
         await this.consultarConfiguracioImprimeA4();
         await this.fetchCuentasBancarias();
         if (this.state.IdTurno !== null) {
