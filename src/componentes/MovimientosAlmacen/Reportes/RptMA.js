@@ -289,7 +289,6 @@ function RptMA(props) {
     );
 
     const urlImage = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabma.RucEmpresa}/Img/logo_${props.cabma.RucEmpresa}.${props.extImg}`;
-
     return (
         <Document>
             <Page style={Estilos.page}>
@@ -322,10 +321,12 @@ function RptMA(props) {
                                 <Text style={Estilos.cell_etiqueta}>Nro Documento:</Text>
                                 <Text style={Estilos.cell}>{props.cabma.NroDocumentoSunat}</Text>
                             </View>
-                            <View style={Estilos.body_oc_info_c3}>
-                                <Text style={Estilos.cell_etiqueta}>Nro Orden Compra:</Text>
-                                <Text style={Estilos.cell}>{props.cabma.NroOrdenCompra}</Text>
-                            </View>
+                            {props.cabma.NroOrdenCompra?(
+                                <View style={Estilos.body_oc_info_c3}>
+                                    <Text style={Estilos.cell_etiqueta}>Nro Orden Compra:</Text>
+                                    <Text style={Estilos.cell}>{props.cabma.NroOrdenCompra}</Text>
+                                </View>) : null
+                            }
                         </View>
                     </View>
                     <View style={{marginTop: 5}}><Text>Detalle Movimiento</Text></View>
