@@ -724,6 +724,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 vTotal: totalesMA.total,
                 SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
                 IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
+                Flete: decimalAdjust('floor', totalesMA.fletes, -2),
                 Total: decimalAdjust('floor', totalesMA.total, -2),
             }
         })
