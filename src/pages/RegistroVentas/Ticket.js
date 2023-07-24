@@ -244,7 +244,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     let vuelto;
     if (Venta.Vuelto > 0) {
         if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
+            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
         else
             vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
     }
