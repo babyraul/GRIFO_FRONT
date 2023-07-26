@@ -217,7 +217,7 @@
 
 .preventa__container .totals__container {
     display: flex;
-    margin-top: 10px;
+    margin-top: 3rem;
     background-color: #b2c3c0;
     justify-content: space-between;
     align-items: stretch;
