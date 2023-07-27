@@ -95,44 +95,46 @@ const PagosUI = props => {
             <div className="pagos__container" tabIndex="-1">
                 <div className="row pagos">
                     <div className="preventa__container_data col-12 col-sm-6">
-                        <div className="mb-3 d-flex justify-content-between align-items-center">
-                            {showNuevaPreventa && (
-                                <BotonNuevaPreventa
-                                    to="/gestionpreventas"
-                                    title="Lista de Preventas Pendientes"
+                        <div className="row ">
+                            <div className="col-12 col-sm-6 mt-3">
+                                {showNuevaPreventa && (
+                                    <BotonNuevaPreventa
+                                        to="/gestionpreventas"
+                                        title="Lista de Preventas Pendientes"
+                                        tabIndex="0"
+                                    />
+                                )}
+                                {props.isLoading ? null :
+                                    props.hasPayed ? null :
+                                        props.permisosEditar ? <button
+                                            type="button"
+                                            className="boton__naranja ml-1"
+                                            title="Editar Preventa"
+                                            onClick={() =>
+                                                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+                                            }
+                                        >
+                                            <i className="fa fa-edit" />
+                                        </button> : null
+                                }
+                            </div>
+                            <div className="col-12 col-sm-6 d-flex justify-content-end preventa__cliente mt-3">
+                                <input
+                                    type="image"
+                                    src={Cliente}
+                                    data-toggle="tooltip"
+                                    title="Datos del Cliente"
+                                    width="40px"
+                                    height="50px"
                                     tabIndex="0"
                                 />
-                            )}
-                            {props.isLoading ? null :
-                                props.hasPayed ? null :
-                                    props.permisosEditar ? <button
-                                        type="button"
-                                        className="boton__verdeClaro ml-1"
-                                        title="Editar Preventa"
-                                        onClick={() =>
-                                            props.setRedirect("/preVentas/edit/" + props.IdPreventa)
-                                        }
-                                    >
-                                        <i className="fa fa-edit"/>
-                                    </button> : null
-                            }
-                        </div>
-                        <div className="preventa__cliente">
-                            <input
-                                type="image"
-                                src={Cliente}
-                                data-toggle="tooltip"
-                                title="Datos del Cliente"
-                                width="40px"
-                                height="50px"
-                                tabIndex="0"
-                            />
-                            <div className="preventa__cliente--contenido">
-                                <p>{props.preventa.Alias}</p>
-                                <p>
-                                    <strong>{props.preventa.NroTipoDocumento}</strong>
-                                </p>
-                                <p>{props.preventa.RazonSocial}</p>
+                                <div className="preventa__cliente--contenido">
+                                    <p>{props.preventa.Alias}</p>
+                                    <p>
+                                        <strong>{props.preventa.NroTipoDocumento}</strong>
+                                    </p>
+                                    <p>{props.preventa.RazonSocial}</p>
+                                </div>
                             </div>
                         </div>
                         <div className="preventa__carrito">
