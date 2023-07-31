@@ -42,6 +42,7 @@ export default class PreInvoiceForm extends React.Component {
     onChangeSubForm(data) {
         const totales = calcularTotales(data.detalles)
 
+        console.log({data})
         this.setState((state, props) => {
             return {
                 payload: {
