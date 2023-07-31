@@ -99,9 +99,12 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     );
 
     ComprobanteSection.write(Venta.TipoComprobante.toUpperCase());
-
+    let guion = " - "
+    if (Venta.Serie == "" && Venta.NumeroComprobante == "") {
+        guion = ""
+    }
     ComprobanteSection2.write(
-        Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
+        Venta.Serie.toUpperCase() + guion + Venta.NumeroComprobante
     );
 
     doc.setDrawColor(0, 0, 0);
@@ -121,10 +124,12 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
         pageWidth - 6
     );
 
-    clienteSection.write(`${Venta.NombreCaja}`);
-
-    clienteSection.write(`${Venta.NombreEmpleado} ${Venta.ApellidoEmpleado}`);
-
+    if (Venta.NombreCaja) {
+        clienteSection.write(`${Venta.NombreCaja}`);
+    }
+    if (Venta.NombreEmpleado) {
+        clienteSection.write(`${Venta.NombreEmpleado} ${Venta.ApellidoEmpleado}`);
+    }
     clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY HH:mm")}`);
 
     clienteSection.write(" ", newLineStyle);
@@ -404,9 +409,11 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
-        FirmaSection4.write(
-            `ENCUENTRAME EN SUNAT CON EL MONTO: ${String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2))}`
-        )
+        if( Venta.IdModalidadPago !== "ES UNA PREVENTA"){
+            FirmaSection4.write(
+                `ENCUENTRAME EN SUNAT CON EL MONTO: ${String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2))}`
+            )
+        }
 
     }
 
