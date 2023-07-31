@@ -84,8 +84,6 @@ export default class PreInvoiceForm extends React.Component {
                 if (this.props.imprimirPreventa) {
                     //this.props.showModalImprPreventa();
                     this.showModalImprimirPreventa();
-                    console.log({"state": this.state})
-                    this.onPrintPreventaPdf();
 
                 }
             },
@@ -149,7 +147,7 @@ export default class PreInvoiceForm extends React.Component {
                 ],
             })
             if (isOK) {
-                console.log("OK")
+                await this.onPrintPreventaPdf();
             }
         } catch (e) {
             notificarError("No se puede imprimir")
