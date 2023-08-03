@@ -18,11 +18,28 @@ export default class PreInvoiceScreen extends React.Component {
             accessCode: "",
             aperturarCaja: false,
             puedeVender: false,
-            modalApertura: false
+            modalApertura: false,
+            imrprimirPreventa: false,
+            showModalImprimirPrev: false,
+            Ruc: "",
+            Empresa: "",
+            Direccion: "",
+            DireccionSucursal: "",
+            Telefono: "",
+            Sucursal: "",
+            TelefonoDos: "",
+            TelefonoTres: "",
         }
         this.initialRoute = props.history.location
         this.getAperturarCaja = this.getAperturarCaja.bind(this)
         this.getTurno = this.getTurno.bind(this)
+        this.verificarImprimirPreventa = this.verificarImprimirPreventa.bind(this)
+        this.showModal = this.showModal.bind(this)
+        this.onKeyUpModaImprimirPreventa = this.onKeyUpModaImprimirPreventa.bind(this)
+        this.getRUC = this.getRUC.bind(this)
+        this.getEmpresa = this.getEmpresa.bind(this)
+        this.getInfoSucursal = this.getInfoSucursal.bind(this)
+
     }
 
     async componentDidMount() {
@@ -36,7 +53,52 @@ export default class PreInvoiceScreen extends React.Component {
             accessCode: accessCode
         })
         await this.getAperturarCaja();
+        await this.verificarImprimirPreventa();
+        //await this.getRUC();
+        await this.getEmpresa();
+        await this.getInfoSucursal();
         this.fetchConfiguration();
+    }
+
+    async getRUC() {
+        try {
+            const response = await fetch(`/api/ventas/ruc`);
+            const Ruc = await response.json();
+            this.setState({Ruc: Ruc.respuesta[0].Ruc});
+        } catch (error) {
+            this.setState({error});
+        }
+    }
+
+    async getInfoSucursal() {
+        try {
+            const response = await fetch(`/api/guiaRemision/InfoEmpresa`);
+            const data = await response.json();
+            this.setState({
+                Ruc: data[0].Ruc,
+                Empresa: data[0].RazonSocial,
+                DireccionSucursal: data[0].Direccion,
+                Telefono: data[0].Telefono,
+                Sucursal: data[0].Nombre,
+
+            })
+        } catch (error) {
+            this.setState({error});
+        }
+    }
+
+    async getEmpresa() {
+        try {
+            const response = await fetch(`/api/empresas/getEmpresaByUser`);
+            const data = await response.json();
+            this.setState({
+                Direccion: data[0].Direccion,
+                TelefonoDos: data[0].TelefonoDos,
+                TelefonoTres: data[0].TelefonoTres
+            });
+        } catch (error) {
+            this.setState({error});
+        }
     }
 
     async getAperturarCaja() {
@@ -61,15 +123,39 @@ export default class PreInvoiceScreen extends React.Component {
         }
         const turno = turnoInfo.Turno[0][0]
         const fechaInicio = moment(turno.FechaInicio).add(-5, 'hours').format("YYYY-MM-DD")
-        const now =  moment().format("YYYY-MM-DD")
+        const now = moment().format("YYYY-MM-DD")
         this.setState({modalApertura: fechaInicio == now ? false : true})
         this.setState({puedeVender: fechaInicio == now ? true : false})
     }
 
     async getTurno() {
-        const response = await fetch(`/api/cajas/verificar/Turno`);
-        return await response.json();
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            const dataTurno = await response.json();
+            return  dataTurno
+        } catch (e) {
+            return { Turno: null}
+        }
 
+    }
+
+    verificarImprimirPreventa = async () => {
+        try {
+            const responseVal = await fetch(`/api/ventas/imprimirPreVenta/validar`);
+            const data = await responseVal.json();
+            this.setState({imrprimirPreventa: true})
+        } catch (e) {
+            this.setState({imrprimirPreventa: false})
+        }
+    }
+
+    onKeyUpModaImprimirPreventa(e) {
+        if (e.key === "Escape" || e.key === "Enter")
+            this.setState({showModalImprimirPrev: false});
+    }
+
+    showModal() {
+        this.setState({showModalImprimirPrev: true});
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
@@ -105,7 +191,17 @@ export default class PreInvoiceScreen extends React.Component {
                                 accessCode={this.state.accessCode}
                                 preventaId={this.state.preventaId}
                                 puedeVender={this.state.puedeVender}
+                                imprimirPreventa={this.state.imrprimirPreventa}
+                                showModalImprPreventa={this.showModal}
                                 showSwitchStock={true}
+                                Ruc={this.state.Ruc}
+                                Empresa={this.state.Empresa}
+                                Telefono={this.state.Telefono}
+                                TelefonoDos={this.state.TelefonoDos}
+                                TelefonoTres={this.state.TelefonoTres}
+                                Sucursal={this.state.Sucursal}
+                                Direccion={this.state.Direccion}
+                                DireccionSucursal={this.state.DireccionSucursal}
                                 conf={this.state.conf} onSuccessAdd={(v) => {
                     notificarMsg("Se ha realizado con éxito")
                     this.props.history.push(`/pagos/${v.IdPreventa}`)
@@ -123,7 +219,8 @@ export default class PreInvoiceScreen extends React.Component {
                         <div className="alert alert-warning mt-3" role="alert">
                             <h4 className="alert-heading">Aviso!</h4>
                             <p>
-                                Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido completada.
+                                Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido
+                                completada.
                             </p>
                         </div>
 
@@ -139,7 +236,23 @@ export default class PreInvoiceScreen extends React.Component {
                         </div>
                     </div>
                 </Modal>
+
+                <Modal
+                    isOpen={this.state.showModalImprimirPrev}
+                    onClose={() => this.setState({showModalImprimirPrev: false})}
+                    title={"Imprimir Preventa"}
+                    handleKeyUp={this.onKeyUpModaImprimirPreventa}
+                >
+                    <div className="alert alert-warning mt-3" role="alert">
+                        <h4 className="alert-heading">Aviso!</h4>
+                        <p>
+                            Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido
+                            completada.
+                        </p>
+                    </div>
+                </Modal>
             </div>
         );
     }
 }
+
