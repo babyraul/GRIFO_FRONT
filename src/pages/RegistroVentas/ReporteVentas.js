@@ -63,6 +63,7 @@ class ReporteVentas extends Component {
         this.ValidarRol = this.ValidarRol.bind(this);
         this.DatosUser = this.DatosUser.bind(this);
         this.onSearchVentas = this.onSearchVentas.bind(this);
+        this.extracNombreTipoPagos = this.extracNombreTipoPagos.bind(this);
     }
 
     componentDidMount() {
@@ -108,7 +109,7 @@ class ReporteVentas extends Component {
         } catch (error) {
             this.setState({loading: false, error: error});
         }
-    };
+    }
 
     listSucursales(sucursales) {
         return sucursales.map(sucursal => {
@@ -126,8 +127,7 @@ class ReporteVentas extends Component {
             this.setState({
                 ReporteVentasSucursal: datos.map(d => {
                     return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
-                }),
-                isLoading: false,
+                }), isLoading: false,
             });
 
             await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
@@ -142,11 +142,21 @@ class ReporteVentas extends Component {
         const tipos = []
         for (let i = 0; i < tipoPagos.length; i += 2) {
             tipos.push({
-                tipo: tipoPagos[i],
-                monto: tipoPagos[i + 1]
+                tipo: tipoPagos[i], monto: tipoPagos[i + 1]
             })
         }
         return tipos
+    }
+
+    extracNombreTipoPagos(tipoPagos) {
+        tipoPagos = tipoPagos && tipoPagos.length ? tipoPagos.split(",") : ""
+        let tipos = ""
+        for (let i = 0; i < tipoPagos.length; i += 2) {
+            let union = i + 2 < tipoPagos.length? "," : ""
+            tipos = tipos + tipoPagos[i] + union;
+
+        }
+        return tipos;
     }
 
     handleSelectSucursal(e) {
@@ -330,10 +340,7 @@ class ReporteVentas extends Component {
             , 130, 20)
 
         doc.autoTable({
-            startY: 30,
-            body: Reporte,
-            theme: "plain",
-            styles: {lineWidth: 0.5},
+            startY: 30, body: Reporte, theme: "plain", styles: {lineWidth: 0.5},
 
             head: [[{
                 content: "FECHA DE EMISIÓN", colSpan: 1, styles: {halign: "center", valign: "middle", cellWidth: 32}
@@ -350,7 +357,6 @@ class ReporteVentas extends Component {
             }, {
                 content: "RAZÓN SOCIAL", colSpan: 1, styles: {halign: "center", valign: "middle"}
             },
-
                 {
                     content: "MODALIDAD DE PAGO", colSpan: 1, styles: {halign: "center", valign: "middle"}
                 },
@@ -457,36 +463,26 @@ class ReporteVentas extends Component {
                 }, NumeroComprobanteModificado: {
                     cellWidth: 30, halign: "right"
                 }
-            },
-            columns: [{header: "EMISIÓN", dataKey: "FechaEmision"}, {
-                header: "TIPO COMPROB.",
-                dataKey: "TipoComprobante"
+            }, columns: [{header: "EMISIÓN", dataKey: "FechaEmision"}, {
+                header: "TIPO COMPROB.", dataKey: "TipoComprobante"
             }, {header: "SERIE", dataKey: "Serie"}, {
-                header: "NÚMERO",
-                dataKey: "NumeroComprobante"
+                header: "NÚMERO", dataKey: "NumeroComprobante"
             }, {header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente"}, {
                 header: "NRO. DOCUMENTO", dataKey: "NroTipoDocumentoCliente"
             }, {header: "RAZÓN SOCIAL", dataKey: "RazonSocial"}, {
-                header: "MODALIDAD DE PAGO",
-                dataKey: "IdModalidadPago"
+                header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago"
             }, {header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito"}, {
-                header: "FECHA DE PAGO DEL CREDITO",
-                dataKey: "FechaPago"
+                header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago"
             }, {header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE"}, {
-                header: "EXPORTACIÓN",
-                dataKey: "Exportacion"
+                header: "EXPORTACIÓN", dataKey: "Exportacion"
             }, {header: "GRAVADAS", dataKey: "Gravadas"}, {
-                header: "EXONERADAS",
-                dataKey: "Exoneradas"
+                header: "EXONERADAS", dataKey: "Exoneradas"
             }, {header: "INAFECTAS", dataKey: "Inafectas"}, {header: "ISC", dataKey: "ISC"}, {
-                header: "IGV",
-                dataKey: "IGV"
+                header: "IGV", dataKey: "IGV"
             }, {header: "ICBPER", dataKey: "ICBPER"}, {header: "TOTAL", dataKey: "Total"}, {
-                header: "MONEDA",
-                dataKey: "Abreviatura"
+                header: "MONEDA", dataKey: "Abreviatura"
             }, {header: "REDONDEO", dataKey: "Redondeo"}, {
-                header: "TOTAL REDONDEO",
-                dataKey: "TotalRedondeo"
+                header: "TOTAL REDONDEO", dataKey: "TotalRedondeo"
             }, {header: "TIPO CAMBIO", dataKey: "TipoCambio"}, {
                 header: "FECHA COMPROBANTE MODIFICADO", dataKey: "FechaComprobanteModificado"
             }, {
@@ -539,6 +535,8 @@ class ReporteVentas extends Component {
                 title: "Estado", width: {wpx: 300}
             }, {
                 title: "Modalidad", width: {wpx: 300}
+            }, {
+                title: "Tipo de pago", width: {wpx: 300}
             }, {
                 title: "Días crédito", width: {wpx: 300}
             }, {
@@ -596,6 +594,10 @@ class ReporteVentas extends Component {
                     }
                 }, {
                     value: row.EstadoCE || "", style: {
+                        fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                    }
+                }, {
+                    value: this.extracNombreTipoPagos(row.tipoPagos) || "", style: {
                         fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                     }
                 }, {
@@ -1108,16 +1110,13 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "Tipos de pago", id: "tipoPagos",
-                                    width: 300,
-                                    accessor: d => {
+                                    Header: "Tipos de pago", id: "tipoPagos", width: 300, accessor: d => {
                                         return d._tipoPagos.map(t => {
                                             return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
                                         });
                                     }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["tipoPagos"]
-                                    }), filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
+                                    }), filterAll: true, getProps: (state, rowInfo, column) => {
 
                                         return {
                                             style: {
@@ -1215,16 +1214,11 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "Redondeo",
-                                    id: "Redondeo",
-                                    accessor: d => d.Redondeo.toLocaleString("en", {
+                                    Header: "Redondeo", id: "Redondeo", accessor: d => d.Redondeo.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
-                                    }),
-                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                    }), filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["Redondeo"]
-                                    }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
+                                    }), filterAll: true, getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
                                                 textAlign: "right",
@@ -1253,16 +1247,11 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "Gravadas",
-                                    id: "Gravadas",
-                                    accessor: d => d.Gravadas.toLocaleString("en", {
+                                    Header: "Gravadas", id: "Gravadas", accessor: d => d.Gravadas.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
-                                    }),
-                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                    }), filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["Gravadas"]
-                                    }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
+                                    }), filterAll: true, getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
                                                 textAlign: "right",
@@ -1320,16 +1309,11 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "ICBPER",
-                                    id: "ICBPER",
-                                    accessor: d => d.ICBPER.toLocaleString("en", {
+                                    Header: "ICBPER", id: "ICBPER", accessor: d => d.ICBPER.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
-                                    }),
-                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                    }), filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["ICBPER"]
-                                    }),
-                                    filterAll: true,
-                                    getProps: (state, rowInfo, column) => {
+                                    }), filterAll: true, getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
                                                 textAlign: "right",
