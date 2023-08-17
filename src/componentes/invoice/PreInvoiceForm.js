@@ -7,7 +7,7 @@ import _ from "lodash";
 import $ from 'jquery';
 import {getPayloadFromPreVenta} from "../../helpers/utils";
 import swal from "sweetalert";
-import printTicket from "../../pages/RegistroVentas/Ticket";
+import printTicket, {printTicketPreventa} from "../../pages/RegistroVentas/Ticket";
 import {numeroALetras} from "../Caja/printDataCaja";
 
 let _isMounted = false;
@@ -131,7 +131,7 @@ export default class PreInvoiceForm extends React.Component {
             return {...x, Importe: x.PrecioVenta * x.Cantidad}
         })
         venta.Letras = await numeroALetras(decimalAdjust('floor', venta.Total, -2))
-        await printTicket(detalleImporte, venta)
+        await printTicketPreventa(detalleImporte, venta)
         //await printA4(detalles, venta);
     }
 
