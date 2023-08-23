@@ -147,7 +147,8 @@ export default class CreditForm extends React.Component {
                         }>
                             <option value="">Seleccionar</option>
                             {this.state.tiposPagos.map(t =>
-                                <option value={t.IdTipoPago} key={`pago_${t.IdTipoPago}`}>{t.Nombre}</option>)}
+                                <option value={t.IdTipoPago}
+                                        key={`pago_${t.IdTipoPago}`}>{t.Nombre == "Efectivo" ? "Contado" : t.Nombre}</option>)}
                         </select>
                     </div>
                     {this.state.showCredit ? (
