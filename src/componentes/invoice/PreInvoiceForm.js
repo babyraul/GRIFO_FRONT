@@ -6,8 +6,9 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
 import $ from 'jquery';
 import {getPayloadFromPreVenta} from "../../helpers/utils";
-import Modal from "../Modal";
-import {CuotasCreditoModal} from "../Preventas/CuotasCreditoModal";
+import swal from "sweetalert";
+import printTicket, {printTicketPreventa} from "../../pages/RegistroVentas/Ticket";
+import {numeroALetras} from "../Caja/printDataCaja";
 
 let _isMounted = false;
 
@@ -63,7 +64,7 @@ export default class PreInvoiceForm extends React.Component {
         })
     }
 
-    onAddPreInvoice() {
+    async onAddPreInvoice() {
 
         let tmpPayload = this.props.getNormalizedPayload ? this.props.getNormalizedPayload(this.state.payload) :
             this.getNormalizedPayload(this.state.payload);
@@ -78,14 +79,79 @@ export default class PreInvoiceForm extends React.Component {
                 body: JSON.stringify(tmpPayload)
             },
             before: () => this.setState({isLoading: true}),
-            then: (v) => this.props.onSuccessAdd(v),
+            then: (v) => {
+                this.props.onSuccessAdd(v)
+                if (this.props.imprimirPreventa) {
+                    //this.props.showModalImprPreventa();
+                    this.showModalImprimirPreventa();
+
+                }
+            },
             formErrors: (d) => this.showErrors(d),
             error: () => notificarError("No se pudo agregar la venta"),
             finally: () => {
+
                 if (this.isMounted)
                     this.setState({isLoading: false})
             }
         })
+
+    }
+
+    async onPrintPreventaPdf() {
+        const venta = {};
+        const detalles = this.state.payload.detalles;
+        venta.retencion = 0
+        venta.Ruc = this.props.Ruc
+        venta.Empresa = this.props.Empresa
+        venta.Sucursal = this.props.Sucursal
+        venta.Direccion = this.props.Direccion
+        venta.Telefono = this.props.Telefono
+        venta.TelefonoDos = this.props.TelefonoDos
+        venta.TelefonoTres = this.props.TelefonoTres
+        venta.DireccionSucursal = this.props.DireccionSucursal
+        venta.TipoComprobante = "Preventa"
+        venta.Serie = ""
+        venta.NumeroComprobante = ""
+        venta.Gravadas = this.state.totales.Gravado
+        venta.Exoneradas = this.state.totales.exonerados + ""
+        venta.Inafectas = this.state.totales.Inafecto + ""
+        venta.Gratuitas = this.state.totales.Gratuitas + ""
+        venta.IGV = this.state.totales.IGVPreventa
+        venta.ICBPER = this.state.totales.ICBPERPreventa + ""
+        venta.Total = this.state.totales.totalMonto + ""
+        venta.ISC = "0"
+        venta.IVAP = "0"
+        venta.NroTipoDocumento = this.state.payload._client.NroTipoDocumento
+        venta.RazonSocial = this.state.payload._client.RazonSocial
+        venta.Simbolo = "S/"
+        venta.IdModalidadPago = "ES UNA PREVENTA"
+        const detalleImporte = detalles.map(x => {
+            return {...x, Importe: x.PrecioVenta * x.Cantidad}
+        })
+        venta.Letras = await numeroALetras(decimalAdjust('floor', venta.Total, -2))
+        await printTicketPreventa(detalleImporte, venta)
+        //await printA4(detalles, venta);
+    }
+
+
+    async showModalImprimirPreventa() {
+        try {
+            let isOK = await swal({
+                title: 'Aviso ',
+                text: `¿Desea imprimir la Preventa?:`,
+                icon: 'info',
+                buttons: [
+                    'No',
+                    'Si'
+                ],
+            })
+            if (isOK) {
+                await this.onPrintPreventaPdf();
+            }
+        } catch (e) {
+            notificarError("No se puede imprimir")
+        }
     }
 
     getNormalizedPayload(payload) {
@@ -192,7 +258,7 @@ export default class PreInvoiceForm extends React.Component {
                     </div>
                     <div className="totals__container--item">
 
-                        { this.props.hideDocKeys == VALE?
+                        {this.props.hideDocKeys == VALE ?
                             <button
                                 disabled={isLoading}
                                 onClick={this.onAddPreInvoice}
