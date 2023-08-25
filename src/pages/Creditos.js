@@ -132,7 +132,7 @@ export default class Creditos extends Component {
                         <h5 className="sucursal-text-color">
                             Cliente
                         </h5>
-                        <div className="col-sm">
+                        <div className="col-sm np">
                             <AsyncSelect
                                 isClearable={true}
                                 defaultOptions={true}
