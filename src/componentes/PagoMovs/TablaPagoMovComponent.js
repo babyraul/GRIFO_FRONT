@@ -78,7 +78,7 @@ export default class TablaPagoMovComponent extends React.Component {
                                                 <div className="card-item-label">Banco/Descripción</div>
                                                 <div className="card-item-value">
                                                     {isPending ? (
-                                                        <textarea
+                                                        <textarea className="w-100"
                                                             name="observacion"
                                                             cols="30"
                                                             onChange={(e) => onChangeFields(e, p)}
