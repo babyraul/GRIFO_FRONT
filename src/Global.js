@@ -296,7 +296,7 @@ function getFlete(item){
     if(!item.Flete || item.Flete == null || isNaN(item.Flete)){
         return 0;
     }
-    return parseInt(item.Flete)
+    return parseFloat(item.Flete)
 }
 
 export function calculateCotizaciones(items) {
