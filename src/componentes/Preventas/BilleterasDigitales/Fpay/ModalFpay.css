@@ -1525,7 +1525,10 @@
         }
         .togglePreventa{
             margin-top: 0rem;
-        }    
+        }
+        #tableDetProdPreventa{
+            max-height: 40rem;
+        } 
     }
 
       
