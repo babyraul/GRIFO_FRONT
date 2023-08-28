@@ -120,15 +120,15 @@ export default class FormPagoMov extends React.Component {
             )
         return (
             <div>
-                <div className="row mt-1">
-                    <div className="col-sm-auto">
-                        Total restante: {decimalAdjust('floor', restante, -2)}
+                <div className="container mt-1 mb-1 d-flex justify-content-between">
+                    <div className="">
+                        Total restantee: {decimalAdjust('floor', restante, -2)}
                     </div>
-                    <div className="col-sm ml-2">
+                    <div className="">
                         {Number(decimalAdjust('floor', restante, -2)) > 0 ? (
                             <button
                                 onClick={this.onAddPagosHandler}
-                                className="btn btn-outline-primary">
+                                className="btn btn-verde-mfp">
                                 Agregar
                             </button>
                         ) : null}
