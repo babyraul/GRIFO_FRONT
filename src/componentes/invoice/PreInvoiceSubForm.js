@@ -250,7 +250,7 @@ export default class PreInvoiceSubForm extends React.Component {
         } else {
             console.log("agrega")
             FindPrecioPorMayor([], item)
-            item.Descuento = item.Descuento +  descuentoCliente
+            item.Descuento = item.Descuento +  (item.PrecioVenta * descuentoCliente/100)
             items.push({
                 ...item,
                 Cantidad: 1,
