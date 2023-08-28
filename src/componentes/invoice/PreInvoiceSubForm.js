@@ -264,7 +264,8 @@ export default class PreInvoiceSubForm extends React.Component {
                 checked: _.isNumber(item.checked) ? item.checked : 0,
                 oldPrecios: [item.PrecioVenta],
                 initialAfectGrat: item.IdAfectacionIgv,
-                oldCants: [1]
+                oldCants: [1],
+                NombreProducto: item.descripcion
             })
         }
         console.log({state: this.state})

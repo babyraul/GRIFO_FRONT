@@ -57,7 +57,6 @@ export const loadImagePublic = (url) =>
                 new Promise((resolve, reject) => {
                     const reader = new FileReader();
                     reader.onloadend = () => resolve(reader.result);
-                    console.log({reader})
                     reader.onerror = reject;
                     reader.readAsDataURL(blob);
                 })
