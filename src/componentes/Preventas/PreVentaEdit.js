@@ -1547,40 +1547,43 @@ class PreVentaEdit extends React.Component {
                                 AliasChange={this.AliasChange}
                             />
 
-                            <div className="PreVBuscarProducto">
+                            <div className="PreVBuscarProducto mb-3">
 
                                 <input
                                     id="InputBuscarProd"
                                     type="text"
                                     placeholder="Buscar Producto"
-                                    className="input__linea mr-2"
+                                    className=" mr-2"
+                                    style={{ width: "100%", height: "47px", boxShadow: "none", borderRadius: "15px 15px 15px 15px", paddingTop: "10px", paddingBottom: "10px", border:"none" }}
                                     onKeyUp={this.handleEnterKeyUp}
                                     disabled={this.state.searchDisabled}
                                     value={this.state.buscar}
                                     onChange={this.handleChange}
                                     autoFocus/>
 
-                                <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <label className="checkbox-togglePreventa">
-                                    <div className="togglePreventa">
-                                        <input
-                                            type="checkbox"
-                                            name="filtroTipoStock"
-                                            className="toggle-state"
-                                            onChange={this.onChangeCheckBox}
-                                            checked={this.state.checkfiltroTipoStock}
-                                        />
-                                        <div className="togglePreventa-inner">
-                                            <div className="indicator"/>
+                                <div className="row stock-box">
+                                    <label className="col-6 mr-3 mt-1 stock-box-letra">Stock con Comprobante</label>
+                                    <label className="col-6 col-sm-2 p-0 checkbox-togglePreventa">
+                                        <div className="togglePreventa">
+                                            <input
+                                                type="checkbox"
+                                                name="filtroTipoStock"
+                                                className="toggle-state"
+                                                onChange={this.onChangeCheckBox}
+                                                checked={this.state.checkfiltroTipoStock}
+                                            />
+                                            <div className="togglePreventa-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
                                         </div>
-                                        <div className="active-bg"/>
-                                    </div>
-                                </label>
+                                    </label>
+                                </div>
                             </div>
                             <div className="form-group encabezadoPV">
-                                <div className="preventa__tipo--comprobante">
+                                {/* <div className="preventa__tipo--comprobante">
                                     {this.BotonTipoLista(1, `General${this.state.loading ? " - cargando" : ""}`)}
-                                </div>
+                                </div> */}
                                 <ListaProductosPreventa
                                     load={this.state.load}
                                     productos={productos}
@@ -1670,7 +1673,7 @@ class PreVentaEdit extends React.Component {
                         </Modal>}
                     </div>
 
-                    <div className="totals__container">
+                    <div className="row totals__container ml-auto mr-auto p-0">
                         <div className="totals__container--item">
                             {parseFloat(this.state.Gravado) > 0 ?
                                 <p>
