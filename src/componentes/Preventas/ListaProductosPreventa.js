@@ -59,7 +59,7 @@ class ListaProductosPreventa extends React.Component {
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                             id={`prod-${p.IdProducto}-${p.IdPresentacion}`}
                                         >
-                                            <td style={{fontSize: "14px"}}
+                                            <td style={{}}
                                                 bgcolor={color}>
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>

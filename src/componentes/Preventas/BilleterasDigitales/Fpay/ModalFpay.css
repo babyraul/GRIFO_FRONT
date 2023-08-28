@@ -797,6 +797,7 @@
 .prodPreventaTr{
     line-height: 0.75rem;
 }
+
 /*Vender fin*/
 
 /*Almacenes */
@@ -1429,7 +1430,9 @@
         .togglePreventa{
             margin-top: 2rem;
         } 
-
+        .preventa__container{
+            font-size: 12px;
+        }
     }
 
     @media (min-width:1100px) {  
@@ -1471,6 +1474,9 @@
         }
         .togglePreventa{
             margin-top: 1rem;
+        }
+        .preventa__container{
+            font-size: 16px;
         }  
     }
 
