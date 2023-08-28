@@ -1427,6 +1427,9 @@
         .preventa__container .lista_productos{
             height: 8rem;
         }
+        #tableDetProdPreventa{
+            max-height: 22rem;
+        }
         .togglePreventa{
             margin-top: 2rem;
         } 
@@ -1456,6 +1459,9 @@
         }
         .togglePreventa{
             margin-top: 2rem;
+        }
+        #tableDetProdPreventa{
+            max-height: 24rem;
         }  
     }
 
@@ -1477,6 +1483,9 @@
         }
         .preventa__container{
             font-size: 16px;
+        }
+        #tableDetProdPreventa{
+            max-height: 30rem;
         }  
     }
 
@@ -1504,7 +1513,10 @@
         }
         .togglePreventa{
             margin-top: 0rem;
-        }    
+        }
+        #tableDetProdPreventa{
+            max-height: 40rem;
+        }     
     }
 
     @media (min-width:1900px) {  
