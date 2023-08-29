@@ -122,7 +122,7 @@ export default class FormPagoMov extends React.Component {
             <div>
                 <div className="container mt-1 mb-1 d-flex justify-content-between">
                     <div className="">
-                        Total restantee: {decimalAdjust('floor', restante, -2)}
+                        Total restante: {decimalAdjust('floor', restante, -2)}
                     </div>
                     <div className="">
                         {Number(decimalAdjust('floor', restante, -2)) > 0 ? (
