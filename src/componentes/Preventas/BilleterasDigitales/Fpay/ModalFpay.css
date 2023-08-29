@@ -674,6 +674,13 @@
     justify-content: flex-end;
 }
 
+.foot{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+}
+
 @media (max-width:340px) { 
     .dashboard {
         font-size: 14px;
@@ -1029,7 +1036,6 @@
         }
         /*Movimiento almacen fin*/
         /* .ventas-fpay-section{
-            height: auto;
         } */
         .ventas-fpay-section-vh{
             height: auto;
@@ -1335,7 +1341,6 @@
         .ancho-prueba{
             /* flex: 350 0 auto !important; */
             width: 350px !important;
-            /* max-width: 350px !important; */
         }
 
         /*seccion formalizar pagos*/
@@ -1436,6 +1441,19 @@
         .preventa__container{
             font-size: 12px;
         }
+        .preventa__tipo--comprobante--item2{
+            height: 2.5rem;
+        }
+        .preventa__tipo--comprobante--item--active2{
+            height: 2.5rem;
+        }
+        .cabecera-tabla{
+            font-size: 12px;
+            height: 2.5rem;
+        }
+        .DocProductoPreventa {
+            padding: 5px 4px 5px 12px;
+        }  
     }
 
     @media (min-width:1100px) {  
@@ -1469,6 +1487,7 @@
         .preventa__container .lista_productos{
 
             height: 12rem;
+
         }
         .togglePreventa{
             margin-top: 2rem;
@@ -1487,7 +1506,20 @@
         }
         #tableDetProdPreventa{
             max-height: 30rem;
-        }  
+        }
+        .preventa__tipo--comprobante--item2{
+            height: 60px;
+        }
+        .preventa__tipo--comprobante--item--active2{
+            height: 60px;
+        }
+        .cabecera-tabla{
+            font-size: 18px;
+            height: inherit;
+        }
+        .DocProductoPreventa {
+            padding: 10px 4px 10px 12px;
+        }   
     }
 
 
