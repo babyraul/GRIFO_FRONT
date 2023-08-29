@@ -423,6 +423,42 @@ function VerDetallesPresentacionUI(props) {
                         aria-labelledby="pills-precios-tab"
                         style={{width:"90%", margin:"auto"}}
                     >
+                        <table id="precios-to-xls" className="table table-hover mt-4 mb-5">
+                                <thead>
+                                <tr>
+                                    <th scope="col">Nombre</th>
+                                    <th scope="col">P.SinIGV</th>
+                                    {props.AfectacionProducto && (
+                                        <th scope="col">P.ConIGV</th>
+                                    )}
+                                    {props.precio.IdPrecioPlantilla !== 1 && (
+                                        <th scope="col">PCT (%)</th>
+                                    )}
+                                    <th scope="col">Mon.</th>
+                                    <th scope="col">Cant.</th>
+                                    {/* <th scope="col">Observaciones</th> */}
+                                    <th scope="col" text-align="center">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {listPrecios(
+                                    props.precios,
+                                    // props.onClick,
+                                    props.handleOnDeletePrecio,
+                                    // props.presentacion.IdPresentacion,
+                                    props.AfectacionProducto,
+
+                                    props.handleNombrePrecio,
+                                    props.handlePrecio,
+                                    props.handlePrecioIGV,
+                                    props.handleCantidad,
+                                    props.handlePorcentaje,
+                                    props.handleObservacionesPrecio,
+                                    props.actualizarPrecio2
+                                    // props.listMonedas
+                                )}
+                                </tbody>
+                            </table>
                         <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*No se olviden darle al botón
                             'Actualizar' una vez haya modificado un precio. (hacer esto por precio)</h6>
                         <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*Si la tabla no muestra la columna
@@ -439,7 +475,7 @@ function VerDetallesPresentacionUI(props) {
                             colocar en el <strong>precio con IGV</strong> como <strong>25.500001</strong>
                         </div>
 
-                        <div className="card-body" style={{padding: 0}}>
+                        <div className="card-body mb-5" style={{padding: 0}}>
                             <div align="right" className="mb-1 mr-3">
                                 <button
                                     className="boton__Rojo mr-2"
@@ -483,42 +519,7 @@ function VerDetallesPresentacionUI(props) {
                                 </ExcelFile>
                             </div>
                             {/* Cambiar aqui la vista de los precios */}
-                            <table id="precios-to-xls" className="table table-hover">
-                                <thead>
-                                <tr>
-                                    <th scope="col">NombreDelPrecio</th>
-                                    <th scope="col">P.SinIGV</th>
-                                    {props.AfectacionProducto && (
-                                        <th scope="col">P.ConIGV</th>
-                                    )}
-                                    {props.precio.IdPrecioPlantilla !== 1 && (
-                                        <th scope="col">PCT (%)</th>
-                                    )}
-                                    <th scope="col">Mon.</th>
-                                    <th scope="col">Cant.</th>
-                                    {/* <th scope="col">Observaciones</th> */}
-                                    <th scope="col" text-align="center">Acciones</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {listPrecios(
-                                    props.precios,
-                                    // props.onClick,
-                                    props.handleOnDeletePrecio,
-                                    // props.presentacion.IdPresentacion,
-                                    props.AfectacionProducto,
-
-                                    props.handleNombrePrecio,
-                                    props.handlePrecio,
-                                    props.handlePrecioIGV,
-                                    props.handleCantidad,
-                                    props.handlePorcentaje,
-                                    props.handleObservacionesPrecio,
-                                    props.actualizarPrecio2
-                                    // props.listMonedas
-                                )}
-                                </tbody>
-                            </table>
+                            
 
                             {/* <form onSubmit={props.actualizarPrecio}>
                 <div
