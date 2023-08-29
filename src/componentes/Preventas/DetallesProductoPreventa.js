@@ -49,8 +49,8 @@ export default class DetallesProductoPreventa extends React.Component {
                     <thead>
                     <tr>
 
-                        <th className="tdDetallePreventa"
-                            style={{fontSize: '18px', borderRadius: '15px 15px 0 0', backgroundColor: "#01A59C"}}>
+                        <th className="tdDetallePreventa cabecera-tabla"
+                            style={{borderRadius: '15px 15px 0 0', backgroundColor: "#01A59C"}}>
                             <div style={{color: "white"}} className='inputDet'>CANTIDAD&nbsp;</div>
                             <div style={{color: "white"}} className='inputDet'>/ PRECIO</div>
                             <div style={{color: "white"}} className='inputDet'>/ TOTAL</div>
