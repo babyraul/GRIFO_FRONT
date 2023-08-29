@@ -187,7 +187,7 @@ export default class PreInvoiceForm extends React.Component {
                         onChange={this.onChangeSubForm} conf={conf}/>
                 </div>
 
-                <div className="totals__container mt-5 botones-desk">
+                <div className="totals__container mt-5 botones-desk foot">
                     <div className="totals__container--item">
                         {parseFloat(totales.Gravado) > 0 ?
                             <p>
