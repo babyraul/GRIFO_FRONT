@@ -1190,13 +1190,7 @@
         .seccion-btn-pdf-excel{
             text-align: center;
         }
-        /*pre venta*/
-        .stock-box{
-            position: relative;
-        }
-        .stock-box-letra{
-            display: none;
-        }
+
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */
@@ -1219,16 +1213,7 @@
     .cienvh-resp{
         height: 100vh !important;
     }
-     }
-    @media (min-width:768px)  { 
-        .stock-box{
-            position: absolute;
-            top: 15%;
-            left: 72%;
-        }
-        .stock-box-letra{
-            display: block;
-        }
+
     }
     @media (min-width:900px) {
         /* tablet, landscape iPad, lo-res laptops ands desktops */
@@ -1252,11 +1237,11 @@
             margin-bottom: 20px !important;
             }
             .caja-descripcion{
-                width: 35%;
+                width: 90%;
                 position: absolute;
-                top: 82%;
-                left: 51%;
-                display: none;
+                top: 1030%;
+                left: 117%;
+                display: inherit;
             }
             .caja-ruc-movil{
                 position: absolute;
@@ -1268,12 +1253,6 @@
             }
             .seccion-btn-pdf-excel{
                 text-align: initial;
-            }
-            /*pre venta*/
-            .stock-box{
-                position: absolute;
-                top: 15%;
-                left: 74%;
             }
     }
     @media (min-width:1024px) { 
@@ -1454,23 +1433,8 @@
         .togglePreventa{
             margin-top: 2rem;
         } 
-<<<<<<< HEAD
         .preventa__container{
             font-size: 12px;
-=======
-        /*pre venta*/
-        .caja-descripcion{
-            width: 35%;
-            position: absolute;
-            top: 82%;
-            left: 51%;
-            display: inherit;
-        }
-        .stock-box{
-            position: absolute;
-            top: 13%;
-            left: 32%;
->>>>>>> 59040de5e5550b6b5691ff4934a66094bcffa81f
         }
     }
 
@@ -1503,6 +1467,7 @@
 
     @media (min-width:1360px) {  
         .preventa__container .lista_productos{
+
             height: 12rem;
         }
         .togglePreventa{
