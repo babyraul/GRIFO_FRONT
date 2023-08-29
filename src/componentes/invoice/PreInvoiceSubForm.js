@@ -142,6 +142,7 @@ export default class PreInvoiceSubForm extends React.Component {
             },
             finally: () => this.setState({isLoadingDetails: false})
         })
+
     }
 
     onSecretKeyPress(e, item) {
@@ -240,13 +241,16 @@ export default class PreInvoiceSubForm extends React.Component {
         $("#InputBuscarProd").focus();
         let items = [...this.state.payload.detalles];
         const i = items.indexOfObject(item, 'IdPresentacion')
-
+        const descuentoCliente = this.state.payload._client ? this.state.payload._client.DescuentoPersonal : 0;
         if (i !== -1) {
             items[i].Cantidad++;
             FindPrecioPorMayor([], items[i])
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
+            console.log("aqui")
         } else {
+            console.log("agrega")
             FindPrecioPorMayor([], item)
+            item.Descuento = item.Descuento +  descuentoCliente
             items.push({
                 ...item,
                 Cantidad: 1,
@@ -264,6 +268,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 NombreProducto: item.descripcion
             })
         }
+        console.log({state: this.state})
         this.updateState(items)
     }
 
@@ -316,6 +321,7 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     onChange() {
+        console.log({statebefore: this.state})
         this.props.onChange({...this.state.payload})
     }
 

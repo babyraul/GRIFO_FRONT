@@ -261,14 +261,12 @@ export async function execInContext(context) {
 
 export function getPayloadFromPreVenta(payload) {
     const copiedPayload = JSON.parse(JSON.stringify(payload))
-    console.log("getPayloadFromPreVenta lee")
     let tmpPayload = {
         ...copiedPayload,
         IdTipoDocumentoSunat: copiedPayload._docType.key,
         IdCliente: copiedPayload._client.IdCliente,
         Total: copiedPayload._totales.totalRedondeado
     }
-    console.log("getPayloadFromPreVenta paso")
     Object.keys(tmpPayload).forEach(k => {
         if (k.startsWith("_"))
             delete tmpPayload[k]

@@ -1485,7 +1485,13 @@
 
     @media (min-width:1360px) {  
         .preventa__container .lista_productos{
+<<<<<<< HEAD
             height: 16rem;
+=======
+
+            height: 12rem;
+
+>>>>>>> 2fc24a28cc31400f8f655d986d7752c5a60a509c
         }
         .togglePreventa{
             margin-top: 2rem;
