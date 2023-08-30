@@ -410,6 +410,17 @@
 .btn-anular-letra-normal:hover .eliminar-text::before{
     color: #ff253a;
 }
+
+.atras-text::before{
+    content: "Atras";
+    width: 50px;
+    color: white;
+}
+
+.btn-verde-mfp:hover .atras-text::before{
+    color: #01a59c;
+}
+
 .btn-pdf-mfp-letra-normal:hover{
     color: #ff253a;
 }
