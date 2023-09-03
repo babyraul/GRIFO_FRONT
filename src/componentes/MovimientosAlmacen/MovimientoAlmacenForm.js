@@ -11,6 +11,8 @@ import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import moment from "moment";
+import swal from "sweetalert";
+import {notificarError} from "../Almacenes/AlmacenNotify";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -49,6 +51,41 @@ class MovimientoAlmacenForm extends React.Component {
         })
     }
 
+
+    async showModalValidarComprobante() {
+        try {
+            await swal({
+                title: 'Aviso',
+                text: `En estos momentos se empezara a validar el comprobante`,
+                icon: 'info',
+                closeOnEsc: true,
+                closeOnClickOutside: false
+
+            })
+            let agregarComprobante = await swal({
+                title: 'Aviso',
+                text: `¿Desea registrar el comprobante?`,
+                icon: "success",
+                buttons: [
+                    'No',
+                    'Si'
+                ],
+            })
+            if (agregarComprobante) {
+                await this.props.handleSubmit;
+            }
+
+        } catch (e) {
+            await swal({
+                title: 'Alerta',
+                text: `Problemas para validar comprobante`,
+                icon: "warning",
+                dangerMode: true,
+            })
+            console.log("termino fallido sin Ok")
+        }
+    }
+
     render() {
         let totalExoneradas = Number(this.props.form.totalExoneradas);
         let totalInafectas = Number(this.props.form.totalInafectas);
@@ -60,7 +97,7 @@ class MovimientoAlmacenForm extends React.Component {
 
         let precioCosto = this.props.form.Precio;
         let flete = this.props.form.Flete;
-        let fletePorProducto=  this.props.form.FletePorProducto
+        let fletePorProducto = this.props.form.FletePorProducto
         let precioCostoIgv = precioCosto * 1.18;
 
         let precioUnidadDolar = this.props.form.precioUnidadDolar;
@@ -472,7 +509,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 onClick={this.props.handleCloseModalMA}>Cancelar
                         </button>
                         <button type="button" className="btn btn-info mt-3"
-                                onClick={this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Registrar Comprobante' : 'Actualizar Comprobante'}</button>
+                                onClick={this.props.accion == 'Nuevo' ? this.showModalValidarComprobante : this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Validar Comprobante' : 'Actualizar Comprobante'}</button>
                     </div>
 
                 </form>
