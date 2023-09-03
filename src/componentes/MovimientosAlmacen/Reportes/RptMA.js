@@ -11,7 +11,12 @@ import {
     PDFViewer
 
 } from "@react-pdf/renderer";
-import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../../helpers/calcularVenta.js";
+import {
+    calcularVenta,
+    calcularVentaDetalleMovPDF,
+    setPreciosYDescuento,
+    setValorUnitario
+} from "../../../helpers/calcularVenta.js";
 
 const Estilos = StyleSheet.create({
     page: {
@@ -244,11 +249,13 @@ const Estilos = StyleSheet.create({
 
 function calcularTotales(items) {
     // debugger
-
+    console.log(items)
     var lista = items.map(item => {
+
         const {
             Cantidad,
             Precio,
+            Flete
         } = item
         return ({
             PrecioVenta: parseFloat(Precio),
@@ -257,7 +264,8 @@ function calcularTotales(items) {
             Cantidad: parseFloat(Cantidad),
             Gratuito: 0,
             Descuento: 0,
-            IdAfectacionIgv: 1
+            IdAfectacionIgv: 1,
+            Flete: parseFloat(Flete),
         })
     })
 
@@ -265,11 +273,12 @@ function calcularTotales(items) {
         Items: lista
     }
 
-    return calcularVenta(detalle)
+    return calcularVentaDetalleMovPDF(detalle)
 }
 
 function RptMA(props) {
     const totalesMA = calcularTotales(props.detma);
+    console.log({totalesMA})
     const v_SubTotal = totalesMA.Gravadas.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -282,6 +291,11 @@ function RptMA(props) {
         }
     );
 
+    const v_Flete = totalesMA.Flete.toLocaleString("en", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    );
     const v_Total = totalesMA.Total.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -321,7 +335,7 @@ function RptMA(props) {
                                 <Text style={Estilos.cell_etiqueta}>Nro Documento:</Text>
                                 <Text style={Estilos.cell}>{props.cabma.NroDocumentoSunat}</Text>
                             </View>
-                            {props.cabma.NroOrdenCompra?(
+                            {props.cabma.NroOrdenCompra ? (
                                 <View style={Estilos.body_oc_info_c3}>
                                     <Text style={Estilos.cell_etiqueta}>Nro Orden Compra:</Text>
                                     <Text style={Estilos.cell}>{props.cabma.NroOrdenCompra}</Text>
@@ -398,6 +412,14 @@ function RptMA(props) {
                                 </View>
                                 <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                     <Text style={Estilos.tableCellHeader}>{v_IGV}</Text>
+                                </View>
+                            </View>
+                            <View style={Estilos.tableRow}>
+                                <View style={[Estilos.tableColHeader, {width: "88%", textAlign: "right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`Flete `}</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{v_Flete}</Text>
                                 </View>
                             </View>
                             <View style={Estilos.tableRow}>
