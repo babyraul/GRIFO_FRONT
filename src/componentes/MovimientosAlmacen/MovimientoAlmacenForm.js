@@ -27,6 +27,8 @@ class MovimientoAlmacenForm extends React.Component {
             IdOrdenCompra: null,
         }
         this.searchProducts = this.searchProducts.bind(this);
+        this.validacionComprobante = this.validacionComprobante.bind(this);
+        this.showModalValidarComprobante = this.showModalValidarComprobante.bind(this);
     }
 
     handleCloseModalLOC = (e) => {
@@ -54,6 +56,7 @@ class MovimientoAlmacenForm extends React.Component {
 
     async showModalValidarComprobante() {
         try {
+
             await swal({
                 title: 'Aviso',
                 text: `En estos momentos se empezara a validar el comprobante`,
@@ -62,6 +65,10 @@ class MovimientoAlmacenForm extends React.Component {
                 closeOnClickOutside: false
 
             })
+
+            console.log(this.props)
+            await this.validacionComprobante()
+
             let agregarComprobante = await swal({
                 title: 'Aviso',
                 text: `¿Desea registrar el comprobante?`,
@@ -74,7 +81,6 @@ class MovimientoAlmacenForm extends React.Component {
             if (agregarComprobante) {
                 await this.props.handleSubmit;
             }
-
         } catch (e) {
             await swal({
                 title: 'Alerta',
@@ -82,8 +88,55 @@ class MovimientoAlmacenForm extends React.Component {
                 icon: "warning",
                 dangerMode: true,
             })
-            console.log("termino fallido sin Ok")
+            console.log("termino fallido sin Ok", e)
         }
+    }
+
+    async validacionComprobante() {
+        console.log("validacionComprobante")
+        console.log({props: this.props})
+        const form = {...this.props.form};
+        console.log("form distruct")
+        console.log({form})
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), 20000);
+        const body =
+            {
+                consultaComprobante: {
+                    numDoc: "20607074578",
+                    tipoDoc: form.IdTipoDocumentoSunat,
+                    serie: form.serie,
+                    correlativo: form.NroDocumentoSunat,
+                    fechaEmision: form.FechaMovimiento,
+                    montoImporteVenta: form.total,
+                }
+            }
+
+        const body2 =
+            {
+                consultaComprobante: {
+                    numDoc: "20607074578",
+                    tipoDoc: "01",
+                    serie: "F001",
+                    correlativo: "580",
+                    fechaEmision: "2023-08-12",
+                    montoImporteVenta: "13978.75"
+                }
+            }
+        const opts = {
+            method: 'POST',
+            signal: controller.signal,
+            body: JSON.stringify(body2),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+
+        }
+        //const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/${form.IdProveedor}`, opts)
+        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/20607074578`, opts)
+        clearTimeout(id);
+        console.log({response})
     }
 
     render() {
@@ -156,6 +209,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         {this.props.dataListaProveedores.map(item => {
                                             return (
                                                 <option
+                                                    data-ruc={item.Ruc}
                                                     key={item.IdProveedor}
                                                     value={item.IdProveedor}
                                                     title={item.NombreComercial}

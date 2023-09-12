@@ -72,7 +72,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 tipoCambio: 0,
                 precioUnidadDolar: 0,
                 precioIgvDolar: 0,
-                tipoDoc: {}
+                tipoDoc: {},
+                rucProveedor:""
             },
             tipoDoc: '',
             prod: {},
@@ -216,6 +217,7 @@ class MovimientoAlmacenEditar extends React.Component {
         try {
             const response = await fetch(`/api/proveedores/list/`);
             const data = await response.json();
+            console.log({data})
             this.setState({
                 loading: false,
                 dataListaProveedores: data[1],
@@ -486,6 +488,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.setState({
             form: {
                 ...this.state.form,
+                rucProveedor: e.target.getAttribute("data-ruc"),
                 IdProveedor: parseInt(e.target.value),
             }
         });
