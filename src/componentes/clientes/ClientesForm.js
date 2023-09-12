@@ -95,7 +95,7 @@ class ClientesForm extends React.Component {
                                 </select>
                             </div>
                             <div className="col-12 mb-2">
-                                <label><strong>Nro Documento</strong></label>
+                                <label><strong>Nro2 Documento</strong></label>
                                 <div className="input-group mb-3">
                                     <input autoFocus onChange={this.props.onChange}
                                            className="form-control input__linea" type="text" name="NroTipoDocumento"

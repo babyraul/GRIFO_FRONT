@@ -191,6 +191,7 @@ export function getApiDniStrategies() {
             "getData": async function (dni, url) {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
+                console.log({data})
                 return {
                     "nombres": data.data.nombres.split(' '),
                     "apPaterno": data.data.apellido_paterno,

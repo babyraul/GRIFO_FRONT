@@ -303,28 +303,28 @@ class ClientesNuevo extends React.Component {
     TraerClientePorRUC_API = async (ruc) => {
         if (ruc.length === 11) {
             try {
-                const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
+                const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC2}/${ruc}`, {
                     method: "GET",
                     headers: {
                         Accept: "application/json",
-                        Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC}`
+                        Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC2}`
                     }
                 });
 
                 const cliente = await response.json();
-
+                console.log({cliente})
                 if (cliente) {
                     this.setState({
                         form: {
                             ...this.state.form,
                             IdTipoPersona: "2",
                             IdTipoDocumento: "6",
-                            NroTipoDocumento: cliente.ruc,
-                            RazonSocial: cliente.razon_social,
-                            NombreComercial: cliente.razon_social,
-                            EstadoSunat: cliente.estado === 'ACTIVO' ? 'Activo' : '',
-                            Situacion: cliente.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
-                            Direccion: cliente.direccion,
+                            NroTipoDocumento: cliente.doc_number,
+                            RazonSocial: cliente.name,
+                            NombreComercial: cliente.name,
+                            EstadoSunat: cliente.status === 'ACTIVO' ? 'Activo' : '',
+                            Situacion: cliente.condition === 'HABIDO' ? 'Habido' : '',
+                            Direccion: cliente.address,
                             Ubigeo: cliente.ubigeo
                         },
                     })
