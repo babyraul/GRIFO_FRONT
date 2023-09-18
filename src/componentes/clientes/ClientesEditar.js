@@ -142,7 +142,7 @@ class ClientesEditar extends React.Component {
                     Distrito: regcli[0][0].Ubigeo ? regcli[0][0].Ubigeo.substr(4, 2) : "",
                     IdEmpresa: regcli[0][0].Idempresa,
                     Estado: regcli[0][0].Estado,
-
+                    Zona:regcli[0][0].Zona
                 }
             });
             await this.listaUbigeos();
