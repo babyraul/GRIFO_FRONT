@@ -66,6 +66,11 @@ export const BotonCancelar2 = botonGenerator (
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
                                             );
+export const BotonCancelar3 = botonGenerator (
+                                              "btn-verde-mfp",
+                                              (<a className="atras-text"/>),
+                                              "Atras"
+                                            );
 export const BotonNuevaPreventa = botonGenerator("btn-verde-mfp",(<a className="nueva-preventa-text"/>));
 
 export const BotonCancelarLetras = botonGenerator (
