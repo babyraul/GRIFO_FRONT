@@ -120,7 +120,7 @@ const NewProductUI = (props) => {
 
     const [mostrarSelectSearchCommodity, setMostrarSelectSearchCommodity] = useState(false);
     const [mostrarSelectSearchOsce, setMostrarSelectSearchOsce] = useState(false);
-
+    //console.log("producto", props.producto)
     const handleOnClickBuscarCommodity = () => {
     props.buscarPorCommodity();
     setMostrarSelectSearchCommodity(true);
