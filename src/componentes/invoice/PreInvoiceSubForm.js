@@ -158,11 +158,7 @@ export default class PreInvoiceSubForm extends React.Component {
         const items = [...this.state.payload.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value;
-        if (items[i].unidadMedida == "MILLARES") {
-            items[i].Cantidad = val
-        } else {
             items[i].Cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(val) : val;
-        }
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i]) - items[i].Descuento
         this.updateState(items)
