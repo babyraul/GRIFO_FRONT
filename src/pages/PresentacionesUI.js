@@ -10,7 +10,8 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
-function listPresentaciones(data, onClick, onDelete) {
+function listPresentaciones(data, onClick, onDelete,onPrint) {
+    //console.log({data})
     return data.map(presentacion => {
         return (
             <tr key={presentacion.IdPresentacion}>
@@ -27,10 +28,17 @@ function listPresentaciones(data, onClick, onDelete) {
                     </button>
                     <button
                         type="button"
-                        className="boton__outline-pequeno--r"
+                        className="boton__outline-pequeno--r mr-3 pr-2"
                         onClick={onDelete(presentacion.IdPresentacion)}
                     >
                         <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <button
+                        type="button"
+                        className="boton__outline-pequeno--c"
+                        onClick={onPrint(presentacion)}
+                    >
+                        <i className="fas fa-print"></i>
                     </button>
                 </td>
             </tr>
@@ -252,7 +260,8 @@ const PresentacionesUI = props => {
                         {listPresentaciones(
                             data,
                             props.handleOnClick,
-                            props.handleOnDeletePresentacion
+                            props.handleOnDeletePresentacion,
+                            props.handleOnPrint
                         )}
                         </tbody>
                     </table>

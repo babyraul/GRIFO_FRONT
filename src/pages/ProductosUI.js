@@ -250,6 +250,7 @@ class ProductosUI extends React.Component {
     }
 
     async printProduct(product) {
+        //console.log({product})
         await ticketProductoPDF(product)
         return
     }
