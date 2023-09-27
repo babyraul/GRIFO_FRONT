@@ -45,6 +45,7 @@ class ClientesEditar extends React.Component {
                 Distrito: "",
                 IdEmpresa: "",
                 Estado: "",
+                Zona:""
             },
             data: {
                 results: []
@@ -257,6 +258,7 @@ class ClientesEditar extends React.Component {
                     Situacion: this.state.form.Situacion,
                     IdEmpresa: 1,
                     Estado: this.state.form.Estado,
+                    Zona: this.state.form.Zona,
                 })
             };
             // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
