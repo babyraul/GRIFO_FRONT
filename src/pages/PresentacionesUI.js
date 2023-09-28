@@ -21,24 +21,27 @@ function listPresentaciones(data, onClick, onDelete,onPrint) {
                 <td>
                     <button
                         type="button"
-                        className="boton__outline-pequeno--y  mr-3 pr-2"
+                        className="btn-naranja-mfp mr-2 pr-2"
                         onClick={onClick(presentacion.IdPresentacion)}
+                        style={{fontSize: "16px"}}
                     >
-                        <i className="fa fa-edit"></i>
+                        Editar
                     </button>
                     <button
                         type="button"
-                        className="boton__outline-pequeno--r mr-3 pr-2"
+                        className="btn-anular mr-2 pr-2"
                         onClick={onDelete(presentacion.IdPresentacion)}
+                        style={{fontSize: "16px"}}
                     >
-                        <i class="fas fa-trash-alt"></i>
+                       Eliminar
                     </button>
                     <button
                         type="button"
-                        className="boton__outline-pequeno--c"
+                        className="btn-verde-mfp"
                         onClick={onPrint(presentacion)}
+                        style={{fontSize: "16px"}}
                     >
-                        <i className="fas fa-print"></i>
+                       Imprimir
                     </button>
                 </td>
             </tr>
