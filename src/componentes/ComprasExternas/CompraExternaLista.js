@@ -1,18 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import "react-table/react-table.css";
 import "../Plantillas/Estilos.css"
 import Modal from '../clientes/ClienteModal';
-import CompraExternaEditar from './CompraExternaEditar';
 import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION } from "./constants";
-import CompraExternaCrear from './CompraExternaCrear';
-import PageLoading from '../PageLoading.js';
+import CompraExternaForm from './CompraExternaForm';
 
 
 export default function ComprasExternasLista(props) {
     const [action, setAction] = useState(UNDEFINED_ACTION);
+    const [modalTitle, setModalTitle] = useState("");
+    const [currentId, setCurrentId] = useState(undefined);
     
     const onCreate = () => {
+        setCurrentId(undefined);
         setAction(REGISTRAR_ACTION);
+        setModalTitle("Nueva compra externa");
+    }
+
+    const onEdit = (compraExternaId) => {
+        setCurrentId(compraExternaId);
+        setAction(EDITAR_ACTION);
+        setModalTitle(`Editar compra externa: ${compraExternaId}`)
     }
 
     return <div className='ventas-fpay-section'>
@@ -21,12 +29,18 @@ export default function ComprasExternasLista(props) {
                 <button
                     className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
                     type="button"
-                    onClick={onCreate}>
+                    onClick={() => onCreate()}>
                     Agregar movimiento
+                </button>
+
+                <button
+                    className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
+                    type="button"
+                    onClick={() => onEdit(1)}>
+                    Editar movimiento
                 </button>
             </div>
         </div>        
-        { action == REGISTRAR_ACTION && <Modal isOpen={true} title="Nueva compra externa"> <CompraExternaCrear/> </Modal>  }
-        { action == EDITAR_ACTION && <Modal isOpen={true}> <CompraExternaEditar /> </Modal> }
+        {action !== UNDEFINED_ACTION && <Modal isOpen={true} title={modalTitle}> <CompraExternaForm currentId={currentId} onChangeCurrentId={(e) => setCurrentId(e)}/> </Modal>}
     </div>
 }

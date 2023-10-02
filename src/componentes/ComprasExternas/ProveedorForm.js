@@ -39,9 +39,21 @@ function RegistrarProveedor(props) {
 export default function ProveedorForm(props) {
   const [provedores, setProveedores] = useState([]);
   const [hasError, setHasError] = useState(false);
-  const [info, setInfo] = useState({
-    id: "",
-  });
+  const [id, setId] = useState(undefined);
+
+  useEffect(() => {
+    if (props.currentId === undefined) {
+      return;
+    }
+
+    setId(props.currentId);
+  }, [props.currentId])
+
+  useEffect(() => {
+    if (props.currentId != id && typeof props.onChange === 'function') {
+      props.onChange(id)
+    }
+  }, [id])
 
   useEffect(() => {
     retrieveProveedores();
@@ -72,7 +84,7 @@ export default function ProveedorForm(props) {
 
   const onProveedorRegistered = async (e) => {
     await retrieveProveedores();
-    setInfo({...info, id: e.IdProveedor});
+    setId(e.IdProveedor);
   }
 
   return (
@@ -85,8 +97,8 @@ export default function ProveedorForm(props) {
           <select
             className="selectpicker form-control"
             id="IdProveedor"
-            value={info.id}
-            onChange={(e) => setInfo({ ...info, id: e.target.value })}
+            value={id}
+            onChange={(e) => setId(e.target.value)}
           >
             <option value="">SELECCIONAR</option>
             {provedores.map((x) => (

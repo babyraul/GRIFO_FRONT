@@ -1,5 +1,5 @@
 import React from "react";
-import CompraExternaForm from "./CompraExternaForm"
+import CompraExternaForm from "./old.CompraExternaForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 import {
