@@ -2,7 +2,9 @@ import React, { useState, useEffect } from "react";
 import ProveedorForm from "./ProveedorForm";
 import moment from "moment";
 import AsyncSelect from 'react-select/async';
-import { REGISTRAR_ACTION, EDITAR_ACTION } from './constants';
+import ReactTable from "react-table";
+import {BotonDeletePequeno} from '../Plantillas/Botones';
+import {decimalAdjust} from "../../Global";
 
 
 const DEFAULT_DETAIL = {
@@ -13,20 +15,41 @@ const DEFAULT_DETAIL = {
   precio: 0.0,
   precioCostoIgv: 0.0,
   flete: 0.0,
+  fechaCaducidad: null,
 };
 
+
 function ListaItemsForm(props) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [items, setItems] = useState([]);
   const [detail, setDetail] = useState({ ...DEFAULT_DETAIL });
 
-  const removeItem = async () => {
+  useEffect(() => {
+    if (isNaN(props.compraExternaId)) {
+      return;
+    }
+
+    fetchItems();
+  }, [props.compraExternaId]);
+
+
+  useEffect(() => {
+    if (typeof errorMessage === 'string' && errorMessage !== "") {
+      alert(errorMessage)
+    }
+  }, [errorMessage])
+
+  const removeItem = async (id) => {
     try {
-      const response = await fetch(`/api/comprasexternas/item/${props.compraExternaId}/detalles`, {
+      const response = await fetch(`/api/comprasexternas/items/${props.compraExternaId}/detalles/${id}`, {
         method: 'DELETE'
       });
 
-      console.log({ response })
+      if (!response.ok) {
+        setErrorMessage("No se pudo eliminar el item. Por favor, intentelo otra vez.");
+      }
+
+      await fetchItems();
     } catch(e) {
       console.error(e)
     }
@@ -34,10 +57,20 @@ function ListaItemsForm(props) {
 
   const fetchItems = async () => {
     try {
-      const response = await fetch(`/api/comprasexternas/item/${props.compraExternaId}/detalles`);
-      const data = await response.json();
+      const response = await fetch(`/api/comprasexternas/items/${props.compraExternaId}/detalles`);
+      const [estado, dbItems] = await response.json();
 
-      console.table(data);
+      setItems(dbItems.map(x => ({
+        id: x.IdDetalleCompraExterna,
+        idProducto: x.IdProducto,
+        nomProducto: x.NomProducto,
+        idUnidad: x.IdUnidad,
+        idPresentacion: x.IdPresentacion,
+        cantidad: x.Cantidad,
+        precio: x.Precio,
+        flete: x.Flete,
+        fechaCaducidad: x.fechaCaducidad,
+      })))
     } catch (e) {
       console.error(e)
     }
@@ -66,8 +99,10 @@ function ListaItemsForm(props) {
   };
 
   const onAddItem = async () => {
+    setErrorMessage("")
+
     try {
-      const response = await fetch(`/api/comprasexternas/item/${props.compraExternaId}/detalles`, {
+      const response = await fetch(`/api/comprasexternas/items/${props.compraExternaId}/detalles`, {
         method: 'POST',
         headers: {
           Accept: "application/json",
@@ -77,6 +112,7 @@ function ListaItemsForm(props) {
           idProducto: detail.idProducto,
           idPresentacion: detail.idPresentacion,
           idUnidad: detail.idUnidad,
+          fechaCaducidad: detail.fechaCaducidad,
           cantidad: detail.cantidad,
           precio: detail.precio,
           total: detail.total,
@@ -85,14 +121,20 @@ function ListaItemsForm(props) {
         })
       });
 
-      const data = await response.json();
+      if (!response.ok) {
+        setErrorMessage("No se pudo agregar el item. Por favor, intentelo otra vez.");
+      }
 
       await fetchItems();
-
-      console.log(data)
+      setDetail({...DEFAULT_DETAIL})
     } catch(e) {
       console.error(e)
     }
+  }
+
+
+  const onChooseProduct = (e) => {
+    console.log(e)
   }
 
   return (
@@ -109,7 +151,7 @@ function ListaItemsForm(props) {
                 idUnidad: e.IdUnidad,
                 idPresentacion: e.IdPresentacion,
                 precio: e.PrecioCosto,
-                precioCostoIgv: e.precioCostoIgv,
+                precioCostoIgv: e.Precio,
               })
             }
             value={detail.idProducto}
@@ -130,7 +172,7 @@ function ListaItemsForm(props) {
         </label>
         <input
           type="number"
-          value={detail.precioCosto}
+          value={detail.precio}
           className="form-control"
           onChange={(e) =>
             setDetail({ ...detail, precioCosto: e.target.value })
@@ -150,15 +192,6 @@ function ListaItemsForm(props) {
         />
       </div>
 
-      <div className="form-group col-12">
-        <label className="font-weight-bold" htmlFor="documentoSerie">
-          Tipo de transaccion
-        </label>
-        <select className="form-control" id="tipoMovimient">
-          <option>-- SELECCIONAR --</option>
-        </select>
-      </div>
-
       <div className="col-12 d-flex justify-content-end">
         <button type="button" className="btn btn-success" onClick={() => onAddItem()}>
           Agregar item
@@ -166,7 +199,58 @@ function ListaItemsForm(props) {
       </div>
 
       <div className="col-12">
-        <h1>Table...</h1>
+        <ReactTable
+          data={items}
+          disabled={false}
+          columns={[
+              {
+                  Header: "Producto",
+                  accessor: "nomProducto"
+              },
+              {
+                  Header: "Flete",
+                  accessor: "flete",
+                  Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
+
+              },
+              {
+                  Header: "Cantidad",
+                  accessor: "cantidad",
+                  Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
+              },
+              {
+                  Header: "Total",
+                  accessor: "precio",
+                  Cell: row => <div style={{textAlign: "right"}}>{decimalAdjust('floor', row.value, -2)}</div>
+              },
+              {
+                  Header: "Acciones",
+                  accessor: "id",
+                  Cell: (f) => {
+                      return (
+                          <div align='center'>
+                              <BotonDeletePequeno
+                                  title="Eliminar"
+                                  type='button'
+                                  onClick={
+                                      () => removeItem(f.value)
+                                  }
+                              />
+                          </div>
+                      )
+                  },
+              },
+          ]}
+
+          defaultPageSize={20}
+          showPagination={true}
+          style={{
+              height: "200px",
+              width: "100%",
+              fontSize: "13px"
+          }}
+          className="-striped -highlight"
+        />
       </div>
     </div>
   );
@@ -197,6 +281,9 @@ export default function CompraExternaForm(props) {
     }
 
     setCurrentId(props.currentId);
+  }, [props.currentId])
+
+  useEffect(() => {
     setListItemsAvailable(true);
 
 

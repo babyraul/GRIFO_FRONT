@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from "react";
 import {
-  BotonAddItem,
   BotonAddProveedorDos,
   BotonSearchProveedorDos,
 } from "../Plantillas/Botones";
 import ModalProveedor from "../clientes/ClienteModal";
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
-import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 
 function RegistrarProveedor(props) {
   const [enabled, setEnabled] = useState(false);
