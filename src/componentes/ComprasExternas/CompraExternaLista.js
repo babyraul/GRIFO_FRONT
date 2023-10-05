@@ -394,6 +394,7 @@ export default function ComprasExternasLista(props) {
       {action !== UNDEFINED_ACTION && (
         <Modal isOpen={true} title={modalTitle} onClose={onCloseForm}>
           <CompraExternaForm
+            action={action}
             currentId={currentId}
             currentSucursalId={currentSucursalId}
             currentAlmacenId={currentAlmacenId}

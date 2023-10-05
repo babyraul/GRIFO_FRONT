@@ -5,6 +5,7 @@ import { decimalAdjust } from "../../Global";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import { BotonDeletePequeno, BotonAddItem} from "../Plantillas/Botones";
 import ProveedorForm from "./ProveedorForm";
+import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION } from "./constants";
 
 const DEFAULT_DETAIL = {
   cantidad: 0.0,
@@ -252,7 +253,7 @@ export default function CompraExternaForm(props) {
           documentoAsociadoSerie: compraExterna.NroDocumentoSunat.split("-")[0],
           documentoAsociadoNumero:
             +compraExterna.NroDocumentoSunat.split("-")[1],
-          total: 0,
+          total: compraExterna.Total,
           glosa: compraExterna.Glosa,
         });
       } catch (e) {
@@ -310,6 +311,43 @@ export default function CompraExternaForm(props) {
     props.onCancel();
   }
 
+  const onUpdate = async () => {
+    if (payload.idProveedor == null) {
+      notificarError("El campo proveedor es requerido.")
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/comprasexternas/items/${currentId}`, {
+        method: "PUT",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          idProveedor: payload.idProveedor,
+          fechaMovimiento: `${moment(payload.fechaMovimiento).format(
+            "YYYY-MM-DD"
+          )} ${moment(new Date()).format("HH:mm")}`,
+          idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
+          documentoAsociadoSerie: payload.documentoAsociadoSerie,
+          documentoAsociadoNumero: `${payload.documentoAsociadoNumero}`,
+          total: payload.total,
+          glosa: payload.glosa,
+        }),
+      });
+
+      if (!response.ok) {
+        notificarError("No se pudo registrar la compra correctamente. Itente otra vez.");
+        return;
+      }
+
+      notificarMsg("La compra se ha actualizado de manera exitosa.");
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   const onRegister = async () => {
     if (payload.idProveedor == null) {
       notificarError("El campo proveedor es requerido.")
@@ -331,7 +369,7 @@ export default function CompraExternaForm(props) {
           )} ${moment(new Date()).format("HH:mm")}`,
           idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
           documentoAsociadoSerie: payload.documentoAsociadoSerie,
-          documentoAsociadoNumero: payload.documentoAsociadoNumero,
+          documentoAsociadoNumero: `${payload.documentoAsociadoNumero}`,
           total: payload.total,
           glosa: payload.glosa,
         }),
@@ -519,13 +557,8 @@ export default function CompraExternaForm(props) {
               >
                 Cancelar
               </button>
-              <button
-                type="button"
-                className="btn btn-info mx-2"
-                onClick={() => onRegister()}
-              >
-                Registrar compra
-              </button>
+              { currentId ? <button type="button" className="btn btn-info mx-2" onClick={() => onUpdate()}>Guardar cambios</button>
+                : <button type="button" className="btn btn-info mx-2" onClick={() => onRegister()}>Registrar compra</button>}
             </div>
           </div>
         </div>

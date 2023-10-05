@@ -68,7 +68,8 @@ function BuscarProveedor(props) {
 export default function ProveedorForm(props) {
   const [provedores, setProveedores] = useState([]);
   const [hasError, setHasError] = useState(false);
-  const [id, setId] = useState(undefined);
+  const [id, setId] = useState("");
+  const [ephimeralProveedor, setEphimeralProveedor] = useState(undefined);
 
   useEffect(() => {
     if (props.currentId === undefined) {
@@ -96,6 +97,12 @@ export default function ProveedorForm(props) {
       if (Array.isArray(data)) {
         const [, items] = data;
         setProveedores([...items]);
+
+        let hasEphimeralProveedor = ephimeralProveedor ? !!(items.find(x => x.IdProveedor === ephimeralProveedor.IdProveedor)) : true;
+
+        if (!hasEphimeralProveedor) {
+          setProveedores([...items, ephimeralProveedor]);
+        }
       }
     } catch (e) {
       setHasError(true);
@@ -104,6 +111,20 @@ export default function ProveedorForm(props) {
   };
 
   const onProveedorChose = async (e) => {
+    if ("NomProveedor" in e) {
+      setEphimeralProveedor({
+        IdProveedor: e.IdProveedor,
+        NombreComercial: e.NomProveedor,
+      })
+    }
+
+    if ("RazonSocial" in e) {
+      setEphimeralProveedor({
+        IdProveedor: e.IdProveedor,
+        NombreComercial: e.RazonSocial,
+      })
+    }
+
     await retrieveProveedores();
     setId(e.IdProveedor);
   }
