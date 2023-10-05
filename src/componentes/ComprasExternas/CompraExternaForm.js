@@ -1,23 +1,16 @@
-import React, { useState, useEffect } from "react";
-import ProveedorForm from "./ProveedorForm";
 import moment from "moment";
-import AsyncSelect from 'react-select/async';
+import React, { useEffect, useState } from "react";
 import ReactTable from "react-table";
-import {BotonDeletePequeno} from '../Plantillas/Botones';
-import {decimalAdjust} from "../../Global";
-
+import { decimalAdjust } from "../../Global";
+import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
+import { BotonDeletePequeno, BotonAddItem} from "../Plantillas/Botones";
+import ProveedorForm from "./ProveedorForm";
 
 const DEFAULT_DETAIL = {
-  idProducto: null,
-  idUnidad: null,
-  idPresentacion: null,
   cantidad: 0.0,
   precio: 0.0,
-  precioCostoIgv: 0.0,
-  flete: 0.0,
-  fechaCaducidad: null,
+  descripcion: "",
 };
-
 
 function ListaItemsForm(props) {
   const [errorMessage, setErrorMessage] = useState("");
@@ -32,151 +25,114 @@ function ListaItemsForm(props) {
     fetchItems();
   }, [props.compraExternaId]);
 
-
   useEffect(() => {
-    if (typeof errorMessage === 'string' && errorMessage !== "") {
-      alert(errorMessage)
+    if (typeof errorMessage === "string" && errorMessage !== "") {
+      notificarError(errorMessage);
     }
-  }, [errorMessage])
+  }, [errorMessage]);
 
   const removeItem = async (id) => {
     try {
-      const response = await fetch(`/api/comprasexternas/items/${props.compraExternaId}/detalles/${id}`, {
-        method: 'DELETE'
-      });
+      const response = await fetch(
+        `/api/comprasexternas/items/${props.compraExternaId}/detalles/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       if (!response.ok) {
-        setErrorMessage("No se pudo eliminar el item. Por favor, intentelo otra vez.");
+        setErrorMessage(
+          "No se pudo eliminar el item. Por favor, intentelo otra vez."
+        );
       }
 
       await fetchItems();
-    } catch(e) {
-      console.error(e)
+    } catch (e) {
+      console.error(e);
     }
   };
 
   const fetchItems = async () => {
     try {
-      const response = await fetch(`/api/comprasexternas/items/${props.compraExternaId}/detalles`);
+      const response = await fetch(
+        `/api/comprasexternas/items/${props.compraExternaId}/detalles`
+      );
       const [estado, dbItems] = await response.json();
 
-      setItems(dbItems.map(x => ({
-        id: x.IdDetalleCompraExterna,
-        idProducto: x.IdProducto,
-        nomProducto: x.NomProducto,
-        idUnidad: x.IdUnidad,
-        idPresentacion: x.IdPresentacion,
-        cantidad: x.Cantidad,
-        precio: x.Precio,
-        flete: x.Flete,
-        fechaCaducidad: x.fechaCaducidad,
-      })))
+      setItems(
+        dbItems.map((x) => ({
+          id: x.IdDetalleCompraExterna,
+          cantidad: x.Cantidad,
+          precio: x.Precio,
+          descripcion: x.Descripcion,
+        }))
+      );
     } catch (e) {
-      console.error(e)
+      console.error(e);
     }
-  };
-
-  const searchProducts = (search) => {
-    const { idTipoDocumentoAsociado } = props.compraExterna;
-
-    return new Promise((resolve, reject) => {
-
-      const tipoDoc = props.tipoDocumentos.find(x => x.IdTipoDocumentoSunat == idTipoDocumentoAsociado);
-
-      if (!tipoDoc) {
-        resolve([]);
-
-        return;
-      }
-
-      fetch(
-        `/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}&search=${search}`
-      )
-        .then((r) => r.json())
-        .then((prods) => resolve(prods))
-        .catch(reject);
-    });
   };
 
   const onAddItem = async () => {
-    setErrorMessage("")
+    setErrorMessage("");
 
     try {
-      const response = await fetch(`/api/comprasexternas/items/${props.compraExternaId}/detalles`, {
-        method: 'POST',
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          idProducto: detail.idProducto,
-          idPresentacion: detail.idPresentacion,
-          idUnidad: detail.idUnidad,
-          fechaCaducidad: detail.fechaCaducidad,
-          cantidad: detail.cantidad,
-          precio: detail.precio,
-          total: detail.total,
-          precioUnidadDolar: detail.precio,
-          flete: detail.flete
-        })
-      });
+      const response = await fetch(
+        `/api/comprasexternas/items/${props.compraExternaId}/detalles`,
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            cantidad: detail.cantidad,
+            precio: detail.precio,
+            descripcion: detail.descripcion,
+          }),
+        }
+      );
 
       if (!response.ok) {
-        setErrorMessage("No se pudo agregar el item. Por favor, intentelo otra vez.");
+        setErrorMessage(
+          "No se pudo agregar el item. Por favor, intentelo otra vez."
+        );
       }
 
       await fetchItems();
-      setDetail({...DEFAULT_DETAIL})
-    } catch(e) {
-      console.error(e)
+
+      setDetail({ ...DEFAULT_DETAIL });
+    } catch (e) {
+      console.error(e);
     }
-  }
-
-
-  const onChooseProduct = (e) => {
-    console.log(e)
-  }
+  };
 
   return (
     <div className="row">
-      <div className="form-row col-12">
-        <div className="form-group col-9">
-          <label className="">Buscar producto</label>
-          <AsyncSelect
-            isClearable={true}
-            onChange={(e) =>
-              setDetail({
-                ...detail,
-                idProducto: e.IdProducto,
-                idUnidad: e.IdUnidad,
-                idPresentacion: e.IdPresentacion,
-                precio: e.PrecioCosto,
-                precioCostoIgv: e.Precio,
-              })
-            }
-            value={detail.idProducto}
-            getOptionValue={(x) => x.idProducto}
-            loadOptions={searchProducts}
-          />
-        </div>
-        <div className="col-3 mt-3">
-          <button type="button" className="btn btn-info">
-            Registrar producto
-          </button>
-        </div>
+      <div className="form-group col-12">
+        <label className="font-weight-bold" htmlFor="descripcion">
+          Descripcion:
+        </label>
+        <textarea
+          className="form-control"
+          name="descripcion"
+          id="descripcion"
+          cols="4"
+          value={detail.descripcion}
+          onChange={(e) =>
+            setDetail({ ...detail, descripcion: e.target.value })
+          }
+        ></textarea>
       </div>
 
       <div className="form-group col-12">
         <label className="font-weight-bold" htmlFor="documentoSerie">
-          Precio Costo sin IGV
+          Precio
         </label>
         <input
           type="number"
           value={detail.precio}
           className="form-control"
-          onChange={(e) =>
-            setDetail({ ...detail, precioCosto: e.target.value })
-          }
+          onChange={(e) => setDetail({ ...detail, precio: e.target.value })}
         />
       </div>
 
@@ -192,10 +148,12 @@ function ListaItemsForm(props) {
         />
       </div>
 
-      <div className="col-12 d-flex justify-content-end">
-        <button type="button" className="btn btn-success" onClick={() => onAddItem()}>
-          Agregar item
-        </button>
+      <div className="col-12 d-flex justify-content-end mb-3">
+        <BotonAddItem
+          title="Agregar ítem"
+          type="button"
+          onClick={() => onAddItem()}
+        />
       </div>
 
       <div className="col-12">
@@ -203,51 +161,48 @@ function ListaItemsForm(props) {
           data={items}
           disabled={false}
           columns={[
-              {
-                  Header: "Producto",
-                  accessor: "nomProducto"
+            {
+              Header: "Descripción",
+              accessor: "descripcion",
+            },
+            {
+              Header: "Cantidad",
+              accessor: "cantidad",
+              Cell: (row) => (
+                <div style={{ textAlign: "right" }}>{row.value}</div>
+              ),
+            },
+            {
+              Header: "Total",
+              accessor: "precio",
+              Cell: (row) => (
+                <div style={{ textAlign: "right" }}>
+                  {decimalAdjust("floor", row.value, -2)}
+                </div>
+              ),
+            },
+            {
+              Header: "Acciones",
+              accessor: "id",
+              Cell: (f) => {
+                return (
+                  <div align="center">
+                    <BotonDeletePequeno
+                      title="Eliminar"
+                      type="button"
+                      onClick={() => removeItem(f.value)}
+                    />
+                  </div>
+                );
               },
-              {
-                  Header: "Flete",
-                  accessor: "flete",
-                  Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
-
-              },
-              {
-                  Header: "Cantidad",
-                  accessor: "cantidad",
-                  Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
-              },
-              {
-                  Header: "Total",
-                  accessor: "precio",
-                  Cell: row => <div style={{textAlign: "right"}}>{decimalAdjust('floor', row.value, -2)}</div>
-              },
-              {
-                  Header: "Acciones",
-                  accessor: "id",
-                  Cell: (f) => {
-                      return (
-                          <div align='center'>
-                              <BotonDeletePequeno
-                                  title="Eliminar"
-                                  type='button'
-                                  onClick={
-                                      () => removeItem(f.value)
-                                  }
-                              />
-                          </div>
-                      )
-                  },
-              },
+            },
           ]}
-
           defaultPageSize={20}
           showPagination={true}
           style={{
-              height: "200px",
-              width: "100%",
-              fontSize: "13px"
+            height: "200px",
+            width: "100%",
+            fontSize: "13px",
           }}
           className="-striped -highlight"
         />
@@ -265,7 +220,6 @@ export default function CompraExternaForm(props) {
     idTipoDocumentoAsociado: "",
     documentoAsociadoSerie: "",
     documentoAsociadoNumero: "",
-    tipoCambio: 0,
     total: 0,
     glosa: "",
   });
@@ -281,46 +235,48 @@ export default function CompraExternaForm(props) {
     }
 
     setCurrentId(props.currentId);
-  }, [props.currentId])
 
-  useEffect(() => {
     setListItemsAvailable(true);
-
 
     const fetchCurrentCompraExterna = async () => {
       try {
-        const response = await fetch(`/api/comprasexternas/items/${props.currentId}`);
-        const [estado, [compraExterna, ]] = await response.json();
+        const response = await fetch(
+          `/api/comprasexternas/items/${props.currentId}`
+        );
+        const [estado, [compraExterna]] = await response.json();
 
         setPayload({
           idProveedor: compraExterna.IdProveedor,
           fechaMovimiento: compraExterna.FechaMovimiento.split(" ")[0],
           idTipoDocumentoAsociado: compraExterna.IdTipoDocumentoSunat,
           documentoAsociadoSerie: compraExterna.NroDocumentoSunat.split("-")[0],
-          documentoAsociadoNumero: +(compraExterna.NroDocumentoSunat.split("-")[1]),
-          tipoCambio: compraExterna.tipoCambio,
+          documentoAsociadoNumero:
+            +compraExterna.NroDocumentoSunat.split("-")[1],
           total: 0,
           glosa: compraExterna.Glosa,
         });
-
-        console.log(compraExterna)
       } catch (e) {
-        console.error(e)
+        console.error(e);
       }
-    }
+    };
 
     fetchCurrentCompraExterna();
-  }, [])
+  }, [props.currentId]);
 
   useEffect(() => {
     const fetchTipoDocumentos = async () => {
       try {
-        // TODO: Get current store
-        const response = await fetch(`/api/movimientosalmacen/tipo-docs/1/3`);
+
+        const response = await fetch(`/api/movimientosalmacen/tipo-docs/1/${props.currentSucursalId}`);
         const data = await response.json();
 
         if (Array.isArray(data)) {
-          setTipoDocumentos([...data]);
+          const documents = data.filter(x => [1, 3].includes(x.Codigo))
+          setTipoDocumentos(documents);
+
+          if (documents.length > 0) {
+            setPayload({...payload, idTipoDocumentoAsociado: documents[0].IdTipoDocumentoSunat })
+          }
         }
       } catch (e) {
         setHasError(true);
@@ -332,16 +288,36 @@ export default function CompraExternaForm(props) {
   }, []);
 
   useEffect(() => {
-    if (currentId != props.currentId && typeof props.onChangeCurrentId === 'function') {
+    if (
+      currentId != props.currentId &&
+      typeof props.onChangeCurrentId === "function"
+    ) {
       props.onChangeCurrentId(currentId);
     }
   }, [currentId]);
 
-  const onCancel = () => {};
+  const onCancel = () => {
+    if (typeof props.onCancel !== "function") {
+      alert("Ocurrió un error inesperado. Refresque la página");
+      return;
+    }
+
+    props.onCancel();
+  };
+
+  const onComplete = () => {
+    notificarMsg("Operación completada exitosamente.");
+    props.onCancel();
+  }
 
   const onRegister = async () => {
+    if (payload.idProveedor == null) {
+      notificarError("El campo proveedor es requerido.")
+      return;
+    }
+
     try {
-      const response = await fetch("/api/comprasexternas/add", {
+      const response = await fetch("/api/comprasexternas/items", {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -356,25 +332,24 @@ export default function CompraExternaForm(props) {
           idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
           documentoAsociadoSerie: payload.documentoAsociadoSerie,
           documentoAsociadoNumero: payload.documentoAsociadoNumero,
-          tipoCambio: payload.tipoCambio,
           total: payload.total,
           glosa: payload.glosa,
         }),
       });
 
       if (!response.ok) {
-        throw new Error("No se pudo registrar la compra correctamente");
+        notificarError("No se pudo registrar la compra correctamente. Itente otra vez.")
       }
 
       const data = await response.json();
 
       const [[[{ estado }]]] = data;
 
-      console.log({ estado });
-
       if (typeof estado === "string") {
         setCurrentId(estado);
         setListItemsAvailable(true);
+
+        notificarMsg("Se ha registrado la compra de manera exitosa.");
       }
     } catch (e) {
       console.error(e);
@@ -506,23 +481,6 @@ export default function CompraExternaForm(props) {
             </div>
 
             <div className="form-group col-12">
-              <label className="font-weight-bold" htmlFor="tipoCambio">
-                Tipo de cambio
-              </label>
-              <input
-                type="number"
-                value={payload.tipoCambio}
-                className="form-control"
-                onChange={(e) =>
-                  setPayload({
-                    ...payload,
-                    tipoCambio: e.target.value,
-                  })
-                }
-              />
-            </div>
-
-            <div className="form-group col-12">
               <label className="font-weight-bold" htmlFor="total">
                 Total
               </label>
@@ -580,7 +538,28 @@ export default function CompraExternaForm(props) {
           aria-labelledby="lista-items-tab"
         >
           <div className="mt-3">
-            <ListaItemsForm compraExternaId={currentId} tipoDocumentos={[...tipoDocumentos]} compraExterna={payload}/>
+            <ListaItemsForm
+              compraExternaId={currentId}
+              tipoDocumentos={[...tipoDocumentos]}
+              compraExterna={payload}
+            />
+          </div>
+
+          <div className="col-12 d-flex justify-content-center mt-3">
+            <button
+              type="button"
+              className="btn btn-secondary mx-2"
+              onClick={() => onCancel()}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="btn btn-info mx-2"
+              onClick={() => onComplete()}
+            >
+              Completar
+            </button>
           </div>
         </div>
       </div>

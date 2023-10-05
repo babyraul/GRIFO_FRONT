@@ -5,6 +5,7 @@ import {
 } from "../Plantillas/Botones";
 import ModalProveedor from "../clientes/ClienteModal";
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 
 function RegistrarProveedor(props) {
   const [enabled, setEnabled] = useState(false);
@@ -32,6 +33,36 @@ function RegistrarProveedor(props) {
       </ModalProveedor>
     </>
   );
+}
+
+function BuscarProveedor(props) {
+  const [enabled, setEnabled] = useState(false);
+  let proveedor = {};
+
+  const onClose = () => {
+    setEnabled(false);
+    if (typeof props.onChose == "function") {
+      props.onChose(proveedor);
+    }
+  }
+
+  return (
+    <>
+      <BotonSearchProveedorDos
+        type="button"
+        name="BtnAddProveedor"
+        className="botones-proveedor"
+        onClick={() => setEnabled(true)}
+        title="buscar proveedor"
+      />
+      <ModalProveedor isOpen={enabled} onClose={() => setEnabled(false)} title="BUSCAR PROVEEDOR">
+        <ProveedoresListaSearch
+            onClose={onClose}
+            form={proveedor}
+        />
+      </ModalProveedor>
+    </>
+  )
 }
 
 export default function ProveedorForm(props) {
@@ -72,15 +103,7 @@ export default function ProveedorForm(props) {
     }
   };
 
-  const onClickNuevoProveedor = () => {
-    console.log({ action: "onClickNuevoProveedor" });
-  };
-
-  const onClickBuscarProveedor = () => {
-    console.log({ action: "onClickBuscarProveedor" });
-  };
-
-  const onProveedorRegistered = async (e) => {
+  const onProveedorChose = async (e) => {
     await retrieveProveedores();
     setId(e.IdProveedor);
   }
@@ -112,14 +135,8 @@ export default function ProveedorForm(props) {
         </div>
 
         <div className="form-group col-12 col-sm-4 d-flex justify-content-end">
-          <RegistrarProveedor onRegistered={e => onProveedorRegistered(e)} />
-          <BotonSearchProveedorDos
-            type="button"
-            name="BtnAddProveedor"
-            className="botones-proveedor"
-            onClick={onClickBuscarProveedor}
-            title="buscar proveedor"
-          />
+          <RegistrarProveedor onRegistered={e => onProveedorChose(e)} />
+          <BuscarProveedor onChose={e => onProveedorChose(e)} />
         </div>
       </div>
     </>
