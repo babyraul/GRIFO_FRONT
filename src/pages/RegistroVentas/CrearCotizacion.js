@@ -37,6 +37,7 @@ import Noty from "noty";
 import moment from "moment";
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 import {isNumber} from "../../helpers/utils";
+import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -84,6 +85,7 @@ export default class CrearCotizacion extends React.Component {
             afectsIgv: [],
             inputName: "",
             Alias: "",
+            idUrlCotizacion: null
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChangeBuscar = this.handleChangeBuscar.bind(this);
@@ -116,11 +118,15 @@ export default class CrearCotizacion extends React.Component {
     }
 
     async componentDidMount() {
+        let id = this.props.match.params.id
         this.getRUSS();
         this.getProductos();
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
-        ]).then(() => this.newCotizacion())
+        ]).then(() => this.newCotizacion(id))
+        if (!id) {
+            return
+        }
     }
 
     handleOpenModal() {
@@ -135,9 +141,9 @@ export default class CrearCotizacion extends React.Component {
         });
     }
 
-    async newCotizacion() {
+    async newCotizacion(id) {
         this.setState({loading: true, error: null});
-        let cotizaId = window.localStorage.getItem('cotizacionId')
+        let cotizaId = id? id : window.localStorage.getItem('cotizacionId');
         if (cotizaId) {
             this.setState({
                 cotizacionId: cotizaId
@@ -843,6 +849,7 @@ export default class CrearCotizacion extends React.Component {
                                 RemoveProductoInList={this.RemoveProductoInList}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
+                                idCotizacion={this.state.idUrlCotizacion}
                             />
                         </div>
 

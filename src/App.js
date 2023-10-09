@@ -271,7 +271,7 @@ function App() {
 
                         <RouterConLogin path="/creditos" component={Creditos}/>
 
-                        <RouterConLogin path="/cotizaciones/crear" component={CrearCotizacion}/>
+                        <RouterConLogin path="/cotizaciones/crear/:id?" component={CrearCotizacion}/>
 
                         <RouterConLogin path="/cotizaciones/detalle/:id" component={DetalleCotizacion}/>
 
