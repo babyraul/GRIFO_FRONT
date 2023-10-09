@@ -123,10 +123,13 @@ export default class CrearCotizacion extends React.Component {
         this.getProductos();
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
-        ]).then(() => this.newCotizacion(id))
-        if (!id) {
-            return
-        }
+        ]).then(() => {
+            this.newCotizacion()
+            if (id) {
+                this.duplicateCotizacion(id);
+            }
+        })
+
     }
 
     handleOpenModal() {
@@ -141,9 +144,9 @@ export default class CrearCotizacion extends React.Component {
         });
     }
 
-    async newCotizacion(id) {
+    async newCotizacion() {
         this.setState({loading: true, error: null});
-        let cotizaId = id? id : window.localStorage.getItem('cotizacionId');
+        let cotizaId = window.localStorage.getItem('cotizacionId');
         if (cotizaId) {
             this.setState({
                 cotizacionId: cotizaId
@@ -172,6 +175,37 @@ export default class CrearCotizacion extends React.Component {
         } else
             await this.createCotizacion();
 
+    }
+
+    async duplicateCotizacion(id) {
+        this.setState({loading: true, error: null});
+        try {
+            const response = await fetch(`/api/cotizaciones/detalles/${id}`);
+            const data = await response.json();
+            let detsProd = data.dets.map(dp => ({
+                ...dp,
+                PrecioVenta: dp.precioVenta,
+                IdTipoStock: dp.IdTipoStock,
+                Tributos: dp.Tributos,
+                TasaISC: dp.TasaISC,
+                PrecioEspecial: FindPrecioEspecial([], dp),
+                PrecioFamiliar: FindPrecioFamiliar([], dp),
+                PrecioCosto: GetPrecioCosto([], dp),
+                PrecioMenor: FindPrecioMenor([], dp),
+                oldPrecios: [],
+                precioMayor: getPrecioPorMayor([], dp),
+            }))
+            for (const dp of detsProd) {
+                await this.addDetCotizacionDuplicate(dp)
+            }
+
+            this.montoTotalDetalle(detsProd)
+            this.setState({detalles: detsProd})
+            await this.updateCotizacion();
+
+        } catch (error) {
+            this.setState({loading: false, error: error});
+        }
     }
 
     montoTotalDetalle(items) {
@@ -430,6 +464,46 @@ export default class CrearCotizacion extends React.Component {
     }
 
     async addDetCotizacion(item) {
+        console.log(item)
+        try {
+            let res = await fetch("/api/cotizaciones/detalles", {
+                method: "POST",
+                body: JSON.stringify({
+                    idCotizacion: this.state.cotizacionId,
+                    cantidad: item.cantidad,
+                    total: item.total,
+                    idStock: item.idStock,
+                    idPresentacion: item.idPresentacion,
+                    idAfectacionIgv: item.idAfectacionIgv,
+                    precioVenta: item.precioVenta,
+                    tipoCambio: item.tipoCambio,
+                    idAlmacen: item.idAlmacen,
+                    valorUnitario: item.valorUnitario
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+
+            let data = await res.json()
+            item.id = data.id;
+            item.idCotizacion = this.state.cotizacionId
+            let detsItem = [...this.state.detalles];
+            let index = detsItem.indexOf(detsItem);
+            detsItem[index] = item
+            this.setState({detalles: detsItem})
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
+    async addDetCotizacionDuplicate(item) {
+        console.log({item})
         try {
             let res = await fetch("/api/cotizaciones/detalles", {
                 method: "POST",
@@ -783,17 +857,24 @@ export default class CrearCotizacion extends React.Component {
                                 AliasChange={this.AliasChange}
                             />
                             <div className="row ml-0 mr-0">
-                                <div className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil caja-fondo-blanco-m-2 letra-movil" style={{paddingTop:"10px",paddingBottom:"10px", borderRadius: "15px 0 0 15px",boxShadow:"none"}}>
-                                {
-                                    (this.state.dataCliente.IdTipoDocumento) ?
-                                        (
-                                            (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                this.state.dataCliente.ApellidoPaterno
-                                                    .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                : this.state.dataCliente.RazonSocial
-                                        )
-                                        : "CLIENTE NO REGISTRADO"
-                                }
+                                <div
+                                    className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil caja-fondo-blanco-m-2 letra-movil"
+                                    style={{
+                                        paddingTop: "10px",
+                                        paddingBottom: "10px",
+                                        borderRadius: "15px 0 0 15px",
+                                        boxShadow: "none"
+                                    }}>
+                                    {
+                                        (this.state.dataCliente.IdTipoDocumento) ?
+                                            (
+                                                (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
+                                                    this.state.dataCliente.ApellidoPaterno
+                                                        .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                                    : this.state.dataCliente.RazonSocial
+                                            )
+                                            : "CLIENTE NO REGISTRADO"
+                                    }
                                 </div>
                             </div>
                             <div className="mt-1">
