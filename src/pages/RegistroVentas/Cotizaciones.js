@@ -100,6 +100,10 @@ export default class Cotizaciones extends React.Component {
         this.props.history.push(`/cotizaciones/detalle/${cotizacion.id}`)
     }
 
+    onDuplicarCotizacion(cotizacion){
+        this.props.history.push(`/cotizaciones/crear/${cotizacion.id}`)
+    }
+
     async onPrintPdf(cotizacion) {
         this.setState({isLoading: true})
         const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
@@ -325,6 +329,13 @@ export default class Cotizaciones extends React.Component {
                                                                     title={"Detalle"}
                                                             >
                                                                 <i className="fas fa-info-circle"></i>
+                                                            </button>
+                                                            <button onClick={() => this.onDuplicarCotizacion(d.original)}
+                                                                    className="btn btn-outline-primary ml-1"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"Duplicar"}
+                                                            >
+                                                                <i className="fas fa-clone"></i>
                                                             </button>
                                                             <button onClick={() => this.onPrintPdf(d.original)}
                                                                     className="btn btn-outline-danger ml-1"
