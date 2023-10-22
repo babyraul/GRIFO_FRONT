@@ -242,6 +242,9 @@ export default class PreInvoiceSubForm extends React.Component {
         let items = [...this.state.payload.detalles];
         const i = items.indexOfObject(item, 'IdPresentacion')
         const descuentoCliente = this.state.payload._client ? this.state.payload._client.DescuentoPersonal : 0;
+        console.log({descuentoCliente})
+        const descuentoPersonal = descuentoCliente? descuentoCliente : 0;
+        console.log({descuentoCliente})
         if (i !== -1) {
             items[i].Cantidad++;
             FindPrecioPorMayor([], items[i])
@@ -250,7 +253,7 @@ export default class PreInvoiceSubForm extends React.Component {
         } else {
             console.log("agrega")
             FindPrecioPorMayor([], item)
-            item.Descuento = item.Descuento +  descuentoCliente
+            item.Descuento = item.Descuento + descuentoPersonal
             items.push({
                 ...item,
                 Cantidad: 1,
@@ -268,7 +271,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 NombreProducto: item.descripcion
             })
         }
-        console.log({state: this.state})
+        //console.log({state: this.state})
         this.updateState(items)
     }
 
@@ -321,7 +324,7 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     onChange() {
-        console.log({statebefore: this.state})
+        //console.log({statebefore: this.state})
         this.props.onChange({...this.state.payload})
     }
 
