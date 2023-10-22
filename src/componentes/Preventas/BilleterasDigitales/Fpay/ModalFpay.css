@@ -410,6 +410,17 @@
 .btn-anular-letra-normal:hover .eliminar-text::before{
     color: #ff253a;
 }
+
+.atras-text::before{
+    content: "Atras";
+    width: 50px;
+    color: white;
+}
+
+.btn-verde-mfp:hover .atras-text::before{
+    color: #01a59c;
+}
+
 .btn-pdf-mfp-letra-normal:hover{
     color: #ff253a;
 }
@@ -674,6 +685,13 @@
     justify-content: flex-end;
 }
 
+.foot{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+}
+
 @media (max-width:340px) { 
     .dashboard {
         font-size: 14px;
@@ -794,6 +812,10 @@
     top: 11%;
     left: 2%;
 }
+.prodPreventaTr{
+    line-height: 0.75rem;
+}
+
 /*Vender fin*/
 
 /*Almacenes */
@@ -1025,7 +1047,6 @@
         }
         /*Movimiento almacen fin*/
         /* .ventas-fpay-section{
-            height: auto;
         } */
         .ventas-fpay-section-vh{
             height: auto;
@@ -1186,13 +1207,7 @@
         .seccion-btn-pdf-excel{
             text-align: center;
         }
-        /*pre venta*/
-        .stock-box{
-            position: relative;
-        }
-        .stock-box-letra{
-            display: none;
-        }
+
      }
     @media (min-width:480px)  { 
     /* smartphones, Android phones, landscape iPhone */
@@ -1215,16 +1230,7 @@
     .cienvh-resp{
         height: 100vh !important;
     }
-     }
-    @media (min-width:768px)  { 
-        .stock-box{
-            position: absolute;
-            top: 15%;
-            left: 72%;
-        }
-        .stock-box-letra{
-            display: block;
-        }
+
     }
     @media (min-width:900px) {
         /* tablet, landscape iPad, lo-res laptops ands desktops */
@@ -1248,11 +1254,11 @@
             margin-bottom: 20px !important;
             }
             .caja-descripcion{
-                width: 35%;
+                width: 90%;
                 position: absolute;
-                top: 82%;
-                left: 51%;
-                display: none;
+                top: 1030%;
+                left: 117%;
+                display: inherit;
             }
             .caja-ruc-movil{
                 position: absolute;
@@ -1264,12 +1270,6 @@
             }
             .seccion-btn-pdf-excel{
                 text-align: initial;
-            }
-            /*pre venta*/
-            .stock-box{
-                position: absolute;
-                top: 15%;
-                left: 74%;
             }
     }
     @media (min-width:1024px) { 
@@ -1352,7 +1352,6 @@
         .ancho-prueba{
             /* flex: 350 0 auto !important; */
             width: 350px !important;
-            /* max-width: 350px !important; */
         }
 
         /*seccion formalizar pagos*/
@@ -1442,35 +1441,41 @@
         }
         
         .preventa__container .lista_productos{
-            height: 19rem;
+            height: 8rem;
+        }
+        #tableDetProdPreventa{
+            max-height: 22rem;
         }
         .togglePreventa{
             margin-top: 2rem;
         } 
-        /*pre venta*/
-        .caja-descripcion{
-            width: 35%;
-            position: absolute;
-            top: 82%;
-            left: 51%;
-            display: inherit;
+        .preventa__container{
+            font-size: 12px;
         }
-        .stock-box{
-            position: absolute;
-            top: 13%;
-            left: 32%;
+        .preventa__tipo--comprobante--item2{
+            height: 2.5rem;
         }
+        .preventa__tipo--comprobante--item--active2{
+            height: 2.5rem;
+        }
+        .cabecera-tabla{
+            font-size: 12px;
+            height: 2.5rem;
+        }
+        .DocProductoPreventa {
+            padding: 5px 4px 5px 12px;
+        }  
     }
 
     @media (min-width:1100px) {  
         .preventa__container .lista_productos{
-            height: 20rem;
+            height: 8rem;
         }  
     }
 
     @media (min-width:1200px) {  
         .preventa__container .lista_productos{
-            height: 20rem;
+            height: 8rem;
         }
         .togglePreventa{
             margin-top: 2rem;
@@ -1479,16 +1484,19 @@
 
     @media (min-width:1300px) {  
         .preventa__container .lista_productos{
-            height: 20rem;
+            height: 11rem;
         }
         .togglePreventa{
             margin-top: 2rem;
+        }
+        #tableDetProdPreventa{
+            max-height: 24rem;
         }  
     }
 
     @media (min-width:1360px) {  
         .preventa__container .lista_productos{
-            height: 20rem;
+            height: 16rem;
         }
         .togglePreventa{
             margin-top: 2rem;
@@ -1497,11 +1505,30 @@
 
     @media (min-width:1400px) {  
         .preventa__container .lista_productos{
-            height: 20rem;
+            height: 18rem;
         }
         .togglePreventa{
             margin-top: 1rem;
-        }  
+        }
+        .preventa__container{
+            font-size: 16px;
+        }
+        #tableDetProdPreventa{
+            max-height: 30rem;
+        }
+        .preventa__tipo--comprobante--item2{
+            height: 60px;
+        }
+        .preventa__tipo--comprobante--item--active2{
+            height: 60px;
+        }
+        .cabecera-tabla{
+            font-size: 18px;
+            height: inherit;
+        }
+        .DocProductoPreventa {
+            padding: 10px 4px 10px 12px;
+        }   
     }
 
 
@@ -1528,7 +1555,10 @@
         }
         .togglePreventa{
             margin-top: 0rem;
-        }    
+        }
+        #tableDetProdPreventa{
+            max-height: 40rem;
+        }     
     }
 
     @media (min-width:1900px) {  
@@ -1537,7 +1567,10 @@
         }
         .togglePreventa{
             margin-top: 0rem;
-        }    
+        }
+        #tableDetProdPreventa{
+            max-height: 40rem;
+        } 
     }
 
       

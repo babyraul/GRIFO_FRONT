@@ -118,9 +118,9 @@ export default class PagoMovs extends React.Component {
 
                     <div className="container mt-3">
                         <div className="caja-fondo-blanco-m-2">
-                            <span className="sucursal-text-color pad-15-fpay">
+                            <h5 className="sucursal-text-color">
                                 Proveedor
-                            </span>
+                            </h5>
                             <div className="mt-2">
                                 <AsyncSelect
                                     isClearable={true}

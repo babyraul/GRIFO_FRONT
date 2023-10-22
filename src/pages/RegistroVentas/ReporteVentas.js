@@ -216,8 +216,11 @@ class ReporteVentas extends Component {
         try {
             const response = await fetch(`/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente || "0"}?${idSucursal ? `idSucursal=${idSucursal}` : ''}`);
             const ReporteVentasClienteRango = await response.json();
+            console.log({ReporteVentasClienteRango})
             this.setState({
-                ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta, isLoading: false,
+                ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta.map(d => {
+                    return {...d, _tipoPagos: this.extractTiposPagos(d.tipoPagos)}
+                }), isLoading: false,
             });
 
             await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);

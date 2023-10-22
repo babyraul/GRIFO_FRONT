@@ -43,7 +43,7 @@ export default class PreInvoiceForm extends React.Component {
     onChangeSubForm(data) {
         const totales = calcularTotales(data.detalles)
 
-        console.log({data})
+        //console.log({data})
         this.setState((state, props) => {
             return {
                 payload: {
@@ -188,7 +188,7 @@ export default class PreInvoiceForm extends React.Component {
                         onChange={this.onChangeSubForm} conf={conf}/>
                 </div>
 
-                <div className="totals__container mt-5 botones-desk">
+                <div className="totals__container mt-5 botones-desk foot">
                     <div className="totals__container--item">
                         {parseFloat(totales.Gravado) > 0 ?
                             <p>

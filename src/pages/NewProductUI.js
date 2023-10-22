@@ -10,6 +10,8 @@ import {
     BotonGuardarLetras,
     BotonCancelar,
     BotonBuscar,
+    BotonCancelar2,
+    BotonCancelar3,
 } from "../componentes/Plantillas/Botones";
 
 function listCommodities(commodities) {
@@ -118,7 +120,7 @@ const NewProductUI = (props) => {
 
     const [mostrarSelectSearchCommodity, setMostrarSelectSearchCommodity] = useState(false);
     const [mostrarSelectSearchOsce, setMostrarSelectSearchOsce] = useState(false);
-
+    //console.log("producto", props.producto)
     const handleOnClickBuscarCommodity = () => {
     props.buscarPorCommodity();
     setMostrarSelectSearchCommodity(true);
@@ -132,42 +134,45 @@ const NewProductUI = (props) => {
     return (
         <>
             <div className="container">
-                {/* <BotonCancelar
-                    type="button"
-                    onClick={props.handleCancelar}
-                    className="mb-3"
-                ></BotonCancelar> */}
-                <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
-                    <li className="nav-item">
-                        <a
-                            className="nav-link active text-secondary"
-                            id="pills-producto-tab"
-                            data-toggle="pill"
-                            href="#pills-producto"
-                            role="tab"
-                            aria-controls="pills-producto"
-                            aria-selected="true"
-                        >
-                            Detalles del Producto
-                        </a>
-                    </li>
+                 
+                <div className="row justify-content-between">
+                    <div className="col-12 col-sm-6">
+                        <BotonCancelar3 type="button" onClick={props.handleCancelar} className="col-3 pl-2 pr-2" style={{height:"2.5rem"}}></BotonCancelar3>
+                    </div>
+                    <div className="col-12 col-sm-6">
+                        <ul className="d-flex justify-content-end nav nav-tabs mt-1" id="pills-tab" role="tablist">
+                            <li className="nav-item">
+                                <a
+                                    className="nav-link active text-secondary"
+                                    id="pills-producto-tab"
+                                    data-toggle="pill"
+                                    href="#pills-producto"
+                                    role="tab"
+                                    aria-controls="pills-producto"
+                                    aria-selected="true"
+                                >
+                                    Detalles del Producto
+                                </a>
+                            </li>
 
-                    {props.IdProducto && (
-                        <li className="nav-item">
-                            <a
-                                className="nav-link text-secondary"
-                                id="pills-presentaciones-tab"
-                                data-toggle="pill"
-                                href="#pills-presentaciones"
-                                role="tab"
-                                aria-controls="pills-presentaciones"
-                                aria-selected="false"
-                            >
-                                Presentaciones y Precios
-                            </a>
-                        </li>
-                    )}
-                </ul>
+                            {props.IdProducto && (
+                                <li className="nav-item">
+                                    <a
+                                        className="nav-link text-secondary"
+                                        id="pills-presentaciones-tab"
+                                        data-toggle="pill"
+                                        href="#pills-presentaciones"
+                                        role="tab"
+                                        aria-controls="pills-presentaciones"
+                                        aria-selected="false"
+                                    >
+                                        Presentaciones y Precios
+                                    </a>
+                                </li>
+                            )}
+                        </ul>
+                    </div>
+                </div>
 
                 <div className="tab-content" id="pills-tabContent">
                     <div
