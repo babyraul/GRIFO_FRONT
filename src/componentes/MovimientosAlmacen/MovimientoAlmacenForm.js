@@ -103,7 +103,7 @@ class MovimientoAlmacenForm extends React.Component {
         const body =
             {
                 consultaComprobante: {
-                    numDoc: "20607074578",
+                    numDoc: form.rucProveedor,
                     tipoDoc: form.IdTipoDocumentoSunat,
                     serie: form.serie,
                     correlativo: form.NroDocumentoSunat,
@@ -111,11 +111,11 @@ class MovimientoAlmacenForm extends React.Component {
                     montoImporteVenta: form.total,
                 }
             }
-
+        //body de prueba
         const body2 =
             {
                 consultaComprobante: {
-                    numDoc: "20607074578",
+                    numDoc: "20600424182",
                     tipoDoc: "01",
                     serie: "F001",
                     correlativo: "580",
@@ -133,8 +133,15 @@ class MovimientoAlmacenForm extends React.Component {
             }
 
         }
-        //const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/${form.IdProveedor}`, opts)
-        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/20607074578`, opts)
+        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/${form.rucProveedor}`, opts)
+        /*
+        //consulta de prueba
+        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/20600424182`, opts).then(res =>{
+            console.log({res})
+        }).catch(e => {
+            console.log({e})
+        })
+         */
         clearTimeout(id);
         console.log({response})
     }
@@ -198,20 +205,20 @@ class MovimientoAlmacenForm extends React.Component {
                                     <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdProveedor"
-                                            value={this.props.form.IdProveedor || ""}
+                                            value={this.props.form.IdProveedor + "-" + this.props.form.rucProveedor || ""}
                                             onChange={this.props.handleChangeProveedor}
                                     >
                                         <option
-                                            key={this.props.form.IdProveedor}
+                                            key={this.props.form.IdProveedor + "-" + this.props.form.rucProveedor}
                                             value={null}
                                         >SELECCIONAR
                                         </option>
                                         {this.props.dataListaProveedores.map(item => {
+                                            const idRuc = item.IdProveedor + "-" + item.Ruc
                                             return (
                                                 <option
-                                                    data-ruc={item.Ruc}
-                                                    key={item.IdProveedor}
-                                                    value={item.IdProveedor}
+                                                    key={idRuc}
+                                                    value={idRuc}
                                                     title={item.NombreComercial}
                                                 >{item.NombreComercial}
                                                 </option>

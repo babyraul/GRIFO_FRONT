@@ -485,11 +485,13 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeProveedor = async (e) => {
+        const idProveedorRuc = e.target.value;
+        const dataProveedor = idProveedorRuc.split("-");
         this.setState({
             form: {
                 ...this.state.form,
-                rucProveedor: e.target.getAttribute("data-ruc"),
-                IdProveedor: parseInt(e.target.value),
+                IdProveedor: parseInt(dataProveedor[0]),
+                rucProveedor: dataProveedor[1],
             }
         });
     }
