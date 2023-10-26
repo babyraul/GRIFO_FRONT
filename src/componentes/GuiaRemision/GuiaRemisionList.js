@@ -731,7 +731,7 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaSunatVerifica(guia) {
-        const {SunatTicket,SerieNumeroComprobante} = guia
+        const {SunatTicket, SerieNumeroComprobante} = guia
         this.setState({isLoading: true})
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
         const serieCorrelativo = arraySerieCorrelativo[0] + "-" + parseInt(arraySerieCorrelativo[1])
@@ -745,7 +745,7 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaDarBaja(guia) {
-        const {IdGuiaRemision,SerieNumeroComprobante} = guia
+        const {IdGuiaRemision, SerieNumeroComprobante} = guia
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
         const serie = arraySerieCorrelativo[0]
         const correlativo = parseInt(arraySerieCorrelativo[1])
@@ -822,6 +822,7 @@ class Empresas extends React.Component {
                                                             return (
                                                                 <React.Fragment>
                                                                     <div align="center">
+                                                                        {/*
                                                                         <BotonPDFpequeno
                                                                             title="Guardar PDF"
                                                                             onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
@@ -831,25 +832,48 @@ class Empresas extends React.Component {
                                                                             title="Eliminar Guia de Remisión"
                                                                             onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
                                                                             className="mr-2"
+
                                                                         />
-                                                                        {/*{f.original.SunatTicket? (*/}
+                                                                        */}
                                                                         <button
-                                                                            className="btn btn-primary fas fa-file-import"
+                                                                            title="Guardar PDF"
+                                                                            className="btn btn-danger btn-sm ml-1"
+                                                                            onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                                        >
+                                                                            PDF
+                                                                        </button>
+
+                                                                        <button
+                                                                            title="Eliminar Guia de Remisión"
+                                                                            onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
+                                                                            disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                            className="btn btn-danger btn-sm ml-1"
+                                                                        >
+                                                                            ELIMINAR
+                                                                        </button>
+
+                                                                        <button
+                                                                            className="btn btn-primary btn-sm ml-1"
                                                                             title="Enviar a Operador"
                                                                             disabled={resEnvioOp.ok || this.state.isLoading}
                                                                             onClick={() => this.sendGuiaSunat(f.original)}
-                                                                        />
+                                                                        >
+                                                                            ENVIAR
+                                                                        </button>
                                                                         {/*):null}*/}
                                                                         {f.original.SunatTicket ? (
                                                                             <button
-                                                                                className="btn btn-info fas fa-search ml-1"
+                                                                                className="btn btn-info btn-sm ml-1"
                                                                                 title="Verificar"
                                                                                 disabled={f.original.Cdr ? true : false}
                                                                                 onClick={() => this.sendGuiaSunatVerifica(f.original)}
-                                                                            />) : null}
+                                                                            >
+                                                                                VERIFICAR
+                                                                            </button>
+                                                                        ) : null}
                                                                         {f.original.Cdr ? (
                                                                             <a
-                                                                                className="btn btn-outline-info far fa-file-archive ml-1 "
+                                                                                className="btn btn-outline-info btn-sm  ml-1 "
                                                                                 target="blank"
                                                                                 href={f.original.Cdr}
                                                                                 title={`Descargar CDR`}
@@ -857,12 +881,14 @@ class Empresas extends React.Component {
                                                                                     e.preventDefault();
                                                                                     doDownload(f.original.Cdr, "CDR_GUIA")
                                                                                 }}
-                                                                            />
+                                                                            >
+                                                                                CDR
+                                                                            </a>
                                                                         ) : null}
 
                                                                         {xml ? (
                                                                             <a
-                                                                                className="btn btn-outline-success fas fa-download ml-1 "
+                                                                                className="btn btn-outline-success btn-sm ml-1 "
                                                                                 target="blank"
                                                                                 href={xml}
                                                                                 title={`Descargar XML`}
@@ -870,15 +896,19 @@ class Empresas extends React.Component {
                                                                                     e.preventDefault();
                                                                                     doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
                                                                                 }}
-                                                                            />
+                                                                            >
+                                                                                XML
+                                                                            </a>
                                                                         ) : null}
 
                                                                         {f.original.Cdr ? (
                                                                             <a
-                                                                                className="btn btn-outline-danger far fa-thumbs-down ml-1"
+                                                                                className="btn btn-outline-danger btn-sm ml-1"
                                                                                 title="Dar de baja"
                                                                                 onClick={() => this.sendGuiaDarBaja(f.original)}
-                                                                            />
+                                                                            >
+                                                                                ANULAR
+                                                                            </a>
                                                                         ) : null}
 
                                                                         {/*{cdrZip ? (*/}
@@ -891,69 +921,68 @@ class Empresas extends React.Component {
                                                                         {/*) : null}*/}
 
 
-
                                                                     </div>
                                                                 </React.Fragment>
                                                             );
                                                         },
-                                                    },
-                                                    {
-                                                        Header: "Guía",
-                                                        id: "SerieNumeroComprobante",
-                                                        width: 150,
-                                                        accessor: d => d.SerieNumeroComprobante,
-                                                        filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {keys: ["SerieNumeroComprobante"]}),
-                                                        filterAll: true
-                                                    },
-                                                    {
-                                                        Header: "Motivo",
-                                                        id: "MotivoDeTraslado",
-                                                        width: 200,
-                                                        accessor: d => d.MotivoDeTraslado,
-                                                        filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {keys: ["MotivoDeTraslado"]}),
-                                                        filterAll: true
-                                                    },
-                                                    {
-                                                        Header: "Inicio de traslado",
-                                                        id: "FechaInicioTraslado",
-                                                        width: 150,
-                                                        accessor: d => d.FechaInicioTraslado,
-                                                        filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {keys: ["FechaInicioTraslado"]}),
-                                                        filterAll: true
-                                                    },
-                                                    {
-                                                        Header: "Vehiculo",
-                                                        id: "Vehiculo",
-                                                        width: 100,
-                                                        accessor: d => d.Vehiculo,
-                                                        filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {keys: ["Vehiculo"]}),
-                                                        filterAll: true
-                                                    },
-                                                    {
-                                                        Header: "Transportista",
-                                                        id: "Transportista",
-                                                        width: 100,
-                                                        accessor: d => d.Transportista,
-                                                        filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {keys: ["Transportista"]}),
-                                                        filterAll: true
-                                                    },
-                                                    {
-                                                        Header: "Direccion de Llegada",
-                                                        id: "DireccionLlegada",
-                                                        width: 200,
-                                                        accessor: d => d.DireccionLlegada,
-                                                        filterMethod: (filter, rows) =>
-                                                            matchSorter(rows, filter.value, {keys: ["DireccionLlegada"]}),
-                                                        filterAll: true
-                                                    }
-                                                    ,
-                                                ]
-                                            },
+                                        },
+                                        {
+                                            Header: "Guía",
+                                            id: "SerieNumeroComprobante",
+                                            width: 150,
+                                            accessor: d => d.SerieNumeroComprobante,
+                                            filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["SerieNumeroComprobante"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Motivo",
+                                            id: "MotivoDeTraslado",
+                                            width: 200,
+                                            accessor: d => d.MotivoDeTraslado,
+                                            filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["MotivoDeTraslado"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Inicio de traslado",
+                                            id: "FechaInicioTraslado",
+                                            width: 150,
+                                            accessor: d => d.FechaInicioTraslado,
+                                            filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["FechaInicioTraslado"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Vehiculo",
+                                            id: "Vehiculo",
+                                            width: 100,
+                                            accessor: d => d.Vehiculo,
+                                            filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Vehiculo"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Transportista",
+                                            id: "Transportista",
+                                            width: 100,
+                                            accessor: d => d.Transportista,
+                                            filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Transportista"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Direccion de Llegada",
+                                            id: "DireccionLlegada",
+                                            width: 200,
+                                            accessor: d => d.DireccionLlegada,
+                                            filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["DireccionLlegada"]}),
+                                            filterAll: true
+                                        }
+                                        ,
+                                        ]
+                                        },
                                         ]}
                                         defaultPageSize={5}
                                         className="-striped -highlight"
@@ -966,26 +995,26 @@ class Empresas extends React.Component {
                                         rowsText='filas'
                                         pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                                         SubComponent={row => {
-                                            let resEnvioOp = convertStrToJson(row.original.resOperador);
-                                            if (Object.keys(resEnvioOp).length) {
-                                                if (resEnvioOp.ok)
-                                                    return (
-                                                        <div className="alert alert-success p-3" width="70%">
-                                                            {`Descripción:  ${resEnvioOp.status ? resEnvioOp.status : ""}`}
-                                                        </div>
-                                                    )
-                                                else
-                                                    return (
-                                                        <div className="alert alert-danger p-3" width="70%">
-                                                            {resEnvioOp.error ? `Código: ${resEnvioOp.error.codigo} :::::: Descripción: ${resEnvioOp.error.mensaje} ` : ``}
-                                                        </div>
-                                                    )
+                                        let resEnvioOp = convertStrToJson(row.original.resOperador);
+                                        if (Object.keys(resEnvioOp).length) {
+                                            if (resEnvioOp.ok)
+                                                return (
+                                                    <div className="alert alert-success p-3" width="70%">
+                                                        {`Descripción:  ${resEnvioOp.status ? resEnvioOp.status : ""}`}
+                                                    </div>
+                                                )
+                                            else
+                                                return (
+                                                    <div className="alert alert-danger p-3" width="70%">
+                                                        {resEnvioOp.error ? `Código: ${resEnvioOp.error.codigo} :::::: Descripción: ${resEnvioOp.error.mensaje} ` : ``}
+                                                    </div>
+                                                )
 
-                                            } else
-                                                return null
+                                        } else
+                                            return null
 
-                                        }}
-                                    />
+                                    }}
+                                        />
                                 </div>
 
                             </div>
@@ -996,6 +1025,6 @@ class Empresas extends React.Component {
         )
     }
 
-}
+    }
 
-export default Empresas;
+        export default Empresas;
