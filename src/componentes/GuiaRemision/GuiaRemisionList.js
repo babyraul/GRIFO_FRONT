@@ -811,7 +811,10 @@ class Empresas extends React.Component {
                                                     {
                                                         Header: "Acciones",
                                                         accessor: "Editar",
-                                                        width: 180,
+                                                        maxWidth: 450,
+                                                        minWidth: 150,
+                                                        width: 500,
+                                                        wrap:true,
                                                         filterable: false,
                                                         Cell: (f) => {
                                                             let resEnvioOp = convertStrToJson(f.original.resOperador);
@@ -873,7 +876,7 @@ class Empresas extends React.Component {
                                                                         ) : null}
                                                                         {f.original.Cdr ? (
                                                                             <a
-                                                                                className="btn btn-outline-info btn-sm  ml-1 "
+                                                                                className="btn btn-info btn-sm  ml-1 "
                                                                                 target="blank"
                                                                                 href={f.original.Cdr}
                                                                                 title={`Descargar CDR`}
@@ -888,7 +891,7 @@ class Empresas extends React.Component {
 
                                                                         {xml ? (
                                                                             <a
-                                                                                className="btn btn-outline-success btn-sm ml-1 "
+                                                                                className="btn btn-success btn-sm ml-1 "
                                                                                 target="blank"
                                                                                 href={xml}
                                                                                 title={`Descargar XML`}
@@ -902,13 +905,13 @@ class Empresas extends React.Component {
                                                                         ) : null}
 
                                                                         {f.original.Cdr ? (
-                                                                            <a
-                                                                                className="btn btn-outline-danger btn-sm ml-1"
+                                                                            <button
+                                                                                className="btn btn-danger btn-sm ml-1"
                                                                                 title="Dar de baja"
                                                                                 onClick={() => this.sendGuiaDarBaja(f.original)}
                                                                             >
                                                                                 ANULAR
-                                                                            </a>
+                                                                            </button>
                                                                         ) : null}
 
                                                                         {/*{cdrZip ? (*/}
