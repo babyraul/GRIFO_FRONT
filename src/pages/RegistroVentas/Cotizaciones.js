@@ -324,7 +324,8 @@ export default class Cotizaciones extends React.Component {
                                                     return (
                                                         <div className="btn btn-group">
                                                             <button onClick={() => this.onDetalleCotizacion(d.original)}
-                                                                    className="btn btn-outline-info btn-sm"
+                                                                    className="btn btn-secondary btn-sm"
+                                                                    style={{backgroundColor: "#FB8D00",color:"#FFFFFF",borderColor:"#FB8D00"}}
                                                                     disabled={this.state.isLoading}
                                                                     title={"Detalle"}
                                                             >
@@ -332,7 +333,7 @@ export default class Cotizaciones extends React.Component {
                                                                 Detalle
                                                             </button>
                                                             <button onClick={() => this.onDuplicarCotizacion(d.original)}
-                                                                    className="btn btn-outline-primary btn-sm ml-1"
+                                                                    className="btn btn-primary btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Duplicar"}
                                                             >
@@ -340,7 +341,7 @@ export default class Cotizaciones extends React.Component {
                                                                 Duplicar
                                                             </button>
                                                             <button onClick={() => this.onPrintPdf(d.original)}
-                                                                    className="btn btn-outline-danger btn-sm ml-1"
+                                                                    className="btn btn-danger btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"PDF"}
                                                             >
@@ -348,7 +349,7 @@ export default class Cotizaciones extends React.Component {
                                                                 PDF
                                                             </button>
                                                             <button onClick={() => this.onPrintTicket(d.original)}
-                                                                    className="btn btn-outline-dark btn-sm ml-1"
+                                                                    className="btn btn-success btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Ticket"}
                                                             >
@@ -356,15 +357,16 @@ export default class Cotizaciones extends React.Component {
                                                                 Imprimir
                                                             </button>
                                                             <button onClick={() => this.openEmailModal(d.original)}
-                                                                    className="btn btn-outline-secondary btn-sm ml-1"
+                                                                    className="btn btn-warning btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Enviar un correo"}
+                                                                    style={{backgroundColor: "#ffdf00",color:"#FFFFFF",borderColor:"#ffdf00"}}
                                                             >
                                                                 {/*<i className="fas fa-envelope-open-text"></i>*/}
                                                                 Enviar Correo
                                                             </button>
                                                             <button onClick={() => this.emitirVenta(d.original)}
-                                                                    className="btn btn-outline-success btn-sm ml-1"
+                                                                    className="btn btn-dark btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Emitir venta"}
                                                             >
