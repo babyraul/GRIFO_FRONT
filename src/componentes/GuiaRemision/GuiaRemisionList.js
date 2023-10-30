@@ -34,6 +34,7 @@ class Empresas extends React.Component {
             data: {
                 GuiasRemision: []
             },
+            tamañoOpciones: 250,
             dataGuia: {
                 GuiaRemision: []
             },
@@ -73,9 +74,46 @@ class Empresas extends React.Component {
         try {
             const response = await fetch('/api/guiaRemision/List');
             const data = await response.json();
+            let cdr = false
+            let ticket = false
+            let xml = false
+            data.GuiasRemision.forEach(x => {
+                try {
+                    if (x.Cdr) {
+                        cdr = true
+                    }
+                } catch (e) {
+                    console.log({e})
+                    console.log("error:" + e)
+                }
+                try {
+                    if (x.SunatTicket) {
+                        ticket = true
+                    }
+                } catch (e) {
+                    console.log({e})
+                    console.log("error:" + e)
+                }
+                try {
+                    let resEnvioOp = convertStrToJson(x.resOperador);
+                    let xmlBool = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
+                    if (xmlBool) {
+                        xml = true
+                    }
+                } catch (e) {
+                    console.log({e})
+                    console.log("error:" + e)
+                }
+            });
+            let adicional = 0;
+            adicional = cdr ? adicional + 150 : adicional;
+            adicional = xml ? adicional + 50 : adicional;
+            adicional = ticket ? adicional + 50 : adicional;
+
             this.setState({
                 loading: true,
-                data: data
+                data: data,
+                tamañoOpciones: this.state.tamañoOpciones + adicional
             })
         } catch (error) {
             this.setState({loading: false, error: error})
@@ -813,12 +851,11 @@ class Empresas extends React.Component {
                                                         accessor: "Editar",
                                                         maxWidth: 450,
                                                         minWidth: 150,
-                                                        width: 500,
-                                                        wrap:true,
+                                                        width: this.state.tamañoOpciones,
+                                                        wrap: true,
                                                         filterable: false,
                                                         Cell: (f) => {
                                                             let resEnvioOp = convertStrToJson(f.original.resOperador);
-
                                                             let xml = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
                                                             let cdrZip = resEnvioOp.cdrZip ? resEnvioOp.cdrZip : null;
 
@@ -928,64 +965,64 @@ class Empresas extends React.Component {
                                                                 </React.Fragment>
                                                             );
                                                         },
-                                        },
-                                        {
-                                            Header: "Guía",
-                                            id: "SerieNumeroComprobante",
-                                            width: 150,
-                                            accessor: d => d.SerieNumeroComprobante,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["SerieNumeroComprobante"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Motivo",
-                                            id: "MotivoDeTraslado",
-                                            width: 200,
-                                            accessor: d => d.MotivoDeTraslado,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["MotivoDeTraslado"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Inicio de traslado",
-                                            id: "FechaInicioTraslado",
-                                            width: 150,
-                                            accessor: d => d.FechaInicioTraslado,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["FechaInicioTraslado"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Vehiculo",
-                                            id: "Vehiculo",
-                                            width: 100,
-                                            accessor: d => d.Vehiculo,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["Vehiculo"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Transportista",
-                                            id: "Transportista",
-                                            width: 100,
-                                            accessor: d => d.Transportista,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["Transportista"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Direccion de Llegada",
-                                            id: "DireccionLlegada",
-                                            width: 200,
-                                            accessor: d => d.DireccionLlegada,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["DireccionLlegada"]}),
-                                            filterAll: true
-                                        }
-                                        ,
-                                        ]
-                                        },
+                                                    },
+                                                    {
+                                                        Header: "Guía",
+                                                        id: "SerieNumeroComprobante",
+                                                        width: 150,
+                                                        accessor: d => d.SerieNumeroComprobante,
+                                                        filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {keys: ["SerieNumeroComprobante"]}),
+                                                        filterAll: true
+                                                    },
+                                                    {
+                                                        Header: "Motivo",
+                                                        id: "MotivoDeTraslado",
+                                                        width: 200,
+                                                        accessor: d => d.MotivoDeTraslado,
+                                                        filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {keys: ["MotivoDeTraslado"]}),
+                                                        filterAll: true
+                                                    },
+                                                    {
+                                                        Header: "Inicio de traslado",
+                                                        id: "FechaInicioTraslado",
+                                                        width: 150,
+                                                        accessor: d => d.FechaInicioTraslado,
+                                                        filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {keys: ["FechaInicioTraslado"]}),
+                                                        filterAll: true
+                                                    },
+                                                    {
+                                                        Header: "Vehiculo",
+                                                        id: "Vehiculo",
+                                                        width: 100,
+                                                        accessor: d => d.Vehiculo,
+                                                        filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {keys: ["Vehiculo"]}),
+                                                        filterAll: true
+                                                    },
+                                                    {
+                                                        Header: "Transportista",
+                                                        id: "Transportista",
+                                                        width: 100,
+                                                        accessor: d => d.Transportista,
+                                                        filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {keys: ["Transportista"]}),
+                                                        filterAll: true
+                                                    },
+                                                    {
+                                                        Header: "Direccion de Llegada",
+                                                        id: "DireccionLlegada",
+                                                        width: 200,
+                                                        accessor: d => d.DireccionLlegada,
+                                                        filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {keys: ["DireccionLlegada"]}),
+                                                        filterAll: true
+                                                    }
+                                                    ,
+                                                ]
+                                            },
                                         ]}
                                         defaultPageSize={5}
                                         className="-striped -highlight"
@@ -998,26 +1035,26 @@ class Empresas extends React.Component {
                                         rowsText='filas'
                                         pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                                         SubComponent={row => {
-                                        let resEnvioOp = convertStrToJson(row.original.resOperador);
-                                        if (Object.keys(resEnvioOp).length) {
-                                            if (resEnvioOp.ok)
-                                                return (
-                                                    <div className="alert alert-success p-3" width="70%">
-                                                        {`Descripción:  ${resEnvioOp.status ? resEnvioOp.status : ""}`}
-                                                    </div>
-                                                )
-                                            else
-                                                return (
-                                                    <div className="alert alert-danger p-3" width="70%">
-                                                        {resEnvioOp.error ? `Código: ${resEnvioOp.error.codigo} :::::: Descripción: ${resEnvioOp.error.mensaje} ` : ``}
-                                                    </div>
-                                                )
+                                            let resEnvioOp = convertStrToJson(row.original.resOperador);
+                                            if (Object.keys(resEnvioOp).length) {
+                                                if (resEnvioOp.ok)
+                                                    return (
+                                                        <div className="alert alert-success p-3" width="70%">
+                                                            {`Descripción:  ${resEnvioOp.status ? resEnvioOp.status : ""}`}
+                                                        </div>
+                                                    )
+                                                else
+                                                    return (
+                                                        <div className="alert alert-danger p-3" width="70%">
+                                                            {resEnvioOp.error ? `Código: ${resEnvioOp.error.codigo} :::::: Descripción: ${resEnvioOp.error.mensaje} ` : ``}
+                                                        </div>
+                                                    )
 
-                                        } else
-                                            return null
+                                            } else
+                                                return null
 
-                                    }}
-                                        />
+                                        }}
+                                    />
                                 </div>
 
                             </div>
@@ -1028,6 +1065,6 @@ class Empresas extends React.Component {
         )
     }
 
-    }
+}
 
-        export default Empresas;
+export default Empresas;
