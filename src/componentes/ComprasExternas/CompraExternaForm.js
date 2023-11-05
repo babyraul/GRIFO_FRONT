@@ -509,7 +509,7 @@ export default function CompraExternaForm(props) {
           <a
             className={`nav-link ${
               currentTab === "lista-items" ? "active" : ""
-            } ${!listItemsAvailable ? "disabled" : ""}`}
+            } ${!listItemsAvailable ? "d-none" : ""}`}
             id="lista-items-tab"
             data-toggle="tab"
             href="#lista-items"
