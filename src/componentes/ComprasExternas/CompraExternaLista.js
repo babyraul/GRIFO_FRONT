@@ -153,7 +153,7 @@ export default function ComprasExternasLista(props) {
   };
 
   return (
-    <div className="ventas-fpay-section">
+    <div className="ventas-fpay-section mb-5">
       <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
         <span className="align-self-center letra-fecha-fpay">Desde: </span>
         <input
@@ -213,7 +213,7 @@ export default function ComprasExternasLista(props) {
                   Header: "Acciones",
                   accessor: "IdMovimientoAlmacen",
                   // headerClassName:'card-header bg-dark text-white',
-                  width: "180",
+                  width: "150",
                   filterable: false,
                   Cell: (f) => {
                     if (!f) {
@@ -238,24 +238,20 @@ export default function ComprasExternasLista(props) {
                     );
                   },
                 },
+
                 {
                   Header: "Código",
                   id: "Numero",
-                  width: "130",
+                  width: "150",
                   accessor: (d) => d.Numero,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Numero"] }),
                   filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "Por Procesar"
-                            ? "#FEEBEB"
-                            : null,
-                      },
-                    };
-                  },
+                  Cell: props => {
+                    const icon = props.original.FueValidado ? <i className="fas fa-check text-success mr-3"></i> : <i className="fas fa-times text-danger mr-3"></i>
+
+                    return <span>{icon} {props.value}</span>
+                  }
                 },
 
                 {
@@ -272,10 +268,6 @@ export default function ComprasExternasLista(props) {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "Por Procesar"
-                            ? "#FEEBEB"
-                            : null,
                         textAlign: "center",
                       },
                     };
