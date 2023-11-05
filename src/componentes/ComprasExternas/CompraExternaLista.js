@@ -9,6 +9,9 @@ import matchSorter from 'match-sorter';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
+import ReactExport from "react-data-export";
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const CALENDAR_STYLE = {
   border: "0.5px solid #acacac",
@@ -34,6 +37,7 @@ export default function ComprasExternasLista(props) {
   const [user, setUser] = useState(undefined);
   const [extImg, setExtImg] = useState('png');
   const [canChangeSucursal, setCanChangeSucursal] = useState(false);
+  const [excelSheet, setExcelSheet] = useState([])
 
   useEffect(() => {
     fetchUserData();
@@ -59,6 +63,100 @@ export default function ComprasExternasLista(props) {
     }
     fetchComprasExternas();
   }, [currentAlmacenId, desde, hasta]);
+
+  useEffect(() => {
+    setExcelSheet([
+      {
+        columns: [
+          {
+            title: "Código",
+            width: {wpx: 100}
+          },
+          {
+            title: "Fue validado",
+            width: {wpx: 100}
+          },
+          {
+            title: "Fecha de movimiento",
+            width: {wpx: 100}
+          },
+          {
+            title: "Número Doc.",
+            width: {wpx: 100}
+          },
+          {
+            title: "Tipo de Doc.",
+            width: {wpx: 100}
+          },
+          {
+            title: "Proveedor",
+            width: {wpx: 100}
+          },
+          {
+            title: "Total",
+            width: {wpx: 100}
+          },
+          {
+            title: "Descripción",
+            width: {wpx: 300}
+          }
+        ],
+
+        data: comprasExternas.map(compra => {
+          return [
+            {
+              value: compra.Numero || "",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.FueValidado ? "Sí" : "No",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.FechaMovimiento || "",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.NroDocumentoSunat || "",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.DescTipoDocSunat || "",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.RazonSocial || "",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.Total,
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            },
+            {
+              value: compra.Glosa || "",
+              style: {
+                  fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+              }
+            }
+          ];
+        })
+      }
+  ])
+  }, [comprasExternas])
 
   const fetchUserData = async () => {
     try {
@@ -189,6 +287,16 @@ export default function ComprasExternasLista(props) {
 
       <div className="mt-3 container">
         <div className="d-flex justify-content-end">
+          <ExcelFile
+              element={
+                  <button className="btn btn-outline-primary btn-excel-mfp">
+                      <a className="">Descargar Excel</a>
+                  </button>
+              }
+              filename="ComprasExternas"
+          >
+              <ExcelSheet dataSet={excelSheet} name="ComprasExternas"/>
+          </ExcelFile>
           <button 
             className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
             type="button"
