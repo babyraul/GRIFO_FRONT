@@ -126,14 +126,15 @@ class MovimientoAlmacenForm extends React.Component {
         const opts = {
             method: 'POST',
             signal: controller.signal,
-            body: JSON.stringify(body2),
+            body: JSON.stringify(body),
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
             }
 
         }
-        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/${form.rucProveedor}`, opts)
+       // console.log({propsForm: this.props})
+        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/${this.props.rucUsuario}`, opts)
         /*
         //consulta de prueba
         const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/20600424182`, opts).then(res =>{
