@@ -20,6 +20,8 @@ let instance;
 let sourceIsRunning = false;
 let scaleEnabled = false;
 let scaleStatus = "NOT_READY";
+let codeOfWeightOwner = undefined;
+let addWeight = false;
 
 class Listener {
     constructor() {
@@ -85,22 +87,22 @@ class Listener {
         return scaleEnabled;
     }
 
+    currentStatus() {
+        return scaleStatus;
+    }
+
     notifyScaleStatus() {
-        if (scaleEnabled) {
-            notificar('success', "Balanza Magellan reconocida");
-        } else {
-            notificar('warning', "No se ha detectado ninguna balanza compatible.");
+        const container = document.querySelector('.preventa__container');
+
+        if (!container) {
+            return;
         }
 
         if (scaleStatus === "NOT_READY") {
             notificar('error', "La balanza no está lista para su uso.")
-        } else if (scaleStatus === "TRANSIENT_WEIGHT") {
-            notificar('warning', "Asegurese de que este colocado correctamente el producto.")
         } else if (scaleStatus === "TOO_HEAVY") {
             notificar('error', "El producto sobre pasa el limitie de peso permitido.")
-        } else if (scaleStatus === "ZERO") {
-            notificar('success', "Listo para pesar el producto.")
-        } else if (scaleStatus === "ZERO") {
+        } else if (scaleStatus === "NON_ZERO") {
             notificar('warning', "Retire el producto actual para cotinuar.")
         }
     }
@@ -115,10 +117,13 @@ class Listener {
 
     onRecieveWeight(weight) {
         this.subscribers.forEach((s) => {
-            if ('onRecieveWeight' in s) {
-                s.onRecieveWeight(weight);
+            if (codeOfWeightOwner && 'onRecieveWeight' in s) {
+                s.onRecieveWeight(weight, codeOfWeightOwner, addWeight);
             }
-        })
+        });
+
+        codeOfWeightOwner = undefined;
+        addWeight = false;
     }
     
     onRecieveCode(code) {
@@ -129,9 +134,15 @@ class Listener {
         })
     }
 
-    requestWeight() {
+    requestWeight(code, add) {
+        codeOfWeightOwner = code;
+        addWeight = add;
         this.notifyScaleStatus();
         this.emitter.emit('weight_req');
+    }
+
+    close() {
+        this.emitter.close();
     }
 }
 

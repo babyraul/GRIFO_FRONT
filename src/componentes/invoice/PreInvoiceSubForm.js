@@ -392,7 +392,9 @@ export default class PreInvoiceSubForm extends React.Component {
                         showDefaultColor={this.props.showDefaultColor}
                         stockKey={this.props.stockKey}
                         prodsUrl={this.props.prodsUrl} onSelectItem={this.onSelectItem}
-                        cleanSearch={conf.cleanableSearch}/>
+                        cleanSearch={conf.cleanableSearch}
+                        detalles={this.state.payload.detalles}    
+                    />
 
                 </div>
 

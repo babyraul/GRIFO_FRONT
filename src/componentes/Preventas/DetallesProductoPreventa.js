@@ -13,7 +13,6 @@ export default class DetallesProductoPreventa extends React.Component {
         this.state = {
             cantidadInput: 1,
             verPrecios: true,
-            weightRequestDispatchedBy: undefined,
             magellanListenerIsAvailable: false,
         }
         this.verificarPrecioCosto = this.verificarPrecioCosto.bind(this);
@@ -44,23 +43,22 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     requestWeight(detalle) {
-        this.setState({ weightRequestDispatchedBy: detalle });
-        MagellanListener.requestWeight();
+        const add = this.props.detalles.some(p => p.IdProducto === detalle.IdProducto);
+        MagellanListener.requestWeight(detalle.IdProducto, add);
     }
 
-    onRecieveWeight(weight) {
-        if (this.state.weightRequestDispatchedBy == null) {
-            this.setState({ weightRequestDispatchedBy: this.props.detalles[this.props.detalles.length - 1] }, this.onRecieveWeight.bind(this, weight))
-            return
+    onRecieveWeight(weight, owner, addWeight) {
+        const detalle = this.props.detalles.find(p => p.IdProducto === owner);
+
+        if (!detalle) {
+            return;
         }
 
         this.props.InputCantidadDetalleChange({
             target: {
-                value: weight
+                value: addWeight ? detalle.Cantidad + weight : weight
             }
-        }, this.state.weightRequestDispatchedBy);
-
-        this.setState({ weightRequestDispatchedBy: undefined })
+        }, detalle);
     }
 
     onMagellanChangeAvailability(availability) {
