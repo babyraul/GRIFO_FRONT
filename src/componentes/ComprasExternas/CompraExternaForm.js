@@ -333,7 +333,7 @@ export default function CompraExternaForm(props) {
           )} ${moment(new Date()).format("HH:mm")}`,
           idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
           documentoAsociadoSerie: payload.documentoAsociadoSerie,
-          documentoAsociadoNumero: `${payload.documentoAsociadoNumero}`,
+          documentoAsociadoNumero: `${+payload.documentoAsociadoNumero}`,
           total: payload.total,
           glosa: payload.glosa,
         }),
@@ -389,8 +389,8 @@ export default function CompraExternaForm(props) {
       notificarError("La serie ingresada no es válido. Por favor, intentelo otra vez.")
     }
 
-    if (payload.documentoAsociadoNumero.trim() != "") {
-      query["correlativo"] = `${payload.documentoAsociadoNumero}`;
+    if (payload.documentoAsociadoNumero.trim() != "" && !isNaN(+payload.documentoAsociadoNumero)) {
+      query["correlativo"] = `${+payload.documentoAsociadoNumero}`;
     } else {
       notificarError("La serie ingresada no es válido. Por favor, intentelo otra vez.")
     }
@@ -451,7 +451,7 @@ export default function CompraExternaForm(props) {
           )} ${moment(new Date()).format("HH:mm")}`,
           idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
           documentoAsociadoSerie: payload.documentoAsociadoSerie,
-          documentoAsociadoNumero: `${payload.documentoAsociadoNumero}`,
+          documentoAsociadoNumero: `${+payload.documentoAsociadoNumero}`,
           total: payload.total,
           glosa: payload.glosa,
           fueValidado: wasValidated
