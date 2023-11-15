@@ -31,48 +31,54 @@ class Listener {
 
         this.subscribers = [];
 
-        try {
-            this.emitter = io('http://mifacturaperu.local:3000');
+        fetch(`/api/preVentas/addons/magellan`).then((res) => {
+            if (!res.ok) {
+                return;
+            }
 
-            this.emitter.on('connection_status', (msg) => {
-                if (msg === 'RUNNING') {
-                    sourceIsRunning = true;
-                }
+            try {
+                this.emitter = io('http://localhost:3002');
+    
+                this.emitter.on('connection_status', (msg) => {
+                    if (msg === 'RUNNING') {
+                        sourceIsRunning = true;
+                    }
+    
+                    this.onChangeAvailability();
+                });
+    
+                this.emitter.on('scale_enabled', (msg) => {
+                    scaleEnabled = !!(+msg)
+                })
+    
+                this.emitter.on('scale_status', (msg) => {
+                    scaleStatus = msg;
+                    this.notifyScaleStatus();
+                })
+    
+                this.emitter.on('connect_error', (error) => {
+                    sourceIsRunning = false;
+                    this.onChangeAvailability();
+                    this.emitter.close();
+                    console.warn(error);
+                });
+    
+                this.emitter.on('weight_req', (msg) => {
+                    if (msg === 'COMMAND_SENDED') {
+                        notificar('info', "Coloque el producto encima de la balanza.")
+                    } else {
+                        notificar('warning', "No se ha detectado un peso válido.")
+                    }
+                });
+    
+                this.emitter.on('weight', this.onRecieveWeight.bind(this))
+                this.emitter.on('code', this.onRecieveCode.bind(this))
+            } catch (e) {
+                console.warn(e);
+            }
 
-                this.onChangeAvailability();
-            });
-
-            this.emitter.on('scale_enabled', (msg) => {
-                scaleEnabled = !!(+msg)
-            })
-
-            this.emitter.on('scale_status', (msg) => {
-                scaleStatus = msg;
-                this.notifyScaleStatus();
-            })
-
-            this.emitter.on('connect_error', (error) => {
-                sourceIsRunning = false;
-                this.onChangeAvailability();
-                this.emitter.close();
-                console.warn(error);
-            });
-
-            this.emitter.on('weight_req', (msg) => {
-                if (msg === 'COMMAND_SENDED') {
-                    notificar('info', "Coloque el producto encima de la balanza.")
-                } else {
-                    notificar('warning', "No se ha detectado un peso válido.")
-                }
-            });
-
-            this.emitter.on('weight', this.onRecieveWeight.bind(this))
-            this.emitter.on('code', this.onRecieveCode.bind(this))
-        } catch (e) {
-            console.warn(e);
-        }
-
-        instance = this;
+            instance = this;
+        }).catch(() => instance = this)
     }
 
     addSubscriber(subscriber) {
@@ -146,6 +152,6 @@ class Listener {
     }
 }
 
-const singletonListener = Object.freeze(new Listener());
+const singletonListener = new Listener();
 
 export default singletonListener;

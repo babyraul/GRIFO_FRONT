@@ -56,7 +56,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
         this.props.InputCantidadDetalleChange({
             target: {
-                value: addWeight ? detalle.Cantidad + weight : weight
+                value: addWeight ? (detalle.Cantidad + weight) - 1 : weight
             }
         }, detalle);
     }
