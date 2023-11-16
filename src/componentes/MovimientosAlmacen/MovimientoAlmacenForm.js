@@ -65,22 +65,8 @@ class MovimientoAlmacenForm extends React.Component {
                 closeOnClickOutside: false
 
             })
-
-            console.log(this.props)
+            //console.log(this.props)
             await this.validacionComprobante()
-
-            let agregarComprobante = await swal({
-                title: 'Aviso',
-                text: `¿Desea registrar el comprobante?`,
-                icon: "success",
-                buttons: [
-                    'No',
-                    'Si'
-                ],
-            })
-            if (agregarComprobante) {
-                await this.props.handleSubmit;
-            }
         } catch (e) {
             await swal({
                 title: 'Alerta',
@@ -89,6 +75,18 @@ class MovimientoAlmacenForm extends React.Component {
                 dangerMode: true,
             })
             console.log("termino fallido sin Ok", e)
+        }
+        let agregarComprobante = await swal({
+            title: 'Aviso',
+            text: `¿Desea registrar el comprobante?`,
+            icon: "success",
+            buttons: [
+                'No',
+                'Si'
+            ],
+        })
+        if (agregarComprobante) {
+            await this.props.handleSubmit;
         }
     }
 
@@ -129,7 +127,10 @@ class MovimientoAlmacenForm extends React.Component {
             body: JSON.stringify(body),
             headers: {
                 'Accept': 'application/json',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Methods": 'OPTIONS,POST,GET',
+
             }
 
         }
