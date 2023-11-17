@@ -34,6 +34,7 @@ class Empresas extends React.Component {
             data: {
                 GuiasRemision: []
             },
+            tamañoOpciones: 250,
             dataGuia: {
                 GuiaRemision: []
             },
@@ -73,9 +74,46 @@ class Empresas extends React.Component {
         try {
             const response = await fetch('/api/guiaRemision/List');
             const data = await response.json();
+            let cdr = false
+            let ticket = false
+            let xml = false
+            data.GuiasRemision.forEach(x => {
+                try {
+                    if (x.Cdr) {
+                        cdr = true
+                    }
+                } catch (e) {
+                    console.log({e})
+                    console.log("error:" + e)
+                }
+                try {
+                    if (x.SunatTicket) {
+                        ticket = true
+                    }
+                } catch (e) {
+                    console.log({e})
+                    console.log("error:" + e)
+                }
+                try {
+                    let resEnvioOp = convertStrToJson(x.resOperador);
+                    let xmlBool = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
+                    if (xmlBool) {
+                        xml = true
+                    }
+                } catch (e) {
+                    console.log({e})
+                    console.log("error:" + e)
+                }
+            });
+            let adicional = 0;
+            adicional = cdr ? adicional + 150 : adicional;
+            adicional = xml ? adicional + 50 : adicional;
+            adicional = ticket ? adicional + 50 : adicional;
+
             this.setState({
                 loading: true,
-                data: data
+                data: data,
+                tamañoOpciones: this.state.tamañoOpciones + adicional
             })
         } catch (error) {
             this.setState({loading: false, error: error})
@@ -731,7 +769,7 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaSunatVerifica(guia) {
-        const {SunatTicket,SerieNumeroComprobante} = guia
+        const {SunatTicket, SerieNumeroComprobante} = guia
         this.setState({isLoading: true})
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
         const serieCorrelativo = arraySerieCorrelativo[0] + "-" + parseInt(arraySerieCorrelativo[1])
@@ -745,7 +783,7 @@ class Empresas extends React.Component {
     }
 
     async sendGuiaDarBaja(guia) {
-        const {IdGuiaRemision,SerieNumeroComprobante} = guia
+        const {IdGuiaRemision, SerieNumeroComprobante} = guia
         const arraySerieCorrelativo = SerieNumeroComprobante.split("-")
         const serie = arraySerieCorrelativo[0]
         const correlativo = parseInt(arraySerieCorrelativo[1])
@@ -811,17 +849,20 @@ class Empresas extends React.Component {
                                                     {
                                                         Header: "Acciones",
                                                         accessor: "Editar",
-                                                        width: 180,
+                                                        maxWidth: 450,
+                                                        minWidth: 150,
+                                                        width: this.state.tamañoOpciones,
+                                                        wrap: true,
                                                         filterable: false,
                                                         Cell: (f) => {
                                                             let resEnvioOp = convertStrToJson(f.original.resOperador);
-
                                                             let xml = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
                                                             let cdrZip = resEnvioOp.cdrZip ? resEnvioOp.cdrZip : null;
 
                                                             return (
                                                                 <React.Fragment>
                                                                     <div align="center">
+                                                                        {/*
                                                                         <BotonPDFpequeno
                                                                             title="Guardar PDF"
                                                                             onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
@@ -831,25 +872,48 @@ class Empresas extends React.Component {
                                                                             title="Eliminar Guia de Remisión"
                                                                             onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
                                                                             className="mr-2"
+
                                                                         />
-                                                                        {/*{f.original.SunatTicket? (*/}
+                                                                        */}
                                                                         <button
-                                                                            className="btn btn-primary fas fa-file-import"
+                                                                            title="Guardar PDF"
+                                                                            className="btn btn-danger btn-sm ml-1"
+                                                                            onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                                        >
+                                                                            PDF
+                                                                        </button>
+
+                                                                        <button
+                                                                            title="Eliminar Guia de Remisión"
+                                                                            onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
+                                                                            disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                            className="btn btn-danger btn-sm ml-1"
+                                                                        >
+                                                                            ELIMINAR
+                                                                        </button>
+
+                                                                        <button
+                                                                            className="btn btn-primary btn-sm ml-1"
                                                                             title="Enviar a Operador"
                                                                             disabled={resEnvioOp.ok || this.state.isLoading}
                                                                             onClick={() => this.sendGuiaSunat(f.original)}
-                                                                        />
+                                                                        >
+                                                                            ENVIAR
+                                                                        </button>
                                                                         {/*):null}*/}
                                                                         {f.original.SunatTicket ? (
                                                                             <button
-                                                                                className="btn btn-info fas fa-search ml-1"
+                                                                                className="btn btn-info btn-sm ml-1"
                                                                                 title="Verificar"
                                                                                 disabled={f.original.Cdr ? true : false}
                                                                                 onClick={() => this.sendGuiaSunatVerifica(f.original)}
-                                                                            />) : null}
+                                                                            >
+                                                                                VERIFICAR
+                                                                            </button>
+                                                                        ) : null}
                                                                         {f.original.Cdr ? (
                                                                             <a
-                                                                                className="btn btn-outline-info far fa-file-archive ml-1 "
+                                                                                className="btn btn-info btn-sm  ml-1 "
                                                                                 target="blank"
                                                                                 href={f.original.Cdr}
                                                                                 title={`Descargar CDR`}
@@ -857,12 +921,14 @@ class Empresas extends React.Component {
                                                                                     e.preventDefault();
                                                                                     doDownload(f.original.Cdr, "CDR_GUIA")
                                                                                 }}
-                                                                            />
+                                                                            >
+                                                                                CDR
+                                                                            </a>
                                                                         ) : null}
 
                                                                         {xml ? (
                                                                             <a
-                                                                                className="btn btn-outline-success fas fa-download ml-1 "
+                                                                                className="btn btn-success btn-sm ml-1 "
                                                                                 target="blank"
                                                                                 href={xml}
                                                                                 title={`Descargar XML`}
@@ -870,15 +936,19 @@ class Empresas extends React.Component {
                                                                                     e.preventDefault();
                                                                                     doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
                                                                                 }}
-                                                                            />
+                                                                            >
+                                                                                XML
+                                                                            </a>
                                                                         ) : null}
 
                                                                         {f.original.Cdr ? (
-                                                                            <a
-                                                                                className="btn btn-outline-danger far fa-thumbs-down ml-1"
+                                                                            <button
+                                                                                className="btn btn-danger btn-sm ml-1"
                                                                                 title="Dar de baja"
                                                                                 onClick={() => this.sendGuiaDarBaja(f.original)}
-                                                                            />
+                                                                            >
+                                                                                ANULAR
+                                                                            </button>
                                                                         ) : null}
 
                                                                         {/*{cdrZip ? (*/}
@@ -889,7 +959,6 @@ class Empresas extends React.Component {
                                                                         {/*        title="Descargar CDR"*/}
                                                                         {/*    />*/}
                                                                         {/*) : null}*/}
-
 
 
                                                                     </div>
