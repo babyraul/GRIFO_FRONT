@@ -156,7 +156,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                         <div className="tdDetallePreventa-desk" key={`div-det-${det.id}`}>
 
                                             <div className="inputDet">
-                                                { ('unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION)
+                                                { (this.state.magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION)
                                                     ? <input type="number" style={{backgroundColor: "rgb(53,96,90,0.18)"}} className="inputCantidadDet" name="Cantidad" value={det.Cantidad} readOnly/> : 
                                                     <input
                                                         onClick={(e) => {
