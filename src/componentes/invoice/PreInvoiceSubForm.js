@@ -253,7 +253,7 @@ export default class PreInvoiceSubForm extends React.Component {
         } else {
             console.log("agrega")
             FindPrecioPorMayor([], item)
-            item.Descuento = item.Descuento + descuentoPersonal
+                item.Descuento = item.Descuento + descuentoPersonal
             items.push({
                 ...item,
                 Cantidad: 1,

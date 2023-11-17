@@ -8,6 +8,7 @@ import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
 
 async function printTicket(DetallesVenta, Venta, extImg = 'png') {
+   // console.log({DetallesVenta,Venta,extImg})
 
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
@@ -25,7 +26,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
             Descuento: producto.Descuento ? producto.Descuento : 0,
         };
     });
-
     Venta.descItems = DetalleVentaFormateado.map(d => d.Descuento).reduce((a, b) => a + b, 0);
 
 
@@ -440,6 +440,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
 }
 
 export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') {
+    console.log({DetallesVenta,Venta,extImg})
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
@@ -608,6 +609,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
             left: 3,
             // bottom: 1
         },
+
         rowPageBreak: "avoid",
         columnStyles: {
             NombreProductoUnidadPrecio: {columnWidth: 41, fontSize: 7},
