@@ -14,7 +14,8 @@ export default class ProductPicker extends React.Component {
             isLoading: false,
             search: "",
             prods: [],
-            isStockGood: true
+            isStockGood: true,
+            magellanListenerIsAvailable: false
         }
         this.timer = null
         this.onChangeOtherStock = this.onChangeOtherStock.bind(this)
@@ -29,6 +30,10 @@ export default class ProductPicker extends React.Component {
         MagellanListener.addSubscriber(this);
     }
 
+    onMagellanChangeAvailability(availability) {
+        this.setState({ magellanListenerIsAvailable: availability });
+    }
+
     onRecieveCode(code) {
         this.setState({search: code}, this.onSubmitSearch.bind(this, { preventDefault: () => null }))
     }
@@ -41,7 +46,7 @@ export default class ProductPicker extends React.Component {
         }
         this.props.onSelectItem({...e})
 
-        if (e.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) {
+        if (this.state.magellanListenerIsAvailable && e.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) {
             const alreadyExists = this.props.detalles.some(p => p.IdProducto === e.IdProducto)
             MagellanListener.requestWeight(e.IdProducto, alreadyExists);
         }
