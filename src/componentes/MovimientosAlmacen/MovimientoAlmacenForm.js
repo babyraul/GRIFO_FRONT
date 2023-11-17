@@ -92,12 +92,7 @@ class MovimientoAlmacenForm extends React.Component {
 
     async validacionComprobante() {
         console.log("validacionComprobante")
-        console.log({props: this.props})
         const form = {...this.props.form};
-        console.log("form distruct")
-        console.log({form})
-        const controller = new AbortController();
-        const id = setTimeout(() => controller.abort(), 20000);
         const body =
             {
                 consultaComprobante: {
@@ -109,43 +104,33 @@ class MovimientoAlmacenForm extends React.Component {
                     montoImporteVenta: form.total,
                 }
             }
-        //body de prueba
         const body2 =
             {
                 consultaComprobante: {
-                    numDoc: "20600424182",
+                    numDoc: "20602716423",
                     tipoDoc: "01",
-                    serie: "F001",
-                    correlativo: "580",
-                    fechaEmision: "2023-08-12",
-                    montoImporteVenta: "13978.75"
+                    serie: "FE01",
+                    correlativo: "9890",
+                    fechaEmision: "2023-11-08",
+                    montoImporteVenta: "1988.00"
                 }
             }
         const opts = {
             method: 'POST',
-            signal: controller.signal,
-            body: JSON.stringify(body),
+            body: JSON.stringify(body2),
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
-                "Access-Control-Allow-Origin": "*",
-                "Access-Control-Allow-Methods": 'OPTIONS,POST,GET',
 
             }
 
         }
-       // console.log({propsForm: this.props})
-        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/${this.props.rucUsuario}`, opts)
-        /*
-        //consulta de prueba
-        const response = await fetch(`https://sunatmfp.ddns.net/api/v1/transaccion/consulta/consultar-comprobante/20600424182`, opts).then(res =>{
-            console.log({res})
-        }).catch(e => {
-            console.log({e})
-        })
-         */
-        clearTimeout(id);
-        console.log({response})
+        const response = await fetch(`/api/movimientosalmacen/validar-comprobante`, opts)
+        const rpta = await response.json();
+        console.log({rpta})
+        // if (!rpta.ok) {
+        //
+        // }
     }
 
     render() {
