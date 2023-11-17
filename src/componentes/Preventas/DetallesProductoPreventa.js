@@ -187,17 +187,17 @@ export default class DetallesProductoPreventa extends React.Component {
 
 
                                             <div className="inputDet">
-                                                {this.props.canUpdateTotal ?
+                                                {/*{this.props.canUpdateTotal ?*/}
                                                     <input type="number"
                                                            onChange={e => this.props.onChangeTotal(e, det)}
                                                            onBlur={e => this.props.onBlurTotal(e, det)}
                                                            onClick={e => e.target.select()}
-                                                           readOnly={this.props.load}
+                                                           readOnly={!this.props.canUpdateTotal}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
-                                                           value={decimalAdjust('round', det.Total, -2)}
+                                                           value={decimalAdjust('round', det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)}
                                                            className="inputPrecioVentaDet"/> :
-                                                    decimalAdjust('round', det.Total, -2)
-                                                }
+                                                    {/*// decimalAdjust('round',det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)*/}
+                                                {/*}*/}
                                             </div>
 
                                             <div>
