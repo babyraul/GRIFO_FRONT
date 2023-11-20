@@ -30,6 +30,7 @@ export default class PreInvoiceSubForm extends React.Component {
             afectsIgv: [],
             isLoadingPreventa: false,
             isLoadingDetails: false,
+            descuentoCliente:0
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this)
         this.onSelectItem = this.onSelectItem.bind(this)
@@ -66,7 +67,18 @@ export default class PreInvoiceSubForm extends React.Component {
         }
         this.fetchDetallesPreventa(code, urlDetalle, type)
     }
-
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        //console.log({prevProps,prevState})
+        //console.log({antiguo:prevState.payload._client , nuevo: this.state.payload._client})
+        if( prevState.payload._client != this.state.payload._client){
+            const descuentoCliente = this.state.payload._client ? this.state.payload._client.DescuentoPersonal : 0;
+            const descuentoPersonal = descuentoCliente? descuentoCliente : 0;
+            //console.log({descuentoPersonal})
+            this.setState({descuentoCliente: descuentoPersonal})
+            let items = [...this.state.payload.detalles];
+            this.updateState(items)
+        }
+    }
     fetchPreventa(id, url) {
         pfetch({
             fetch: {
@@ -241,10 +253,7 @@ export default class PreInvoiceSubForm extends React.Component {
         $("#InputBuscarProd").focus();
         let items = [...this.state.payload.detalles];
         const i = items.indexOfObject(item, 'IdPresentacion')
-        const descuentoCliente = this.state.payload._client ? this.state.payload._client.DescuentoPersonal : 0;
-        console.log({descuentoCliente})
-        const descuentoPersonal = descuentoCliente? descuentoCliente : 0;
-        console.log({descuentoCliente})
+
         if (i !== -1) {
             items[i].Cantidad++;
             FindPrecioPorMayor([], items[i])
@@ -253,7 +262,14 @@ export default class PreInvoiceSubForm extends React.Component {
         } else {
             console.log("agrega")
             FindPrecioPorMayor([], item)
-                item.Descuento = item.Descuento + descuentoPersonal
+            try {
+                const descuento = item.Descuento + (item.PrecioVenta * this.state.descuentoCliente/100)
+                item.Descuento = item.PrecioVenta < descuento? 0 : descuento;
+            }catch (e){
+                // item.Descuento = item.Descuento + (item.PrecioVenta * descuentoPersonal/100)
+                console.log({e})
+            }
+
             items.push({
                 ...item,
                 Cantidad: 1,
@@ -392,7 +408,9 @@ export default class PreInvoiceSubForm extends React.Component {
                         showDefaultColor={this.props.showDefaultColor}
                         stockKey={this.props.stockKey}
                         prodsUrl={this.props.prodsUrl} onSelectItem={this.onSelectItem}
-                        cleanSearch={conf.cleanableSearch}/>
+                        cleanSearch={conf.cleanableSearch}
+                        detalles={this.state.payload.detalles}
+                    />
 
                 </div>
 
@@ -417,6 +435,7 @@ export default class PreInvoiceSubForm extends React.Component {
                         handleOpenModalDescuento={this.onShowModalDescuento}
                         onBlurInputCantidad={() => {
                         }}
+                        descuentoPorCliente = {this.state.descuentoCliente}
                         onBlurPrecioVenta={() => {
                         }}
                         canUpdatePrice={conf.canUpdatePrice}
