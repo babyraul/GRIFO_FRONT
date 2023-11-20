@@ -12,7 +12,7 @@ import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import moment from "moment";
 import swal from "sweetalert";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -79,14 +79,14 @@ class MovimientoAlmacenForm extends React.Component {
         let agregarComprobante = await swal({
             title: 'Aviso',
             text: `¿Desea registrar el comprobante?`,
-            icon: "success",
+            icon: "info",
             buttons: [
                 'No',
                 'Si'
             ],
         })
         if (agregarComprobante) {
-            await this.props.handleSubmit;
+            await this.props.handleSubmit();
         }
     }
 
@@ -104,20 +104,21 @@ class MovimientoAlmacenForm extends React.Component {
                     montoImporteVenta: form.total,
                 }
             }
-        const body2 =
-            {
-                consultaComprobante: {
-                    numDoc: "20602716423",
-                    tipoDoc: "01",
-                    serie: "FE01",
-                    correlativo: "9890",
-                    fechaEmision: "2023-11-08",
-                    montoImporteVenta: "1988.00"
-                }
-            }
+        //     ejemplo
+        // const body2 =
+        //     {
+        //         consultaComprobante: {
+        //             numDoc: "20602716423",
+        //             tipoDoc: "01",
+        //             serie: "FE01",
+        //             correlativo: "9890",
+        //             fechaEmision: "2023-11-08",
+        //             montoImporteVenta: "1988.00"
+        //         }
+        //     }
         const opts = {
             method: 'POST',
-            body: JSON.stringify(body2),
+            body: JSON.stringify(body),
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
@@ -127,10 +128,12 @@ class MovimientoAlmacenForm extends React.Component {
         }
         const response = await fetch(`/api/movimientosalmacen/validar-comprobante`, opts)
         const rpta = await response.json();
+        if(rpta.ok){
+            notificarMsg("Validacion exitosa")
+        }else {
+            notificarMsg("Validacion Fallo")
+        }
         console.log({rpta})
-        // if (!rpta.ok) {
-        //
-        // }
     }
 
     render() {
