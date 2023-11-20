@@ -5,7 +5,6 @@ import { decimalAdjust } from "../../Global";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import { BotonDeletePequeno, BotonAddItem} from "../Plantillas/Botones";
 import ProveedorForm from "./ProveedorForm";
-import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION } from "./constants";
 
 const DEFAULT_DETAIL = {
   cantidad: 0.0,
@@ -229,6 +228,7 @@ export default function CompraExternaForm(props) {
   const [tipoDocumentos, setTipoDocumentos] = useState([]);
   const [hasError, setHasError] = useState(false);
   const [listItemsAvailable, setListItemsAvailable] = useState(false);
+  const [mayBeInvalidDocument, setMayBeInvalidDocument] = useState(false);
 
   useEffect(() => {
     if (props?.currentId === undefined) {
@@ -245,6 +245,8 @@ export default function CompraExternaForm(props) {
           `/api/comprasexternas/items/${props.currentId}`
         );
         const [estado, [compraExterna]] = await response.json();
+
+        setMayBeInvalidDocument(!compraExterna.FueValidado)
 
         setPayload({
           idProveedor: compraExterna.IdProveedor,
@@ -331,7 +333,7 @@ export default function CompraExternaForm(props) {
           )} ${moment(new Date()).format("HH:mm")}`,
           idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
           documentoAsociadoSerie: payload.documentoAsociadoSerie,
-          documentoAsociadoNumero: `${payload.documentoAsociadoNumero}`,
+          documentoAsociadoNumero: `${+payload.documentoAsociadoNumero}`,
           total: payload.total,
           glosa: payload.glosa,
         }),
@@ -348,7 +350,87 @@ export default function CompraExternaForm(props) {
     }
   }
 
-  const onRegister = async () => {
+  const onValidate = async () => {
+    let query = { }
+    setMayBeInvalidDocument(false);
+
+    if (payload.idProveedor == null) {
+      notificarError("El campo proveedor es requerido.")
+      return;
+    } else {
+      try {
+        const response = await fetch(`/api/proveedores/item/${payload.idProveedor}`);
+
+        const data = await response.json();
+
+        if (!Array.isArray(data) || !Array.isArray(data[0]) || !data[0][0]) {
+          throw new Error();
+        }
+
+        query['numDoc'] = data[0][0]['Ruc']
+        
+      } catch (e) {
+        console.error(e)
+        notificarError("El proveedor seleccionado no es válido. Por favor, intentelo otra vez.")
+      }
+    }
+
+    const tipoDocumento = tipoDocumentos.find(x => x.IdTipoDocumentoSunat == payload.idTipoDocumentoAsociado)
+
+    if (tipoDocumento) {
+      query["tipoDoc"] = `0${tipoDocumento.Codigo}`
+    } else {
+      notificarError("El tipo de documento seleccionado no es válido. Por favor, intentelo otra vez.")
+    }
+
+    if (payload.documentoAsociadoSerie.trim() != "") {
+      query["serie"] = payload.documentoAsociadoSerie;
+    } else {
+      notificarError("La serie ingresada no es válido. Por favor, intentelo otra vez.")
+    }
+
+    if (payload.documentoAsociadoNumero.trim() != "" && !isNaN(+payload.documentoAsociadoNumero)) {
+      query["correlativo"] = `${+payload.documentoAsociadoNumero}`;
+    } else {
+      notificarError("La serie ingresada no es válido. Por favor, intentelo otra vez.")
+    }
+
+    if (payload.total) {
+      query["montoImporteVenta"] = `${payload.total}`;
+    } else {
+      notificarError("El monto total no es válido. Por favor, intentelo otra vez.")
+    }
+
+    if (payload.fechaMovimiento) {
+      query["fechaEmision"] = moment(payload.fechaMovimiento).format("YYYY-MM-DD")
+    }
+
+    try {
+      const response = await fetch("/api/comprasexternas/validar-comprobante", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ consultaComprobante: {...query} })
+      });
+
+      const body = await response.json();
+
+      if (!response.ok) {
+        throw new Error(body.message)
+      }
+
+      notificarMsg("Comprobante ha sido validado correctamente.");
+
+      await onRegister(true);
+    } catch (error) {
+      notificarError(error.message);
+      setMayBeInvalidDocument(true);
+    }
+  }
+
+  const onRegister = async (wasValidated = false) => {
     if (payload.idProveedor == null) {
       notificarError("El campo proveedor es requerido.")
       return;
@@ -369,9 +451,10 @@ export default function CompraExternaForm(props) {
           )} ${moment(new Date()).format("HH:mm")}`,
           idTipoDocumentoAsociado: payload.idTipoDocumentoAsociado,
           documentoAsociadoSerie: payload.documentoAsociadoSerie,
-          documentoAsociadoNumero: `${payload.documentoAsociadoNumero}`,
+          documentoAsociadoNumero: `${+payload.documentoAsociadoNumero}`,
           total: payload.total,
           glosa: payload.glosa,
+          fueValidado: wasValidated
         }),
       });
 
@@ -388,6 +471,8 @@ export default function CompraExternaForm(props) {
         setListItemsAvailable(true);
 
         notificarMsg("Se ha registrado la compra de manera exitosa.");
+
+        setCurrentTab("lista-items");
       }
     } catch (e) {
       console.error(e);
@@ -396,7 +481,14 @@ export default function CompraExternaForm(props) {
 
   return (
     <>
+      {
+        mayBeInvalidDocument && <div className="alert alert-warning" role="alert">
+          <span className="font-weight-bold">Importante:</span> No se ha comprobado la validez del comprobante. Puede que no se encuentre registrado o no haya sido informado a SUNAT.
+        </div>
+      }
+
       <hr width="1080px" />
+
       <ul className="nav nav-tabs" id="pills-tab" role="tablist">
         <li className="nav-item">
           <a
@@ -417,7 +509,7 @@ export default function CompraExternaForm(props) {
           <a
             className={`nav-link ${
               currentTab === "lista-items" ? "active" : ""
-            } ${!listItemsAvailable ? "disabled" : ""}`}
+            } ${!listItemsAvailable ? "d-none" : ""}`}
             id="lista-items-tab"
             data-toggle="tab"
             href="#lista-items"
@@ -558,7 +650,9 @@ export default function CompraExternaForm(props) {
                 Cancelar
               </button>
               { currentId ? <button type="button" className="btn btn-info mx-2" onClick={() => onUpdate()}>Guardar cambios</button>
-                : <button type="button" className="btn btn-info mx-2" onClick={() => onRegister()}>Registrar compra</button>}
+                : <button type="button" className="btn btn-info mx-2" onClick={() => onValidate()}>Validar comprobante</button>}
+
+              { (!currentId && mayBeInvalidDocument) && <button type="button" className="btn btn-warning mx-2" onClick={() => onRegister()}>Continuar registro</button> }
             </div>
           </div>
         </div>
@@ -591,11 +685,12 @@ export default function CompraExternaForm(props) {
               className="btn btn-info mx-2"
               onClick={() => onComplete()}
             >
-              Completar
+              Registrar
             </button>
           </div>
         </div>
       </div>
+      
     </>
   );
 }
