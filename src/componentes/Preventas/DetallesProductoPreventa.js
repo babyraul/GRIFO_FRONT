@@ -1,9 +1,9 @@
 import React from "react";
 import $ from "jquery";
-import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
-import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
+import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño, BotonPesar} from "../Plantillas/Botones";
 import {decimalAdjust, TIPO_STOCK} from "../../Global";
 import _ from 'lodash';
+import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 
 
 export default class DetallesProductoPreventa extends React.Component {
@@ -12,7 +12,8 @@ export default class DetallesProductoPreventa extends React.Component {
         super(props);
         this.state = {
             cantidadInput: 1,
-            verPrecios: true
+            verPrecios: true,
+            magellanListenerIsAvailable: false,
         }
         this.verificarPrecioCosto = this.verificarPrecioCosto.bind(this);
     }
@@ -36,9 +37,33 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     async componentDidMount() {
+        MagellanListener.addSubscriber(this);
+        this.setState({ magellanListenerIsAvailable: MagellanListener.sourceIsRunning() });
         await this.verificarPrecioCosto()
     }
 
+    requestWeight(detalle) {
+        const add = this.props.detalles.some(p => p.IdProducto === detalle.IdProducto);
+        MagellanListener.requestWeight(detalle.IdProducto, add);
+    }
+
+    onRecieveWeight(weight, owner, addWeight) {
+        const detalle = this.props.detalles.find(p => p.IdProducto === owner);
+
+        if (!detalle) {
+            return;
+        }
+
+        this.props.InputCantidadDetalleChange({
+            target: {
+                value: addWeight ? (detalle.Cantidad + weight) - 1 : weight
+            }
+        }, detalle);
+    }
+
+    onMagellanChangeAvailability(availability) {
+        this.setState({ magellanListenerIsAvailable: availability });
+    }
 
     render() {
         let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
@@ -131,21 +156,25 @@ export default class DetallesProductoPreventa extends React.Component {
                                         <div className="tdDetallePreventa-desk" key={`div-det-${det.id}`}>
 
                                             <div className="inputDet">
-                                                <input
-                                                    onClick={(e) => {
-                                                        e.target.select()
-                                                    }}
-                                                    readOnly={this.props.load}
-                                                    type="number"
-                                                    style={{backgroundColor: "rgb(53,96,90,0.18)"}}
-                                                    step="1"
-                                                    min="1"
-                                                    name="Cantidad"
-                                                    value={det.Cantidad}
-                                                    className="inputCantidadDet"
-                                                    onChange={e => this.props.InputCantidadDetalleChange(e, det)}
-                                                    onBlur={e => this.props.onBlurInputCantidad(e, det)}
-                                                />
+                                                { ('unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION)
+                                                    ? <input type="number" style={{backgroundColor: "rgb(53,96,90,0.18)"}} className="inputCantidadDet" name="Cantidad" value={det.Cantidad} readOnly/> : 
+                                                    <input
+                                                        onClick={(e) => {
+                                                            e.target.select()
+                                                        }}
+                                                        readOnly={this.props.load}
+                                                        type="number"
+                                                        style={{backgroundColor: "rgb(53,96,90,0.18)"}}
+                                                        step="1"
+                                                        min="1"
+                                                        name="Cantidad"
+                                                        value={det.Cantidad}
+                                                        className="inputCantidadDet"
+                                                        onChange={e => this.props.InputCantidadDetalleChange(e, det)}
+                                                        onBlur={e => this.props.onBlurInputCantidad(e, det)}
+                                                    />
+                                                }
+                                                
                                             </div>
                                             <div className="inputDet">
                                                 {canUpdatePrice ? (
@@ -187,42 +216,54 @@ export default class DetallesProductoPreventa extends React.Component {
 
 
                                             <div className="inputDet">
-                                                {this.props.canUpdateTotal ?
+                                                {/*{this.props.canUpdateTotal ?*/}
                                                     <input type="number"
                                                            onChange={e => this.props.onChangeTotal(e, det)}
                                                            onBlur={e => this.props.onBlurTotal(e, det)}
                                                            onClick={e => e.target.select()}
-                                                           readOnly={this.props.load}
+                                                           readOnly={!this.props.canUpdateTotal}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
-                                                           value={decimalAdjust('round', det.Total, -2)}
+                                                           value={decimalAdjust('round', det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)}
                                                            className="inputPrecioVentaDet"/> :
-                                                    decimalAdjust('round', det.Total, -2)
-                                                }
+                                                    {/*// decimalAdjust('round',det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)*/}
+                                                {/*}*/}
                                             </div>
 
                                             <div>
 
                                                 <div>
-                                                    <BotonMenosPequeño
+                                                { (this.state.magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) ?
+                                                    <BotonPesar 
                                                         disabled={this.props.load}
                                                         className="ml-2"
                                                         type="button"
-                                                        title="Disminuir en 1"
-                                                        onClick={() =>
-                                                            this.props.RestarCantidadDet(det)
-                                                        }
-                                                    />
+                                                        title="Pesar"
+                                                        onClick={() => this.requestWeight(det)}
+                                                    /> :
+                                                    <>
+                                                        <BotonMenosPequeño
+                                                            disabled={this.props.load}
+                                                            className="ml-2"
+                                                            type="button"
+                                                            title="Disminuir en 1"
+                                                            onClick={() =>
+                                                                this.props.RestarCantidadDet(det)
+                                                            }
+                                                        />
 
-                                                    <BotonAddPequeño
-                                                        disabled={this.props.load}
-                                                        className="ml-2"
-                                                        type="button"
-                                                        title="Aumentar en 1"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation()
-                                                            this.props.AgregarCantidadDet(det)
-                                                        }}
-                                                    />
+                                                        <BotonAddPequeño
+                                                            disabled={this.props.load}
+                                                            className="ml-2"
+                                                            type="button"
+                                                            title="Aumentar en 1"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation()
+                                                                this.props.AgregarCantidadDet(det)
+                                                            }}
+                                                        />
+                                                    </>
+                                                }
+                                                    
 
                                                     <BotonRemovePequeño
                                                         disabled={this.props.load}

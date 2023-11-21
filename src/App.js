@@ -108,6 +108,7 @@ import ReporteVentasFpay from './pages/RegistroVentas/ReporteVentasFpay';
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
+import ComprasExternasLista from './componentes/ComprasExternas/CompraExternaLista';
 import StockInicial from './componentes/Kardex/StockInicial';
 import StockInicialSC from './componentes/Kardex/StockInicialSC';
 import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
@@ -255,6 +256,8 @@ function App() {
                         <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos}/>
                         <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
 
+                        <RouterConLogin exact path="/comprasexternas" component={ComprasExternasLista}/>
+
                         <RouterConLogin exact path="/escogerstockinicial" component={EscogerStockInicial}/>
                         <RouterConLogin exact path="/stockinicial" component={StockInicial}/>
                         <RouterConLogin exact path="/stockinicialSC" component={StockInicialSC}/>
@@ -271,7 +274,7 @@ function App() {
 
                         <RouterConLogin path="/creditos" component={Creditos}/>
 
-                        <RouterConLogin path="/cotizaciones/crear" component={CrearCotizacion}/>
+                        <RouterConLogin path="/cotizaciones/crear/:id?" component={CrearCotizacion}/>
 
                         <RouterConLogin path="/cotizaciones/detalle/:id" component={DetalleCotizacion}/>
 

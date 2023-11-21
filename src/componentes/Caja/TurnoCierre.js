@@ -56,10 +56,12 @@ export default class TurnoCierre extends React.Component {
             Saldo: 0,
             totales: {},
             isLoading: false,
+            verMontosCaja: false,
         }
         this.handleChange = this.handleChange.bind(this);
         this.CerrarTurno = this.CerrarTurno.bind(this);
         this.getListFpay = this.getListFpay.bind(this);
+        this.verificarMontosCaja = this.verificarMontosCaja.bind(this);
         this.fpayService = new FpayService()
     }
 
@@ -79,7 +81,18 @@ export default class TurnoCierre extends React.Component {
         this.setState({isLoading: true})
         await this.fpayService.getUserFpay()
         await this.calcularTotales();
+        await this.verificarMontosCaja();
         this.setState({isLoading: false})
+    }
+
+    async verificarMontosCaja() {
+        try {
+            const responseValidarMontos = await fetch(`/api/cajas/verMontosCajas/validar`);
+            const data = await responseValidarMontos.json();
+            this.setState({verMontosCaja: true})
+        } catch (e) {
+            this.setState({verMontosCaja: false})
+        }
     }
 
     async CerrarTurno(e) {
@@ -311,11 +324,11 @@ export default class TurnoCierre extends React.Component {
             mtoTotalVisaSis: this.state.MontoFinalTarjetaVisaSistema,
             mtoTotalAmericanSis: this.state.MontoFinalTarjetaAmericanSistema,
             mtoTotalOtroSis: this.state.MontoFinalOtraTarjetaSistema,
-            mtoTotalFpay: this.state.MontoFinalFpaySistema,
-            mtoTotalYape: this.state.MontoFinalYapeSistema,
-            mtoTotalTunki: this.state.MontoFinalTunkiSistema,
-            mtoTotalRappi: this.state.MontoFinalRappiSistema,
-            mtoTotalPlin: this.state.MontoFinalPlinSistema,
+            mtoTotalFpay: this.state.MontoFinalFpaySistema? this.state.MontoFinalFpaySistema:0,
+            mtoTotalYape: this.state.MontoFinalYapeSistema? this.state.MontoFinalYapeSistema:0,
+            mtoTotalTunki: this.state.MontoFinalTunkiSistema? this.state.MontoFinalTunkiSistema:0,
+            mtoTotalRappi: this.state.MontoFinalRappiSistema? this.state.MontoFinalRappiSistema:0,
+            mtoTotalPlin: this.state.MontoFinalPlinSistema? this.state.MontoFinalPlinSistema:0,
             mtoTotalCreditoSis: this.state.MontoFinalCreditoSistema,
             saldo: this.state.Saldo,
             salidas: this.state.totales.salidas,
@@ -377,14 +390,14 @@ export default class TurnoCierre extends React.Component {
                                 <thead className="text-center">
                                 <tr>
                                     <th text="center" align="center" scope="col-6">Tipo de monto</th>
-                                    <th scope="col-2" align="center">Monto Sistema</th>
+                                    <th scope="col-2" align="center">{this.state.verMontosCaja? "Monto Sistema" : ""}</th>
                                     <th scope="col-1"> Monto Físico</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 <tr>
                                     <td><img src={EfectivoLogo} alt="efectivo"/>Efectivo</td>
-                                    <td align="center">S/. {totales.mtoTotalEfecSis}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalEfecSis : ""}</td>
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.1"
@@ -394,7 +407,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img src={MasterCardLogo} alt="mastercard"/>Tarjeta MasterCard</td>
-                                    <td align="center">S/. {totales.mtoTotalMasterSis}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalMasterSis : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -404,7 +418,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img src={VisaLogo} alt="visa"/>Tarjeta Visa</td>
-                                    <td align="center">S/. {totales.mtoTotalVisaSis}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalVisaSis : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -414,7 +429,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img src={AmericanLogo} alt="american express"/>Tarjeta American Express</td>
-                                    <td align="center">S/. {totales.mtoTotalAmericanSis}</td>
+                                    <td align="center" >{this.state.verMontosCaja? "S/." + totales.mtoTotalAmericanSis : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -424,7 +440,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img src={otrasTarjetas} alt="tarjeta"/>Otra Tarjeta</td>
-                                    <td align="center">S/. {totales.mtoTotalOtroSis}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalOtroSis : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -434,7 +451,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={FpayLogo} alt="fpay"/> Fpay</td>
-                                    <td align="center">S/. {totales.mtoTotalFpay ? totales.mtoTotalFpay : 0}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalFpay : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -444,7 +462,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={YapeLogo} alt="yape"/> Yape</td>
-                                    <td align="center">S/. {totales.mtoTotalYape ? totales.mtoTotalYape : 0}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalYape : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -454,7 +473,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={TunkiLogo} alt="tunki"/> Tunki</td>
-                                    <td align="center">S/. {totales.mtoTotalTunki ? totales.mtoTotalTunki : 0}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalTunki : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -464,7 +484,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={RappiLogo} alt="rappi"/> Rappi</td>
-                                    <td align="center">S/. {totales.mtoTotalRappi ? totales.mtoTotalRappi : 0}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalRappi : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -474,7 +495,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={PlinLogo} alt="plin"/> Plin</td>
-                                    <td align="center">S/. {totales.mtoTotalPlin ? totales.mtoTotalPlin : 0}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalPlin : ""}</td>
+
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
@@ -484,7 +506,8 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img src={credito} alt="credito"/>Ventas a Crèdito</td>
-                                    <td align="center">S/. {totales.mtoTotalCreditoSis}</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalCreditoSis : ""}</td>
+
                                 </tr>
                                 <tr>
                                     <td><i className="fas fa-percent"/> Redondeo Comprobante Aceptados</td>

@@ -45,6 +45,8 @@ class ClientesEditar extends React.Component {
                 Distrito: "",
                 IdEmpresa: "",
                 Estado: "",
+                Zona:"",
+                Descuento:""
             },
             data: {
                 results: []
@@ -142,7 +144,8 @@ class ClientesEditar extends React.Component {
                     Distrito: regcli[0][0].Ubigeo ? regcli[0][0].Ubigeo.substr(4, 2) : "",
                     IdEmpresa: regcli[0][0].Idempresa,
                     Estado: regcli[0][0].Estado,
-
+                    Zona:regcli[0][0].Zona,
+                    Descuento:regcli[0][0].DescuentoPersonal
                 }
             });
             await this.listaUbigeos();
@@ -257,6 +260,9 @@ class ClientesEditar extends React.Component {
                     Situacion: this.state.form.Situacion,
                     IdEmpresa: 1,
                     Estado: this.state.form.Estado,
+                    Zona: this.state.form.Zona,
+                    Descuento: this.state.form.Descuento,
+
                 })
             };
             // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;

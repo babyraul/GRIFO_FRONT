@@ -100,6 +100,10 @@ export default class Cotizaciones extends React.Component {
         this.props.history.push(`/cotizaciones/detalle/${cotizacion.id}`)
     }
 
+    onDuplicarCotizacion(cotizacion){
+        this.props.history.push(`/cotizaciones/crear/${cotizacion.id}`)
+    }
+
     async onPrintPdf(cotizacion) {
         this.setState({isLoading: true})
         const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
@@ -320,39 +324,54 @@ export default class Cotizaciones extends React.Component {
                                                     return (
                                                         <div className="btn btn-group">
                                                             <button onClick={() => this.onDetalleCotizacion(d.original)}
-                                                                    className="btn btn-outline-info"
+                                                                    className="btn btn-secondary btn-sm"
+                                                                    style={{backgroundColor: "#FB8D00",color:"#FFFFFF",borderColor:"#FB8D00"}}
                                                                     disabled={this.state.isLoading}
                                                                     title={"Detalle"}
                                                             >
-                                                                <i className="fas fa-info-circle"></i>
+                                                                {/*<i className="fas fa-info-circle"></i>*/}
+                                                                Detalle
+                                                            </button>
+                                                            <button onClick={() => this.onDuplicarCotizacion(d.original)}
+                                                                    className="btn btn-primary btn-sm ml-1"
+                                                                    disabled={this.state.isLoading}
+                                                                    title={"Duplicar"}
+                                                            >
+                                                                {/*<i className="fas fa-clone"></i>*/}
+                                                                Duplicar
                                                             </button>
                                                             <button onClick={() => this.onPrintPdf(d.original)}
-                                                                    className="btn btn-outline-danger ml-1"
+                                                                    className="btn btn-danger btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"PDF"}
                                                             >
-                                                                <i className="far fa-file-pdf"></i>
+                                                                {/*<i className="far fa-file-pdf"></i>*/}
+                                                                PDF
                                                             </button>
                                                             <button onClick={() => this.onPrintTicket(d.original)}
-                                                                    className="btn btn-outline-dark ml-1"
+                                                                    className="btn btn-success btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Ticket"}
                                                             >
-                                                                <i className="fas fa-ticket-alt"></i>
+                                                                {/*<i className="fas fa-ticket-alt"></i>*/}
+                                                                Imprimir
                                                             </button>
                                                             <button onClick={() => this.openEmailModal(d.original)}
-                                                                    className="btn btn-outline-secondary ml-1"
+                                                                    className="btn btn-warning btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Enviar un correo"}
+                                                                    style={{backgroundColor: "#ffdf00",color:"#FFFFFF",borderColor:"#ffdf00"}}
                                                             >
-                                                                <i className="fas fa-envelope-open-text"></i>
+                                                                {/*<i className="fas fa-envelope-open-text"></i>*/}
+                                                                Enviar Correo
                                                             </button>
                                                             <button onClick={() => this.emitirVenta(d.original)}
-                                                                    className="btn btn-outline-success ml-1"
+                                                                    className="btn btn-dark btn-sm ml-1"
                                                                     disabled={this.state.isLoading}
                                                                     title={"Emitir venta"}
                                                             >
-                                                                <i className="fas fa-share-square"></i>
+                                                                {/*<i className="fas fa-share-square"></i>*/}
+                                                                Emitir
                                                             </button>
                                                         </div>
                                                     )

@@ -7,7 +7,7 @@ import moment from "moment";
 export const ticketProductoPDF = async (product) => {
     const response = await fetch(`/api/puntosVenta/pdf/custom`);
     const pdf = await response.json();
-    console.log({product})
+    //console.log({product})
     const {
         HojaAltura,
         HojaAncho,

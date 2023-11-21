@@ -10,7 +10,8 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
-function listPresentaciones(data, onClick, onDelete) {
+function listPresentaciones(data, onClick, onDelete,onPrint) {
+    //console.log({data})
     return data.map(presentacion => {
         return (
             <tr key={presentacion.IdPresentacion}>
@@ -20,17 +21,27 @@ function listPresentaciones(data, onClick, onDelete) {
                 <td>
                     <button
                         type="button"
-                        className="boton__outline-pequeno--y  mr-3 pr-2"
+                        className="btn-naranja-mfp mr-2 pr-2"
                         onClick={onClick(presentacion.IdPresentacion)}
+                        style={{fontSize: "16px"}}
                     >
-                        <i className="fa fa-edit"></i>
+                        Editar
                     </button>
                     <button
                         type="button"
-                        className="boton__outline-pequeno--r"
+                        className="btn-anular mr-2 pr-2"
                         onClick={onDelete(presentacion.IdPresentacion)}
+                        style={{fontSize: "16px"}}
                     >
-                        <i class="fas fa-trash-alt"></i>
+                       Eliminar
+                    </button>
+                    <button
+                        type="button"
+                        className="btn-verde-mfp"
+                        onClick={onPrint(presentacion)}
+                        style={{fontSize: "16px"}}
+                    >
+                       Imprimir
                     </button>
                 </td>
             </tr>
@@ -252,7 +263,8 @@ const PresentacionesUI = props => {
                         {listPresentaciones(
                             data,
                             props.handleOnClick,
-                            props.handleOnDeletePresentacion
+                            props.handleOnDeletePresentacion,
+                            props.handleOnPrint
                         )}
                         </tbody>
                     </table>

@@ -9,6 +9,7 @@ import {getPayloadFromPreVenta} from "../../helpers/utils";
 import swal from "sweetalert";
 import printTicket, {printTicketPreventa} from "../../pages/RegistroVentas/Ticket";
 import {numeroALetras} from "../Caja/printDataCaja";
+import { MagellanStatus } from "./ThirdParty/MagellanStatus";
 
 let _isMounted = false;
 
@@ -43,7 +44,7 @@ export default class PreInvoiceForm extends React.Component {
     onChangeSubForm(data) {
         const totales = calcularTotales(data.detalles)
 
-        console.log({data})
+        //console.log({data})
         this.setState((state, props) => {
             return {
                 payload: {
@@ -276,6 +277,8 @@ export default class PreInvoiceForm extends React.Component {
                                 {isLoading ? 'Cargando' : 'Generar'}
                             </button>
                         }
+
+                        <MagellanStatus />
 
                     </div>
                 </div>
