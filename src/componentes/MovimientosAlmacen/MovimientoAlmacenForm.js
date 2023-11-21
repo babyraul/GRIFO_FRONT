@@ -93,12 +93,13 @@ class MovimientoAlmacenForm extends React.Component {
     async validacionComprobante() {
         console.log("validacionComprobante")
         const form = {...this.props.form};
+        // console.log({form})
         const body =
             {
                 consultaComprobante: {
                     numDoc: form.rucProveedor,
                     tipoDoc: form.IdTipoDocumentoSunat,
-                    serie: form.serie,
+                    serie: form.nroSerie,
                     correlativo: form.NroDocumentoSunat,
                     fechaEmision: form.FechaMovimiento,
                     montoImporteVenta: form.total,
@@ -133,7 +134,7 @@ class MovimientoAlmacenForm extends React.Component {
         }else {
             notificarMsg("Validacion Fallo")
         }
-        console.log({rpta})
+        // console.log({rpta})
     }
 
     render() {
