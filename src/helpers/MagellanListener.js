@@ -37,7 +37,7 @@ class Listener {
             }
 
             try {
-                this.emitter = io('http://localhost:3002');
+                this.emitter = io('http://mifacturaperu.local:3000');
     
                 this.emitter.on('connection_status', (msg) => {
                     if (msg === 'RUNNING') {
