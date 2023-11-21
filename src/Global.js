@@ -192,16 +192,17 @@ export function getApiDniStrategies() {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
                 console.log({data})
-                let nombreCompleto = data.name.split(' ');
+                const nombreCompleto = data.name.replace(',',"");
+                const nombreArray = nombreCompleto.split(' ');
                 let nombre ="";
-                let apellidoPaterno = nombreCompleto[0];
-                let apellidoMaterno = nombreCompleto[1];
-                if(nombreCompleto.length == 4){
-                    nombre =  nombreCompleto[2] + " " + nombreCompleto[3]
+                let apellidoPaterno = nombreArray[0];
+                let apellidoMaterno = nombreArray[1];
+                if(nombreArray.length == 4){
+                    nombre =  nombreArray[2] + " " + nombreArray[3]
 
                 }
-                if(nombreCompleto.length == 3){
-                    nombre =  nombreCompleto[2]
+                if(nombreArray.length == 3){
+                    nombre =  nombreArray[2]
                 }
                 return {
                     "nombres": nombre.split(' '),
