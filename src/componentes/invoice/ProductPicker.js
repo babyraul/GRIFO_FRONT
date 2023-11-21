@@ -4,6 +4,7 @@ import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {setPreciosYDescuento} from "../../helpers/calcularVenta";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import ListaProductosPreventa from "../Preventas/ListaProductosPreventa";
+import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 
 export default class ProductPicker extends React.Component {
 
@@ -24,7 +25,12 @@ export default class ProductPicker extends React.Component {
     }
 
     componentDidMount() {
-        this.fetchProds()
+        this.fetchProds();
+        MagellanListener.addSubscriber(this);
+    }
+
+    onRecieveCode(code) {
+        this.setState({search: code}, this.onSubmitSearch.bind(this, { preventDefault: () => null }))
     }
 
     onClickItem(e) {
@@ -34,6 +40,11 @@ export default class ProductPicker extends React.Component {
             this.fetchProds(this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE, '')
         }
         this.props.onSelectItem({...e})
+
+        if (e.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) {
+            const alreadyExists = this.props.detalles.some(p => p.IdProducto === e.IdProducto)
+            MagellanListener.requestWeight(e.IdProducto, alreadyExists);
+        }
     }
 
     onChangeSearch(e) {

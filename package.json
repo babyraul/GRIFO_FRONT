@@ -48,6 +48,7 @@
     "react-to-pdf": "0.0.10",
     "recharts": "^2.0.0-beta.1",
     "redux": "^4.0.4",
+    "socket.io-client": "^4.7.2",
     "sweetalert": "^2.1.2",
     "xlsx": "^0.15.6",
     "xlsx-style": "^0.8.13",
