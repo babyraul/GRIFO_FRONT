@@ -94,11 +94,13 @@ class MovimientoAlmacenForm extends React.Component {
         console.log("validacionComprobante")
         const form = {...this.props.form};
         // console.log({form})
+        const tipoDoc = form.tipoDoc
+        // console.log({tipoDoc})
         const body =
             {
                 consultaComprobante: {
                     numDoc: form.rucProveedor,
-                    tipoDoc: form.IdTipoDocumentoSunat,
+                    tipoDoc: tipoDoc.Codigo,
                     serie: form.nroSerie,
                     correlativo: form.NroDocumentoSunat,
                     fechaEmision: form.FechaMovimiento,
