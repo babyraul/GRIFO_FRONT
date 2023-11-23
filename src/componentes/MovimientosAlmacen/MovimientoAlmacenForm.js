@@ -100,7 +100,7 @@ class MovimientoAlmacenForm extends React.Component {
             {
                 consultaComprobante: {
                     numDoc: form.rucProveedor,
-                    tipoDoc: tipoDoc.Codigo,
+                    tipoDoc: "0"+tipoDoc.Codigo,
                     serie: form.nroSerie,
                     correlativo: form.NroDocumentoSunat,
                     fechaEmision: form.FechaMovimiento,
