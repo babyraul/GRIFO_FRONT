@@ -1,11 +1,9 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { decimalAdjust, TIPO_STOCK } from "../../../Global";
 import {
-  BOLETA,
+  decimalAdjust,
+  calcularTotales,
   calcTotal,
-  FACTURA,
-  NUMBER_KEYS,
-  PRECIO_COSTO,
+  TIPO_STOCK,
 } from "../../../Global";
 import { setPreciosYDescuento } from "../../../helpers/calcularVenta";
 import { debounce, isNumber } from "lodash";
@@ -152,6 +150,26 @@ const ListaProductosStock = (props) => {
 
 export default function (props) {
   const [items, setItems] = useState([]);
+  const [totales, setTotales] = useState({});
+  const [canContinue, setCanContinue] = useState(false);
+
+  useEffect(() => {
+    const _calculated = calcularTotales(items);
+
+    setTotales({
+      Gravado: _calculated.gravados,
+      Inafecto: _calculated.inafectos,
+      Exonerado: _calculated.exonerados,
+      IGVPreventa: _calculated.gravados * 0.18,
+      Gratuitas: _calculated.gratuitos,
+      totalMonto: _calculated.total,
+      ICBPERPreventa: _calculated.icbper,
+      redondeo: _calculated.redondeo,
+    });
+
+    setCanContinue(!!items.length)
+    props.onChangeItems([...items]);
+  }, [items]);
 
   const onChooseProduct = (product) => {
     let currentItems = [...items];
@@ -162,8 +180,8 @@ export default function (props) {
 
     let descuentoPersonal = 0;
 
-    if (props.client && 'DescuentoPersonal' in props.client) {
-      descuentoPersonal = props.client['DescuentoPersonal'];
+    if (props.client && "DescuentoPersonal" in props.client) {
+      descuentoPersonal = props.client["DescuentoPersonal"];
     }
 
     if (productPosition !== -1) {
@@ -197,30 +215,109 @@ export default function (props) {
     setItems([...currentItems]);
   };
 
+  const onUpdateQuantity = (index, value) => {
+    const currentItems = [...items];
+
+    currentItems[index].Cantidad = Number(value);
+    setItems([...currentItems]);
+  }
+
   return (
-    <div className="row">
-      <div className="col-7">
-        <ListaProductosStock
-          onChooseProduct={(p) => onChooseProduct(p)}
-          StockDisponible={console.log}
-          AddProductoInList={console.log}
-        />
-      </div>
-      <div className="col-5">
-        <div class="form-group row">
-          <label for="staticEmail" class="col-sm-2 col-form-label">
-          </label>
-          <div class="col-sm-10">
-            <input
-              type="text"
-              readonly
-              class="form-control-plaintext"
-              id="staticEmail"
-              value="email@example.com"
-            />
+    <>
+      <div className="row">
+        <div className="col-7">
+          <ListaProductosStock
+            onChooseProduct={(p) => onChooseProduct(p)}
+            StockDisponible={console.log}
+            AddProductoInList={console.log}
+          />
+        </div>
+        <div className="col-5">
+          <div
+            id="tableDetProdPreventa"
+            className="preventa__carrito mt-2"
+            style={{ maxHeight: "53vh", overflowY: "scroll" }}
+          >
+            <table className="table table-hover" style={{ overflow: "hidden" }}>
+              <thead>
+                <tr>
+                  <th style={{ color: "white", background: "#01A59C", width: '40%' }}>
+                    CANTIDAD
+                  </th>
+                  <th style={{ color: "white", background: "#01A59C", width: '40%' }}>
+                    PRECIO
+                  </th>
+                  <th style={{ color: "white", background: "#01A59C", width: '40%' }}>TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="IdDetProductoCarrito">
+                {items.map((item, index) => {
+                  return (
+                    <>
+                      <tr
+                        id={`producto-title-${item.IdPresentacion}`}
+                        key={`det-title-${item.IdPresentacion}`}
+                        className="my-2"
+                      >
+                        <td colSpan={3} style={{ fontSize: "14px" }}>
+                          {`${item.descripcion} ${item.unidadMedida}`}
+                        </td>
+                      </tr>
+                      <tr
+                        id={`producto-${item.IdPresentacion}`}
+                        key={`det-${item.IdPresentacion}`}
+                        className="my-2"
+                      >
+                        <td style={{ fontSize: "14px", width: '40%' }}>
+                          <input type="number" className="form-control form-control-sm" value={item.Cantidad} onChange={(e) => onUpdateQuantity(index, e.target.value)}/>
+                        </td>
+                        <td style={{ fontSize: "14px", width: '30%' }}>
+                          <span className="mt-2">{decimalAdjust("round", item.Precio, -2)}</span>
+                        </td>
+                        <td style={{ fontSize: "14px", width: '30%' }}>
+                          <span className="mt-2">{decimalAdjust("round", item.Total, -2)}</span>
+                        </td>
+                      </tr>
+                    </>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
-    </div>
+      {
+        decimalAdjust('round', totales.totalMonto, -1) > 0 &&
+        <div class="row bg-verde-mfp">
+          { parseFloat(totales.Gravado) > 0 && <div class="col my-2">
+            <strong>Gravado:</strong> {Number(totales.Gravado).toFixed(2)}
+          </div> }
+
+          { parseFloat(totales.Inafecto) > 0 && <div class="col my-2">
+            <strong>Gravado:</strong> {decimalAdjust('floor', totales.Inafecto, -2)}
+          </div> }
+
+          { parseFloat(totales.Exonerado) > 0 && <div class="col my-2">
+            <strong>Exonerado:</strong>{decimalAdjust('floor', totales.Exonerado, -2)}
+          </div> }
+
+          { parseFloat(totales.Gratuitas) > 0 && <div class="col my-2">
+            <strong>Gratuitas:</strong>{decimalAdjust('floor', totales.Gratuitas, -2)}
+          </div> }
+
+          { parseFloat(totales.IGVPreventa) > 0 && <div class="col my-2">
+            <strong>IGV:</strong> {decimalAdjust('floor', totales.IGVPreventa, -2)}
+          </div> }
+          
+          <div class="col-2 my-2">
+            <strong>Total:</strong> {decimalAdjust('round', totales.totalMonto, -1)}
+          </div>
+        </div>
+      }
+
+      {canContinue && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={() => props.nextStep()}>Continuar</button>}
+
+      <button type="button" className="btn btn-outline-secondary btn-lg btn-block" onClick={() => props.onCancel()}>Cancelar</button>
+    </>
   );
 }

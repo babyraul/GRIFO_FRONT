@@ -2,16 +2,28 @@ import React, { useEffect, useState } from "react";
 import Modal from "../clientes/ClienteModal";
 import ClienteForm from "./forms/Cliente";
 import ProductosForm from "./forms/Productos";
+import ResumenForm from "./forms/Resumen";
+
 
 export function Registrar(props) {
   const [isOpen, setIsOpen] = useState(false);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [canContinue, setCanContinue] = useState(false);
-  const [payload, setPayload] = useState({
-    cliente: undefined,
-    details: [],
-  });
   const [client, setClient] = useState(null);
+  const [items, setItems] = useState([]);
+  const [pedidoId, setPedidoId]= useState(undefined);
+
+  useEffect(() => {
+    if (pedidoId) {
+      props.onPedidoRegistered(pedidoId);
+      onClose();
+    }
+  }, [pedidoId])
+
+  const onClose = () => {
+    setStep(0);
+    setIsOpen(false);
+  }
 
   const nextStep = () => {
     setStep(step + 1);
@@ -19,11 +31,6 @@ export function Registrar(props) {
 
   const previousStep = () => {
     setStep(step - 1);
-  }
-
-  const onChangeProp = (e) => {
-    const { name, value } = e.target;
-    setPayload({...payload, [name]: value});
   }
 
   return (
@@ -35,25 +42,25 @@ export function Registrar(props) {
       >
         Registrar
       </button>
-      <Modal isOpen={isOpen} title="Registrar pedido" onClose={() => setIsOpen(false)}>
+      <Modal isOpen={isOpen} title="Registrar pedido" onClose={() => onClose()}>
         <hr width="1080px" className="border-0" />
-        <div className="container">
+        <div className="container" style={{overflow: "hidden"}}>
             <div className="progress my-3">
                 <div
                 className={`progress-bar ${step === 0 ? 'bg-success' : 'bg-info'}`}
                 role="progressbar"
-                style={{ width: `${(step / 3) * 100}%` }}
-                aria-valuenow={(step/ 3) * 100}
+                style={{ width: `${(step / 2) * 100}%` }}
+                aria-valuenow={(step/ 2) * 100}
                 aria-valuemin="0"
                 aria-valuemax="100"
                 >
                 Paso {step} de 3
                 </div>
             </div>
-            { step === 0 && <ClienteForm onChangeClient={(c) => setClient(c)} changeValidity={(can) => setCanContinue(can)}/> }
-            { step === 1 && <ProductosForm client={client} changeValidity={(can) => setCanContinue(can)}/> }
+            { step === 0 && <ClienteForm onChangeClient={(c) => setClient(c)} nextStep={nextStep} onCancel={onClose}/> }
+            { step === 1 && <ProductosForm client={client} onChangeItems={(items) => setItems(items)} onCancel={onClose} nextStep={nextStep}/> }
+            { step === 2 && <ResumenForm client={client} items={items} onCancel={onClose} onPedidoRegistered={e => setPedidoId(e)}/> }
         </div>
-        { canContinue && <button className="btn btn-primary" onClick={() => nextStep()}>Continuar</button>}
       </Modal>
     </>
   );

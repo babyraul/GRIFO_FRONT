@@ -12,6 +12,7 @@ export default function (props) {
     address: '',
   })
   const [clientData, setClientData] = useState(null);
+  const [canContinue, setCanContinue] = useState(false);
 
   useEffect(() => {
     props.onChangeClient(clientData)
@@ -63,32 +64,38 @@ export default function (props) {
 
   useEffect(() => {
     if (client.name !== "" && client.address !== "") {
-      props.changeValidity(true);
+      setCanContinue(true);
     } else {
-      props.changeValidity(false);
+      setCanContinue(false);
     }
   }, [client])
 
   return (
-    <div className="row">
-      <div className="form-group col-12">
-        <label className="font-weight-bold">
-          Nro. Documento
-        </label>
-        <input type="text" className="form-control" placeholder="RUC/DNI" value={document} onChange={e => setDocument(e.target.value)} />
+    <>
+      <div className="row">
+        <div className="form-group col-12">
+          <label className="font-weight-bold">
+            Nro. Documento
+          </label>
+          <input type="text" className="form-control" placeholder="RUC/DNI" value={document} onChange={e => setDocument(e.target.value)} />
+        </div>
+        <div className="form-group col-12">
+          <label className="font-weight-bold">
+            Razón Social
+          </label>
+          <input type="text" value={client.name} className="form-control" disabled/>
+        </div>
+        <div className="form-group col-12">
+          <label className="font-weight-bold">
+            Dirección
+          </label>
+          <input type="text" value={client.address} className="form-control" disabled/>
+        </div>
       </div>
-      <div className="form-group col-12">
-        <label className="font-weight-bold">
-          Razón Social
-        </label>
-        <input type="text" value={client.name} className="form-control" disabled/>
-      </div>
-      <div className="form-group col-12">
-        <label className="font-weight-bold">
-          Dirección
-        </label>
-        <input type="text" value={client.address} className="form-control" disabled/>
-      </div>
-    </div>
+      
+      {canContinue && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={() => props.nextStep()}>Continuar</button>}
+
+      <button type="button" className="btn btn-outline-secondary btn-lg btn-block" onClick={() => props.onCancel()}>Cancelar</button>
+    </>
   );
 }
