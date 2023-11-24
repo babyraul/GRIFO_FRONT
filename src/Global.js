@@ -191,10 +191,23 @@ export function getApiDniStrategies() {
             "getData": async function (dni, url) {
                 let res = await fetch(`${url}/${dni}`);
                 let data = await res.json();
+                console.log({data})
+                const nombreCompleto = data.name.replace(',',"");
+                const nombreArray = nombreCompleto.split(' ');
+                let nombre ="";
+                let apellidoPaterno = nombreArray[0];
+                let apellidoMaterno = nombreArray[1];
+                if(nombreArray.length == 4){
+                    nombre =  nombreArray[2] + " " + nombreArray[3]
+
+                }
+                if(nombreArray.length == 3){
+                    nombre =  nombreArray[2]
+                }
                 return {
-                    "nombres": data.data.nombres.split(' '),
-                    "apPaterno": data.data.apellido_paterno,
-                    "apMaterno": data.data.apellido_materno,
+                    "nombres": nombre.split(' '),
+                    "apPaterno": apellidoPaterno,
+                    "apMaterno": apellidoMaterno,
                 };
             }
         },

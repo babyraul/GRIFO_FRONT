@@ -281,17 +281,17 @@ class ProveedorEditar extends React.Component {
     TraerClientePorRUC_API = async (ruc) => {
         try {
 
-            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
+            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC2}/${ruc}`, {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
-                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC}`
+                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC2}`
                 }
             });
             const prov = await response.json();
 
             if (prov) {
-
+                /*
                 this.setState({
                     form: {
                         ...this.state.form,
@@ -301,6 +301,21 @@ class ProveedorEditar extends React.Component {
                         EstadoSunat: prov.estado === 'ACTIVO' ? 'Activo' : '',
                         Situacion: prov.condicion_domicilio === 'HABIDO' ? 'Habido' : '',
                         Direccion: prov.direccion,
+                        Ubigeo: prov.ubigeo
+
+                    },
+                });
+
+                 */
+                this.setState({
+                    form: {
+                        ...this.state.form,
+                        Ruc: prov.doc_number,
+                        RazonSocial: prov.name,
+                        NombreComercial: prov.name,
+                        EstadoSunat: prov.status === 'ACTIVO' ? 'Activo' : '',
+                        Situacion: prov.condition === 'HABIDO' ? 'Habido' : '',
+                        Direccion: prov.address,
                         Ubigeo: prov.ubigeo
 
                     },
