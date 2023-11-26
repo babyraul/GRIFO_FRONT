@@ -56,16 +56,15 @@ class MovimientoAlmacenForm extends React.Component {
 
     async showModalValidarComprobante() {
         try {
-
-            await swal({
-                title: 'Aviso',
-                text: `En estos momentos se empezara a validar el comprobante`,
-                icon: 'info',
-                closeOnEsc: true,
-                closeOnClickOutside: false
-
-            })
-            //console.log(this.props)
+          // await swal({
+          //       title: 'Aviso',
+          //       text: `En estos momentos se empezara a validar el comprobante`,
+          //       icon: 'info',
+          //       closeOnEsc: true,
+          //       closeOnClickOutside: false,
+          //       timer: 2000
+          //   }).then(function (){
+          // })
             await this.validacionComprobante()
         } catch (e) {
             await swal({
@@ -73,6 +72,8 @@ class MovimientoAlmacenForm extends React.Component {
                 text: `Problemas para validar comprobante`,
                 icon: "warning",
                 dangerMode: true,
+                timer: 2000
+            }).then(function (){
             })
             console.log("termino fallido sin Ok", e)
         }
@@ -130,12 +131,11 @@ class MovimientoAlmacenForm extends React.Component {
 
         }
         const response = await fetch(`/api/movimientosalmacen/validar-comprobante`, opts)
-        const rpta = await response.json();
-        if(rpta.ok){
-            notificarMsg("Validacion exitosa")
-        }else {
-            notificarMsg("Validacion Fallo")
+        const validacionResponse = await response.json();
+        if (!response.ok) {
+            throw new Error(validacionResponse.message)
         }
+        notificarMsg("Comprobante ha sido validado correctamente.");
         // console.log({rpta})
     }
 
