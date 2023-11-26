@@ -367,16 +367,16 @@ class AddEmpresa extends React.Component {
     TraerEmpresaPorRUC_API = async (ruc) => {
 
         try {
-            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
+            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC2}/${ruc}`, {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
-                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC}`
+                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC2}`
                 }
             });
             const empresa = await response.json();
-
             if (empresa) {
+                /*
                 this.setState({
                     Ruc: empresa.ruc,
                     RazonSocial: empresa.razon_social,
@@ -384,6 +384,20 @@ class AddEmpresa extends React.Component {
                     NombreComercial: empresa.razon_social,
                     ContribuyenteCondicion: empresa.condicion_domicilio,
                     ContribuyenteEstado: empresa.estado,
+                    codigoUbigeo: empresa.ubigeo,
+                    mostrarLogos: true
+                });
+                // console.log(this.state.Ruc)
+                this.hallarUbigeo(empresa.ubigeo)
+                //VIejo link ruc
+                 */
+                this.setState({
+                    Ruc: empresa.doc_number,
+                    RazonSocial: empresa.name,
+                    Direccion: empresa.address,
+                    NombreComercial: empresa.name,
+                    ContribuyenteCondicion: empresa.condition,
+                    ContribuyenteEstado: empresa.status,
                     codigoUbigeo: empresa.ubigeo,
                     mostrarLogos: true
                 });

@@ -235,17 +235,17 @@ class ProveedorNuevo extends React.Component {
     * ******************************************************************/
     TraerClientePorRUC_API = async (ruc) => {
         try {
-            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`, {
+            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC2}/${ruc}`, {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
-                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC}`
+                    Authorization: `Bearer ${process.env.REACT_APP_TOKEN_API_RUC2}`
                 }
             });
             const prov = await response.json();
 
             if (prov) {
-
+/*
                 this.setState({
                     form: {
                         ...this.state.form,
@@ -260,6 +260,20 @@ class ProveedorNuevo extends React.Component {
                     },
                 });
 
+ */
+                this.setState({
+                    form: {
+                        ...this.state.form,
+                        Ruc: prov.doc_number,
+                        RazonSocial: prov.name,
+                        NombreComercial: prov.name,
+                        EstadoSunat: prov.status === 'ACTIVO' ? 'Activo' : '',
+                        Situacion: prov.condition === 'HABIDO' ? 'Habido' : '',
+                        Direccion: prov.address,
+                        Ubigeo: prov.ubigeo
+
+                    },
+                });
                 await this.CargarProvincias(prov.ubigeo.toString().substr(0, 2));
                 await this.CargarDistritos(prov.ubigeo.toString().substr(2, 2));
                 this.setState({

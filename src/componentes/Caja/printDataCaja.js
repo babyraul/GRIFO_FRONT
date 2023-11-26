@@ -74,7 +74,7 @@ export const registroMovCajaPDF = async (data) => {
 
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-
+    //console.log({data})
     //const logoP = loadLogoByRUC(infoPdf[0][0][0].Ruc, 'logo', data.extImg);
     //const logo = await logoP;
     //doc.addImage(logo, "JPEG", 9, 5, 60, 18);
@@ -195,7 +195,7 @@ export const handleSavePDF = async (data) => {
         unit: "mm",
         format: ptPageSize
     });
-
+    console.log({data})
     let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
 
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();

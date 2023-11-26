@@ -361,7 +361,7 @@ class ClientesNuevo extends React.Component {
                 let apiDniUrl = this.state.apiDniUrl;
                 let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
                 let data = await dniObj.getData(dni, apiDniUrl);
-
+                console.log({TraerClientePorDNI: data})
                 this.setState({
                     form: {
                         ...this.state.form,
