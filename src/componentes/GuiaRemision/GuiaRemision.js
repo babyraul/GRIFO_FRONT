@@ -88,6 +88,7 @@ class GuiaRemision extends React.Component {
 
             DetallesVentaNuevo: [],
             IdRegistroVentas: null,
+            isVale: false,
             IdVales: null,
             Mes: null,
             Year: null,
@@ -216,10 +217,12 @@ class GuiaRemision extends React.Component {
         this.handleOnCloseModal()
         const isVale = data.IdVale ? true : false
         if (isVale) {
+            //console.log("es vale")
             this.ObtenerVale(data.IdVale);
             this.ObtenerDetalleVale(data.IdVale)
             return;
         }
+        //console.log("es otro")
         this.ObtenerVenta(IdRegistroVentas, data)
         this.ObtenerDetalleVenta(IdRegistroVentas, data)
     }
@@ -231,13 +234,15 @@ class GuiaRemision extends React.Component {
                     console.log({Venta})
                     this.setState({
                         Venta: Venta.respuesta[0],
-                        IdVales: Venta.respuesta[0].IdVale,
+                        IdRegistroVentas: Venta.respuesta[0].IdVale,
                         TipoDocDestinatario: Venta.respuesta[0],
                         NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                        // RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
-                        // isLoading: false,
+                        RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
+                        isLoading: false,
+                        isVale: true,
                         destinatarioDisabled: true,
-                        numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
+                        numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
+                        DireccionDeLlegada: Venta.respuesta[0].DireccionCliente,
                     })
                     await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
                     // console.log(this.state.numYCorrelativoRV)
@@ -249,11 +254,13 @@ class GuiaRemision extends React.Component {
     ObtenerDetalleVale = async (IdVale) => {
         fetch(`/api/vales/detalles/${IdVale}`)
             .then(response => response.json())
-            .then(DetallesVenta => {
+            .then(async DetallesVenta => {
+
+                    await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
                     this.setState({
                         DetallesVentaNuevo: [],
                         DetallesVenta: DetallesVenta.respuesta,
-                        // isLoading: false
+                        isLoading: false
                     })
 
                     let detReg = DetallesVenta.respuesta.map(dp => ({
@@ -451,6 +458,7 @@ class GuiaRemision extends React.Component {
             .then(response => response.json())
             .then(ventas => {
                     let ventasRF = []
+                    //console.log({ventas})
                     if (this.state.IdTipoDocumentoSunat === 4) {
                         ventasRF = ventas.respuesta.filter((item) => {
                             return item.TipoComprobante === "Boleta Electronica"
@@ -928,7 +936,8 @@ class GuiaRemision extends React.Component {
                 IdSucursal: this.state.IdSucursal,
                 FechaEmision: this.state.FechaDeEmision,
                 FechaInicioTraslado: this.state.FechaDeInicioDeTraslado,
-                IdRegistroVenta: this.state.IdRegistroVentas,
+                IdRegistroVenta: this.state.isVale ? 0 : this.state.IdRegistroVentas,
+                IdVale: this.state.isVale ? this.state.IdRegistroVentas : 0,
                 IdMotivoDeTraslado: this.state.IdMotivoDeTraslado,
                 DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado,
                 IdUbigeoSalida: this.state.IdUbigeoSalida,
@@ -1014,6 +1023,13 @@ class GuiaRemision extends React.Component {
                 tipoDocAttr: "IdTipoComprobante"
             }
         if (String(tipoDoc) === String(NOTA_EGRESO))
+            return {
+                table: "MovimientosAlmacen",
+                pk: "IdMovimientoAlmacen",
+                value: this.state.IdRegistroVentas,
+                tipoDocAttr: "IdTipoDocumentoSunat"
+            }
+        if (String(tipoDoc) === String(VALE))
             return {
                 table: "MovimientosAlmacen",
                 pk: "IdMovimientoAlmacen",
