@@ -219,6 +219,7 @@ export default function (props) {
     const currentItems = [...items];
 
     currentItems[index].Cantidad = Number(value);
+    currentItems[index].Total = calcTotal(currentItems[index]) - currentItems[index].Descuento
     setItems([...currentItems]);
   }
 
