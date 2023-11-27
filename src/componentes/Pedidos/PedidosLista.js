@@ -18,7 +18,17 @@ export default function () {
   const [pedidos, setPedidos] = useState([]);
   const [currentPedidoId, setCurrentPedidoId] = useState(undefined);
 
+  const [user, setUser] = useState(undefined);
+  const [sucursales, setSucursales] = useState([]);
+  const [sucursalInfo, setSucursalInfo] = useState({
+    Nombre: "Sucursal del usuario en sesión"
+  });
+  const [currentSucursalId, setCurrentSucursalId] = useState(undefined);
+  const [currentAlmacenId, setCurrentAlmacenId] = useState(undefined);
+  const [canChangeSucursal, setCanChangeSucursal] = useState(false);
+
   useEffect(() => {
+    fetchUserData();
     const url = new URL(window.location.href);
     const start = url.searchParams.get("start");
     const end = url.searchParams.get("end");
@@ -30,46 +40,106 @@ export default function () {
   }, [])
 
   useEffect(() => {
+    if (canChangeSucursal) {
+      fetchSucursales();
+    }
+  }, [canChangeSucursal]);
+
+  useEffect(() => {
+    if (!currentSucursalId) {
+      return;
+    }
+
+    fetchAlmacen(currentAlmacenId);
+  }, [currentSucursalId])
+
+  useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set("start", desde);
     url.searchParams.set("end", hasta);
     window.history.pushState({}, "", url);
 
     getPedidos();
-  }, [desde, hasta]);
+  }, [desde, hasta, currentSucursalId]);
 
   const getPedidos = async () => {
-    const response = await fetch(`/api/pedidos?start=${desde}&end=${hasta}`);
+    const response = await fetch(`/api/pedidos?start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
     const data = await response.json();
     setPedidos(data);
   };
 
+  const fetchUserData = async () => {
+    try {
+      const response = await fetch(`/api/configFactElectronica/User`);
+      const data = await response.json();
+
+      const {objuser: {sucursal, ...user}, extImg } = data;
+      
+      setUser({...user});
+      setSucursalInfo(sucursal);
+      setCurrentSucursalId(user.IdSucursal);
+      fetchRoleValidation();
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const fetchRoleValidation = async () => {
+    const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
+    setCanChangeSucursal(response.ok);
+  }
+
+  const fetchSucursales = async () => {
+    const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
+    const sucursales = await response.json();
+    setSucursales([...sucursales]);
+  }
+
+  const fetchAlmacen = async () => {
+    const response = await fetch(`/api/almacenes/AlmacenBySucursal?idSucursal=${currentSucursalId}`);
+    const {results, } = await response.json();
+    const { IdAlmacen } = results[0];
+    setCurrentAlmacenId(IdAlmacen);
+  }
+
   return (
     <div className="ventas-fpay-section">
       <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
-        <span className="align-self-center letra-fecha-fpay">Desde: </span>
-        <input
-          type="date"
-          onChange={(e) => setDesde(e.target.value)}
-          value={desde}
-          className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-          style={CALENDAR_STYLE}
-        />
-        <span className="align-self-center letra-fecha-fpay">Hasta: </span>
-        <input
-          type="date"
-          onChange={(e) => setHasta(e.target.value)}
-          defaultValue={hasta}
-          className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-          style={CALENDAR_STYLE}
-        />
+          <span className="align-self-center letra-fecha-fpay">Desde: </span>
+          <input
+            type="date"
+            onChange={(e) => setDesde(e.target.value)}
+            value={desde}
+            className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+            style={CALENDAR_STYLE}
+          />
+          <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+          <input
+            type="date"
+            onChange={(e) => setHasta(e.target.value)}
+            defaultValue={hasta}
+            className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+            style={CALENDAR_STYLE}
+          />
       </div>
-      <div className="container mt-5">
-        <div className="caja-fondo-blanco-m-2">
-          <h4 className="sucursal-text-color pad-15-fpay">Selecciona la Sucursal</h4>
+
+      <div className="pt-3 container">
+        <div className={`col-12 no-pad ${canChangeSucursal ? '' : 'caja-fondo-blanco-m-2'}`}>
+            {canChangeSucursal ? 
+              <div className="caja-fondo-blanco-m-2">
+                  <label className="sucursal-text-color" htmlFor="sucursales">Seleccione una sucursal</label>
+                  <select value={currentSucursalId} name="sucursales" id="sucursales"
+                          className="w-100 select-search-box__search"
+                          onChange={e => setCurrentSucursalId(e.target.value)}>
+                    {sucursales.map((s, i) => <option key={i} value={s.IdSucursal}>{s.Nombre}</option>)}
+                  </select>
+              </div> : <label className="sucursal-text-color container">{sucursalInfo.Nombre}</label>}
         </div>
+      </div>
+      
+      <div className="container mt-5">
         <div className="d-flex justify-content-end seccion-btn-generar">
-          <Registrar onPedidoRegistered={(e) => setCurrentPedidoId(e)} />
+          <Registrar currentSucursalId={currentSucursalId} onPedidoRegistered={(e) => setCurrentPedidoId(e)} />
         </div>
         <div className="mt-3">
           <ReactTable

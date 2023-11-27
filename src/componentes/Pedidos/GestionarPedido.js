@@ -184,7 +184,12 @@ export default function (props) {
             return;
         }
 
+        setPedido({...pedido, Estado: "COMPLETADO"});
         notificarMsg("Se completó el pedido de manera exitosa");
+    }
+
+    const onTryProcess = () => {
+        window.location.href = `/vales/procesar/${pedido.IdVenta}`;
     }
     
     return <>
@@ -311,6 +316,7 @@ export default function (props) {
 
             <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onPrint}>Imprimir</button>
             {(!!pedido && pedido.Estado === "PENDIENTE" && montoRestante <= 0) && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onComplete}>Completar</button>}
+            {(!!pedido && pedido.Estado === "COMPLETADO") && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onTryProcess}>Procesar</button>}
         </Modal>
     </>
 }

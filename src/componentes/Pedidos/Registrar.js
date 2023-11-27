@@ -14,6 +14,10 @@ export function Registrar(props) {
   const [pedidoId, setPedidoId]= useState(undefined);
 
   useEffect(() => {
+    console.log(props.currentSucursalId)
+  }, [props.currentSucursalId])
+
+  useEffect(() => {
     if (pedidoId) {
       props.onPedidoRegistered(pedidoId);
       onClose();
@@ -59,7 +63,7 @@ export function Registrar(props) {
             </div>
             { step === 0 && <ClienteForm onChangeClient={(c) => setClient(c)} nextStep={nextStep} onCancel={onClose}/> }
             { step === 1 && <ProductosForm client={client} onChangeItems={(items) => setItems(items)} onCancel={onClose} nextStep={nextStep}/> }
-            { step === 2 && <ResumenForm client={client} items={items} onCancel={onClose} onPedidoRegistered={e => setPedidoId(e)}/> }
+            { step === 2 && <ResumenForm sucursalId={props.currentSucursalId} client={client} items={items} onCancel={onClose} onPedidoRegistered={e => setPedidoId(e)}/> }
         </div>
       </Modal>
     </>
