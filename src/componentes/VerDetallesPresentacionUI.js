@@ -171,7 +171,7 @@ function getPresentacionData(
                     </div>
 
                     <div className="form-group">
-                        <label>Tipo de Cambio</label>
+                        <label>Cantidad de Unidades</label>
                         <input
                             name="TipoCambio"
                             onChange={handleMedida}

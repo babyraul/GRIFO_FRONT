@@ -95,7 +95,7 @@ class ClientesForm extends React.Component {
                                 </select>
                             </div>
                             <div className="col-12 mb-2">
-                                <label><strong>Nro Documento</strong></label>
+                                <label><strong>Nro2 Documento</strong></label>
                                 <div className="input-group mb-3">
                                     <input autoFocus onChange={this.props.onChange}
                                            className="form-control input__linea" type="text" name="NroTipoDocumento"
@@ -120,27 +120,27 @@ class ClientesForm extends React.Component {
                                     </div>
                                 </div>
                             </div>
-                            {
-                                this.state.showApiUrls && (
-                                    <div className="col-3">
-                                        <label className="checkbox-togglePreventa">
-                                            <label>V1</label>
-                                            <div className="togglePreventa mr-1">
-                                                <input
-                                                    type="checkbox"
-                                                    className="toggle-state"
-                                                    onChange={this.props.onChangeDniApi}
-                                                />
-                                                <div className="togglePreventa-inner">
-                                                    <div className="indicator"/>
-                                                </div>
-                                                <div className="active-bg"/>
-                                            </div>
-                                            <label>V2</label>
-                                        </label>
-                                    </div>
-                                )
-                            }
+                            {/*{*/}
+                            {/*    this.state.showApiUrls && (*/}
+                            {/*        <div className="col-3">*/}
+                            {/*            <label className="checkbox-togglePreventa">*/}
+                            {/*                <label>V1</label>*/}
+                            {/*                <div className="togglePreventa mr-1">*/}
+                            {/*                    <input*/}
+                            {/*                        type="checkbox"*/}
+                            {/*                        className="toggle-state"*/}
+                            {/*                        onChange={this.props.onChangeDniApi}*/}
+                            {/*                    />*/}
+                            {/*                    <div className="togglePreventa-inner">*/}
+                            {/*                        <div className="indicator"/>*/}
+                            {/*                    </div>*/}
+                            {/*                    <div className="active-bg"/>*/}
+                            {/*                </div>*/}
+                            {/*                <label>V2</label>*/}
+                            {/*            </label>*/}
+                            {/*        </div>*/}
+                            {/*    )*/}
+                            {/*}*/}
                         </div>
 
                         {
@@ -261,6 +261,13 @@ class ClientesForm extends React.Component {
                                           className="form-control text-uppercase input__linea" type="text"
                                           name="Zona"
                                           value={this.props.formValues.Zona}/>
+                            </div>
+                            <div className='col-12 no-pad mb-2'>
+                                <label><strong>Descuento</strong></label>
+                                <textarea onChange={this.props.onChange}
+                                          className="form-control text-uppercase input__linea" type="text"
+                                          name="Descuento"
+                                          value={this.props.formValues.Descuento}/>
                             </div>
                         </div>
                         <div className="form-group row">

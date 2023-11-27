@@ -9,6 +9,7 @@ import {getPayloadFromPreVenta} from "../../helpers/utils";
 import swal from "sweetalert";
 import printTicket, {printTicketPreventa} from "../../pages/RegistroVentas/Ticket";
 import {numeroALetras} from "../Caja/printDataCaja";
+import { MagellanStatus } from "./ThirdParty/MagellanStatus";
 
 let _isMounted = false;
 
@@ -276,6 +277,8 @@ export default class PreInvoiceForm extends React.Component {
                                 {isLoading ? 'Cargando' : 'Generar'}
                             </button>
                         }
+
+                        <MagellanStatus />
 
                     </div>
                 </div>
