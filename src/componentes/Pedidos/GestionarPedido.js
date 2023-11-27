@@ -189,7 +189,7 @@ export default function (props) {
     }
 
     const onTryProcess = () => {
-        window.location.href = `/vales/procesar/${pedido.IdVenta}`;
+        window.location.href = `/vales/procesar/${pedido.IdVenta}?cliente=${preventa.NroTipoDocumento}`;
     }
     
     return <>
