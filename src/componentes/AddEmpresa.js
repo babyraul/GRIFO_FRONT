@@ -55,7 +55,9 @@ class AddEmpresa extends React.Component {
             ClaveSolPrincipal: "lmao",
             ubigeoNombrecodigo: "",
             IdEmpresaNew: '',
-
+            Banco:"",
+            NumeroCuenta:"",
+            CCI:"",
             Errores: {
                 Ruc: "",
                 RazonSocial: "",
@@ -316,7 +318,10 @@ class AddEmpresa extends React.Component {
                     SistemaContabilidad: this.state.SistemaContabilidad,
                     SistemaEmision: this.state.SistemaEmision,
                     UsuarioSolPrincipal: this.state.UsuarioSolPrincipal,
-                    ClaveSolPrincipal: this.state.ClaveSolPrincipal
+                    ClaveSolPrincipal: this.state.ClaveSolPrincipal,
+                    Banco:this.state.Banco,
+                    NumeroCuenta:this.state.NumeroCuenta,
+                    CCI:this.state.CCI,
                 }),
                 headers: {
                     'Accept': 'application/json',
