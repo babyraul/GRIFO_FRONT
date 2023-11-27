@@ -1,78 +1,316 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Modal from "../clientes/ClienteModal";
+import {PEDIDO, calcularTotales, decimalAdjust} from "../../Global";
+import {defaultPostHeaders} from "../../helpers/wrappers";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import { getPreventaFromDB, getDetallesPreventaFromDB } from './shared';
+import moment from "moment";
+import printTicket from "../../pages/RegistroVentas/Ticket";
 
+
+const defaultPago = {
+    date: moment(new Date()).format("YYYY-MM-DD"),
+    monto: 0
+};
 
 export default function (props) {
+    const [pedido, setPedido] = useState(undefined);
+    const [pagos, setPagos] = useState([]);
+    const [preventa, setPreventa] = useState(undefined);
+    const [detallesPreventa, setDetallesPreventa] = useState([]);
+    const [isAddingPago, setIsAddingPago] = useState(false);
+    const [currentPago, setCurrentPago] = useState({...defaultPago});
+    const [totalPagado, setTotalPagado] = useState(0);
+    const [totales, setTotales] = useState(undefined);
+    const [montoRestante, setMontoRestante] = useState(0);
 
-    const agregarPago = () => {
-        if (pagos.find(x => x === 0)) {
-            return;
+    const [vale, setVale] = useState(undefined);
+    const [detallesVale, setDetallesVale] = useState([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const pedido = await getPedidoById();
+            const preventa = await getPreventaFromDB(pedido.IdPreventa);
+            const detallesPreventa = await getDetallesPreventaFromDB(pedido.IdPreventa);
+
+            const _totales = calcularTotales(detallesPreventa);
+            setTotales(_totales);
+
+            const pagos = await getPagos(pedido.IdVenta);
+            setPagos(pagos)
+            setTotalPagado(calculateMontoPagado(pagos, _totales));
+            const vale = await getVale(pedido.IdVenta);
+            const detalles = await getDetallesVale(pedido.IdVenta);
+
+            const restante = calculateMontoRestante(pagos, _totales);
+            setMontoRestante(restante);
+
+            setPedido(pedido);
+            setPreventa(preventa);
+            setDetallesPreventa(detallesPreventa);
+
+            setVale(vale);
+            setDetallesVale(detalles);
         }
+        fetchData();
+    }, [])
 
-        setPagos([...pagos, 0])
+    useEffect(() => {
+        if (totales && pagos) {
+            setTotalPagado(calculateMontoPagado(pagos, totales));
+            setMontoRestante(calculateMontoRestante(pagos, totales));
+        }
+    }, [pagos, totales])
+
+    const getPedidoById = async () => {
+        try {
+            const req = await fetch(`/api/pedidos/${props.pedidoId}`);
+            if (!req.ok) {
+                throw new Error("Ocurrió un error al obtener datos del pedido.")
+            }
+    
+            return await req.json();
+        } catch (e) {
+            notificarError(e.message)
+        }
     }
 
-    const onUpdatePago = (e, index) => {
-        const current = [...pagos];
-        current[index] = e.target.value;
-        setPagos([...current]);
+    const getPagos = async (idVenta) => {
+        try {
+            const req = await fetch(`/api/pagos/vale/get/${idVenta}`);
+            if (!req.ok) {
+                throw new Error("Ocurrió un error al obtener datos del pedido.")
+            }
+
+            const { respuesta } = await req.json();
+
+            return respuesta;
+        } catch (e) {
+            notificarError(e.message)
+        }
     }
 
-    const guardarPagos = async () => {
-        await fetch("/api/pagos/vale/new", {
+    const getVale = async (idVenta) => {
+        try {
+            const req = await fetch(`/api/vales/get/${idVenta}`);
+            if (!req.ok) {
+                throw new Error("Ocurrió un error al obtener datos del pedido.")
+            }
+
+            const { respuesta } = await req.json();
+            return respuesta[0];
+        } catch (e) {
+            notificarError(e.message)
+        }
+    }
+
+    const getDetallesVale = async (idVenta) => {
+        try {
+            const req = await fetch(`/api/vales/detalles/${idVenta}`);
+            if (!req.ok) {
+                throw new Error("Ocurrió un error al obtener datos del pedido.")
+            }
+
+            const { respuesta } = await req.json();
+
+            return respuesta;
+        } catch (e) {
+            notificarError(e.message)
+        }
+    }
+
+    const calculateMontoPagado = (pagos, totales) => {
+        const totalPagado = pagos.reduce((acc, curr) => Number(curr.Monto) + acc, 0);
+        return decimalAdjust('round', totalPagado, -1);
+    }
+
+    const calculateMontoRestante = (pagos, totales) => {
+        const totalPagado = pagos.reduce((acc, curr) => Number(curr.Monto) + acc, 0);
+        return decimalAdjust('round', totales.total - totalPagado, -1);
+    }
+
+    const onWantAddPago = () => {
+        setIsAddingPago(false);
+        setIsAddingPago(true);
+        setCurrentPago({...defaultPago})
+    }
+
+    const guardarPago = async () => {
+        const req = await fetch("/api/pagos/vale/new", {
             body: JSON.stringify({
-                "DetallesPagos": pagos.map(p => [
-                    venta.IdRegistroVenta,
-                    PEDIDO,
-                    Number(p),
-                    "PAGADO",
-                    null,
-                    moment(new Date()).format("YYYY-MM-DD"),
-                    true,
-                    null
-                ])
+                "DetallesPagos": [
+                    [
+                        pedido.IdVenta,
+                        PEDIDO,
+                        Number(currentPago.monto),
+                        "PAGADO",
+                        null,
+                        currentPago.date,
+                        true,
+                        null
+                    ]
+                ]
             }),
             method: "POST",
             headers: {...defaultPostHeaders()},
         });
 
-        const ventaCalculada = getVentaCalculada(preventaDb, detallesPreventaDb);
+        const pagos = await getPagos(pedido.IdVenta);
 
-        await fetch("/api/ventas/detalles/vales/new", {
-            body: JSON.stringify({
-                "Items": ventaCalculada.Items.map(detalle => [
-                    venta.IdRegistroVenta,
-                    detalle.IdStock,
-                    detalle.Cantidad,
-                    detalle.PrecioReferencial,
-                    detalle.PrecioVenta,
-                    detalle.IdAfectacionIgv,
-                    detalle.IdPresentacion,
-                    detalle.Total,
-                    detalle.Descuento,
-                    detalle.TipoCambio,
-                    detalle.ISC,
-                    detalle.IGV,
-                    detalle.ICBPER,
-                    detalle.IVAP,
-                    detalle.TasaISC,
-                    detalle.ValorUnitario,
-                    detalle.DescuentoSI,
-                    detalle.Gratuito,
-                ])
-            }),
-            method: "POST",
-            headers: {...defaultPostHeaders()},
-        })
+        if (!req.ok) {
+            notificarError("No se pudo registrar el pago. Intentelo otra vez.");
+            return;
+        }
 
-        await fetch(`/api/vales/get/${venta.IdRegistroVenta}`);
-        await fetch(`/api/vales/detalles/${venta.IdRegistroVenta}`);
+        setPagos(pagos)
+
+        notificarMsg("Se registro el pago de manera exitosa");
+        setIsAddingPago(false);
+    }
+
+    const onPrint = async () => {
+        printTicket(detallesVale, vale, 'png', {
+            montoPagado: totalPagado,
+            total: totales.total,
+            restante: montoRestante
+        });
+    };
+
+    const onComplete = async () => {
+        const req = await fetch(`/api/pedidos/${props.pedidoId}/completar`);
+
+        if (!req.ok) {
+            notificarError("No se pudo completar el pedido. Intentelo otra vez.");
+            return;
+        }
+
+        notificarMsg("Se completó el pedido de manera exitosa");
     }
     
     return <>
-        <Modal isOpen={true} title="Gestionar pedido">
+        <Modal isOpen={!!preventa && !!pedido} title="Gestionar pedido" onClose={() => props.onClose()}>
             <hr width="1080px" className="border-0" />
-            <h1>Gestionar pedido {props.pedidoId}</h1>
+            {!!preventa && !!pedido && <div className="row">
+                <div className="col-12">
+                    <div className="form-group">
+                        <label>Cliente</label>
+                        <input type="text" className="form-control" value={`${preventa.NroTipoDocumento} - ${preventa.RazonSocial}`} disabled/>
+                    </div>
+                </div>
+
+                <div className="col-12">
+                    <div className="form-group">
+                        <label>Observación:</label>
+                        <textarea className="form-control" cols="30" rows="3" disabled>{pedido.Observacion}</textarea>
+                    </div>
+                </div>
+
+                <div className="col-4">
+                    <div className="form-group">
+                        <label>Fecha de entrega:</label>
+                        <input type="text" className="form-control" value={moment(preventa.FechaEntrega).format("DD-MM-YYYY")} disabled/>
+                    </div>
+                </div>
+
+                <div className="col-3">
+                    <div className="form-group">
+                        <label>Total S/:</label>
+                        <input type="text" className="form-control" value={decimalAdjust('round', totales.total, -1)} disabled/>
+                    </div>
+                </div>
+
+
+                <div className="col-3">
+                    <div className="form-group">
+                        <label>Pagado S/:</label>
+                        <input type="text" className="form-control" value={totalPagado} disabled/>
+                    </div>
+                </div>
+
+                <div className="col-2">
+                    <div className="form-group">
+                        <label>Estado:</label>
+                        <input type="text" className="form-control font-weight-bold" value={pedido.Estado} disabled/>
+                    </div>
+                </div>
+            </div>}
+
+            {montoRestante > 0 && <div className="alert alert-danger" role="alert">
+                    <strong>Aviso:</strong> Aún queda un monto pendiente de S/ {montoRestante}
+                </div>}
+
+            <div className="row mt-2">
+                <div className="col-7">
+                    <h5 className="font-weight-bold">Resumen</h5>
+                    <table className="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style={{ color: "white", background: "#01A59C", width: '40%' }}>
+                                    CANTIDAD
+                                </th>
+                                <th style={{ color: "white", background: "#01A59C", width: '40%' }}>
+                                    PRECIO
+                                </th>
+                                <th style={{ color: "white", background: "#01A59C", width: '40%' }}>TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {detallesPreventa.map(detalle => <>
+                                <tr>
+                                    <td colSpan={3}>{detalle.descripcion} {detalle.unidadMedida}</td>
+                                </tr>
+                                <tr>
+                                    <td>{decimalAdjust("round", detalle.Cantidad, -2)}</td>
+                                    <td>{decimalAdjust("round", detalle.PrecioVenta, -2)}</td>
+                                    <td>{decimalAdjust("round", detalle.Total, -2)}</td>
+                                </tr>
+                            </>)}
+                        </tbody>
+                    </table>
+                </div>
+                <div className="col-5">
+                    <div class="d-flex">
+                        <div class="p-2 flex-grow-1">
+                            <h5 className="font-weight-bold mt-2">Pagos</h5>
+                        </div>
+                        <div class="p-2">
+                            {(!isAddingPago && montoRestante > 0) && <button type="button" className="btn btn-success" onClick={onWantAddPago}>Agregar</button>}
+                        </div>
+                    </div>
+                    <table className="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style={{ width: '40%' }}>Monto</th>
+                                <th style={{ width: '60%' }}>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {pagos.map((p) => <tr>
+                                <td>{p.Monto}</td>
+                                <td>{p.FechaPago}</td>
+                            </tr>)}
+                            {isAddingPago && <tr>
+                                <td>
+                                    <input type="number" className="form-control" value={currentPago.monto} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
+                                </td>
+                                <td>
+                                    <div className="d-flex">
+                                        <div class="flex-grow-1 mr-2">
+                                            <input type="date" className="form-control mr-2" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>
+                                        </div>
+                                        <div className="">
+                                        <button type="button" className="btn btn-success" onClick={guardarPago}>Guardar</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onPrint}>Imprimir</button>
+            {(!!pedido && pedido.Estado === "PENDIENTE" && montoRestante <= 0) && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onComplete}>Completar</button>}
         </Modal>
     </>
 }

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import {calcularTotales, CREDITO, IVAP, PEDIDO} from "../../../Global";
+import {calcularTotales, CREDITO} from "../../../Global";
 import {defaultPostHeaders} from "../../../helpers/wrappers";
-import calcularVenta from "../../../helpers/calcularVenta";
 import {notificarError, notificarMsg} from "../../Almacenes/AlmacenNotify";
 import moment from "moment";
+import { getPreventaFromDB, getVentaCalculada, getDetallesPreventaFromDB } from '../shared';
 
 
 export default function (props) {
@@ -50,75 +50,6 @@ export default function (props) {
             }
 
             return await req.json();
-        } catch (e) {
-            notificarError(e.message)
-        }
-    }
-
-    const getVentaCalculada = (preventa, detalles) => {
-        const TasaIGV = preventa.TasaIGV;
-        const TasaICBPER = preventa.TasaICBPER;
-        const TasaIVAP = IVAP;
-
-        let datosParaCalculo = {
-            Descuento: 0,
-            TasaIGV,
-            TasaICBPER,
-            TasaIVAP,
-            Items: detalles.map((detalle) => {
-                return {
-                    ValorUnitario: detalle.ValorUnitario,
-                    Cantidad: detalle.Cantidad,
-                    Descuento: detalle.Descuento,
-                    Tributos: JSON.parse(detalle.Tributos),
-                    TasaISC: detalle.TasaIsc,
-                    IdStock: detalle.IdStock,
-                    PrecioReferencial: detalle.PrecioReferencial,
-                    IdAfectacionIgv: detalle.IdAfectacionIgv,
-                    IdPresentacion: detalle.IdPresentacion,
-                    TipoCambio: detalle.TipoCambio,
-                    Gratuito: detalle.Gratuito,
-                    PrecioVenta: detalle.PrecioVenta,
-                };
-            }),
-        };
-
-        let tmpVenta = calcularVenta(datosParaCalculo);
-        tmpVenta.Items = tmpVenta.Items.map(d => {
-            return {
-                ...d,
-                PrecioVenta: detalles.find(x => String(x.IdPresentacion) === String(d.IdPresentacion)).PrecioVenta,
-            }
-        })
-        return tmpVenta;
-    }
-
-    const getPreventaFromDB = async (_id) => {
-        try {
-            const req = await fetch(`/api/gestionPreventas/preventa/${_id}`);
-            if (!req.ok) {
-                throw new Error("Ocurrió un error al obtener datos de preventa.")
-            }
-
-            const { respuesta: [data] } = await req.json();
-
-            return data;
-        } catch (e) {
-            notificarError(e.message)
-        }
-    }
-
-    const getDetallesPreventaFromDB = async (_id) => {
-        try {
-            const req = await fetch(`/api/gestionPreventas/detallepreventa/${_id}`);
-
-            if (!req.ok) {
-                throw new Error("Ocurrió un error al obtener los detalles de preventa.")
-            }
-
-            const { respuesta: detalles } = await req.json();
-
-            return detalles;
         } catch (e) {
             notificarError(e.message)
         }
@@ -206,6 +137,49 @@ export default function (props) {
         }
     }
 
+    const saveDetalleVale = async (preventa, detalles, IdVale) => {
+        const detallesCalculados = getVentaCalculada(preventa, detalles);
+
+        const Items = detallesCalculados.Items.map((detalle) => {
+            return [
+                IdVale,
+                detalle.IdStock,
+                detalle.Cantidad,
+                detalle.PrecioReferencial,
+                detalle.PrecioVenta,
+                detalle.IdAfectacionIgv,
+                detalle.IdPresentacion,
+                detalle.Total,
+                detalle.Descuento,
+                detalle.TipoCambio,
+                detalle.ISC,
+                detalle.IGV,
+                detalle.ICBPER,
+                detalle.IVAP,
+                detalle.TasaISC,
+                detalle.ValorUnitario,
+                detalle.DescuentoSI,
+                detalle.Gratuito,
+            ];
+        });
+
+        try {
+            const response = await fetch(`/api/ventas/detalles/vales/new`, {
+                method: "POST",
+                body: JSON.stringify({
+                    Items,
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            });
+            return await response.json();
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
     const save = async () => {
         const runAsync = async () => {
             const { IdPreventa } = await savePreventa();
@@ -213,6 +187,8 @@ export default function (props) {
             const preventa = await getPreventaFromDB(IdPreventa);
             const detalles = await getDetallesPreventaFromDB(IdPreventa);
             const venta = await saveVenta(preventa, detalles);
+            
+            saveDetalleVale(preventa, detalles, venta.IdRegistroVenta)
 
             setVenta(venta);
 

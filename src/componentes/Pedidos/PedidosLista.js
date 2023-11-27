@@ -18,6 +18,32 @@ export default function () {
   const [pedidos, setPedidos] = useState([]);
   const [currentPedidoId, setCurrentPedidoId] = useState(undefined);
 
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const start = url.searchParams.get("start");
+    const end = url.searchParams.get("end");
+
+    if (start && end) {
+      setDesde(start);
+      setHasta(end);
+    }
+  }, [])
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("start", desde);
+    url.searchParams.set("end", hasta);
+    window.history.pushState({}, "", url);
+
+    getPedidos();
+  }, [desde, hasta]);
+
+  const getPedidos = async () => {
+    const response = await fetch(`/api/pedidos?start=${desde}&end=${hasta}`);
+    const data = await response.json();
+    setPedidos(data);
+  };
+
   return (
     <div className="ventas-fpay-section">
       <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
@@ -55,46 +81,50 @@ export default function () {
             columns={[
               {
                 columns: [
+
                   {
-                    Header: "Acción",
-                    filterable: false,
-                    headerClassName: "",
-                    width: 80,
-                  },
-                  {
-                    Header: "Nombre/Descripcion",
-                    id: "Nombre",
-                    // accessor: "Nombre",
+                    Header: "Estado",
+                    id: "Estado",
+                    accessor: (d) => d.Estado,
                     headerClassName: "",
                     width: 300,
                     filterAll: true,
                   },
                   {
-                    Header: "Sucursal",
-                    id: "NombreSucursal",
+                    Header: "Fecha de entrega",
+                    id: "FechaEntrega",
                     headerClassName: "",
                     width: 300,
                     filterAll: true,
+                    Cell: (row) => (
+                      <div style={{ color: moment(row.original.FechaEntrega).isBefore(moment(new Date())) ? "" : "red" }}>
+                        {moment(row.original.FechaEntrega).format("DD/MM/YYYY")}
+                      </div>
+                    ),
                   },
                   {
-                    Header: "Clase",
-                    id: "Clase",
-                    headerClassName: "",
-                    width: 60,
-                    filterAll: true,
-                  },
-                  {
-                    Header: "Dirección",
-                    id: "Direccion",
+                    Header: "Cliente",
+                    id: "Cliente",
                     headerClassName: "",
                     width: 300,
                     filterAll: true,
+                    accessor: (d) => d.RazonSocial,
                   },
                   {
-                    Header: "Principal",
-                    id: "EsPrincipal",
+                    Header: "Acciones",
                     headerClassName: "",
+                    width: 300,
                     filterAll: true,
+                    Cell: (row) => (
+                      <div>
+                        <button
+                          className="btn btn-primary"
+                          onClick={() => setCurrentPedidoId(row.original.IdPedido)}
+                        >
+                          Gestionar
+                        </button>
+                      </div>
+                    ),
                   },
                 ],
               },
@@ -113,7 +143,7 @@ export default function () {
             pageSizeOptions={[5, 10, 20, 25, 50, 100]}
           />
         </div>
-        { !!currentPedidoId && <GestionarPedido pedidoId={currentPedidoId}/>}
+        { !!currentPedidoId && <GestionarPedido pedidoId={currentPedidoId} onClose={() => setCurrentPedidoId(undefined)}/>}
       </div>
     </div>
   );
