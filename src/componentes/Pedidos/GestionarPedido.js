@@ -191,62 +191,51 @@ export default function (props) {
     const onTryProcess = () => {
         window.location.href = `/vales/procesar/${pedido.IdVenta}?cliente=${preventa.NroTipoDocumento}`;
     }
+
+
+    if (!preventa || !pedido || !totales) {
+        return null;
+    }
     
     return <>
-        <Modal isOpen={!!preventa && !!pedido} title="Gestionar pedido" onClose={() => props.onClose()}>
+        <Modal isOpen={true} title="Gestionar pedido" onClose={() => props.onClose()}>
             <hr width="1080px" className="border-0" />
-            {!!preventa && !!pedido && <div className="row">
-                <div className="col-12">
-                    <div className="form-group">
-                        <label>Cliente</label>
-                        <input type="text" className="form-control" value={`${preventa.NroTipoDocumento} - ${preventa.RazonSocial}`} disabled/>
-                    </div>
-                </div>
-
-                <div className="col-12">
-                    <div className="form-group">
-                        <label>Observación:</label>
-                        <textarea className="form-control" cols="30" rows="3" disabled>{pedido.Observacion}</textarea>
-                    </div>
-                </div>
-
-                <div className="col-4">
-                    <div className="form-group">
-                        <label>Fecha de entrega:</label>
-                        <input type="text" className="form-control" value={moment(preventa.FechaEntrega).format("DD-MM-YYYY")} disabled/>
-                    </div>
-                </div>
-
-                <div className="col-3">
-                    <div className="form-group">
-                        <label>Total S/:</label>
-                        <input type="text" className="form-control" value={decimalAdjust('round', totales.total, -1)} disabled/>
-                    </div>
-                </div>
-
-
-                <div className="col-3">
-                    <div className="form-group">
-                        <label>Pagado S/:</label>
-                        <input type="text" className="form-control" value={totalPagado} disabled/>
-                    </div>
-                </div>
-
-                <div className="col-2">
-                    <div className="form-group">
-                        <label>Estado:</label>
-                        <input type="text" className="form-control font-weight-bold" value={pedido.Estado} disabled/>
-                    </div>
-                </div>
-            </div>}
-
-            {montoRestante > 0 && <div className="alert alert-danger" role="alert">
-                    <strong>Aviso:</strong> Aún queda un monto pendiente de S/ {montoRestante}
-                </div>}
-
-            <div className="row mt-2">
+            <div className="row">
                 <div className="col-7">
+                    <div className="form-row">
+                        <div className="form-group col-12">
+                            <label>Cliente</label>
+                            <input type="text" className="form-control" value={`${preventa.NroTipoDocumento} - ${preventa.RazonSocial}`} disabled/>
+                        </div>
+
+                        <div className="form-group col-12">
+                            <label>Observación:</label>
+                            <textarea className="form-control" cols="30" rows="3" value={pedido.Observacion} disabled></textarea>
+                        </div>
+
+                        <div className="form-group col-4">
+                            <label>Fecha de entrega:</label>
+                            <input type="text" className="form-control" value={moment(preventa.FechaEntrega).format("DD-MM-YYYY")} disabled/>
+                        </div>
+
+                        <div className="form-group col-3">
+                            <label>Total S/:</label>
+                            <input type="text" className="form-control" value={decimalAdjust('round', totales.total, -1)} disabled/>
+                        </div>
+
+                        <div className="form-group col-3">
+                            <label>Pagado S/:</label>
+                            <input type="text" className="form-control" value={totalPagado} disabled/>
+                        </div>
+
+                        <div className="form-group col-2">
+                            <label>Estado:</label>
+                            <input type="text" className="form-control font-weight-bold" value={pedido.Estado} disabled/>
+                        </div>
+                    </div>
+
                     <h5 className="font-weight-bold">Resumen</h5>
+                   
                     <table className="table table-hover">
                         <thead>
                             <tr>
@@ -260,11 +249,11 @@ export default function (props) {
                             </tr>
                         </thead>
                         <tbody>
-                            {detallesPreventa.map(detalle => <>
-                                <tr>
+                            {detallesPreventa.map((detalle, index) => <>
+                                <tr key={`description-${index}`}>
                                     <td colSpan={3}>{detalle.descripcion} {detalle.unidadMedida}</td>
                                 </tr>
-                                <tr>
+                                <tr key={`detail-${index}`}>
                                     <td>{decimalAdjust("round", detalle.Cantidad, -2)}</td>
                                     <td>{decimalAdjust("round", detalle.PrecioVenta, -2)}</td>
                                     <td>{decimalAdjust("round", detalle.Total, -2)}</td>
@@ -273,15 +262,19 @@ export default function (props) {
                         </tbody>
                     </table>
                 </div>
+                
                 <div className="col-5">
-                    <div class="d-flex">
-                        <div class="p-2 flex-grow-1">
+                    <div className="d-flex">
+                        <div className="p-2 flex-grow-1">
                             <h5 className="font-weight-bold mt-2">Pagos</h5>
                         </div>
-                        <div class="p-2">
+                        <div className="p-2">
                             {(!isAddingPago && montoRestante > 0) && <button type="button" className="btn btn-success" onClick={onWantAddPago}>Agregar</button>}
                         </div>
                     </div>
+                    {montoRestante > 0 && <div className="alert alert-danger" role="alert">
+                        <strong>Aviso:</strong> Aún queda un monto pendiente de S/ {montoRestante}
+                    </div>}
                     <table className="table table-hover">
                         <thead>
                             <tr>
@@ -290,7 +283,7 @@ export default function (props) {
                             </tr>
                         </thead>
                         <tbody>
-                            {pagos.map((p) => <tr>
+                            {pagos.map((p, index) => <tr key={`payment-${index}`}>
                                 <td>{p.Monto}</td>
                                 <td>{p.FechaPago}</td>
                             </tr>)}
@@ -300,7 +293,7 @@ export default function (props) {
                                 </td>
                                 <td>
                                     <div className="d-flex">
-                                        <div class="flex-grow-1 mr-2">
+                                        <div className="flex-grow-1 mr-2">
                                             <input type="date" className="form-control mr-2" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>
                                         </div>
                                         <div className="">
@@ -315,8 +308,10 @@ export default function (props) {
             </div>
 
             <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onPrint}>Imprimir</button>
-            {(!!pedido && pedido.Estado === "PENDIENTE" && montoRestante <= 0) && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onComplete}>Completar</button>}
-            {(!!pedido && pedido.Estado === "COMPLETADO") && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onTryProcess}>Procesar</button>}
+
+            {pedido.Estado === "PENDIENTE" && montoRestante <= 0 && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onComplete}>Completar</button>}
+            
+            {pedido.Estado === "COMPLETADO" && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onTryProcess}>Procesar</button>}
         </Modal>
     </>
 }
