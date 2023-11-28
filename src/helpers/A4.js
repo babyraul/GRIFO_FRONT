@@ -220,11 +220,17 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
                 cellWidth: "auto",
             },
             PageBreak: "avoid",
+            // columns: [
+            //     {header: "BANCO", dataKey: "banco"},
+            //     {header: "MONEDA", dataKey: "moneda"},
+            //     {header: "CUENTAS/CORRIENTES", dataKey: "numCuentaCorriente"},
+            //     {header: "CUENTAS INTERBANCARIAS", dataKey: "numCuentaInterbancaria"},
+            // ],
             columns: [
-                {header: "BANCO", dataKey: "banco"},
-                {header: "MONEDA", dataKey: "moneda"},
-                {header: "CUENTAS/CORRIENTES", dataKey: "numCuentaCorriente"},
-                {header: "CUENTAS INTERBANCARIAS", dataKey: "numCuentaInterbancaria"},
+                {header: "BANCO", dataKey: "Banco"},
+                {header: "MONEDA", dataKey: "Moneda"},
+                {header: "CUENTAS/CORRIENTES", dataKey: "NumeroCTA"},
+                {header: "CUENTAS INTERBANCARIAS", dataKey: "CCI"},
             ],
             theme: "plain"
         })

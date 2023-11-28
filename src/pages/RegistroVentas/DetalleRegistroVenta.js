@@ -35,10 +35,12 @@ class DetalleRegistroVenta extends Component {
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
         this.regresarAtras = this.regresarAtras.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
+        this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
     }
 
     componentDidMount() {
-        this.fetchCuentasBancarias();
+        // this.fetchCuentasBancarias();
+        this.fetchNumerosCuenta();
         this.consultarConfiguracioImprimeA4();
         this.getVenta();
         this.getPagos();
@@ -50,6 +52,16 @@ class DetalleRegistroVenta extends Component {
         let res = await fetch('/api/cuentas/');
         if (res.ok)
             this.setState({cuentasBancarias: await res.json()})
+        this.setState({loading: false});
+    }
+
+    async fetchNumerosCuenta() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cuentas/numeroscuenta');
+        const cuentas = await res.json();
+        // console.log({cuentas: cuentas})
+        if (res.ok)
+            this.setState({cuentasBancarias: cuentas})
         this.setState({loading: false});
     }
 
