@@ -56,8 +56,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 Cantidad: 0.00,
                 precioCostoIgv: 0.00,
                 Flete: 0.00,
-                FletePorProducto:0.00,
-                total:0,
+                FletePorProducto: 0.00,
+                total: 0,
                 Total: 0.00,
                 SubTotal: 0.00,
                 IGV: 0.00,
@@ -72,7 +72,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 tipoCambio: 0,
                 precioUnidadDolar: 0,
                 precioIgvDolar: 0,
-                tipoDoc: {}
+                tipoDoc: {},
+                rucProveedor: ""
             },
             tipoDoc: '',
             prod: {},
@@ -87,6 +88,7 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     componentDidMount() {
+        //console.log({propsEditar: this.props})
         this.inicio()
     }
 
@@ -216,6 +218,7 @@ class MovimientoAlmacenEditar extends React.Component {
         try {
             const response = await fetch(`/api/proveedores/list/`);
             const data = await response.json();
+            console.log({data})
             this.setState({
                 loading: false,
                 dataListaProveedores: data[1],
@@ -237,7 +240,6 @@ class MovimientoAlmacenEditar extends React.Component {
             const response = await fetch(`/api/movimientosalmacen/item/${id}`);
             const obj = await response.json();
             let [serie, nroDoc] = this.extractSerieYDoc(obj[1][0].NroDocumentoSunat)
-
             this.setState({
                 form: {
                     ...this.state.form,
@@ -483,10 +485,13 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeProveedor = async (e) => {
+        const idProveedorRuc = e.target.value;
+        const dataProveedor = idProveedorRuc.split("-");
         this.setState({
             form: {
                 ...this.state.form,
-                IdProveedor: parseInt(e.target.value),
+                IdProveedor: parseInt(dataProveedor[0]),
+                rucProveedor: dataProveedor[1],
             }
         });
     }
@@ -672,7 +677,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     precioUnidadDolarSinIgv: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precioDolarSinIgv,
                     Total: isTotalZero ? 0 : ((this.state.form.Cantidad * precio) + this.state.form.Flete).toFixed(6),
                     idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen,
-                    Flete: this.state.form.Flete != null?  this.state.form.FletePorProducto * this.state.form.Cantidad :0
+                    Flete: this.state.form.Flete != null ? this.state.form.FletePorProducto * this.state.form.Cantidad : 0
                 })
             };
             const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
@@ -825,6 +830,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleChangeTipoCambio={this.handleChangeTipoCambio}
                     handleChangePrecioDolarIgv={this.handleChangePrecioDolarIgv}
                     handleChangeTotal={this.handleChangeTotal}
+                    rucUsuario={this.props.rucUsuario}
                 />
             </div>
         )
