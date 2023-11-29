@@ -216,7 +216,7 @@ const PresentacionesUI = props => {
                                                 </div>
 
                                                 <div className="form-group mr-5">
-                                                    <label>Tipo de Cambio</label>
+                                                    <label>Cantidad en unidades</label>
                                                     <input
                                                         name="TipoCambio"
                                                         value={props.TipoCambio}
