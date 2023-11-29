@@ -15,6 +15,7 @@ const CALENDAR_STYLE = {
 export default function () {
   const [desde, setDesde] = useState(moment(new Date()).format("YYYY-MM-DD"));
   const [hasta, setHasta] = useState(moment(new Date()).format("YYYY-MM-DD"));
+  const [filtrarPor, setFiltrarPor] = useState("FechaRegistro");
   const [pedidos, setPedidos] = useState([]);
   const [currentPedidoId, setCurrentPedidoId] = useState(undefined);
 
@@ -60,10 +61,10 @@ export default function () {
     window.history.pushState({}, "", url);
 
     getPedidos();
-  }, [desde, hasta, currentSucursalId]);
+  }, [desde, hasta, filtrarPor, currentSucursalId]);
 
   const getPedidos = async () => {
-    const response = await fetch(`/api/pedidos?start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
+    const response = await fetch(`/api/pedidos?by=${filtrarPor}&start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
     const data = await response.json();
     setPedidos(data);
   };
@@ -104,7 +105,8 @@ export default function () {
 
   return (
     <div className="ventas-fpay-section">
-      <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
+      <div className="caja-fondo-blanco-m-2 mt-3" style={{ width: '40%', marginLeft: '30%' }}>
+        <div className="justify-content-center d-flex">
           <span className="align-self-center letra-fecha-fpay">Desde: </span>
           <input
             type="date"
@@ -121,6 +123,14 @@ export default function () {
             className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
             style={CALENDAR_STYLE}
           />
+        </div>
+        <div className="justify-content-center d-flex">
+          <span className="letra-fecha-fpay">Filtrar por: </span>
+          <select className="form-control w-50 ml-3" value={filtrarPor} onChange={e => setFiltrarPor(e.target.value)}>
+            <option value="FechaRegistro">Fecha de registro</option>
+            <option value="FechaEntrega">Fecha de entrega</option>
+          </select>
+        </div>
       </div>
 
       <div className="pt-3 container">
@@ -151,44 +161,68 @@ export default function () {
             columns={[
               {
                 columns: [
-
+                  {
+                    Header: "Fecha de registro",
+                    id: "FechaEmision",
+                    headerClassName: "",
+                    width: 125,
+                    filterAll: true,
+                    accessor: (d) => moment(d.FechaEmision).format("DD/MM/YYYY"),
+                  },
                   {
                     Header: "Estado",
                     id: "Estado",
                     accessor: (d) => d.Estado,
                     headerClassName: "",
-                    width: 300,
+                    width: 150,
                     filterAll: true,
+                    Cell: (row) => (
+                      <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                    ),
                   },
                   {
                     Header: "Fecha de entrega",
                     id: "FechaEntrega",
                     headerClassName: "",
-                    width: 300,
+                    width: 250,
                     filterAll: true,
-                    Cell: (row) => (
-                      <div style={{ color: moment(row.original.FechaEntrega).isBefore(moment(new Date())) ? "" : "red" }}>
-                        {moment(row.original.FechaEntrega).format("DD/MM/YYYY")}
-                      </div>
-                    ),
+                    accessor: (d) => {
+                      const fecha = moment(d.FechaEntrega);
+
+                      let label = fecha.fromNow();
+
+                      if (fecha.isSame(new Date(), "day")) {
+                        label = "Hoy";
+                      }
+
+                      if (fecha.isSame(moment().subtract(1, "day"), "day")) {
+                        label = "Ayer";
+                      }
+
+                      if (fecha.isSame(moment().add(1, "day"), "day")) {
+                        label = "Mañana";
+                      }
+
+                      return `${fecha.format("DD/MM/YYYY")} (${label})`;
+                    },
                   },
                   {
                     Header: "Cliente",
                     id: "Cliente",
                     headerClassName: "",
-                    width: 300,
+                    width: 400,
                     filterAll: true,
                     accessor: (d) => d.RazonSocial,
                   },
                   {
                     Header: "Acciones",
                     headerClassName: "",
-                    width: 300,
+                    width: 100,
                     filterAll: true,
                     Cell: (row) => (
                       <div>
                         <button
-                          className="btn btn-primary"
+                          className="btn btn-success btn-verde-mfp-letra-normal"
                           onClick={() => setCurrentPedidoId(row.original.IdPedido)}
                         >
                           Gestionar

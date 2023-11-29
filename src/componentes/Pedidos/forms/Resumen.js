@@ -4,6 +4,7 @@ import {defaultPostHeaders} from "../../../helpers/wrappers";
 import {notificarError, notificarMsg} from "../../Almacenes/AlmacenNotify";
 import moment from "moment";
 import { getPreventaFromDB, getVentaCalculada, getDetallesPreventaFromDB } from '../shared';
+import { BotonCancelarLetras } from "../../Plantillas/Botones";
 
 
 export default function (props) {
@@ -226,6 +227,6 @@ export default function (props) {
 
         <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={save}>Guardar</button>
 
-        <button type="button" className="btn btn-outline-secondary btn-lg btn-block" onClick={() => props.onCancel()}>Cancelar</button>
+        <BotonCancelarLetras onClick={() => props.onCancel()} className="mb-2 mt-2 btn-block" />
     </>
 }

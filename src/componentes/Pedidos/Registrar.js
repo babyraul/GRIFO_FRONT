@@ -49,16 +49,16 @@ export function Registrar(props) {
       <Modal isOpen={isOpen} title="Registrar pedido" onClose={() => onClose()}>
         <hr width="1080px" className="border-0" />
         <div className="container" style={{overflow: "hidden"}}>
-            <div className="progress my-3">
+            <div className="progress mb-3">
                 <div
-                className={`progress-bar ${step === 0 ? 'bg-success' : 'bg-info'}`}
-                role="progressbar"
-                style={{ width: `${(step / 2) * 100}%` }}
-                aria-valuenow={(step/ 2) * 100}
-                aria-valuemin="0"
-                aria-valuemax="100"
+                  className={`progress-bar ${step === 0 ? 'bg-success' : 'bg-info'}`}
+                  role="progressbar"
+                  style={{ width: `${(step / 2) * 100}%` }}
+                  aria-valuenow={(step/ 2) * 100}
+                  aria-valuemin="0"
+                  aria-valuemax="100"
                 >
-                Paso {step} de 3
+                  Paso {step + 1} de 3
                 </div>
             </div>
             { step === 0 && <ClienteForm onChangeClient={(c) => setClient(c)} nextStep={nextStep} onCancel={onClose}/> }

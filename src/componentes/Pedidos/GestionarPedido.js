@@ -269,7 +269,7 @@ export default function (props) {
                             <h5 className="font-weight-bold mt-2">Pagos</h5>
                         </div>
                         <div className="p-2">
-                            {(!isAddingPago && montoRestante > 0) && <button type="button" className="btn btn-success" onClick={onWantAddPago}>Agregar</button>}
+                            {(!isAddingPago && montoRestante > 0) && <button type="button" className="btn btn-success btn-verde-mfp-letra-normal" onClick={onWantAddPago}>Agregar</button>}
                         </div>
                     </div>
                     {montoRestante > 0 && <div className="alert alert-danger" role="alert">
@@ -297,7 +297,7 @@ export default function (props) {
                                             <input type="date" className="form-control mr-2" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>
                                         </div>
                                         <div className="">
-                                        <button type="button" className="btn btn-success" onClick={guardarPago}>Guardar</button>
+                                        <button type="button" className="btn btn-success btn-verde-mfp-letra-normal" onClick={guardarPago}>Registrar</button>
                                         </div>
                                     </div>
                                 </td>

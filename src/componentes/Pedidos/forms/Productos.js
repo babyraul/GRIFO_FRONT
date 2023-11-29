@@ -7,7 +7,7 @@ import {
 } from "../../../Global";
 import { setPreciosYDescuento } from "../../../helpers/calcularVenta";
 import { debounce, isNumber } from "lodash";
-
+import { BotonCancelarLetras } from "../../Plantillas/Botones";
 import {
   FindPrecioEspecial,
   FindPrecioFamiliar,
@@ -58,17 +58,17 @@ const ListaProductosStock = (props) => {
   return (
     <>
       <div className="PreVBuscarProducto row input-producto mb-2">
-        <div class="w-100 col-12 mt-1">
+        <div className="w-100 col-12 mt-1">
           <input
             type="text"
             placeholder="Buscar Producto"
-            class=" mr-2 w-100 DocProductoPreventa borde-15"
+            className="mr-2 w-100 DocProductoPreventa borde-15"
             value={searchTerm}
             onChange={handleSearch}
           />
         </div>
       </div>
-      <div id="tableProdPreventa" className="lista_productos table-responsive">
+      <div className="lista_productos table-responsive">
         <div
           className="lista_productos__item"
           style={{ maxHeight: "51vh", overflowY: "scroll" }}
@@ -289,36 +289,39 @@ export default function (props) {
       </div>
       {
         decimalAdjust('round', totales.totalMonto, -1) > 0 &&
-        <div class="row bg-verde-mfp">
-          { parseFloat(totales.Gravado) > 0 && <div class="col my-2">
+        <div className="row bg-verde-mfp">
+          { parseFloat(totales.Gravado) > 0 && <div className="col my-2">
             <strong>Gravado:</strong> {Number(totales.Gravado).toFixed(2)}
           </div> }
 
-          { parseFloat(totales.Inafecto) > 0 && <div class="col my-2">
+          { parseFloat(totales.Inafecto) > 0 && <div className="col my-2">
             <strong>Gravado:</strong> {decimalAdjust('floor', totales.Inafecto, -2)}
           </div> }
 
-          { parseFloat(totales.Exonerado) > 0 && <div class="col my-2">
+          { parseFloat(totales.Exonerado) > 0 && <div className="col my-2">
             <strong>Exonerado:</strong>{decimalAdjust('floor', totales.Exonerado, -2)}
           </div> }
 
-          { parseFloat(totales.Gratuitas) > 0 && <div class="col my-2">
+          { parseFloat(totales.Gratuitas) > 0 && <div className="col my-2">
             <strong>Gratuitas:</strong>{decimalAdjust('floor', totales.Gratuitas, -2)}
           </div> }
 
-          { parseFloat(totales.IGVPreventa) > 0 && <div class="col my-2">
+          { parseFloat(totales.IGVPreventa) > 0 && <div className="col my-2">
             <strong>IGV:</strong> {decimalAdjust('floor', totales.IGVPreventa, -2)}
           </div> }
           
-          <div class="col-2 my-2">
+          <div className="col-2 my-2">
             <strong>Total:</strong> {decimalAdjust('round', totales.totalMonto, -1)}
           </div>
         </div>
       }
 
-      {canContinue && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={() => props.nextStep()}>Continuar</button>}
+      {canContinue && <button type="button" className="mt-2 btn btn-outline-primary btn-verde-mfp btn-block" onClick={() => props.nextStep()}>Continuar</button>}
 
-      <button type="button" className="btn btn-outline-secondary btn-lg btn-block" onClick={() => props.onCancel()}>Cancelar</button>
+      <BotonCancelarLetras
+          onClick={() => props.onCancel()}
+          className="mb-2 mt-2 btn-block"
+      />
     </>
   );
 }
