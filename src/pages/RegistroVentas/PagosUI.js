@@ -801,7 +801,7 @@ const PagosUI = props => {
                                         Ticket <i className="fas fa-print"/>
                                     </button>
                                     <button
-                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg)}
+                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg,props.cuentasBancarias)}
                                         className="boton__verdeOscuro--letras ml-1"
                                         tabIndex="5"
                                         style={{height: "100%", borderRadius: "15px"}}

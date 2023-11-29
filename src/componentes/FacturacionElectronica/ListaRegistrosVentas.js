@@ -30,6 +30,7 @@ class RegistrosVentas extends Component {
             Venta: [],
             DetallesVenta: [],
             dataSucursales: [],
+            cuentasBancarias: [],
             IdSucursal: 0,
             FiltrarSucursal: false,
 
@@ -60,12 +61,14 @@ class RegistrosVentas extends Component {
         this.onFilterVentas = this.onFilterVentas.bind(this)
         this.handlefechaBusquedaChange = this.handlefechaBusquedaChange.bind(this);
         this.onReportHanler = this.onReportHanler.bind(this);
+        this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
     }
 
     async componentDidMount() {
         const Fecha = new Date();
         await execInContext(this)
         await this.traerFechaBase()
+        await this.fetchNumerosCuenta()
         this.setState({
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
@@ -84,6 +87,15 @@ class RegistrosVentas extends Component {
         } catch (error) {
             this.setState({loading: false, error: error});
         }
+    }
+    async fetchNumerosCuenta() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cuentas/numeroscuenta');
+        const cuentas = await res.json();
+        // console.log({cuentas: cuentas})
+        if (res.ok)
+            this.setState({cuentasBancarias: cuentas})
+        this.setState({loading: false});
     }
 
     RestarMontoComoMovimientoSalida = async (objAnular) => {
@@ -315,7 +327,7 @@ class RegistrosVentas extends Component {
         if (data.CorreoElectronico) {
             await this.getVenta(data.IdRegistroVenta);
             await this.getDetalleVenta(data.IdRegistroVenta);
-            var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta, this.state.extImg);
+            var docpdf = await crearDocPDF(this.state.DetallesVenta, this.state.Venta, this.state.extImg, this.state.cuentasBancarias);
 
             let rpta = await enviaremail(data, docpdf);
 
@@ -463,7 +475,7 @@ class RegistrosVentas extends Component {
     async handleDescargarPDF(IdRegistroVenta, doPrint) {
         await this.getVenta(IdRegistroVenta);
         await this.getDetalleVenta(IdRegistroVenta);
-        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg, [], doPrint);
+        await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg, this.state.cuentasBancarias, doPrint);
     }
 
     TraerSucursales = async () => {
