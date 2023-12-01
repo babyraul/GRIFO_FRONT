@@ -48,7 +48,8 @@ class BuscarClientePorDoc extends React.Component {
                             onFocus={(e) => this.props.setActiveInputDoc(e, "Documento")}
                         />
                     </div>
-                <div className="col-12 p-0 m-auto" style={{position:"revert"}}>
+                <div className="col-12 p-0 m-auto" style={{position:"fixed"}}>
+                {/*<div className="col-12 p-0 m-auto" style={{position:"revert"}}>*/}
                     <div className="col-12 caja-descripcion" style={{paddingTop: "0", paddingBottom: "0"}}>
 
                         {this.props.aliasAsText ? (
