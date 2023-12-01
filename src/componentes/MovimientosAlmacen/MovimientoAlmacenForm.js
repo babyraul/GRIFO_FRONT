@@ -11,6 +11,8 @@ import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import moment from "moment";
+import swal from "sweetalert";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -25,6 +27,8 @@ class MovimientoAlmacenForm extends React.Component {
             IdOrdenCompra: null,
         }
         this.searchProducts = this.searchProducts.bind(this);
+        this.validacionComprobante = this.validacionComprobante.bind(this);
+        this.showModalValidarComprobante = this.showModalValidarComprobante.bind(this);
     }
 
     handleCloseModalLOC = (e) => {
@@ -47,6 +51,92 @@ class MovimientoAlmacenForm extends React.Component {
                 .then(prods => resolve(prods))
                 .catch(reject)
         })
+    }
+
+
+    async showModalValidarComprobante() {
+        try {
+          // await swal({
+          //       title: 'Aviso',
+          //       text: `En estos momentos se empezara a validar el comprobante`,
+          //       icon: 'info',
+          //       closeOnEsc: true,
+          //       closeOnClickOutside: false,
+          //       timer: 2000
+          //   }).then(function (){
+          // })
+            await this.validacionComprobante()
+        } catch (e) {
+            await swal({
+                title: 'Alerta',
+                text: `Problemas para validar comprobante`,
+                icon: "warning",
+                dangerMode: true,
+                timer: 2000
+            }).then(function (){
+            })
+            console.log("termino fallido sin Ok", e)
+        }
+        let agregarComprobante = await swal({
+            title: 'Aviso',
+            text: `¿Desea registrar el comprobante?`,
+            icon: "info",
+            buttons: [
+                'No',
+                'Si'
+            ],
+        })
+        if (agregarComprobante) {
+            await this.props.handleSubmit();
+        }
+    }
+
+    async validacionComprobante() {
+        console.log("validacionComprobante")
+        const form = {...this.props.form};
+        // console.log({form})
+        const tipoDoc = form.tipoDoc
+        // console.log({tipoDoc})
+        const body =
+            {
+                consultaComprobante: {
+                    numDoc: form.rucProveedor,
+                    tipoDoc: "0"+tipoDoc.Codigo,
+                    serie: form.nroSerie,
+                    correlativo: form.NroDocumentoSunat,
+                    fechaEmision: form.FechaMovimiento,
+                    montoImporteVenta: form.total,
+                }
+            }
+        //     ejemplo
+        // const body2 =
+        //     {
+        //         consultaComprobante: {
+        //             numDoc: "20602716423",
+        //             tipoDoc: "01",
+        //             serie: "FE01",
+        //             correlativo: "9890",
+        //             fechaEmision: "2023-11-08",
+        //             montoImporteVenta: "1988.00"
+        //         }
+        //     }
+        const opts = {
+            method: 'POST',
+            body: JSON.stringify(body),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+
+            }
+
+        }
+        const response = await fetch(`/api/movimientosalmacen/validar-comprobante`, opts)
+        const validacionResponse = await response.json();
+        if (!response.ok) {
+            throw new Error(validacionResponse.message)
+        }
+        notificarMsg("Comprobante ha sido validado correctamente.");
+        // console.log({rpta})
     }
 
     render() {
@@ -108,19 +198,20 @@ class MovimientoAlmacenForm extends React.Component {
                                     <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdProveedor"
-                                            value={this.props.form.IdProveedor || ""}
+                                            value={this.props.form.IdProveedor + "-" + this.props.form.rucProveedor || ""}
                                             onChange={this.props.handleChangeProveedor}
                                     >
                                         <option
-                                            key={this.props.form.IdProveedor}
+                                            key={this.props.form.IdProveedor + "-" + this.props.form.rucProveedor}
                                             value={null}
                                         >SELECCIONAR
                                         </option>
                                         {this.props.dataListaProveedores.map(item => {
+                                            const idRuc = item.IdProveedor + "-" + item.Ruc
                                             return (
                                                 <option
-                                                    key={item.IdProveedor}
-                                                    value={item.IdProveedor}
+                                                    key={idRuc}
+                                                    value={idRuc}
                                                     title={item.NombreComercial}
                                                 >{item.NombreComercial}
                                                 </option>
@@ -472,7 +563,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 onClick={this.props.handleCloseModalMA}>Cancelar
                         </button>
                         <button type="button" className="btn btn-info mt-3"
-                                onClick={this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Registrar Comprobante' : 'Actualizar Comprobante'}</button>
+                                onClick={this.props.accion == 'Nuevo' ? this.showModalValidarComprobante : this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Validar Comprobante' : 'Actualizar Comprobante'}</button>
                     </div>
 
                 </form>

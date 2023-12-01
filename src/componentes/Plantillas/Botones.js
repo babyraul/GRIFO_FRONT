@@ -187,3 +187,9 @@ export const BotonSearchCliente2 = botonGenerator("btn-verde-mfp-letra-normal",(
 
 export const BotonSearchProveedor = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-search"/>));
 export const BotonSearchProveedorDos = botonGenerator("btn-verde-mfp-letra-normal",(<a className="buscar-text"/>));
+
+
+export const BotonPesar = botonGenerator(
+  "boton__verdeClaro--Pequeño",
+  (<i class="fas fa-weight"/>),
+);

@@ -14,7 +14,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
     const removeNoDocText = extraInfo ? extraInfo.removeNoDocText : false
     const hasRetencion = Number(Venta.retencion) > 0
-
+    // console.log({DetallesVenta})
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
             ...producto,
@@ -23,6 +23,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             PrecioVenta: showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta,
             Importe: decimalAdjust('round', producto.Importe, -2),
             Descuento: producto.Descuento ? producto.Descuento : 0,
+            // tipoUnidad: producto.Unidad == "UNIDAD"?,
+            tipoUnidad: producto.Unidad? producto.Unidad : "",
         };
     });
 
@@ -155,9 +157,12 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     doc.line(4, clienteSection.y + 4.5, 76, clienteSection.y + 4.5);
 
     /** */
-
+    const indexElementosResaltar = [];
     doc.autoTable({
         body: DetalleVentaFormateado,
+        // willDrawCell: function (data){
+        //     console.log({data})
+        // },
         bodyStyles: {
             fontSize: 9,
             fontStyle: "normal",
@@ -173,10 +178,11 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         },
         rowPageBreak: "avoid",
         columnStyles: {
-            NombreProductoUnidadPrecio: {columnWidth: 41, fontSize: 7},
-            Cantidad: {columnWidth: 5},
-            Importe: {columnWidth: 5, halign: "right"},
-            Descuento: {columnWidth: 5, halign: "right"}
+            NombreProductoUnidadPrecio: {columnWidth: 30, fontSize: 6},
+            Cantidad: {columnWidth: 5,fontSize: 8},
+            Unidad: {columnWidth: 5,fontSize: 5},
+            Importe: {columnWidth: 5, halign: "right",fontSize: 8},
+            Descuento: {columnWidth: 5, halign: "right",fontSize: 8}
         },
         styles: {
             overflow: "linebreak",
@@ -187,9 +193,25 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         columns: [
             {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
             {header: "CANT", dataKey: "Cantidad"},
+            {header: "UNIDAD", dataKey: "Unidad", },
             {header: "DESC", dataKey: "Descuento"},
-            {header: "TOTAL", dataKey: "Importe"}
+            {header: "TOTAL", dataKey: "Importe"},
         ],
+        // didDrawCell: function(data) {
+        //         console.log({data})
+        // },
+        // didParseCell:function(data) {
+            // console.log({data})
+            // const row = data.row
+            // console.log({row})
+            // const raw = row.raw
+            // console.log({raw})
+            // data.row.forEach( row => {
+            //     if(row.raw.Unidad == "UNIDAD"){
+            //         indexElementosResaltar.push()
+            //     }
+            // })
+        // },
         theme: "plain"
     });
     doc.setFontSize(10);
@@ -444,6 +466,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 }
 
 export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') {
+    console.log({DetallesVenta,Venta,extImg})
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
@@ -612,6 +635,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
             left: 3,
             // bottom: 1
         },
+
         rowPageBreak: "avoid",
         columnStyles: {
             NombreProductoUnidadPrecio: {columnWidth: 41, fontSize: 7},

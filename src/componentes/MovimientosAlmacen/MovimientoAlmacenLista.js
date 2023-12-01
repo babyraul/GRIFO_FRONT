@@ -61,6 +61,7 @@ class MovimientoAlmacenLista extends React.Component {
             idMovAlmacen: 0,
             FiltrarSucursal: false,
             user: {},
+            rucUsuario:"",
             extImg: 'png',
             showModalProcesar: false,
             selectedMov: null,
@@ -84,11 +85,13 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/configFactElectronica/User`);
             const data = await response.json();
+            console.log({data})
             this.setState({
                 idSucursal: data.objuser.IdSucursal,
                 IdAlmacen: data.objuser.IdSucursal,
                 user: data.objuser,
-                extImg: data.extImg
+                extImg: data.extImg,
+                rucUsuario: data.objuser.Ruc
             })
             await this.ValidarRol()
         } catch (error) {
@@ -1003,6 +1006,8 @@ class MovimientoAlmacenLista extends React.Component {
                                         itemmovimientoalmacen={this.state.itemmovimientoalmacen}
                                         IdAlmacen={this.state.IdAlmacen}
                                         idMovAlmacen={this.state.idMovAlmacen}
+                                        rucUsuario={this.state.rucUsuario}
+
                                     />
                                 </Modal>
                                 :
@@ -1016,6 +1021,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         itemmovimientoalmacen={this.state.itemmovimientoalmacen}
                                         IdAlmacen={this.state.IdAlmacen}
                                         idMovAlmacen={this.state.idMovAlmacen}
+                                        rucUsuario={this.state.rucUsuario}
                                     />
                                 </Modal>
 

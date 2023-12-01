@@ -668,7 +668,7 @@ class VerDetallesPresentacion extends Component {
         let validartipocambio = new RegExp(/^\d{1,10}(\.\d{1,3})?$/);
         let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
         if (!this.state.presentacion.Medida.toString().match(validartipocambio)) {
-            swal("ERROR", "Tipo de cambio incorrecto", "error");
+            swal("ERROR", "Cantidad de Unidades  incorrecto", "error");
         } else if (!this.state.presentacion.Nombre.match(validarnombre)) {
             swal("ERROR", "Nombre incorrecto", "error");
         } else {
