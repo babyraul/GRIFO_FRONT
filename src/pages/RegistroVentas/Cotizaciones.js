@@ -41,11 +41,13 @@ export default class Cotizaciones extends React.Component {
         this.sendEmail = this.sendEmail.bind(this);
         this.emitirVenta = this.emitirVenta.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
+        this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
     }
 
     componentDidMount() {
-        this.fetchCuentasBancarias();
+        // this.fetchCuentasBancarias();
         this.fetchCotizaciones();
+        this.fetchNumerosCuenta();
     }
 
     async fetchCuentasBancarias() {
@@ -54,6 +56,16 @@ export default class Cotizaciones extends React.Component {
         if (res.ok)
             this.setState({cuentasBancarias: await res.json()})
         this.setState({isLoading: false});
+    }
+
+    async fetchNumerosCuenta() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cuentas/numeroscuenta');
+        const cuentas = await res.json();
+        // console.log({cuentas: cuentas})
+        if (res.ok)
+            this.setState({cuentasBancarias: cuentas})
+        this.setState({loading: false});
     }
 
     searchClients(query) {

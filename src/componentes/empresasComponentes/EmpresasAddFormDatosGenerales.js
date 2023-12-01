@@ -146,6 +146,56 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 <span>{this.props.state.Errores.CorreoElectronico}</span>)}
                         </div>
                     </div>
+
+                    {/*<div className="almacenDiv">*/}
+                    {/*    <div className="caja-fondo-blanco-m-2">*/}
+                    {/*        <b className="">*Banco</b>*/}
+                    {/*        <input name="RepresentanteLegal"*/}
+                    {/*               className="input__linea "*/}
+                    {/*               placeholder="Representante Legal..."*/}
+                    {/*               defaultValue={this.props.state.Banco}*/}
+                    {/*               onChange={this.props.handleChange}*/}
+                    {/*               type="text"/>*/}
+                    {/*    </div>*/}
+                    {/*    /!*<div className="labelValidAlmacen">*!/*/}
+                    {/*    /!*    {this.props.state.Errores.Banco.length > 0 && (*!/*/}
+                    {/*    /!*        <span>{this.props.state.Errores.Banco}</span>)}*!/*/}
+                    {/*    /!*</div>*!/*/}
+                    {/*</div>*/}
+
+                    {/*<div className="almacenDiv">*/}
+                    {/*    <div className="caja-fondo-blanco-m-2">*/}
+                    {/*        <b className="">*Numero de cuenta</b>*/}
+                    {/*        <input name="RepresentanteLegal"*/}
+                    {/*               className="input__linea "*/}
+                    {/*               placeholder="Representante Legal..."*/}
+                    {/*               defaultValue={this.props.state.NumeroCuenta}*/}
+                    {/*               onChange={this.props.handleChange}*/}
+                    {/*               type="text"/>*/}
+                    {/*    </div>*/}
+                    {/*    /!*<div className="labelValidAlmacen">*!/*/}
+                    {/*    /!*    {this.props.state.Errores.NumeroCuenta.length > 0 && (*!/*/}
+                    {/*    /!*        <span>{this.props.state.Errores.NumeroCuenta}</span>)}*!/*/}
+                    {/*    /!*</div>*!/*/}
+                    {/*</div>*/}
+
+                    {/*<div className="almacenDiv">*/}
+                    {/*    <div className="caja-fondo-blanco-m-2">*/}
+                    {/*        <b className="">*Numero de cuenta (CCI) </b>*/}
+                    {/*        <input name="RepresentanteLegal"*/}
+                    {/*               className="input__linea "*/}
+                    {/*               placeholder="Representante Legal..."*/}
+                    {/*               defaultValue={this.props.state.CCI}*/}
+                    {/*               onChange={this.props.handleChange}*/}
+                    {/*               type="text"/>*/}
+                    {/*    </div>*/}
+                    {/*    /!*<div className="labelValidAlmacen">*!/*/}
+                    {/*    /!*    {this.props.state.Errores.CCI.length > 0 && (*!/*/}
+                    {/*    /!*        <span>{this.props.state.Errores.CCI}</span>)}*!/*/}
+                    {/*    /!*</div>*!/*/}
+                    {/*</div>*/}
+
+
                     
 
                 </React.Fragment>

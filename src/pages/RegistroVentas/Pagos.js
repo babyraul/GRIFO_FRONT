@@ -121,6 +121,7 @@ class Pagos extends Component {
         this.onAgregarPagoFpay = this.onAgregarPagoFpay.bind(this);
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
+        this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
         this.verificarEditarVenta = this.verificarEditarVenta.bind(this);
     }
 
@@ -130,6 +131,16 @@ class Pagos extends Component {
         if (res.ok)
             this.setState({cuentasBancarias: await res.json()})
         this.setState({isLoading: false});
+    }
+
+    async fetchNumerosCuenta() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cuentas/numeroscuenta');
+        const cuentas = await res.json();
+        // console.log({cuentas: cuentas})
+        if (res.ok)
+            this.setState({cuentasBancarias: cuentas})
+        this.setState({loading: false});
     }
 
     decimalAdjust(type, value, exp) {
@@ -221,7 +232,8 @@ class Pagos extends Component {
         await this.verificarTurno();
         await this.verificarEditarVenta();
         await this.consultarConfiguracioImprimeA4();
-        await this.fetchCuentasBancarias();
+        // await this.fetchCuentasBancarias();
+        await this.fetchNumerosCuenta();
         if (this.state.IdTurno !== null) {
             const IdPreventa = this.state.IdPreventa;
             const IdCaja = this.state.IdCaja;

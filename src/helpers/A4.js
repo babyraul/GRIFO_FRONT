@@ -192,55 +192,61 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     });
 
 
-    if (cuentasBancarias.length) {
-        const cuentasY = doc.autoTable.previous.finalY + 2;
-        const cuentasSection = new Section(
-            doc,
-            10,
-            cuentasY + 1,
-            clienteStyle,
-            110
-        )
-        cuentasSection.write(`CUENTAS: ${Venta.Empresa.toUpperCase()}`)
+    // if (cuentasBancarias.length) {
+    //     const cuentasY = doc.autoTable.previous.finalY + 2;
+    //     const cuentasSection = new Section(
+    //         doc,
+    //         10,
+    //         cuentasY + 1,
+    //         clienteStyle,
+    //         110
+    //     )
+    //     cuentasSection.write(`CUENTAS: ${Venta.Empresa.toUpperCase()}`)
 
-        const startCuentasYTabla = cuentasY + 4;
-        doc.autoTable({
-            body: cuentasBancarias,
-            bodyStyles: {fontSize: 7},
-            headStyles: {fontSize: 7},
-            startY: startCuentasYTabla,
-            margin: {
-                right: 10,
-                left: 10,
-                bottom: 10
-            },
-            styles: {
-                lineWidth: 0.1,
-                tableWidth: "auto",
-                cellWidth: "auto",
-            },
-            PageBreak: "avoid",
-            columns: [
-                {header: "BANCO", dataKey: "banco"},
-                {header: "MONEDA", dataKey: "moneda"},
-                {header: "CUENTAS/CORRIENTES", dataKey: "numCuentaCorriente"},
-                {header: "CUENTAS INTERBANCARIAS", dataKey: "numCuentaInterbancaria"},
-            ],
-            theme: "plain"
-        })
-    }
-
-    if (Venta.infoCotizaciones) {
-        const cuentasY = doc.autoTable.previous.finalY + 2;
-        const cuentasSection = new Section(
-            doc,
-            10,
-            cuentasY + 1,
-            clienteStyle,
-            110
-        )
-        Venta.infoCotizaciones.forEach(c => cuentasSection.write(`* ${c}`))
-    }
+        // const startCuentasYTabla = cuentasY + 4;
+        // doc.autoTable({
+        //     body: cuentasBancarias,
+        //     bodyStyles: {fontSize: 7},
+        //     headStyles: {fontSize: 7},
+        //     startY: startCuentasYTabla,
+        //     margin: {
+        //         right: 10,
+        //         left: 10,
+        //         bottom: 10
+        //     },
+        //     styles: {
+        //         lineWidth: 0.1,
+        //         tableWidth: "auto",
+        //         cellWidth: "auto",
+        //     },
+        //     PageBreak: "avoid",
+            // columns: [
+            //     {header: "BANCO", dataKey: "banco"},
+            //     {header: "MONEDA", dataKey: "moneda"},
+            //     {header: "CUENTAS/CORRIENTES", dataKey: "numCuentaCorriente"},
+            //     {header: "CUENTAS INTERBANCARIAS", dataKey: "numCuentaInterbancaria"},
+            // ],
+            // columns: [
+            //     {header: "BANCO", dataKey: "Banco"},
+            //     {header: "MONEDA", dataKey: "Moneda"},
+            //     {header: "CUENTAS/CORRIENTES", dataKey: "NumeroCTA"},
+            //     {header: "CUENTAS INTERBANCARIAS", dataKey: "CCI"},
+            // ],
+            // theme: "plain"
+        // })
+    // }
+    //
+    // if (Venta.infoCotizaciones) {
+    //     const cuentasY = doc.autoTable.previous.finalY + 2;
+    //     const cuentasSection = new Section(
+    //         doc,
+    //         10,
+    //         cuentasY + 1,
+    //         clienteStyle,
+    //         110
+    //     )
+    //     Venta.infoCotizaciones.forEach(c => cuentasSection.write(`* ${c}`))
+    // }
 
     let finalTable = doc.autoTable.previous.finalY;
 
@@ -356,8 +362,19 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
     totalesMontoSection.y = pageHeight - totalesMontoHeight;
-
     const heightForNonQr = Venta.IdTipoDocumentoSunat === VALE ? 10 : 0
+
+    const CuentasStyle = new Style(8, "bold");
+    const CuentasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 47, pageHeight- (imgQR.height / 3.779528 + 13)  + heightForNonQr , CuentasStyle, 150); //(doc, 10, 0, ObservacionesStyle, 70)
+    let CuentasSectionHeight;
+    let cuentasBancariasEmpresa = "";
+    if(cuentasBancarias.length){
+        cuentasBancariasEmpresa = cuentasBancarias.map(x => `BANCO: ${x.Banco} MONEDA: ${x.Moneda} NRO.CTA: ${x.NumeroCTA} CCI: ${x.CCI}`)
+        CuentasSectionHeight =
+            CuentasSection.getHeight(cuentasBancariasEmpresa) + 17;
+        CuentasSection.y = pageHeight - CuentasSectionHeight - 40;
+    }
+
     const ObservacionesStyle = new Style(9, "normal");
     const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, pageHeight - (imgQR.height / 3.779528 + 13) + heightForNonQr, ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
 
@@ -376,7 +393,6 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     const LetrasStyle = new Style(9, "bold");
     const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13) - 10, ObservacionesSection.getHeight(observaciones) + ObservacionesSection.y + 3.5, LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
-
     let LetrasSectionHeight;
     let letras;
     let obsHeight;
@@ -396,7 +412,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         observacionesSectionHeight,
         totalesTitleSectionHeight,
         totalesMontoHeight,
-        LetrasSectionHeight
+        LetrasSectionHeight,
+        CuentasSectionHeight
     );
     if (finalTable + 3 + maxHeightFooter > pageHeight) {
         doc.addPage();
@@ -414,6 +431,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     doc.text(`ENCUENTRAME EN SUNAT COMO: ${String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2))}`, 34, pageHeight - 12);
     doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 34, pageHeight - 8);
     LetrasSection.write(letras);
+    CuentasSection.write(cuentasBancariasEmpresa);
     observaciones && ObservacionesSection.write(observaciones);
     totalesTittleSection.write(totalesTitle);
     totalesMontoSection.write(totales);
