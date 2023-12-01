@@ -114,6 +114,7 @@ import StockInicialSC from './componentes/Kardex/StockInicialSC';
 import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
 import EscogerStockInicial from './componentes/Kardex/EscogerStockInicial';
 import EscogerKardex from './componentes/Kardex/EscogerKardex';
+import PedidosLista from "./componentes/Pedidos/PedidosLista";
 
 import NotasCDListController from './componentes/NotaCreditoDebito/NotasCDListController';
 import LogoAplicativo from "./componentes/LogoAplicativo";
@@ -257,6 +258,7 @@ function App() {
                         <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
 
                         <RouterConLogin exact path="/comprasexternas" component={ComprasExternasLista}/>
+                        <RouterConLogin exact path="/pedidos" component={PedidosLista}/>
 
                         <RouterConLogin exact path="/escogerstockinicial" component={EscogerStockInicial}/>
                         <RouterConLogin exact path="/stockinicial" component={StockInicial}/>

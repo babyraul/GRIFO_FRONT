@@ -16,6 +16,13 @@ import BuscarClientePorDocVale from "../../componentes/Preventas/BuscarClientePo
 import Modal from "../../componentes/Modal";
 import DescuentoVales from "../../componentes/Vales/DescuentoVales";
 
+
+const TIPOS_PAGO_DISPONIBLES = [
+    "Crédito",
+    "Contado",
+]
+
+
 export default class ProcessVale extends React.Component {
 
     constructor(props) {
@@ -87,9 +94,16 @@ export default class ProcessVale extends React.Component {
         if (res.ok) {
             let clientes = await res.json();
             const mappedClientes = clientes.map(c => {
+
+                let label = `${c.PrimerNombre} ${c.SegundoNombre || ""}`
+
+                if (label === " ") {
+                    label = `${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`
+                }
+
                 return {
                     ...c,
-                    label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
+                    label,
                     value: c.IdCliente,
                     numDoc: c.NroTipoDocumento,
                 }
@@ -138,7 +152,7 @@ export default class ProcessVale extends React.Component {
         this.setState({isLoading: true})
         fetch('/api/pagos/tipopagos')
             .then(res => res.json())
-            .then(data => this.setState({tiposPago: data.respuesta}))
+            .then(data => this.setState({tiposPago: data.respuesta.filter(x => TIPOS_PAGO_DISPONIBLES.includes(x.Nombre))}))
             .finally(() => this.setState({isLoading: false}))
     }
 
@@ -310,7 +324,7 @@ export default class ProcessVale extends React.Component {
                 Exportacion: 0.0,
                 Total: totales.total,
                 Vuelto: 0,
-                Observacion: `GENERADO DE: ${this.state.ventas.map(v => `${v.Serie}-${v.NumeroComprobante}-${v.aliasPlaca && v.aliasPlaca.length ? v.aliasPlaca : "Sin placa"}\n`).join(' ')}`,
+                Observacion: `GENERADO DE: ${this.state.ventas.map(v => `${v.Serie}-${v.NumeroComprobante}-${v.aliasPlaca && v.aliasPlaca.length ? v.aliasPlaca : "Sin información"}\n`).join(' ')}`,
                 IGV: totales.gravados * 0.18,
                 ISC: 0,
                 Gratuitas: totales.gratuitos,
@@ -488,42 +502,38 @@ export default class ProcessVale extends React.Component {
 
         return (
             <div className="container">
-                <div className="row mt-5">
-                    {/* <div className="col-sm-auto">
-                        <a href="#" onClick={e => {
-                            e.preventDefault()
-                            this.props.history.push("/vales")
-                        }}>Regresar</a>
-                    </div> */}
+                <div className="row mt-5 mb-3">
                     <div className="col-sm-auto">
                         <h5>Documento a emitir: {idTipoDoc ? (idTipoDoc === BOLETA ? 'Boleta' : 'Factura') : ''}</h5>
                     </div>
                 </div>
-                <div className="row mt-3">
-                <div className="col-12">
-                        {this.state.cliente.label}
-                    </div>
-                    <div className="col-12">
-                        <BuscarClientePorDocVale
-                            style={{display: "flex"}}
-                            hideGoBack={true}
-                            hideAddCliente={false}
-                            hideSearchCliente={true}
-                            DocChange={this.DocChange}
-                            Documento={this.state.Documento}
-                            Alias={this.state.alias}
-                            aliasClass={"x"}
-                            aliasStyle={{width: "70%"}}
-                            setActiveInputDoc={() => {
-                            }}
-                            AliasChange={this.aliasChange}
-                            handleClickNuevo={this.handleClickNuevo}
-                            placeholder={this.state.aliasPlaceholder}
-                        />
-                    </div>
-                    
-                </div>
-                <div className="row mt-4">
+
+                <BuscarClientePorDocVale
+                    style={{display: "flex"}}
+                    hideGoBack={true}
+                    hideAddCliente={false}
+                    DocChange={this.DocChange}
+                    Documento={this.state.Documento}
+                    Alias={this.state.alias}
+                    aliasClass={"x"}
+                    aliasStyle={{width: "70%"}}
+                    setActiveInputDoc={() => {
+                    }}
+                    AliasChange={this.aliasChange}
+                    handleClickNuevo={this.handleClickNuevo}
+                    placeholder={this.state.aliasPlaceholder}
+                />
+
+                {'label' in this.state.cliente && <div class="alert alert-light text-dark mt-3" role="alert">
+                            CLIENTE: {this.state.cliente.label}
+                    </div>}
+                
+                {(error || detalles.length === 0) && <div className="alert alert-danger mt-3">
+                    <strong>Aviso:</strong> Ha ocurrido un error o no tiene detalles a procesar - {error}
+                </div>}
+                
+                
+                <div className="row mt-4 d-none">
                     <div className="col-sm-12">
                         <button style={{float: "right"}} onClick={this.onSeleccionarTodosHandler}
                                 className="btn btn-verde-mfp-letra-normal">
@@ -535,16 +545,17 @@ export default class ProcessVale extends React.Component {
                         </button>
                     </div>
                 </div>
+
                 <div className="row mt-3">
                     <div className="col-sm-12">
-                        <table className="table table-hover table-responsive">
+                        <table className="table table-hover table-responsive w-100">
                             <thead>
                             <tr>
-                                <td>Presentación</td>
-                                <td>Cantidad</td>
-                                <td>Precio venta</td>
-                                <td>Total</td>
-                                <td>Opciones</td>
+                                <th style={{ width: '50%' }}>Presentación</th>
+                                <th style={{ width: '15%' }}>Cantidad</th>
+                                <th style={{ width: '15%' }}>Precio venta</th>
+                                <th style={{ width: '15%' }}>Total</th>
+                                {/* <th style={{ width: '15%' }}>Opciones</th> */}
                             </tr>
                             </thead>
                             <tbody>
@@ -568,13 +579,15 @@ export default class ProcessVale extends React.Component {
                                             {d.Simbolo}
                                             {decimalAdjust('floor', d.Total, -2)}
                                         </td>
-                                        <td>
+                                        {/* <td>
                                             <input type="checkbox" checked={d.selected}
                                                    onChange={() => this.onCheckItem(d)}/>
-                                        </td>
+                                        </td> */}
                                     </tr>
                                 )
-                            })) : ("No existen productos facturables en los vales seleccionados.")}
+                            })) : <tr>
+                                    <td colSpan={4}>No existen productos facturables en los vales seleccionados.</td>
+                                </tr>}
 
                             </tbody>
                         </table>
@@ -674,36 +687,29 @@ export default class ProcessVale extends React.Component {
                                 key={t.IdTipoPago} value={t.IdTipoPago}>{t.Nombre}</option>)}
                         </select>
                     </div>
+
+                    {String(idTipoPago) === String(PAGO_CREDITO) ? <div className="col-12 mt-3">
+                        <div className="form-row align-items-center">
+                            <div className="col-6 col-md-4 col-lg-3">
+                                <label class="mr-sm-2">Cantidad de cuotas</label>
+                                <input type="number" className="form-control mr-sm-2" min="1" name="cantCuotas" value={cantCuotas}
+                                    onChange={this.onChangeValuePago}/>
+                            </div>
+                            <div className="col-6 col-md-4 col-lg-3">
+                                <label class="mr-sm-2">Cantidad de días</label>
+                                <input type="number" className="form-control mr-sm-2" min="1" name="cantDias" value={cantDias}
+                                    onChange={this.onChangeValuePago}/>
+                            </div>
+                        </div>
+                    </div> : null}
                 </div>
-                {String(idTipoPago) === String(PAGO_CREDITO) ? (
-                    <div className="row mt-3">
-                        <div className="col-sm-auto">
-                            Cantidad de cuotas
-                        </div>
-                        <div className="col-sm">
-                            <input type="number" className="form-control" min="1" name="cantCuotas" value={cantCuotas}
-                                   onChange={this.onChangeValuePago}/>
-                        </div>
-                        <div className="col-sm-auto">
-                            Cantidad de días
-                        </div>
-                        <div className="col-sm">
-                            <input type="number" className="form-control" min="1" name="cantDias" value={cantDias}
-                                   onChange={this.onChangeValuePago}/>
-                        </div>
-                    </div>
-                ) : null}
+                
                 <div className="row mt-3">
                     <div className="col-sm d-flex justify-content-end">
-                        {error || detalles.length === 0 ? (
-                            <div className="alert alert-danger">
-                                Ha ocurrido un error o no tiene detalles a procesar - {error}
-                            </div>
-                        ) : <button onClick={this.process} disabled={isLoading}
+                        {!error && detalles.length > 0 && <button type="button" onClick={this.process} disabled={isLoading}
                                     className="btn btn-verde-mfp-letra-normal">
                             Convertir
                         </button>}
-
                     </div>
                 </div>
 

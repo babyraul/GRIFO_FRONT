@@ -7,8 +7,7 @@ import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
 
-async function printTicket(DetallesVenta, Venta, extImg = 'png') {
-   // console.log({DetallesVenta,Venta,extImg})
+async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=undefined) {
 
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
@@ -324,9 +323,13 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png') {
     LetrasSection.write(`SON: ${Venta.Letras}`);
     LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
     // LetrasSection.write(` `);
-    if (Venta.IdModalidadPago === "CRÉDITO") {
+    if (!pedidoInfo && Venta.IdModalidadPago === "CRÉDITO") {
         LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
         LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
+    } else if (!!pedidoInfo) {
+        console.log(pedidoInfo)
+        LetrasSection.write(`MONTO PAGADO: S/ ${pedidoInfo.montoPagado || 0}`)
+        LetrasSection.write(`RESTANTE: S/ ${pedidoInfo.restante}`)
     }
     doc.setDrawColor(0, 0, 0);
     doc.line(4, totalesMontoSection.y - 1, 76, totalesMontoSection.y - 1);
