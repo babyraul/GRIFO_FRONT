@@ -46,8 +46,9 @@ class ClientesNuevo extends React.Component {
                 IdEmpresa: "1",
                 Estado: "Activo",
                 Zona: "",
-                Descuento:""
+                Descuento:"0"
             },
+            editarDescuento:false,
             data: {
                 results: []
             },
@@ -62,9 +63,20 @@ class ClientesNuevo extends React.Component {
         };
     }
 
-    componentDidMount() {
+    async componentDidMount() {
         // this.listaUbigeos();
         // this.listaMonedas();
+       await this.verificarEditarDescuento();
+    }
+
+    async verificarEditarDescuento() {
+        try {
+            const responseValidarMontos = await fetch(`/api/clientes/editarDescuento/validar`);
+            const data = await responseValidarMontos.json();
+            this.setState({editarDescuento: true})
+        } catch (e) {
+            this.setState({editarDescuento: false})
+        }
     }
 
     listaUbigeos = async () => {
@@ -507,6 +519,7 @@ class ClientesNuevo extends React.Component {
                 msjerror={this.state.msjerror}
                 onChangeDniApi={this.onChangeDniApi}
                 apiDniObjs={this.getApiDniObjs()}
+                editarDescuento={this.state.editarDescuento}
             />
         )
     }

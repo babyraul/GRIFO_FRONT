@@ -20,7 +20,7 @@ class ClientesListaContainer extends React.Component {
         this.state = {
             buscar: "",
             modalIsOpen: false,
-
+            verDescuento:false,
             loading: true,
             error: null,
             data: [],
@@ -33,11 +33,22 @@ class ClientesListaContainer extends React.Component {
         this.onDeleteClient = this.onDeleteClient.bind(this)
     }
 
-    componentDidMount() {
+    async componentDidMount() {
         // console.log("cambio");
-        this.listaClientes();
+        await this.listaClientes();
+        await this.verificarVerDescuento();
         // this.intervalId = setInterval(this.listaClientes, 5000);
     }
+    async verificarVerDescuento() {
+        try {
+            const responseValidarMontos = await fetch(`/api/clientes/verDescuento/validar`);
+            const data = await responseValidarMontos.json();
+            this.setState({verDescuento: true})
+        } catch (e) {
+            this.setState({verDescuento: false})
+        }
+    }
+
 
     componentWillUnmount() {
         // clearInterval(this.intervalId);
@@ -252,6 +263,24 @@ class ClientesListaContainer extends React.Component {
                                                         },
                                                     };
                                                 },
+                                            },
+                                            {
+                                                Header: "Descuento",
+                                                id: "DescuentoPersonal",
+                                                width: '200',
+                                                show:  this.state.verDescuento,
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.DescuentoPersonal,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["DescuentoPersonal"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
+                                                }
                                             },
 
                                             {

@@ -46,8 +46,9 @@ class ClientesEditar extends React.Component {
                 IdEmpresa: "",
                 Estado: "",
                 Zona:"",
-                Descuento:""
+                Descuento:"0"
             },
+            editarDescuento:false,
             data: {
                 results: []
             },
@@ -60,10 +61,21 @@ class ClientesEditar extends React.Component {
         };
     }
 
-    componentDidMount() {
-        this.TraerClientePorId();
-        this.listaMonedas();
+    async componentDidMount() {
+        await this.TraerClientePorId();
+        await this.listaMonedas();
+        await this.verificarEditarDescuento();
     };
+
+    async verificarEditarDescuento() {
+        try {
+            const responseValidarMontos = await fetch(`/api/clientes/editarDescuento/validar`);
+            const data = await responseValidarMontos.json();
+            this.setState({editarDescuento: true})
+        } catch (e) {
+            this.setState({editarDescuento: false})
+        }
+    }
 
 
     CargarProvincias = async (codreg) => {
@@ -410,6 +422,7 @@ class ClientesEditar extends React.Component {
                 datadist={this.state.datadist}
                 dataMoneda={this.state.dataMoneda}
                 accion="Actualizar Cliente"
+                editarDescuento={this.state.editarDescuento}
             />
             //     </div>
             // </div>
