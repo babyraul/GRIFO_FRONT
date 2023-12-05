@@ -374,7 +374,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if(cuentasBancarias.length){
         cuentasBancariasEmpresa = cuentasBancarias.map(x => `BANCO: ${x.Banco} MONEDA: ${x.Moneda} NRO.CTA: ${x.NumeroCTA} CCI: ${x.CCI}`)
         CuentasSectionHeight =
-            CuentasSection.getHeight(cuentasBancariasEmpresa) + 17;
+            CuentasSection.getHeight(cuentasBancariasEmpresa) + 20;
         CuentasSection.y = pageHeight - CuentasSectionHeight - 40;
     }
 
