@@ -60,6 +60,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
     EmpresaDataSection.write(Venta.Direccion.toUpperCase());
     EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+    if (Venta.DireccionSucursal) {
+        EmpresaDataSection.write("Direccion Sucursal: " + Venta.DireccionSucursal);
+    }
     if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
         EmpresaDataSection.write("Teléfonos: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres);
     } else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0) {
