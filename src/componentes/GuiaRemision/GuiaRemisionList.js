@@ -520,7 +520,7 @@ class Empresas extends React.Component {
             PiePagStyle,
             60
         );
-        PiePagSection.write(`NOMBRE: Transportes Cruz del Sur S.A.C.`.toUpperCase(), PiePagStyle)
+        PiePagSection.write(`NOMBRE: ${guia.EmpresaTransportista}`.toUpperCase(), PiePagStyle)
 
         PiePagSection = new Section(
             doc,
