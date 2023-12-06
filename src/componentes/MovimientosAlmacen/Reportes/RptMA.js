@@ -353,11 +353,8 @@ function RptMA(props) {
                                 <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
                                     <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                 </View>
-                                <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
+                                <View style={[Estilos.tableColHeader, {width: "72%", textAlign: "left"}]}>
                                     <Text style={Estilos.tableCellHeader}>Descripción</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                     <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
@@ -375,13 +372,9 @@ function RptMA(props) {
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
                                             </View>
-                                            <View style={[Estilos.tableCol, {width: "62%"}]}>
+                                            <View style={[Estilos.tableCol, {width: "72%"}]}>
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
-                                            </View>
-                                            <View style={[Estilos.tableCol, {width: "10%"}]}>
-                                                <Text
-                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
                                             </View>
                                             <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                 <Text
@@ -441,9 +434,9 @@ function RptMA(props) {
                         <Text style={Estilos.cell}>{props.cabma.Glosa}</Text>
                     </View>
                     <View style={Estilos.footer_seccion_2}>
-                        <View style={Estilos.footer_seccion_2_seccion}><Text>Responsable Almacen:</Text></View>
                         <View style={Estilos.footer_seccion_2_seccion}><Text>Aprobado Por:</Text></View>
                         <View style={Estilos.footer_seccion_2_seccion}><Text>Entregado Por:</Text></View>
+                        <View style={Estilos.footer_seccion_2_seccion}><Text>Recibido por :</Text></View>
                     </View>
                 </View>
 
