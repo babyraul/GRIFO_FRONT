@@ -113,6 +113,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     // clienteSection.write(`                                                                  `);
     clienteSection.write(`CLIENTE                       : ${Venta.RazonSocial}`, clienteStyle);
     clienteSection.write(`DOC. IDENTIDAD         : ${Venta.NroTipoDocumento}`);
+    if (Venta.Celular) {
+        clienteSection.write(`N° CELULAR                 : ${Venta.Celular}`);
+    }
     if (Venta.ClienteDireccion) {
         clienteSection.write(`DIRECCIÓN                  : ${Venta.ClienteDireccion}`);
     }
