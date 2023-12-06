@@ -353,8 +353,11 @@ function RptMA(props) {
                                 <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
                                     <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                 </View>
-                                <View style={[Estilos.tableColHeader, {width: "72%", textAlign: "left"}]}>
+                                <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
                                     <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                     <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
@@ -372,9 +375,13 @@ function RptMA(props) {
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
                                             </View>
-                                            <View style={[Estilos.tableCol, {width: "72%"}]}>
+                                            <View style={[Estilos.tableCol, {width: "62%"}]}>
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                            </View>
+                                             <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
                                             </View>
                                             <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                 <Text
