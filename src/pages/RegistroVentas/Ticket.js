@@ -145,6 +145,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     clienteSection.write(" ", newLineStyle);
 
     clienteSection.write(`NRO. DOC.: ${Venta.NroTipoDocumento}`, negritaStyle);
+    if (Venta.Celular) {
+        clienteSection.write(" ", newLineStyle);
+        clienteSection.write(`N° CEL: ${Venta.Celular}`);
+    }
     if (Venta.ClienteDireccion) {
         clienteSection.write(" ", newLineStyle);
         clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
