@@ -512,7 +512,7 @@ class Empresas extends React.Component {
         );
         PiePagSection.write(`                 TRANSPORTISTA                                                   MOTIVO DE TRASLADO                                           RECIBI CONFORME`, PiePagStyle)
 
-        PiePagStyle = new Style(8, "", 1.5);
+        PiePagStyle = new Style(7, "", 1.5);
         PiePagSection = new Section(
             doc,
             x + 2,
@@ -520,8 +520,17 @@ class Empresas extends React.Component {
             PiePagStyle,
             60
         );
-        PiePagSection.write(`NOMBRE:`, PiePagStyle)
-        PiePagSection.write(`RUC:`, PiePagStyle)
+        PiePagSection.write(`NOMBRE: ${guia.EmpresaTransportista}`.toUpperCase(), PiePagStyle)
+
+        PiePagSection = new Section(
+            doc,
+            x + 2,
+            pageHeight - 42,
+            PiePagStyle,
+            70
+        );
+
+        PiePagSection.write(`RUC: ${guia.NroDocEmpresaTransportista}`, PiePagStyle)
         PiePagStyle = new Style(8, "", 1.5);
         PiePagSection = new Section(
             doc,

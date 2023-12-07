@@ -13,6 +13,8 @@ import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
 import {BOLETA, DNI, FACTURA, NOTA_EGRESO, RUC, VALE} from "../../Global";
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import {EmpresaTransportistaAddForm} from '../EmpresasTransportistas/EmpresaTransportistaAddForm';
+
 
 class GuiaRemision extends React.Component {
 
@@ -29,6 +31,7 @@ class GuiaRemision extends React.Component {
             dataAlmacenes: {
                 Almacenes: []
             },
+            IdEmpresaTransportista: "",
             IdSucursal: "",
             ComentarioAdicional: "",
             IdEmpresa: "",
@@ -73,6 +76,7 @@ class GuiaRemision extends React.Component {
             dataVehiculos: {
                 Vehiculos: []
             },
+            dataEmpresasTransportistas: [],
             dataTransportistas: {
                 Transportistas: []
             },
@@ -103,6 +107,7 @@ class GuiaRemision extends React.Component {
             error: null,
             numContenedor: null,
             isOpenModalVehiculo: false,
+            isOpenModalEmpresaTransportista: false,
             isEmpleado: false,
             isOpenModalTrans: false,
         }
@@ -133,7 +138,8 @@ class GuiaRemision extends React.Component {
             this.getTipoDocSunat(),
             this.getVehiculos(),
             this.getTransportistas(),
-            this.getMotivosDeTraslado()
+            this.getMotivosDeTraslado(),
+            this.getEmpresasTransportistas()
         ])
     }
 
@@ -492,6 +498,19 @@ class GuiaRemision extends React.Component {
         }
     }
 
+    getEmpresasTransportistas = async () => {
+        try {
+            const response = await fetch('/api/guiaRemision/empresas-transportistas');
+            const data = await response.json();
+
+            this.setState({
+                dataEmpresasTransportistas: data
+            })
+        } catch (error) {
+            this.setState({loading: false, error: error})
+        }
+    }
+
     getVehiculos = async () => {
         try {
             const response = await fetch('/api/vehiculos/');
@@ -671,6 +690,17 @@ class GuiaRemision extends React.Component {
         return Vehiculos.map(Vehiculo => {
             //console.log(producto)
             return {name: Vehiculo.Modelo.concat(', ', Vehiculo.Placa), value: Vehiculo.IdVehiculo};
+        });
+    }
+
+    handleEmpresaTransportistaChange(e) {
+        this.setState({IdEmpresaTransportista: e.value});
+    }
+
+    ListaEmpresaTransportista = (EmpresasTransportistas) => {
+        return EmpresasTransportistas.map(Empresa => {
+            //console.log(producto)
+            return {name: Empresa.NroDocumento.concat(' - ', Empresa.RazonSocial), value: Empresa.IdEmpresaTransportista};
         });
     }
 
@@ -958,6 +988,7 @@ class GuiaRemision extends React.Component {
                 TipoDocDestinatario: this.state.TipoDocDestinatario && this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
                 NumeroDocDestinatario: this.state.NumeroDocDestinatario,
                 RazonSocialDestinatario: this.state.RazonSocialDestinatario,
+                IdEmpresaTransportista: this.state.IdEmpresaTransportista,
             }),
             headers: {
                 Accept: "application/json",
@@ -1051,6 +1082,11 @@ class GuiaRemision extends React.Component {
     async onSaveTransportista(data) {
         await this.getTransportistas();
         this.setState({IdTransportista: data.IdTransportista, isOpenModalTrans: false})
+    }
+
+    async onSaveEmpresaTransportista(data) {
+        await this.getEmpresasTransportistas();
+        this.setState({IdEmpresaTransportista: data.IdEmpresaTransportista, isOpenModalEmpresaTransportista: false})
     }
 
     render() {
@@ -1368,6 +1404,30 @@ class GuiaRemision extends React.Component {
                             <div className="row form-group col-12">
                                 <b className=" ">TRANSPORTE</b>
                             </div>
+
+                            <div className=" caja-fondo-blanco-m-2">
+                                <b className="pt-3 mb-3">Empresa transportista: </b>
+                                <div className="input__Almacen">
+                                    <SelectSearch
+                                        isDisabled
+                                        name="IdEmpresaTransportista"
+                                        value={this.state.IdEmpresaTransportista}
+                                        onChange={(e) => this.handleEmpresaTransportistaChange(e)}
+                                        options={this.ListaEmpresaTransportista(this.state.dataEmpresasTransportistas)}
+                                        className="select-search-box"
+                                        placeholder="Seleccionar empresa transportista"
+
+                                    />
+                                    <div className='seccion-btn-verde-mfp'>
+                                        <button onClick={() => this.setState({isOpenModalEmpresaTransportista: true})}
+                                                className="ml-2 mr-2 btn-verde-mfp seccion-btn-verde-mfp"
+                                                name="empresaTransportista" type="button">
+                                            <span>AGREGAR</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className=" caja-fondo-blanco-m-2">
                                 <b className="pt-3 mb-3">Vehículo: </b>
                                 <div className="input__Almacen">
@@ -1558,6 +1618,11 @@ class GuiaRemision extends React.Component {
                     <Modal title="Agregar transportista" onClose={() => this.setState({isOpenModalTrans: false})}
                            isOpen={this.state.isOpenModalTrans}>
                         <AddTransportistaForm onSaveTransportista={this.onSaveTransportista}/>
+                    </Modal>
+
+                    <Modal title="Agregar empresa transportista" onClose={() => this.setState({isOpenModalEmpresaTransportista: false})}
+                           isOpen={this.state.isOpenModalEmpresaTransportista}>
+                        <EmpresaTransportistaAddForm onSaveEmpresaTransportista={(e) => this.onSaveEmpresaTransportista(e)}/>
                     </Modal>
                 </div>
             </section>
