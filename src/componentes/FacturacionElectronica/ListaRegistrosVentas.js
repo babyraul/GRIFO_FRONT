@@ -9,7 +9,7 @@ import {enviaremail, loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import VentaService from "../../services/VentaService";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import {ACTION, ENTITY} from "contatrib-utils";
-import {execInContext, safe} from "../../helpers/utils";
+import {execInContext} from "../../helpers/utils";
 
 class RegistrosVentas extends Component {
 
@@ -41,6 +41,11 @@ class RegistrosVentas extends Component {
             isLoading: false,
             table: {},
             isActiveTurn: false,
+            codigoValidacion: "",
+            codigoValidacionInput: "",
+            permisosAnular: false,
+            showModalValidacion: false,
+            facturacionInfo: null
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.ventaService = new VentaService();
@@ -62,6 +67,12 @@ class RegistrosVentas extends Component {
         this.handlefechaBusquedaChange = this.handlefechaBusquedaChange.bind(this);
         this.onReportHanler = this.onReportHanler.bind(this);
         this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
+        this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this);
+        this.permisosAnularComprobante = this.permisosAnularComprobante.bind(this);
+        this.openModalValidacion = this.openModalValidacion.bind(this);
+        this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this);
+        this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
+        this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
     }
 
     async componentDidMount() {
@@ -69,12 +80,73 @@ class RegistrosVentas extends Component {
         await execInContext(this)
         await this.traerFechaBase()
         await this.fetchNumerosCuenta()
+        await this.permisosAnularComprobante()
+        await this.fetchCodigoValidacion()
         this.setState({
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
         });
         await this.DatosUser();
         await this.getRUC();
+    }
+
+    async fetchCodigoValidacion() {
+        this.setState({loading: true});
+        let res = await fetch('/api/usuarios/codigoConfirmacion');
+        const codigoValidacion = await res.json();
+        //console.log({codigoValidacion: codigoValidacion})
+        try {
+            if (res.ok)
+                var codigo = codigoValidacion[0].Codigo
+            this.setState({codigoValidacion: codigo})
+        } catch (e) {
+            //
+        }
+        //console.log({codigoValidacion: this.state.codigoValidacion})
+        this.setState({loading: false});
+    }
+
+    openModalValidacion(objAnular) {
+        this.setState({facturacionInfo: objAnular})
+        this.setState({showModalValidacion: true})
+    }
+
+    async validarCodigoUsuario() {
+        const codigoInput = this.state.codigoValidacionInput;
+        const codigoUsuario = this.state.codigoValidacion;
+        const facturacion = this.state.facturacionInfo;
+        if (codigoInput != codigoUsuario) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+
+        }
+        if (codigoInput == codigoUsuario) {
+            notificarMsg("Validacion completada exitosamente.");
+            await this.handleEnviarAnulacion(facturacion)
+        }
+        this.setState({showModalValidacion: false})
+        this.setState({codigoValidacionInput: ""})
+
+    }
+
+    handleChangeCodigoAnular = (text) => {
+        const value = text.target.value
+        this.setState({codigoValidacionInput: value});
+    }
+
+    async permisosAnularComprobante() {
+        try {
+            const responseVal = await fetch('/api/usuarios/anularComprobante/validar');
+            const data = await responseVal.json();
+            this.setState({permisosAnular: true})
+        } catch (e) {
+            this.setState({permisosAnular: false})
+        }
+    }
+
+    handleCloseModalValidarAnular = (e) => {
+        this.setState({
+            showModalValidacion: false
+        })
     }
 
     traerFechaBase = async () => {
@@ -88,6 +160,7 @@ class RegistrosVentas extends Component {
             this.setState({loading: false, error: error});
         }
     }
+
     async fetchNumerosCuenta() {
         this.setState({loading: true});
         let res = await fetch('/api/cuentas/numeroscuenta');
@@ -359,6 +432,8 @@ class RegistrosVentas extends Component {
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
+
+
         if (diferencia >= 6) {
             swal({
                 title: `Anulación de Comprobante`,
@@ -685,12 +760,16 @@ class RegistrosVentas extends Component {
                         handleDescargarXML={this.handleDescargarXML}
                         onDownloadPdf={this.handleDescargarPDF}
                         handleEnviarAnulacion={this.handleEnviarAnulacion}
+                        openModalValidacion={this.openModalValidacion}
                         handleEnviarCorreo={this.handleEnviarCorreo}
                         dataSucursales={this.state.dataSucursales}
                         SucursalChange={this.SucursalChange}
                         FiltrarSucursal={this.state.FiltrarSucursal}
                         IdSucursal={this.state.IdSucursal}
                         onReportHandler={this.onReportHanler}
+                        handleCloseModalValidarAnular={this.handleCloseModalValidarAnular}
+                        handleChangeCodigoAnular={this.handleChangeCodigoAnular}
+                        validarCodigoUsuario={this.validarCodigoUsuario}
                     />
                 </div>
             </>

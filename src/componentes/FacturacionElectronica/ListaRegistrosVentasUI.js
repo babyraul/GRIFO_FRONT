@@ -6,6 +6,9 @@ import ReactExport from "react-data-export";
 import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
 import {convertStrToJson, decimalAdjust, doDownload} from "../../Global";
+import Modal from "../clientes/ClienteModal";
+import ListaOC from "../Compras/OrdenCompraListSearch";
+import moment from "moment";
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -377,7 +380,7 @@ const RegistrosVentasUI = props => {
                         </ExcelFile>
                     </div>
                 </div>
-                <div className=" pt-5">                   
+                <div className=" pt-5">
                     <div className="col-12 col-sm-3 offset-sm-9 mt-3 no-pad">
                         <input
                             name="fechaBusqueda"
@@ -399,11 +402,11 @@ const RegistrosVentasUI = props => {
                     </div>
                 </div>
                 <div className="mt-3 mb-3 seccion-btn-verde-mfp">
-                        <button disabled={props.IsLoading} onClick={props.onReportHandler}
-                                className="btn btn-outline-primary btn-verde-mfp">
-                            {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
-                        </button>
-                </div>           
+                    <button disabled={props.IsLoading} onClick={props.onReportHandler}
+                            className="btn btn-outline-primary btn-verde-mfp">
+                        {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
+                    </button>
+                </div>
                 <ReactTable
                     id="ventas"
                     data={ventas}
@@ -415,7 +418,7 @@ const RegistrosVentasUI = props => {
                     columns={[
                         {
                             columns: [
-                                {   
+                                {
                                     Header: "Opciones",
                                     id: "IdRegistroVenta",
                                     width: 50,
@@ -439,8 +442,9 @@ const RegistrosVentasUI = props => {
                                         return (
                                             <>
                                                 <div className="dropdown drop-resp">
-                                                    <button className="btn options-ventas" type="button" data-toggle="dropdown" aria-expanded="false">
-                                                        
+                                                    <button className="btn options-ventas" type="button"
+                                                            data-toggle="dropdown" aria-expanded="false">
+
                                                     </button>
                                                     <div className="dropdown-menu">
                                                         <a className="dropdown-item" href="#">
@@ -471,16 +475,16 @@ const RegistrosVentasUI = props => {
                                                         </a> */}
                                                         {xml ? (
                                                             <div className="mb-1">
-                                                            <a
-                                                                className="btn btn-outline-success fas fa-download ml-4 ancho-boton"
-                                                                target="blank"
-                                                                href={xml}
-                                                                title={`Descargar XML`}
-                                                                onClick={e => {
-                                                                    e.preventDefault();
-                                                                    doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
-                                                                }}
-                                                            />
+                                                                <a
+                                                                    className="btn btn-outline-success fas fa-download ml-4 ancho-boton"
+                                                                    target="blank"
+                                                                    href={xml}
+                                                                    title={`Descargar XML`}
+                                                                    onClick={e => {
+                                                                        e.preventDefault();
+                                                                        doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
+                                                                    }}
+                                                                />
                                                             </div>
                                                         ) : null}
                                                         {/* <a className="dropdown-item" href="#">
@@ -520,7 +524,7 @@ const RegistrosVentasUI = props => {
                                                                     }}
                                                                 >
                                                                 </button>
-                                                                
+
                                                             )}
                                                         </a>
                                                         <a className="dropdown-item" href="#">
@@ -555,18 +559,20 @@ const RegistrosVentasUI = props => {
                                                         </a> */}
                                                         <a className="dropdown-item" href="#">
                                                             {props.isLoading ? null : (isActiveTurn ?
-                                                                <button
-                                                                    className="btn btn-danger fas fa-folder-minus"
-                                                                    title="Anular Comprobante"
-                                                                    disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                                    hidden={f.original.EstadoCE !== "Aceptado"}
-                                                                    onClick={
-                                                                        () => {
-                                                                            props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                                                                    <button
+                                                                        className="btn btn-danger fas fa-folder-minus"
+                                                                        title="Anular Comprobante"
+                                                                        disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                                        hidden={f.original.EstadoCE !== "Aceptado"}
+                                                                        onClick={
+                                                                            () => {
+                                                                                props.permisosAnular ? props.openModalValidacion(getCEAnulacion(f.original)) :
+                                                                                    props.handleEnviarAnulacion(getCEAnulacion(f.original))
+
+                                                                            }
                                                                         }
-                                                                    }
-                                                                >
-                                                                </button> : null
+                                                                    >
+                                                                    </button> : null
                                                             )}
                                                         </a>
                                                     </div>
@@ -1054,6 +1060,23 @@ const RegistrosVentasUI = props => {
                     }}
                 />
             </div>
+            <Modal isOpen={props.showModalValidacion} onClose={props.handleCloseModalValidarAnular} width='900px'
+                   title="Validar Anulacion de Comprobate">
+                <label className="font-weight-bold" htmlFor="inputValidacion">
+                    Codigo
+                </label>
+                <input type="text"
+                       name="inputValidacion"
+                       value={(props.codigoValidacionInput)}
+                       className="form-control mb-2"
+                       onChange={props.handleChangeCodigoAnular}/>
+
+                <button
+                    className="btn btn-success"
+                    title="Validar"
+                    onClick={() => {props.validarCodigoUsuario()}}
+                >Validar</button>
+            </Modal>
         </section>
     );
 };
