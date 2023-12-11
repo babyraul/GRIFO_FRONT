@@ -353,6 +353,16 @@ function RptMA(props) {
                                 <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
                                     <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                 </View>
+                                <View style={[Estilos.tableColHeader, {width: "84%", textAlign: "left"}]}>
+                                    <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                </View>
+                                {/*
+                                <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
+                                    <Text style={Estilos.tableCellHeader}>N°</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
+                                    <Text style={Estilos.tableCellHeader}>Cantidad</Text>
+                                </View>
                                 <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
                                     <Text style={Estilos.tableCellHeader}>Descripción</Text>
                                 </View>
@@ -362,12 +372,26 @@ function RptMA(props) {
                                 <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                     <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
                                 </View>
+                                */}
                             </View>
                             {
                                 props.detma.map((item) => {
                                     return (
                                         <View key={item.Correlativo} style={Estilos.tableRow}>
                                             <View style={[Estilos.tableCol, {width: "6%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableCol, {width: "84%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                            </View>
+                                            {/*
+                                             <View style={[Estilos.tableCol, {width: "6%"}]}>
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
                                             </View>
@@ -387,9 +411,11 @@ function RptMA(props) {
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Total}</Text>
                                             </View>
+                                            */}
                                         </View>
                                     )
                                 })}
+                            {/*
                             <View style={Estilos.tableRow}>
                                 <View style={[Estilos.tableColHeader, {
                                     width: "88%",
@@ -430,6 +456,7 @@ function RptMA(props) {
                                     <Text style={Estilos.tableCellHeader}>{v_Total}</Text>
                                 </View>
                             </View>
+                            */}
 
                         </View>
                     </View>
