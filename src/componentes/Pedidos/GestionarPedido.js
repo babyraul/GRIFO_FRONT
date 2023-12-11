@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Modal from "../clientes/ClienteModal";
-import {PEDIDO, calcularTotales, decimalAdjust} from "../../Global";
+import {EFECTIVO, MASTER, AMERICAN, VISA, YAPE, PLIN, RAPPI, TUNKI, calcularTotales, decimalAdjust} from "../../Global";
 import {defaultPostHeaders} from "../../helpers/wrappers";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import { getPreventaFromDB, getDetallesPreventaFromDB } from './shared';
@@ -26,6 +26,8 @@ export default function (props) {
 
     const [vale, setVale] = useState(undefined);
     const [detallesVale, setDetallesVale] = useState([]);
+    const [tipoPago, setTipoPago] = useState(EFECTIVO);
+    const [reference, setReference] = useState("");
 
     useEffect(() => {
         const fetchData = async () => {
@@ -141,10 +143,10 @@ export default function (props) {
                 "DetallesPagos": [
                     [
                         pedido.IdVenta,
-                        PEDIDO,
+                        tipoPago,
                         Number(currentPago.monto),
                         "PAGADO",
-                        null,
+                        reference,
                         currentPago.date,
                         true,
                         null
@@ -163,6 +165,10 @@ export default function (props) {
         }
 
         setPagos(pagos)
+
+        setTipoPago(EFECTIVO);
+        setReference("");
+        setCurrentPago({...defaultPago});
 
         notificarMsg("Se registro el pago de manera exitosa");
         setIsAddingPago(false);
@@ -278,30 +284,56 @@ export default function (props) {
                     <table className="table table-hover">
                         <thead>
                             <tr>
-                                <th style={{ width: '40%' }}>Monto</th>
-                                <th style={{ width: '60%' }}>Fecha</th>
+                                <th style={{ width: '25%' }}>Monto</th>
+                                <th style={{ width: '25%' }}>Fecha</th>
+                                <th style={{ width: '50%' }}>T. Pago</th>
                             </tr>
                         </thead>
                         <tbody>
                             {pagos.map((p, index) => <tr key={`payment-${index}`}>
                                 <td>{p.Monto}</td>
                                 <td>{p.FechaPago}</td>
+                                <td>{p.TipoPago} {p.Referencia !== "" ? `- ${p.Referencia}` : "" }</td>
                             </tr>)}
-                            {isAddingPago && <tr>
-                                <td>
-                                    <input type="number" className="form-control" value={currentPago.monto} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
-                                </td>
-                                <td>
-                                    <div className="d-flex">
-                                        <div className="flex-grow-1 mr-2">
-                                            <input type="date" className="form-control mr-2" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>
+                            {isAddingPago && <>
+                                <tr>
+                                    <td>
+                                        <input type="number" className="form-control" value={currentPago.monto} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
+                                    </td>
+                                    <td>
+                                        <input type="date" className="form-control" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>
+                                    </td>
+                                    <td>
+                                        <div className="d-flex">
+                                            <div className="flex-grow-1 mr-2">
+                                                <select name="tipoPago" id="tipoPago" value={tipoPago} onChange={e => setTipoPago(e.target.value)} className="form-control mr-2">
+                                                    <option value={EFECTIVO}>Efectivo</option>
+                                                    <option value={MASTER}>Master</option>
+                                                    <option value={AMERICAN}>American</option>
+                                                    <option value={VISA}>Visa</option>
+                                                    <option value={YAPE}>Yape</option>
+                                                    <option value={PLIN}>Plin</option>
+                                                    <option value={RAPPI}>Rappi</option>
+                                                    <option value={TUNKI}>Tunki</option>
+                                                </select>
+                                            </div>
+                                            <div className="">
+                                                <button type="button" className="btn btn-success btn-verde-mfp-letra-normal" onClick={guardarPago}>Registrar</button>
+                                            </div>
                                         </div>
-                                        <div className="">
-                                        <button type="button" className="btn btn-success btn-verde-mfp-letra-normal" onClick={guardarPago}>Registrar</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colSpan={3}>
+                                        <div className="form-group row">
+                                            <label for="reference" className="col-sm-2 col-form-label">Referencia</label>
+                                            <div className="col-sm-10">
+                                                <input type="text" className="form-control" id="reference" placeholder="Ref. num" value={reference} onChange={e => setReference(e.target.value)}/>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>}
+                                    </td>
+                                </tr>
+                            </>}
                         </tbody>
                     </table>
                 </div>
