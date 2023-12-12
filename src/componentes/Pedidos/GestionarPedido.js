@@ -29,6 +29,8 @@ export default function (props) {
     const [tipoPago, setTipoPago] = useState(EFECTIVO);
     const [reference, setReference] = useState("");
 
+    const [isSavingPayment, setIsSavingPayment] = useState(false);
+
     useEffect(() => {
         const fetchData = async () => {
             const pedido = await getPedidoById();
@@ -138,6 +140,23 @@ export default function (props) {
     }
 
     const guardarPago = async () => {
+        if (isNaN(currentPago.monto) || Number(currentPago.monto) <= 0) {
+            notificarError("El monto ingresado no es válido.");
+            return;
+        }
+
+        const date = moment(currentPago.date);
+        if (!date.isValid() || date.isAfter(moment())) {
+            notificarError("La fecha ingresada no es válida.");
+            return;
+        }
+
+        setIsSavingPayment(true);
+
+        if (isSavingPayment) {
+            return;
+        }
+
         const req = await fetch("/api/pagos/vale/new", {
             body: JSON.stringify({
                 "DetallesPagos": [
@@ -158,6 +177,8 @@ export default function (props) {
         });
 
         const pagos = await getPagos(pedido.IdVenta);
+
+        setIsSavingPayment(false);
 
         if (!req.ok) {
             notificarError("No se pudo registrar el pago. Intentelo otra vez.");
@@ -293,12 +314,12 @@ export default function (props) {
                             {pagos.map((p, index) => <tr key={`payment-${index}`}>
                                 <td>{p.Monto}</td>
                                 <td>{p.FechaPago}</td>
-                                <td>{p.TipoPago} {p.Referencia !== "" ? `- ${p.Referencia}` : "" }</td>
+                                <td>{p.TipoPago} {p.Referencia && p.Referencia !== "" ? `- ${p.Referencia}` : "" }</td>
                             </tr>)}
                             {isAddingPago && <>
                                 <tr>
                                     <td>
-                                        <input type="number" className="form-control" value={currentPago.monto} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
+                                        <input type="number" className="form-control" value={Number(currentPago.monto).toString()} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
                                     </td>
                                     <td>
                                         <input type="date" className="form-control" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>
@@ -343,7 +364,7 @@ export default function (props) {
 
             {pedido.Estado === "PENDIENTE" && montoRestante <= 0 && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onComplete}>Completar</button>}
             
-            {pedido.Estado === "COMPLETADO" && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onTryProcess}>Procesar</button>}
+            {(pedido.Estado === "COMPLETADO" && pedido.EstadoVale === 'PENDIENTE') && <button type="button" className="btn btn-outline-primary btn-verde-mfp btn-block" onClick={onTryProcess}>Procesar</button>}
         </Modal>
     </>
 }
