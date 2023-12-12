@@ -30,7 +30,7 @@ export default class PreInvoiceSubForm extends React.Component {
             afectsIgv: [],
             isLoadingPreventa: false,
             isLoadingDetails: false,
-            descuentoCliente:0
+            descuentoCliente:0,
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this)
         this.onSelectItem = this.onSelectItem.bind(this)
@@ -304,8 +304,16 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     onShowModalDescuento(item) {
-        this.setState({showDiscountModal: true, selectedItem: item})
-        this.fetchAfects(item.IdGrupoClasificacionIgv)
+        const permisoDescuento = this.props.permisosDescuento;
+        const codigoValido = this.props.codigoValido;
+        //this.state.codigoValido
+        if(permisoDescuento && codigoValido || permisoDescuento == false){
+            this.setState({showDiscountModal: true, selectedItem: item})
+            this.fetchAfects(item.IdGrupoClasificacionIgv)
+            return
+        }
+        this.props.showModalPermisosDescuento();
+
     }
 
     fetchAfects(idAfect) {

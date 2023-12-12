@@ -29,6 +29,11 @@ export default class PreInvoiceScreen extends React.Component {
             Sucursal: "",
             TelefonoDos: "",
             TelefonoTres: "",
+            codigoValidacion: "",
+            codigoValidacionInput: "",
+            permisosDescuento: false,
+            codigoValido: false,
+            showModalValidacion: false,
         }
         this.initialRoute = props.history.location
         this.getAperturarCaja = this.getAperturarCaja.bind(this)
@@ -39,7 +44,13 @@ export default class PreInvoiceScreen extends React.Component {
         this.getRUC = this.getRUC.bind(this)
         this.getEmpresa = this.getEmpresa.bind(this)
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
-
+        this.permisosDescuentoItem= this.permisosDescuentoItem.bind(this)
+        this.openModalValidacion= this.openModalValidacion.bind(this)
+        this.handleChangeCodigoDescuento= this.handleChangeCodigoDescuento.bind(this)
+        this.handleCloseModalValidarDescuento= this.handleCloseModalValidarDescuento.bind(this)
+        this.fetchCodigoValidacion= this.fetchCodigoValidacion.bind(this)
+        this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
+        this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
     }
 
     async componentDidMount() {
@@ -54,6 +65,8 @@ export default class PreInvoiceScreen extends React.Component {
         })
         await this.getAperturarCaja();
         await this.verificarImprimirPreventa();
+        await this.fetchCodigoValidacion();
+        await this.permisosDescuentoItem();
         //await this.getRUC();
         await this.getEmpresa();
         await this.getInfoSucursal();
@@ -100,7 +113,10 @@ export default class PreInvoiceScreen extends React.Component {
             this.setState({error});
         }
     }
-
+    handleChangeCodigoAnular = (text) => {
+        const value = text.target.value
+        this.setState({codigoValidacionInput: value});
+    }
     async getAperturarCaja() {
         let permiso = null
         try {
@@ -139,6 +155,22 @@ export default class PreInvoiceScreen extends React.Component {
 
     }
 
+    async validarCodigoUsuario() {
+        const codigoInput = this.state.codigoValidacionInput;
+        const codigoUsuario = this.state.codigoValidacion;
+        if (codigoInput != codigoUsuario) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+
+        }
+        if (codigoInput == codigoUsuario) {
+            notificarMsg("Validacion completada exitosamente.");
+            this.setState({codigoValido: true})
+        }
+        this.setState({showModalValidacion: false})
+        this.setState({codigoValidacionInput: ""})
+
+    }
+
     verificarImprimirPreventa = async () => {
         try {
             const responseVal = await fetch(`/api/ventas/imprimirPreVenta/validar`);
@@ -147,6 +179,45 @@ export default class PreInvoiceScreen extends React.Component {
         } catch (e) {
             this.setState({imrprimirPreventa: false})
         }
+    }
+
+    async fetchCodigoValidacion() {
+        this.setState({loading: true});
+        let res = await fetch('/api/usuarios/codigoConfirmacion');
+        const codigoValidacion = await res.json();
+        //console.log({codigoValidacion: codigoValidacion})
+        try {
+            if (res.ok)
+                var codigo = codigoValidacion[0].Codigo
+            this.setState({codigoValidacion: codigo})
+        } catch (e) {
+            //
+        }
+        //console.log({codigoValidacion: this.state.codigoValidacion})
+        this.setState({loading: false});
+    }
+    async permisosDescuentoItem() {
+        try {
+            const responseVal = await fetch('/api/usuarios/descuentoItem/validar');
+            const data = await responseVal.json();
+            this.setState({permisosDescuento: true})
+        } catch (e) {
+            this.setState({permisosDescuento: false})
+        }
+    }
+
+    openModalValidacion(item) {
+        this.setState({showModalValidacion: true})
+    }
+    handleChangeCodigoDescuento = (text) => {
+        const value = text.target.value
+        this.setState({codigoValidacionInput: value});
+    }
+
+    handleCloseModalValidarDescuento = (e) => {
+        this.setState({
+            showModalValidacion: false
+        })
     }
 
     onKeyUpModaImprimirPreventa(e) {
@@ -193,6 +264,9 @@ export default class PreInvoiceScreen extends React.Component {
                                 puedeVender={this.state.puedeVender}
                                 imprimirPreventa={this.state.imrprimirPreventa}
                                 showModalImprPreventa={this.showModal}
+                                showModalPermisosDescuento={this.openModalValidacion}
+                                permisosDescuento={this.state.permisosDescuento}
+                                codigoValido={this.state.codigoValido}
                                 showSwitchStock={true}
                                 Ruc={this.state.Ruc}
                                 Empresa={this.state.Empresa}
@@ -250,6 +324,24 @@ export default class PreInvoiceScreen extends React.Component {
                             completada.
                         </p>
                     </div>
+                </Modal>
+
+                <Modal isOpen={this.state.showModalValidacion} onClose={this.state.handleCloseModalValidarDescuento} width='700px'
+                       title="Validar Descuento de producto">
+                    <label className="font-weight-bold" htmlFor="inputValidacion">
+                        Codigo
+                    </label>
+                    <input type="text"
+                           name="inputValidacion"
+                           value={this.state.codigoValidacionInput}
+                           className="form-control mb-2"
+                           onChange={this.handleChangeCodigoAnular}/>
+
+                    <button
+                        className="btn btn-success"
+                        title="Validar"
+                        onClick={this.validarCodigoUsuario}
+                    >Validar</button>
                 </Modal>
             </div>
         );
