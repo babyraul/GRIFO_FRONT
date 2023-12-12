@@ -351,8 +351,9 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                    readOnly={this.props.load}
                                                                    style={{backgroundColor: "#034b2f", color: "white"}}
                                                                    value={decimalAdjust('round', det.Total, -2)}
-                                                                   className="inputPrecioVentaDet"/>
-                                                            decimalAdjust('round', det.Total, -2)}
+                                                                   className="inputPrecioVentaDet"/> :
+                                                            decimalAdjust('round', det.Total, -2)
+                                                        }
                                                     </div>
                                                     <div className="dropdown drop-resp ml-2 mr-2">
                                                         <button className="btn options-ventas" type="button"
