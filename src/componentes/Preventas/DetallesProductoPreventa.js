@@ -224,7 +224,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                            readOnly={!this.props.canUpdateTotal}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
                                                            value={decimalAdjust('round', det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)}
-                                                           className="inputPrecioVentaDet"/> :
+                                                           className="inputPrecioVentaDet"/>
                                                     {/*// decimalAdjust('round',det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)*/}
                                                 {/*}*/}
                                             </div>
