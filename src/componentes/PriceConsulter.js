@@ -68,7 +68,7 @@ export default class PriceConsulter extends React.Component {
                     <div className="row height d-flex justify-content-center align-items-center">
                         <div className="col-sm-auto">
                             <img className="img-fluid" width="204" height="126"
-                                 src={`${process.env.REACT_APP_FACT_BASE_URL}/datos/${this.ruc}/Img/logo_${this.ruc}.${this.extImg}`}
+                                 src={`${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabnc.RucEmpresa}/Img/logo_${props.cabnc.RucEmpresa}.${props.extImg}`}
                                  alt="logo datos"/>
                         </div>
                         <div className="col-sm-auto">
