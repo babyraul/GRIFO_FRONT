@@ -10,7 +10,10 @@ export default class PriceConsulter extends React.Component {
             prods: [],
             search: "",
             cleanSearch: true,
-            cleaner: null
+            cleaner: null,
+
+            extImg: "",
+            ruc: ""
         }
         const metadata = JSON.parse(window.localStorage.getItem('extraConf'))
         this.extImg = metadata.extImg
@@ -21,6 +24,26 @@ export default class PriceConsulter extends React.Component {
 
     componentDidMount() {
         this.fetchProds(this.state.search)
+        this.fetchEmpresa()
+    }
+
+    fetchEmpresa() {
+        pfetch({
+            fetch: {
+                url: `/api/guiaRemision/InfoEmpresa`,
+                headers: defaultGetHeaders(),
+            },
+            before: () => this.setState({isLoading: true}),
+            then: (data) => {
+                const [{ Ruc}, extImg] = data;
+
+                this.setState({
+                    ruc: Ruc,
+                    extImg: extImg
+                });
+            },
+            finally: () => this.setState({isLoading: false}),
+        })
     }
 
     fetchProds(search) {
@@ -68,7 +91,7 @@ export default class PriceConsulter extends React.Component {
                     <div className="row height d-flex justify-content-center align-items-center">
                         <div className="col-sm-auto">
                             <img className="img-fluid" width="204" height="126"
-                                 src={`${process.env.REACT_APP_FACT_BASE_URL}/datos/${this.ruc}/Img/logo_${this.ruc}.${this.extImg}`}
+                                 src={`${process.env.REACT_APP_FACT_BASE_URL}/datos/${this.state.ruc}/Img/logo_${this.state.ruc}.${this.state.extImg}`}
                                  alt="logo datos"/>
                         </div>
                         <div className="col-sm-auto">

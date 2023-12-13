@@ -31,7 +31,7 @@ class GuiaRemision extends React.Component {
             dataAlmacenes: {
                 Almacenes: []
             },
-            IdEmpresaTransportista: "",
+            IdEmpresaTransportista: null,
             IdSucursal: "",
             ComentarioAdicional: "",
             IdEmpresa: "",

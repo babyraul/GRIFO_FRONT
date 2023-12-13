@@ -520,7 +520,7 @@ class Empresas extends React.Component {
             PiePagStyle,
             60
         );
-        PiePagSection.write(`NOMBRE: ${guia.EmpresaTransportista}`.toUpperCase(), PiePagStyle)
+        PiePagSection.write(`NOMBRE: ${guia.EmpresaTransportista || ""}`.toUpperCase(), PiePagStyle)
 
         PiePagSection = new Section(
             doc,
@@ -530,7 +530,7 @@ class Empresas extends React.Component {
             70
         );
 
-        PiePagSection.write(`RUC: ${guia.NroDocEmpresaTransportista}`, PiePagStyle)
+        PiePagSection.write(`RUC: ${guia.NroDocEmpresaTransportista || ""}`, PiePagStyle)
         PiePagStyle = new Style(8, "", 1.5);
         PiePagSection = new Section(
             doc,
