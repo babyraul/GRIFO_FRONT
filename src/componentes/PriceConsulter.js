@@ -12,12 +12,9 @@ export default class PriceConsulter extends React.Component {
             cleanSearch: true,
             cleaner: null,
 
-            extImg: "",
-            ruc: ""
+            extImg: undefined,
+            ruc: undefined
         }
-        const metadata = JSON.parse(window.localStorage.getItem('extraConf'))
-        this.extImg = metadata.extImg
-        this.ruc = metadata.ruc
         this.fetchProds = this.fetchProds.bind(this)
         this.onSubmitSearch = this.onSubmitSearch.bind(this)
     }
@@ -89,11 +86,15 @@ export default class PriceConsulter extends React.Component {
 
                 <div className="container mt-3">
                     <div className="row height d-flex justify-content-center align-items-center">
-                        <div className="col-sm-auto">
-                            <img className="img-fluid" width="204" height="126"
-                                 src={`${process.env.REACT_APP_FACT_BASE_URL}/datos/${this.state.ruc}/Img/logo_${this.state.ruc}.${this.state.extImg}`}
-                                 alt="logo datos"/>
-                        </div>
+                        {
+                            (this.state.ruc && this.state.extImg) &&
+                        
+                                <div className="col-sm-auto">
+                                    <img className="img-fluid" width="204" height="126"
+                                        src={`${process.env.REACT_APP_FACT_BASE_URL}/datos/${this.state.ruc}/Img/logo_${this.state.ruc}.${this.state.extImg}`}
+                                        alt="logo datos"/>
+                                </div>
+                        }
                         <div className="col-sm-auto">
                             <h1>Consultador de precios</h1>
                         </div>
