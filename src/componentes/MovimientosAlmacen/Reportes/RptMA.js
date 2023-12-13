@@ -301,7 +301,6 @@ function RptMA(props) {
             maximumFractionDigits: 2
         }
     );
-    console.log({props: props})
     const urlImage = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabma.RucEmpresa}/Img/logo_${props.cabma.RucEmpresa}.${props.extImg}`;
     const isNota = props.cabma.IdTipoDocumentoSunat == 52 || props.cabma.IdTipoDocumentoSunat == 53;
     return isNota?
