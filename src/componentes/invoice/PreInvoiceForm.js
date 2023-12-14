@@ -181,12 +181,15 @@ export default class PreInvoiceForm extends React.Component {
                 <div className="preventa row">
                     <PreInvoiceSubForm
                         showSwitchStock={this.props.showSwitchStock}
+                        permisosDescuento={this.props.permisosDescuento}
+                        codigoValido={this.props.codigoValido}
                         defaultBgInProductDetail={this.props.defaultBgInProductDetail}
                         hideDocKeys={conf.disableSellBtn ? [BOLETA, FACTURA] : null}
                         showDefaultColor={this.props.showDefaultColor}
                         stockKey={this.props.stockKey}
                         prodsUrl={this.props.prodsUrl} preventaId={this.props.preventaId}
-                        onChange={this.onChangeSubForm} conf={conf}/>
+                        onChange={this.onChangeSubForm} conf={conf}
+                        showModalPermisosDescuento={this.props.showModalPermisosDescuento}/>
                 </div>
 
                 <div className="totals__container mt-5 botones-desk foot">

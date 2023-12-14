@@ -1332,8 +1332,17 @@
         /*Movimiento almacen fin*/
         .ventas-fpay-section-vh{
             height: 100vh;
+
         }
 
+        .section-modal{
+          display: flex;
+            justify-content: center;
+        }
+        .container-modal-codigo{
+            height: 150px;
+            width: 300px;
+        }
         .text-22px-20pxresp{
             font-size: 22px !important;
         }
