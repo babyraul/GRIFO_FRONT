@@ -1061,21 +1061,23 @@ const RegistrosVentasUI = props => {
                 />
             </div>
             <Modal isOpen={props.showModalValidacion} onClose={props.handleCloseModalValidarAnular} width='900px'
-                   title="Validar Anulacion de Comprobate">
+                   title="Validar Anulación de Comprobante">
                 <label className="font-weight-bold" htmlFor="inputValidacion">
-                    Codigo
+                    Codigó
                 </label>
-                <input type="text"
+                <input type="password"
                        name="inputValidacion"
                        value={(props.codigoValidacionInput)}
                        className="form-control mb-2"
                        onChange={props.handleChangeCodigoAnular}/>
 
+                <div className="d-flex justify-content-end">
                 <button
-                    className="btn btn-success"
+                    className="btn btn-verde-mfp-letra-normal"
                     title="Validar"
                     onClick={() => {props.validarCodigoUsuario()}}
                 >Validar</button>
+                </div>
             </Modal>
         </section>
     );

@@ -115,3 +115,67 @@
     width:40%; 
   }
 }
+
+.Modal2 > .contenedor {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  top: 2rem;
+  background-color: white;
+
+  --topbar-height: 3.5rem;
+  border-radius: 15px 15px 15px 15px;
+}
+.Modal2 > .contenedor > .header {
+  display: flex;
+  justify-content: space-between;
+  background-color: #01a59c;
+  padding: 0.5rem 1rem;
+  align-items: center;
+  height: var(--topbar-height);
+  border-radius: 15px 15px 0 0;
+}
+.Modal2 > .contenedor > .body {
+  overflow-y: auto;
+  max-height: calc(100vh - 65px - var(--topbar-height));
+  height: 100%;
+  background-color: #01a59d23;
+}
+.Modal2 > .contenedor > .header > label{
+  font-size: 1.5rem;
+  color: white;
+  margin: 0;
+}
+.Modal2 > .contenedor > .header > button{
+  padding: 0.5rem;
+}
+
+@media (min-width:320px) {
+  .Modal2 > .contenedor {
+    width: 95%;
+  }
+  .Modal2 > .contenedor > .header > label{
+    font-size: 1rem;
+  }
+  .det-pago-letra{
+    font-size: 12px;
+  }
+}
+
+@media (min-width:768px) {
+  .Modal2 > .contenedor {
+    width:40%;
+  }
+  .Modal2 > .contenedor > .header > label{
+    font-size: 1.5rem;
+  }
+  .det-pago-letra{
+    font-size: 16px;
+  }
+}
+
+@media (min-width:1024px) {
+  .Modal2 > .contenedor {
+    width:40%;
+  }
+}

@@ -5,7 +5,9 @@ import PreInvoiceForm from "./PreInvoiceForm";
 import _ from "lodash";
 import {safe} from "../../helpers/utils";
 import Modal from "../Modal";
+import ModalCliente from "../clientes/ClienteModal";
 import moment from "moment"
+import Modal2 from "../Modal2";
 
 export default class PreInvoiceScreen extends React.Component {
     constructor(props) {
@@ -44,11 +46,11 @@ export default class PreInvoiceScreen extends React.Component {
         this.getRUC = this.getRUC.bind(this)
         this.getEmpresa = this.getEmpresa.bind(this)
         this.getInfoSucursal = this.getInfoSucursal.bind(this)
-        this.permisosDescuentoItem= this.permisosDescuentoItem.bind(this)
-        this.openModalValidacion= this.openModalValidacion.bind(this)
-        this.handleChangeCodigoDescuento= this.handleChangeCodigoDescuento.bind(this)
-        this.handleCloseModalValidarDescuento= this.handleCloseModalValidarDescuento.bind(this)
-        this.fetchCodigoValidacion= this.fetchCodigoValidacion.bind(this)
+        this.permisosDescuentoItem = this.permisosDescuentoItem.bind(this)
+        this.openModalValidacion = this.openModalValidacion.bind(this)
+        this.handleChangeCodigoDescuento = this.handleChangeCodigoDescuento.bind(this)
+        this.handleCloseModalValidarDescuento = this.handleCloseModalValidarDescuento.bind(this)
+        this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
     }
@@ -113,10 +115,12 @@ export default class PreInvoiceScreen extends React.Component {
             this.setState({error});
         }
     }
+
     handleChangeCodigoAnular = (text) => {
         const value = text.target.value
         this.setState({codigoValidacionInput: value});
     }
+
     async getAperturarCaja() {
         let permiso = null
         try {
@@ -148,9 +152,9 @@ export default class PreInvoiceScreen extends React.Component {
         try {
             const response = await fetch(`/api/cajas/verificar/Turno`);
             const dataTurno = await response.json();
-            return  dataTurno
+            return dataTurno
         } catch (e) {
-            return { Turno: null}
+            return {Turno: null}
         }
 
     }
@@ -183,7 +187,7 @@ export default class PreInvoiceScreen extends React.Component {
 
     async fetchCodigoValidacion() {
         this.setState({loading: true});
-        let res = await fetch('/api/usuarios/codigoConfirmacion');
+        let res = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
         const codigoValidacion = await res.json();
         //console.log({codigoValidacion: codigoValidacion})
         try {
@@ -196,6 +200,7 @@ export default class PreInvoiceScreen extends React.Component {
         //console.log({codigoValidacion: this.state.codigoValidacion})
         this.setState({loading: false});
     }
+
     async permisosDescuentoItem() {
         try {
             const responseVal = await fetch('/api/usuarios/descuentoItem/validar');
@@ -209,6 +214,7 @@ export default class PreInvoiceScreen extends React.Component {
     openModalValidacion(item) {
         this.setState({showModalValidacion: true})
     }
+
     handleChangeCodigoDescuento = (text) => {
         const value = text.target.value
         this.setState({codigoValidacionInput: value});
@@ -325,24 +331,26 @@ export default class PreInvoiceScreen extends React.Component {
                         </p>
                     </div>
                 </Modal>
-
-                <Modal isOpen={this.state.showModalValidacion} onClose={this.state.handleCloseModalValidarDescuento} width='700px'
-                       title="Validar Descuento de producto">
-                    <label className="font-weight-bold" htmlFor="inputValidacion">
-                        Codigo
-                    </label>
-                    <input type="text"
-                           name="inputValidacion"
-                           value={this.state.codigoValidacionInput}
-                           className="form-control mb-2"
-                           onChange={this.handleChangeCodigoAnular}/>
-
-                    <button
-                        className="btn btn-success"
-                        title="Validar"
-                        onClick={this.validarCodigoUsuario}
-                    >Validar</button>
-                </Modal>
+                <ModalCliente isOpen={this.state.showModalValidacion} onClose={this.handleCloseModalValidarDescuento}
+                       title="Validar Descuento de producto"
+                >
+                                <label className="font-weight-bold" htmlFor="inputValidacion">
+                                    Codigó
+                                </label>
+                                <input type="password"
+                                       name="inputValidacion"
+                                       value={this.state.codigoValidacionInput}
+                                       className="form-control mb-2"
+                                       onChange={this.handleChangeCodigoAnular}/>
+                    <div className="d-flex justify-content-end">
+                        <button
+                            className="btn btn-verde-mfp-letra-normal"
+                            title="Validar"
+                            onClick={this.validarCodigoUsuario}
+                        >Validar
+                        </button>
+                    </div>
+                </ModalCliente>
             </div>
         );
     }

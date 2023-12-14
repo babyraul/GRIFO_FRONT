@@ -92,7 +92,7 @@ class RegistrosVentas extends Component {
 
     async fetchCodigoValidacion() {
         this.setState({loading: true});
-        let res = await fetch('/api/usuarios/codigoConfirmacion');
+        let res = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
         const codigoValidacion = await res.json();
         //console.log({codigoValidacion: codigoValidacion})
         try {
