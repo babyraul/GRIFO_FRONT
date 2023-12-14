@@ -14,7 +14,6 @@ export function Registrar(props) {
   const [pedidoId, setPedidoId]= useState(undefined);
 
   useEffect(() => {
-    console.log(props.currentSucursalId)
   }, [props.currentSucursalId])
 
   useEffect(() => {
@@ -33,8 +32,8 @@ export function Registrar(props) {
     setStep(step + 1);
   }
 
-  const previousStep = () => {
-    setStep(step - 1);
+  if(!Boolean(props.canRegistrar)) {
+    return null;
   }
 
   return (
@@ -42,7 +41,7 @@ export function Registrar(props) {
       <button
         type="button"
         className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
-        onClick={() => setIsOpen(true)}
+        onClick={() => setIsOpen(true)} 
       >
         Registrar
       </button>
