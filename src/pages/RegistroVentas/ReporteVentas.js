@@ -805,7 +805,8 @@ class ReporteVentas extends Component {
                     className="d-flex justify-content-center"
                 >
                     <div className=" pagos-comprobante">
-                        {this.state.FiltrarSucursal ? (<button
+                        {/*
+                            this.state.FiltrarSucursal ? (<button
                             type="button"
                             className={this.state.TipoReporte === "VentaRango" ? "pagos__tipo--comprobante--item--active pestaña-hvr" : "pagos__tipo--comprobante--item pago-comprobante-border-l pestaña-hvr"}
                             value={this.state.TipoReporte}
@@ -814,7 +815,8 @@ class ReporteVentas extends Component {
                             }}
                         >
                             Todas las Ventas
-                        </button>) : null}
+                        </button>) : null
+                        */}
                         <button
                             type="button"
                             className={this.state.TipoReporte === "Cliente" ? "pagos__tipo--comprobante--item--active pestaña-hvr" : "pagos__tipo--comprobante--item pestaña-hvr"}
