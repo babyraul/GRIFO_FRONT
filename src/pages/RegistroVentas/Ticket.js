@@ -434,12 +434,12 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             `REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`
         );
 
-        FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA`);
-
-        FirmaSection2.write(`AUTORIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
+        FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA`)
 
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
-
+        
+        FirmaSection2.write(`AUTORIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
+        
         if (Venta.IdModalidadPago !== "ES UNA PREVENTA") {
             FirmaSection4.write(
                 `ENCUENTRAME EN SUNAT CON EL MONTO: ${String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2))}`
