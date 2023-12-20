@@ -145,6 +145,15 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     clienteSection.write(" ", newLineStyle);
 
     clienteSection.write(`NRO. DOC.: ${Venta.NroTipoDocumento}`, negritaStyle);
+
+    if (Venta.GuiaRemision) {
+        clienteSection.write(`GUIA DE REMISIÓN REMITENTE: ${Venta.GuiaRemision.SerieGR}-${Venta.GuiaRemision.NumeroComprobanteGR}`);
+    }
+
+    if (Venta.OrdenCompra !== '') {
+        clienteSection.write(`ORDEN DE COMPRA: ${Venta.OrdenCompra}`);
+    }
+
     if (Venta.Celular) {
         clienteSection.write(" ", newLineStyle);
         clienteSection.write(`N° CEL: ${Venta.Celular}`);
