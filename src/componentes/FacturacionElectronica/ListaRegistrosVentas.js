@@ -73,6 +73,7 @@ class RegistrosVentas extends Component {
         this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this);
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
+        this.handleQueryTicketBaja = this.handleQueryTicketBaja.bind(this);
     }
 
     async componentDidMount() {
@@ -553,6 +554,40 @@ class RegistrosVentas extends Component {
         await printA4(this.state.DetallesVenta, this.state.Venta, this.state.extImg, this.state.cuentasBancarias, doPrint);
     }
 
+    async handleQueryTicketBaja(IdRegistroVenta, resSunat) {
+        const ticket = resSunat.ticket;
+        if (!/^\d+$/.test(ticket)) {
+            swal({
+                title: 'Error de Envío ',
+                text: `El ticket de baja no es válido`,
+                icon: 'warning'
+            })
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/configFactElectronica/ce/baja/${IdRegistroVenta}/ticket`);
+
+            const rpta = await response.json();
+
+            if (rpta.ok) {
+                swal({
+                    title: 'Ticket de baja consultado con éxito',
+                    text: `La anulación del comprobante ${resSunat.serie}-${resSunat.numero} fue aceptada por la SUNAT`,
+                    icon: 'success'
+                });
+            }
+        } catch (e) {
+            console.error(e)
+
+            swal({
+                title: 'Error de Envío ',
+                text: `No se pudo consultar el ticket de baja`,
+                icon: 'error'
+            });
+        }
+    }
+
     TraerSucursales = async () => {
         this.setState({error: null});
         try {
@@ -770,6 +805,7 @@ class RegistrosVentas extends Component {
                         handleCloseModalValidarAnular={this.handleCloseModalValidarAnular}
                         handleChangeCodigoAnular={this.handleChangeCodigoAnular}
                         validarCodigoUsuario={this.validarCodigoUsuario}
+                        handleQueryTicketBaja={this.handleQueryTicketBaja}
                     />
                 </div>
             </>
