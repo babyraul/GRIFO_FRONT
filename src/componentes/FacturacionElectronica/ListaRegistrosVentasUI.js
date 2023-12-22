@@ -575,6 +575,32 @@ const RegistrosVentasUI = props => {
                                                                     </button> : null
                                                             )}
                                                         </a>
+
+                                                        {!props.isLoading && isActiveTurn ? (() => {
+                                                            const respuestaAnulacionSunat = JSON.parse(f.original.respuestaAnulacionSunat);
+
+                                                            if (!('ticket' in respuestaAnulacionSunat)) {
+                                                                return null;
+                                                            }
+
+                                                            if ('consultaTicket' in respuestaAnulacionSunat) {
+                                                                if (respuestaAnulacionSunat.consultaTicket.ok) {
+                                                                    return null;
+                                                                }
+                                                            }
+
+                                                            return <a className="dropdown-item" href="#">
+                                                                <button
+                                                                    className="btn btn-warning fas fa-mail-bulk"
+                                                                    title="Consultar ticket"
+                                                                    onClick={() => props.handleQueryTicketBaja(f.original.IdRegistroVenta, respuestaAnulacionSunat)}
+                                                                >
+                                                                </button>
+                                                            </a>
+                                                            })()  
+                                                        : null}
+
+                                                        
                                                     </div>
                                                 </div>
                                                 {/* <div align="left" className="drop-resp">
@@ -1047,7 +1073,7 @@ const RegistrosVentasUI = props => {
                         return (
                             <>
                                 <div
-                                    className={row.original.EstadoCE === 'Aceptado' ? "alert alert-success p-3" : "alert alert-danger p-3"}
+                                    className={row.original.CodigoCE === "0" ? "alert alert-success p-3" : "alert alert-danger p-3"}
                                     width="70%">
                                     {row.original.EstadoCE ? `Código: ${row.original.CodigoCE || "-1"} :::::: Descripción: ${row.original.DescripcionCE || ""} ` : ``}
                                 </div>
