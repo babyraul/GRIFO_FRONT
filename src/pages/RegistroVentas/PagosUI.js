@@ -37,6 +37,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import {BotonNuevaPreventa} from "../../componentes/Plantillas/Botones";
+import { GuiaRemisionSelect } from "./GuiaRemisionSelect";
 
 function getDetallesPago(
     Pagos,
@@ -673,6 +674,20 @@ const PagosUI = props => {
                                     tabIndex="0"
                                 />
                             </div>
+                            <div className="input__container">
+                                <label>Orden Compra</label>
+                                <input
+                                    style={{overflow: "hidden"}}
+                                    className="input"
+                                    aria-label="Observaciones"
+                                    placeholder=""
+                                    tabIndex="0"
+                                    value={props.OrdenCompra}
+                                    onChange={props.handleOrdenCompra}
+                                />
+                            </div>
+
+                            <GuiaRemisionSelect onChange={props.handleGuiaRemision}/>
                         </div>
                     </div>
                 </div>

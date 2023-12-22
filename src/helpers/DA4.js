@@ -111,6 +111,15 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     if (Venta.ClienteDireccion) {
         clienteSection.write(`DIRECCIÓN                  : ${Venta.ClienteDireccion}`);
     }
+
+    if (Venta.GuiaRemision) {
+        clienteSection.write(`GUIA DE REMISIÓN REMITENTE  : ${Venta.GuiaRemision.SerieGR}-${Venta.GuiaRemision.NumeroComprobanteGR}`);
+    }
+
+    if (Venta.OrdenCompra !== '') {
+        clienteSection.write(`ORDEN DE COMPRA       : ${Venta.OrdenCompra}`);
+    }
+
     clienteSection.write(`FECHA DE EMISIÓN    : ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
     clienteSection.write(`TIPO MONEDA             : ${Venta.Abreviatura}`, clienteStyle);
     if (Venta.aliasPlaca)
