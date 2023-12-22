@@ -180,7 +180,7 @@ class OrdenCompraLista extends React.Component {
 
     eliminarOC = async (reg) => {
         var id = reg.IdOrdenCompra
-        (reg);
+
         try {
             if (id) {
                 const response = await fetch(`/api/ordenescompra/delete/${id}`, {
