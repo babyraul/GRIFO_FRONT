@@ -584,8 +584,17 @@ const RegistrosVentasUI = props => {
                                                             }
 
                                                             if ('consultaTicket' in respuestaAnulacionSunat) {
-                                                                if (respuestaAnulacionSunat.consultaTicket.ok) {
-                                                                    return null;
+                                                                if (respuestaAnulacionSunat.consultaTicket.cdrZip) {
+                                                                    return <div className="dropdown-item">
+                                                                        <a
+                                                                            className="btn btn-outline-success"
+                                                                            target="blank"
+                                                                            href={respuestaAnulacionSunat.consultaTicket.cdrZip}
+                                                                            title="Descargar CDR"
+                                                                        >
+                                                                            <i className="fas fa-file-archive"></i>   
+                                                                        </a>
+                                                                    </div>
                                                                 }
                                                             }
 
