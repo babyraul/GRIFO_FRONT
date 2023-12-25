@@ -318,7 +318,7 @@ export function calculateCotizaciones(items) {
 
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i))
         .map(i => {
-            return {...i, precioVenta: dr(i.precioVenta / 1.18)}
+            return {...i, precioVenta: dr(i.precioVenta / 1.18), Descuento: i.Descuento? i.Descuento: 0}
         })
         .map(i => (i.precioVenta * i.cantidad) -(i.Descuento / 1.18))
         .reduce((a, b) => a + b, 0)

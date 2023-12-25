@@ -1,6 +1,6 @@
 import React from "react";
 import $ from "jquery";
-import {TIPO_STOCK} from "../../Global";
+import {decimalAdjust, TIPO_STOCK} from "../../Global";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
 
@@ -123,7 +123,7 @@ export default class DetalleCotizaciones extends React.Component {
 
                                             <div className="itemTotal">
                                                 {det.Simbolo}
-                                                {extractTwoDecimalsForNumber(det.total)}
+                                                {decimalAdjust('round', det.total, -2)}
                                             </div>
 
                                             <div>

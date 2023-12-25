@@ -150,7 +150,7 @@ export default class CrearCotizacion extends React.Component {
         });
     }
 
-    onChangeDiscount(e, item) {
+    async onChangeDiscount(e, item) {
         const items = [...this.state.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value
@@ -164,8 +164,10 @@ export default class CrearCotizacion extends React.Component {
             //console.log({itemModificado : items[i]})
             //this.updateState(items)
             //this.setState({detalles: items});
-            this.setState({detalles: items,selectedItem: items[i]})
             this.montoTotalDetalle(items)
+            this.setState({detalles: items,selectedItem: items[i]})
+            await this.updateDetCotizacion(item)
+            await this.updateCotizacion();
         }
     }
 
@@ -214,7 +216,7 @@ export default class CrearCotizacion extends React.Component {
             try {
                 const response = await fetch(`/api/cotizaciones/detalles/${cotizaId}`);
                 const data = await response.json();
-                //console.log({data})
+                console.log({data})
                 let detsProd = data.dets.map(dp => ({
                     ...dp,
                     PrecioVenta: dp.precioVenta,
@@ -280,7 +282,8 @@ export default class CrearCotizacion extends React.Component {
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: decimalAdjust('floor', totales.total, -2),
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
-            redondeo: 0
+            redondeo: 0,
+
         })
     }
 
@@ -358,12 +361,14 @@ export default class CrearCotizacion extends React.Component {
 
     async updateDetCotizacion(item) {
         try {
+            console.log({detalleActualizado:item})
             await fetch(`/api/cotizaciones/detalles/${item.id}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     idCotizacion: item.idCotizacion,
                     cantidad: item.cantidad,
                     total: item.total,
+                    descuento: item.Descuento? item.Descuento : 0,
                     precioVenta: item.precioVenta,
                     valorUnitario: item.valorUnitario,
                     idAfectacionIgv: item.idAfectacionIgv,
@@ -531,6 +536,7 @@ export default class CrearCotizacion extends React.Component {
     async addDetCotizacion(item) {
         //console.log(item)
         try {
+            console.log({itemParaAgregarDetalle: item})
             let res = await fetch("/api/cotizaciones/detalles", {
                 method: "POST",
                 body: JSON.stringify({
@@ -539,6 +545,7 @@ export default class CrearCotizacion extends React.Component {
                     total: item.total,
                     idStock: item.idStock,
                     idPresentacion: item.idPresentacion,
+                    descuento: item.Descuento? item.Descuento : 0.0,
                     idAfectacionIgv: item.idAfectacionIgv,
                     precioVenta: item.precioVenta,
                     tipoCambio: item.tipoCambio,
@@ -577,6 +584,7 @@ export default class CrearCotizacion extends React.Component {
                     cantidad: item.cantidad,
                     total: item.total,
                     idStock: item.idStock,
+                    descuento: item.Descuento? item.Descuento : 0,
                     idPresentacion: item.idPresentacion,
                     idAfectacionIgv: item.idAfectacionIgv,
                     precioVenta: item.precioVenta,
@@ -1105,7 +1113,7 @@ export default class CrearCotizacion extends React.Component {
 
                         </div>
                         <div className="totals__container--item-total">
-                            <span>{this.state.totalMonto}
+                            <span>{decimalAdjust('round', this.state.totalMonto, -1)}
                             </span>
                         </div>
                         <div className="totals__container--item">
