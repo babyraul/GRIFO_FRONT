@@ -320,7 +320,7 @@ export function calculateCotizaciones(items) {
         .map(i => {
             return {...i, precioVenta: dr(i.precioVenta / 1.18)}
         })
-        .map(i => i.precioVenta * i.cantidad)
+        .map(i => (i.precioVenta * i.cantidad) -(i.Descuento / 1.18))
         .reduce((a, b) => a + b, 0)
 
 

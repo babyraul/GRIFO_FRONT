@@ -154,14 +154,14 @@ export default class CrearCotizacion extends React.Component {
         const items = [...this.state.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value
-        console.log({val,i,items,item})
-        console.log({condicionalCambiarDescuento: Number(items[i].Gratuito) === 0})
+        //console.log({val,i,items,item})
+        //console.log({condicionalCambiarDescuento: Number(items[i].Gratuito) === 0})
         if (Number(items[i].Gratuito) === 0) {
-            console.log("descuento")
+            //console.log("descuento")
             items[i].Descuento = val
             items[i].Total = calcTotal(items[i]) -  Number(items[i].Descuento)
             items[i].total = calcTotal(items[i]) -  Number(items[i].Descuento)
-            console.log({itemModificado : items[i]})
+            //console.log({itemModificado : items[i]})
             //this.updateState(items)
             //this.setState({detalles: items});
             this.setState({detalles: items,selectedItem: items[i]})
@@ -214,6 +214,7 @@ export default class CrearCotizacion extends React.Component {
             try {
                 const response = await fetch(`/api/cotizaciones/detalles/${cotizaId}`);
                 const data = await response.json();
+                //console.log({data})
                 let detsProd = data.dets.map(dp => ({
                     ...dp,
                     PrecioVenta: dp.precioVenta,
@@ -451,7 +452,7 @@ export default class CrearCotizacion extends React.Component {
 
     async AddProductoInList(item) {
         this.setState({load: true});
-        console.log({item})
+        //console.log({item})
         $("#InputBuscarProd").focus();
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
@@ -523,12 +524,12 @@ export default class CrearCotizacion extends React.Component {
             await this.addDetCotizacion(targetItem)
 
         await this.updateCotizacion();
-        console.log({targetItem,detalles,dets})
+        //console.log({targetItem,detalles,dets})
         this.setState({load: false, buscar: '', detalles: dets});
     }
 
     async addDetCotizacion(item) {
-        console.log(item)
+        //console.log(item)
         try {
             let res = await fetch("/api/cotizaciones/detalles", {
                 method: "POST",
@@ -567,7 +568,7 @@ export default class CrearCotizacion extends React.Component {
     }
 
     async addDetCotizacionDuplicate(item) {
-        console.log({item})
+        //console.log({item})
         try {
             let res = await fetch("/api/cotizaciones/detalles", {
                 method: "POST",
@@ -872,7 +873,7 @@ export default class CrearCotizacion extends React.Component {
             productos[i].precioVenta = itemCalculado.PrecioVenta
             productos[i].Gratuito= parseInt(itemCalculado.Gratuito)
         }
-        console.log({productos})
+        //console.log({productos})
         this.setState({dataProductos: {productos: productos}})
     }
 
@@ -901,7 +902,7 @@ export default class CrearCotizacion extends React.Component {
 
     render() {
         const productos = this.state.dataProductos.productos;
-        console.log({state: this.state})
+        //console.log({state: this.state})
         const {afectsIgv} = this.state
         return (
             <React.Fragment>
