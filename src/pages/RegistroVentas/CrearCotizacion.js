@@ -38,6 +38,7 @@ import moment from "moment";
 import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 import {isNumber} from "../../helpers/utils";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
+import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -85,7 +86,8 @@ export default class CrearCotizacion extends React.Component {
             afectsIgv: [],
             inputName: "",
             Alias: "",
-            idUrlCotizacion: null
+            idUrlCotizacion: null,
+            showDiscountModal: false
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChangeBuscar = this.handleChangeBuscar.bind(this);
@@ -115,6 +117,10 @@ export default class CrearCotizacion extends React.Component {
         this.precioVentaChange = this.precioVentaChange.bind(this);
         this.InputPrecioVentaChange = this.InputPrecioVentaChange.bind(this);
         this.saveCotizacion = this.saveCotizacion.bind(this);
+        this.onChangeDiscount = this.onChangeDiscount.bind(this);
+        this.onChangeAfectFree = this.onChangeAfectFree.bind(this);
+        this.onShowModalDescuento = this.onShowModalDescuento.bind(this);
+        this.fetchAfects = this.fetchAfects.bind(this);
     }
 
     async componentDidMount() {
@@ -144,13 +150,67 @@ export default class CrearCotizacion extends React.Component {
         });
     }
 
+    onChangeDiscount(e, item) {
+        const items = [...this.state.detalles]
+        const i = items.indexOfObject(item, 'IdPresentacion')
+        const val = e.target.value
+        console.log({val,i,items,item})
+        console.log({condicionalCambiarDescuento: Number(items[i].Gratuito) === 0})
+        if (Number(items[i].Gratuito) === 0) {
+            console.log("descuento")
+            items[i].Descuento = val
+            items[i].Total = calcTotal(items[i]) -  Number(items[i].Descuento)
+            items[i].total = calcTotal(items[i]) -  Number(items[i].Descuento)
+            console.log({itemModificado : items[i]})
+            //this.updateState(items)
+            //this.setState({detalles: items});
+            this.setState({detalles: items,selectedItem: items[i]})
+            this.montoTotalDetalle(items)
+        }
+    }
+
+    onChangeAfectFree(e, item) {
+        let items = [...this.state.payload.detalles];
+        let i = items.indexOfObject(item, 'IdPresentacion');
+        const val = e.target.value
+
+        const checked = String(val) !== "-1";
+        items[i].checked = checked
+        items[i].Gratuito = checked ? 1 : 0
+
+        if (checked) {
+            items[i].Descuento = 0
+            items[i].IdAfectacionIgv = val
+        } else
+            items[i].IdAfectacionIgv = items[i].initialAfectGrat
+
+        this.updateState(items)
+    }
+
+    onShowModalDescuento(item) {
+        this.setState({showDiscountModal: true, selectedItem: item})
+        this.fetchAfects(item.IdGrupoClasificacionIgv)
+    }
+
+    fetchAfects(idAfect) {
+        pfetch({
+            fetch: {
+                url: `/api/preVentas/free-afects?idGrupoIgv=${idAfect}`,
+                headers: defaultGetHeaders()
+            },
+            before: () => this.setState({isLoading: true}),
+            then: (d) => this.setState({afectsIgv: d}),
+            catch: () => notificarError("Ha ocurrido un error al momento de extraer las afectaciones gratuitas"),
+            finally: () => this.setState({isLoading: false})
+        })
+    }
+
+
     async newCotizacion() {
         this.setState({loading: true, error: null});
         let cotizaId = window.localStorage.getItem('cotizacionId');
         if (cotizaId) {
-            this.setState({
-                cotizacionId: cotizaId
-            })
+            this.setState({cotizacionId: cotizaId})
             try {
                 const response = await fetch(`/api/cotizaciones/detalles/${cotizaId}`);
                 const data = await response.json();
@@ -336,10 +396,10 @@ export default class CrearCotizacion extends React.Component {
 
         try {
             const response = await fetch(`/api/preVentas/?search=${query}&idTipoStock=${idTipoStock}`);
-            const productos = await response.json();
+            const data = await response.json();
             this.setState({
                 loading: false,
-                dataProductos: productos,
+                dataProductos: data,
             });
             await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
@@ -391,6 +451,7 @@ export default class CrearCotizacion extends React.Component {
 
     async AddProductoInList(item) {
         this.setState({load: true});
+        console.log({item})
         $("#InputBuscarProd").focus();
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
@@ -406,6 +467,7 @@ export default class CrearCotizacion extends React.Component {
                 ...dp,
                 cantidad: dp.cantidad,
                 Cantidad: dp.Cantidad,
+                Descuento: dp.Descuento,
                 precioVenta: dp.precioVenta,
                 total: dp.total,
                 id: dp.id,
@@ -429,6 +491,7 @@ export default class CrearCotizacion extends React.Component {
                 ...item,
                 cantidad: 1,
                 Cantidad: 1,
+                Descuento: item.Descuento,
                 precioVenta: item.precioVenta,
                 total: item.precioVenta,
                 id: "",
@@ -460,6 +523,7 @@ export default class CrearCotizacion extends React.Component {
             await this.addDetCotizacion(targetItem)
 
         await this.updateCotizacion();
+        console.log({targetItem,detalles,dets})
         this.setState({load: false, buscar: '', detalles: dets});
     }
 
@@ -806,7 +870,9 @@ export default class CrearCotizacion extends React.Component {
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].precioVenta = itemCalculado.PrecioVenta
+            productos[i].Gratuito= parseInt(itemCalculado.Gratuito)
         }
+        console.log({productos})
         this.setState({dataProductos: {productos: productos}})
     }
 
@@ -835,7 +901,8 @@ export default class CrearCotizacion extends React.Component {
 
     render() {
         const productos = this.state.dataProductos.productos;
-
+        console.log({state: this.state})
+        const {afectsIgv} = this.state
         return (
             <React.Fragment>
                 <div className="preventa__container">
@@ -931,6 +998,7 @@ export default class CrearCotizacion extends React.Component {
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
                                 idCotizacion={this.state.idUrlCotizacion}
+                                handleOpenModalDescuento={this.onShowModalDescuento}
                             />
                         </div>
 
@@ -949,6 +1017,24 @@ export default class CrearCotizacion extends React.Component {
                             <ModalBuscarCliente
                                 GetCliente={this.GetCliente}
                             />
+                        </Modal>
+
+                        <Modal title="Realizar descuento" isOpen={this.state.showDiscountModal}
+                               onClose={() => this.setState({showDiscountModal: false})}>
+                            {this.state.isLoading ?
+                                <div className="d-flex justify-content-center">
+                                    <div className="spinner-border" role="status"/>
+                                </div> :
+                                <PreventaModalDescuentos
+                                    load={this.state.isLoading}
+                                    ItemDescuento={this.state.selectedItem}
+                                    DescuentoChange={this.onChangeDiscount}
+                                    onBlurDescuento={() => {
+                                    }}
+                                    afectsIgv={afectsIgv}
+                                    onChangeCheckBoxGratuito={this.onChangeAfectFree}
+                                />
+                            }
                         </Modal>
                     </div>
                     <div className="totals__container">

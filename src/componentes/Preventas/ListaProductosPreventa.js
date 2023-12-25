@@ -8,6 +8,7 @@ class ListaProductosPreventa extends React.Component {
         const row = document.getElementById(rowId);
         if (row) {
             row.scrollIntoView({ behavior: 'smooth' });
+            console.log({productoClick: producto})
             this.props.AddProductoInList(producto);
         }
     }
