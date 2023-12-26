@@ -88,6 +88,9 @@ class Pagos extends Component {
             docSunat: "",
             ifActiveFpay: false,
             permisosEditar: false,
+
+            OrdenCompra: "",
+            GuiaRemision: null,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -123,6 +126,9 @@ class Pagos extends Component {
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
         this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
         this.verificarEditarVenta = this.verificarEditarVenta.bind(this);
+
+        this.handleGuiaRemision = this.handleGuiaRemision.bind(this);
+        this.handleOrdenCompra = this.handleOrdenCompra.bind(this);
     }
 
     async fetchCuentasBancarias() {
@@ -636,6 +642,8 @@ class Pagos extends Component {
                     descuento: ventaCalculada.Descuento,
                     Redondeo: totales.redondeo,
                     pagosInfo: JSON.stringify(pagosInfo),
+                    guiaRemision: this.state.GuiaRemision,
+                    ordenCompra: this.state.OrdenCompra,
                 }
 
         try {
@@ -1076,6 +1084,18 @@ class Pagos extends Component {
         await this.addNewInvoiceFpayCount(branchInfo.IdCaja)
     }
 
+    handleGuiaRemision(guiaRemision) {
+        this.setState({
+            GuiaRemision: guiaRemision.IdGuiaRemision,
+        });
+    }
+
+    handleOrdenCompra(e) {
+        this.setState({
+            OrdenCompra: e.target.value,
+        });
+    }
+
     render() {
         if (this.state.Redirect) {
             return (
@@ -1114,6 +1134,8 @@ class Pagos extends Component {
                     updateFechaPago={this.updateFechaPago}
                     handlePagoEnterKeyUp={this.handlePagoEnterKeyUp}
                     removePago={this.removePago}
+                    handleGuiaRemision={this.handleGuiaRemision}
+                    handleOrdenCompra={this.handleOrdenCompra}
                 />
                 <Modal
                     isOpen={this.state.showModalCuotasCredito}

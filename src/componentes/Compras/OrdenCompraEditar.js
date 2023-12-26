@@ -741,6 +741,9 @@ class OrdenCompraEditar extends React.Component {
                 const rpta = await response.json();
                 if (rpta[0][0][0].estado == 'Insertado') {
                     await this.listaDetalleOC();
+                    this.setState({
+                        prod: null,
+                    });
                     swal({
                         title: 'Atención...! ',
                         text: `Item agregado con éxito...`,

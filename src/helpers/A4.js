@@ -121,6 +121,13 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     }
     if (Venta.aliasPlaca)
         clienteSection.write(`ALIAS/PLACA          : ${Venta.aliasPlaca}`, new Style(9, "bold", 1.5));
+    if (Venta.GuiaRemision) {
+        clienteSection.write(`GUIA DE REMISIÓN REMITENTE  : ${Venta.GuiaRemision.SerieGR}-${Venta.GuiaRemision.NumeroComprobanteGR}`);
+    }
+
+    if (Venta.OrdenCompra !== '') {
+        clienteSection.write(`ORDEN DE COMPRA       : ${Venta.OrdenCompra}`);
+    }
 
     clienteSection.write(`                                                                  `);
 
