@@ -20,13 +20,16 @@ class ProcesarVales extends Component {
             showModalPrint: false,
             idRegistroVenta: null,
             datosProdsExcel: [],
+            permisosDescuento: false,
         }
         this.onGenerateVenta = this.onGenerateVenta.bind(this)
         this.fetchDataReporteExcel = this.fetchDataReporteExcel.bind(this)
+        this.permisosDescuentoItem = this.permisosDescuentoItem.bind(this)
     }
 
-    componentDidMount() {
+    async componentDidMount() {
         this.fetchConfiguration()
+        await this.permisosDescuentoItem();
     }
 
     fetchConfiguration() {
@@ -120,6 +123,16 @@ class ProcesarVales extends Component {
         })
     }
 
+    async permisosDescuentoItem() {
+        try {
+            const responseVal = await fetch('/api/usuarios/descuentoItem/validar');
+            const data = await responseVal.json();
+            this.setState({permisosDescuento: true})
+        } catch (e) {
+            this.setState({permisosDescuento: false})
+        }
+    }
+
     render() {
         if (this.state.isLoading || _.isNull(this.state.conf))
             return <div className="d-flex justify-content-center">
@@ -170,6 +183,7 @@ class ProcesarVales extends Component {
                         preventaId={null}
                         defaultBgInProductDetail={true}
                         showSwitchStock={false}
+                        permisosDescuento={this.state.permisosDescuento}
                         getNormalizedPayload={payload => {
                             const newPayload = getPayloadFromPreVenta(payload);
                             newPayload['totales'] = payload._totales
