@@ -131,7 +131,7 @@ export default class DetalleCotizaciones extends React.Component {
                                                 <div>
                                                     <BotonMenosPequeño
                                                         disabled={this.props.load}
-                                                        className="ml-1"
+                                                        className="btn-sm ml-1"
                                                         type="button"
                                                         title="Disminuir en 1"
                                                         onClick={() =>
@@ -141,7 +141,7 @@ export default class DetalleCotizaciones extends React.Component {
 
                                                     <BotonAddPequeño
                                                         disabled={this.props.load}
-                                                        className="ml-1"
+                                                        className="btn-sm ml-1"
                                                         type="button"
                                                         title="Aumentar en 1"
                                                         onClick={(e) => {
@@ -152,7 +152,7 @@ export default class DetalleCotizaciones extends React.Component {
 
                                                     <BotonRemovePequeño
                                                         disabled={this.props.load}
-                                                        className="ml-1"
+                                                        className="btn-sm ml-1"
                                                         type="button"
                                                         title="Quitar item"
                                                         onClick={() =>
@@ -160,14 +160,16 @@ export default class DetalleCotizaciones extends React.Component {
                                                         }
                                                     />
 
-                                                    <a className="dropdown-item">
-                                                        <BotonDown
-                                                            disabled={this.props.load}
-                                                            className="ml-1"
-                                                            onClick={() => this.props.handleOpenModalDescuento(det)}
-                                                            title="Descuento"
-                                                        />
-                                                    </a>
+                                                    <BotonDown
+                                                        disabled={this.props.load}
+                                                        className="btn-sm ml-1"
+                                                        type="button"
+                                                        title="Descuento"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            this.props.handleOpenModalDescuento(det)
+                                                        }}
+                                                    />
 
                                                 </div>
                                             </div>
