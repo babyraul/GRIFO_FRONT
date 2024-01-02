@@ -675,7 +675,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     Precio: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precio,
                     precioUnidadDolar: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precioDolar,
                     precioUnidadDolarSinIgv: String(this.state.form.IdTipoTransaccionAlmacen) === String(ID_TIPO_TRANSACCION.ID_BONIFICACION) ? 0 : precioDolarSinIgv,
-                    Total: isTotalZero ? 0 : ((this.state.form.Cantidad * precio) + this.state.form.FletePorProducto).toFixed(6),
+                    Total: isTotalZero ? 0 : ((this.state.form.Cantidad * precio) + (this.state.form.Cantidad * this.state.form.FletePorProducto) ).toFixed(6),
                     idTipoTransaccion: this.state.form.IdTipoTransaccionAlmacen,
                     Flete: this.state.form.Flete != null ? this.state.form.FletePorProducto: 0
                 })
@@ -727,7 +727,7 @@ class MovimientoAlmacenEditar extends React.Component {
                 totalInafectas: Number(Number(totalesMA.inafectos).toFixed(3)),
                 vSubTotal: totalesMA.gravados,
                 vIGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
-                vTotal: totalesMA.total,
+                vTotal: totalesMA.baseConIgv,
                 SubTotal: decimalAdjust('floor', totalesMA.gravados + totalesMA.inafectos + totalesMA.exonerados, -2),
                 IGV: decimalAdjust('floor', totalesMA.gravados * 0.18, -2),
                 Flete: decimalAdjust('floor', totalesMA.fletes, -2),

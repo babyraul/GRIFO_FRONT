@@ -271,7 +271,7 @@ export function calcularTotalesDetMovAlmacen(items) {
         .map(i => i.Total)
         .reduce((a, b) => a + b, 0);
 
-    const fletes = items.map(i => getFlete(i)).reduce((a, b) => a + b, 0);
+    const fletes = items.map(i => getFlete(i) * i.Cantidad).reduce((a, b) => a + b, 0);
 
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA && !i.Gratuito)
         .map(i => i.Total)
@@ -302,7 +302,8 @@ export function calcularTotalesDetMovAlmacen(items) {
         total,
         totalRedondeado,
         redondeo,
-        fletes
+        fletes,
+        baseConIgv
     }
 }
 
