@@ -1,6 +1,6 @@
 import React from "react";
 import $ from "jquery";
-import {TIPO_STOCK} from "../../Global";
+import {decimalAdjust, TIPO_STOCK} from "../../Global";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
 
@@ -123,7 +123,7 @@ export default class DetalleCotizaciones extends React.Component {
 
                                             <div className="itemTotal">
                                                 {det.Simbolo}
-                                                {extractTwoDecimalsForNumber(det.total)}
+                                                {decimalAdjust('round', det.total, -2)}
                                             </div>
 
                                             <div>
@@ -131,7 +131,7 @@ export default class DetalleCotizaciones extends React.Component {
                                                 <div>
                                                     <BotonMenosPequeño
                                                         disabled={this.props.load}
-                                                        className="ml-2"
+                                                        className="btn-sm ml-1"
                                                         type="button"
                                                         title="Disminuir en 1"
                                                         onClick={() =>
@@ -141,7 +141,7 @@ export default class DetalleCotizaciones extends React.Component {
 
                                                     <BotonAddPequeño
                                                         disabled={this.props.load}
-                                                        className="ml-2"
+                                                        className="btn-sm ml-1"
                                                         type="button"
                                                         title="Aumentar en 1"
                                                         onClick={(e) => {
@@ -152,13 +152,25 @@ export default class DetalleCotizaciones extends React.Component {
 
                                                     <BotonRemovePequeño
                                                         disabled={this.props.load}
-                                                        className="ml-2"
+                                                        className="btn-sm ml-1"
                                                         type="button"
                                                         title="Quitar item"
                                                         onClick={() =>
                                                             this.props.RemoveProductoInList(det)
                                                         }
                                                     />
+
+                                                    <BotonDown
+                                                        disabled={this.props.load}
+                                                        className="btn-sm ml-1"
+                                                        type="button"
+                                                        title="Descuento"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            this.props.handleOpenModalDescuento(det)
+                                                        }}
+                                                    />
+
                                                 </div>
                                             </div>
                                         </div>

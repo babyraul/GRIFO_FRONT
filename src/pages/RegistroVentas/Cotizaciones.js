@@ -157,12 +157,12 @@ export default class Cotizaciones extends React.Component {
             Total: dp.total,
             Importe: dp.total,
             Unidad: dp.unidadMedida,
-            Descuento: 0,
+            Descuento: dp.Descuento,
             Indice: i + 1,
         }))
 
         const totales = calculateCotizaciones(detsProd);
-
+        //console.log({totales,detsProd,cotizacion,data})
         let venta = {
             ...cotizacion,
             FechaEmision: cotizacion.fechaEmision,

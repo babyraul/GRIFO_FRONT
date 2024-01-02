@@ -77,6 +77,7 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
 
 export function extractTwoDecimalsForNumber(number, cant = 2) {
     let numberStr = String(number)
+    //console.log({numberStr})
     if (numberStr.includes('.')) {
         let indexOfPoint = numberStr.indexOf('.');
         let decimalPart = numberStr.substr(indexOfPoint + 1, numberStr.length);
