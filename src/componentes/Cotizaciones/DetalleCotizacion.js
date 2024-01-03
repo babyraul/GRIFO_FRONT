@@ -69,7 +69,8 @@ export default class DetalleCotizacion extends React.Component {
             Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
             totalMonto: totales.totalRedondeado,
             ICBPERPreventa: extractTwoDecimalsForNumber(totales.icbper),
-            redondeo: totales.redondeo
+            redondeo: totales.redondeo,
+            descuento: totales.descuento
         })
     }
 
@@ -107,6 +108,7 @@ export default class DetalleCotizacion extends React.Component {
                                 <th>Producto</th>
                                 <th>Precio de venta</th>
                                 <th>Cantidad</th>
+                                <th>Descuento</th>
                                 <th>Total</th>
                             </tr>
                             </thead>
@@ -114,8 +116,9 @@ export default class DetalleCotizacion extends React.Component {
                             {detalles.map(d => (
                                 <tr key={`det-cot-${d.id}`}>
                                     <td>{d.descripcion} {d.unidadMedida}</td>
-                                    <td>{d.cantidad}</td>
                                     <td>{extractTwoDecimalsForNumber(d.precioVenta)}</td>
+                                    <td>{d.cantidad}</td>
+                                    <td>{d.Descuento}</td>
                                     <td>{extractTwoDecimalsForNumber(d.total)}</td>
                                 </tr>
                             ))}
@@ -192,6 +195,17 @@ export default class DetalleCotizacion extends React.Component {
                                 <strong>
                                     {this.state.IGVPreventa}
                                 </strong>
+                            </p>
+                        </div>
+                        : null
+                    }
+
+                    {parseFloat(this.state.redondeo) > 0 ?
+                        <div className="col-sm-auto">
+                            <p>
+                                Descuento <strong>
+                                {decimalAdjust('floor', this.state.descuento, -2)}
+                            </strong>
                             </p>
                         </div>
                         : null

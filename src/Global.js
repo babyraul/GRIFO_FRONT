@@ -315,7 +315,7 @@ function getFlete(item){
 
 export function calculateCotizaciones(items) {
     let esFree = (x) => x.Gratuito === "1" || x.Gratuito === 1 || x.Gratuito === true;
-
+    console.log({items})
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i))
         .map(i => {
             return {...i, precioVenta: dr(i.precioVenta / 1.18), Descuento: i.Descuento? i.Descuento: 0}
@@ -323,7 +323,7 @@ export function calculateCotizaciones(items) {
         .map(i => (i.precioVenta * i.cantidad) -(i.Descuento / 1.18))
         .reduce((a, b) => a + b, 0)
 
-
+    const descuento = items.map(i => i.Descuento).reduce((a, b) => a + b, 0);
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.total).reduce((a, b) => a + b, 0);
     const inafectos = items.filter(i => i.IdGrupoClasificacionIgv === INAFECTA).map(i => i.total).reduce((a, b) => a + b, 0);
     const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
@@ -343,7 +343,8 @@ export function calculateCotizaciones(items) {
         icbper,
         total,
         totalRedondeado,
-        redondeo
+        redondeo,
+        descuento
     }
 }
 
