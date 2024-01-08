@@ -1062,10 +1062,10 @@ class GuiaRemision extends React.Component {
             }
         if (String(tipoDoc) === String(VALE))
             return {
-                table: "MovimientosAlmacen",
-                pk: "IdMovimientoAlmacen",
+                table: "Vales",
+                pk: "IdVale",
                 value: this.state.IdRegistroVentas,
-                tipoDocAttr: "IdTipoDocumentoSunat"
+                tipoDocAttr: "IdTipoComprobante"
             }
         return {};
     }
