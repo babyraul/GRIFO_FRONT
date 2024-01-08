@@ -302,9 +302,14 @@ export const handleSavePDF = async (data) => {
         MontosSection.width
     );
 
+    const montoFinalYape = +data.MontoFinalYape;
+    const montoFinalPlin = +data.MontoFinalPlin;
+    const montoFinalTunki = +data.MontoFinalTunki;
+    const montoFinalRappi = +data.MontoFinalRappi;
+
     let TOTAL = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema;
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalYape + montoFinalPlin + montoFinalTunki + montoFinalRappi;
 
 
     TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
@@ -377,11 +382,6 @@ export const handleSavePDF = async (data) => {
         tipoVentaTextoStyle,
         tipoVentaSection.width
     );
-
-    const montoFinalYape = +data.MontoFinalYape;
-    const montoFinalPlin = +data.MontoFinalPlin;
-    const montoFinalTunki = +data.MontoFinalTunki;
-    const montoFinalRappi = +data.MontoFinalRappi;
 
     let ventasContado = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
