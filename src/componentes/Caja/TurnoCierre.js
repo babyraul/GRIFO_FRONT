@@ -16,7 +16,7 @@ import {
     EFECTIVO,
     ESTADO_CE,
     ESTADO_VALE,
-    ESTADO_VENTA, FPAY,
+    ESTADO_VENTA,
     MASTER,
     OTROS,
     PAGO_CREDITO, PLIN, RAPPI, TUNKI,
@@ -26,10 +26,10 @@ import {BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import _ from 'lodash';
 import Notify from "../Notify";
 import {handleSavePDF} from "./printDataCaja";
-import {calcularMovsCaja, convertObjToQueryParams, getTotalRedondeo} from "../../helpers/utils";
+import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
 import FpayService from "../../services/FpayService";
-import {cfetch} from "../../helpers/wrappers";
 import moment from "moment";
+import VentaService from "../../services/VentaService";
 
 export default class TurnoCierre extends React.Component {
 
@@ -61,15 +61,17 @@ export default class TurnoCierre extends React.Component {
             verMontosCaja: false,
             comprobantesEmitidos:true,
             IdSucursal: 0,
-            fechaBusqueda: moment(new Date()).format('YYYY-MM-DD'),
+            fechaActual: moment(new Date()).format('YYYY-MM-DD'),
+            fechaDB:"",
         }
         this.handleChange = this.handleChange.bind(this);
         this.CerrarTurno = this.CerrarTurno.bind(this);
         this.getListFpay = this.getListFpay.bind(this);
         this.verificarMontosCaja = this.verificarMontosCaja.bind(this);
         this.traerFechaBase = this.traerFechaBase.bind(this);
-        this.filterVentasCe = this.filterVentasCe.bind(this);
         this.DatosUser = this.DatosUser.bind(this);
+        this.getVentas = this.getVentas.bind(this);
+        this.ventaService = new VentaService();
         this.fpayService = new FpayService()
     }
 
@@ -110,8 +112,10 @@ export default class TurnoCierre extends React.Component {
         try {
             const response = await fetch(`/api/ventas/traerFecha/Base`);
             const fechaBusqueda = await response.json();
+            console.log("fecha se actualizo con db")
+            console.log({fechaBusqueda, fecha : this.state.fechaBusqueda})
             this.setState({
-                fechaBusqueda: fechaBusqueda.respuesta[0].fechaBusqueda
+                fechaDB: fechaBusqueda.respuesta[0].fechaBusqueda
             })
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -119,32 +123,26 @@ export default class TurnoCierre extends React.Component {
     }
 
     async getVentas(){
-
         const params = {
             page: 1,
             pageSize: 10,
             sorted: [],
             filtered: []
         }
-        let ventas = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.filterVentasCe(params,
-            {idSucursal: this.state.IdSucursal || "0", fecha: this.state.fechaBusqueda})
-        console.log({ventas})
-        //const estadoCe = ventas.forEach(venta => venta.EstadoCE != null && venta.EstadoCE != "")
-        //this.setState({comprobantesEmitidos:estadoCe})
+        let data = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.ventaService.filterVentasCe(params,
+            {idSucursal: this.state.IdSucursal || "0", fecha: this.state.fechaDB})
+        console.log({data, fecha: this.state.fechaDB})
+        let estadoCe = true;
+        data.ventas.forEach(venta => {
+            if(venta.EstadoCE != null && venta.EstadoCE != ""){
+                estadoCe = false;
+            }
+        })
+        console.log({estadoCe})
+        this.setState({comprobantesEmitidos:estadoCe})
     }
 
-    async filterVentasCe(bodyParams, queryParams = {}) {
-        const config = {
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
-            },
-            url: `/api/ventas/filter-fe?${convertObjToQueryParams(queryParams)}`,
-            body: JSON.stringify(bodyParams),
-            method: "POST"
-        }
-        return await cfetch(config);
-    }
+
 
     async DatosUser() {
         try {
