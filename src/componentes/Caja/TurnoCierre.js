@@ -115,6 +115,7 @@ export default class TurnoCierre extends React.Component {
         this.setState({isLoading: true})
         await handleSavePDF({
             ...this.state,
+            idTurno: this.props.idTurno,
             movCajas: this.props.movsCaja,
             MontoInicial: this.props.montoInicial,
             extImg: this.props.extImg
