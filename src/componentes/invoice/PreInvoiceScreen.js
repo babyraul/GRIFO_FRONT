@@ -36,6 +36,7 @@ export default class PreInvoiceScreen extends React.Component {
             permisosDescuento: false,
             codigoValido: false,
             showModalValidacion: false,
+            fechaDB:"",
         }
         this.initialRoute = props.history.location
         this.getAperturarCaja = this.getAperturarCaja.bind(this)
@@ -53,12 +54,14 @@ export default class PreInvoiceScreen extends React.Component {
         this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
+        this.traerFechaBase = this.traerFechaBase.bind(this);
     }
 
     async componentDidMount() {
         const location = await safe(() => this.props.history.location.pathname, "")
         const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")
         let id = this.props.match.params.id
+        await this.traerFechaBase();
 
         this.setState({
             preventaId: id,
@@ -82,6 +85,17 @@ export default class PreInvoiceScreen extends React.Component {
             this.setState({Ruc: Ruc.respuesta[0].Ruc});
         } catch (error) {
             this.setState({error});
+        }
+    }
+    traerFechaBase = async () => {
+        try {
+            const response = await fetch(`/api/ventas/traerFecha/Base`);
+            const fechaBusqueda = await response.json();
+            this.setState({
+                fechaDB: fechaBusqueda.respuesta[0].fechaBusqueda
+            })
+        } catch (error) {
+            this.setState({loading: false, error: error});
         }
     }
 
@@ -142,8 +156,9 @@ export default class PreInvoiceScreen extends React.Component {
             return
         }
         const turno = turnoInfo.Turno[0][0]
-        const fechaInicio = moment(turno.FechaInicio).add(-5, 'hours').format("YYYY-MM-DD")
-        const now = moment().format("YYYY-MM-DD")
+        const fechaInicio = moment(turno.FechaInicio).format("YYYY-MM-DD")
+        const now = this.state.fechaDB
+        console.log({fechaInicio,now})
         this.setState({modalApertura: fechaInicio == now ? false : true})
         this.setState({puedeVender: fechaInicio == now ? true : false})
     }

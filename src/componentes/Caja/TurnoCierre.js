@@ -602,7 +602,7 @@ export default class TurnoCierre extends React.Component {
                             </div>
                             <div className="col-3"/>
                             <div align="center" className="mb-4">
-                                <BotonCerrarCajaLetras type="submit" disabled={this.state.cierreBoton}/>
+                                <BotonCerrarCajaLetras type="submit" disabled={this.state.comprobantesEmitidos}/>
                             </div>
                         </div>
                     </div>
