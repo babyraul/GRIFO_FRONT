@@ -112,8 +112,6 @@ export default class TurnoCierre extends React.Component {
         try {
             const response = await fetch(`/api/ventas/traerFecha/Base`);
             const fechaBusqueda = await response.json();
-            console.log("fecha se actualizo con db")
-            console.log({fechaBusqueda, fecha : this.state.fechaBusqueda})
             this.setState({
                 fechaDB: fechaBusqueda.respuesta[0].fechaBusqueda
             })
@@ -131,14 +129,12 @@ export default class TurnoCierre extends React.Component {
         }
         let data = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.ventaService.filterVentasCe(params,
             {idSucursal: this.state.IdSucursal || "0", fecha: this.state.fechaDB})
-        console.log({data, fecha: this.state.fechaDB})
         let estadoCe = true;
         data.ventas.forEach(venta => {
-            if(venta.EstadoCE != null && venta.EstadoCE != ""){
+            if(venta.EstadoCE == null && venta.EstadoCE == ""){
                 estadoCe = false;
             }
         })
-        console.log({estadoCe})
         this.setState({comprobantesEmitidos:estadoCe})
     }
 
