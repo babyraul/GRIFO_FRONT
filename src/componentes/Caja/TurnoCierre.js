@@ -59,7 +59,7 @@ export default class TurnoCierre extends React.Component {
             totales: {},
             isLoading: false,
             verMontosCaja: false,
-            comprobantesEmitidos:true,
+            comprobantesEmitidos:false,
             IdSucursal: 0,
             fechaActual: moment(new Date()).format('YYYY-MM-DD'),
             fechaDB:"",
@@ -129,10 +129,10 @@ export default class TurnoCierre extends React.Component {
         }
         let data = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.ventaService.filterVentasCe(params,
             {idSucursal: this.state.IdSucursal || "0", fecha: this.state.fechaDB})
-        let estadoCe = true;
+        let estadoCe = false;
         data.ventas.forEach(venta => {
             if(venta.EstadoCE == null && venta.EstadoCE == ""){
-                estadoCe = false;
+                estadoCe = true;
             }
         })
         this.setState({comprobantesEmitidos:estadoCe})
