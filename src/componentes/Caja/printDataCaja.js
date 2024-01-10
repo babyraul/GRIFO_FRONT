@@ -4,6 +4,36 @@ import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
 import moment from "moment";
 
+
+async function getTotalByComprobante(idTpoPago, idTurno) {
+    const ESTADO_VENTA_TODOS = "Aceptado,Pendiente,PROCESADA,Rechazado";
+    const ESTADO_VALE_TODOS = "PENDIENTE,ANULADO,PROCESADO";
+    const ESTADO_VENTA_ANULADOS = "Anulado,PROCESADA";
+    const ESTADO_VALE_ANULADOS = "ANULADO";
+
+
+    const fetchTotal = async (idTipoPago, idTurnoCaja, estadoVenta, estadoVale) => {
+        let queryParams =
+            `idsTipoPago=${idTipoPago}&
+            idTurnoCaja=${idTurnoCaja}&
+            estadoVenta=${estadoVenta}&
+            estadoVale=${estadoVale}            
+            `.replace(/\s/g, "");
+        let response = await fetch(`/api/turnos/total-ventas?${queryParams}`);
+        let resJson = await response.json();
+        return Number(resJson.total);
+    }
+
+    const totalTodos = await fetchTotal(idTpoPago, idTurno, ESTADO_VENTA_TODOS, ESTADO_VALE_TODOS);
+    const totalAnulado = await fetchTotal(idTpoPago, idTurno, ESTADO_VENTA_ANULADOS, ESTADO_VALE_ANULADOS);
+
+    return {
+        todo: totalTodos,
+        anulado: totalAnulado,
+        total: (decimalAdjust('floor', totalTodos - totalAnulado, -2))
+    }
+}
+
 export const ticketProductoPDF = async (product) => {
     const response = await fetch(`/api/puntosVenta/pdf/custom`);
     const pdf = await response.json();
@@ -195,7 +225,7 @@ export const handleSavePDF = async (data) => {
         unit: "mm",
         format: ptPageSize
     });
-    console.log({data})
+
     let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
 
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
@@ -302,14 +332,21 @@ export const handleSavePDF = async (data) => {
         MontosSection.width
     );
 
-    const montoFinalYape = +data.MontoFinalYape;
-    const montoFinalPlin = +data.MontoFinalPlin;
-    const montoFinalTunki = +data.MontoFinalTunki;
-    const montoFinalRappi = +data.MontoFinalRappi;
+    const montoFinalSistemaTunki = (await getTotalByComprobante(8, data.idTurno)).total;
+    const montoFinalFisicoTunki = +data.MontoFinalTunki;
+
+    const montoFinalSistemaPlin = (await getTotalByComprobante(9, data.idTurno)).total;
+    const montoFinalFisicoPlin = +data.MontoFinalPlin;
+
+    const montoFinalSistemaYape = (await getTotalByComprobante(10, data.idTurno)).total;
+    const montoFinalFisicoYape = +data.MontoFinalYape;
+
+    const montoFinalSistemaRappi = (await getTotalByComprobante(11, data.idTurno)).total;
+    const montoFinalFisicoRappi = +data.MontoFinalRappi;
 
     let TOTAL = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalYape + montoFinalPlin + montoFinalTunki + montoFinalRappi;
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
 
 
     TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
@@ -330,17 +367,17 @@ export const handleSavePDF = async (data) => {
     TipoMontoTextoSection.write(`${data.MontoFinalFpay !== 0 ? "Fpay                   " : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalFpay !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalFpay) : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalYape !== 0 ? "Yape                  "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalYape !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalYape) : ''}`);
+    TipoMontoTextoSection.write(`${montoFinalSistemaYape !== 0 ? "Yape                  "  : ''}`);
+    TipoMontoNumberSection.write(`${montoFinalSistemaYape !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaYape) : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalPlin !== 0 ? "Plin                  "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalPlin !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalPlin) : ''}`);
+    TipoMontoTextoSection.write(`${montoFinalSistemaPlin !== 0 ? "Plin                  "  : ''}`);
+    TipoMontoNumberSection.write(`${montoFinalSistemaPlin !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaPlin) : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalTunki !== 0 ? "Tunki                  "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTunki !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalTunki) : ''}`);
+    TipoMontoTextoSection.write(`${montoFinalSistemaTunki !== 0 ? "Tunki                  "  : ''}`);
+    TipoMontoNumberSection.write(`${montoFinalSistemaTunki !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaTunki) : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalRappi !== 0 ? "Rappi                  "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalRappi !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalRappi) : ''}`);
+    TipoMontoTextoSection.write(`${montoFinalSistemaRappi !== 0 ? "Rappi                  "  : ''}`);
+    TipoMontoNumberSection.write(`${montoFinalSistemaRappi !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaRappi) : ''}`);
 
     TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
@@ -385,7 +422,7 @@ export const handleSavePDF = async (data) => {
 
     let ventasContado = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + montoFinalYape + montoFinalPlin + montoFinalTunki + montoFinalRappi;
+        data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
 
     // tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
     // tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
@@ -472,11 +509,11 @@ export const handleSavePDF = async (data) => {
 
     let MontoTotalFisico = Number(data.MontoFinalEfectivoFisico) + Number(data.MontoFinalTarjetaMasterCardFisico) +
         Number(data.MontoFinalTarjetaVisaFisico) + Number(data.MontoFinalTarjetaAmericanFisico) + Number(data.MontoFinalCreditoSistema) +
-        Number(data.MontoFinalOtraTarjetaFisico);
+        Number(data.MontoFinalOtraTarjetaFisico) + Number(data.MontoFinalFpay) + Number(montoFinalFisicoYape) + Number(montoFinalFisicoPlin) + Number(montoFinalFisicoTunki) + Number(montoFinalFisicoRappi);
 
     let MontoTotalSistema = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
 
     const DiferenciaTitleStyle = new Style(10, "bold", 1, 'center');
     const DiferenciaTitleSection = new Section(
@@ -510,10 +547,10 @@ export const handleSavePDF = async (data) => {
         DiferenciaNumberStyle,
         DiferenciaTitleSection.width
     );
-    const diferenciaSistema = MontoTotalSistema - MontoTotalFisico
+    const diferenciaSistema = _total - MontoTotalFisico
 
     DiferenciaTextoSection.write(`${MontoTotalSistema !== 0 ? "M. TOTAL SISTEMA " : ''}`);
-    DiferenciaNumberSection.write(`${MontoTotalSistema !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") + '. ' + (MontoTotalSistema).toFixed(2).padStart(1, " ") : ''}`);
+    DiferenciaNumberSection.write(`${MontoTotalSistema !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") + '. ' + (_total).toFixed(2).padStart(1, " ") : ''}`);
 
     // DiferenciaTextoSection.write(`${MontoTotalFisico !== 0 ? "M. TOTAL FISICO     " + infoPdf[0][0][0].Simbolo : ''}`);
     // DiferenciaNumberSection.write(`${MontoTotalFisico !== 0 ? (MontoTotalFisico) : ''}`);
