@@ -16,7 +16,7 @@ import {
     EFECTIVO,
     ESTADO_CE,
     ESTADO_VALE,
-    ESTADO_VENTA, FPAY,
+    ESTADO_VENTA,
     MASTER,
     OTROS,
     PAGO_CREDITO, PLIN, RAPPI, TUNKI,
@@ -28,6 +28,8 @@ import Notify from "../Notify";
 import {handleSavePDF} from "./printDataCaja";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
 import FpayService from "../../services/FpayService";
+import moment from "moment";
+import VentaService from "../../services/VentaService";
 
 export default class TurnoCierre extends React.Component {
 
@@ -57,11 +59,19 @@ export default class TurnoCierre extends React.Component {
             totales: {},
             isLoading: false,
             verMontosCaja: false,
+            comprobantesEmitidos:false,
+            IdSucursal: 0,
+            fechaActual: moment(new Date()).format('YYYY-MM-DD'),
+            fechaDB:"",
         }
         this.handleChange = this.handleChange.bind(this);
         this.CerrarTurno = this.CerrarTurno.bind(this);
         this.getListFpay = this.getListFpay.bind(this);
         this.verificarMontosCaja = this.verificarMontosCaja.bind(this);
+        this.traerFechaBase = this.traerFechaBase.bind(this);
+        this.DatosUser = this.DatosUser.bind(this);
+        this.getVentas = this.getVentas.bind(this);
+        this.ventaService = new VentaService();
         this.fpayService = new FpayService()
     }
 
@@ -82,6 +92,9 @@ export default class TurnoCierre extends React.Component {
         await this.fpayService.getUserFpay()
         await this.calcularTotales();
         await this.verificarMontosCaja();
+        await this.DatosUser();
+        await this.traerFechaBase();
+        await this.getVentas();
         this.setState({isLoading: false})
     }
 
@@ -92,6 +105,57 @@ export default class TurnoCierre extends React.Component {
             this.setState({verMontosCaja: true})
         } catch (e) {
             this.setState({verMontosCaja: false})
+        }
+    }
+
+    traerFechaBase = async () => {
+        try {
+            const response = await fetch(`/api/ventas/traerFecha/Base`);
+            const fechaBusqueda = await response.json();
+            this.setState({
+                fechaDB: fechaBusqueda.respuesta[0].fechaBusqueda
+            })
+        } catch (error) {
+            this.setState({loading: false, error: error});
+        }
+    }
+
+    async getVentas(){
+        const params = {
+            page: 1,
+            pageSize: 10,
+            sorted: [],
+            filtered: []
+        }
+        let data = String(this.state.IdSucursal) === "0" ? {ventas: []} : await this.ventaService.filterVentasCe(params,
+            {idSucursal: this.state.IdSucursal || "0", fecha: this.state.fechaDB})
+        let estadoCe = false;
+        data.ventas.forEach(venta => {
+            if(venta.EstadoCE == null && venta.EstadoCE == ""){
+                estadoCe = true;
+            }
+        })
+        this.setState({comprobantesEmitidos:estadoCe})
+    }
+
+
+
+    async DatosUser() {
+        try {
+
+            const response = await fetch(`/api/configFactElectronica/User`);
+            const data = await response.json();
+
+            this.setState({
+                IdSucursal: data.objuser.IdSucursal,
+                extImg: data.extImg,
+                isActiveTurn: data.isActiveTurn
+            })
+
+            await this.ValidarRol()
+            await this.onFilterVentas(this.state.table)
+
+        } catch (error) {
         }
     }
 
@@ -538,7 +602,7 @@ export default class TurnoCierre extends React.Component {
                             </div>
                             <div className="col-3"/>
                             <div align="center" className="mb-4">
-                                <BotonCerrarCajaLetras type="submit"/>
+                                <BotonCerrarCajaLetras type="submit" disabled={this.state.comprobantesEmitidos}/>
                             </div>
                         </div>
                     </div>
