@@ -515,7 +515,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={FpayLogo} alt="fpay"/> Fpay</td>
-                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalFpay : ""}</td>
+                                    <td align="center">{"S/." + totales.mtoTotalFpay}</td>
 
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -526,7 +526,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={YapeLogo} alt="yape"/> Yape</td>
-                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalYape : ""}</td>
+                                    <td align="center">{"S/." + totales.mtoTotalYape}</td>
 
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -537,7 +537,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={TunkiLogo} alt="tunki"/> Tunki</td>
-                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalTunki : ""}</td>
+                                    <td align="center">{"S/." + totales.mtoTotalTunki}</td>
 
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -548,7 +548,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={RappiLogo} alt="rappi"/> Rappi</td>
-                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalRappi : ""}</td>
+                                    <td align="center">{"S/." + totales.mtoTotalRappi}</td>
 
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
@@ -559,7 +559,7 @@ export default class TurnoCierre extends React.Component {
                                 </tr>
                                 <tr>
                                     <td><img width={"110px"} height={"75px"} src={PlinLogo} alt="plin"/> Plin</td>
-                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalPlin : ""}</td>
+                                    <td align="center">{"S/." + totales.mtoTotalPlin}</td>
 
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
