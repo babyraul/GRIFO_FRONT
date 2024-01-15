@@ -50,7 +50,8 @@ export default class ProcessVale extends React.Component {
             Documento: '',
             showModalDesc: false,
             aliasPlaceholder: 'Alias (Opcional)',
-            alias: ''
+            alias: '',
+            isPedido: false,
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -75,6 +76,12 @@ export default class ProcessVale extends React.Component {
         this.fetchVales();
         this.fetchTipoPagos();
         this.fetchConfigAlias();
+
+        const isPedido = window.location.href.includes('isPedido');
+        
+        if (isPedido) {
+            this.setState({ isPedido: true });
+        }
     }
 
     async fetchConfigAlias() {
@@ -569,11 +576,13 @@ export default class ProcessVale extends React.Component {
                                             {d.Cantidad}
                                         </td>
                                         <td>
-                                            <input disabled={isLoading}
+                                            {this.state.isPedido ? d.PrecioVenta :
+                                                <input disabled={isLoading}
                                                    onClick={e => e.target.select()}
                                                    onBlur={e => this.onBlurInputPrecio(e, d)}
                                                    onChange={e => this.InputPrecioVentaChange(e, d)} type="number"
                                                    value={extractTwoDecimalsForNumber(d.PrecioVenta)}/>
+                                            }
                                         </td>
                                         <td>
                                             {d.Simbolo}

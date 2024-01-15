@@ -6,7 +6,7 @@ import {
   TIPO_STOCK,
 } from "../../../Global";
 import { setPreciosYDescuento } from "../../../helpers/calcularVenta";
-import { debounce, isNumber } from "lodash";
+import { debounce, isNumber, set } from "lodash";
 import { BotonCancelarLetras } from "../../Plantillas/Botones";
 import {
   FindPrecioEspecial,
@@ -16,6 +16,8 @@ import {
   GetPrecioCosto,
   getPrecioPorMayor,
 } from "../../Preventas/PreciosPreventa";
+import PreventaModalDescuentos from "../../Preventas/PreventaModalDescuentos";
+import Modal from "../../Modal";
 
 const ListaProductosStock = (props) => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -151,7 +153,15 @@ const ListaProductosStock = (props) => {
 export default function (props) {
   const [items, setItems] = useState([]);
   const [totales, setTotales] = useState({});
+  const [showModalDescuento, setShowModalDescuento] = useState(false);
+  const [currentItem, setCurrentItem] = useState(undefined);
+  const [affectsIgv, setAffectsIgv] = useState([]);
+  const [canApplyDiscount, setCanApplyDiscount] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
+
+  useEffect(() => {
+    checkPermissionsApplyDiscount();
+  }, [])
 
   useEffect(() => {
     const _calculated = calcularTotales(items);
@@ -209,11 +219,18 @@ export default function (props) {
         initialAfectGrat: product.IdAfectacionIgv,
         oldCants: [1],
         NombreProducto: product.descripcion,
+        Descuento: 0
       });
     }
 
     setItems([...currentItems]);
   };
+
+  const fetchAffects = async (idAfect) => {
+    const req = await fetch(`/api/preVentas/free-afects?idGrupoIgv=${idAfect}`);
+    const data = await req.json();
+    setAffectsIgv(data);
+  }
 
   const onUpdateQuantity = (index, value) => {
     const currentItems = [...items];
@@ -222,6 +239,63 @@ export default function (props) {
     currentItems[index].Total = calcTotal(currentItems[index]) - currentItems[index].Descuento
     setItems([...currentItems]);
   }
+
+  const checkPermissionsApplyDiscount = async () => {
+      try {
+          const responseVal = await fetch('/api/usuarios/descuentoItem/validar');
+          const data = await responseVal.json();
+          setCanApplyDiscount(true)
+      } catch (e) {
+          setCanApplyDiscount(false)
+      }
+  }
+
+  const onShowModalDescuento = (item) => {
+    setShowModalDescuento(true);
+    setCurrentItem(item);
+    fetchAffects(item.IdGrupoClasificacionIgv);
+  }
+
+  const onChangeDiscount = (e, item) => {
+    const currentItems = [...items];
+
+    const i = currentItems.indexOfObject(item, 'IdPresentacion')
+    const val = e.target.value;
+    
+    if (Number(items[i].Gratuito) === 0) {
+        items[i].Descuento = val
+        items[i].Total = calcTotal(items[i]) - items[i].Descuento
+        setItems([...currentItems]);
+        setCurrentItem(items[i]);
+    }
+  }
+
+  const onChangeAfectFree = (e, item) => {
+    const currentItems = [...items];
+
+    let i = items.indexOfObject(item, 'IdPresentacion');
+    const val = e.target.value
+
+    const checked = String(val) !== "-1";
+    items[i].checked = checked
+    items[i].Gratuito = checked ? 1 : 0
+
+    if (checked) {
+        items[i].Descuento = 0
+        items[i].IdAfectacionIgv = val
+    } else
+        items[i].IdAfectacionIgv = items[i].initialAfectGrat
+
+    setItems([...currentItems]);
+    setCurrentItem(items[i]);
+  }
+
+  const onRemoveItem = (index) => {
+    const currentItems = [...items];
+
+    currentItems.splice(index, 1);
+    setItems([...currentItems]);
+  };
 
   return (
     <>
@@ -249,6 +323,7 @@ export default function (props) {
                     PRECIO
                   </th>
                   <th style={{ color: "white", background: "#01A59C", width: '40%' }}>TOTAL</th>
+                  <th style={{ background: "#01A59C", width: '10%' }}></th>
                 </tr>
               </thead>
               <tbody id="IdDetProductoCarrito">
@@ -262,6 +337,9 @@ export default function (props) {
                       >
                         <td colSpan={3} style={{ fontSize: "14px" }}>
                           {`${item.descripcion} ${item.unidadMedida}`}
+                        </td>
+                        <td>
+                          <button type="button" className="btn btn-danger" onClick={() => onRemoveItem(index)}>X</button>
                         </td>
                       </tr>
                       <tr
@@ -277,6 +355,9 @@ export default function (props) {
                         </td>
                         <td style={{ fontSize: "14px", width: '30%' }}>
                           <span className="mt-2">{decimalAdjust("round", item.Total, -2)}</span>
+                        </td>
+                        <td>
+                          <button type="button" className="btn text-white" style={{background: "#01A59C"}} onClick={() => onShowModalDescuento(item)}><i className="fas fa-arrow-down"></i></button>
                         </td>
                       </tr>
                     </>
@@ -322,6 +403,18 @@ export default function (props) {
           onClick={() => props.onCancel()}
           className="mb-2 mt-2 btn-block"
       />
+
+      <Modal title="Realizar descuento" isOpen={showModalDescuento}
+              onClose={() => setShowModalDescuento(false)}> 
+          <PreventaModalDescuentos
+            ItemDescuento={currentItem}
+            DescuentoChange={onChangeDiscount}
+            onBlurDescuento={() => {
+            }}
+            afectsIgv={affectsIgv}
+            onChangeCheckBoxGratuito={onChangeAfectFree}
+          />
+      </Modal>
     </>
   );
 }

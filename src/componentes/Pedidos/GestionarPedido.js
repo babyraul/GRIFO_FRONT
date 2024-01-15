@@ -216,9 +216,8 @@ export default function (props) {
     }
 
     const onTryProcess = () => {
-        window.location.href = `/vales/procesar/${pedido.IdVenta}?cliente=${preventa.NroTipoDocumento}`;
+        window.location.href = `/vales/procesar/${pedido.IdVenta}?cliente=${preventa.NroTipoDocumento}&isPedido=`;
     }
-
 
     if (!preventa || !pedido || !totales) {
         return null;
