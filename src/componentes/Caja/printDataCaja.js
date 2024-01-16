@@ -344,9 +344,21 @@ export const handleSavePDF = async (data) => {
     const montoFinalSistemaRappi = (await getTotalByComprobante(11, data.idTurno)).total;
     const montoFinalFisicoRappi = +data.MontoFinalRappi;
 
+    let montoSistemaPedidos = 0;
+
+    if (data.mtoTotalPedidos) {
+        montoSistemaPedidos = +data.mtoTotalPedidos;
+    }
+
+    let montoFisicoPedidos = 0;
+
+    if (data.mtoFisicoPedidos) {
+        montoFisicoPedidos = +data.mtoFisicoPedidos;
+    }
+
     let TOTAL = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoSistemaPedidos + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
 
 
     TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
@@ -381,6 +393,9 @@ export const handleSavePDF = async (data) => {
 
     TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
     TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+
+    TipoMontoTextoSection.write(`${montoSistemaPedidos !== 0 ? "Pedidos                  "  : ''}`);
+    TipoMontoNumberSection.write(`${montoSistemaPedidos !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoSistemaPedidos) : ''}`);
 
 
     TipoMontoTextoSection.write(` `);
@@ -422,7 +437,7 @@ export const handleSavePDF = async (data) => {
 
     let ventasContado = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
+        data.MontoFinalOtraTarjetaSistema + montoSistemaPedidos + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
 
     // tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
     // tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
@@ -509,11 +524,11 @@ export const handleSavePDF = async (data) => {
 
     let MontoTotalFisico = Number(data.MontoFinalEfectivoFisico) + Number(data.MontoFinalTarjetaMasterCardFisico) +
         Number(data.MontoFinalTarjetaVisaFisico) + Number(data.MontoFinalTarjetaAmericanFisico) + Number(data.MontoFinalCreditoSistema) +
-        Number(data.MontoFinalOtraTarjetaFisico) + Number(data.MontoFinalFpay) + Number(montoFinalFisicoYape) + Number(montoFinalFisicoPlin) + Number(montoFinalFisicoTunki) + Number(montoFinalFisicoRappi);
+        Number(data.MontoFinalOtraTarjetaFisico) + Number(data.MontoFinalFpay) + Number(montoFisicoPedidos) + Number(montoFinalFisicoYape) + Number(montoFinalFisicoPlin) + Number(montoFinalFisicoTunki) + Number(montoFinalFisicoRappi);
 
     let MontoTotalSistema = data.MontoFinalEfectivoSistema + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
+        data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoSistemaPedidos + montoFinalSistemaYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
 
     const DiferenciaTitleStyle = new Style(10, "bold", 1, 'center');
     const DiferenciaTitleSection = new Section(
