@@ -150,7 +150,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         clienteSection.write(`GUIA DE REMISIÓN REMITENTE: ${Venta.GuiaRemision.SerieGR}-${Venta.GuiaRemision.NumeroComprobanteGR}`);
     }
 
-    if (Venta.OrdenCompra !== '') {
+    if (!!Venta.OrdenCompra && Venta.OrdenCompra !== '') {
         clienteSection.write(`ORDEN DE COMPRA: ${Venta.OrdenCompra}`);
     }
 
@@ -340,7 +340,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
         LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
     } else if (!!pedidoInfo) {
-        console.log(pedidoInfo)
         LetrasSection.write(`MONTO PAGADO: S/ ${pedidoInfo.montoPagado || 0}`)
         LetrasSection.write(`RESTANTE: S/ ${pedidoInfo.restante}`)
     }
@@ -362,6 +361,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     const tmpObs = Venta.Observacion;
     // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
     (Venta.Alias || Venta.Observacion) && AliasSection.write(`${Venta.Alias ? 'ALIAS/PLACA: ' + Venta.Alias.toUpperCase() : ''} \n${Venta.Observacion && Venta.Observacion.length ? 'OBS: ' + tmpObs.toUpperCase() : ''}`);
+
+    if (!!pedidoInfo) {
+        AliasSection.write(`FECHA DE ENTREGA: ${pedidoInfo.fechaEntrega}`)
+    }
 
     if (Venta.IdTipoDocumentoSunat !== VALE) {
         let QR = await QRCode.toDataURL(

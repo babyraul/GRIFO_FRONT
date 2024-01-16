@@ -199,7 +199,8 @@ export default function (props) {
         printTicket(detallesVale, vale, 'png', {
             montoPagado: totalPagado,
             total: totales.total,
-            restante: montoRestante
+            restante: montoRestante,
+            fechaEntrega: moment(preventa.FechaEntrega).format("DD-MM-YYYY"),
         });
     };
 
