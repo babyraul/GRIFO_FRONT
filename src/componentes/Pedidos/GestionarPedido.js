@@ -66,6 +66,12 @@ export default function (props) {
         }
     }, [pagos, totales])
 
+    const onChange = () => {
+        if (props.onChange && typeof props.onChange === "function") {
+            props.onChange();
+        }
+    }
+
     const getPedidoById = async () => {
         try {
             const req = await fetch(`/api/pedidos/${props.pedidoId}`);
@@ -136,7 +142,7 @@ export default function (props) {
     const onWantAddPago = () => {
         setIsAddingPago(false);
         setIsAddingPago(true);
-        setCurrentPago({...defaultPago})
+        setCurrentPago({...defaultPago, monto: +montoRestante })
     }
 
     const guardarPago = async () => {
@@ -213,6 +219,8 @@ export default function (props) {
         }
 
         setPedido({...pedido, Estado: "COMPLETADO"});
+        onChange();
+        
         notificarMsg("Se completó el pedido de manera exitosa");
     }
 
@@ -319,7 +327,7 @@ export default function (props) {
                             {isAddingPago && <>
                                 <tr>
                                     <td>
-                                        <input type="number" className="form-control" value={Number(currentPago.monto).toString()} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
+                                        <input type="number" className="form-control" defaultValue={currentPago.monto}  value={Number(currentPago.monto).toString()} onChange={e => setCurrentPago({...currentPago, monto: e.target.value})}/>
                                     </td>
                                     <td>
                                         <input type="date" className="form-control" value={moment(currentPago.date).format("YYYY-MM-DD")} onChange={e => setCurrentPago({...currentPago, date: e.target.value})}/>

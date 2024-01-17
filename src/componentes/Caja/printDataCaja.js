@@ -37,7 +37,7 @@ async function getTotalByComprobante(idTpoPago, idTurno) {
 export const ticketProductoPDF = async (product) => {
     const response = await fetch(`/api/puntosVenta/pdf/custom`);
     const pdf = await response.json();
-    //console.log({product})
+    
     const {
         HojaAltura,
         HojaAncho,
@@ -492,7 +492,12 @@ export const handleSavePDF = async (data) => {
         EfectivoEnCajaSection.width
     );
 
-    const totalSalidas = data.totales.salidas;
+    let comprobantesAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
+    let sumComprobantesAnulados = 0;
+
+    comprobantesAnulados.forEach((m) => sumComprobantesAnulados += m.Monto)
+
+    const totalSalidas = Number(data.totales.salidas) - sumComprobantesAnulados;
     const totalEntradas = data.totales.entradas;
 
     DatosTextoSection.write(`${data.MontoInicial !== 0 ? "Monto de apertura            " : ''}`);
@@ -626,13 +631,13 @@ export const handleSavePDF = async (data) => {
     if (infoPdf[0][1].length !== 0) {
         infoPdf[0][1].map((obj) => {
             CorrelativosSection.write(`${obj.Descripcion}`);
-            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`);
+            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo} (${+obj.Primero - +obj.Ultimo + 1})`);
         })
     }
     if (infoPdf[0][2].length !== 0) {
         infoPdf[0][2].map((obj) => {
             CorrelativosSection.write(`${obj.Descripcion}`);
-            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`);
+            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo} (${+obj.Primero - +obj.Ultimo + 1})`);
         })
     }
 

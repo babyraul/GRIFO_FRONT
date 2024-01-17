@@ -299,7 +299,7 @@ export default function () {
               pageSizeOptions={[5, 10, 20, 25, 50, 100]}
             />
           </div>
-          { !!currentPedidoId && <GestionarPedido pedidoId={currentPedidoId} onClose={() => setCurrentPedidoId(undefined)}/>}
+          { !!currentPedidoId && <GestionarPedido onChange={getPedidos} pedidoId={currentPedidoId} onClose={() => setCurrentPedidoId(undefined)}/>}
         </div>
       </div>
 
