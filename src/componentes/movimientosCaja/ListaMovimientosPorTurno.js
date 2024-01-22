@@ -19,7 +19,7 @@ class ListMovimientos extends React.Component {
         let verTipoMov = this.props.verTipoMov === undefined || this.props.verTipoMov === null ? true : Boolean(this.props.verTipoMov);
         return (
             <React.Fragment>
-                <div id="tableProdPreventa" className="lista_productos" style={{minHeight: "auto"}}>
+                <div id="tableProdPreventa" className="lista_productos" style={{minHeight: "auto", width: "100%"}}>
                     <div className="lista_productos__item">
                         <table className="table table-hover">
                             <thead>

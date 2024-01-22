@@ -100,7 +100,7 @@ export default class MovimientosCaja extends React.Component {
 
     getBotonTipoComprobante(tipoMovimiento, NombreDocSunat) {
         return (
-            <div className="mt-2 caja-fondo-blanco-m-2">
+            <>
                 <label htmlFor="TipoMovimiento">Tipo de Movimiento</label>
                 <select
                     id="TipoMovimiento"
@@ -112,7 +112,7 @@ export default class MovimientosCaja extends React.Component {
                     <option value="Entrada" selected={this.state.TipoMovimiento === 'Entrada'} className="select-search-box__options">Entrada</option>
                     <option value="Salida" selected={this.state.TipoMovimiento === 'Salida'} className="select-search-box__options">Salida</option>
                 </select>
-            </div>
+            </>
         );
     }
 
@@ -139,44 +139,54 @@ export default class MovimientosCaja extends React.Component {
                                     title="Cerrar Caja"/>
                             <div>
                                 {!this.state.mostrarTipoMovimiento && (
-                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Seleccione el Tipo de Movimiento</button>
+                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Seleccione el tipo de movimineto</button>
                                 )}
                                 {this.state.mostrarTipoMovimiento && (
                                     <div className="preventa__tipo--comprobante">
-                                        {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                                        <div className="mt-2 caja-fondo-blanco-m-2">
+                                            {this.getBotonTipoComprobante("Entrada", "Entrada")}
+                                            
+                                            <hr />
+
+                                            <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center w-100">
+                                                <div className="almacenDiv w-100">
+                                                        <b className="">Monto:</b>
+                                                        <div className="input__Almacen">
+                                                            <input className="input__linea pl-2" name="Monto"
+                                                                onChange={this.handleChange}
+                                                                onFocus={(e) => e.target.select()}
+                                                                type="number" step="any" min="0.01"
+                                                                value={this.state.Monto}>
+                                                            </input>
+                                                        </div>
+                                                        <div className="input__Almacen mt-2">
+                                                            <b className="">Observación:</b>
+                                                            <div className="input__Almacen">
+                                                                <input className="input__linea pl-2" onChange={this.handleChange}
+                                                                    name="Observacion"
+                                                                    value={this.state.Observacion} />
+                                                            </div>
+                                                            <div align="right" className="pt-3">
+                                                                <BotonRegistrar className="mt-2 mb-2"  disabled={this.state.buttonAddMov} />
+                                                            </div>
+                                                        </div>
+                                                </div>
+                                            </form>
+                                        </div>
                                     </div>
                                 )}
 
                             </div>
+
+                            {this.state.mostrarTipoMovimiento && (
                             <div className="preventa__tipo--comprobante">
-                                <form onSubmit={this.onSubmitHandler} className="d-flex justify-content-center w-100">
-                                    <div className="almacenDiv w-100">
-                                        <div className="caja-fondo-blanco-m-2">
-                                            <b className="">Monto:</b>
-                                            <div className="input__Almacen">
-                                                <input className="input__linea pl-2" name="Monto"
-                                                    onChange={this.handleChange}
-                                                    onFocus={(e) => e.target.select()}
-                                                    type="number" step="any" min="0.01"
-                                                    value={this.state.Monto}>
-                                                </input>
-                                            </div>
-                                            <div className="input__Almacen mt-2">
-                                                <b className="">Observación:</b>
-                                                <div className="input__Almacen">
-                                                    <input className="input__linea pl-2" onChange={this.handleChange}
-                                                        name="Observacion"
-                                                        value={this.state.Observacion} />
-                                                </div>
-                                                <div align="right" className="pt-3">
-                                                    <BotonRegistrar className="mt-2 mb-2"  disabled={this.state.buttonAddMov} />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs} idTurno={this.props.idTurno}/>}
-                                    </div>
-                                </form>
+                                
                             </div>
+                            )}
+
+                            <div className="d-flex justify-content-center w-100">
+                                    {this.state.isLoading ? 'Cargando' : <ListMovimientos movs={this.state.movs} idTurno={this.props.idTurno}/>}
+                                </div>
                         </div>
                     </div>
                 </div>
