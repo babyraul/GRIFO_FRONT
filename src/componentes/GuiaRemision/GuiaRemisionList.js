@@ -757,7 +757,7 @@ class Empresas extends React.Component {
 
     async sendGuiaSunat(guia) {
         const willDelete = await swal({
-            title: "Enviar a operadro",
+            title: "Enviar a operador",
             text: "¿Está seguro de realizar el envío?",
             icon: "warning",
             buttons: true,
