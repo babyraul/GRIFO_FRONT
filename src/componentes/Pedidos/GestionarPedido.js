@@ -157,7 +157,7 @@ export default function (props) {
             return;
         }
 
-        const req = await fetch("/api/pagos/vale/new", {
+        const req = await fetch(`/api/pedidos/${props.pedidoId}/pagos`, {
             body: JSON.stringify({
                 "DetallesPagos": [
                     [
@@ -166,7 +166,6 @@ export default function (props) {
                         Number(currentPago.monto),
                         "PAGADO",
                         reference,
-                        currentPago.date,
                         true,
                         null
                     ]
