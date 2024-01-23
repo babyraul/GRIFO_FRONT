@@ -174,7 +174,7 @@ export default class ProductPicker extends React.Component {
                     </div>
                 </div>
 
-                <div className="form-group encabezadoPV">
+                <div className="form-group encabezadoPV" style={{height: '65%'}}>
 
                     <div className="preventa__tipo--comprobante">
 

@@ -177,8 +177,8 @@ export default class PreInvoiceForm extends React.Component {
         const {totales, isLoading} = this.state;
 
         return (
-            <div className="w-100 mt-4">
-                <div className="preventa row">
+            <div className="w-100 mt-2 h-100">
+                <div className="preventa row h-100">
                     <PreInvoiceSubForm
                         showSwitchStock={this.props.showSwitchStock}
                         permisosDescuento={this.props.permisosDescuento}
@@ -192,7 +192,7 @@ export default class PreInvoiceForm extends React.Component {
                         showModalPermisosDescuento={this.props.showModalPermisosDescuento}/>
                 </div>
 
-                <div className="totals__container mt-5 botones-desk foot">
+                <div className="totals__container mt-5 botones-desk foot" style={{zIndex: 1}}>
                     <div className="totals__container--item">
                         {parseFloat(totales.Gravado) > 0 ?
                             <p>
