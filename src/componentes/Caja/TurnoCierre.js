@@ -5,7 +5,6 @@ import VisaLogo from "../images/TarjetasLogo/Visa-LogoPequeño.png";
 
 import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
 import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
-import PedidosLogo from "../images/Pedidos.png";
 import credito from "../../pages/RegistroVentas/images/credito.png";
 import FpayLogo from "../../pages/RegistroVentas/images/fpy.jpeg"
 import YapeLogo from "../../pages/RegistroVentas/images/yape.png"
@@ -65,8 +64,6 @@ export default class TurnoCierre extends React.Component {
             IdSucursal: 0,
             fechaActual: moment(new Date()).format('YYYY-MM-DD'),
             fechaDB:"",
-            mtoTotalPedidos: 0,
-            mtoFisicoPedidos: 0,
         }
         this.handleChange = this.handleChange.bind(this);
         this.CerrarTurno = this.CerrarTurno.bind(this);
@@ -77,8 +74,6 @@ export default class TurnoCierre extends React.Component {
         this.getVentas = this.getVentas.bind(this);
         this.ventaService = new VentaService();
         this.fpayService = new FpayService()
-
-        this.getMontoPedidosSistema = this.getMontoPedidosSistema.bind(this);
     }
 
     async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
@@ -101,20 +96,7 @@ export default class TurnoCierre extends React.Component {
         await this.DatosUser();
         await this.traerFechaBase();
         await this.getVentas();
-        await this.getMontoPedidosSistema();
         this.setState({isLoading: false})
-    }
-
-    async getMontoPedidosSistema() {
-        try {
-            const response = await fetch(`/api/pedidos/pagos/${this.props.idTurno}`);
-            const data = await response.json();
-            this.setState({
-                mtoTotalPedidos: parseFloat(data.total)
-            })
-        } catch (error) {
-            this.setState({verMontosCaja: false});
-        }
     }
 
     async verificarMontosCaja() {
@@ -190,8 +172,7 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTunki) +
             Number(this.state.MontoFinalRappi) +
             Number(this.state.MontoFinalPlin) +
-            Number(this.state.MontoFinalOtraTarjetaSistema) +
-            Number(this.state.mtoFinalPedidos);
+            Number(this.state.MontoFinalOtraTarjetaSistema);
 
 
         if (this.state.MontoFinalEfectivoFisico === 0 && total > 0)
@@ -225,8 +206,6 @@ export default class TurnoCierre extends React.Component {
                     MontoFinalFpay: this.state.MontoFinalFpay,
                     MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
                     MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
-
-                    MontoFinalPedidos: this.state.mtoFisicoPedidos,
 
                     billetes200: 0,
                     billetes100: 0,
@@ -425,7 +404,7 @@ export default class TurnoCierre extends React.Component {
 
         const totalSistema = totales.mtoTotalEfecSis + totales.mtoTotalMasterSis + totales.mtoTotalVisaSis +
             totales.mtoTotalAmericanSis + totales.mtoTotalOtroSis + totales.mtoTotalCreditoSis + totales.mtoTotalFpay +
-            totales.mtoTotalYape + totales.mtoTotalTunki + totales.mtoTotalRappi + totales.mtoTotalPlin + +this.state.mtoTotalPedidos;
+            totales.mtoTotalYape + totales.mtoTotalTunki + totales.mtoTotalRappi + totales.mtoTotalPlin;
 
         const data = this.state.totales;
         const totalAnulados = data.totalBadOtros + data.totalBadAmerican + data.totalBadVisa + data.totalBadMaster
@@ -440,8 +419,7 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTunki) +
             Number(this.state.MontoFinalTarjetaVisaFisico) +
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
-            Number(this.state.MontoFinalOtraTarjetaFisico) + 
-            Number(this.state.mtoFisicoPedidos);
+            Number(this.state.MontoFinalOtraTarjetaFisico);
 
         const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial
         if (this.state.isLoading)
@@ -590,17 +568,6 @@ export default class TurnoCierre extends React.Component {
                                                onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Fpay" name="MontoFinalPlin"
                                                defaultValue={this.state.MontoFinalPlin}/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><img width={"110px"} height={"75px"} src={PedidosLogo} alt="pedidos"/> Pedidos</td>
-                                    <td align="center">{"S/." + this.state.mtoTotalPedidos}</td>
-
-                                    <td>
-                                        <input onFocus={(e) => e.target.select()} className="input__linea"
-                                               onChange={this.handleChange} type="number" step="0.01"
-                                               placeholder="Pedidos" name="mtoFisicoPedidos"
-                                               defaultValue={this.state.mtoFisicoPedidos}/>
                                     </td>
                                 </tr>
                                 <tr>
