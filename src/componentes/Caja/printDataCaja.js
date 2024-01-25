@@ -420,9 +420,19 @@ export const handleSavePDF = async (data) => {
         tipoVentaSection.width
     );
 
+    let comprobantesAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
+    let sumComprobantesAnulados = 0;
+
+    comprobantesAnulados.forEach((m) => sumComprobantesAnulados += m.Monto)
+
+    const totalSalidas = Number(data.totales.salidas) - sumComprobantesAnulados;
+    const totalEntradas = data.totales.entradas;
+
     let ventasContado = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-        data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
+        data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi - totalSalidas;
+
+    const _total = data.MontoFinalCreditoSistema + ventasContado;
 
     // tipoVentaTextoSection.write(`${ventasContado !== 0 ? "Ventas Contado           " + infoPdf[0][0][0].Simbolo : ''}`);
     // tipoVentaNumberSection.write(`${ventasContado !== 0 ? (decimalAdjust('floor', ventasContado, -2)) : ''}`);
@@ -437,7 +447,6 @@ export const handleSavePDF = async (data) => {
     tipoVentaNumberSection.write(` `);
 
 
-    const _total = data.MontoFinalCreditoSistema + ventasContado
     tipoVentaTextoSection.write(`${_total !== 0 ? "TOTAL VENTAS          " : ''}`);
     tipoVentaNumberSection.write(`${_total !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', _total, -2)) : ''}`);
 
@@ -491,14 +500,6 @@ export const handleSavePDF = async (data) => {
         DatosNumberStyle,
         EfectivoEnCajaSection.width
     );
-
-    let comprobantesAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
-    let sumComprobantesAnulados = 0;
-
-    comprobantesAnulados.forEach((m) => sumComprobantesAnulados += m.Monto)
-
-    const totalSalidas = Number(data.totales.salidas) - sumComprobantesAnulados;
-    const totalEntradas = data.totales.entradas;
 
     DatosTextoSection.write(`${data.MontoInicial !== 0 ? "Monto de apertura            " : ''}`);
     DatosNumberSection.write(`${data.MontoInicial !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (data.MontoInicial) : ''}`);
@@ -631,13 +632,13 @@ export const handleSavePDF = async (data) => {
     if (infoPdf[0][1].length !== 0) {
         infoPdf[0][1].map((obj) => {
             CorrelativosSection.write(`${obj.Descripcion}`);
-            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo} (${+obj.Primero - +obj.Ultimo + 1})`);
+            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo} (${+obj.Ultimo - +obj.Primero + 1})`);
         })
     }
     if (infoPdf[0][2].length !== 0) {
         infoPdf[0][2].map((obj) => {
             CorrelativosSection.write(`${obj.Descripcion}`);
-            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo} (${+obj.Primero - +obj.Ultimo + 1})`);
+            CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo} (${+obj.Ultimo - +obj.Primero + 1})`);
         })
     }
 
@@ -699,46 +700,6 @@ export const handleSavePDF = async (data) => {
     );
 
     data.movCajas.forEach(m => movVentaTextSection.write(`${m.Tipo} - ${moment(m.FechaHora).format("DD/MM/YYYY HH:mm")} - ${m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"}`))
-
-
-    const compMovFpay = new Style(10, "bold", 1.3, 'center');
-    const fpaySection = new Section(
-        doc,
-        4,
-        movVentaTextSection.endY + 4,
-        compMovFpay,
-        pageWidth - 6,
-        null,
-        1,
-    );
-
-    fpaySection.write(`      INFORMACIÓN  DE MOVIMIENTOS FPAY`);
-    fpaySection.drawBorder(false, true);
-
-    const compMovFpayTextStyleOne = new Style(9, "normal", 1, 'left');
-    const compMovFpaySectionOne = new Section(
-        doc,
-        4,
-        fpaySection.endY + 4,
-        compMovFpayTextStyleOne,
-        fpaySection.width,
-    );
-
-    const compMovFpayTextStyle = new Style(9, "normal", 1, 'right');
-    const compMovFpaySection = new Section(
-        doc,
-        4,
-        fpaySection.endY + 4,
-        compMovFpayTextStyle,
-        fpaySection.width,
-    );
-
-    compMovFpaySectionOne.write(`${"Fpay Aceptados"}`);
-    compMovFpaySection.write(`S/. ${(!isNaN(data.totales.totalOkFpay) ? data.totales.totalOkFpay.toFixed(2) : "0.00")}`);
-    compMovFpaySectionOne.write(`${"Fpay Anulado"}`);
-    compMovFpaySection.write(`S/. ${(!isNaN(data.totales.totalBadFpay) ? data.totales.totalBadFpay.toFixed(2) : "0.00")}`);
-    compMovFpaySectionOne.write(`${"Fpay Rechazado"}`);
-    compMovFpaySection.write(`S/. ${(!isNaN(data.totales.totalCancelFpay) ? data.totales.totalCancelFpay.toFixed(2) : "0.00")}`);
 
     window.open(doc.output("bloburl"), "_blank");
 }

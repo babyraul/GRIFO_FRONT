@@ -207,7 +207,7 @@ const PagosUI = props => {
                                             {
                                                 Header: "Total",
                                                 id: "Total",
-                                                accessor: d => `S./ ${decimalAdjust('floor', d.Total - d.Descuento, -2)}`,
+                                                accessor: d => `S./ ${decimalAdjust('floor', d.Total, -2)}`,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["Total"]
