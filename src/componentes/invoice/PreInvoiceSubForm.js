@@ -358,7 +358,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
         return (
             <>
-                <div className="encabezado col-12 col-sm-6 no-pad" style={{position: "relative"}}>
+                <div className="encabezado col-12 col-sm-6 no-pad h-100" style={{position: "relative"}}>
 
                     <DocTypeSelector
                         hideDocKeys={this.props.hideDocKeys}

@@ -1450,7 +1450,7 @@
         }
         
         .preventa__container .lista_productos{
-            height: 8rem;
+            /* height: 8rem; */
         }
         #tableDetProdPreventa{
             max-height: 22rem;
@@ -1476,25 +1476,13 @@
         }  
     }
 
-    @media (min-width:1100px) {  
-        .preventa__container .lista_productos{
-            height: 8rem;
-        }  
-    }
-
-    @media (min-width:1200px) {  
-        .preventa__container .lista_productos{
-            height: 8rem;
-        }
+    @media (min-width:1200px) {
         .togglePreventa{
             margin-top: 2rem;
         }  
     }
 
     @media (min-width:1300px) {  
-        .preventa__container .lista_productos{
-            height: 11rem;
-        }
         .togglePreventa{
             margin-top: 2rem;
         }
@@ -1505,17 +1493,14 @@
 
     @media (min-width:1360px) {  
         .preventa__container .lista_productos{
-            height: 16rem;
+            /* height: 16rem; */
         }
         .togglePreventa{
             margin-top: 2rem;
         }  
     }
 
-    @media (min-width:1400px) {  
-        .preventa__container .lista_productos{
-            height: 18rem;
-        }
+    @media (min-width:1400px) {
         .togglePreventa{
             margin-top: 1rem;
         }
@@ -1549,19 +1534,13 @@
         }       
     }
 
-    @media (min-width:1600px) {  
-        .preventa__container .lista_productos{
-            height: 18rem;
-        }
+    @media (min-width:1600px) {
         .togglePreventa{
             margin-top: 1rem;
         }    
     }
 
-    @media (min-width:1680px) {  
-        .preventa__container .lista_productos{
-            height: 27rem;
-        }
+    @media (min-width:1680px) {
         .togglePreventa{
             margin-top: 0rem;
         }
@@ -1570,10 +1549,7 @@
         }     
     }
 
-    @media (min-width:1900px) {  
-        .preventa__container .lista_productos{
-            height: 28rem;
-        }
+    @media (min-width:1900px) {
         .togglePreventa{
             margin-top: 0rem;
         }

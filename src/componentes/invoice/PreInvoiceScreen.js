@@ -278,7 +278,7 @@ export default class PreInvoiceScreen extends React.Component {
             </div>
 
         return (
-            <div className="preventa__container">
+            <div className="preventa__container h-100">
                 <PreInvoiceForm endpointInvoice={this.state.endpointInvoice}
                                 accessCode={this.state.accessCode}
                                 preventaId={this.state.preventaId}

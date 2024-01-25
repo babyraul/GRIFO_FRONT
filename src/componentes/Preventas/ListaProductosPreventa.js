@@ -20,7 +20,7 @@ class ListaProductosPreventa extends React.Component {
 
         return (
             <React.Fragment>
-                <div id="tableProdPreventa" className="lista_productos table-responsive">
+                <div id="tableProdPreventa" className="lista_productos table-responsive" style={{height: '100%'}}>
                     <div className="lista_productos__item">
                         <table hidden={this.props.load} className="table table-hover">
                             <thead>

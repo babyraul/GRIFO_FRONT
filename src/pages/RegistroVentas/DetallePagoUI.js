@@ -146,6 +146,7 @@ const DetallePagoUI = props => {
                             // disabled={props.IdTipoPago === FPAY}
                             tabIndex="2"
                             onKeyDown={props.handlePagoEnterKeyUp}
+                            style={{width: "25%"}}
                         />
 
                         {props.IdTipoPago !== PAGO_CREDITO ? (
@@ -155,6 +156,7 @@ const DetallePagoUI = props => {
                                 placeholder="Ref."
                                 value={props.Referencia}
                                 onChange={props.handleReferenciaPago}
+                                style={{width: "25%"}}
                             />
                         ) : (
                             <div>
@@ -163,6 +165,7 @@ const DetallePagoUI = props => {
                                     className="item__detalle__pago"
                                     value={moment(props.fechaPago).format("YYYY-MM-DD")}
                                     onChange={props.handleSelectPlazosCredito}
+                                    style={{width: "25%"}}
                                 />
                             </div>
                         )}
