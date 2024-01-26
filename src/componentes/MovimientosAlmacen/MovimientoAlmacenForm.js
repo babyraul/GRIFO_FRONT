@@ -29,12 +29,17 @@ class MovimientoAlmacenForm extends React.Component {
         this.searchProducts = this.searchProducts.bind(this);
         this.validacionComprobante = this.validacionComprobante.bind(this);
         this.showModalValidarComprobante = this.showModalValidarComprobante.bind(this);
+        this.asignaProveedorOrdenCompra = this.asignaProveedorOrdenCompra.bind(this);
     }
 
     handleCloseModalLOC = (e) => {
         this.setState({
             modalLOCIsOpen: false
         })
+    }
+
+    asignaProveedorOrdenCompra(id){
+        this.props.asignaProveedor(id)
     }
 
     handleOpenModalLOC = (e) => {
@@ -143,7 +148,7 @@ class MovimientoAlmacenForm extends React.Component {
         let totalExoneradas = Number(this.props.form.totalExoneradas);
         let totalInafectas = Number(this.props.form.totalInafectas);
         let tmpTotal = this.props.form.vTotal - (totalExoneradas + totalInafectas)
-
+        //console.log({propsForm: this.props})
         let base = tmpTotal / 1.18;
         let igv = base * 0.18;
         let total = this.props.form.Total;
@@ -208,6 +213,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         </option>
                                         {this.props.dataListaProveedores.map(item => {
                                             const idRuc = item.IdProveedor + "-" + item.Ruc
+                                            //console.log({idRuc})
                                             return (
                                                 <option
                                                     key={idRuc}
@@ -572,6 +578,7 @@ class MovimientoAlmacenForm extends React.Component {
                        title="Lista Ordenes de Compra">
                     <ListaOC
                         onClose={this.handleCloseModalLOC}
+                        asignarDatosProveedor={this.asignaProveedorOrdenCompra}
                         form={this.props.form}
                     />
                 </Modal>

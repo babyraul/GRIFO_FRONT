@@ -85,6 +85,9 @@ class MovimientoAlmacenEditar extends React.Component {
         this.handleChangeTotal = this.handleChangeTotal.bind(this);
         this.handleChangePrecioDolarIgv = this.handleChangePrecioDolarIgv.bind(this);
         this.fetchDocs = this.fetchDocs.bind(this);
+        this.buscarProveedorById = this.buscarProveedorById.bind(this);
+        this.buscarProveedorByRuc = this.buscarProveedorByRuc.bind(this);
+        this.asignaProveedor = this.asignaProveedor.bind(this);
     }
 
     componentDidMount() {
@@ -231,6 +234,25 @@ class MovimientoAlmacenEditar extends React.Component {
         }
     }
 
+    buscarProveedorById(IdProveedor){
+        return this.state.dataListaProveedores.find( x => x.IdProveedor == IdProveedor)
+    }
+    buscarProveedorByRuc(ruc){
+        return this.state.dataListaProveedores.find( x => x.Ruc == ruc)
+    }
+
+    asignaProveedor(ruc){
+        const proveedor = this.buscarProveedorByRuc(ruc)
+        //IdProveedor: parseInt(dataProveedor[0]),
+        this.setState({
+            form: {
+                ...this.state.form,
+                IdProveedor: proveedor.IdProveedor,
+                rucProveedor: proveedor.Ruc
+        }
+        })
+    }
+
     traerMovimientoAlmacenPorId = async () => {
         this.setState({loading: true, error: null});
         try {
@@ -240,6 +262,7 @@ class MovimientoAlmacenEditar extends React.Component {
             const response = await fetch(`/api/movimientosalmacen/item/${id}`);
             const obj = await response.json();
             let [serie, nroDoc] = this.extractSerieYDoc(obj[1][0].NroDocumentoSunat)
+            const proveedor = this.buscarProveedorById(obj[1][0].IdProveedor)
             this.setState({
                 form: {
                     ...this.state.form,
@@ -259,7 +282,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     IGV: obj[1][0].IGV,
                     Total: obj[1][0].Total,
                     nroSerie: serie,
-                    tipoCambio: obj[1][0].tipoCambio
+                    tipoCambio: obj[1][0].tipoCambio,
+                    rucProveedor: proveedor.Ruc
                 }
             }, async () => {
                 this.setTipoDoc(obj[1][0].IdTipoDocumentoSunat)
@@ -831,6 +855,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleChangePrecioDolarIgv={this.handleChangePrecioDolarIgv}
                     handleChangeTotal={this.handleChangeTotal}
                     rucUsuario={this.props.rucUsuario}
+                    asignaProveedor={this.asignaProveedor}
                 />
             </div>
         )

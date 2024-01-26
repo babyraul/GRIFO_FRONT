@@ -48,6 +48,8 @@ class OrdenCompraListSearch extends React.Component {
     ClickSeleccionar = (reg) => {
         this.props.form.IdOrdenCompra = reg.IdOrdenCompra;
         this.props.form.NroOrdenCompra = reg.Numero;
+        console.log({reg})
+        this.props.asignarDatosProveedor(reg.RucProveedor)
         this.props.onClose();
     }
 
