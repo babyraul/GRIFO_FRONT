@@ -29,12 +29,17 @@ class MovimientoAlmacenForm extends React.Component {
         this.searchProducts = this.searchProducts.bind(this);
         this.validacionComprobante = this.validacionComprobante.bind(this);
         this.showModalValidarComprobante = this.showModalValidarComprobante.bind(this);
+        this.asignaProveedorOrdenCompra = this.asignaProveedorOrdenCompra.bind(this);
     }
 
     handleCloseModalLOC = (e) => {
         this.setState({
             modalLOCIsOpen: false
         })
+    }
+
+    asignaProveedorOrdenCompra(id){
+        this.props.asignaProveedor(id)
     }
 
     handleOpenModalLOC = (e) => {
@@ -573,6 +578,7 @@ class MovimientoAlmacenForm extends React.Component {
                        title="Lista Ordenes de Compra">
                     <ListaOC
                         onClose={this.handleCloseModalLOC}
+                        asignarDatosProveedor={this.asignaProveedorOrdenCompra}
                         form={this.props.form}
                     />
                 </Modal>
