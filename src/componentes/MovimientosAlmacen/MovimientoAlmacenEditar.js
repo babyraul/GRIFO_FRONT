@@ -240,6 +240,7 @@ class MovimientoAlmacenEditar extends React.Component {
             const response = await fetch(`/api/movimientosalmacen/item/${id}`);
             const obj = await response.json();
             let [serie, nroDoc] = this.extractSerieYDoc(obj[1][0].NroDocumentoSunat)
+            const proveedor = this.state.dataListaProveedores.find( x => x.IdProveedor == obj[1][0].IdProveedor)
             this.setState({
                 form: {
                     ...this.state.form,
@@ -259,7 +260,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     IGV: obj[1][0].IGV,
                     Total: obj[1][0].Total,
                     nroSerie: serie,
-                    tipoCambio: obj[1][0].tipoCambio
+                    tipoCambio: obj[1][0].tipoCambio,
+                    rucProveedor: proveedor.Ruc
                 }
             }, async () => {
                 this.setTipoDoc(obj[1][0].IdTipoDocumentoSunat)

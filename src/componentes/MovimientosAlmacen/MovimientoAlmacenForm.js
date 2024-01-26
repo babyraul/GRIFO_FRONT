@@ -143,7 +143,7 @@ class MovimientoAlmacenForm extends React.Component {
         let totalExoneradas = Number(this.props.form.totalExoneradas);
         let totalInafectas = Number(this.props.form.totalInafectas);
         let tmpTotal = this.props.form.vTotal - (totalExoneradas + totalInafectas)
-
+        //console.log({propsForm: this.props})
         let base = tmpTotal / 1.18;
         let igv = base * 0.18;
         let total = this.props.form.Total;
@@ -208,6 +208,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         </option>
                                         {this.props.dataListaProveedores.map(item => {
                                             const idRuc = item.IdProveedor + "-" + item.Ruc
+                                            //console.log({idRuc})
                                             return (
                                                 <option
                                                     key={idRuc}
