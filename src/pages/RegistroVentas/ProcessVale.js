@@ -146,7 +146,8 @@ export default class ProcessVale extends React.Component {
                     checked: dp.Gratuito === 1,
                     IdUnidad: dp.IdUnidad,
                     oldPrecios: [],
-                    Total: dp.Cantidad * dp.PrecioVenta,
+                    Total: dp.Cantidad * (dp.PrecioVenta - dp.Descuento),
+                    PrecioVenta: dp.PrecioVenta,
                     selected: false
                 }))
                 this.montoTotalDetalle(mappedDets)
@@ -559,9 +560,12 @@ export default class ProcessVale extends React.Component {
                             <thead>
                             <tr>
                                 <th style={{ width: '50%' }}>Presentación</th>
-                                <th style={{ width: '15%' }}>Cantidad</th>
-                                <th style={{ width: '15%' }}>Precio venta</th>
-                                <th style={{ width: '15%' }}>Total</th>
+                                <th style={{ width: '10%' }}>P. Costo</th>
+                                <th style={{ width: '10%' }}>P. Venta</th>
+                                <th style={{ width: '10%' }}>Dscto.</th>
+                                <th style={{ width: '10%' }}>Cantidad</th>
+                                <th style={{ width: '10%' }}>Precio</th>
+                                <th style={{ width: '10%' }}>Total</th>
                                 {/* <th style={{ width: '15%' }}>Opciones</th> */}
                             </tr>
                             </thead>
@@ -573,11 +577,21 @@ export default class ProcessVale extends React.Component {
                                             {d.descripcion} {d.unidadMedida}
                                         </td>
                                         <td>
+                                            {d.PrecioCosto.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+                                        </td>
+                                        <td>
+                                            {d.PrecioVenta}
+                                        </td>
+                                        <td>
+                                            {d.Descuento}
+                                        </td>
+                                        <td>
                                             {d.Cantidad}
                                         </td>
                                         <td>
                                             {this.state.isPedido ? d.PrecioVenta :
                                                 <input disabled={isLoading}
+                                                    style={{width: '120px'}}
                                                    onClick={e => e.target.select()}
                                                    onBlur={e => this.onBlurInputPrecio(e, d)}
                                                    onChange={e => this.InputPrecioVentaChange(e, d)} type="number"
