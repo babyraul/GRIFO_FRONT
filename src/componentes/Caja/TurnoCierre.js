@@ -228,8 +228,11 @@ export default class TurnoCierre extends React.Component {
         } catch (err) {
             console.log(err)
         }
-        this.setState({isLoading: false})
-        window.location.reload();
+        this.setState({isLoading: false});
+
+        if (this.props.onCierreTurnoCompletado) {
+            this.props.onCierreTurnoCompletado();
+        }
     }
 
     async getListFpay() {

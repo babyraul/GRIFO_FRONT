@@ -1,11 +1,13 @@
 import React from "react";
-import {BotonAdd, BotonRegistrar, BotonCerrarCajaLetras} from "../Plantillas/Botones";
+import {BotonRegistrar, BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno";
 import Modal from "../Modal";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import TurnoCierre from "./TurnoCierre";
 import _ from 'lodash';
 import {registroMovCajaPDF} from "./printDataCaja";
+import { BotonLetrasVerdeOscuro } from "../Plantillas/Botones"
+
 export default class MovimientosCaja extends React.Component {
 
     constructor(props) {
@@ -20,13 +22,15 @@ export default class MovimientosCaja extends React.Component {
             modalIsOpen: false,
             modalIsOpenCierre: false,
             mostrarTipoMovimiento: false,
-            buttonAddMov: false
-
+            buttonAddMov: false,
+            cierreCompletado: false,
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
         this.handleChangeTipoMovimiento = this.handleChangeTipoMovimiento.bind(this);
         this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
+        this.handleCierreTurnoCompletado = this.handleCierreTurnoCompletado.bind(this);
+        this.handleRefreshPage = this.handleRefreshPage.bind(this);
     }
 
     async componentDidMount() {
@@ -124,10 +128,38 @@ export default class MovimientosCaja extends React.Component {
 
     handleClickTipoMovimiento = () => {
         this.setState({ mostrarTipoMovimiento: true });
-      }
+    }
+
+    handleCierreTurnoCompletado = () => {
+        this.setState({ modalIsOpenCierre: false, cierreCompletado: true });
+    }
+
+    handleRefreshPage = () => {
+        window.location.reload();
+    }
 
     render() {
         const {extImg, idTurno, idCaja} = this.props;
+
+        if (this.state.cierreCompletado) {
+            return <section className="ventas-fpay-section-vh cienvh">
+                <div className="preventa__container2">
+                    <div className="container mt-5">
+                        <div className="encabezado">
+                            <div className='mt-5 mb-2 instruccion-caja text-center' style={{textAlign: 'justify'}}>
+                                Se ha completado exitosamente el cierre de caja.
+                            </div>
+
+                            <BotonLetrasVerdeOscuro
+                                className="mt-5 d-flex justify-content-center mt-2 aperturar-caja ml-auto mr-auto"
+                                onClick={this.handleRefreshPage}>
+                                Recargar página
+                            </BotonLetrasVerdeOscuro>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        }
 
         return (
             <section className="ventas-fpay-section-vh cienvh">
@@ -196,7 +228,7 @@ export default class MovimientosCaja extends React.Component {
                     title="CERRAR CAJA"
                 >
                     <TurnoCierre extImg={extImg} idTurno={idTurno} idCaja={idCaja}
-                                 movsCaja={this.state.movs} montoInicial={this.props.montoInicial}/>
+                                 movsCaja={this.state.movs} montoInicial={this.props.montoInicial} onCierreTurnoCompletado={this.handleCierreTurnoCompletado}/>
                 </Modal>
             </section>
         )
