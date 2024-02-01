@@ -3,6 +3,7 @@ import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import {Section, Style} from "../../pages/RegistroVentas/ClasesImpresion";
 import {decimalAdjust, TIPO_MOV_CAJA} from "../../Global";
 import moment from "moment";
+import printBlob from "../../helpers/printBlob";
 
 
 async function getTotalByComprobante(idTpoPago, idTurno) {
@@ -211,7 +212,10 @@ export const registroMovCajaPDF = async (data) => {
         1
     );
     FirmaSection.write(`           firma`,);
-    window.open(doc.output("bloburl"), "_blank");
+
+    doc.autoPrint();
+    const bloburl = doc.output("bloburl");
+    printBlob(bloburl)
 }
 
 
@@ -701,7 +705,10 @@ export const handleSavePDF = async (data) => {
 
     data.movCajas.forEach(m => movVentaTextSection.write(`${m.Tipo} - ${moment(m.FechaHora).format("DD/MM/YYYY HH:mm")} - ${m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"}`))
 
-    window.open(doc.output("bloburl"), "_blank");
+    doc.autoPrint();
+    const bloburl = doc.output("bloburl");
+    printBlob(bloburl)
+
 }
 
 

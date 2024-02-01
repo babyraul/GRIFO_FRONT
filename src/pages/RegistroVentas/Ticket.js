@@ -477,6 +477,36 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
     }
 
+    const mensajePos = AliasSection.y + 62.5;
+
+    try {
+        const fetchMensaje = await fetch('/api/ventas/imprimir/mensaje');
+
+        if (!fetchMensaje.ok) {
+            throw new Error(`HTTP error! status: ${fetchMensaje.status}`);
+        }
+
+        const { respuesta } = await fetchMensaje.json();
+
+        if (!respuesta || !('Mensaje' in respuesta)) {
+            throw new Error('No se pudo obtener el mensaje');
+        }
+
+        const MensajeStyle = new Style(6, "normal", 1, "center");
+
+        const MensajeSection = new Section(
+            doc,
+            12,
+            mensajePos,
+            MensajeStyle,
+            60
+        );
+
+        MensajeSection.write(respuesta.Mensaje.toUpperCase());
+    } catch (e) {
+        console.error(e)
+    }
+
     doc.autoPrint();
     printBlob(doc.output("bloburl"));
 }
