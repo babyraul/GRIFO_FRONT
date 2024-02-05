@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React from 'react'
 
 import {
     Page,
@@ -7,15 +7,9 @@ import {
     Document,
     StyleSheet,
     Image,
-    PDFDownloadLink,
-    PDFViewer
-
 } from "@react-pdf/renderer";
 import {
-    calcularVenta,
-    calcularVentaDetalleMovPDF,
-    setPreciosYDescuento,
-    setValorUnitario
+    calcularVentaDetalleMovPDF
 } from "../../../helpers/calcularVenta.js";
 
 const Estilos = StyleSheet.create({
@@ -70,6 +64,12 @@ const Estilos = StyleSheet.create({
         borderWidth: 0,
         marginTop: 5,
         height: "70%"
+    },
+    fluidBody: {
+        padding: 5,
+        borderColor: "#bfbfbf",
+        borderWidth: 0,
+        marginTop: 5,
     },
     body_prov: {
         display: "flex",
@@ -276,6 +276,26 @@ function calcularTotales(items) {
     return calcularVentaDetalleMovPDF(detalle)
 }
 
+const FIRST_PAGE_MAX_ITEMS = 22;
+const OTHER_PAGE_MAX_ITEMS = 32
+
+function divideArray(inputArray) {
+    let index = 0;
+    let subArrays = [];
+
+    if (inputArray.length > 0) {
+        subArrays.push(inputArray.slice(index, index + FIRST_PAGE_MAX_ITEMS));
+        index += FIRST_PAGE_MAX_ITEMS;
+    }
+
+    while (index < inputArray.length) {
+        subArrays.push(inputArray.slice(index, index + OTHER_PAGE_MAX_ITEMS));
+        index += OTHER_PAGE_MAX_ITEMS;
+    }
+
+    return subArrays;
+}
+
 function RptMA(props) {
     const totalesMA = calcularTotales(props.detma);
     console.log({totalesMA})
@@ -309,6 +329,156 @@ function RptMA(props) {
 }
 
 function  ReporteNotaIngresoEgreso(props, urlImage){
+    const detalles = props.detma;
+
+    if (detalles.length > FIRST_PAGE_MAX_ITEMS) {
+        const details = divideArray(detalles);
+
+        const [first, ...rest] = details;
+
+        return <Document>
+            <Page style={Estilos.page}>
+                <View style={Estilos.header}>
+                    <View style={Estilos.emp_logo}>
+                        <Image src={urlImage}/>
+                    </View>
+                    <View style={Estilos.emp_info}>
+                        <Text
+                            style={Estilos.emp_info_title}>{`Movimiento de Almacén N° ${props.cabma.Numero}`}</Text>
+                        <Text
+                            style={Estilos.emp_info_detalle}>{`Principal:  ${props.cabma.NombreEmpresa} :: ${props.cabma.DireccionEmpresa}`}</Text>
+                        <Text
+                            style={Estilos.emp_info_detalle}>{`Sucursal:  ${props.cabma.NombreSucursal} :: ${props.cabma.DireccionSucursal}`}</Text>
+                    </View>
+                </View>
+                <View style={Estilos.fluidBody}>
+                    <View style={{marginTop: 5}}><Text>Datos Generales</Text></View>
+                    <View style={Estilos.body_oc}>
+                        <View style={Estilos.body_oc_info}>
+                            <View style={Estilos.body_oc_info_c1}>
+                                <Text style={Estilos.cell_etiqueta}>Fecha Movimiento:</Text>
+                                <Text style={Estilos.cell}>{props.cabma.FechaMovimiento}</Text>
+                                <Text style={Estilos.cell_etiqueta}>Documento Asociado:</Text>
+                                <Text style={Estilos.cell}>{props.cabma.NomTipoDocumentoSunat}</Text>
+                            </View>
+                            <View style={Estilos.body_oc_info_c2}>
+                                <Text style={Estilos.cell_etiqueta}>Tipo Movimiento:</Text>
+                                <Text style={Estilos.cell}>{props.cabma.NomTipoMovimiento}</Text>
+                                <Text style={Estilos.cell_etiqueta}>Nro Documento:</Text>
+                                <Text style={Estilos.cell}>{props.cabma.NroDocumentoSunat}</Text>
+                            </View>
+                            {props.cabma.NroOrdenCompra ? (
+                                <View style={Estilos.body_oc_info_c3}>
+                                    <Text style={Estilos.cell_etiqueta}>Nro Orden Compra:</Text>
+                                    <Text style={Estilos.cell}>{props.cabma.NroOrdenCompra}</Text>
+                                </View>) : null
+                            }
+                        </View>
+                    </View>
+                    <View style={{marginTop: 5}}><Text>Detalle Movimiento</Text></View>
+                    <View style={Estilos.body_detalle}>
+                        <View style={Estilos.table}>
+                            <View style={Estilos.tableRow}>
+                                <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
+                                    <Text style={Estilos.tableCellHeader}>N°</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
+                                    <Text style={Estilos.tableCellHeader}>Cantidad</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "84%", textAlign: "left"}]}>
+                                    <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                </View>
+                            </View>
+                            {
+                                first.map((item) => {
+                                    return (
+                                        <View key={item.Correlativo} style={Estilos.tableRow}>
+                                            <View style={[Estilos.tableCol, {width: "6%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableCol, {width: "84%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                            </View>
+                                        </View>
+                                    )
+                                })
+                            }
+                        </View>
+                    </View>
+                </View>
+            </Page>
+
+            { rest.map((d, index) => {
+                return (
+                    <Page size="A4" style={Estilos.page}>
+                        <View style={Estilos.fluidBody}>
+                            <View style={Estilos.body_detalle}>
+                                <View style={Estilos.table}>
+                                <View style={Estilos.tableRow}>
+                                    <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
+                                        <Text style={Estilos.tableCellHeader}>N°</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
+                                        <Text style={Estilos.tableCellHeader}>Cantidad</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "84%", textAlign: "left"}]}>
+                                        <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                    </View>
+                                </View>
+                                {
+                                    d.map((item) => {
+                                        return (
+                                            <View key={item.Correlativo} style={Estilos.tableRow}>
+                                                <View style={[Estilos.tableCol, {width: "6%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "84%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                                </View>
+                                            </View>
+                                        )
+                                    })}
+                                </View>
+                            </View>
+                        </View>
+
+                        {
+                            index === rest.length - 1 && (
+                                <View style={Estilos.footer} fixed>
+                                    <View style={Estilos.footer_seccion_1}>
+                                        <Text style={Estilos.cell_etiqueta}>Observaciones:</Text>
+                                        <Text style={Estilos.cell}>{props.cabma.Glosa}</Text>
+                                    </View>
+                                    <View style={Estilos.footer_seccion_2}>
+                                        <View style={Estilos.footer_seccion_2_seccion}><Text>Aprobado Por:</Text></View>
+                                        <View style={Estilos.footer_seccion_2_seccion}><Text>Entregado Por:</Text></View>
+                                        <View style={Estilos.footer_seccion_2_seccion}><Text>Recibido por :</Text></View>
+                                    </View>
+                                </View>
+                            )
+                        }
+
+            <Text style={Estilos.pageNumber} render={({pageNumber, totalPages}) => (
+                `${pageNumber} / ${totalPages}`
+            )} fixed/>
+                    </Page>
+                )
+            })}
+        </Document>
+    }
+
     return (
         <Document>
             <Page style={Estilos.page}>
@@ -362,26 +532,9 @@ function  ReporteNotaIngresoEgreso(props, urlImage){
                                 <View style={[Estilos.tableColHeader, {width: "84%", textAlign: "left"}]}>
                                     <Text style={Estilos.tableCellHeader}>Descripción</Text>
                                 </View>
-                                {/*
-                                <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
-                                    <Text style={Estilos.tableCellHeader}>N°</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
-                                    <Text style={Estilos.tableCellHeader}>Cantidad</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
-                                    <Text style={Estilos.tableCellHeader}>Descripción</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
-                                </View>
-                                */}
                             </View>
                             {
-                                props.detma.map((item) => {
+                                detalles.map((item) => {
                                     return (
                                         <View key={item.Correlativo} style={Estilos.tableRow}>
                                             <View style={[Estilos.tableCol, {width: "6%"}]}>
@@ -396,74 +549,10 @@ function  ReporteNotaIngresoEgreso(props, urlImage){
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
                                             </View>
-                                            {/*
-                                             <View style={[Estilos.tableCol, {width: "6%"}]}>
-                                                <Text
-                                                    style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
-                                            </View>
-                                            <View style={[Estilos.tableCol, {width: "10%"}]}>
-                                                <Text
-                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
-                                            </View>
-                                            <View style={[Estilos.tableCol, {width: "62%"}]}>
-                                                <Text
-                                                    style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
-                                            </View>
-                                             <View style={[Estilos.tableCol, {width: "10%"}]}>
-                                                <Text
-                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
-                                            </View>
-                                            <View style={[Estilos.tableCol, {width: "12%"}]}>
-                                                <Text
-                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Total}</Text>
-                                            </View>
-                                            */}
                                         </View>
                                     )
-                                })}
-                            {/*
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader, {
-                                    width: "88%",
-                                    textAlign: "right",
-                                    borderBottom: 0
-                                }]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Sub Total S/`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{v_SubTotal}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader, {
-                                    width: "88%",
-                                    textAlign: "right",
-                                    borderBottom: 0
-                                }]}>
-                                    <Text style={Estilos.tableCellHeader}>{`IGV S/`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{v_IGV}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader, {width: "88%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Flete `}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{v_Flete}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader, {width: "88%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{v_Total}</Text>
-                                </View>
-                            </View>
-                            */}
-
+                                })
+                            }
                         </View>
                     </View>
                 </View>
@@ -489,9 +578,236 @@ function  ReporteNotaIngresoEgreso(props, urlImage){
 }
 
 function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Total){
+    const detalles = props.detma;
+
+    if (detalles.length > FIRST_PAGE_MAX_ITEMS) {    
+        const details = divideArray(detalles);
+
+        const [first, ...rest] = details;
+
+        return (
+            <Document>
+                <Page size="A4" style={Estilos.page}>
+                    <View style={Estilos.header}>
+                        <View style={Estilos.emp_logo}>
+                            <Image src={urlImage}/>
+                        </View>
+                        <View style={Estilos.emp_info}>
+                            <Text
+                                style={Estilos.emp_info_title}>{`Movimiento de Almacén N° ${props.cabma.Numero}`}</Text>
+                            <Text
+                                style={Estilos.emp_info_detalle}>{`Principal:  ${props.cabma.NombreEmpresa} :: ${props.cabma.DireccionEmpresa}`}</Text>
+                            <Text
+                                style={Estilos.emp_info_detalle}>{`Sucursal:  ${props.cabma.NombreSucursal} :: ${props.cabma.DireccionSucursal}`}</Text>
+                        </View>
+                    </View>
+                    <View style={Estilos.fluidBody}>
+                        <View style={{marginTop: 5}}><Text>Datos Generales</Text></View>
+                        <View style={Estilos.body_oc}>
+                            <View style={Estilos.body_oc_info}>
+                                <View style={Estilos.body_oc_info_c1}>
+                                    <Text style={Estilos.cell_etiqueta}>Fecha Movimiento:</Text>
+                                    <Text style={Estilos.cell}>{props.cabma.FechaMovimiento}</Text>
+                                    <Text style={Estilos.cell_etiqueta}>Documento Asociado:</Text>
+                                    <Text style={Estilos.cell}>{props.cabma.NomTipoDocumentoSunat}</Text>
+                                </View>
+                                <View style={Estilos.body_oc_info_c2}>
+                                    <Text style={Estilos.cell_etiqueta}>Tipo Movimiento:</Text>
+                                    <Text style={Estilos.cell}>{props.cabma.NomTipoMovimiento}</Text>
+                                    <Text style={Estilos.cell_etiqueta}>Nro Documento:</Text>
+                                    <Text style={Estilos.cell}>{props.cabma.NroDocumentoSunat}</Text>
+                                </View>
+                                {props.cabma.NroOrdenCompra ? (
+                                    <View style={Estilos.body_oc_info_c3}>
+                                        <Text style={Estilos.cell_etiqueta}>Nro Orden Compra:</Text>
+                                        <Text style={Estilos.cell}>{props.cabma.NroOrdenCompra}</Text>
+                                    </View>) : null
+                                }
+                            </View>
+                        </View>
+                        <View style={{marginTop: 5}}><Text>Detalle Movimiento</Text></View>
+                        <View style={Estilos.body_detalle}>
+                            <View style={Estilos.table}>
+                                <View style={Estilos.tableRow}>
+                                    <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
+                                        <Text style={Estilos.tableCellHeader}>N°</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
+                                        <Text style={Estilos.tableCellHeader}>Cantidad</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
+                                        <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
+                                        <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                        <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
+                                    </View>
+                                </View>
+                                {
+                                    first.map((item) => {
+                                        return (
+                                            <View key={item.Correlativo} style={Estilos.tableRow}>
+                                                <View style={[Estilos.tableCol, {width: "6%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "62%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "12%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Total}</Text>
+                                                </View>
+                                            </View>
+                                        )
+                                    })}
+                            </View>
+                        </View>
+                    </View>
+
+                    <Text style={Estilos.pageNumber} render={({pageNumber, totalPages}) => (
+                        `${pageNumber} / ${totalPages}`
+                    )} fixed/>
+                </Page>
+
+                { rest.map((d, index) => {
+                    return (
+                        <Page size="A4" style={Estilos.page}>
+                            <View style={Estilos.fluidBody}>
+                                <View style={Estilos.body_detalle}>
+                                    <View style={Estilos.table}>
+                                        <View style={Estilos.tableRow}>
+                                            <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
+                                                <Text style={Estilos.tableCellHeader}>N°</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
+                                                <Text style={Estilos.tableCellHeader}>Cantidad</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
+                                                <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
+                                            </View>
+                                        </View>
+                                        {
+                                            d.map((item) => {
+                                                return (
+                                                    <View key={item.Correlativo} style={Estilos.tableRow}>
+                                                        <View style={[Estilos.tableCol, {width: "6%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
+                                                        </View>
+                                                        <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
+                                                        </View>
+                                                        <View style={[Estilos.tableCol, {width: "62%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                                        </View>
+                                                        <View style={[Estilos.tableCol, {width: "10%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
+                                                        </View>
+                                                        <View style={[Estilos.tableCol, {width: "12%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Total}</Text>
+                                                        </View>
+                                                    </View>
+                                                )
+                                            })}
+                                    </View>
+                                    {
+                                index === rest.length - 1 && (
+                                    <>
+                                        <View style={Estilos.tableRow}>
+                                            <View style={[Estilos.tableColHeader, {
+                                                width: "88%",
+                                                textAlign: "right",
+                                                borderBottom: 0
+                                            }]}>
+                                                <Text style={Estilos.tableCellHeader}>{`Sub Total S/`}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{v_SubTotal}</Text>
+                                            </View>
+                                        </View>
+                                        <View style={Estilos.tableRow}>
+                                            <View style={[Estilos.tableColHeader, {
+                                                width: "88%",
+                                                textAlign: "right",
+                                                borderBottom: 0
+                                            }]}>
+                                                <Text style={Estilos.tableCellHeader}>{`IGV S/`}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{v_IGV}</Text>
+                                            </View>
+                                        </View>
+                                        <View style={Estilos.tableRow}>
+                                            <View style={[Estilos.tableColHeader, {width: "88%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{`Flete `}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{v_Flete}</Text>
+                                            </View>
+                                        </View>
+                                        <View style={Estilos.tableRow}>
+                                            <View style={[Estilos.tableColHeader, {width: "88%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                                <Text style={Estilos.tableCellHeader}>{v_Total}</Text>
+                                            </View>
+                                        </View>
+                                    </>
+                                )
+                            }
+                                </View>
+                            </View>
+
+                            {
+                                index === rest.length - 1 && (
+                            <View style={Estilos.footer} fixed>
+                    <View style={Estilos.footer_seccion_1}>
+                        <Text style={Estilos.cell_etiqueta}>Observaciones:</Text>
+                        <Text style={Estilos.cell}>{props.cabma.Glosa}</Text>
+                    </View>
+                    <View style={Estilos.footer_seccion_2}>
+                        <View style={Estilos.footer_seccion_2_seccion}><Text>Aprobado Por:</Text></View>
+                        <View style={Estilos.footer_seccion_2_seccion}><Text>Entregado Por:</Text></View>
+                        <View style={Estilos.footer_seccion_2_seccion}><Text>Recibido por :</Text></View>
+                    </View>
+                </View>)}
+
+                <Text style={Estilos.pageNumber} render={({pageNumber, totalPages}) => (
+                    `${pageNumber} / ${totalPages}`
+                )} fixed/>
+                        </Page>
+                    )
+                })}
+            </Document>
+        )
+    }
+
     return (
         <Document>
-            <Page style={Estilos.page}>
+            <Page size="A4" style={Estilos.page} wrap={true}>
                 <View style={Estilos.header}>
                     <View style={Estilos.emp_logo}>
                         <Image src={urlImage}/>
@@ -550,7 +866,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                 </View>
                             </View>
                             {
-                                props.detma.map((item) => {
+                                detalles.map((item) => {
                                     return (
                                         <View key={item.Correlativo} style={Estilos.tableRow}>
                                              <View style={[Estilos.tableCol, {width: "6%"}]}>
