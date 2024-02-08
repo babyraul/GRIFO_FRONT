@@ -318,11 +318,25 @@ export const handleSavePDF = async (data) => {
     MontosSection.write(`      MÉTODO DE PAGO                    MONTO`);
     MontosSection.drawBorder(false, true);
 
+    const TipoMontosStyle = new Style(9, "bold", 1.3, 'center');
+    const TipoMontosSection = new Section(
+        doc,
+        3,
+        MontosSection.endY,
+        TipoMontosStyle,
+        pageWidth - 6,
+        null,
+        1
+    );
+
+    TipoMontosSection.write(`                                         FISICO            SISTEMA`);
+    TipoMontosSection.drawBorder(false, false, false, true);
+
     const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
     const TipoMontoNumberSection = new Section(
         doc,
         4,
-        MontosSection.endY + 4,
+        TipoMontosSection.endY + 4,
         TipoMontoNumberStyle,
         MontosSection.width
     );
@@ -331,7 +345,7 @@ export const handleSavePDF = async (data) => {
     const TipoMontoTextoSection = new Section(
         doc,
         4,
-        MontosSection.endY + 4,
+        TipoMontosSection.endY + 4,
         TipoMontoTextoStyle,
         MontosSection.width
     );
@@ -352,40 +366,76 @@ export const handleSavePDF = async (data) => {
         data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
         data.MontoFinalOtraTarjetaSistema + data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
 
+    let simbolo = infoPdf[0][0][0].Simbolo;
 
-    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo            " : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
-    TipoMontoNumberSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (data.MontoFinalEfectivoSistema) : ''}`);
+    const writeMontos = (simbolo, fisico, sistema, spaces = 20) => {
+        const _mtoFisico = `${simbolo + '. ' + (decimalAdjust('floor', +fisico, -2)).toFixed(2)}`;
+        const _mtoSistema = `${simbolo + '. ' + (decimalAdjust('floor', +sistema, -2)).toFixed(2)}`;
+        
+        const _mtos = `${_mtoFisico.padStart(spaces, " ") + _mtoSistema.padStart(spaces, " ")}`;
 
-    // TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " + infoPdf[0][0][0].Simbolo : ''}`);
-    // TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard              " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (data.MontoFinalTarjetaMasterCardSistema) : ''}`);
+        TipoMontoNumberSection.write(_mtos)
+    }
 
+    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "Ventas Efectivo".padEnd(27, "") : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${infoPdf[0][0][0].Simbolo}
 
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa                          " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (data.MontoFinalTarjetaVisaSistema) : ''}`);
+    if (data.MontoFinalEfectivoSistema !== 0) {
+        writeMontos(simbolo, data.MontoFinalEfectivoFisico, data.MontoFinalEfectivoSistema)
+    }
+    
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaMasterCardSistema !== 0 ? "T. MasterCard".padEnd(27, "") : ''}`);
 
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American                  " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (data.MontoFinalTarjetaAmericanSistema) : ''}`);
+    if (data.MontoFinalTarjetaMasterCardSistema !== 0) {
+        writeMontos(simbolo, data.MontoFinalTarjetaMasterCardFisico, data.MontoFinalTarjetaMasterCardSistema)
+    }
 
-    TipoMontoTextoSection.write(`${data.MontoFinalFpay !== 0 ? "Fpay                   " : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalFpay !== 0 ? infoPdf[0][0][0].Simbolo + (data.MontoFinalFpay) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "T. Visa".padEnd(27, "") : ''}`);
+    
+    if (data.MontoFinalTarjetaVisaSistema !== 0) {
+        writeMontos(simbolo, data.MontoFinalTarjetaVisaFisico, data.MontoFinalTarjetaVisaSistema)
+    }
 
-    TipoMontoTextoSection.write(`${montoFinalSistemaYape !== 0 ? "Yape                  "  : ''}`);
-    TipoMontoNumberSection.write(`${montoFinalSistemaYape !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaYape) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaAmericanSistema !== 0 ? "T. American".padEnd(27, "") : ''}`);
+    
+    if (data.MontoFinalTarjetaAmericanSistema !== 0) {
+        writeMontos(simbolo, data.MontoFinalTarjetaAmericanFisico, data.MontoFinalTarjetaAmericanSistema)
+    }
 
-    TipoMontoTextoSection.write(`${montoFinalSistemaPlin !== 0 ? "Plin                  "  : ''}`);
-    TipoMontoNumberSection.write(`${montoFinalSistemaPlin !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaPlin) : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalFpay !== 0 ? "Fpay".padEnd(27, "") : ''}`);
+    
+    if (data.MontoFinalFpay !== 0) {
+        writeMontos(simbolo, data.MontoFinalFpay, data.MontoFinalFpay);
+    }
 
-    TipoMontoTextoSection.write(`${montoFinalSistemaTunki !== 0 ? "Tunki                  "  : ''}`);
-    TipoMontoNumberSection.write(`${montoFinalSistemaTunki !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaTunki) : ''}`);
+    TipoMontoTextoSection.write(`${montoFinalSistemaYape !== 0 ? "Yape".padEnd(27, "")  : ''}`);
 
-    TipoMontoTextoSection.write(`${montoFinalSistemaRappi !== 0 ? "Rappi                  "  : ''}`);
-    TipoMontoNumberSection.write(`${montoFinalSistemaRappi !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (montoFinalSistemaRappi) : ''}`);
+    if (montoFinalSistemaYape !== 0) {
+        writeMontos(simbolo, montoFinalFisicoYape, montoFinalSistemaYape);
+    }
 
-    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta                  "  : ''}`);
-    TipoMontoNumberSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? infoPdf[0][0][0].Simbolo +'. ' + (data.MontoFinalOtraTarjetaSistema) : ''}`);
+    TipoMontoTextoSection.write(`${montoFinalSistemaPlin !== 0 ? "Plin".padEnd(27, "")  : ''}`);
+    
+    if (montoFinalSistemaPlin !== 0) {
+        writeMontos(simbolo, montoFinalFisicoPlin, montoFinalSistemaPlin);
+    }
 
+    TipoMontoTextoSection.write(`${montoFinalSistemaTunki !== 0 ? "Tunki".padEnd(27, "")  : ''}`);
+    
+    if (montoFinalSistemaTunki !== 0) {
+        writeMontos(simbolo, montoFinalFisicoTunki, montoFinalSistemaTunki);
+    }
+
+    TipoMontoTextoSection.write(`${montoFinalSistemaRappi !== 0 ? "Rappi".padEnd(27, "")  : ''}`);
+    
+    if (montoFinalSistemaRappi !== 0) {
+        writeMontos(simbolo, montoFinalFisicoRappi, montoFinalSistemaRappi);
+    }
+
+    TipoMontoTextoSection.write(`${data.MontoFinalOtraTarjetaSistema !== 0 ? "Otra Tarjeta".padEnd(27, "")  : ''}`);
+
+    if (data.MontoFinalOtraTarjetaSistema !== 0) {
+        writeMontos(simbolo, data.MontoFinalOtraTarjetaFisico, data.MontoFinalOtraTarjetaSistema);
+    }
 
     TipoMontoTextoSection.write(` `);
     TipoMontoNumberSection.write(` `);
