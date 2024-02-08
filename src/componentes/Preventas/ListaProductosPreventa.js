@@ -2,7 +2,6 @@ import React from "react";
 import {decimalAdjust, TIPO_STOCK} from "../../Global";
 
 class ListaProductosPreventa extends React.Component {
-
     handleClick = (producto) => {
         const rowId = `prod-${producto.IdProducto}-${producto.IdPresentacion}`;
         const row = document.getElementById(rowId);
@@ -17,10 +16,11 @@ class ListaProductosPreventa extends React.Component {
         const showDefaultColor = Boolean(this.props.showDefaultColor);
         const stockKey = this.props.stockKey
         const showStock = 'showStock' in this.props ? this.props.showStock : true;
+        const style = this.props.disableHeight ? {} : { height: '100%' };
 
         return (
             <React.Fragment>
-                <div id="tableProdPreventa" className="lista_productos table-responsive" style={{height: '100%'}}>
+                <div id="tableProdPreventa" className="lista_productos table-responsive" style={style}>
                     <div className="lista_productos__item">
                         <table hidden={this.props.load} className="table table-hover">
                             <thead>

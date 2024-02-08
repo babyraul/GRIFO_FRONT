@@ -1523,10 +1523,10 @@ class PreVentaEdit extends React.Component {
 
         return (
             <React.Fragment>
-                <div className="preventa__container">
-                    <div className="preventa">
+                <div className="preventa__container vh-100 mh-100">
+                    <div className="preventa responsive-height">
 
-                        <div className="encabezado">
+                        <div className="encabezado h-100 mh-100 overflow-hidden">
                             <div className="preventa__tipo--comprobante">
                                 {this.getBotonTipoComprobante(FACTURA, "Factura")}
                                 {this.getBotonTipoComprobante(BOLETA, "Boleta")}
@@ -1580,11 +1580,12 @@ class PreVentaEdit extends React.Component {
                                     </label>
                                 </div>
                             </div>
-                            <div className="form-group encabezadoPV">
+                            <div className="form-group encabezadoPV h-100 flex-grow-1">
                                 {/* <div className="preventa__tipo--comprobante">
                                     {this.BotonTipoLista(1, `General${this.state.loading ? " - cargando" : ""}`)}
                                 </div> */}
                                 <ListaProductosPreventa
+                                    disableHeight={true}
                                     load={this.state.load}
                                     productos={productos}
                                     AddProductoInList={this.AddProductoInList}
@@ -1673,7 +1674,7 @@ class PreVentaEdit extends React.Component {
                         </Modal>}
                     </div>
 
-                    <div className="row totals__container ml-auto mr-auto p-0">
+                    <div className="row totals__container ml-auto mr-auto p-0 mt-0" style={{ height: '100px'}}>
                         <div className="totals__container--item">
                             {parseFloat(this.state.Gravado) > 0 ?
                                 <p>
