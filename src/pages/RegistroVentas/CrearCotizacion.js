@@ -978,7 +978,7 @@ export default class CrearCotizacion extends React.Component {
                         </div>
                     </div>
 
-                    <div className="w-100 w-md-50 d-md-flex px-3 mt-2">
+                    <div className="w-100 w-md-50 d-md-flex px-3 mt-2" style={{overflowY: 'scroll'}}>
                         <DetalleCotizaciones
                             load={this.state.load}
                             conStockChecked={true}
