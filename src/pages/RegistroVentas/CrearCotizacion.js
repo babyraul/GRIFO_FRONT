@@ -39,6 +39,7 @@ import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
 import {isNumber} from "../../helpers/utils";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
+import "./styles/CrearCotizaciones.css";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -910,76 +911,36 @@ export default class CrearCotizacion extends React.Component {
 
     render() {
         const productos = this.state.dataProductos.productos;
-        //console.log({state: this.state})
         const {afectsIgv} = this.state
+
         return (
             <React.Fragment>
-                <div className="preventa__container">
-                    <div className="preventa">
-                        <div className="encabezado">
-                            <BuscarClientePorDoc
-                                goBack={this.props.history.goBack}
-                                DocChange={this.DocChange}
-                                Documento={this.state.Documento}
-                                setActiveInputDoc={this.setActiveInputDoc}
-                                TraerClientePorDoc={this.TraerClientePorDoc}
-                                dataCliente={this.state.dataCliente}
-                                handleClickNuevo={this.handleClickNuevo}
-                                handleClickBuscar={this.handleClickBuscar}
-                                handleCloseBuscar={this.handleCloseBuscar}
-                                Alias={this.state.Alias}
-                                placeholder={"Descripción/Observación"}
-                                aliasAsText={true}
-                                AliasChange={this.AliasChange}
-                            />
-                            <div className="row ml-0 mr-0">
-                                <div
-                                    className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil caja-fondo-blanco-m-2 letra-movil"
-                                    style={{
-                                        paddingTop: "10px",
-                                        paddingBottom: "10px",
-                                        borderRadius: "15px 0 0 15px",
-                                        boxShadow: "none"
-                                    }}>
-                                    {
-                                        (this.state.dataCliente.IdTipoDocumento) ?
-                                            (
-                                                (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                    this.state.dataCliente.ApellidoPaterno
-                                                        .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                    : this.state.dataCliente.RazonSocial
-                                            )
-                                            : "CLIENTE NO REGISTRADO"
-                                    }
-                                </div>
-                            </div>
-                            <div className="mt-1">
-                                <input
-                                    type="text"
-                                    id="InputBuscarProd"
-                                    placeholder="Buscar Producto"
-                                    className="caja-fondo-blanco-m-2 borde-15 w-100 mr-2"
-                                    onKeyUp={this.handleEnterKeyUp}
-                                    disabled={this.state.searchDisabled}
-                                    value={this.state.buscar}
-                                    onChange={this.handleChange}
-                                    autoFocus/>
-                            </div>
-
-                            <div className="form-group encabezadoPV mt-3">
-                                <ListaProductosPreventa
-                                    load={this.state.load}
-                                    productos={productos}
-                                    showStock={false}
-                                    AddProductoInList={this.AddProductoInList}
-                                    checkedTipoStock={true}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="preventa__container_data mt-5 espacio-movil">
-
-                            {/* <div className="preventa__cliente2">
+                <div className="w-100 d-block position-relative d-md-flex responsive-height">
+                    <div className="w-100 w-md-50 d-md-flex flex-column px-3 mt-2">
+                        <BuscarClientePorDoc
+                            goBack={this.props.history.goBack}
+                            DocChange={this.DocChange}
+                            Documento={this.state.Documento}
+                            setActiveInputDoc={this.setActiveInputDoc}
+                            TraerClientePorDoc={this.TraerClientePorDoc}
+                            dataCliente={this.state.dataCliente}
+                            handleClickNuevo={this.handleClickNuevo}
+                            handleClickBuscar={this.handleClickBuscar}
+                            handleCloseBuscar={this.handleCloseBuscar}
+                            Alias={this.state.Alias}
+                            placeholder={"Descripción/Observación"}
+                            aliasAsText={true}
+                            AliasChange={this.AliasChange}
+                        />
+                        <div className="row ml-0 mr-0">
+                            <div
+                                className="col-12 col-lg-8 preventa__cliente2 ml-0 espacio-movil caja-fondo-blanco-m-2 letra-movil"
+                                style={{
+                                    paddingTop: "10px",
+                                    paddingBottom: "10px",
+                                    borderRadius: "15px 0 0 15px",
+                                    boxShadow: "none"
+                                }}>
                                 {
                                     (this.state.dataCliente.IdTipoDocumento) ?
                                         (
@@ -990,146 +951,261 @@ export default class CrearCotizacion extends React.Component {
                                         )
                                         : "CLIENTE NO REGISTRADO"
                                 }
-                            </div> */}
-
-                            <DetalleCotizaciones
-                                load={this.state.load}
-                                conStockChecked={true}
-                                detalles={this.state.detalles}
-                                onSecretKeyPress={this.onSecretKeyPress}
-                                venderConListaPrecios={true}
-                                PrecioChange={this.PrecioChange}
-                                InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                RestarCantidadDet={this.RestarCantidadDet}
-                                AgregarCantidadDet={this.AgregarCantidadDet}
-                                RemoveProductoInList={this.RemoveProductoInList}
-                                onBlurInputCantidad={this.onBlurCantidad}
-                                onBlurPrecioVenta={this.onBlurPrecioVenta}
-                                idCotizacion={this.state.idUrlCotizacion}
-                                handleOpenModalDescuento={this.onShowModalDescuento}
-                            />
+                            </div>
                         </div>
 
-                        <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
-                                      title="NUEVO CLIENTE">
-                            <ClienteNuevo onClose={this.handleCloseModal}
-                                          NumeroDocumento={this.state.Documento}
-                                          AsignarValorDoc={this.AsignarValorDoc}
-                            />
-                        </ModalCliente>
-                        <Modal
-                            isOpen={this.state.statusModalSearchCliente}
-                            onClose={this.handleCloseBuscar}
-                            handleKeyUp={this.handleKeyUp}
-                        >
-                            <ModalBuscarCliente
-                                GetCliente={this.GetCliente}
-                            />
-                        </Modal>
+                        <div className="w-100">
+                            <input
+                                type="text"
+                                id="InputBuscarProd"
+                                placeholder="Buscar Producto"
+                                className="caja-fondo-blanco-m-2 borde-15 w-100 mr-2"
+                                onKeyUp={this.handleEnterKeyUp}
+                                disabled={this.state.searchDisabled}
+                                value={this.state.buscar}
+                                onChange={this.handleChange}
+                                autoFocus/>
+                        </div>
 
-                        <Modal title="Realizar descuento" isOpen={this.state.showDiscountModal}
-                               onClose={() => this.setState({showDiscountModal: false})}>
-                            {this.state.isLoading ?
-                                <div className="d-flex justify-content-center">
-                                    <div className="spinner-border" role="status"/>
-                                </div> :
-                                <PreventaModalDescuentos
-                                    load={this.state.isLoading}
-                                    ItemDescuento={this.state.selectedItem}
-                                    DescuentoChange={this.onChangeDiscount}
-                                    onBlurDescuento={() => {
-                                    }}
-                                    afectsIgv={afectsIgv}
-                                    onChangeCheckBoxGratuito={this.onChangeAfectFree}
-                                />
-                            }
-                        </Modal>
+                        <div className="h-100 flex-grow-1 overflow-auto mb-3  mobile-max-height">
+                            <ListaProductosPreventa
+                                load={this.state.load}
+                                productos={productos}
+                                showStock={false}
+                                AddProductoInList={this.AddProductoInList}
+                                checkedTipoStock={true}
+                            />
+                        </div>
                     </div>
-                    <div className="totals__container">
-                        <div className="totals__container--item">
-                            {parseFloat(this.state.Gravado) > 0 ?
+
+                    <div className="w-100 w-md-50 d-md-flex px-3 mt-2" style={{overflowY: 'scroll'}}>
+                        <DetalleCotizaciones
+                            load={this.state.load}
+                            conStockChecked={true}
+                            detalles={this.state.detalles}
+                            onSecretKeyPress={this.onSecretKeyPress}
+                            venderConListaPrecios={true}
+                            PrecioChange={this.PrecioChange}
+                            InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                            InputPrecioVentaChange={this.InputPrecioVentaChange}
+                            RestarCantidadDet={this.RestarCantidadDet}
+                            AgregarCantidadDet={this.AgregarCantidadDet}
+                            RemoveProductoInList={this.RemoveProductoInList}
+                            onBlurInputCantidad={this.onBlurCantidad}
+                            onBlurPrecioVenta={this.onBlurPrecioVenta}
+                            idCotizacion={this.state.idUrlCotizacion}
+                            handleOpenModalDescuento={this.onShowModalDescuento}
+                        />
+                    </div>
+
+                    <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                                    title="NUEVO CLIENTE">
+                        <ClienteNuevo onClose={this.handleCloseModal}
+                                        NumeroDocumento={this.state.Documento}
+                                        AsignarValorDoc={this.AsignarValorDoc}
+                        />
+                    </ModalCliente>
+
+                    <Modal
+                        isOpen={this.state.statusModalSearchCliente}
+                        onClose={this.handleCloseBuscar}
+                        handleKeyUp={this.handleKeyUp}
+                    >
+                        <ModalBuscarCliente
+                            GetCliente={this.GetCliente}
+                        />
+                    </Modal>
+
+                    <Modal title="Realizar descuento" isOpen={this.state.showDiscountModal}
+                            onClose={() => this.setState({showDiscountModal: false})}>
+                        {this.state.isLoading ?
+                            <div className="d-flex justify-content-center">
+                                <div className="spinner-border" role="status"/>
+                            </div> :
+                            <PreventaModalDescuentos
+                                load={this.state.isLoading}
+                                ItemDescuento={this.state.selectedItem}
+                                DescuentoChange={this.onChangeDiscount}
+                                onBlurDescuento={() => {
+                                }}
+                                afectsIgv={afectsIgv}
+                                onChangeCheckBoxGratuito={this.onChangeAfectFree}
+                            />
+                        }
+                    </Modal>
+                </div>
+
+                <div className="d-none d-md-flex justify-content-between mx-2" style={{ height: '100px', backgroundColor: '#b2c3c0' }}>
+                    <div className="d-none d-md-flex justify-content-around w-100 align-items-center">
+                        {parseFloat(this.state.Gravado) > 0 ?
+                            <div className="col-sm-auto">
                                 <p>
                                     Gravado{" "}
                                     <strong>
                                         {Number(this.state.Gravado).toFixed(2)}
                                     </strong>
                                 </p>
-                                : null
-                            }
-                            {parseFloat(this.state.Inafecto) > 0 ?
-                                <p>
-                                    Inafecto{" "}
-                                    <strong>
-                                        {this.state.Inafecto}
-                                    </strong>
-                                </p>
-                                : null
-                            }
-                            {parseFloat(this.state.Exonerado) > 0 ?
-                                <p>
-                                    Exonerado{" "}
-                                    <strong>
-                                        {this.state.Exonerado}
-                                    </strong>
-                                </p>
-                                : null
-                            }
-                            {parseFloat(this.state.Gratuitas) > 0 ?
-                                <p>
-                                    Gratuitas{" "}
-                                    <strong>
-                                        {this.state.Gratuitas}
-                                    </strong>
-                                </p>
-                                : null
-                            }
-                            {parseFloat(this.state.ICBPERPreventa) > 0 ?
-                                <p>
-                                    ICBPER{" "}
-                                    <strong>
-                                        {this.state.ICBPERPreventa}
-                                    </strong>
-                                </p>
-                                : null
-                            }
-                            {parseFloat(this.state.IGVPreventa) > 0 ?
-                                <p>
-                                    IGV{" "}
-                                    <strong>
-                                        {Number(this.state.IGVPreventa).toFixed(2)}
-                                    </strong>
-                                </p>
-                                : null
-                            }
-                            {parseFloat(this.state.redondeo) > 0 ?
-                                <p>
-                                    Redondeo <strong>
-                                    {decimalAdjust('floor', this.state.redondeo, -2)}
-                                </strong>
-                                </p>
-                                : null
-                            }
+                            </div>
+                            : null
+                        }
 
-                        </div>
-                        <div className="totals__container--item-total">
-                            <span>{decimalAdjust('round', this.state.totalMonto, -1)}
-                            </span>
-                        </div>
-                        <div className="totals__container--item">
-                            <button
-                                disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
-                                className="generar__boton btn btn-success"
-                                type="submit"
-                                onClick={this.saveCotizacion}
-                            >
-                                Crear
-                                {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
-                            </button>
-                        </div>
+                        {parseFloat(this.state.Inafecto) > 0 ?
+                            <p>
+                                Inafecto{" "}
+                                <strong>
+                                {decimalAdjust('floor', this.state.Inafecto, -2)}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.Exonerado) > 0 ?
+                            <p>
+                                Exonerado{" "}
+                                <strong>
+                                    {this.state.Exonerado}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.Gratuitas) > 0 ?
+                            <p>
+                                Gratuitas{" "}
+                                <strong>
+                                    {this.state.Gratuitas}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.ICBPERPreventa) > 0 ?
+                            <p>
+                                ICBPER{" "}
+                                <strong>
+                                    {this.state.ICBPERPreventa}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.IGVPreventa) > 0 ?
+                            <p>
+                                IGV{" "}
+                                <strong>
+                                    {Number(this.state.IGVPreventa).toFixed(2)}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.redondeo) > 0 ?
+                            <p>
+                                Redondeo <strong>
+                                {decimalAdjust('floor', this.state.redondeo, -2)}
+                            </strong>
+                            </p>
+                            : null
+                        }
+
+                    </div>
+                    <div className="d-block d-md-flex justify-content-center align-items-center w-25 text-white" style={{ backgroundColor: '#01a59c', borderRadius: '15px', minWidth: '50px' }}>
+                        <span style={{ fontSize: '3vw' }}>{decimalAdjust('round', this.state.totalMonto, -1)}</span>
+                    </div>
+                    <div className="d-block d-md-flex justify-content-end align-items-center w-100 pt-1 mr-5">
+                        <button
+                            disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
+                            style={{ backgroundColor: '#034b2f', borderRadius: '15px', boxShadow: '0 12px 24px 0 rgba(3,75,47,.6)' }}
+                            className="w-25 h-100 text-white font-weight-bold h2 p-0 px-3"
+                            type="submit"
+                            onClick={this.saveCotizacion}
+                        >
+                            Crear
+                            {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
+                        </button>
                     </div>
                 </div>
 
+                <div className="d-block d-md-none position-relative pt-2" style={{ backgroundColor: '#b2c3c0' }}>
+                    <div className="d-block text-center">
+                        {parseFloat(this.state.Gravado) > 0 ?
+                            <div className="col-sm-auto">
+                                <p>
+                                    Gravado{" "}
+                                    <strong>
+                                        {Number(this.state.Gravado).toFixed(2)}
+                                    </strong>
+                                </p>
+                            </div>
+                            : null
+                        }
+
+                        {parseFloat(this.state.Inafecto) > 0 ?
+                            <p>
+                                Inafecto{" "}
+                                <strong>
+                                {decimalAdjust('floor', this.state.Inafecto, -2)}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.Exonerado) > 0 ?
+                            <p>
+                                Exonerado{" "}
+                                <strong>
+                                    {this.state.Exonerado}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.Gratuitas) > 0 ?
+                            <p>
+                                Gratuitas{" "}
+                                <strong>
+                                    {this.state.Gratuitas}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.ICBPERPreventa) > 0 ?
+                            <p>
+                                ICBPER{" "}
+                                <strong>
+                                    {this.state.ICBPERPreventa}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.IGVPreventa) > 0 ?
+                            <p>
+                                IGV{" "}
+                                <strong>
+                                    {Number(this.state.IGVPreventa).toFixed(2)}
+                                </strong>
+                            </p>
+                            : null
+                        }
+                        {parseFloat(this.state.redondeo) > 0 ?
+                            <p>
+                                Redondeo <strong>
+                                {decimalAdjust('floor', this.state.redondeo, -2)}
+                            </strong>
+                            </p>
+                            : null
+                        }
+
+                    </div>
+                    <div className="d-block w-100 text-white text-center mx-3" style={{ backgroundColor: '#01a59c', borderRadius: '15px'}}>
+                        <span style={{ fontSize: '20px' }}>{decimalAdjust('round', this.state.totalMonto, -1)}</span>
+                    </div>
+                    <div className="d-block w-100 text-white text-center mx-3 mt-2">
+                        <button
+                            disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
+                            type="submit"
+                            className="w-100 h-100 text-white font-weight-bold h2 p-0 px-3"
+                            style={{ backgroundColor: '#034b2f', borderRadius: '15px', boxShadow: '0 12px 24px 0 rgba(3,75,47,.6)' }}
+                            onClick={this.saveCotizacion}
+                        >
+                            Crear
+                            {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
+                        </button>
+                    </div>
+                </div>
             </React.Fragment>
         )
     }
