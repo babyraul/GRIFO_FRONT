@@ -654,8 +654,8 @@ const PagosUI = props => {
                                     placeholder="0.00"
                                     readOnly
                                     value={
-                                        props.Vuelto &&
-                                        props.Vuelto.toLocaleString("en", {
+                                        (props.Vuelto && props.TotalPagado - props.TotalRedondeado) &&
+                                        (props.TotalPagado - props.TotalRedondeado).toLocaleString("en", {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
                                         })
