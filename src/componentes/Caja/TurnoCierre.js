@@ -475,14 +475,14 @@ export default class TurnoCierre extends React.Component {
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><img src={MasterCardLogo} alt="mastercard"/>Tarjeta MasterCard</td>
-                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalMasterSis : ""}</td>
+                                    <td><img width={"110px"} height={"75px"} src={YapeLogo} alt="yape"/> Yape</td>
+                                    <td align="center">{"S/." + totales.mtoTotalYape}</td>
 
                                     <td>
                                         <input onFocus={(e) => e.target.select()} className="input__linea"
                                                onChange={this.handleChange} type="number" step="0.01"
-                                               placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"
-                                               defaultValue={this.state.MontoFinalTarjetaMasterCardFisico}/>
+                                               placeholder="Fpay" name="MontoFinalYape"
+                                               defaultValue={this.state.MontoFinalYape}/>
                                     </td>
                                 </tr>
                                 <tr>
@@ -494,6 +494,17 @@ export default class TurnoCierre extends React.Component {
                                                onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Visa" name="MontoFinalTarjetaVisaFisico"
                                                defaultValue={this.state.MontoFinalTarjetaVisaFisico}/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><img src={MasterCardLogo} alt="mastercard"/>Tarjeta MasterCard</td>
+                                    <td align="center">{this.state.verMontosCaja? "S/." + totales.mtoTotalMasterSis : ""}</td>
+
+                                    <td>
+                                        <input onFocus={(e) => e.target.select()} className="input__linea"
+                                               onChange={this.handleChange} type="number" step="0.01"
+                                               placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"
+                                               defaultValue={this.state.MontoFinalTarjetaMasterCardFisico}/>
                                     </td>
                                 </tr>
                                 <tr>
@@ -527,17 +538,6 @@ export default class TurnoCierre extends React.Component {
                                                onChange={this.handleChange} type="number" step="0.01"
                                                placeholder="Fpay" name="MontoFinalFpay"
                                                defaultValue={this.state.MontoFinalFpay}/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><img width={"110px"} height={"75px"} src={YapeLogo} alt="yape"/> Yape</td>
-                                    <td align="center">{"S/." + totales.mtoTotalYape}</td>
-
-                                    <td>
-                                        <input onFocus={(e) => e.target.select()} className="input__linea"
-                                               onChange={this.handleChange} type="number" step="0.01"
-                                               placeholder="Fpay" name="MontoFinalYape"
-                                               defaultValue={this.state.MontoFinalYape}/>
                                     </td>
                                 </tr>
                                 <tr>

@@ -321,12 +321,12 @@ const PagosUI = props => {
                                             <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
-                                                    src={Mastercard}
-                                                    className="btn btn-outline-danger"
-                                                    onClick={props.handleTipoPago(MASTER)}
+                                                    src={Yape}
+                                                    className="btn btn-yape"
+                                                    onClick={props.handleTipoPago(YAPE)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
-                                                    title="Mastercard"
+                                                    title="Yape"
                                                     disabled={props.creditoSelected}
                                                     tabIndex="1"
                                                 />
@@ -364,6 +364,19 @@ const PagosUI = props => {
                                             <div className="pagos__methods ml-2">
                                                 <input
                                                     type="image"
+                                                    src={Mastercard}
+                                                    className="btn btn-outline-danger"
+                                                    onClick={props.handleTipoPago(MASTER)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Mastercard"
+                                                    disabled={props.creditoSelected}
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                            <div className="pagos__methods ml-2">
+                                                <input
+                                                    type="image"
                                                     src={OtrosPagos}
                                                     className="btn btn-outline-warning"
                                                     onClick={props.handleTipoPago(OTROS)}
@@ -374,7 +387,11 @@ const PagosUI = props => {
                                                     tabIndex="1"
                                                 />
                                             </div>
-                                            <div className="pagos__methods  ml-2">
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
                                                 <input
                                                     type="image"
                                                     src={Credito}
@@ -384,23 +401,6 @@ const PagosUI = props => {
                                                     data-placement="bottom"
                                                     title="Crédito"
                                                     disabled={disableCredit}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Yape}
-                                                    className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(YAPE)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Yape"
-                                                    disabled={props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -496,17 +496,17 @@ const PagosUI = props => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="carousel-item ">
+                                    <div className="carousel-item">
                                         <div className="pagos__methods--container">
                                             <div className="pagos__methods">
                                                 <input
                                                     type="image"
-                                                    src={Mastercard}
-                                                    className="btn btn-outline-danger"
-                                                    onClick={props.handleTipoPago(MASTER)}
+                                                    src={Yape}
+                                                    className="btn btn-yape"
+                                                    onClick={props.handleTipoPago(YAPE)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
-                                                    title="Mastercard"
+                                                    title="Yape"
                                                     disabled={props.creditoSelected}
                                                     tabIndex="1"
                                                 />
@@ -525,6 +525,23 @@ const PagosUI = props => {
                                                     data-placement="bottom"
                                                     disabled={props.creditoSelected}
                                                     title="Visa"
+                                                    tabIndex="1"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="carousel-item ">
+                                        <div className="pagos__methods--container">
+                                            <div className="pagos__methods">
+                                                <input
+                                                    type="image"
+                                                    src={Mastercard}
+                                                    className="btn btn-outline-danger"
+                                                    onClick={props.handleTipoPago(MASTER)}
+                                                    data-toggle="tooltip"
+                                                    data-placement="bottom"
+                                                    title="Mastercard"
+                                                    disabled={props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -576,23 +593,6 @@ const PagosUI = props => {
                                                     data-placement="bottom"
                                                     title="Crédito"
                                                     disabled={disableCredit}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Yape}
-                                                    className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(YAPE)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Yape"
-                                                    disabled={props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
