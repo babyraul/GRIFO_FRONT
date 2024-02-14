@@ -1,6 +1,7 @@
 import React, {Component} from "react";
 import PagosUI from "./PagosUI";
 import {
+    decimalAdjust,
     BOLETA,
     calcularTotales,
     CONTADO,
@@ -91,6 +92,8 @@ class Pagos extends Component {
 
             OrdenCompra: "",
             GuiaRemision: null,
+
+            vueltoCalculado: 0
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -311,7 +314,8 @@ class Pagos extends Component {
             TotalICBPER: totales.icbper,
             Gratuitas: totales.gratuitos,
             MostrarPagina: true,
-            redondeo: totales.redondeo
+            TotalRedondeado: totales.totalRedondeado,
+            redondeo: totales.redondeo,
         });
     }
 

@@ -8,7 +8,6 @@ import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales"
 import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) {
-
     const extraConf = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraConf ? extraConf.showExtraInfo : false;
     const showTwoDecimals = extraConf ? extraConf.showTwoDecimals : false;
@@ -329,7 +328,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
     let total = String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2));
-    let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
+    let Redondeo = decimalAdjust('floor', Venta.Redondeo, -2);
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))

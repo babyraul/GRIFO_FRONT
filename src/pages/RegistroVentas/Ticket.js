@@ -8,7 +8,6 @@ import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
 
 async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=undefined) {
-
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
@@ -235,7 +234,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     doc.line(4, finalTable, 76, finalTable);
 
     const totalesStyle = new Style(10, "bold", 1.15, "right");
-    const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
+    const totalesTittleSection = new Section(doc, 21, 0, totalesStyle, 27);
     totalesTittleSection.paddingY = 0.5
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
@@ -244,7 +243,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
     if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
-    if (hasRetencion) totalesTitle.push("IMP. NETO: " + `${Venta.Simbolo}`)
+    if (hasRetencion) totalesTitle.push("IMP. NETO:  " + `${Venta.Simbolo}`)
 
 
     // if (Venta.IdTipoDocumentoSunat !== VALE) {
@@ -266,7 +265,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     totalesTittleSection.write(totalesTitle);
 
-    const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
+    const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 23);
     let gravadas = Venta.Gravadas.toFixed(2);
     let exoneradas = String(decimalAdjust('floor', Venta.Exoneradas, -2));
     let inafectas = String(decimalAdjust('floor', Venta.Inafectas, -2));
@@ -276,7 +275,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
     let total = String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2));
-    let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
+    let Redondeo = `${decimalAdjust('floor', Venta.Redondeo, -2)}`;
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
@@ -285,7 +284,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     let vuelto;
     if (Venta.Vuelto > 0) {
         if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
+            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
         else
             vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
     }
@@ -306,10 +305,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     let Impuestos = [];
 
     if (Venta.descItems > 0) Impuestos.push(descItems)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
     if (Venta.Inafectas > 0) Impuestos.push(inafectas)
     if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.IGV > 0) Impuestos.push(igv)
     if (Venta.ICBPER > 0) Impuestos.push(icbper)
     if (Venta.ISC > 0) Impuestos.push(isc)
@@ -711,7 +710,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     doc.line(4, finalTable, 76, finalTable);
 
     const totalesStyle = new Style(10, "bold", 1.15, "right");
-    const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
+    const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 27);
     totalesTittleSection.paddingY = 0.5
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
@@ -752,7 +751,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     let isc = String(decimalAdjust('floor', Venta.ISC, -2));
     let ivap = String(decimalAdjust('floor', Venta.IVAP, -2));
     let total = String(Number(decimalAdjust('round', Venta.Total, -2)).toFixed(2));
-    let Redondeo = "- " + (`${decimalAdjust('floor', Venta.Redondeo, -2)}`);
+    let Redondeo = `${decimalAdjust('floor', Venta.Redondeo, -2)}`;
     let TotalRedondeo = String(decimalAdjust('floor', Venta.TotalRedondeo, -2));
     let descItems = String(decimalAdjust('floor', Venta.descItems, -2))
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
@@ -761,7 +760,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     let vuelto;
     if (Venta.Vuelto > 0) {
         if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
+            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
         else
             vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
     }
@@ -782,10 +781,10 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     let Impuestos = [];
 
     if (Venta.descItems > 0) Impuestos.push(descItems)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
     if (Venta.Inafectas > 0) Impuestos.push(inafectas)
     if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.IGV > 0) Impuestos.push(igv)
     if (Venta.ICBPER > 0) Impuestos.push(icbper)
     if (Venta.ISC > 0) Impuestos.push(isc)
