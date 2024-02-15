@@ -190,7 +190,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         },
         rowPageBreak: "avoid",
         columnStyles: {
-            NombreProductoUnidadPrecio: {columnWidth: 30, fontSize: 6},
+            NombreProductoUnidadPrecio: {columnWidth: 30, fontSize: 8},
             Cantidad: {columnWidth: 5,fontSize: 8},
             Unidad: {columnWidth: 5,fontSize: 5},
             Importe: {columnWidth: 5, halign: "right",fontSize: 8},
@@ -445,6 +445,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             `REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`
         );
 
+        
         FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA`)
 
         FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
