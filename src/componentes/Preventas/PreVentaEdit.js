@@ -52,6 +52,8 @@ import ListaProductosPreventa from "./ListaProductosPreventa";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {isNumber, safe} from "../../helpers/utils";
 import {ACTION, ENTITY} from "contatrib-utils";
+import MagellanListener from "../../helpers/MagellanListener";
+
 
 class PreVentaEdit extends React.Component {
 
@@ -123,7 +125,8 @@ class PreVentaEdit extends React.Component {
             canUpdatePrice: true,
             canUpdateTotal: false,
             cleanSearch: false,
-            accessCode: ""
+            accessCode: "",
+            magellanListenerIsAvailable: false
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
@@ -171,6 +174,7 @@ class PreVentaEdit extends React.Component {
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
         await this.checkConfSearchProds();
+        MagellanListener.addSubscriber(this);
 
         this.getPreventaById(IdPreventa) // forgive me Martin Fowler  I won't refactor this
             .then(() => {
@@ -222,6 +226,14 @@ class PreVentaEdit extends React.Component {
         } catch (e) {
             this.setState({error: e})
         }
+    }
+
+    onMagellanChangeAvailability(availability) {
+        this.setState({ magellanListenerIsAvailable: availability });
+    }
+
+    onRecieveCode(code) {
+        this.setState({buscar: code}, this.handleCodeReading.bind(this))
     }
 
     getConfigVendeConStock = async () => {
@@ -1403,6 +1415,28 @@ class PreVentaEdit extends React.Component {
         }
     }
 
+    async handleCodeReading() {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.setState({searchDisabled: true})
+        await this.getProductos(tipoStock, this.state.buscar);
+        this.setState({searchDisabled: false})
+        const productos = this.state.dataProductos.productos;
+        if (productos.length === 1) {
+            this.AddProductoInList(productos[0])
+            this.setState({
+                buscar: this.state.cleanSearch ? "" : this.state.buscar,
+                searchDisabled: false
+            })
+        } else {
+            this.setState({
+                buscar: this.state.cleanSearch ? "" : this.state.buscar,
+                searchDisabled: false
+            })
+            notificationNoHayProducto()
+        }
+        this.getProductos(tipoStock, this.state.buscar);
+    }
+
     async handleEnterKeyUp(e) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         if (e.key === "Enter") {
@@ -1609,6 +1643,7 @@ class PreVentaEdit extends React.Component {
                             </div>
 
                             <DetallesProductoPreventa
+                                descuentoPorCliente={0}
                                 load={this.state.load}
                                 conStockChecked={this.state.checkfiltroTipoStock}
                                 detalles={this.state.detalles}
