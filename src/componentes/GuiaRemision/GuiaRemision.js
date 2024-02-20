@@ -106,6 +106,7 @@ class GuiaRemision extends React.Component {
             loading: false,
             error: null,
             numContenedor: null,
+            numBultos: null,
             isOpenModalVehiculo: false,
             isOpenModalEmpresaTransportista: false,
             isEmpleado: false,
@@ -984,6 +985,7 @@ class GuiaRemision extends React.Component {
                 numYCorrelativo: this.state.numYCorrelativoRV,
                 IdAlmacenSalida: this.state.IdAlmacen,
                 numContenedor: this.state.numContenedor || "",
+                numBultos: this.state.numBultos,
                 referenceDoc: this.getDocReference(this.state.IdTipoDocumentoSunat),
                 TipoDocDestinatario: this.state.TipoDocDestinatario && this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
                 NumeroDocDestinatario: this.state.NumeroDocDestinatario,
@@ -1592,6 +1594,21 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
+
+                            <div className=" caja-fondo-blanco-m-2">
+                                <b className=" ">Cantidad de bultos</b>
+                                <div className="input__Almacen">
+                                    <input
+                                        name="numBultos"
+                                        className="input__linea "
+                                        type="number"
+                                        value={this.state.numBultos}
+                                        onChange={this.handleChangeUnicos}
+                                        placeholder='0'
+                                    />
+                                </div>
+                            </div>
+
                             <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">Número de contenedor (solo si es importación)</b>
                                 <div className="input__Almacen">
