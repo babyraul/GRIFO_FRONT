@@ -6,6 +6,7 @@ import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
+import { calculateVueltoToDisplay } from './utils'
 
 async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=undefined) {
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
@@ -281,13 +282,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
     const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
 
-    let vuelto;
-    if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
-        else
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
-    }
+    let vuelto = calculateVueltoToDisplay(Venta);
+    
     let descuento = String(Venta.DescuentoTotal);
 
     let totales = [
@@ -758,13 +754,8 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
     const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
 
-    let vuelto;
-    if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
-        else
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
-    }
+    let vuelto = calculateVueltoToDisplay(Venta);
+    
     let descuento = String(Venta.DescuentoTotal);
 
     let totales = [

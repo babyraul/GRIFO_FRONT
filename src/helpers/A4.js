@@ -6,6 +6,7 @@ import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, getLoadImage, loadImagePublic} from "./funcionesGlobales";
 import printBlob from "./printBlob";
+import { calculateVueltoToDisplay } from './../pages/RegistroVentas/utils'
 
 export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasBancarias = []) {
     const extraConf = JSON.parse(window.localStorage.getItem('extraConf'))
@@ -334,13 +335,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
     const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
 
-    let vuelto
-    if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
-        else
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
-    }
+    const vuelto = calculateVueltoToDisplay(Venta);
+
     let descuento = String(Venta.DescuentoTotal);
 
     const totalesMontoSection = new Section(doc, 160, pageHeight - (imgQR.height / 3.779528 + 13), totalesStyle, 40); //(doc, 160, 0, totalesStyle, 40)
