@@ -708,7 +708,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdMovimientoAlmacen",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: '360',
+                                            width: 350,
                                             filterable: false,
                                             Cell: (f) => {
                                                 if (!f) {
@@ -770,7 +770,6 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Estado",
                                             id: "Estado",
                                             accessor: "Estado",
-                                            width: '110',
                                             Cell: row => <div style={{textAlign: "center"}}>{row.value}</div>,
 
                                             getProps: (state, rowInfo, column) => {
@@ -807,8 +806,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: "Tipo",
                                             id: "NomTipoMovimiento",
-                                            // accessor: "NroTipoDocumento",
-                                            width: '80',
                                             accessor: d => d.NomTipoMovimiento,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["NomTipoMovimiento"]}),
@@ -827,7 +824,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Código",
                                             id: "Numero",
                                             // accessor: "NombreCliente",
-                                            width: '130',
+                                            width: 130,
                                             accessor: d => d.Numero,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["Numero"]}),
@@ -845,7 +842,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Fecha Movimiento",
                                             id: "FechaMovimiento",
                                             // accessor: "NombreCliente",
-                                            width: '90',
+                                            width: 130,
                                             accessor: d => d.FechaMovimiento,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["FechaMovimiento"]}),
@@ -863,7 +860,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: 'Número doc.',
                                             id: 'NroDocumentoSunat',
-                                            width: '100',
                                             accessor: d => d.NroDocumentoSunat,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["NroDocumentoSunat"]}),
@@ -873,7 +869,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: 'Tipo doc.',
                                             id: 'DescTipoDocSunat',
-                                            width: '100',
+                                            width: 180,
                                             accessor: d => d.DescTipoDocSunat,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["DescTipoDocSunat"]}),
@@ -883,7 +879,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: "Proveedor",
                                             id: "RazonSocial",
-                                            width: '150',
+                                            width: 250,
                                             align: 'center',
                                             accessor: d => d.RazonSocial,
                                             filterMethod: (filter, rows) =>
@@ -902,7 +898,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: 'Total Inafectas',
                                             id: 'totalInafectos',
-                                            width: '100',
                                             accessor: d => d['totalInafectos'],
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["totalInafectos"]}),
@@ -912,7 +907,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: 'Total Exoneradas',
                                             id: 'totalExoneradas',
-                                            width: '100',
                                             accessor: d => d['totalExoneradas'],
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["totalExoneradas"]}),
@@ -923,7 +917,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Total",
                                             id: "Total",
                                             // accessor: "NombreCliente",
-                                            width: '100',
+                                            width: 100,
                                             align: 'center',
                                             accessor: d => d.Total,
                                             filterMethod: (filter, rows) =>
@@ -942,7 +936,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: "Tipo Pago",
                                             id: "tipoPago",
-                                            width: '200',
                                             accessor: d => d.tipoPago,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["tipoPago"]}),
@@ -959,8 +952,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         {
                                             Header: "Descripción",
                                             id: "Glosa",
-                                            // accessor: "NombreCliente",
-                                            width: '200',
                                             accessor: d => d.Glosa,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["Glosa"]}),
