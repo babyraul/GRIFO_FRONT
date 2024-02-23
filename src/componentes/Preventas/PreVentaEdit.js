@@ -52,7 +52,7 @@ import ListaProductosPreventa from "./ListaProductosPreventa";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {isNumber, safe} from "../../helpers/utils";
 import {ACTION, ENTITY} from "contatrib-utils";
-import MagellanListener from "../../helpers/MagellanListener";
+import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 
 
 class PreVentaEdit extends React.Component {
@@ -872,6 +872,10 @@ class PreVentaEdit extends React.Component {
         let dets = itemFounded ? detalles : tmpDetails;
         let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
 
+        if (this.state.magellanListenerIsAvailable && targetItem.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION ) {
+            MagellanListener.requestWeight(targetItem.IdProducto, !!itemFounded);
+        }
+
         if (itemFounded)
             await this.ActualizarStockComprometidoPreventa(targetItem, 1)
         else
@@ -1043,6 +1047,7 @@ class PreVentaEdit extends React.Component {
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
             this.setState({detalles: items});
             this.montoTotalDetalle(items);
+            await this.ActualizarDetallePreventa(items[i])
         } else
             notificationCantidadNegativa()
     };
