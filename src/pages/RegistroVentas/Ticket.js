@@ -6,6 +6,7 @@ import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
+import { calculateVueltoToDisplay } from './utils'
 
 async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=undefined) {
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
@@ -281,13 +282,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
     const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
 
-    let vuelto;
-    if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
-        else
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
-    }
+    let vuelto = calculateVueltoToDisplay(Venta);
+    
     let descuento = String(Venta.DescuentoTotal);
 
     let totales = [
@@ -460,8 +456,59 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     }
 
-    const finalTicket = AliasSection.y + 1.5;
+    let finalTicket = AliasSection.y + 1.5;
 
+    const mensaje = await(async () => {
+        try {
+            const fetchMensaje = await fetch('/api/ventas/imprimir/mensaje');
+
+            if (!fetchMensaje.ok) {
+                throw new Error(`HTTP error! status: ${fetchMensaje.status}`);
+            }
+
+            const { respuesta } = await fetchMensaje.json();
+
+            if (!respuesta || !('Mensaje' in respuesta)) {
+                throw new Error('No se pudo obtener el mensaje');
+            }
+
+            return respuesta.Mensaje.toUpperCase();
+        } catch (e) {
+            console.error(e)
+        }
+
+        return null;
+    })();
+
+    if (Venta.IdTipoDocumentoSunat === VALE) {
+        const MensajeStyle = new Style(6, "normal", 1, "center");
+
+        const MensajeSection = new Section(
+            doc,
+            12,
+            finalTicket,
+            MensajeStyle,
+            60
+        );
+
+        MensajeSection.write(mensaje);
+
+        finalTicket = MensajeSection.y + 6;
+    } else {
+        const mensajePos = AliasSection.y + 62.5;
+
+        const MensajeStyle = new Style(6, "normal", 1, "center");
+
+        const MensajeSection = new Section(
+            doc,
+            12,
+            mensajePos,
+            MensajeStyle,
+            60
+        );
+
+        MensajeSection.write(mensaje);
+    }
 
     if (Venta.IdTipoDocumentoSunat === VALE && !removeNoDocText) {
         const NoValidoStyle = new Style(9, "bold", 1);
@@ -475,36 +522,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         );
 
         NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
-    }
 
-    const mensajePos = AliasSection.y + 62.5;
-
-    try {
-        const fetchMensaje = await fetch('/api/ventas/imprimir/mensaje');
-
-        if (!fetchMensaje.ok) {
-            throw new Error(`HTTP error! status: ${fetchMensaje.status}`);
-        }
-
-        const { respuesta } = await fetchMensaje.json();
-
-        if (!respuesta || !('Mensaje' in respuesta)) {
-            throw new Error('No se pudo obtener el mensaje');
-        }
-
-        const MensajeStyle = new Style(6, "normal", 1, "center");
-
-        const MensajeSection = new Section(
-            doc,
-            12,
-            mensajePos,
-            MensajeStyle,
-            60
-        );
-
-        MensajeSection.write(respuesta.Mensaje.toUpperCase());
-    } catch (e) {
-        console.error(e)
+        
     }
 
     doc.autoPrint();
@@ -758,13 +777,8 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     const _impNeto = Venta.Total - (Venta.Total * (Venta.retencion / 100))
     const importeNeto = String(decimalAdjust('floor', _impNeto, -2))
 
-    let vuelto;
-    if (Venta.Vuelto > 0) {
-        if (Venta.Redondeo > 0)
-            vuelto = String(decimalAdjust('floor', Venta.VueltoRedondeo, -2));
-        else
-            vuelto = String(decimalAdjust('floor', Venta.Vuelto, -2));
-    }
+    let vuelto = calculateVueltoToDisplay(Venta);
+    
     let descuento = String(Venta.DescuentoTotal);
 
     let totales = [
