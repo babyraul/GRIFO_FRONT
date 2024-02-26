@@ -1,12 +1,11 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   decimalAdjust,
   calcularTotales,
   calcTotal,
-  TIPO_STOCK,
 } from "../../../Global";
 import { setPreciosYDescuento } from "../../../helpers/calcularVenta";
-import { debounce, isNumber, set } from "lodash";
+import { debounce, isNumber } from "lodash";
 import { BotonCancelarLetras } from "../../Plantillas/Botones";
 import {
   FindPrecioEspecial,
@@ -19,9 +18,111 @@ import {
 import PreventaModalDescuentos from "../../Preventas/PreventaModalDescuentos";
 import Modal from "../../Modal";
 
+
+const ProductoStock = (props) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const product = useMemo(() => props.product, [props.product]);
+  const buttonRef = useRef(null);
+
+  const onChooseProduct = (e, p) => {    
+    e.preventDefault();
+    if (buttonRef.current && buttonRef.current.contains(e.target)) return;
+
+    props.onChooseProduct(p)
+  };
+
+  if (!isOpen) {
+    return <tr
+        onClick={(e) => onChooseProduct(e, product)}
+        className="prodPreventaTr"
+        style={{ cursor: "pointer" }}
+        title={`${product.descripcion}-${product.unidadMedida}`}
+      >
+        <td>
+          <button ref={buttonRef} type="button" style={{ width: '40px' }} className={'btn btn-light btn-sm mr-2'} onClick={() => setIsOpen(!isOpen)}>
+            <i className="fas fa-chevron-right"></i>
+          </button>
+
+          {product.descripcion} {product.unidadMedida}
+        </td>
+        <td
+          style={{
+            backgroundColor: "rgb(53,96,90,0.18)",
+            borderTop: "1px solid white",
+          }}
+        >
+          <div style={{ textAlign: "end" }}>
+            {decimalAdjust("floor", product.stock, -2)}
+          </div>
+        </td>
+        <td bgcolor={"#01a59c"} style={{ padding: "5px 0" }}>
+          <label style={{ color: "white" }}>{product.moneda}</label>
+
+          <div className="">
+            <div style={{ color: "white", textAlign: "end" }}>
+              {decimalAdjust("floor", product.precio, -2)}
+            </div>
+          </div>
+        </td>
+      </tr>
+  }
+
+  return <>
+    <tr
+      onClick={(e) => onChooseProduct(e, product)}
+      className="prodPreventaTr"
+      style={{ cursor: "pointer" }}
+      title={`${product.descripcion}-${product.unidadMedida}`}
+    >
+      <td>
+        <button ref={buttonRef} type="button" style={{ width: '40px' }} className={'btn btn-light btn-sm mr-2'} onClick={() => setIsOpen(!isOpen)}>
+          <i className="fas fa-chevron-down"></i>
+        </button>
+
+        {product.descripcion} {product.unidadMedida}
+      </td>
+      <td style={{
+        backgroundColor: "rgb(53,96,90,0.18)",
+        borderTop: "1px solid white",
+        textAlign: "end"
+      }}>{decimalAdjust("floor", product.stock, -2)}</td>
+      <td bgcolor={"#01a59c"} style={{ padding: "5px 0" }} rowSpan={product.stocks.length + 1}>
+        <label style={{ color: "white" }}>{product.moneda}</label>
+
+        <div className="">
+          <div style={{ color: "white", textAlign: "end" }}>
+            {decimalAdjust("floor", product.precio, -2)}
+          </div>
+        </div>
+      </td>
+    </tr>
+    {
+      product.stocks.map((stock) => {
+        return (
+          <tr
+            onClick={(e) => onChooseProduct(e, product)}
+            style={{ cursor: "pointer" }}
+            key={`stock-${product.IdProducto}-${product.IdPresentacion}-${stock.IdStock}`}            
+            title={`${product.descripcion}-${product.unidadMedida}`}
+            id={`stock-${product.IdProducto}-${product.IdPresentacion}-${stock.IdStock}`}
+          >
+            <td style={{ paddingLeft: '30px' }}>{stock.Nombre}</td>
+            <td style={{
+                backgroundColor: "rgb(53,96,90,0.18)",
+                borderTop: "1px solid white",
+                textAlign: "end"
+            }}>{decimalAdjust("floor", stock.stock, -2)}</td>
+          </tr>
+        );
+      })
+    }
+  </>
+}
+
 const ListaProductosStock = (props) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [products, setProducts] = useState([]);
+  const [stockTypes, setStockTypes] = useState([]);
 
   useEffect(() => {
     fetchProductos("");
@@ -29,7 +130,7 @@ const ListaProductosStock = (props) => {
 
   const fetchProductos = async (q) => {
     const req = await fetch(
-      `/api/preVentas/?search=${q}&idTipoStock=${TIPO_STOCK.CON_COMPROBANTE}`
+      `/api/nota-pedidos/productos?search=${q}`
     );
     const data = await req.json();
 
@@ -44,6 +145,7 @@ const ListaProductosStock = (props) => {
     });
 
     setProducts(products);
+    setStockTypes(data.tiposStock);
   };
 
   const debounceSearch = useCallback(debounce(fetchProductos, 500), []);
@@ -87,61 +189,31 @@ const ListaProductosStock = (props) => {
                     borderTopLeftRadius: "10px",
                     backgroundColor: "#034b2f",
                     color: "white",
+                    position: 'sticky',
+                    top: 0 
                   }}
                 >
                   <span>Producto / </span>
                   <span>Presentación</span>
-                </th>
-                <th style={{ backgroundColor: "#034b2f", color: "white" }}>
-                  Precio
                 </th>
                 <th
                   style={{
                     borderTopRightRadius: "0px",
                     backgroundColor: "#034b2f",
                     color: "white",
+                    position: 'sticky',
+                    top: 0 
                   }}
                 >
                   Stock
                 </th>
+                <th style={{ backgroundColor: "#034b2f", color: "white", position: 'sticky', top: 0 }}>
+                  Precio
+                </th>
               </tr>
             </thead>
             <tbody>
-              {products.map((p) => {
-                return (
-                  <tr
-                    onClick={() => onChooseProduct(p)}
-                    className="prodPreventaTr"
-                    style={{ cursor: "pointer" }}
-                    key={`prod-${p.IdProducto}-${p.IdPresentacion}`}
-                    title={`${p.descripcion}-${p.unidadMedida}`}
-                    id={`prod-${p.IdProducto}-${p.IdPresentacion}`}
-                  >
-                    <td style={{}}>
-                      {p.descripcion} {p.unidadMedida}
-                    </td>
-                    <td bgcolor={"#01a59c"} style={{ padding: "5px 0" }}>
-                      <label style={{ color: "white" }}>{p.moneda}</label>
-
-                      <div className="">
-                        <div style={{ color: "white", textAlign: "end" }}>
-                          {decimalAdjust("floor", p.precio, -2)}
-                        </div>
-                      </div>
-                    </td>
-                    <td
-                      style={{
-                        backgroundColor: "rgb(53,96,90,0.18)",
-                        borderTop: "1px solid white",
-                      }}
-                    >
-                      <div style={{ textAlign: "end" }}>
-                        {decimalAdjust("floor", p.stock, -2)}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+              { products.map((p) => <ProductoStock product={p} key={`prod-${p.IdProducto}-${p.IdPresentacion}`} onChooseProduct={onChooseProduct}/>) }
             </tbody>
           </table>
         </div>
