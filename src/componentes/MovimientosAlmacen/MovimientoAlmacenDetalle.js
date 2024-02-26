@@ -1,18 +1,25 @@
-import React from 'react'
+import React, { useState, useEffect} from 'react'
 import ReactTable from "react-table";
 import {BotonDeletePequeno} from '../Plantillas/Botones';
 import {decimalAdjust} from "../../Global";
 
 function MovimientoAlmacenDetalle(props) {
 
+    const [rows, setRows] = useState([])
+
+    useEffect(() => {
+        setRows(props.data.sort((a, b) => (a.IdDetalleMovimientosAlmacen < b.IdDetalleMovimientosAlmacen) ? 1 : -1))
+    }, [props.data])
+
     return (
         <ReactTable
-            data={props.data}
+            data={rows}
             disabled={false}
             columns={[
                 {
                     Header: "Producto",
-                    accessor: "NomProducto"
+                    accessor: "NombreProductoConPresentacion",
+                    minWidth: 235
                 },
                 {
                     Header: "Tipo Transacción",

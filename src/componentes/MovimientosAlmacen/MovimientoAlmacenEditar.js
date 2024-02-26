@@ -17,6 +17,8 @@ import _ from "lodash";
 class MovimientoAlmacenEditar extends React.Component {
 
     constructor(props) {
+        const idMovAlmacen = window.sessionStorage.getItem('idMovAlmacen');
+
         super(props)
         this.state = {
             loading: true,
@@ -77,7 +79,7 @@ class MovimientoAlmacenEditar extends React.Component {
             },
             tipoDoc: '',
             prod: {},
-            activeItems: false,
+            activeItems: !!idMovAlmacen,
             showPrecioSolIgv: false,
         }
         this.handleChangePrecioUnidadDolar = this.handleChangePrecioUnidadDolar.bind(this);
@@ -334,6 +336,8 @@ class MovimientoAlmacenEditar extends React.Component {
 
     crearMovimientoAlmacen = async () => {
         let infoSerie = this.state.form.tipoDoc.datosSerie ? this.state.form.tipoDoc.datosSerie.split(",") : null;
+
+        window.sessionStorage.removeItem('idMovAlmacen')
 
         try {
             const config = {

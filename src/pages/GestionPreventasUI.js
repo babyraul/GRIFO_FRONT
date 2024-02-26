@@ -252,6 +252,17 @@ const GestionPreventasUI = props => {
                                         filterAll: true
                                     },
                                     {
+                                        Header: "Usuario",
+                                        id: "Usuario",
+                                        width: 100,
+                                        accessor: d => d.Usuario,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {
+                                                keys: ["Usuario"]
+                                            }),
+                                        filterAll: true
+                                    },
+                                    {
                                         Header: "Código",
                                         id: "Codigo",
                                         width: 150,
