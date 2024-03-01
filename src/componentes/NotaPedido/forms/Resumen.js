@@ -17,7 +17,7 @@ export default function (props) {
     moment(new Date()).add(7, "days").format("YYYY-MM-DD")
   );
 
-  const savePreventa = async () => {
+  const saveNotaPedido = async () => {
     const totales = calcularTotales(props.items);
 
     const payload = {
@@ -45,13 +45,7 @@ export default function (props) {
     };
 
     try {
-      for (let detalle of payload.detalles) {
-        await fetch(
-          `/api/pedidos/alterStock/${detalle.IdStock}/${detalle.Cantidad}`
-        );
-      }
-
-      const req = await fetch("/api/pre-invoice/add/v2", {
+      const req = await fetch("/api/nota-pedidos/", {
         headers: { ...defaultPostHeaders() },
         method: "POST",
         body: JSON.stringify(payload),
@@ -195,25 +189,11 @@ export default function (props) {
   };
 
   const save = async () => {
-    const runAsync = async () => {
-      const { IdPreventa } = await savePreventa();
-
-      const preventa = await getPreventaFromDB(IdPreventa);
-      const detalles = await getDetallesPreventaFromDB(IdPreventa);
-      const venta = await saveVenta(preventa, detalles);
-
-      saveDetalleVale(preventa, detalles, venta.IdRegistroVenta);
-
-      setVenta(venta);
-
-      await savePedido(venta, IdPreventa);
-    };
-
     try {
-      await runAsync();
-      notificarMsg("El pedido se registró correctamente.");
+      const { IdNotaPedido } = await saveNotaPedido();
+      notificarMsg("La nota de pedido se registró correctamente.");
     } catch (e) {
-      notificarError("El pedido no se ha registrado. Intentelo otra vez.");
+      notificarError("La nota de pedido no se ha registrado. Intentelo otra vez.");
       console.error(e);
     }
   };
@@ -234,7 +214,7 @@ export default function (props) {
             ></textarea>
           </div>
 
-          <div className="form-group">
+          <div className="form-group d-none">
             <label for="observacion">Fecha de entrega</label>
             <input
               type="date"
@@ -251,7 +231,7 @@ export default function (props) {
         className="btn btn-outline-primary btn-verde-mfp btn-block"
         onClick={save}
       >
-        Guardar
+        Registrar
       </button>
 
       <BotonCancelarLetras

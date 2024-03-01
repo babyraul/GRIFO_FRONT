@@ -71,7 +71,7 @@ export default function () {
   }, [desde, hasta, filtrarPor, currentSucursalId]);
 
   const getPedidos = async () => {
-    const response = await fetch(`/api/pedidos?by=${filtrarPor}&start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
+    const response = await fetch(`/api/nota-pedidos?by=${filtrarPor}&start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
     const data = await response.json();
     setPedidos(data);
   };
@@ -118,7 +118,7 @@ export default function () {
     } catch (e) {
         return { Turno: null}
     }
-}
+  }
 
   const getAperturarCaja = async ()  => {
     let permiso = false;
@@ -215,11 +215,19 @@ export default function () {
                   columns: [
                     {
                       Header: "Fecha de registro",
-                      id: "FechaEmision",
+                      id: "FechaRegistro",
+                      headerClassName: "",
+                      width: 160,
+                      filterAll: true,
+                      accessor: (d) => moment(d.FechaRegistro).format("DD/MM/YYYY HH:mm"),
+                    },
+                    {
+                      Header: "Registrado por",
+                      id: "Usuario",
                       headerClassName: "",
                       width: 125,
                       filterAll: true,
-                      accessor: (d) => moment(d.FechaEmision).format("DD/MM/YYYY"),
+                      accessor: (d) => d.Usuario,
                     },
                     {
                       Header: "Estado",
@@ -233,38 +241,20 @@ export default function () {
                       ),
                     },
                     {
-                      Header: "Fecha de entrega",
-                      id: "FechaEntrega",
+                      Header: "Ult. actualización",
+                      id: "FechaActualizacion",
                       headerClassName: "",
-                      width: 250,
+                      width: 160,
                       filterAll: true,
-                      accessor: (d) => {
-                        const fecha = moment(d.FechaEntrega);
-
-                        let label = fecha.fromNow();
-
-                        if (fecha.isSame(new Date(), "day")) {
-                          label = "Hoy";
-                        }
-
-                        if (fecha.isSame(moment().subtract(1, "day"), "day")) {
-                          label = "Ayer";
-                        }
-
-                        if (fecha.isSame(moment().add(1, "day"), "day")) {
-                          label = "Mañana";
-                        }
-
-                        return `${fecha.format("DD/MM/YYYY")} (${label})`;
-                      },
+                      accessor: (d) => moment(d.FechaActualizacion).format("DD/MM/YYYY HH:mm"),
                     },
                     {
-                      Header: "Cliente",
-                      id: "Cliente",
+                      Header: "Actualizado por",
+                      id: "ActualizadoPor",
                       headerClassName: "",
-                      width: 400,
+                      width: 125,
                       filterAll: true,
-                      accessor: (d) => d.RazonSocial,
+                      accessor: (d) => d.ActualizadoPor,
                     },
                     {
                       Header: "Acciones",

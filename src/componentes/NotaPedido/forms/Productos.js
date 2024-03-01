@@ -372,14 +372,14 @@ export default function (props) {
   return (
     <>
       <div className="row">
-        <div className="col-7">
+        <div className="col-12 col-lg-7">
           <ListaProductosStock
             onChooseProduct={(p) => onChooseProduct(p)}
             StockDisponible={console.log}
             AddProductoInList={console.log}
           />
         </div>
-        <div className="col-5">
+        <div className="col-12 col-lg-5">
           <div
             id="tableDetProdPreventa"
             className="preventa__carrito mt-2"
@@ -407,11 +407,14 @@ export default function (props) {
                         key={`det-title-${item.IdPresentacion}`}
                         className="my-2"
                       >
-                        <td colSpan={3} style={{ fontSize: "14px" }}>
+                        <td colSpan={2} style={{ fontSize: "14px" }}>
                           {`${item.descripcion} ${item.unidadMedida}`}
                         </td>
                         <td>
                           <button type="button" className="btn btn-danger" onClick={() => onRemoveItem(index)}>X</button>
+                        </td>
+                        <td>
+                          <button type="button" className="btn text-white" style={{background: "#01A59C"}} onClick={() => onShowModalDescuento(item)}><i className="fas fa-arrow-down"></i></button>
                         </td>
                       </tr>
                       <tr
@@ -425,11 +428,8 @@ export default function (props) {
                         <td style={{ fontSize: "14px", width: '30%' }}>
                           <span className="mt-2">{decimalAdjust("round", item.Precio, -2)}</span>
                         </td>
-                        <td style={{ fontSize: "14px", width: '30%' }}>
+                        <td colSpan={2} style={{ fontSize: "14px", width: '30%' }}>
                           <span className="mt-2">{decimalAdjust("round", item.Total, -2)}</span>
-                        </td>
-                        <td>
-                          <button type="button" className="btn text-white" style={{background: "#01A59C"}} onClick={() => onShowModalDescuento(item)}><i className="fas fa-arrow-down"></i></button>
                         </td>
                       </tr>
                     </>
