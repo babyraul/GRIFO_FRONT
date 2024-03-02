@@ -160,7 +160,12 @@ export default class ProcessVale extends React.Component {
         this.setState({isLoading: true})
         fetch('/api/pagos/tipopagos')
             .then(res => res.json())
-            .then(data => this.setState({tiposPago: data.respuesta.filter(x => TIPOS_PAGO_DISPONIBLES.includes(x.Nombre))}))
+            .then(data => {
+                const IdPagoContado = data.respuesta.find(t => t.Nombre === "Contado").IdTipoPago;
+                this.setState({tiposPago: data.respuesta.filter(x => TIPOS_PAGO_DISPONIBLES.includes(x.Nombre))})
+                if (IdPagoContado)
+                    this.setState({idTipoPago: IdPagoContado})
+            })
             .finally(() => this.setState({isLoading: false}))
     }
 

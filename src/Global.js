@@ -248,7 +248,13 @@ export function calcularTotales(items) {
 
     const total = baseConIgv + exonerados + inafectos + icbper;
 
-    const totalRedondeado = decimalAdjust('floor', total, -1);
+    let totalForRound = total;
+
+    if (!(Math.floor(total) === total) && total.toFixed(2) != total) {
+        totalForRound = (Number(gravados.toFixed(2)) * 1.18) + exonerados + inafectos + icbper;
+    }
+
+    const totalRedondeado = decimalAdjust('floor', totalForRound, -1);
     const redondeo = Math.abs((total - totalRedondeado).toFixed(12));
 
     return {

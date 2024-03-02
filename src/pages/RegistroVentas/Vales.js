@@ -10,6 +10,10 @@ import {execInContext} from "../../helpers/utils";
 import {pfetch} from "../../helpers/wrappers";
 import SucursalPicker from "../../componentes/ReporteMovAlmacen/SucursalPicker";
 
+
+const VALES_TIME_RANGE_SESSION_KEY = "list-vales-time-range";
+
+
 class Vales extends Component {
 
     constructor(props) {
@@ -42,6 +46,7 @@ class Vales extends Component {
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
         this.reCalculateVales = this.reCalculateVales.bind(this)
         this.goToPreventa = this.goToPreventa.bind(this)
+        this.storeTimeRange = this.storeTimeRange.bind(this)
     }
 
     onChangeCliente(test) {
@@ -53,7 +58,16 @@ class Vales extends Component {
     async componentDidMount() {
         await execInContext(this)
         await this.fetchValesPerm();
-        this.getVales(this.state.fechaInicio, this.state.fechaFin);
+
+        const timeRange = window.sessionStorage.getItem(VALES_TIME_RANGE_SESSION_KEY)
+
+        if (timeRange) {
+            const {fechaInicio, fechaFin} = JSON.parse(timeRange)
+            this.setState({fechaInicio, fechaFin})
+            this.getVales(fechaInicio, fechaFin)
+        } else {
+            this.getVales(this.state.fechaInicio, this.state.fechaFin);
+        }
     }
 
     async fetchValesPerm() {
@@ -251,8 +265,9 @@ class Vales extends Component {
 
     onProcesarVales() {
         const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
+
         if (idsVales.length)
-            return this.props.history.push(`/vales/procesar/${idsVales.join(',')}`)
+            return this.props.history.push(`/vales/procesar/${idsVales.join(',')}?cliente=99999999`)
         else
             notificarError("Debe seleccionar vales a procesar")
     }
@@ -267,6 +282,13 @@ class Vales extends Component {
 
     goToPreventa(idPreventa) {
         this.props.history.push(`/pre-invoice/add/${idPreventa}`)
+    }
+
+    storeTimeRange() {
+        window.sessionStorage.setItem(VALES_TIME_RANGE_SESSION_KEY, JSON.stringify({
+            fechaInicio: this.state.fechaInicio,
+            fechaFin: this.state.fechaFin
+        }))
     }
 
     render() {
@@ -330,10 +352,11 @@ class Vales extends Component {
                     </div>
                    
                     <div className="mt-1 seccion-btn-verde-mfp">
-                            <button onClick={() =>
+                            <button onClick={() => {
                                 this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
                                     this.state.cliente.value : null, this.state.idSucursal)
-                            } className="btn btn-outline-primary btn-verde-mfp">
+                                this.storeTimeRange()
+                            }} className="btn btn-outline-primary btn-verde-mfp">
                                 Filtrar
                             </button>
                         </div>
