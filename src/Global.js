@@ -216,16 +216,12 @@ export function getApiDniStrategies() {
 }
 
 export function calcularTotales(items) {
-    const gravados = (() => {
-        const _gravadas = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
+    const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
         .map(i => {
             return {...i, PrecioVenta: i.PrecioVenta / 1.18}
         })
         .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / 1.18))
         .reduce((a, b) => a + b, 0)
-
-        return Number(_gravadas.toFixed(2));
-    })();
 
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito)
         .map(i => i.Total)
@@ -244,7 +240,7 @@ export function calcularTotales(items) {
         .map(i => i.Cantidad * 0.3)
         .reduce((a, b) => a + b, 0);
 
-    const baseConIgv = Number((gravados * 1.18).toFixed(2))
+    const baseConIgv = (gravados * 1.18)
 
     const total = baseConIgv + exonerados + inafectos + icbper;
 
