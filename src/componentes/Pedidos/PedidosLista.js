@@ -20,6 +20,7 @@ export default function () {
   const [filtrarPor, setFiltrarPor] = useState("FechaRegistro");
   const [pedidos, setPedidos] = useState([]);
   const [currentPedidoId, setCurrentPedidoId] = useState(undefined);
+  const [turnoCaja, setTurnoCaja] = useState(null);
 
   const [user, setUser] = useState(undefined);
   const [sucursales, setSucursales] = useState([]);
@@ -146,10 +147,12 @@ export default function () {
         return
     }
 
-    const turno = turnoInfo.Turno[0][0]
+    const turno = turnoInfo.Turno[0][0];
+
     const fechaInicio = moment(turno.FechaInicio).add(-5, 'hours').format("YYYY-MM-DD")
     const now = moment().format("YYYY-MM-DD");
 
+    setTurnoCaja(turno);
     setPuedeRegistrar((fechaInicio == now))
     setAlertaApertura(!(fechaInicio == now))
 }
@@ -222,6 +225,14 @@ export default function () {
                       accessor: (d) => moment(d.FechaEmision).format("DD/MM/YYYY"),
                     },
                     {
+                      Header: "Caja",
+                      id: "Caja",
+                      headerClassName: "",
+                      width: 175,
+                      filterAll: true,
+                      accessor: (d) => d.NombreCaja,
+                    },
+                    {
                       Header: "Estado",
                       id: "Estado",
                       accessor: (d) => d.Estado,
@@ -236,7 +247,7 @@ export default function () {
                       Header: "Fecha de entrega",
                       id: "FechaEntrega",
                       headerClassName: "",
-                      width: 250,
+                      width: 200,
                       filterAll: true,
                       accessor: (d) => {
                         const fecha = moment(d.FechaEntrega);
@@ -262,7 +273,7 @@ export default function () {
                       Header: "Cliente",
                       id: "Cliente",
                       headerClassName: "",
-                      width: 400,
+                      width: 340,
                       filterAll: true,
                       accessor: (d) => d.RazonSocial,
                     },
@@ -271,16 +282,20 @@ export default function () {
                       headerClassName: "",
                       width: 100,
                       filterAll: true,
-                      Cell: (row) => (
-                        <div>
-                          <button
-                            className="btn btn-success btn-verde-mfp-letra-normal"
-                            onClick={() => setCurrentPedidoId(row.original.IdPedido)}
-                          >
-                            Gestionar
-                          </button>
-                        </div>
-                      ),
+                      Cell: (row) => {
+                        if (!!turnoCaja && row.original.IdCaja === turnoCaja.IdCaja) {
+                          return <div>
+                            <button
+                              className="btn btn-success btn-verde-mfp-letra-normal"
+                              onClick={() => setCurrentPedidoId(row.original.IdPedido)}
+                            >
+                              Gestionar
+                            </button>
+                          </div>
+                        }
+
+                        return <></>
+                      },
                     },
                   ],
                 },
