@@ -3,8 +3,37 @@ import { BotonLetras, BotonCancelar } from "../Plantillas/Botones.js";
 import '../styles/Kardex.css';
 import sunat from "../images/sunat.png"
 import sinComprobantes from "../images/sinComprobantes.jpg"
+import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify.js";
+import swal from "sweetalert";
 
 class EscogerStockInicial extends React.Component{
+
+    async reiniciarStock () {
+
+        const restart = await swal({
+            title: "¿Está seguro?",
+            text: "¿Desea reiniciar el stock de todos los productos?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+            closeOnClickOutside: false
+        });
+
+        if (!restart) {
+            return
+        }
+
+        try {
+            const req = await fetch('/api/kardex/reiniciar-stock')
+            if (!req.ok) {
+                throw new Error('Error en la petición')
+            }
+
+            notificarMsg('Stock reiniciado exitosamente')
+        } catch (error) {
+            notificarError('Intente nuevamente! Ocurrió un error al reiniciar el stock.')
+        }
+    }
 
     render(){
         return(
@@ -46,6 +75,15 @@ class EscogerStockInicial extends React.Component{
                                 </div>
                             </div>
 
+                        </div>
+                    </div>
+                    <div className="kardek">
+                        <div className="reporteVentasProd">
+                            <BotonLetras
+                                type="button"
+                                onClick={() => this.reiniciarStock()}
+                            >Reiniciar stock
+                            </BotonLetras>
                         </div>
                     </div>
                 </div>
