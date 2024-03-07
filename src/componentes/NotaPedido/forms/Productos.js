@@ -15,8 +15,8 @@ import {
   GetPrecioCosto,
   getPrecioPorMayor,
 } from "../../Preventas/PreciosPreventa";
-import PreventaModalDescuentos from "../../Preventas/PreventaModalDescuentos";
-import Modal from "../../Modal";
+import { notificarError } from "../../Almacenes/AlmacenNotify";
+import GananciaIndicator from "../GananciaIndicator";
 
 
 const ProductoStock = (props) => {
@@ -222,17 +222,77 @@ const ListaProductosStock = (props) => {
   );
 };
 
+
+const ItemSeleccionado = (props) => {
+  const escalaGanancia = useMemo(() => props.escalaGanancia, [props.escalaGanancia]);
+  const precioMin = useMemo(() => {
+    const _min = props.item.PrecioCosto * (1 + escalaGanancia.Rojo / 100);
+    return decimalAdjust('round', _min, -2);
+  }, [props.item.Precio]);
+
+  useEffect(() => {
+    onUpdatePrice(props.item.PrecioVenta)
+  }, []);
+
+  const onUpdatePrice = (value) => {
+    if (props.conf.canUpdatePrice && value < precioMin) {
+      value = precioMin;
+    }
+
+    props.onUpdatePrice(props.index, value);
+  };
+
+  return <>
+    <tr
+      id={`producto-title-${props.item.IdPresentacion}`}
+      key={`det-title-${props.item.IdPresentacion}`}
+      className="my-2"
+    >
+      <td colSpan={3} style={{ fontSize: "14px" }}>
+        {`${props.item.descripcion} ${props.item.unidadMedida}`}
+      </td>
+      <td>
+        <button type="button" className="btn btn-danger" onClick={() => props.onRemoveItem(props.index)}>X</button>
+      </td>
+    </tr>
+    <tr
+      id={`producto-${props.item.IdPresentacion}`}
+      key={`det-${props.item.IdPresentacion}`}
+      className="my-2"
+    >
+      <td style={{ fontSize: "14px", width: '40%' }}>
+        <input type="number" className="form-control form-control-sm" value={props.item.Cantidad} onChange={(e) => props.onUpdateQuantity(props.index, e.target.value)}/>
+      </td>
+      <td style={{ fontSize: "14px", width: '30%' }}>
+        { props.conf.canUpdatePrice ? 
+          <input type="number" className="form-control form-control-sm" value={props.item.Precio} onChange={(e) => onUpdatePrice(e.target.value)}/>
+          : <span className="mt-2">{decimalAdjust("round", props.item.Precio, -2)}</span>}
+      </td>
+      <td colSpan={2} style={{ fontSize: "14px", width: '30%' }}>
+        <span className="mt-2">{decimalAdjust("round", props.item.Total, -2)}</span>
+        <GananciaIndicator escalaGanancia={escalaGanancia} items={[props.item]}/>
+      </td>
+    </tr>
+  </>
+}
+
+
 export default function (props) {
   const [items, setItems] = useState([]);
   const [totales, setTotales] = useState({});
-  const [showModalDescuento, setShowModalDescuento] = useState(false);
   const [currentItem, setCurrentItem] = useState(undefined);
   const [affectsIgv, setAffectsIgv] = useState([]);
   const [canApplyDiscount, setCanApplyDiscount] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
+  const [conf, setConf] = useState({
+    canUpdatePrice: false
+  });
+  const [escalaGanancia, setEscalaGanancia] = useState([]);
 
   useEffect(() => {
     checkPermissionsApplyDiscount();
+    fetchConfiguration();
+    fetchEscala();
   }, [])
 
   useEffect(() => {
@@ -298,16 +358,46 @@ export default function (props) {
     setItems([...currentItems]);
   };
 
-  const fetchAffects = async (idAfect) => {
-    const req = await fetch(`/api/preVentas/free-afects?idGrupoIgv=${idAfect}`);
-    const data = await req.json();
-    setAffectsIgv(data);
+  const fetchConfiguration = async () => {
+    try {
+        const response = await fetch('/api/pre-invoice/config');
+        const data = await response.json();
+        setConf(data)
+    } catch (e) {
+        setConf({ canUpdatePrice: false })
+    }
+  }
+
+  const fetchEscala = async () => {
+    try {
+      const req = await fetch(`/api/nota-pedidos/escala`);
+
+      if (!req.ok) {
+        throw new Error('Error al obtener la escala');
+      }
+
+      setEscalaGanancia(await req.json());
+    } catch (e) {
+      notificarError('Error al obtener configuración para precios. Intente nuevamente');
+      props.onCancel();
+    }
   }
 
   const onUpdateQuantity = (index, value) => {
     const currentItems = [...items];
 
     currentItems[index].Cantidad = Number(value);
+    currentItems[index].Total = calcTotal(currentItems[index]) - currentItems[index].Descuento
+    setItems([...currentItems]);
+  }
+
+  const onUpdatePrice = (index, value) => {
+    const currentItems = [...items];
+    const price = Number(value);
+
+    currentItems[index].Precio = price;
+    currentItems[index].PrecioVenta = price;
+
     currentItems[index].Total = calcTotal(currentItems[index]) - currentItems[index].Descuento
     setItems([...currentItems]);
   }
@@ -320,46 +410,6 @@ export default function (props) {
       } catch (e) {
           setCanApplyDiscount(false)
       }
-  }
-
-  const onShowModalDescuento = (item) => {
-    setShowModalDescuento(true);
-    setCurrentItem(item);
-    fetchAffects(item.IdGrupoClasificacionIgv);
-  }
-
-  const onChangeDiscount = (e, item) => {
-    const currentItems = [...items];
-
-    const i = currentItems.indexOfObject(item, 'IdPresentacion')
-    const val = e.target.value;
-    
-    if (Number(items[i].Gratuito) === 0) {
-        items[i].Descuento = val
-        items[i].Total = calcTotal(items[i]) - items[i].Descuento
-        setItems([...currentItems]);
-        setCurrentItem(items[i]);
-    }
-  }
-
-  const onChangeAfectFree = (e, item) => {
-    const currentItems = [...items];
-
-    let i = items.indexOfObject(item, 'IdPresentacion');
-    const val = e.target.value
-
-    const checked = String(val) !== "-1";
-    items[i].checked = checked
-    items[i].Gratuito = checked ? 1 : 0
-
-    if (checked) {
-        items[i].Descuento = 0
-        items[i].IdAfectacionIgv = val
-    } else
-        items[i].IdAfectacionIgv = items[i].initialAfectGrat
-
-    setItems([...currentItems]);
-    setCurrentItem(items[i]);
   }
 
   const onRemoveItem = (index) => {
@@ -399,42 +449,8 @@ export default function (props) {
                 </tr>
               </thead>
               <tbody id="IdDetProductoCarrito">
-                {items.map((item, index) => {
-                  return (
-                    <>
-                      <tr
-                        id={`producto-title-${item.IdPresentacion}`}
-                        key={`det-title-${item.IdPresentacion}`}
-                        className="my-2"
-                      >
-                        <td colSpan={2} style={{ fontSize: "14px" }}>
-                          {`${item.descripcion} ${item.unidadMedida}`}
-                        </td>
-                        <td>
-                          <button type="button" className="btn btn-danger" onClick={() => onRemoveItem(index)}>X</button>
-                        </td>
-                        <td>
-                          <button type="button" className="btn text-white" style={{background: "#01A59C"}} onClick={() => onShowModalDescuento(item)}><i className="fas fa-arrow-down"></i></button>
-                        </td>
-                      </tr>
-                      <tr
-                        id={`producto-${item.IdPresentacion}`}
-                        key={`det-${item.IdPresentacion}`}
-                        className="my-2"
-                      >
-                        <td style={{ fontSize: "14px", width: '40%' }}>
-                          <input type="number" className="form-control form-control-sm" value={item.Cantidad} onChange={(e) => onUpdateQuantity(index, e.target.value)}/>
-                        </td>
-                        <td style={{ fontSize: "14px", width: '30%' }}>
-                          <span className="mt-2">{decimalAdjust("round", item.Precio, -2)}</span>
-                        </td>
-                        <td colSpan={2} style={{ fontSize: "14px", width: '30%' }}>
-                          <span className="mt-2">{decimalAdjust("round", item.Total, -2)}</span>
-                        </td>
-                      </tr>
-                    </>
-                  );
-                })}
+                {items.map((item, index) => 
+                  <ItemSeleccionado index={index} item={item} conf={conf} onUpdateQuantity={onUpdateQuantity} onUpdatePrice={onUpdatePrice} onRemoveItem={onRemoveItem} escalaGanancia={escalaGanancia}/>)}
               </tbody>
             </table>
           </div>
@@ -475,18 +491,6 @@ export default function (props) {
           onClick={() => props.onCancel()}
           className="mb-2 mt-2 btn-block"
       />
-
-      <Modal title="Realizar descuento" isOpen={showModalDescuento}
-              onClose={() => setShowModalDescuento(false)}> 
-          <PreventaModalDescuentos
-            ItemDescuento={currentItem}
-            DescuentoChange={onChangeDiscount}
-            onBlurDescuento={() => {
-            }}
-            afectsIgv={affectsIgv}
-            onChangeCheckBoxGratuito={onChangeAfectFree}
-          />
-      </Modal>
     </>
   );
 }

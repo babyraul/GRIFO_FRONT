@@ -5,6 +5,8 @@ import {notificarMsg} from "../Almacenes/AlmacenNotify";
 import Gestionar from "./Gestionar";
 import ReactTable from "react-table";
 import Modal from "../Modal";
+import GananciaIndicator from "./GananciaIndicator";
+import { notificarError } from "../Almacenes/AlmacenNotify";
 
 const CALENDAR_STYLE = {
   border: "0.5px solid #acacac",
@@ -33,6 +35,7 @@ export default function () {
   const [aperturarCaja, setAperturarCaja] = useState(false);
   const [puedeRegistrar, setPuedeRegistrar] = useState(false);
   const [alertaApertura, setAlertaApertura] = useState(false);
+  const [escalaGanancia, setEscalaGanancia] = useState(null);
 
   useEffect(() => {
     fetchUserData();
@@ -68,6 +71,9 @@ export default function () {
     window.history.pushState({}, "", url);
 
     getPedidos();
+
+    // TODO: fechEscala based on dates
+    fetchEscala();
   }, [desde, hasta, filtrarPor, currentSucursalId]);
 
   const getPedidos = async () => {
@@ -89,6 +95,20 @@ export default function () {
       fetchRoleValidation();
     } catch (e) {
       console.error(e)
+    }
+  }
+
+  const fetchEscala = async () => {
+    try {
+      const req = await fetch(`/api/nota-pedidos/escala`);
+
+      if (!req.ok) {
+        throw new Error('Error al obtener la escala');
+      }
+
+      setEscalaGanancia(await req.json());
+    } catch (e) {
+      notificarError('Error al obtener configuración para precios. Intente nuevamente');
     }
   }
 
@@ -201,7 +221,7 @@ export default function () {
         
         <div className="container mt-5">
           <div className="d-flex justify-content-end seccion-btn-generar">
-            <Registrar currentSucursalId={currentSucursalId} canRegistrar={puedeRegistrar} onPedidoRegistered={(e) => setCurrentPedidoId(e)} />
+            <Registrar currentSucursalId={currentSucursalId} canRegistrar={puedeRegistrar} onPedidoRegistered={(e) => getPedidos()} />
           </div>
           <div className="mt-3">
             <ReactTable
@@ -236,9 +256,24 @@ export default function () {
                       headerClassName: "",
                       width: 150,
                       filterAll: true,
-                      Cell: (row) => (
-                        <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
-                      ),
+                      Cell: (row) => {
+                        return <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                        
+                        const { PreInvoicePayload: _payloadStr } = row.original;
+
+                        const payload = JSON.parse(_payloadStr);
+
+                        console.log(payload)
+
+                        if (!escalaGanancia) {
+                          return <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                        }
+
+                        return <>
+                          <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                          <GananciaIndicator escalaGanancia={payload.escalaGanancia} items={payload.detalles}/>
+                        </>
+                      }
                     },
                     {
                       Header: "Ult. actualización",
