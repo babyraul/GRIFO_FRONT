@@ -37,8 +37,8 @@ class turnosDetalle extends React.Component {
             modalIsOpen: false,
             PDF: true,
             btnVerDetallesMov: true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
-            fechaBusquedaInicio: '', //Buscar los turnos desde una fecha
-            fechaBusquedaFin: '',
+            fechaBusquedaInicio: moment().format('YYYY-MM-DD'), //Buscar los turnos desde una fecha
+            fechaBusquedaFin: moment().format('YYYY-MM-DD'), //Buscar los turnos hasta una fecha
             //confirmar si hay data o hay un error
             isLoading: false,
             error: null,

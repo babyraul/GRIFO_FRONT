@@ -97,7 +97,6 @@ class MovimientoAlmacenForm extends React.Component {
     }
 
     async validacionComprobante() {
-        console.log("validacionComprobante")
         const form = {...this.props.form};
         // console.log({form})
         const tipoDoc = form.tipoDoc

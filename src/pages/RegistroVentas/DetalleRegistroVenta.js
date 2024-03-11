@@ -9,6 +9,10 @@ import matchSorter from "match-sorter";
 import "react-moment";
 import moment from "moment";
 import {BotonCancelar2} from "../../componentes/Plantillas/Botones";
+import Modal from "../../componentes/Modal";
+
+const VALES_TIME_RANGE_SESSION_KEY = "list-vales-time-range";
+
 
 class DetalleRegistroVenta extends Component {
     constructor(props) {
@@ -23,6 +27,7 @@ class DetalleRegistroVenta extends Component {
             respuestaDeleteRegistroVenta: null,
             extImg: 'png',
             cuentasBancarias: [],
+            showModalPrint: false,
         };
         this.getVenta = this.getVenta.bind(this);
         this.getVentaJSX = this.getVentaJSX.bind(this);
@@ -45,6 +50,12 @@ class DetalleRegistroVenta extends Component {
         this.getVenta();
         this.getPagos();
         this.getDetalleVenta();
+
+        if (window.sessionStorage.getItem(VALES_TIME_RANGE_SESSION_KEY)) {
+            this.setState({
+                showModalPrint: true
+            })
+        }
     }
 
     async fetchCuentasBancarias() {
@@ -760,6 +771,35 @@ class DetalleRegistroVenta extends Component {
                         </div>
                     </div>
                 </div>
+
+                <Modal
+                    isOpen={this.state.showModalPrint}
+                    onClose={() => this.setState({showModalPrint: false})}
+                    title="Vale procesado"
+                >
+                    <div className="container mb-3">
+                        <div className="row mt-3">
+                            <div className="col-sm">
+                                <h4>¿Desea regresar a la vista de lista de vales?</h4>
+                            </div>
+                        </div>
+                        <div className="row mt-2">
+                            <div className="col-sm-auto">
+                                <button
+                                    onClick={() => this.props.history.push(`/vales`)}
+                                    className="btn btn-outline-primary">
+                                    Sí
+                                </button>
+                            </div>
+                            <div className="col-sm-auto">
+                                <button onClick={() => this.setState({showModalPrint: false})}
+                                        className="btn btn-outline-secondary">
+                                    No
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </Modal>
             </>
         );
     }
