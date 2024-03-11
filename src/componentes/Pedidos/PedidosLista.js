@@ -83,7 +83,7 @@ export default function () {
       const data = await response.json();
 
       const {objuser: {sucursal, ...user}, extImg } = data;
-      
+
       setUser({...user});
       setSucursalInfo(sucursal);
       setCurrentSucursalId(user.IdSucursal);
@@ -190,7 +190,7 @@ export default function () {
 
         <div className="pt-3 container">
           <div className={`col-12 no-pad ${canChangeSucursal ? '' : 'caja-fondo-blanco-m-2'}`}>
-              {canChangeSucursal ? 
+              {canChangeSucursal ?
                 <div className="caja-fondo-blanco-m-2">
                     <label className="sucursal-text-color" htmlFor="sucursales">Seleccione una sucursal</label>
                     <select value={currentSucursalId} name="sucursales" id="sucursales"
@@ -201,7 +201,7 @@ export default function () {
                 </div> : <label className="sucursal-text-color container">{sucursalInfo.Nombre}</label>}
           </div>
         </div>
-        
+
         <div className="container mt-5">
           <div className="d-flex justify-content-end seccion-btn-generar">
             <Registrar currentSucursalId={currentSucursalId} canRegistrar={puedeRegistrar} onPedidoRegistered={(e) => setCurrentPedidoId(e)} />
@@ -314,7 +314,10 @@ export default function () {
               pageSizeOptions={[5, 10, 20, 25, 50, 100]}
             />
           </div>
-          { !!currentPedidoId && <GestionarPedido onChange={getPedidos} pedidoId={currentPedidoId} onClose={() => setCurrentPedidoId(undefined)}/>}
+          { !!currentPedidoId && <GestionarPedido onChange={getPedidos} pedidoId={currentPedidoId} onClose={() => {
+            getPedidos()
+            setCurrentPedidoId(undefined)
+          }}/>}
         </div>
       </div>
 
