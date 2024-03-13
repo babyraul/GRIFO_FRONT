@@ -8,6 +8,7 @@ import {
 } from "../Preventas/PreciosPreventa";
 import {calculateCotizaciones, decimalAdjust} from "../../Global";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 
 export default class DetalleCotizacion extends React.Component {
 
@@ -25,6 +26,7 @@ export default class DetalleCotizacion extends React.Component {
             totalMonto: 0,
             ICBPERPreventa: 0,
             redondeo: 0,
+            canSaveChanges: true
         }
     }
 
@@ -74,6 +76,57 @@ export default class DetalleCotizacion extends React.Component {
         })
     }
 
+    async guardarCambios() {
+        try {
+            const tasks = this.state.detalles.map(async (item) => {
+                await fetch(`/api/cotizaciones/detalles/${item.id}`, {
+                    method: "PUT",
+                    body: JSON.stringify({
+                        idCotizacion: item.idCotizacion,
+                        cantidad: item.cantidad,
+                        total: item.total,
+                        descuento: item.Descuento? item.Descuento : 0,
+                        precioVenta: item.precioVenta,
+                        valorUnitario: item.valorUnitario,
+                        idAfectacionIgv: item.idAfectacionIgv,
+                        entregado: item.entregado
+                    }),
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                })
+            })
+
+            await Promise.all(tasks)
+
+            notificarMsg("Cotización actualizada con éxito.");
+
+            const id = this.props.match.params.id;
+            if (id)
+                this.fetchCotizacion(id);
+        } catch (e) {
+            notificarError("Ocurrió un error! Intente otra vez.")
+        }
+    }
+
+    onChangeQuantity(index, value) {
+        const detalle = this.state.detalles[index];
+        const input = document.getElementById(`det-cot-entregado-${index}`)
+
+        input.classList.remove('is-invalid')
+
+        if (isNaN(Number(value)) || Number(value) > detalle.cantidad || Number(value) < 0) {
+            input.classList.add('is-invalid')
+            this.setState({ canSaveChanges: false })
+            return;
+        }
+
+        this.setState({ canSaveChanges: true })
+
+        this.state.detalles[index].entregado = Number(value);
+    }
+
     render() {
         const {cotizacion, detalles} = this.state;
 
@@ -110,16 +163,24 @@ export default class DetalleCotizacion extends React.Component {
                                 <th>Cantidad</th>
                                 <th>Descuento</th>
                                 <th>Total</th>
+                                <th>Entregado</th>
+                                <th>Por entregar</th>
                             </tr>
                             </thead>
                             <tbody>
-                            {detalles.map(d => (
+                            {detalles.map((d, index) => (
                                 <tr key={`det-cot-${d.id}`}>
                                     <td>{d.descripcion} {d.unidadMedida}</td>
                                     <td>{extractTwoDecimalsForNumber(d.precioVenta)}</td>
                                     <td>{d.cantidad}</td>
                                     <td>{d.Descuento}</td>
                                     <td>{extractTwoDecimalsForNumber(d.total)}</td>
+                                    <td>
+                                        <input id={`det-cot-entregado-${index}`} type="text" className="form-control form-control-sm" defaultValue={d.entregado} onChange={(e) => this.onChangeQuantity(index, e.target.value)}/>
+                                    </td>
+                                    <td>
+                                        {d.cantidad - Number(d.entregado || 0)}
+                                    </td>
                                 </tr>
                             ))}
                             </tbody>
@@ -231,6 +292,12 @@ export default class DetalleCotizacion extends React.Component {
                         </div>
                         : null
                     }
+                </div>
+                <div className="row">
+
+                    <div className="col-12 col-md-3 col-lg-2 ml-auto">
+                        <button type="button" className="btn btn-success btn-verde-mfp w-100" title="Guardar cambios" onClick={() => this.guardarCambios()} disabled={!this.state.canSaveChanges}>Guardar</button>
+                    </div>
                 </div>
             </div>
         );

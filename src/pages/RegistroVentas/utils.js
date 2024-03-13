@@ -1,5 +1,8 @@
 import { decimalAdjust } from "../../Global";
 
+
+export const CURRENT_QUOTATION_KEY = 'CURRENT_QUOTATION';
+
 export function calculateVueltoToDisplay(data) {
     let vuelto = '0.00';
 
