@@ -9,6 +9,7 @@ import {BotonAddItem, BotonAddProveedorDos, BotonSearchProveedorDos} from '../Pl
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
+import Select from 'react-select'
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import moment from "moment";
 import swal from "sweetalert";
@@ -19,6 +20,7 @@ class MovimientoAlmacenForm extends React.Component {
 
     constructor(props) {
         super(props)
+        this.defaultProveedor = this.props.form.IdProveedor + "-" + this.props.form.rucProveedor;
         this.state = {
             modalLOCIsOpen: false,
             loading: true,
@@ -30,6 +32,13 @@ class MovimientoAlmacenForm extends React.Component {
         this.validacionComprobante = this.validacionComprobante.bind(this);
         this.showModalValidarComprobante = this.showModalValidarComprobante.bind(this);
         this.asignaProveedorOrdenCompra = this.asignaProveedorOrdenCompra.bind(this);
+        this.proveedores = this.props.dataListaProveedores.map(item => ({
+            ...item,
+            value: item.IdProveedor + "-" + item.Ruc,
+            label: item.NombreComercial
+        }))
+
+        this.currentProveedor = this.proveedores.find(x => x.value === this.props.form.IdProveedor + "-" + this.props.form.rucProveedor)
     }
 
     handleCloseModalLOC = (e) => {
@@ -200,10 +209,18 @@ class MovimientoAlmacenForm extends React.Component {
                             <div className="form-row">
                                 <div className="form-group col-12 col-sm-8">
                                     <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
+                                    <Select defaultValue={this.currentProveedor} options={this.proveedores} onChange={e => this.props.handleChangeProveedor({
+                                        target: {
+                                            value: e.value
+                                        }
+                                    })}/>
+                                </div>
+                                {/* <div className="form-group col-12 col-sm-8">
+                                    <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                                     <select className="selectpicker form-control"
                                             id="IdProveedor"
                                             value={this.props.form.IdProveedor + "-" + this.props.form.rucProveedor || ""}
-                                            onChange={this.props.handleChangeProveedor}
+                                            onChange={console.log}
                                     >
                                         <option
                                             key={this.props.form.IdProveedor + "-" + this.props.form.rucProveedor}
@@ -223,7 +240,7 @@ class MovimientoAlmacenForm extends React.Component {
                                             )
                                         })}
                                     </select>
-                                </div>
+                                </div> */}
 
                                 <div className="form-group col-12 col-sm-4 d-flex justify-content-end">
                                     <BotonAddProveedorDos

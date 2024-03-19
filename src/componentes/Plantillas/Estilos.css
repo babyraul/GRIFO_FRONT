@@ -424,6 +424,38 @@
   color: white;
 }
 
+.boton__outline-maspequeno--y {
+  width: 28px;
+  height: 25px;
+  border: 1px solid #ab7437;
+  background-color: white;
+  color: #ab7437;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.boton__outline-maspequeno--y:hover {
+  border-color: #ab7437;
+  background-color: #ab7437;
+  color: white;
+}
+
+.boton__outline-maspequeno--g {
+  width: 28px;
+  height: 25px;
+  border: 1px solid #01a59c;
+  background-color: white;
+  color: #01a59c;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.boton__outline-maspequeno--g:hover {
+  border-color: #01a59c;
+  background-color: #01a59c;
+  color: white;
+}
+
 .boton__outline-pequeno--yConf {
   width: 50px;
   height: 35px;
