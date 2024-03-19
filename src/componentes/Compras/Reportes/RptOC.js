@@ -309,8 +309,8 @@ function divideArray(inputArray) {
 }
 
 function RptOC(props) {
-    const detalles = [...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc, ...props.detoc];
-    // const detalles = props.detoc;
+    const detalles = props.detoc;
+    
     const totalesOC = calcularTotales(props.detoc, props.caboc.IncluyeIGV);
     const v_SubTotal = totalesOC.Gravadas.toLocaleString("en", {
             minimumFractionDigits: 2,
