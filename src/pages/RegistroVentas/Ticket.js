@@ -391,56 +391,55 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         doc.addImage(logoMFP, "PNG", 47, AliasSection.y + 7, 30, 21);
 
 
-        const footerDescY = AliasSection.y + 46;
+        const footerDescY = AliasSection.y + 44;
 
-        const FirmaStyle = new Style(6, "normal", 1);
+        const FirmaStyle = new Style(6, "normal", 1, "center");
         const FirmaSection = new Section(
             doc,
-            9.5,
+            5,
             footerDescY,
             FirmaStyle,
-            70
+            pageWidth - 10
         );
 
         const FirmaSection1 = new Section(
             doc,
-            18,
-            footerDescY + 3,
+            5,
+            footerDescY + 5,
             FirmaStyle,
-            72
+            pageWidth - 10
         );
 
         const FirmaSection2 = new Section(
             doc,
-            15,
-            footerDescY + 6,
+            5,
+            footerDescY + 8,
             FirmaStyle,
-            60
+            pageWidth - 10
         );
 
         const FirmaSection3 = new Section(
             doc,
-            24,
-            footerDescY + 9,
+            5,
+            footerDescY + 11,
             FirmaStyle,
-            60
+            pageWidth - 10
         );
 
 
-        const firmaMtoSunat = new Style(6, "bold", 2);
+        const firmaMtoSunat = new Style(6, "bold", 2, "center");
         const FirmaSection4 = new Section(
             doc,
-            9.5,
-            footerDescY + 12,
+            5,
+            footerDescY + 15,
             firmaMtoSunat,
-            60
+            pageWidth - 10
         );
 
 
         FirmaSection.write(
             `REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`
         );
-
         
         FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA`)
 
@@ -485,10 +484,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
         const MensajeSection = new Section(
             doc,
-            12,
+            5,
             finalTicket,
             MensajeStyle,
-            60
+            pageWidth - 10
         );
 
         MensajeSection.write(mensaje);
@@ -501,10 +500,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
         const MensajeSection = new Section(
             doc,
-            12,
+            5,
             mensajePos,
             MensajeStyle,
-            60
+            pageWidth - 10
         );
 
         MensajeSection.write(mensaje);
@@ -515,10 +514,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
         const NoValidoSection = new Section(
             doc,
-            12,
+            5,
             finalTicket,
             NoValidoStyle,
-            60
+            pageWidth - 10
         );
 
         NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
