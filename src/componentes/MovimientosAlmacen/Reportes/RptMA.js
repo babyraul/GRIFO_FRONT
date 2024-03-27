@@ -277,7 +277,7 @@ function calcularTotales(items) {
 }
 
 const FIRST_PAGE_MAX_ITEMS = 22;
-const OTHER_PAGE_MAX_ITEMS = 32
+const OTHER_PAGE_MAX_ITEMS = 32;
 
 function divideArray(inputArray) {
     let index = 0;
@@ -453,22 +453,6 @@ function  ReporteNotaIngresoEgreso(props, urlImage){
                                 </View>
                             </View>
                         </View>
-
-                        {
-                            index === rest.length - 1 && (
-                                <View style={Estilos.footer} fixed>
-                                    <View style={Estilos.footer_seccion_1}>
-                                        <Text style={Estilos.cell_etiqueta}>Observaciones:</Text>
-                                        <Text style={Estilos.cell}>{props.cabma.Glosa}</Text>
-                                    </View>
-                                    <View style={Estilos.footer_seccion_2}>
-                                        <View style={Estilos.footer_seccion_2_seccion}><Text>Aprobado Por:</Text></View>
-                                        <View style={Estilos.footer_seccion_2_seccion}><Text>Entregado Por:</Text></View>
-                                        <View style={Estilos.footer_seccion_2_seccion}><Text>Recibido por :</Text></View>
-                                    </View>
-                                </View>
-                            )
-                        }
 
             <Text style={Estilos.pageNumber} render={({pageNumber, totalPages}) => (
                 `${pageNumber} / ${totalPages}`

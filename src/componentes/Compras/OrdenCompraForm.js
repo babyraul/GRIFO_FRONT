@@ -9,10 +9,34 @@ import {
     BotonAddProveedor,
     BotonAddPequeño,
     BotonSearchProveedor,
+    BotonAddProveedorDos,
+    BotonSearchProveedorDos,
 } from '../Plantillas/Botones';
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 
 class OrdenCompraForm extends React.Component {
+    constructor(props) {
+        super(props);
+    }
+
+    componentDidMount() {
+        this.fetchInfoEmpresa();
+    }
+
+    async fetchInfoEmpresa() {
+        try {
+            const req = await fetch('/api/guiaRemision/InfoEmpresa');
+
+            if (!req.ok) {
+                throw new Error()
+            }
+
+            const info = await req.json();
+
+            this.props.handleChangeForm({ target: { name: 'IdAlmacen', value: info[0].IdAlmacen }})
+        } catch (e) {
+        }
+    }
 
     searchProducts(search) {
         return new Promise((resolve, reject) => {
@@ -77,21 +101,23 @@ class OrdenCompraForm extends React.Component {
 
                                             </div>
                                         </div>
-                                        <div className="col-3 mt-4">
-                                            <BotonAddProveedor
-                                                type="button"
-                                                name="BtnAddProveedor"
-                                                className="mr-2 mt-2"
-                                                onClick={this.props.handleClickNuevoProveedor}
-                                                title="agregar proveedor"
-                                            />
-                                            <BotonSearchProveedor
-                                                type="button"
-                                                name="BtnAddProveedor"
-                                                className="mt-2"
-                                                onClick={this.props.handleClickBuscarProveedor}
-                                                title="buscar proveedor"
-                                            />
+                                        <div className="col-4 mt-4">
+                                            <div className="d-flex w-100">
+                                                <BotonAddProveedorDos
+                                                    type="button"
+                                                    name="BtnAddProveedor"
+                                                    className="py-1 px-2 mr-2 mt-2"
+                                                    onClick={this.props.handleClickNuevoProveedor}
+                                                    title="agregar proveedor"
+                                                />
+                                                <BotonSearchProveedorDos
+                                                    type="button"
+                                                    name="BtnAddProveedor"
+                                                    className="py-1 px-2 mt-2"
+                                                    onClick={this.props.handleClickBuscarProveedor}
+                                                    title="buscar proveedor"
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="form-group row">
@@ -298,6 +324,7 @@ class OrdenCompraForm extends React.Component {
                                     <div className="form-row">
                                         <ListItems
                                             dataDetalleOC={this.props.dataDetalleOC}
+                                            listaDetalleOC={this.props.listaDetalleOC}
                                             handleEliminarItem={this.props.handleEliminarItem}
                                         />
                                     </div>

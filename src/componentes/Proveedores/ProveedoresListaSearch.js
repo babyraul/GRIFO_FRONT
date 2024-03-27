@@ -79,7 +79,7 @@ class ProveedoresListaSearch extends React.Component {
                                             Header: "Ruc",
                                             id:"Ruc",
                                             // accessor: "NombreCliente",
-                                            width:'100',
+                                            width: 100,
                                             accessor: d => d.Ruc,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["Ruc"] }),
@@ -89,7 +89,7 @@ class ProveedoresListaSearch extends React.Component {
                                             Header: "Proveedor",
                                             id:"RazonSocial",
                                             // accessor: "NroTipoDocumento",
-                                            width:'320',
+                                            
                                             accessor: d => d.RazonSocial,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
@@ -108,8 +108,8 @@ class ProveedoresListaSearch extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdMovimientoAlmacen",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width:'50',
                                             filterable: false,
+                                            width: 60,
                                             Cell: (f) => {
                                                 if(!f){
                                                     return null

@@ -457,7 +457,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdOrdenCompra",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: '250',
+                                            width: 400,
                                             filterable: false,
                                             Cell: (f) => {
                                                 if (!f) {
@@ -725,7 +725,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Total",
                                             id: "Total",
                                             // accessor: "NombreCliente",
-                                            width: '120',
+                                            // width: '120',
                                             align: 'center',
                                             accessor: d => d.Total,
                                             filterMethod: (filter, rows) =>

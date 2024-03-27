@@ -432,7 +432,7 @@ class OrdenCompraEditar extends React.Component {
             form: {
                 ...this.state.form,
                 id_SelectSearch: selectedOption.value,
-                PrecioCosto: selectedOption.PrecioCosto,
+                PrecioCosto: selectedOption.precioCostoIgv,
                 IdUnidad: selectedOption.IdUnidad,
                 IdPresentacion: selectedOption.IdPresentacion,
                 IdProducto: selectedOption.IdProducto
