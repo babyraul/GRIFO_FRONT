@@ -6,8 +6,28 @@ class PreventaModalDescuentos extends React.Component {
         super(props);
     }
 
+    componentDidMount() {
+        this.fetchDescuentoPredefinido();
+    }
+
     componentWillUnmount() {
         this.props.onBlurDescuento(null, this.props.ItemDescuento)
+    }
+
+    async fetchDescuentoPredefinido() {
+        const idPresentacion = this.props.ItemDescuento.IdPresentacion;
+
+        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
+
+        if (!req.ok) {
+            return;
+        }
+
+        const data = await req.json();
+
+        this.props.DescuentoChange({
+            target: { value: data.Descuento }
+        }, this.props.ItemDescuento);
     }
 
     render() {

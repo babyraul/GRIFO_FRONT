@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "./styles/VerDetallesPresentaciones.css";
 import ReactExport from "react-data-export";
 
 import {BotonLetras} from "../componentes/Plantillas/Botones";
 import {decimalAdjust} from "../Global";
+import { notificarError, notificarMsg } from "./Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -109,6 +110,7 @@ function getPresentacionData(
     handleCodigoBarras,
     handleEsFacturable,
 ) {
+
     return (
         <>
             <div>
@@ -349,6 +351,55 @@ function listPrecios(
 }
 
 function VerDetallesPresentacionUI(props) {
+    const [dscto, setDscto] = useState(0);
+
+    useEffect(() => {
+        if (props.presentacion.IdPresentacion) {
+            fetchDescuentoPredefinido();
+        }
+    }, [props.presentacion.IdPresentacion])
+
+    const fetchDescuentoPredefinido = async () => {
+        const req = await fetch(`/api/presentaciones/${props.presentacion.IdPresentacion}/descuento-predefinido`);
+
+        if (!req.ok) {
+            setDscto(0);
+            return;
+        }
+
+        const data = await req.json();
+
+        setDscto(data.Descuento || 0);
+    }
+
+    const updateDescuentoPredefinito = async (val = undefined) => {
+        const value = typeof val == "undefined" ? +dscto : val;
+
+        if (isNaN(value) || value < 0) {
+            notificarError("Ingrese un monto válido.")
+            return;
+        }
+
+        const req = await fetch(`/api/presentaciones/${props.presentacion.IdPresentacion}/descuento-predefinido`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                Descuento: value
+            }),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!req.ok) {
+            notificarError("Ocurrió un error. Intentelo nuevamente.");
+            return;
+        }
+
+        await fetchDescuentoPredefinido();
+        notificarMsg("Descuento predefinido actualizado correctamente.")
+    }
+
     return (
         <>
             <ul className="nav nav-tabs mb-3 mt-3" id="pills-tab" role="tablist">
@@ -423,7 +474,7 @@ function VerDetallesPresentacionUI(props) {
                         aria-labelledby="pills-precios-tab"
                         style={{width:"90%", margin:"auto"}}
                     >
-                        <table id="precios-to-xls" className="table table-hover mt-4 mb-5">
+                        <table id="precios-to-xls" className="table table-hover mt-4 mb-2">
                                 <thead>
                                 <tr>
                                     <th scope="col">Nombre</th>
@@ -459,6 +510,40 @@ function VerDetallesPresentacionUI(props) {
                                 )}
                                 </tbody>
                             </table>
+
+                        <div className="d-flex w-100 mb-2 mx-2">
+                            <input
+                                defaultValue="Decuento predefinido"
+                                className="input__lineaTablePrecios mr-3"
+                                disabled
+                                type="text"
+                            />
+
+                            <input
+                                id="descuento-predefinido"
+                                className="input__lineaTablePrecios mr-3"
+                                value={dscto}
+                                onChange={e => setDscto(e.target.value)}
+                                type="number"
+                            />
+
+                            <button
+                                type="button"
+                                className="boton__outline-pequenoPreciosList px-3"
+                                onClick={() => updateDescuentoPredefinito()}>
+                                Actualizar
+                            </button>
+                            <button
+                                type="button"
+                                className="boton__outline-pequeno--r px-3 mr-3"
+                                onClick={() => {
+                                    updateDescuentoPredefinito(0);
+                                }}
+                            >
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+
                         <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*No se olviden darle al botón
                             'Actualizar' una vez haya modificado un precio. (hacer esto por precio)</h6>
                         <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*Si la tabla no muestra la columna
