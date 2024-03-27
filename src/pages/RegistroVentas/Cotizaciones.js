@@ -14,6 +14,7 @@ import {
 import printTicket from "./Ticket";
 import Modal from "../../componentes/Modal";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
+import { CURRENT_QUOTATION_KEY } from './utils';
 
 export default class Cotizaciones extends React.Component {
 
@@ -42,10 +43,13 @@ export default class Cotizaciones extends React.Component {
         this.emitirVenta = this.emitirVenta.bind(this);
         this.fetchCuentasBancarias = this.fetchCuentasBancarias.bind(this);
         this.fetchNumerosCuenta = this.fetchNumerosCuenta.bind(this);
+        this.changeEstado = this.changeEstado.bind(this);
     }
 
     componentDidMount() {
         // this.fetchCuentasBancarias();
+
+        sessionStorage.removeItem(CURRENT_QUOTATION_KEY);
         this.fetchCotizaciones();
         this.fetchNumerosCuenta();
     }
@@ -135,6 +139,7 @@ export default class Cotizaciones extends React.Component {
     }
 
     emitirVenta(cotizacion){
+        sessionStorage.setItem(CURRENT_QUOTATION_KEY, cotizacion.id)
         this.props.history.push(`/pre-invoice/add/${"c-" + cotizacion.id}`)
     }
 
@@ -233,6 +238,31 @@ export default class Cotizaciones extends React.Component {
         return data;
     }
 
+    async changeEstado(cotizacion, estado) {
+        try {
+            const req = await fetch(`/api/cotizaciones/update/${cotizacion.id}`, {
+                method: 'PUT',
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    estado
+                })
+            })
+
+            if (!req.ok) {
+                throw new Error("Ocurrió un error")
+            };
+
+            notificarMsg("Cotización actualizada con éxito.");
+
+            this.fetchCotizaciones();
+        } catch (e) {
+            notificarError("Ocurrió un error! Intente otra vez.")
+        }
+    }
+
     render() {
         return (
             <section className="ventas-fpay-section pt-5 pb-5">
@@ -302,6 +332,14 @@ export default class Cotizaciones extends React.Component {
                                     {
                                         columns: [
                                             {
+                                                Header: "Fecha emisión",
+                                                id: "fechaEmision",
+                                                width: "180",
+                                                filterable: true,
+                                                accessor: d => moment(d.fechaEmision).format('DD-MM-YYYY HH:mm'),
+                                                className: "centrado-cot"
+                                            },
+                                            {
                                                 Header: "Serie-Correlativo",
                                                 id: "serieNum",
                                                 width: "180",
@@ -326,67 +364,109 @@ export default class Cotizaciones extends React.Component {
                                                 filterable: true,
                                                 Cell: (d) => decimalAdjust('floor', d.original.total, -2),
                                                 className: "centrado-cot"
-
+                                            },
+                                            {
+                                                Header: "Estado",
+                                                id: "estado",
+                                                width: "150",
+                                                filterable: true,
+                                                accessor: d => d.estado,
+                                                className: "centrado-cot"
                                             },
                                             {
                                                 Header: "Acciones",
                                                 width: "500",
+                                                className: 'ancho-prueba',
                                                 filterable: false,
                                                 Cell: (d) => {
-                                                    return (
-                                                        <div className="btn btn-group">
-                                                            <button onClick={() => this.onDetalleCotizacion(d.original)}
-                                                                    className="btn btn-secondary btn-sm"
-                                                                    style={{backgroundColor: "#FB8D00",color:"#FFFFFF",borderColor:"#FB8D00"}}
-                                                                    disabled={this.state.isLoading}
-                                                                    title={"Detalle"}
-                                                            >
-                                                                {/*<i className="fas fa-info-circle"></i>*/}
-                                                                Detalle
+                                                    return <>
+                                                        <div className="dropdown drop-resp">
+                                                            <button className="btn options-ventas" type="button"
+                                                                    data-toggle="dropdown" aria-expanded="false">
+
                                                             </button>
-                                                            <button onClick={() => this.onDuplicarCotizacion(d.original)}
-                                                                    className="btn btn-primary btn-sm ml-1"
-                                                                    disabled={this.state.isLoading}
-                                                                    title={"Duplicar"}
-                                                            >
-                                                                {/*<i className="fas fa-clone"></i>*/}
-                                                                Duplicar
-                                                            </button>
-                                                            <button onClick={() => this.onPrintPdf(d.original)}
-                                                                    className="btn btn-danger btn-sm ml-1"
-                                                                    disabled={this.state.isLoading}
-                                                                    title={"PDF"}
-                                                            >
-                                                                {/*<i className="far fa-file-pdf"></i>*/}
-                                                                PDF
-                                                            </button>
-                                                            <button onClick={() => this.onPrintTicket(d.original)}
-                                                                    className="btn btn-success btn-sm ml-1"
-                                                                    disabled={this.state.isLoading}
-                                                                    title={"Ticket"}
-                                                            >
-                                                                {/*<i className="fas fa-ticket-alt"></i>*/}
-                                                                Imprimir
-                                                            </button>
-                                                            <button onClick={() => this.openEmailModal(d.original)}
-                                                                    className="btn btn-warning btn-sm ml-1"
-                                                                    disabled={this.state.isLoading}
-                                                                    title={"Enviar un correo"}
-                                                                    style={{backgroundColor: "#ffdf00",color:"#FFFFFF",borderColor:"#ffdf00"}}
-                                                            >
-                                                                {/*<i className="fas fa-envelope-open-text"></i>*/}
-                                                                Enviar Correo
-                                                            </button>
-                                                            <button onClick={() => this.emitirVenta(d.original)}
-                                                                    className="btn btn-dark btn-sm ml-1"
-                                                                    disabled={this.state.isLoading}
-                                                                    title={"Emitir venta"}
-                                                            >
-                                                                {/*<i className="fas fa-share-square"></i>*/}
-                                                                Emitir
-                                                            </button>
+                                                            <div className="dropdown-menu">
+                                                                {
+                                                                    (['GENERADO'].includes(d.original.estado) || !d.original.estado) && <>
+                                                                        <div className="dropdown-item">
+                                                                            <button className="btn btn-success btn-sm w-100"
+                                                                                    disabled={this.state.isLoading}
+                                                                                    title={"Aprobar"}
+                                                                                    onClick={() => this.changeEstado(d.original, "APROBADO")}
+                                                                            >
+                                                                                <i className="fas fa-check"></i> Aprobar 
+                                                                            </button>
+                                                                        </div>
+                                                                    </>
+                                                                }
+                                                                {
+                                                                    (['GENERADO'].includes(d.original.estado) || !d.original.estado) && <>
+                                                                        <div className="dropdown-item">
+                                                                            <button className="btn btn-danger btn-sm w-100"
+                                                                                    disabled={this.state.isLoading}
+                                                                                    title={"Rechazar"}
+                                                                                    onClick={() => this.changeEstado(d.original, "RECHAZADO")}
+                                                                            >
+                                                                                <i className="fas fa-times"></i> Rechazar 
+                                                                            </button>
+                                                                        </div>
+                                                                    </>
+                                                                }
+                                                                <div class="dropdown-divider"></div>
+                                                                <div className="dropdown-item">
+                                                                    <button onClick={() => this.onDetalleCotizacion(d.original)}
+                                                                            className="btn btn-secondary btn-sm w-100"
+                                                                            style={{backgroundColor: "#FB8D00",color:"#FFFFFF",borderColor:"#FB8D00"}}
+                                                                            disabled={this.state.isLoading}
+                                                                            title={"Detalle"}
+                                                                    >
+                                                                        <i className="fas fa-info-circle"></i> Detalle
+                                                                    </button>
+                                                                </div>
+                                                                <div className="dropdown-item">
+                                                                    <button onClick={() => this.onDuplicarCotizacion(d.original)}
+                                                                        className="btn btn-primary btn-sm w-100"
+                                                                        disabled={this.state.isLoading}
+                                                                        title={"Duplicar"}
+                                                                    >
+                                                                        <i className="fas fa-clone"></i> Duplicar
+                                                                    </button>
+                                                                </div>
+                                                                <div className="dropdown-item">
+                                                                    <button onClick={() => this.onPrintPdf(d.original)}
+                                                                        className="btn btn-danger btn-sm w-100"
+                                                                        disabled={this.state.isLoading}
+                                                                        title={"PDF"}
+                                                                    >
+                                                                    <i className="far fa-file-pdf"></i> PDF
+                                                                    </button>
+                                                                </div>
+                                                                <div className="dropdown-item">
+                                                                    <button onClick={() => this.openEmailModal(d.original)}
+                                                                        className="btn btn-warning btn-sm w-100"
+                                                                        disabled={this.state.isLoading}
+                                                                        title={"Enviar un correo"}
+                                                                        style={{backgroundColor: "#ffdf00",color:"#FFFFFF",borderColor:"#ffdf00"}}
+                                                                    >
+                                                                        <i className="fas fa-envelope-open-text"></i> Enviar Correo
+                                                                    </button>
+                                                                </div>
+                                                                {
+                                                                    ['APROBADO'].includes(d.original.estado) && <>
+                                                                        <div className="dropdown-item">
+                                                                            <button onClick={() => this.emitirVenta(d.original)}
+                                                                                className="btn btn-dark btn-sm w-100"
+                                                                                disabled={this.state.isLoading}
+                                                                                title={"Emitir venta"}
+                                                                            >
+                                                                                <i className="fas fa-share-square"></i> Emitir
+                                                                            </button>
+                                                                        </div>
+                                                                    </>
+                                                                }
+                                                            </div>
                                                         </div>
-                                                    )
+                                                    </>
                                                 }
                                             }
                                         ]

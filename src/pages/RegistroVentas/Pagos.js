@@ -31,6 +31,7 @@ import {ModalFpay} from "../../componentes/Preventas/BilleterasDigitales/Fpay/Mo
 import {ACTION, ENTITY} from "contatrib-utils";
 import ModalFpay2 from "../../componentes/ModalFpay2";
 import {notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
+import { CURRENT_QUOTATION_KEY } from "./utils";
 
 class Pagos extends Component {
 
@@ -660,6 +661,27 @@ class Pagos extends Component {
                 },
             });
             const responseData = await response.json();
+
+            const currentQuotation = sessionStorage.getItem(CURRENT_QUOTATION_KEY);
+
+            if (!isNaN(Number(currentQuotation))) {
+                try {
+                    await fetch(`/api/cotizaciones/update/${currentQuotation}`, {
+                        method: 'PUT',
+                        headers: {
+                            "Accept": "application/json",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            estado: 'FACTURADO'
+                        })
+                    });
+                } catch(e) {
+                    console.error(e);
+                }
+
+                sessionStorage.removeItem(CURRENT_QUOTATION_KEY);
+            }
 
             const [[table_data], [header]] = responseData;
             let error = false;
