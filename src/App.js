@@ -61,6 +61,7 @@ import Usuarios from './pages/Usuarios';
 import Roles from './componentes/Roles';
 import Landing from './Landing';
 import Productos from './pages/Productos';
+import ProductosSucursales from './pages/ProductosSucursales';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
@@ -195,6 +196,7 @@ function App() {
                         <RouterConLogin exact path="/cliente/combolist" component={ComboList}/>
                         <RouterConLogin exact path="/listapv" component={CPV}/>
                         <RouterConLogin exact path="/productos" component={Productos}/>
+                        <RouterConLogin exact path="/productos-sucursales" component={ProductosSucursales}/>
                         <RouterConLogin exact path="/productos/new" component={NewProduct}/>
                         <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones}/>
                         <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja}/>
