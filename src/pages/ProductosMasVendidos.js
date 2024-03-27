@@ -158,6 +158,10 @@ class ProductosMasVendidos extends Component {
                         width: {wpx: 100}
                     },
                     {
+                        title: "Costo",
+                        width: {wpx: 100}
+                    },
+                    {
                         title: "Cantidad",
                         width: {wpx: 100}
                     },
@@ -171,6 +175,10 @@ class ProductosMasVendidos extends Component {
                     },
                     {
                         title: "Afectación IGV",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Utilidad",
                         width: {wpx: 100}
                     },
                 ],
@@ -196,6 +204,12 @@ class ProductosMasVendidos extends Component {
                             }
                         },
                         {
+                            value: row.costo,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
                             value: row.cantidad,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -215,6 +229,12 @@ class ProductosMasVendidos extends Component {
                         },
                         {
                             value: row.descAfectacion,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.utilidad,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -246,6 +266,7 @@ class ProductosMasVendidos extends Component {
             let ventas = await this.fetchVentasProducto(prods[i].IdProducto);
             for (let j = 0; j < ventas.length; j++) {
                 newProds.push({
+                    costo: prods[i].Costo,
                     codigo: prods[i].Codigo,
                     nombreProducto: prods[i].Nombre,
                     descripcion: prods[i].Descripcion,
@@ -254,6 +275,7 @@ class ProductosMasVendidos extends Component {
                     precioVenta: ventas[j].precioVenta,
                     descAfectacion: ventas[j].descAfectacion,
                     descuento: ventas[j].descuento,
+                    utilidad: ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo,
                 })
             }
         }
