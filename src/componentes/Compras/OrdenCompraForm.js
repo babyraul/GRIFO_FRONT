@@ -313,12 +313,7 @@ class OrdenCompraForm extends React.Component {
                                             />
                                         </div>
                                         <div className="col-1">
-                                            <BotonAddPequeño
-                                                title="agregar item"
-                                                type="button"
-                                                className="mt-4"
-                                                onClick={this.props.handleAgregarItem}
-                                            />
+                                            <button type="button" className='boton__verdeClaro--Pequeño w-100 mt-4' title="Agregar item" onClick={this.props.handleAgregarItem}>Agregar</button>
                                         </div>
                                     </div>
                                     <div className="form-group row">
