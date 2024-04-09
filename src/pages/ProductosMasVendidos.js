@@ -5,10 +5,9 @@ import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import "react-moment";
-import {BotonCancelar} from "../componentes/Plantillas/Botones";
 import "react-moment";
 import moment from "moment";
-import {notificarError, notificationDarDeAlta} from "../componentes/Almacenes/AlmacenNotify";
+import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -178,8 +177,12 @@ class ProductosMasVendidos extends Component {
                         width: {wpx: 100}
                     },
                     {
-                        title: "Utilidad",
-                        width: {wpx: 100}
+                        title: "Utilidad bruta X UND",
+                        width: {wpx: 130}
+                    },
+                    {
+                        title: "Utilidad bruta total",
+                        width: {wpx: 130}
                     },
                 ],
 
@@ -234,7 +237,13 @@ class ProductosMasVendidos extends Component {
                             }
                         },
                         {
-                            value: row.utilidad,
+                            value: row.utilidadUnd,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.utilidadTotal,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -275,7 +284,8 @@ class ProductosMasVendidos extends Component {
                     precioVenta: ventas[j].precioVenta,
                     descAfectacion: ventas[j].descAfectacion,
                     descuento: ventas[j].descuento,
-                    utilidad: ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo,
+                    utilidadUnd: (ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo),
+                    utilidadTotal: (ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo) * ventas[j].Cantidad,
                 })
             }
         }
