@@ -255,7 +255,11 @@ class OrdenCompraLista extends React.Component {
     handleCloseModal = (e) => {
         //
         this.setState({
-            modalIsOpen: false
+            modalIsOpen: false,
+            itemordencompra: {
+                idordencompra: null,
+                nroserie: '',
+            }
         })
     }
 
