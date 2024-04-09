@@ -6,6 +6,7 @@ import swal from "sweetalert";
 import OrdenCompraForm from "./OrdenCompraForm";
 
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta";
+import { EXONERADA, GRAVADA, INAFECTA, TRIBUTO } from '../../Global';
 
 
 class OrdenCompraEditar extends React.Component {
@@ -79,6 +80,13 @@ class OrdenCompraEditar extends React.Component {
 
     calcularTotales(items, incIGV) {
         let lista = []
+
+        const GrupoClasificationIgvToTributo = {
+            [GRAVADA]: TRIBUTO.IGV,
+            [EXONERADA]: TRIBUTO.EXONERADO,
+            [INAFECTA]: TRIBUTO.INAFECTO
+        }
+
         if (incIGV) {
             lista = items.map(item => {
                 const {
@@ -87,7 +95,7 @@ class OrdenCompraEditar extends React.Component {
                 } = item
                 return ({
                     PrecioVenta: parseFloat(PrecioReferencial),
-                    Tributos: [1],
+                    Tributos: [GrupoClasificationIgvToTributo[item.IdGrupoClasificacionIgv]],
                     TasaISC: 0,
                     Cantidad: parseFloat(Cantidad),
                     Gratuito: 0,
@@ -103,7 +111,7 @@ class OrdenCompraEditar extends React.Component {
                 } = item
                 return ({
                     ValorUnitario: parseFloat(PrecioReferencial),
-                    Tributos: [1],
+                    Tributos: [GrupoClasificationIgvToTributo[item.IdGrupoClasificacionIgv]],
                     TasaISC: 0,
                     Cantidad: parseFloat(Cantidad),
                     Gratuito: 0,
@@ -125,6 +133,9 @@ class OrdenCompraEditar extends React.Component {
                 vSubTotal: totalesOC.Gravadas,
                 vIGV: totalesOC.IGV,
                 vTotal: totalesOC.Total,
+
+                Exoneradas: totalesOC.Exoneradas,
+                Inafectas: totalesOC.Inafectas,
 
                 SubTotal: totalesOC.Gravadas.toLocaleString("en", {
                         minimumFractionDigits: 2,

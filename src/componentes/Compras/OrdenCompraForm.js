@@ -13,6 +13,8 @@ import {
     BotonSearchProveedorDos,
 } from '../Plantillas/Botones';
 import AsyncSelect from "react-select/async/dist/react-select.esm";
+import { decimalAdjust } from '../../Global'
+
 
 class OrdenCompraForm extends React.Component {
     constructor(props) {
@@ -340,7 +342,9 @@ class OrdenCompraForm extends React.Component {
                         <div className="card border-info mb-3">
                             {/* <div className="card-header text-center">Totales</div> */}
                             <div className="d-flex justify-content-around p-2">
-                                <p> {`Sub Total: ${this.props.form.SubTotal}`} </p>
+                                <p> {`Sub Total: ${this.props.form.SubTotal}`} </p> 
+                                <p> {`Total Exoneradas: ${decimalAdjust('floor', this.props.form.Exoneradas, -2)}`} </p> 
+                                <p> {`Total Inafectas: ${decimalAdjust('floor', this.props.form.Inafectas, -2)}`} </p> 
                                 <p> {`IGV: ${this.props.form.IGV}`} </p>
                                 <p> {`Total: ${this.props.form.Total}`} </p>
 
