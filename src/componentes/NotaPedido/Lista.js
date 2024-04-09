@@ -5,6 +5,8 @@ import {notificarMsg} from "../Almacenes/AlmacenNotify";
 import Gestionar from "./Gestionar";
 import ReactTable from "react-table";
 import Modal from "../Modal";
+import GananciaIndicator from "./GananciaIndicator";
+import { notificarError } from "../Almacenes/AlmacenNotify";
 
 const CALENDAR_STYLE = {
   border: "0.5px solid #acacac",
@@ -33,6 +35,7 @@ export default function () {
   const [aperturarCaja, setAperturarCaja] = useState(false);
   const [puedeRegistrar, setPuedeRegistrar] = useState(false);
   const [alertaApertura, setAlertaApertura] = useState(false);
+  const [escalaGanancia, setEscalaGanancia] = useState(null);
 
   useEffect(() => {
     fetchUserData();
@@ -68,10 +71,13 @@ export default function () {
     window.history.pushState({}, "", url);
 
     getPedidos();
+
+    // TODO: fechEscala based on dates
+    fetchEscala();
   }, [desde, hasta, filtrarPor, currentSucursalId]);
 
   const getPedidos = async () => {
-    const response = await fetch(`/api/pedidos?by=${filtrarPor}&start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
+    const response = await fetch(`/api/nota-pedidos?by=${filtrarPor}&start=${desde}&end=${hasta}&sucursal=${currentSucursalId || ""}`);
     const data = await response.json();
     setPedidos(data);
   };
@@ -89,6 +95,20 @@ export default function () {
       fetchRoleValidation();
     } catch (e) {
       console.error(e)
+    }
+  }
+
+  const fetchEscala = async () => {
+    try {
+      const req = await fetch(`/api/nota-pedidos/escala`);
+
+      if (!req.ok) {
+        throw new Error('Error al obtener la escala');
+      }
+
+      setEscalaGanancia(await req.json());
+    } catch (e) {
+      notificarError('Error al obtener configuración para precios. Intente nuevamente');
     }
   }
 
@@ -118,7 +138,7 @@ export default function () {
     } catch (e) {
         return { Turno: null}
     }
-}
+  }
 
   const getAperturarCaja = async ()  => {
     let permiso = false;
@@ -201,7 +221,7 @@ export default function () {
         
         <div className="container mt-5">
           <div className="d-flex justify-content-end seccion-btn-generar">
-            <Registrar currentSucursalId={currentSucursalId} canRegistrar={puedeRegistrar} onPedidoRegistered={(e) => setCurrentPedidoId(e)} />
+            <Registrar currentSucursalId={currentSucursalId} canRegistrar={puedeRegistrar} onPedidoRegistered={(e) => getPedidos()} />
           </div>
           <div className="mt-3">
             <ReactTable
@@ -215,11 +235,19 @@ export default function () {
                   columns: [
                     {
                       Header: "Fecha de registro",
-                      id: "FechaEmision",
+                      id: "FechaRegistro",
+                      headerClassName: "",
+                      width: 160,
+                      filterAll: true,
+                      accessor: (d) => moment(d.FechaRegistro).format("DD/MM/YYYY HH:mm"),
+                    },
+                    {
+                      Header: "Registrado por",
+                      id: "Usuario",
                       headerClassName: "",
                       width: 125,
                       filterAll: true,
-                      accessor: (d) => moment(d.FechaEmision).format("DD/MM/YYYY"),
+                      accessor: (d) => d.Usuario,
                     },
                     {
                       Header: "Estado",
@@ -228,43 +256,40 @@ export default function () {
                       headerClassName: "",
                       width: 150,
                       filterAll: true,
-                      Cell: (row) => (
-                        <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
-                      ),
+                      Cell: (row) => {
+                        return <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                        
+                        const { PreInvoicePayload: _payloadStr } = row.original;
+
+                        const payload = JSON.parse(_payloadStr);
+
+                        console.log(payload)
+
+                        if (!escalaGanancia) {
+                          return <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                        }
+
+                        return <>
+                          <span className={`badge ${row.original.Estado === 'COMPLETADO'? 'badge-success' : 'badge-danger' }`}>{ row.original.Estado }</span>
+                          <GananciaIndicator escalaGanancia={payload.escalaGanancia} items={payload.detalles}/>
+                        </>
+                      }
                     },
                     {
-                      Header: "Fecha de entrega",
-                      id: "FechaEntrega",
+                      Header: "Ult. actualización",
+                      id: "FechaActualizacion",
                       headerClassName: "",
-                      width: 250,
+                      width: 160,
                       filterAll: true,
-                      accessor: (d) => {
-                        const fecha = moment(d.FechaEntrega);
-
-                        let label = fecha.fromNow();
-
-                        if (fecha.isSame(new Date(), "day")) {
-                          label = "Hoy";
-                        }
-
-                        if (fecha.isSame(moment().subtract(1, "day"), "day")) {
-                          label = "Ayer";
-                        }
-
-                        if (fecha.isSame(moment().add(1, "day"), "day")) {
-                          label = "Mañana";
-                        }
-
-                        return `${fecha.format("DD/MM/YYYY")} (${label})`;
-                      },
+                      accessor: (d) => moment(d.FechaActualizacion).format("DD/MM/YYYY HH:mm"),
                     },
                     {
-                      Header: "Cliente",
-                      id: "Cliente",
+                      Header: "Actualizado por",
+                      id: "ActualizadoPor",
                       headerClassName: "",
-                      width: 400,
+                      width: 125,
                       filterAll: true,
-                      accessor: (d) => d.RazonSocial,
+                      accessor: (d) => d.ActualizadoPor,
                     },
                     {
                       Header: "Acciones",

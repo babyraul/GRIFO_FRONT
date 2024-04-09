@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { calcularTotales, CREDITO } from "../../../Global";
+import { decimalAdjust, calcularTotales } from "../../../Global";
 import { defaultPostHeaders } from "../../../helpers/wrappers";
 import { notificarError, notificarMsg } from "../../Almacenes/AlmacenNotify";
 import moment from "moment";
-import {
-  getPreventaFromDB,
-  getVentaCalculada,
-  getDetallesPreventaFromDB,
-} from "../shared";
 import { BotonCancelarLetras } from "../../Plantillas/Botones";
+import ReactTable from "react-table";
+import GananciaIndicator from "../GananciaIndicator";
 
 export default function (props) {
   const [observacion, setObservacion] = useState("");
@@ -16,8 +13,28 @@ export default function (props) {
   const [fechaEntrega, setFechaEntrega] = useState(
     moment(new Date()).add(7, "days").format("YYYY-MM-DD")
   );
+  const [escalaGanancia, setEscalaGanancia] = useState(null);
 
-  const savePreventa = async () => {
+  useEffect(() => {
+    fetchEscala();
+  }, [])
+
+  const fetchEscala = async () => {
+    try {
+      const req = await fetch(`/api/nota-pedidos/escala`);
+
+      if (!req.ok) {
+        throw new Error('Error al obtener la escala');
+      }
+
+      setEscalaGanancia(await req.json());
+    } catch (e) {
+      notificarError('Error al obtener configuración para precios. Intente nuevamente');
+      props.onCancel();
+    }
+  }
+
+  const saveNotaPedido = async () => {
     const totales = calcularTotales(props.items);
 
     const payload = {
@@ -45,13 +62,7 @@ export default function (props) {
     };
 
     try {
-      for (let detalle of payload.detalles) {
-        await fetch(
-          `/api/pedidos/alterStock/${detalle.IdStock}/${detalle.Cantidad}`
-        );
-      }
-
-      const req = await fetch("/api/pre-invoice/add/v2", {
+      const req = await fetch("/api/nota-pedidos/", {
         headers: { ...defaultPostHeaders() },
         method: "POST",
         body: JSON.stringify(payload),
@@ -67,161 +78,64 @@ export default function (props) {
     }
   };
 
-  const saveVenta = async (preventa, detalles) => {
-    const ventaCalculada = getVentaCalculada(preventa, detalles);
-    const totales = calcularTotales(detalles);
-
-    const payload = {
-      IdCliente: props.client.IdCliente,
-      IdTipoOperacion: preventa.IdPreventa,
-      TipoTabla: "Preventas",
-      Estado: preventa.Estado,
-      IdModalidadPago: CREDITO,
-      IdTipoComprobante: 1,
-      IdMoneda: preventa.IdMoneda,
-      TipoCambio: preventa.TipoCambio,
-      TasaIGV: preventa.TasaIGV,
-      TasaICBPER: preventa.TasaICBPER,
-      DescuentoTotal: 0,
-      Gravadas: totales.gravados,
-      Exoneradas: totales.exonerados,
-      Inafectas: totales.inafectos,
-      ICBPER: totales.icbper,
-      Exportacion: 0.0,
-      Total: totales.total,
-      Vuelto: 0,
-      Observacion: observacion,
-      IGV: totales.gravados * 0.18,
-      Gratuitas: totales.gratuitos,
-      Redondeo: totales.redondeo,
-      PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
-      IVAP: ventaCalculada.IVAP,
-      TasaIVAP: ventaCalculada.TasaIVAP,
-      TasaISC: ventaCalculada.ISC,
-      descuento: ventaCalculada.Descuento,
-      pagosInfo: JSON.stringify([]),
-    };
-
-    try {
-      const req = await fetch("/api/ventas/new", {
-        headers: { ...defaultPostHeaders() },
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-
-      if (!req.ok) {
-        throw new Error("Ocurrio un error al registrar");
-      }
-
-      const res = await req.json();
-
-      return res[0][0][0];
-    } catch (e) {
-      notificarError(e.message);
-    }
-  };
-
-  const savePedido = async (venta, preventaId) => {
-    const payload = {
-      IdVenta: venta.IdRegistroVenta,
-      IdPreventa: preventaId,
-      Observacion: observacion,
-      FechaRegistro: `${moment(new Date()).format("YYYY-MM-DD")} ${moment(
-        new Date()
-      ).format("HH:mm")}`,
-      FechaEntrega: `${moment(fechaEntrega).format("YYYY-MM-DD")} 23:59`,
-    };
-
-    try {
-      const req = await fetch("/api/pedidos/", {
-        body: JSON.stringify(payload),
-        method: "POST",
-        headers: { ...defaultPostHeaders() },
-      });
-
-      if (!req.ok) {
-        throw new Error("No se pudo registrar el pedido");
-      }
-
-      const response = await req.json();
-
-      props.onPedidoRegistered(response.pedidoId);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const saveDetalleVale = async (preventa, detalles, IdVale) => {
-    const detallesCalculados = getVentaCalculada(preventa, detalles);
-
-    const Items = detallesCalculados.Items.map((detalle) => {
-      return [
-        IdVale,
-        detalle.IdStock,
-        detalle.Cantidad,
-        detalle.PrecioReferencial,
-        detalle.PrecioVenta,
-        detalle.IdAfectacionIgv,
-        detalle.IdPresentacion,
-        detalle.Total,
-        detalle.Descuento,
-        detalle.TipoCambio,
-        detalle.ISC,
-        detalle.IGV,
-        detalle.ICBPER,
-        detalle.IVAP,
-        detalle.TasaISC,
-        detalle.ValorUnitario,
-        detalle.DescuentoSI,
-        detalle.Gratuito,
-      ];
-    });
-
-    try {
-      const response = await fetch(`/api/ventas/detalles/vales/new`, {
-        method: "POST",
-        body: JSON.stringify({
-          Items,
-        }),
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      });
-      return await response.json();
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  };
-
+  
   const save = async () => {
-    const runAsync = async () => {
-      const { IdPreventa } = await savePreventa();
-
-      const preventa = await getPreventaFromDB(IdPreventa);
-      const detalles = await getDetallesPreventaFromDB(IdPreventa);
-      const venta = await saveVenta(preventa, detalles);
-
-      saveDetalleVale(preventa, detalles, venta.IdRegistroVenta);
-
-      setVenta(venta);
-
-      await savePedido(venta, IdPreventa);
-    };
-
     try {
-      await runAsync();
-      notificarMsg("El pedido se registró correctamente.");
+      const { IdNotaPedido } = await saveNotaPedido();
+      notificarMsg("La nota de pedido se registró correctamente.");
+      props.onPedidoRegistered(IdNotaPedido);
     } catch (e) {
-      notificarError("El pedido no se ha registrado. Intentelo otra vez.");
+      notificarError("La nota de pedido no se ha registrado. Intentelo otra vez.");
       console.error(e);
     }
   };
+
+  if (!escalaGanancia) {
+    return <div>Cargando...</div>;
+  }
 
   return (
     <>
       <div className="row">
-        <div className="col-12 mb-3">
+        <div className="col-12">
+            <ReactTable
+                data={props.items}
+                disabled={false}
+                columns={[
+                    {
+                        Header: "Producto",
+                        accessor: "descripcion",
+                    },
+                    {
+                        Header: "Cantidad",
+                        accessor: "Cantidad",
+                        Cell: row => <div style={{textAlign: "center"}}>{row.value}</div>,
+                        width: 200,
+                    },
+                    {
+                        Header: "Total",
+                        accessor: "Total",
+                        Cell: row => <div style={{textAlign: "center"}}>{row.value}</div>,
+                        width: 200,
+                    },
+                    {
+                        Header: "",
+                        accessor: "Total",
+                        width: 100,
+                        Cell: row => <GananciaIndicator escalaGanancia={escalaGanancia} items={[row.original]}/>
+                    },
+                ]}
+                defaultPageSize={20}
+                showPagination={true}
+                style={{
+                    height: "200px",
+                    width: "100%",
+                    fontSize: "13px"
+                }}
+                className="-striped -highlight"
+            />
+        </div>
+        <div className="col-12 my-3">
           <div class="form-group">
             <label for="observacion">Observación</label>
             <textarea
@@ -234,7 +148,7 @@ export default function (props) {
             ></textarea>
           </div>
 
-          <div className="form-group">
+          <div className="form-group d-none">
             <label for="observacion">Fecha de entrega</label>
             <input
               type="date"
@@ -251,7 +165,7 @@ export default function (props) {
         className="btn btn-outline-primary btn-verde-mfp btn-block"
         onClick={save}
       >
-        Guardar
+        Registrar
       </button>
 
       <BotonCancelarLetras
