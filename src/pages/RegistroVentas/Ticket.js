@@ -242,7 +242,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     if (Venta.Redondeo > 0 && showExtraInfo) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
-    if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
+    // if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
     if (hasRetencion) totalesTitle.push("IMP. NETO:  " + `${Venta.Simbolo}`)
 
@@ -292,7 +292,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     if (Venta.Redondeo > 0 && showExtraInfo) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
-    if (Venta.Vuelto > 0) totales.push(vuelto)
+    // if (Venta.Vuelto > 0) totales.push(vuelto)
     if (showExtraInfo) totales.push(TotalRedondeo)
     if (hasRetencion > 0) totales.push(importeNeto)
 
@@ -301,9 +301,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     let Impuestos = [];
 
     if (Venta.descItems > 0) Impuestos.push(descItems)
-    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
     if (Venta.Inafectas > 0) Impuestos.push(inafectas)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
     if (Venta.IGV > 0) Impuestos.push(igv)
     if (Venta.ICBPER > 0) Impuestos.push(icbper)
@@ -736,7 +736,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
 
     if (Venta.Redondeo > 0 && showExtraInfo) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
     if (Venta.DescuentoTotal > 0) totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
-    if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
+    // if (Venta.Vuelto > 0) totalesTitle.push("VUELTO:  " + `${Venta.Simbolo}`)
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
     if (hasRetencion) totalesTitle.push("IMP. NETO: " + `${Venta.Simbolo}`)
 
@@ -786,7 +786,7 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
 
     if (Venta.Redondeo > 0 && showExtraInfo) totales.push(Redondeo)
     if (Venta.DescuentoTotal > 0) totales.push(descuento)
-    if (Venta.Vuelto > 0) totales.push(vuelto)
+    // if (Venta.Vuelto > 0) totales.push(vuelto)
     if (showExtraInfo) totales.push(TotalRedondeo)
     if (hasRetencion > 0) totales.push(importeNeto)
 
@@ -795,9 +795,9 @@ export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') 
     let Impuestos = [];
 
     if (Venta.descItems > 0) Impuestos.push(descItems)
-    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
     if (Venta.Inafectas > 0) Impuestos.push(inafectas)
+    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
     if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
     if (Venta.IGV > 0) Impuestos.push(igv)
     if (Venta.ICBPER > 0) Impuestos.push(icbper)
