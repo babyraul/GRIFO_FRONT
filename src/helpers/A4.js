@@ -125,7 +125,7 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         clienteSection.write(`GUIA DE REMISIÓN REMITENTE  : ${Venta.GuiaRemision.SerieGR}-${Venta.GuiaRemision.NumeroComprobanteGR}`);
     }
 
-    if (Venta.OrdenCompra !== '') {
+    if (!!Venta.OrdenCompra && Venta.OrdenCompra !== '') {
         clienteSection.write(`ORDEN DE COMPRA       : ${Venta.OrdenCompra}`);
     }
 
