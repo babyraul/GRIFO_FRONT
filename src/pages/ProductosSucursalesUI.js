@@ -1,14 +1,13 @@
 import React from "react";
 import "./styles/Productos.css";
-import LinkButton from "../componentes/LinkButton";
 import "jspdf-autotable";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import ProductoService from "../services/ProductoService";
-import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
 import {ticketProductoPDF} from "../componentes/Caja/printDataCaja";
+import { BotonExcel, } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -24,7 +23,6 @@ class ProductosSucursalesUI extends React.Component {
             sucursales: []
         }
         this.prodService = new ProductoService();
-        this.fetchAllProds = this.fetchAllProds.bind(this);
         this.printProduct = this.printProduct.bind(this);
     }
 
@@ -50,23 +48,68 @@ class ProductosSucursalesUI extends React.Component {
         return
     }
 
-    async fetchAllProds() {
-        this.setState({isLoading: true, dataProds: []})
-        let prods = await this.prodService.filtrarProds({
-            page: 1,
-            pageSize: 10,
-            sorted: [],
-            filtered: [],
-        }, {filterAll: "1", idSucursal: 3})
-        if (prods) {
-        } else
-            notificarError("No se ha podido extraer todos los productos.")
-        this.setState({isLoading: false})
+    getDataExportExcel(dataSet) {
+        return [
+            {
+                columns: [
+                    {
+                        title: `Código`,
+                        width: {wpx: 150}
+                    },
+                    {
+                        title: `Cod. de barras`,
+                        width: {wpx: 150}
+                    },
+                    {
+                        title: `Nombre `,
+                        width: {wpx: 250}
+                    },
+                    ...this.state.sucursales.map((s) => {
+                        return {
+                            title: s.Nombre,
+                            width: {wpx: 230}
+                        }
+                    })
+                ],
+                data: dataSet.map(row => {
+                    return [
+                        {
+                            value: row.codigo,
+                            style: {
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                            }
+                        },
+                        {
+                            value: row.CodigoBarra,
+                            style: {
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                            }
+                        },
+                        {
+                            value: row.nombre,
+                            style: {
+                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                            }
+                        },
+                        ...this.state.sucursales.map((s) => {
+                            return {
+                                value: row[`Sucursal${s.IdSucursal}`],
+                                style: {
+                                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                                }
+                            }
+                        })
+                    ];
+                })
+            }
+        ];
     }
 
     render() {
         const props = this.props;
         const table = props.tableInfo;
+        const dataExport = this.getDataExportExcel(this.props.data)
+
         return (
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
@@ -76,25 +119,15 @@ class ProductosSucursalesUI extends React.Component {
                             className=""
                         /> */}
                         <div className="ProcesarBotones">
-                            <LinkButton to="/productos/new" className="btn-verde-mfp mr-2"
-                                // title="Añadir Nuevo Producto"
-                            >
-                                {/* <i className="fas fa-plus" /> */}
-                                <span className="text-22px-20pxresp">Crear Producto</span>
-                            </LinkButton>
-
-                            {this.state.dataProds.length ? (
+                            { props.data.length ? (
                                 <ExcelFile
                                     element={
-                                        <button disabled={this.state.isLoading}
-
-                                            className="btn btn-naranja-mfp ml-2">Descargar</button>
-
+                                        <BotonExcel type="button" title="Guardar Excel"/>
                                     }
                                     filename="ReporteProductos"
                                 >
                                     <ExcelSheet
-                                        dataSet={this.state.dataProds}
+                                        dataSet={dataExport}
                                         name="Productos"
                                     >
                                     </ExcelSheet>

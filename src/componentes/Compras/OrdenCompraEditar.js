@@ -597,6 +597,11 @@ class OrdenCompraEditar extends React.Component {
         this.setState({loading: true, error: null});
         const idOrden = this.props.itemordencompra.idordencompra ? this.props.itemordencompra.idordencompra
             : this.state.form.IdOrdenCompra;
+        
+        if (!idOrden) {
+            this.calcularTotales([], this.state.form.IncluyeIGV)
+            return;
+        }
 
         try {
             const response = await fetch(`/api/ordenescompra/detalleoc/${idOrden}`);

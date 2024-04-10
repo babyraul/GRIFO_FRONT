@@ -589,7 +589,7 @@ const RegistrosVentasUI = props => {
                                                                         <a
                                                                             className="btn btn-outline-success"
                                                                             target="blank"
-                                                                            href={respuestaAnulacionSunat.consultaTicket.cdrZip}
+                                                                            href={respuestaAnulacionSunat.consultaTicket.cdrZip.replace('http', 'https')}
                                                                             title="Descargar CDR"
                                                                         >
                                                                             <i className="fas fa-file-archive"></i>   
