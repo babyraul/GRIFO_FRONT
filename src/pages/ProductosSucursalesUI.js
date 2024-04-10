@@ -80,7 +80,7 @@ class ProductosSucursalesUI extends React.Component {
                             }
                         },
                         {
-                            value: row.CodigoBarra,
+                            value: row.CodigoBarra || "",
                             style: {
                                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                             }
@@ -93,7 +93,7 @@ class ProductosSucursalesUI extends React.Component {
                         },
                         ...this.state.sucursales.map((s) => {
                             return {
-                                value: row[`Sucursal${s.IdSucursal}`],
+                                value: row[`Sucursal${s.IdSucursal}`] || 0,
                                 style: {
                                     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                                 }
