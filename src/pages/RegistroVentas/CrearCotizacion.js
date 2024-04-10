@@ -122,6 +122,7 @@ export default class CrearCotizacion extends React.Component {
         this.onChangeAfectFree = this.onChangeAfectFree.bind(this);
         this.onShowModalDescuento = this.onShowModalDescuento.bind(this);
         this.fetchAfects = this.fetchAfects.bind(this);
+        this.verifyPredefinedDiscount = this.verifyPredefinedDiscount.bind(this);
     }
 
     async componentDidMount() {
@@ -528,10 +529,28 @@ export default class CrearCotizacion extends React.Component {
             await this.updateDetCotizacion(targetItem)
         else
             await this.addDetCotizacion(targetItem)
-
+        
         await this.updateCotizacion();
+
+        this.verifyPredefinedDiscount(targetItem);
         //console.log({targetItem,detalles,dets})
         this.setState({load: false, buscar: '', detalles: dets});
+    }
+
+    async verifyPredefinedDiscount(item) {
+        const idPresentacion = item.IdPresentacion;
+
+        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
+
+        if (!req.ok) {
+            return;
+        }
+
+        const data = await req.json();
+
+        this.onChangeDiscount({
+            target: { value: data.Descuento }
+        }, item);
     }
 
     async addDetCotizacion(item) {
