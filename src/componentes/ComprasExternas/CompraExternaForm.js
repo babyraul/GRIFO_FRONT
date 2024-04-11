@@ -269,13 +269,7 @@ export default function CompraExternaForm(props) {
   useEffect(() => {
     const fetchTipoDocumentos = async () => {
       try {
-        const turno = await getTurno();
-
-        if (!turno) {
-          return;
-        }
-
-        const response = await fetch(`/api/movimientosalmacen/tipo-docs/1/${turno.IdCaja}`);
+        const response = await fetch(`/api/movimientosalmacen/tipo-docs/1/${props.currentSucursalId}`);
         const data = await response.json();
 
         if (Array.isArray(data)) {
