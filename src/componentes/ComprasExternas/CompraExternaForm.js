@@ -269,8 +269,13 @@ export default function CompraExternaForm(props) {
   useEffect(() => {
     const fetchTipoDocumentos = async () => {
       try {
+        const turno = await getTurno();
 
-        const response = await fetch(`/api/movimientosalmacen/tipo-docs/1/${props.currentSucursalId}`);
+        if (!turno) {
+          return;
+        }
+
+        const response = await fetch(`/api/movimientosalmacen/tipo-docs/1/${turno.IdCaja}`);
         const data = await response.json();
 
         if (Array.isArray(data)) {
@@ -298,6 +303,23 @@ export default function CompraExternaForm(props) {
       props.onChangeCurrentId(currentId);
     }
   }, [currentId]);
+
+  const getTurno = async () => {
+    try {
+        const response = await fetch(`/api/cajas/verificar/Turno`);
+
+        if (!response.ok) {
+          throw new Error(response.text)
+        }
+
+        const turnoInfo = await response.json();
+        return turnoInfo.Turno ? turnoInfo.Turno[0][0] : null;
+    } catch (e) {
+        console.error(e);
+    }
+
+    return null;
+  }
 
   const onCancel = () => {
     if (typeof props.onCancel !== "function") {
