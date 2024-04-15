@@ -45,6 +45,10 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 100}
                 },
                 {
+                    title: "BONIFICADA",
+                    width: {wpx: 100}
+                },
+                {
                     title: "INAFECTAS"
                 },
                 {
@@ -77,6 +81,19 @@ export function getConfExcelForDocReport(data) {
             ],
 
             data: data.map(row => {
+                let tasaIGV = +row.TasaIGV
+                let gravadas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.gravadas;
+                let inafectas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.inafectas;
+                let exoneradas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.exoneradas;
+                let igv = row.IGV;
+
+                const bonificadas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.gratuitas;
+
+                if (gravadas === 0 && inafectas === 0 && exoneradas == 0) {
+                    igv = bonificadas * tasaIGV;
+                    gravadas = (bonificadas - igv);
+                }
+
                 return [
                     {
                         value: moment(row.fechaEmision).format('DD-MM-YYYY'),
@@ -106,7 +123,10 @@ export function getConfExcelForDocReport(data) {
                         value: row.estadoCe || "",
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.gravadas,
+                        value: gravadas,
+                    },
+                    {
+                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.gratuitas,
                     },
                     {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.inafectas,
@@ -115,7 +135,7 @@ export function getConfExcelForDocReport(data) {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.exoneradas,
                     },
                     {
-                        value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.igv,
+                        value: igv,
                     },
                     {
                         value: row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : row.total,
