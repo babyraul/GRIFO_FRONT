@@ -44,7 +44,20 @@ export default class PreInvoiceSubForm extends React.Component {
         this.onChangeAfectFree = this.onChangeAfectFree.bind(this)
         this.onChangeTotal = this.onChangeTotal.bind(this)
         this.onSelectPrice = this.onSelectPrice.bind(this)
-        this.getDataCotizacion = this.getDataCotizacion.bind(this)
+        this.getDataCotizacion = this.getDataCotizacion.bind(this);
+
+        this.showDecrementPriceError = _.debounce(() => {
+            const items = [...this.state.payload.detalles];
+
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+
+                if ('priceIsOk' in item && !item.priceIsOk) {
+                    notificarError(`Hay un error! El precio no puede ser inferior al precio de venta original. Posición ${i + 1}`)
+                    break;
+                }
+            }
+        }, 500)
     }
 
     componentDidMount() {
@@ -177,7 +190,31 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     onPriceChange(e, item) {
+        const btnGenerar = document.querySelector('button.generar__boton.btn.btn-success.boton-generar-resp.letra-total')
+
+        if (!this.props.conf.canUpdatePrice && this.props.conf.canIncrementProductPrice) {
+            const items = [...this.state.payload.detalles]
+            const i = items.indexOfObject(item, 'IdPresentacion');
+            const nuevoPrecio = e.target.value;
+
+            items[i].priceIsOk = +nuevoPrecio > +items[i].precio;
+
+            if (!items[i].priceIsOk) {
+                this.showDecrementPriceError();
+            }
+        }
+
         const items = [...this.state.payload.detalles]
+
+        btnGenerar.removeAttribute("disabled")
+
+        for (let item of items) {
+            if ('priceIsOk' in item && !item.priceIsOk) {
+                btnGenerar.setAttribute("disabled", "true");
+                break;
+            }
+        }
+
         const val = e.target.value;
         const i = items.indexOfObject(item, 'IdPresentacion');
         items[i].oldPrecios.push(items[i].PrecioVenta);
@@ -434,6 +471,7 @@ export default class PreInvoiceSubForm extends React.Component {
                         detalles={payload.detalles}
                         onSecretKeyPress={this.onSecretKeyPress}
                         venderConListaPrecios={Number(conf.canSeePrices)}
+                        incrementarPrecioProd={Boolean(conf.canIncrementProductPrice)}
                         PrecioChange={this.onSelectPrice}
                         InputCantidadDetalleChange={this.onChangeCantidad}
                         InputPrecioVentaChange={this.onPriceChange}
