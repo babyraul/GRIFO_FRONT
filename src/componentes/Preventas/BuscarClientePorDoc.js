@@ -14,7 +14,7 @@ class BuscarClientePorDoc extends React.Component {
                             className="mr-2"
                         />
                     </div> */}
-                    <div className="p-0 col-12 col-md-4 mr-3">
+                    <div className="p-0 col-12 col-md-4">
                         <div className="p-0 col-12 m-auto">
                             <div className="">
                                 <BotonAddCliente2
@@ -35,7 +35,7 @@ class BuscarClientePorDoc extends React.Component {
                         </div>
                     
                     </div>
-                    <div className="col-12 col-md-4 mt-3" style={{ position: "relative", padding: "0" }}>
+                    <div className="col-12 col-md-4 mt-3 pl-3" style={{ position: "relative", padding: "0" }}>
                         <input
                             className="letra-movil"
                             style={{ width: "100%", height: "47px", boxShadow: "none", borderRadius: "15px 15px 15px 15px", paddingTop: "10px", paddingBottom: "10px", border:"none" }}
@@ -48,32 +48,29 @@ class BuscarClientePorDoc extends React.Component {
                             onFocus={(e) => this.props.setActiveInputDoc(e, "Documento")}
                         />
                     </div>
-                <div className="col-12 p-0 m-auto" style={{position:"fixed"}}>
-                {/*<div className="col-12 p-0 m-auto" style={{position:"revert"}}>*/}
-                    <div className="col-12 caja-descripcion" style={{paddingTop: "0", paddingBottom: "0"}}>
-
-                        {this.props.aliasAsText ? (
-                            <div className="col-12 mt-3 p-0">
-                                <textarea
-                                    style={{ width: "100%", borderBottom: "2px solid #464646" }}
-                                    placeholder={this.props.placeholder}
-                                    name="Alias"
-                                    className="DocClientePreventa mr-2"
-                                    onChange={this.props.AliasChange}>{this.props.Alias}</textarea></div>
-                        )
-                            : (<input
-                                hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}
-                                className={this.props.aliasClass || "inputAlias"}
-                                name="Alias"
-                                onChange={this.props.AliasChange}
-                                type="text"
-                                value={this.props.Alias}
-                                style={this.props.aliasStyle || {}}
-                                placeholder={this.props.placeholder || "Alias (opcional)"}
-                            />)
-                        }
+                    <div className="col-12 col-md-4 mt-3  pl-3">
+                        <input
+                            hidden={_.isUndefined(this.props.hideAlias) ? false : (this.props.hideAlias)}
+                            className={this.props.aliasClass || "inputAlias"}
+                            name="Alias"
+                            onChange={this.props.AliasChange}
+                            type="text"
+                            value={this.props.Alias}
+                            style={this.props.aliasStyle || {}}
+                            placeholder={this.props.placeholder || "Alias (opcional)"}
+                        />
+                        {/* <input
+                            className="letra-movil"
+                            style={{ width: "100%", height: "47px", boxShadow: "none", borderRadius: "15px 15px 15px 15px", paddingTop: "10px", paddingBottom: "10px", border:"none" }}
+                            name="Documento"
+                            onChange={this.props.DocChange}
+                            type="text"
+                            value={this.props.Documento}
+                            placeholder="DNI/RUC"
+                            required
+                            onFocus={(e) => this.props.setActiveInputDoc(e, "Documento")}
+                        /> */}
                     </div>
-                </div>
             </div>
 
         );

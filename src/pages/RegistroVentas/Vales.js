@@ -46,7 +46,6 @@ class Vales extends Component {
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
         this.reCalculateVales = this.reCalculateVales.bind(this)
         this.goToPreventa = this.goToPreventa.bind(this)
-        this.storeTimeRange = this.storeTimeRange.bind(this)
     }
 
     onChangeCliente(test) {
@@ -266,10 +265,16 @@ class Vales extends Component {
     onProcesarVales() {
         const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
 
-        if (idsVales.length)
+        if (idsVales.length) {
+            window.sessionStorage.setItem(VALES_TIME_RANGE_SESSION_KEY, JSON.stringify({
+                fechaInicio: this.state.fechaInicio,
+                fechaFin: this.state.fechaFin
+            }));
+
             return this.props.history.push(`/vales/procesar/${idsVales.join(',')}?cliente=99999999`)
-        else
+        } else {
             notificarError("Debe seleccionar vales a procesar")
+        }
     }
 
     reCalculateVales(vales) {
@@ -282,13 +287,6 @@ class Vales extends Component {
 
     goToPreventa(idPreventa) {
         this.props.history.push(`/pre-invoice/add/${idPreventa}`)
-    }
-
-    storeTimeRange() {
-        window.sessionStorage.setItem(VALES_TIME_RANGE_SESSION_KEY, JSON.stringify({
-            fechaInicio: this.state.fechaInicio,
-            fechaFin: this.state.fechaFin
-        }))
     }
 
     render() {
@@ -352,11 +350,8 @@ class Vales extends Component {
                     </div>
                    
                     <div className="mt-1 seccion-btn-verde-mfp">
-                            <button onClick={() => {
-                                this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
-                                    this.state.cliente.value : null, this.state.idSucursal)
-                                this.storeTimeRange()
-                            }} className="btn btn-outline-primary btn-verde-mfp">
+                            <button onClick={() => this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
+                                    this.state.cliente.value : null, this.state.idSucursal)} className="btn btn-outline-primary btn-verde-mfp">
                                 Filtrar
                             </button>
                         </div>

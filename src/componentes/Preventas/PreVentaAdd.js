@@ -151,6 +151,7 @@ class PreVentaAdd extends React.Component {
         this.addDet = this.addDet.bind(this);
         this.onBlurCantidad = this.onBlurCantidad.bind(this)
         this.onBlurPrecioVenta = this.onBlurPrecioVenta.bind(this)
+        this.verifyPredefinedDiscount = this.verifyPredefinedDiscount.bind(this);
 
     }
 
@@ -697,9 +698,27 @@ class PreVentaAdd extends React.Component {
             })
         }
 
+        this.verifyPredefinedDiscount(item);
+
         let dets = itemFounded ? detalles : tmpDetails;
         let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
         return {dets, targetItem};
+    }
+
+    async verifyPredefinedDiscount(item) {
+        const idPresentacion = item.IdPresentacion;
+
+        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
+
+        if (!req.ok) {
+            return;
+        }
+
+        const data = await req.json();
+
+        this.onChangeDiscount({
+            target: { value: data.Descuento }
+        }, item);
     }
 
     async commit(targetItem, variacion, totales) {
