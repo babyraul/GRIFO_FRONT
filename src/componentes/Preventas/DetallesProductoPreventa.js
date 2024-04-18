@@ -67,6 +67,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
     render() {
         let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
+        let canIncrementProductPrice = !!this.props.incrementarPrecioProd ? this.props.incrementarPrecioProd : false;
 
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito mt-2">
@@ -177,7 +178,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                 
                                             </div>
                                             <div className="inputDet">
-                                                {canUpdatePrice ? (
+                                                {canUpdatePrice ||  canIncrementProductPrice ? (
 
                                                     <input
                                                         onClick={(e) => {

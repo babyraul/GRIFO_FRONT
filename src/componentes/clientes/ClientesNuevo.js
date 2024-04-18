@@ -326,12 +326,12 @@ class ClientesNuevo extends React.Component {
                 });
 
                 const cliente = await response.json();
-                console.log({cliente})
+
                 if (cliente) {
                     this.setState({
                         form: {
                             ...this.state.form,
-                            IdTipoPersona: "2",
+                            IdTipoPersona: cliente.doc_number.startsWith("20") ? "2" : "1",
                             IdTipoDocumento: "6",
                             NroTipoDocumento: cliente.doc_number,
                             RazonSocial: cliente.name,
