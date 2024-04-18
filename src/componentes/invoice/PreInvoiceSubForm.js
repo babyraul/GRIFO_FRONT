@@ -44,8 +44,9 @@ export default class PreInvoiceSubForm extends React.Component {
         this.onChangeAfectFree = this.onChangeAfectFree.bind(this)
         this.onChangeTotal = this.onChangeTotal.bind(this)
         this.onSelectPrice = this.onSelectPrice.bind(this)
-        this.getDataCotizacion = this.getDataCotizacion.bind(this);
-
+        this.getDataCotizacion = this.getDataCotizacion.bind(this)
+        this.verifyPredefinedDiscount = this.verifyPredefinedDiscount.bind(this);
+      
         this.showDecrementPriceError = _.debounce(() => {
             const items = [...this.state.payload.detalles];
 
@@ -325,7 +326,25 @@ export default class PreInvoiceSubForm extends React.Component {
             })
         }
         //console.log({state: this.state})
-        this.updateState(items)
+        this.updateState(items);
+
+        this.verifyPredefinedDiscount(item);
+    }
+
+    async verifyPredefinedDiscount(item) {
+        const idPresentacion = item.IdPresentacion;
+
+        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
+
+        if (!req.ok) {
+            return;
+        }
+
+        const data = await req.json();
+
+        this.onChangeDiscount({
+            target: { value: data.Descuento }
+        }, item);
     }
 
     updateState(items, additional = {}) {

@@ -65,11 +65,15 @@ class MovimientoAlmacenLista extends React.Component {
             extImg: 'png',
             showModalProcesar: false,
             selectedMov: null,
+            turnoCaja: null,
+            modalApertura: false,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
         this.loadMovsAlmacenHandler = this.loadMovsAlmacenHandler.bind(this);
         this.onChangeSucursal = this.onChangeSucursal.bind(this);
+        this.fetchTurnoCaja = this.fetchTurnoCaja.bind(this);
+        this.getTurno = this.getTurno.bind(this);
     }
 
     componentDidMount() {
@@ -78,7 +82,59 @@ class MovimientoAlmacenLista extends React.Component {
 
     inicio = async () => {
         this.DatosUser();
+        this.fetchTurnoCaja();
         // await this.getSucursales();
+    }
+
+    async fetchTurnoCaja() {
+        let permiso = false;
+
+        try {
+            const response = await fetch(`/api/cajas/user/validar`);
+            const data = await response.json();
+            permiso = Boolean(data.ValidarUser)
+        } catch (e) {
+            console.error(e)
+        }
+
+        if (!permiso) {
+            this.setState({
+                puedeRegistrar: false
+            })
+            return;
+        }
+
+        const turnoInfo = await this.getTurno();
+
+        if (!turnoInfo.Turno) {
+            this.setState({
+                puedeRegistrar: false
+            })
+            notificarMsg("Se ha detectado que la caja se encuentra cerrada", "warning")
+            return
+        }
+
+        const turno = turnoInfo.Turno[0][0];
+
+        const fechaInicio = moment(turno.FechaInicio).add(-5, 'hours').format("YYYY-MM-DD")
+        const now = moment().format("YYYY-MM-DD");
+
+        this.setState({
+            turnoCaja: turno,
+            puedeRegistrar: fechaInicio == now,
+            modalApertura: !(fechaInicio == now)
+        })
+    }
+
+    async getTurno() {
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            const dataTurno = await response.json();
+            return dataTurno
+        } catch (e) {
+            return {Turno: null}
+        }
+
     }
 
     async DatosUser() {
@@ -659,13 +715,15 @@ class MovimientoAlmacenLista extends React.Component {
                                     >
                                         <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
                                     </ExcelFile>
-                                    <button
-                                        // title="Nuevo Movimiento"
-                                        className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
-                                        type="button"
-                                        onClick={this.handleClickNuevo}>
-                                        Agregar movimiento
-                                    </button>
+                                    {
+                                        !this.state.modalApertura && <button
+                                            // title="Nuevo Movimiento"
+                                            className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
+                                            type="button"
+                                            onClick={this.handleClickNuevo}>
+                                            Agregar movimiento
+                                        </button>
+                                    }
 
                                     <div className="ml-3">
                                         <div className="seccion-btn-verde-mfp">
@@ -998,7 +1056,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         IdAlmacen={this.state.IdAlmacen}
                                         idMovAlmacen={this.state.idMovAlmacen}
                                         rucUsuario={this.state.rucUsuario}
-
+                                        turnoCaja={this.state.turnoCaja}
                                     />
                                 </Modal>
                                 :
@@ -1013,6 +1071,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         IdAlmacen={this.state.IdAlmacen}
                                         idMovAlmacen={this.state.idMovAlmacen}
                                         rucUsuario={this.state.rucUsuario}
+                                        turnoCaja={this.state.turnoCaja}
                                     />
                                 </Modal>
 
@@ -1029,6 +1088,33 @@ class MovimientoAlmacenLista extends React.Component {
                                 </VisorPDF>
                             </ModalPDF>
                         }
+
+                        <Modal
+                            isOpen={this.state.modalApertura}
+                            title={"Aviso de apertura de caja"}
+                            onClose={this.handleCloseModal}
+                        >
+                            <div className="container">
+                                <div className="alert alert-warning mt-3" role="alert">
+                                    <h4 className="alert-heading">Aviso!</h4>
+                                    <p>
+                                        Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido
+                                        completada.
+                                    </p>
+                                </div>
+
+                                <div className="d-flex justify-content-center my-2">
+                                    <button
+                                        className="btn btn-verde-mfp"
+                                        onClick={() => {
+                                            notificarMsg("Es necesario cerrar y abrir nuevamente. el turno de la caja y las fechas no coinciden, para garantizar una gestión financiera adecuada. Esto implica hacer un recuento de todo el efectivo, cheques y otros medios de pago, registrar los montos en un informe de cierre de caja y abrir un nuevo turno de caja con la fecha actual. Es recomendable hacerlo con regularidad para mantener una contabilidad precisa.", "warning")
+                                            this.props.history.push(`/AperturarTurnosMovcaja`)
+                                        }}
+                                    >Ir a caja
+                                    </button>
+                                </div>
+                            </div>
+                        </Modal>
 
                         <Modal
                             title={`Procesar ${this.state.selectedMov ? this.state.selectedMov.NroDocumentoSunat || "" : ""}`}
