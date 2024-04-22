@@ -198,7 +198,7 @@ export default class PreInvoiceSubForm extends React.Component {
             const i = items.indexOfObject(item, 'IdPresentacion');
             const nuevoPrecio = e.target.value;
 
-            items[i].priceIsOk = +nuevoPrecio > +items[i].precio;
+            items[i].priceIsOk = +nuevoPrecio >= +items[i].precio;
 
             if (!items[i].priceIsOk) {
                 this.showDecrementPriceError();
