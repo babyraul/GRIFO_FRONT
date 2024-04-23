@@ -468,7 +468,7 @@ class GuiaRemision extends React.Component {
                     //console.log({ventas})
                     if (this.state.IdTipoDocumentoSunat === 4) {
                         ventasRF = ventas.respuesta.filter((item) => {
-                            return item.TipoComprobante === "Boleta Electronica"
+                            return item.TipoComprobante.toUpperCase() === "Boleta de venta Electronica".toUpperCase()
                         })
                     } else {
                         ventasRF = ventas.respuesta.filter((item) => {
