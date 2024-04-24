@@ -15,12 +15,62 @@ import ClienteNuevo from "../../componentes/clientes/ClientesNuevo";
 import BuscarClientePorDocVale from "../../componentes/Preventas/BuscarClientePorDocVale";
 import Modal from "../../componentes/Modal";
 import DescuentoVales from "../../componentes/Vales/DescuentoVales";
+import swal from "sweetalert";
 
 
 const TIPOS_PAGO_DISPONIBLES = [
     "Crédito",
     "Contado",
 ]
+
+const MAX_TOTAL_PER_BOLETA = 650;
+
+
+function calculateTotalVale(vale) {
+    return vale.reduce((acc, curr) => acc + (curr.PrecioVenta * curr.Cantidad), 0);
+}
+
+
+function splitVales(details) {
+    if (Array.isArray(details) && details.length == 0) {
+        throw new Error('Los vales ingresados no son válidos para procesar.')
+    }
+
+    const invalidDetails = details.filter(d => d.PrecioVenta > MAX_TOTAL_PER_BOLETA);
+
+    if (invalidDetails.length > 0) {
+        throw new Error(`Ocurrió un error. Existen productos con un precio de venta mayor a S/ ${MAX_TOTAL_PER_BOLETA}.`)
+    }
+
+    const validDetails = details.filter(d => d.PrecioVenta <= MAX_TOTAL_PER_BOLETA);
+
+    if (!validDetails.length) {
+        return [];
+    }
+
+    const units = [];
+    const vales = [];
+
+    validDetails.forEach((detail) => {
+        for (let i = 0; i < detail.Cantidad; i++) {
+            units.push({...detail, Cantidad: 1});
+            vales.push([]);
+        }
+    });
+
+    units.forEach((unit, index) => {
+        const valeIndex = vales.findIndex(v => (MAX_TOTAL_PER_BOLETA - calculateTotalVale(v)) >= unit.PrecioVenta);
+        const productIndex = vales[valeIndex].findIndex(p => p.NombreProducto == unit.NombreProducto);
+
+        if (productIndex < 0) {
+            vales[valeIndex].push(unit);
+        } else {
+            vales[valeIndex][productIndex].Cantidad += 1;
+        }
+    });
+
+    return vales.filter(v => v.length > 0);
+}
 
 
 export default class ProcessVale extends React.Component {
@@ -273,14 +323,53 @@ export default class ProcessVale extends React.Component {
 
     async process() {
         let [isValid, msg] = this.isValid();
-        if (isValid)
+
+        const [hasValidMonto, montoMsg] = this.validarMonto();
+
+        if (isValid && hasValidMonto)
             await this.convertVale()
-        else
+        else if (isValid && !hasValidMonto) {
+            const isConfirm = await swal({
+                    title: 'Atención! ',
+                    text: `Para el cliente seleccionado el monto no puede ser mayor a ${MAX_TOTAL_PER_BOLETA}, desea dividar en multiples ventas?`,
+                    icon: 'warning',
+                    buttons: [
+                        'No',
+                        'Si'
+                    ],
+            });
+
+            if (!isConfirm) {
+                return;
+            }
+
+            let vales = [];
+
+            try {
+                vales = splitVales(this.state.detalles);
+            } catch (e) {
+                notificarError(e.message);
+                return;
+            }
+
+            const tasks = vales.map((vale, index) => [vale, index]);
+
+            for (let [vale, index] of tasks) {
+                await this.convertVale(vale, index);
+            }
+
+            notificarMsg('La operación se ha completado satisfactoriamente.');
+                    
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        } else {
             notificarError(msg)
+        }
     }
 
     isValid() {
-        const validators = [this.validarClient, this.validarMonto, this.validarTipoPago]
+        const validators = [this.validarClient, this.validarTipoPago]
         for (const validator of validators) {
             let [isValid, msg] = validator();
             if (!isValid)
@@ -289,18 +378,21 @@ export default class ProcessVale extends React.Component {
         return [true, ''];
     }
 
-    async convertVale() {
+    async convertVale(detalles = undefined, suffix = "") {
         this.setState({isLoading: true})
         let isValidStatus = await this.areValidStatus();
 
-        if (isValidStatus) {
-            let idRegVenta = await this.createRegVenta();
+        if (detalles || isValidStatus) {
+            let idRegVenta = await this.createRegVenta(detalles, suffix);
             if (idRegVenta) {
-                await this.addDetsVenta(idRegVenta);
+                await this.addDetsVenta(idRegVenta, detalles);
                 await this.addPayments(idRegVenta)
-                this.sendVentaSunat(idRegVenta)
-                notificarMsg('Se ha realizado con éxito.');
-                return this.props.history.push(`/detalleregistroventas/${idRegVenta}`);
+                await this.sendVentaSunat(idRegVenta)
+
+                if (!detalles) {
+                    notificarMsg('Se ha realizado con éxito.');
+                    this.props.history.push(`/detalleregistroventas/${idRegVenta}`)
+                }
             }
         } else {
             this.setState({error: 'Existe vales ya procesados, volver a seleccionar.'})
@@ -314,13 +406,13 @@ export default class ProcessVale extends React.Component {
         return estados.find(e => e.Estado === 'PROCESADO') === undefined;
     }
 
-    async createRegVenta() {
-        const totales = calcularTotales([...this.state.detalles])
+    async createRegVenta(detalles = undefined, suffix = "") {
+        const totales = calcularTotales(detalles ? detalles : [...this.state.detalles])
         let res = await fetch(`/api/vales/convert-vales?idsVales=${this.idsVales}`, {
             method: "POST",
             body: JSON.stringify({
                 IdCliente: this.state.cliente.value,
-                IdTipoOperacion: this.state.ventas.map(v => v.IdVale).join(''),
+                IdTipoOperacion: this.state.ventas.map((v) => v.IdVale).join('') + ` [${suffix}]`,
                 TipoTabla: "Vales",
                 Estado: 'GENERANDO',
                 IdModalidadPago: String(this.state.idTipoPago) === String(PAGO_CREDITO) ? CREDITO : CONTADO,
@@ -361,8 +453,8 @@ export default class ProcessVale extends React.Component {
             this.setState({error: 'Ha ocurrido un error al momento de procesar la venta'});
     }
 
-    async addDetsVenta(idRegistroVenta) {
-        const items = this.state.detalles.map(d => {
+    async addDetsVenta(idRegistroVenta, detalles = undefined) {
+        const items = (!!detalles ? detalles : this.state.detalles).map(d => {
             return [
                 idRegistroVenta,
                 d.IdStock,
