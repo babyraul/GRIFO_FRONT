@@ -1,5 +1,5 @@
 import React from "react";
-import {BOLETA, calcularTotales, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO} from "../../Global";
+import {BOLETA, calcularTotales, calcTotal, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO} from "../../Global";
 import {extractTwoDecimalsForNumber, setValorUnitario} from "../../helpers/calcularVenta";
 import {
     FindPrecioEspecial,
@@ -69,6 +69,12 @@ function splitVales(details) {
         }
     });
 
+    vales.forEach(vale => {
+        vale.forEach(detalle => {
+            detalle.Total = calcTotal(detalle);
+        })
+    })
+
     return vales.filter(v => v.length > 0);
 }
 
@@ -102,6 +108,7 @@ export default class ProcessVale extends React.Component {
             aliasPlaceholder: 'Alias (Opcional)',
             alias: '',
             isPedido: false,
+            processingProgressPercent: 0,
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -354,14 +361,17 @@ export default class ProcessVale extends React.Component {
 
             const tasks = vales.map((vale, index) => [vale, index]);
 
+            this.setState({ processingProgressPercent: 1 });
+
             for (let [vale, index] of tasks) {
                 await this.convertVale(vale, index);
+                this.setState({ processingProgressPercent: parseInt(((index + 1) * 100) / tasks.length) })
             }
 
             notificarMsg('La operación se ha completado satisfactoriamente.');
                     
             setTimeout(() => {
-                window.location.reload();
+                window.location.href = '/vales';
             }, 500);
         } else {
             notificarError(msg)
@@ -832,6 +842,15 @@ export default class ProcessVale extends React.Component {
                         </button>}
                     </div>
                 </div>
+
+                <Modal isOpen={this.state.processingProgressPercent > 0} title="Procesando vales">
+                    <div className="my-4 mx-3">
+                        <span className="">Se están procesando los vales. Espere un momento...</span>
+                        <div class="progress mt-3">
+                            <div className="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow={this.state.processingProgressPercent} aria-valuemin="0" aria-valuemax="100" style={{ width: `${this.state.processingProgressPercent}%` }}></div>
+                        </div>
+                    </div>
+                </Modal>
 
                 <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModalCliente}
                               title="NUEVO CLIENTE">
