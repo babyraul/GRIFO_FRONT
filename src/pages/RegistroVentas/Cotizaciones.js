@@ -113,10 +113,12 @@ export default class Cotizaciones extends React.Component {
     }
 
     onDetalleCotizacion(cotizacion) {
+        window.localStorage.removeItem('cotizacionId')
         this.props.history.push(`/cotizaciones/detalle/${cotizacion.id}`)
     }
 
     onDuplicarCotizacion(cotizacion){
+        window.localStorage.removeItem('cotizacionId')
         this.props.history.push(`/cotizaciones/crear/${cotizacion.id}`)
     }
 
@@ -315,6 +317,7 @@ export default class Cotizaciones extends React.Component {
                         <div className="seccion-btn-verde-mfp">
                             <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
                                 e.preventDefault();
+                                window.localStorage.removeItem('cotizacionId');
                                 this.props.history.push('/cotizaciones/crear')
                             }}>
                                 Crear cotización
