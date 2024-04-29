@@ -563,7 +563,7 @@ const RegistrosVentasUI = props => {
                                                                         className="btn btn-danger fas fa-folder-minus"
                                                                         title="Anular Comprobante"
                                                                         disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                                        hidden={f.original.EstadoCE !== "Aceptado"}
+                                                                        hidden={!!f.original.EstadoFromNc || f.original.EstadoCE !== "Aceptado" }
                                                                         onClick={
                                                                             () => {
                                                                                 props.permisosAnular ? props.openModalValidacion(getCEAnulacion(f.original)) :
