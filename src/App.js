@@ -84,6 +84,7 @@ import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRe
 import FacturacionElectronicaFpay from './componentes/FacturacionFpay/ListaRegistroVentasFpay';
 
 import Kardex from './componentes/Kardex/Kardex';
+import KardexMultiProducto from './componentes/Kardex/KardexMultiProducto';
 import KardexSC from './componentes/Kardex/KardexSC';
 
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
@@ -226,6 +227,7 @@ function App() {
                         <RouterConLogin exact path="/vales/procesar/:idsVales" component={ProcessVale}/>
 
                         <RouterConLogin exact path="/escogerkardex" component={EscogerKardex}/>
+                        <RouterConLogin exact path="/kardex-multiproducto" component={KardexMultiProducto}/>
                         <RouterConLogin exact path="/kardex" component={Kardex}/>
                         <RouterConLogin exact path="/kardexsc" component={KardexSC}/>
 
