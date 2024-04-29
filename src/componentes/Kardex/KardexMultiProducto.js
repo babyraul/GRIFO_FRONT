@@ -265,7 +265,7 @@ class KardexMultiProducto extends React.Component {
 
             try {
                 const response = await fetch(
-                    `/api/kardex/getProductoKardex/IdProducto=${prod.id}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
+                    `/api/kardex/getProductoKardex/IdProducto=${prod.id}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&useFechaInicio=1`
                 )
 
                 if (!response.ok) {
@@ -337,6 +337,19 @@ class KardexMultiProducto extends React.Component {
                         <div className="kardex">
 
                             <div className="reporteVentasProd">
+                                <div className="KardexDocumento mb-4">
+                                    <b className="ml-4">*Fecha Inicio</b>
+                                    <div className="input__KardexDivSmall">
+                                        <input
+                                            className="FechaFin input__linea"
+                                            name="FechaInicio"
+                                            onChange={this.FechaChange}
+                                            type="date"
+                                            value={this.state.FechaInicio}
+                                            required
+                                        />
+                                    </div>
+                                </div>
                                 <div className="KardexDocumento mb-4">
                                     <b className="ml-4">*Fecha Fin</b>
                                     <div className="input__KardexDivSmall">
