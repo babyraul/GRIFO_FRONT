@@ -162,7 +162,7 @@ class Kardex extends React.Component {
                 try {
                     this.setState({isLoading: true, error: null});
                     const response = await fetch(
-                        `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
+                        `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&useFechaInicio=0`
                     )
                     let items = await response.json();
                     const data = calculateKardex(items.items)
