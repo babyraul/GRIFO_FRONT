@@ -440,6 +440,33 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
     doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 34, pageHeight - 8);
     LetrasSection.write(letras);
     CuentasSection.write(cuentasBancariasEmpresa);
+
+    const mensaje = await(async () => {
+        try {
+            const fetchMensaje = await fetch('/api/cotizaciones/imprimir/mensaje');
+
+            if (!fetchMensaje.ok) {
+                throw new Error(`HTTP error! status: ${fetchMensaje.status}`);
+            }
+
+            const { respuesta } = await fetchMensaje.json();
+
+            if (!respuesta || !('Mensaje' in respuesta)) {
+                throw new Error('No se pudo obtener el mensaje');
+            }
+
+            return respuesta.Mensaje.toUpperCase();
+        } catch (e) {
+            console.error(e)
+        }
+
+        return null;
+    })();
+
+    if (mensaje) {
+        CuentasSection.write(mensaje);
+    }
+
     observaciones && ObservacionesSection.write(observaciones);
     totalesTittleSection.write(totalesTitle);
     totalesMontoSection.write(totales);
