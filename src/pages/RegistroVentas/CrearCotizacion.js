@@ -8,7 +8,9 @@ import {
     IGV,
     NUMBER_KEYS,
     TIPO_STOCK,
-    VALE
+    VALE,
+    CONTADO,
+    CREDITO,
 } from "../../Global";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
 import ListaProductosPreventa from "../../componentes/Preventas/ListaProductosPreventa";
@@ -40,6 +42,7 @@ import {isNumber} from "../../helpers/utils";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
 import "./styles/CrearCotizaciones.css";
+import Select from 'react-select'
 
 export default class CrearCotizacion extends React.Component {
 
@@ -88,7 +91,14 @@ export default class CrearCotizacion extends React.Component {
             inputName: "",
             Alias: "",
             idUrlCotizacion: null,
-            showDiscountModal: false
+            showDiscountModal: false,
+            canAddExtraFields: false,
+            tipoPagos: [
+                { value: CONTADO, label: 'Contado' },
+                { value: CREDITO, label: 'Crédito' }
+            ],
+            PlazoEntrega: null,
+            IdTipoPago: null,
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChangeBuscar = this.handleChangeBuscar.bind(this);
@@ -123,6 +133,7 @@ export default class CrearCotizacion extends React.Component {
         this.onShowModalDescuento = this.onShowModalDescuento.bind(this);
         this.fetchAfects = this.fetchAfects.bind(this);
         this.verifyPredefinedDiscount = this.verifyPredefinedDiscount.bind(this);
+        this.handleCloseAddExtraInfo = this.handleCloseAddExtraInfo.bind(this)
     }
 
     async componentDidMount() {
@@ -676,6 +687,12 @@ export default class CrearCotizacion extends React.Component {
         })
     }
 
+    handleCloseAddExtraInfo() {
+        this.setState({
+            canAddExtraFields: false
+        })
+    }
+
     AliasChange(e) {
         this.setState({
             Alias: e.target.value
@@ -905,13 +922,28 @@ export default class CrearCotizacion extends React.Component {
         this.setState({dataProductos: {productos: productos}})
     }
 
-    async saveCotizacion() {
+    async saveCotizacion(skipValidation = false) {
+        if (!skipValidation) {
+            const resCotizacion = await fetch(`/api/cotizaciones/${this.state.cotizacionId}`);
+
+            if (resCotizacion.ok) {
+                const cotizacion = await resCotizacion.json();
+
+                if (!cotizacion.estado) {
+                    this.setState({ canAddExtraFields: true });
+                }
+
+                return;
+            }
+        }
 
         let payload = {
             estado: "GENERADO",
             fechaEmision: moment(new Date()).format("YYYY-MM-DD HH:mm"),
             descripcion: this.state.Alias || "",
             idCliente: this.state.IdCliente,
+            plazoEntrega: this.state.PlazoEntrega,
+            idTipoPago: this.state.IdTipoPago
         }
         let res = await fetch(`/api/cotizaciones/update/${this.state.cotizacionId}`, {
             method: "PUT",
@@ -1035,6 +1067,42 @@ export default class CrearCotizacion extends React.Component {
                         />
                     </Modal>
 
+                    <Modal
+                        title="Agregar información"
+                        isOpen={this.state.canAddExtraFields}
+                        onClose={this.handleCloseAddExtraInfo}
+                    >
+                        <React.Fragment>
+                            <div className="d-block p-relative mx-3 mt-3 mb-2">
+                                <div className="form-group">
+                                    <label>Tipo de pago</label>
+                                    <Select 
+                                        options={this.state.tipoPagos}
+                                        isClearable={true}
+                                        placeholder={"Seleccione tipo de pago"}
+                                        onChange={e => this.setState({ IdTipoPago: !!e ? e.value : null }) }
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Plazo de entrega</label>
+                                    <input type="date"
+                                        className="input__linea"
+                                        min={moment().format("YYYY-MM-DD")}
+                                        value={moment(this.state.PlazoEntrega).format("YYYY-MM-DD")}
+                                        onChange={(e) =>this.setState({ PlazoEntrega: e.target.value })}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="d-block p-relative mt-2 mb-3 text-center">
+                                <button className="btn btn-verde-mfp mx-3"
+                                        onClick={() => this.saveCotizacion(true)}>
+                                    Crear
+                                </button>
+                            </div>
+                        </React.Fragment>
+                    </Modal>
+
                     <Modal title="Realizar descuento" isOpen={this.state.showDiscountModal}
                             onClose={() => this.setState({showDiscountModal: false})}>
                         {this.state.isLoading ?
@@ -1132,7 +1200,7 @@ export default class CrearCotizacion extends React.Component {
                             style={{ backgroundColor: '#034b2f', borderRadius: '15px', boxShadow: '0 12px 24px 0 rgba(3,75,47,.6)' }}
                             className="w-25 h-100 text-white font-weight-bold h2 p-0 px-3"
                             type="submit"
-                            onClick={this.saveCotizacion}
+                            onClick={() => this.saveCotizacion()}
                         >
                             Crear
                             {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
@@ -1218,7 +1286,7 @@ export default class CrearCotizacion extends React.Component {
                             type="submit"
                             className="w-100 h-100 text-white font-weight-bold h2 p-0 px-3"
                             style={{ backgroundColor: '#034b2f', borderRadius: '15px', boxShadow: '0 12px 24px 0 rgba(3,75,47,.6)' }}
-                            onClick={this.saveCotizacion}
+                            onClick={() => this.saveCotizacion()}
                         >
                             Crear
                             {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
