@@ -144,6 +144,7 @@ import {SucursalGeneralReport} from "./componentes/SucursalGeneralReport";
 import {ConfirmAccess} from "./componentes/RequestAccess/ConfirmAccess";
 import {RequestsAccessScreen} from "./componentes/RequestAccess/RequestsAccessScreen";
 import {DisableEnableConf} from "./componentes/Jobs/DisableEnableConf";
+import TurnosCajas from './componentes/TurnosCajas/TurnosCajas';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -201,6 +202,7 @@ function App() {
                         <RouterConLogin exact path="/productos/new" component={NewProduct}/>
                         <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones}/>
                         <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja}/>
+                        <RouterConLogin exact path="/turnos-cajas" component={TurnosCajas}/>
                         <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle}/>
                         <RouterConLogin exact path="/TurnosDetalleList/" component={turnosDetalleList}
                                         title={"Lista deTurnos"}/>
