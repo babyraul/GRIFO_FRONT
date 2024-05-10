@@ -90,7 +90,7 @@ export const ticketProductoPDF = async (product) => {
     window.open(doc.output("bloburl"), "_blank");
 }
 
-export const registroMovCajaPDF = async (data) => {
+export const registroMovCajaPDF = async (data, isCopy = false) => {
     let infoPdf = await TraerInfoPDF(data.idTurno);
     const mmPageSize = [80, 3276];
 
@@ -121,7 +121,9 @@ export const registroMovCajaPDF = async (data) => {
         1
     );
 
-    ComprobanteSection.write(["MOVIMIENTO DE CAJA" , `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
+    const headers = [isCopy ? "MOVIMIENTO DE CAJA (COPIA)" : "MOVIMIENTO DE CAJA", `${infoPdf[0][0][0].NombreCaja}`.toUpperCase()]
+
+    ComprobanteSection.write(headers); //mostrar dos string en el mismo write
     ComprobanteSection.drawBorder(false, true);
 
     /** Empresa Info**/
