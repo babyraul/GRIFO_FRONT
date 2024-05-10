@@ -409,6 +409,9 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
         if (Venta.IdModalidadPago === "CRÉDITO") {
             letras = letras + `\nCANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}\nFECHA DE PAGO: ${Venta.FechaPago}`
         }
+        if (Venta.PlazoEntrega) {
+            letras = letras + `\nPLAZO ENTREGA: ${moment(Venta.PlazoEntrega).format("DD-MM-YYYY")}`
+        }
         LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
         obsHeight = observacionesSectionHeight
             ? (pageHeight - observacionesSectionHeight - 8)
