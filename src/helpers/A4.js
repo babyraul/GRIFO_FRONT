@@ -465,8 +465,8 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 
         return null;
     })();
-
-    if (mensaje) {
+    
+    if ('EsCotizacion' in Venta && Venta.EsCotizacion && mensaje) {
         CuentasSection.write(mensaje);
     }
 
