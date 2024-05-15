@@ -3,7 +3,7 @@ import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
 
 
 export function EnvioOperadorMasivo(props) {
-    const invoices = useMemo(() => props.invoices.filter(x => x.EstadoCE === 'Pendiente'), [props.invoices]);
+    const invoices = useMemo(() => props.invoices.filter(x => ['Pendiente', 'Rechazado'].includes(x.EstadoCE) ), [props.invoices]);
     const [counter, setCounter] = useState(-1);
     const [errorCounter, setErrorCounter] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
@@ -77,6 +77,10 @@ export function EnvioOperadorMasivo(props) {
         
         await delay(timeForDelay);
         setCounter(counter => counter + 1);
+    }
+
+    if (invoices.length == 0) {
+        return null;
     }
 
     return <>
