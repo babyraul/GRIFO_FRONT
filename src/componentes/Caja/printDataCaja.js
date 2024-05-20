@@ -331,14 +331,14 @@ export const handleSavePDF = async (data) => {
         let sumComprobantesAnulados = comprobantesAnulados.reduce((acc, curr) => acc + curr.Monto, 0);
 
         _amounts['sumComprobantesAnulados'] = sumComprobantesAnulados;
-        _amounts['totalSalidas'] = Number(data.totales.salidas) - sumComprobantesAnulados;
-        _amounts['totalEntradas'] = Number(data.totales.entradas);
+        _amounts['totalSalidas'] = +data.totales.salidas - sumComprobantesAnulados;
+        _amounts['totalEntradas'] = +data.totales.entradas;
         _amounts['totalConsiderar'] = +data.MontoInicial + _amounts['totalEntradas'] - _amounts['totalSalidas']
         _amounts['totalRestoEntradaSalida'] = _amounts['totalEntradas'] - _amounts['totalSalidas']
 
         _amounts['ventasContado'] = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
             data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-            data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi - _amounts.totalSalidas;
+            data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
 
         _amounts['totalVentas'] = data.MontoFinalCreditoSistema + _amounts['ventasContado'];
 
@@ -357,8 +357,8 @@ export const handleSavePDF = async (data) => {
         _amounts['totalGeneralSistema'] = _amounts['totalEfectivoSistema'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalCreditoSistema']
         _amounts['totalGeneralFisico'] = _amounts['totalEfectivoFisico'] + _amounts['totalPagosDigitalesFisico'] + _amounts['totalTarjetasFisico'] + _amounts['totalCreditoFisico']
 
-        _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + _amounts['totalRestoEntradaSalida'];
-        _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + _amounts['totalRestoEntradaSalida'];
+        _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
+        _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
 
         return _amounts;
     })(data));
