@@ -309,7 +309,7 @@ export default class TurnoCierre extends React.Component {
     async calularTotalEfectivo(anuladosTarjetas, totalIngresos, salidasNormales) {
         const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO},${ESTADO_CE.NINGUNO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
         const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos - salidasNormales, totalEfectOk, totalEfectBad];
+        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas, totalEfectOk, totalEfectBad];
     }
 
     async calcularTotalMaster() {
