@@ -234,6 +234,68 @@ export const handleSavePDF = async (data) => {
 
     let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
 
+    const calculatedAmounts = await ((async (data) => {
+        let _amounts = {
+            montoFinalSistemaTunki: (await getTotalByComprobante(8, data.idTurno)).total,
+            montoFinalFisicoTunki: +data.MontoFinalTunki,
+            montoFinalSistemaPlin: (await getTotalByComprobante(9, data.idTurno)).total,
+            montoFinalFisicoPlin: +data.MontoFinalPlin,
+            montoFinalSistemaYape: (await getTotalByComprobante(10, data.idTurno)).total,
+            montoFinalFisicoYape: +data.MontoFinalYape,
+            montoFinalSistemaRappi: (await getTotalByComprobante(11, data.idTurno)).total,
+            montoFinalFisicoRappi: +data.MontoFinalRappi,
+        };
+
+        const { montoFinalSistemaYape, montoFinalFisicoYape, montoFinalSistemaPlin, montoFinalFisicoPlin, montoFinalSistemaTunki, montoFinalFisicoTunki, montoFinalSistemaRappi, montoFinalFisicoRappi } = _amounts
+
+        _amounts['montoFinalFisicoTotal'] = +data.MontoFinalEfectivoFisico + +data.MontoFinalTarjetaMasterCardFisico + 
+            +data.MontoFinalTarjetaVisaFisico + +data.MontoFinalTarjetaAmericanFisico + data.MontoFinalCreditoSistema + 
+            +data.MontoFinalOtraTarjetaFisico + +data.MontoFinalFpay + montoFinalFisicoYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
+
+        _amounts['montoFinalSistemaTotal'] = +data.MontoFinalEfectivoSistema + +data.MontoFinalTarjetaMasterCardSistema + 
+            +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema + +data.MontoFinalOtraTarjetaSistema + 
+            +data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
+        
+        _amounts['totalSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoFinalTarjetaMasterCardSistema +
+        +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema +
+        +data.MontoFinalOtraTarjetaSistema + +data.MontoFinalCreditoSistema;
+        
+        let comprobantesAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
+        let sumComprobantesAnulados = comprobantesAnulados.reduce((acc, curr) => acc + curr.Monto, 0);
+
+        _amounts['sumComprobantesAnulados'] = sumComprobantesAnulados;
+        _amounts['totalSalidas'] = +data.totales.salidas - sumComprobantesAnulados;
+        _amounts['totalEntradas'] = +data.totales.entradas;
+        _amounts['totalConsiderar'] = +data.MontoInicial + _amounts['totalEntradas'] - _amounts['totalSalidas']
+        _amounts['totalRestoEntradaSalida'] = _amounts['totalEntradas'] - _amounts['totalSalidas']
+
+        _amounts['ventasContado'] = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
+            data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
+            data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
+        
+        _amounts['totalVentas'] = data.MontoFinalCreditoSistema + _amounts['ventasContado'];
+
+        _amounts['totalEfectivoSistema'] = +data.MontoFinalEfectivoSistema;
+        _amounts['totalEfectivoFisico'] = +data.MontoFinalEfectivoFisico;
+
+        _amounts['totalPagosDigitalesSistema'] = montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
+        _amounts['totalPagosDigitalesFisico'] = montoFinalFisicoYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
+        
+        _amounts['totalTarjetasSistema'] = +data.MontoFinalTarjetaMasterCardSistema + +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema;
+        _amounts['totalTarjetasFisico'] = +data.MontoFinalTarjetaMasterCardFisico + +data.MontoFinalTarjetaVisaFisico + +data.MontoFinalTarjetaAmericanFisico;
+
+        _amounts['totalCreditoSistema'] = data.MontoFinalCreditoSistema;
+        _amounts['totalCreditoFisico'] = data.MontoFinalCreditoSistema;
+
+        _amounts['totalGeneralSistema'] = _amounts['totalEfectivoSistema'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalCreditoSistema']
+        _amounts['totalGeneralFisico'] = _amounts['totalEfectivoFisico'] + _amounts['totalPagosDigitalesFisico'] + _amounts['totalTarjetasFisico'] + _amounts['totalCreditoFisico']
+
+        _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
+        _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
+
+        return _amounts;
+    })(data));
+
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
@@ -299,69 +361,8 @@ export const handleSavePDF = async (data) => {
         totalEntregarStyle,
         usuarioSection.width
     );
-    totalEntregarSection.write(`TOTAL A ENTREGAR: S./ ${decimalAdjust('round', data.MontoFinalEfectivoSistema + data.MontoInicial, -2)}`);
-
-    const calculatedAmounts = await ((async (data) => {
-        let _amounts = {
-            montoFinalSistemaTunki: (await getTotalByComprobante(8, data.idTurno)).total,
-            montoFinalFisicoTunki: +data.MontoFinalTunki,
-            montoFinalSistemaPlin: (await getTotalByComprobante(9, data.idTurno)).total,
-            montoFinalFisicoPlin: +data.MontoFinalPlin,
-            montoFinalSistemaYape: (await getTotalByComprobante(10, data.idTurno)).total,
-            montoFinalFisicoYape: +data.MontoFinalYape,
-            montoFinalSistemaRappi: (await getTotalByComprobante(11, data.idTurno)).total,
-            montoFinalFisicoRappi: +data.MontoFinalRappi,
-        };
-
-        const { montoFinalSistemaYape, montoFinalFisicoYape, montoFinalSistemaPlin, montoFinalFisicoPlin, montoFinalSistemaTunki, montoFinalFisicoTunki, montoFinalSistemaRappi, montoFinalFisicoRappi } = _amounts
-
-        _amounts['montoFinalFisicoTotal'] = +data.MontoFinalEfectivoFisico + +data.MontoFinalTarjetaMasterCardFisico + 
-            +data.MontoFinalTarjetaVisaFisico + +data.MontoFinalTarjetaAmericanFisico + data.MontoFinalCreditoSistema + 
-            +data.MontoFinalOtraTarjetaFisico + +data.MontoFinalFpay + montoFinalFisicoYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
-
-        _amounts['montoFinalSistemaTotal'] = +data.MontoFinalEfectivoSistema + +data.MontoFinalTarjetaMasterCardSistema + 
-            +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema + +data.MontoFinalOtraTarjetaSistema + 
-            +data.MontoFinalCreditoSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
-        
-        _amounts['totalSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoFinalTarjetaMasterCardSistema +
-        +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema +
-        +data.MontoFinalOtraTarjetaSistema + +data.MontoFinalCreditoSistema;
-        
-        let comprobantesAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
-        let sumComprobantesAnulados = comprobantesAnulados.reduce((acc, curr) => acc + curr.Monto, 0);
-
-        _amounts['sumComprobantesAnulados'] = sumComprobantesAnulados;
-        _amounts['totalSalidas'] = +data.totales.salidas - sumComprobantesAnulados;
-        _amounts['totalEntradas'] = +data.totales.entradas;
-        _amounts['totalConsiderar'] = +data.MontoInicial + _amounts['totalEntradas'] - _amounts['totalSalidas']
-        _amounts['totalRestoEntradaSalida'] = _amounts['totalEntradas'] - _amounts['totalSalidas']
-
-        _amounts['ventasContado'] = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
-            data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
-            data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
-
-        _amounts['totalVentas'] = data.MontoFinalCreditoSistema + _amounts['ventasContado'];
-
-        _amounts['totalEfectivoSistema'] = +data.MontoFinalEfectivoSistema;
-        _amounts['totalEfectivoFisico'] = +data.MontoFinalEfectivoFisico;
-
-        _amounts['totalPagosDigitalesSistema'] = montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
-        _amounts['totalPagosDigitalesFisico'] = montoFinalFisicoYape + montoFinalFisicoPlin + montoFinalFisicoTunki + montoFinalFisicoRappi;
-        
-        _amounts['totalTarjetasSistema'] = +data.MontoFinalTarjetaMasterCardSistema + +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema;
-        _amounts['totalTarjetasFisico'] = +data.MontoFinalTarjetaMasterCardFisico + +data.MontoFinalTarjetaVisaFisico + +data.MontoFinalTarjetaAmericanFisico;
-
-        _amounts['totalCreditoSistema'] = data.MontoFinalCreditoSistema;
-        _amounts['totalCreditoFisico'] = data.MontoFinalCreditoSistema;
-
-        _amounts['totalGeneralSistema'] = _amounts['totalEfectivoSistema'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalCreditoSistema']
-        _amounts['totalGeneralFisico'] = _amounts['totalEfectivoFisico'] + _amounts['totalPagosDigitalesFisico'] + _amounts['totalTarjetasFisico'] + _amounts['totalCreditoFisico']
-
-        _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
-        _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
-
-        return _amounts;
-    })(data));
+    
+    totalEntregarSection.write(`TOTAL A ENTREGAR: S./ ${calculatedAmounts.totalMovimientosEfectivoSistema}`);
 
     //tipo venta section
 
