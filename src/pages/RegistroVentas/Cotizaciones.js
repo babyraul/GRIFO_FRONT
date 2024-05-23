@@ -125,7 +125,7 @@ export default class Cotizaciones extends React.Component {
     async onPrintPdf(cotizacion) {
         this.setState({isLoading: true})
         const [venta, detsProd] = await this.fetchAndMappData(cotizacion);
-        await printA4(detsProd, venta, this.state.extImg, this.state.cuentasBancarias);
+        await printA4(detsProd, {...venta, EsCotizacion: true }, this.state.extImg, this.state.cuentasBancarias);
         this.setState({isLoading: false})
     }
 
@@ -231,7 +231,7 @@ export default class Cotizaciones extends React.Component {
     }
 
     async getDataForSend(detsProd, venta) {
-        let docpdf = await crearDocPDF(detsProd, venta, this.state.extImg);
+        let docpdf = await crearDocPDF(detsProd, {...venta, EsCotizacion: true }, this.state.extImg);
         let blob = await docpdf.output('blob');
         let data = new FormData();
         data.append('email', this.state.email);
