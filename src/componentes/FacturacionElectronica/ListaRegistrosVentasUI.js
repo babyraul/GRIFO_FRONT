@@ -7,8 +7,7 @@ import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
 import {convertStrToJson, decimalAdjust, doDownload} from "../../Global";
 import Modal from "../clientes/ClienteModal";
-import ListaOC from "../Compras/OrdenCompraListSearch";
-import moment from "moment";
+import { EnvioOperadorMasivo } from './EnvioOperadorMasivo';
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -402,6 +401,7 @@ const RegistrosVentasUI = props => {
                     </div>
                 </div>
                 <div className="mt-3 mb-3 seccion-btn-verde-mfp">
+                    <EnvioOperadorMasivo className="mr-2" invoices={ventas} onCompleted={() => props.handlefechaBusquedaChange({ target: { value: props.fechaBusqueda }})}/>
                     <button disabled={props.IsLoading} onClick={props.onReportHandler}
                             className="btn btn-outline-primary btn-verde-mfp">
                         {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
