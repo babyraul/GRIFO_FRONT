@@ -34,7 +34,15 @@ class Listener {
         fetch("/api/pre-invoice/config")
             .then((response) => response.json())
             .then((data) => {
+                if (!('canSellWithoutScale' in data)) {
+                    return;
+                }
+
                 if (data.canSellWithoutScale) {
+                    sourceIsRunning = true;
+                    scaleEnabled = false;
+                    scaleStatus = 'NOT_READY';
+
                     return;
                 }
 
