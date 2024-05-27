@@ -269,6 +269,7 @@ export const handleSavePDF = async (data) => {
         _amounts['totalConsiderar'] = +data.MontoInicial + _amounts['totalEntradas'] - _amounts['totalSalidas']
         _amounts['totalRestoEntradaSalida'] = _amounts['totalEntradas'] - _amounts['totalSalidas']
 
+        _amounts['totalVentasEfectivo'] = data.totales.totalEfectOk - data.totales.totalEfectBad;
         _amounts['ventasContado'] = data.totales.totalEfectOk - data.totales.totalEfectBad + data.MontoFinalTarjetaMasterCardSistema +
             data.MontoFinalTarjetaVisaSistema + data.MontoFinalTarjetaAmericanSistema +
             data.MontoFinalOtraTarjetaSistema + montoFinalSistemaYape + montoFinalSistemaPlin + montoFinalSistemaTunki + montoFinalSistemaRappi;
@@ -295,6 +296,17 @@ export const handleSavePDF = async (data) => {
 
         return _amounts;
     })(data));
+
+    let simbolo = infoPdf[0][0][0].Simbolo;
+
+    const writeMontos = (section, simbolo, fisico, sistema, spaces = 18) => {
+        const _mtoFisico = `${simbolo + '. ' + (decimalAdjust('floor', +fisico, -2)).toFixed(2)}`;
+        const _mtoSistema = `${simbolo + '. ' + (decimalAdjust('floor', +sistema, -2)).toFixed(2)}`;
+        
+        const _mtos = `${_mtoFisico.padStart(spaces, " ") + _mtoSistema.padStart(spaces, " ")}`;
+
+        section.write(_mtos)
+    }
 
     const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
@@ -361,8 +373,9 @@ export const handleSavePDF = async (data) => {
         totalEntregarStyle,
         usuarioSection.width
     );
-    
-    totalEntregarSection.write(`TOTAL A ENTREGAR: S./ ${calculatedAmounts.totalMovimientosEfectivoSistema}`);
+
+
+    totalEntregarSection.write(`TOTAL A ENTREGAR: S./ ${decimalAdjust('floor', +data.MontoFinalEfectivoSistema, -2).toFixed(2)}`);
 
     //tipo venta section
 
@@ -424,11 +437,85 @@ export const handleSavePDF = async (data) => {
     const letrasTotal = await numeroALetras(decimalAdjust('floor', calculatedAmounts.totalVentas, -2))
     TotalSection.write(`${calculatedAmounts.totalVentas !== 0 ? "SON " + letrasTotal : ''}`);
 
+
+    const MovimientoCajaConEfectivoStyle = new Style(9, "bold", 1.3, 'center');
+    const MovimientoCajaConEfectivoSection = new Section(
+        doc,
+        3,
+        TotalSection.endY + 2,
+        MovimientoCajaConEfectivoStyle,
+        pageWidth - 6,
+        null,
+        1,
+    );
+
+    MovimientoCajaConEfectivoSection.write(`MOVIMIENTOS DE CAJA CON EFECTIVO`);
+    MovimientoCajaConEfectivoSection.drawBorder(false, true);
+
+    const MovimientoCajaEfectivoTextoStyle = new Style(9, "normal", 1, "left");
+    const MovimientoCajaEfectivoTextoSection = new Section(
+        doc,
+        4,
+        MovimientoCajaConEfectivoSection.endY + 2,
+        MovimientoCajaEfectivoTextoStyle,
+        MovimientoCajaConEfectivoSection.width
+    );
+
+    const MovimientoCajaEfectivoNumberStyle = new Style(9, "normal", 1, "right");
+    const MovimientoCajaEfectivoNumberSection = new Section(
+        doc,
+        4,
+        MovimientoCajaConEfectivoSection.endY + 2,
+        MovimientoCajaEfectivoNumberStyle,
+        MovimientoCajaConEfectivoSection.width
+    );
+
+    MovimientoCajaEfectivoTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
+
+    if (data.MontoInicial !== 0) {
+        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+    }
+
+    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalEntradas !== 0 ? "TOTAL ENTRADA" : ''}`);
+
+    if (calculatedAmounts.totalEntradas !== 0) {
+        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalEntradas, -2)).toFixed(2)}`);
+    }
+
+    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalSalidas !== 0 ? "TOTAL SALIDA" : ''}`);
+
+    if (calculatedAmounts.totalSalidas !== 0) {
+        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalSalidas, -2)).toFixed(2)}`);
+    }
+
+    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalRestoEntradaSalida !== 0 ? "R. ENTRADA Y SALIDA" : ''}`);
+
+    if (calculatedAmounts.totalRestoEntradaSalida !== 0) {
+        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalRestoEntradaSalida, -2)).toFixed(2)}`);
+    }
+
+    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalVentasEfectivo !== 0 ? "VENTAS EFECTIVO" : ''}`);
+
+    if (calculatedAmounts.totalVentasEfectivo !== 0) {
+        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalVentasEfectivo, -2)).toFixed(2)}`);
+    }
+
+    MovimientoCajaEfectivoTextoSection.write(`   `);
+    MovimientoCajaEfectivoNumberSection.write(`   `)
+
+    MovimientoCajaEfectivoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "MOVIMIENTO DE EFECTIVO" : ''}`);
+
+    if (data.MontoFinalEfectivoSistema !== 0) {
+        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoFinalEfectivoSistema, -2)).toFixed(2)}`);
+    }
+
+    // descripción detallada
+
     const DescripcionDetalladaStyle = new Style(9, "bold", 1.3, 'center');
     const DescripcionDetalladaSection = new Section(
         doc,
         3,
-        TotalSection.endY + 2,
+        MovimientoCajaEfectivoNumberSection.endY + 2,
         DescripcionDetalladaStyle,
         pageWidth - 6,
         null,
@@ -470,18 +557,7 @@ export const handleSavePDF = async (data) => {
         MontosSection.width
     );
 
-    let simbolo = infoPdf[0][0][0].Simbolo;
-
-    const writeMontos = (section, simbolo, fisico, sistema, spaces = 18) => {
-        const _mtoFisico = `${simbolo + '. ' + (decimalAdjust('floor', +fisico, -2)).toFixed(2)}`;
-        const _mtoSistema = `${simbolo + '. ' + (decimalAdjust('floor', +sistema, -2)).toFixed(2)}`;
-        
-        const _mtos = `${_mtoFisico.padStart(spaces, " ") + _mtoSistema.padStart(spaces, " ")}`;
-
-        section.write(_mtos)
-    }
-
-    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "EFECTIVO".padEnd(27, "") : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "MOV. EFECTIVO".padEnd(27, "") : ''}`);
 
     if (data.MontoFinalEfectivoSistema !== 0) {
         writeMontos(TipoMontoNumberSection, simbolo, data.MontoFinalEfectivoFisico, data.MontoFinalEfectivoSistema)
@@ -548,7 +624,7 @@ export const handleSavePDF = async (data) => {
     const TotalMasterSection = new Section(
         doc,
         3,
-        TipoMontoTextoSection.endY + 2,
+        TipoMontoNumberSection.endY + 4,
         TotalMasterStyle,
         pageWidth - 6,
         null,
@@ -576,10 +652,10 @@ export const handleSavePDF = async (data) => {
         MontosSection.width
     );
 
-    TotalMasterTextoSection.write(`${calculatedAmounts.totalEfectivoSistema !== 0 ? "EFECTIVO".padEnd(27, " ") : ''}`);
+    TotalMasterTextoSection.write(`${calculatedAmounts.totalEfectivoSistema !== 0 ? "VENTAS EFECTIVO".padEnd(27, " ") : ''}`);
     
     if (calculatedAmounts.totalEfectivoSistema !== 0) {
-        writeMontos(TotalMasterNumberSection, simbolo, calculatedAmounts.totalEfectivoFisico, calculatedAmounts.totalEfectivoSistema)
+        writeMontos(TotalMasterNumberSection, simbolo, calculatedAmounts.totalEfectivoFisico, calculatedAmounts.totalVentasEfectivo)
     }
     
     TotalMasterTextoSection.write(`${calculatedAmounts.totalPagosDigitalesSistema !== 0 ? "PAGOS DIGITALES".padEnd(27, "") : ''}`);
@@ -660,81 +736,11 @@ export const handleSavePDF = async (data) => {
     DatosTextoSection.write(` `);
     DatosNumberSection.write(` `);
 
-    const MovimientoCajaConEfectivoStyle = new Style(9, "bold", 1.3, 'center');
-    const MovimientoCajaConEfectivoSection = new Section(
-        doc,
-        3,
-        DatosNumberSection.endY + 2,
-        MovimientoCajaConEfectivoStyle,
-        pageWidth - 6,
-        null,
-        1,
-    );
-
-    MovimientoCajaConEfectivoSection.write(`MOVIMIENTOS DE CAJA CON EFECTIVO`);
-    MovimientoCajaConEfectivoSection.drawBorder(false, true, false, false);
-
-    const MovimientoCajaEfectivoPagoStyle = new Style(9, "bold", 1, 'center');
-    const MovimientoCajaEfectivoPagoSection = new Section(
-        doc,
-        3,
-        MovimientoCajaConEfectivoSection.endY,
-        MovimientoCajaEfectivoPagoStyle,
-        pageWidth - 6,
-        null,
-        1
-    );
-
-    MovimientoCajaEfectivoPagoSection.write(`MÉTODO DE PAGO         FISICO        SISTEMA`);
-    MovimientoCajaEfectivoPagoSection.drawBorder(false, true);
-
-    const MovimientoCajaEfectivoTextoStyle = new Style(9, "normal", 1, "left");
-    const MovimientoCajaEfectivoTextoSection = new Section(
-        doc,
-        4,
-        MovimientoCajaEfectivoPagoSection.endY + 4,
-        MovimientoCajaEfectivoTextoStyle,
-        MovimientoCajaEfectivoPagoSection.width
-    );
-
-    const MovimientoCajaEfectivoNumberStyle = new Style(9, "normal", 1, "right");
-    const MovimientoCajaEfectivoNumberSection = new Section(
-        doc,
-        4,
-        MovimientoCajaEfectivoPagoSection.endY + 4,
-        MovimientoCajaEfectivoNumberStyle,
-        MovimientoCajaEfectivoPagoSection.width
-    );
-
-    MovimientoCajaEfectivoTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
-
-    if (data.MontoInicial !== 0) {
-        writeMontos(MovimientoCajaEfectivoNumberSection, simbolo, data.MontoInicial, data.MontoInicial)
-    }
-
-    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalEfectivoSistema !== 0 ? "T. EFECTIVO" : ''}`);
-
-    if (calculatedAmounts.totalEfectivoSistema !== 0) {
-        writeMontos(MovimientoCajaEfectivoNumberSection, simbolo, calculatedAmounts.totalEfectivoFisico, calculatedAmounts.totalEfectivoSistema)
-    }
-
-    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalRestoEntradaSalida !== 0 ? "R. ENTRADA Y SALIDA" : ''}`);
-
-    if (calculatedAmounts.totalRestoEntradaSalida !== 0) {
-        writeMontos(MovimientoCajaEfectivoNumberSection, simbolo, calculatedAmounts.totalRestoEntradaSalida, calculatedAmounts.totalRestoEntradaSalida)
-    }
-
-    MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalMovimientosEfectivoSistema !== 0 ? "TOTAL" : ''}`);
-
-    if (calculatedAmounts.totalMovimientosEfectivoSistema !== 0) {
-        writeMontos(MovimientoCajaEfectivoNumberSection, simbolo, calculatedAmounts.totalMovimientosEfectivoFisico, calculatedAmounts.totalMovimientosEfectivoSistema)
-    }
-
     const DiferenciaTitleStyle = new Style(10, "bold", 1, 'center');
     const DiferenciaTitleSection = new Section(
         doc,
         3,
-        MovimientoCajaEfectivoNumberSection.endY + 4,
+        DatosTextoSection.endY + 4,
         DiferenciaTitleStyle,
         pageWidth - 6,
         null,
