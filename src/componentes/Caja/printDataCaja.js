@@ -417,14 +417,32 @@ export const handleSavePDF = async (data) => {
     tipoVentaTextoSection.write(`${data.MontoFinalCreditoSistema !== 0 ? "VENTAS CRÉDITO" : ''}`);
     tipoVentaNumberSection.write(`${data.MontoFinalCreditoSistema !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', data.MontoFinalCreditoSistema, -2).toFixed(2)) : ''}`);
 
-    tipoVentaTextoSection.write(`${calculatedAmounts.totalVentas !== 0 ? "TOTAL VENTAS" : ''}`);
-    tipoVentaNumberSection.write(`${calculatedAmounts.totalVentas !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalVentas, -2).toFixed(2)) : ''}`);
+    const totalTipoVentaTextoStyle = new Style(9, "bold", 1, 'left');
+    const totalTipoVentaTextoSection = new Section(
+        doc,
+        4,
+        tipoVentaTextoSection.endY + 1,
+        totalTipoVentaTextoStyle,
+        tipoVentaSection.width
+    );
+
+    const totalTipoVentaNumberStyle = new Style(9, "bold", 1, 'right');
+    const totalTipoVentaNumberSection = new Section(
+        doc,
+        4,
+        tipoVentaNumberSection.endY + 1,
+        totalTipoVentaNumberStyle,
+        tipoVentaSection.width
+    );
+
+    totalTipoVentaTextoSection.write(`${calculatedAmounts.totalVentas !== 0 ? "TOTAL VENTAS" : ''}`);
+    totalTipoVentaNumberSection.write(`${calculatedAmounts.totalVentas !== 0 ? infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalVentas, -2).toFixed(2)) : ''}`);
 
     const TotalStyle = new Style(8, "normal", 1);
     const TotalSection = new Section(
         doc,
         4,
-        tipoVentaNumberSection.endY + 2,
+        totalTipoVentaNumberSection.endY + 2,
         TotalStyle,
         tipoVentaSection.width
     );
@@ -495,10 +513,28 @@ export const handleSavePDF = async (data) => {
         MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalVentasEfectivo, -2)).toFixed(2)}`);
     }
 
-    MovimientoCajaEfectivoTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "MOVIMIENTOS DE EFECTIVO" : ''}`);
+    const TotalMovimientosEfectivoTextoStyle = new Style(9, "bold", 1, "left");
+    const TotalMovimientosEfectivooTextoSection = new Section(
+        doc,
+        4,
+        MovimientoCajaEfectivoTextoSection.endY + 1,
+        TotalMovimientosEfectivoTextoStyle,
+        MovimientoCajaConEfectivoSection.width
+    );
+
+    const TotalMovimientosEfectivoNumberStyle = new Style(9, "bold", 1, "right");
+    const TotalMovimientosEfectivoNumberSection = new Section(
+        doc,
+        4,
+        MovimientoCajaEfectivoTextoSection.endY + 1,
+        TotalMovimientosEfectivoNumberStyle,
+        MovimientoCajaConEfectivoSection.width
+    );
+
+    TotalMovimientosEfectivooTextoSection.write(`${data.MontoFinalEfectivoSistema !== 0 ? "MOVIMIENTOS DE EFECTIVO" : ''}`);
 
     if (data.MontoFinalEfectivoSistema !== 0) {
-        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoFinalEfectivoSistema, -2)).toFixed(2)}`);
+        TotalMovimientosEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoFinalEfectivoSistema, -2)).toFixed(2)}`);
     }
 
     // descripción detallada
@@ -507,7 +543,7 @@ export const handleSavePDF = async (data) => {
     const DescripcionDetalladaSection = new Section(
         doc,
         3,
-        MovimientoCajaEfectivoNumberSection.endY + 2,
+        TotalMovimientosEfectivoNumberSection.endY + 2,
         DescripcionDetalladaStyle,
         pageWidth - 6,
         null,
@@ -659,17 +695,35 @@ export const handleSavePDF = async (data) => {
         TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalTarjetasSistema, -2)).toFixed(2)}`);
     }
 
-    TotalMasterTextoSection.write(`${calculatedAmounts.totalGeneralSistema !== 0 ? "                                TOTAL".padEnd(27, "") : ''}`);
+    const TotalMasterTotalTextoStyle = new Style(9, "bold", 1, 'left');;
+    const TotalMasterTotalTextoSection = new Section(
+        doc,
+        4,
+        TotalMasterTextoSection.endY + 1,
+        TotalMasterTotalTextoStyle,
+        MontosSection.width
+    );
+    
+    const TotalMasterTotalNumberStyle = new Style(9, "bold", 1, 'right');;
+    const TotalMasterTotalNumberSection = new Section(
+        doc,
+        4,
+        TotalMasterNumberSection.endY + 1,
+        TotalMasterTotalNumberStyle,
+        MontosSection.width
+    );
+
+    TotalMasterTotalTextoSection.write(`${calculatedAmounts.totalGeneralSistema !== 0 ? "                                TOTAL".padEnd(27, "") : ''}`);
     
     if (calculatedAmounts.totalGeneralSistema !== 0) {
-        TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalGeneralSistema, -2)).toFixed(2)}`);
+        TotalMasterTotalNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalGeneralSistema, -2)).toFixed(2)}`);
     }
 
     const DiferenciaTitleStyle = new Style(10, "bold", 1, 'center');
     const DiferenciaTitleSection = new Section(
         doc,
         3,
-        TotalMasterTextoSection.endY + 2,
+        TotalMasterTotalTextoSection.endY + 2,
         DiferenciaTitleStyle,
         pageWidth - 6,
         null,
@@ -730,14 +784,31 @@ export const handleSavePDF = async (data) => {
 
     const diferenciaTotal = diferenciaEfectivo + diferenciaYape + diferenciaPlin + diferenciaTunki + diferenciaRappi + diferenciaVisa + diferenciaMastercard + diferenciaAmerican;
 
-    DiferenciaTextoSection.write(`${diferenciaTotal !== 0 ? "TOTAL DIFERENCIA" : ''}`);
-    DiferenciaNumberSection.write(`${diferenciaTotal !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") + '. ' + decimalAdjust('floor', diferenciaTotal, -2).toFixed(2) : ''}`);
+    const DiferenciaTotalTextoStyle = new Style(9, "bold", 1, "left");
+    const DiferenciaTotalTextoSection = new Section(
+        doc,
+        4,
+        DiferenciaNumberSection.endY + 1,
+        DiferenciaTotalTextoStyle,
+        DiferenciaTitleSection.width
+    );
+    const DiferenciaTotalNumberStyle = new Style(9, "bold", 1, "right");
+    const DiferenciaTotalNumberSection = new Section(
+        doc,
+        4,
+        DiferenciaNumberSection.endY + 1,
+        DiferenciaTotalNumberStyle,
+        DiferenciaTitleSection.width
+    );
+
+    DiferenciaTotalTextoSection.write(`${diferenciaTotal !== 0 ? "TOTAL DIFERENCIA" : ''}`);
+    DiferenciaTotalNumberSection.write(`${diferenciaTotal !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") + '. ' + decimalAdjust('floor', diferenciaTotal, -2).toFixed(2) : ''}`);
 
     const RedondeoTitleStyle = new Style(10, "bold", 1, 'center');
     const RedondeoTitleSection = new Section(
         doc,
         3,
-        DiferenciaTextoSection.endY + 2,
+        DiferenciaTotalTextoSection.endY + 2,
         RedondeoTitleStyle,
         pageWidth - 6,
         null,
