@@ -254,13 +254,13 @@ export default class TurnoCierre extends React.Component {
 
         // let totalAnuladosTarjetas = totalBadMaster + totalBadVisa + totalBadAmerican;
         let totalAnuladosTarjetas = 0;
-        let [totalEfectivo, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
+        let [totalEfectivoVentas, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(totalAnuladosTarjetas, entradas, salidasNormales);
         let redondeoOk = await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
         let redondeoBad = await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
 
         this.setState({
-            MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivo, -2)),
-            MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivoVentas + +this.props.montoInicial, -2)),
+            MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivoVentas + +this.props.montoInicial, -2)),
             MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster - totalBadMaster, -2)),
             MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa - totalBadVisa, -2)),
             MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican - totalBadAmerican, -2)),
@@ -271,7 +271,7 @@ export default class TurnoCierre extends React.Component {
             MontoFinalTunkiSistema: Number(decimalAdjust('floor', totalOkTunki - totalBadTunki, -2)),
             MontoFinalRappiSistema: Number(decimalAdjust('floor', totalOkRappi - totalBadRappi, -2)),
             MontoFinalPlinSistema: Number(decimalAdjust('floor', totalOkPlin - totalBadPlin, -2)),
-            Saldo: Number(decimalAdjust('floor', totalEfectivo, -2)),
+            Saldo: Number(decimalAdjust('floor', totalEfectivoVentas, -2)),
             redondeoRVAceptados: redondeoOk,
             redondeoRVAnulados: redondeoBad,
             totales: {
@@ -309,7 +309,7 @@ export default class TurnoCierre extends React.Component {
     async calularTotalEfectivo(anuladosTarjetas, totalIngresos, salidasNormales) {
         const totalEfectOk = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO},${ESTADO_CE.NINGUNO}`, `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`);
         const totalEfectBad = await this.getTotalByComprobante(EFECTIVO, `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`);
-        return [(totalEfectOk - totalEfectBad) - anuladosTarjetas + totalIngresos - salidasNormales, totalEfectOk, totalEfectBad];
+        return [(totalEfectOk - totalEfectBad) + totalIngresos - salidasNormales - anuladosTarjetas, totalEfectOk, totalEfectBad];
     }
 
     async calcularTotalMaster() {
@@ -424,7 +424,8 @@ export default class TurnoCierre extends React.Component {
             Number(this.state.MontoFinalTarjetaAmericanFisico) +
             Number(this.state.MontoFinalOtraTarjetaFisico);
 
-        const totalEntregar = totales.mtoTotalEfecSis + this.props.montoInicial
+        const totalEntregar = totales.mtoTotalEfecSis
+        
         if (this.state.isLoading)
             return (
                 <div className="row d-flex justify-content-center mt-5 mb-5 w-100">

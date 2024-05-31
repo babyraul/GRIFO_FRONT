@@ -315,10 +315,12 @@ class turnosDetalle extends React.Component {
     }
 
     async printCajaInfo(d) {
+        const { FechaInicio, FechaFin, ...info } = d;
         let [entradas, salidas, , salidasNormales] = calcularMovsCaja(this.state.movCajas)
-        Object.keys(d).forEach(k => d[k] = Number(d[k]))
+        Object.keys(info).forEach(k => d[k] = Number(d[k]))
         const payload = {
             ...d,
+            FechaInicio, FechaFin,
             redondeoRVAceptados: await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`),
             redondeoRVAnulados: await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`),
             extImg: this.state.extImg,
