@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useState, useEffect} from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import downprintA4 from "../../helpers/DA4";
@@ -38,6 +38,8 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import {BotonNuevaPreventa} from "../../componentes/Plantillas/Botones";
 import { GuiaRemisionSelect } from "./GuiaRemisionSelect";
+import Modal from "../../componentes/clientes/ClienteModal";
+import { notificarMsg } from "../../componentes/Almacenes/AlmacenNotify";
 
 function getDetallesPago(
     Pagos,
@@ -79,12 +81,67 @@ function getDetallesPago(
 }
 
 
+const DEFAULT_VALIDATION_CODE = 'XXXXXXXX'
+
 
 const PagosUI = props => {
 
     const [showNuevaPreventa, setShowNuevaPreventa] = useState(false);
+    const [showModalValidacion, setShowModalValidacion] = useState(false);
+    const [codigoValidacionUsuario, setCodigoValidacionUsuario] = useState(DEFAULT_VALIDATION_CODE);
+    const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("")
 
     let disableCredit = props.Pagos.length ? props.Pagos.find(p => p.IdTipoPago !== PAGO_CREDITO) : false;
+
+    useEffect(() => {
+        const task = async () => {
+            const codigo = await fetchCodigoValidacion()
+            setCodigoValidacionUsuario(codigo);
+        }
+
+        task();
+    }, [])
+
+    const checkPerm = async (perm) => {
+        try {
+            const req = await fetch(`/api/usuarios/${perm}/validar`);
+
+            if (!req.ok) {
+                throw new Error();
+            }
+
+            setShowModalValidacion(true);
+        } catch (e) {
+            props.handleTipoPago(PAGO_CREDITO)();
+            setShowModalValidacion(false);
+        }
+    }
+
+    const fetchCodigoValidacion = async () => {
+        try {
+            const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+
+            if (!req.ok) {
+                throw new Error();
+            }
+
+            const res = await req.json();
+
+            return res[0].Codigo;
+        } catch (e) {
+            return DEFAULT_VALIDATION_CODE
+        }
+    }
+
+    const validarCodigoUsuario = () => {
+        if (typedCodigoUsuario == codigoValidacionUsuario) {
+            props.handleTipoPago(PAGO_CREDITO)();
+            setShowModalValidacion(false);
+            notificarMsg("Validacion completada exitosamente.");
+        } else {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+        }
+    }
 
     const handleFirstButtonClick = () => {
         setShowNuevaPreventa(true);
@@ -396,7 +453,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Credito}
                                                     className="btn btn-outline-danger"
-                                                    onClick={props.handleTipoPago(PAGO_CREDITO)}
+                                                    onClick={() => checkPerm('vender-a-credito')}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Crédito"
@@ -838,6 +895,27 @@ const PagosUI = props => {
                     </div>
                 </div>
             </div>
+
+            <Modal isOpen={showModalValidacion} onClose={() => setShowModalValidacion(false)} width='900px'
+                   title="Validar Anulación de Comprobante">
+                <label className="font-weight-bold" htmlFor="inputValidacion">
+                    Código
+                </label>
+                <input type="password"
+                       name="inputValidacion"
+                       className="form-control mb-2"
+                       defaultValue={""}
+                       value={typedCodigoUsuario}
+                       onChange={e => setTypedCodigoUsuario(e.target.value)}/>
+
+                <div className="d-flex justify-content-end">
+                <button
+                    className="btn btn-verde-mfp-letra-normal"
+                    title="Validar"
+                    onClick={validarCodigoUsuario}
+                >Validar</button>
+                </div>
+            </Modal>
         </>
     );
 };

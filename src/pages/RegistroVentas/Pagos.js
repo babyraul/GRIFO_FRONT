@@ -356,9 +356,9 @@ class Pagos extends Component {
     }
 
     handleTipoPago(IdTipoPago) {
-        if (IdTipoPago === PAGO_CREDITO)
+        if (IdTipoPago === PAGO_CREDITO) {
             return () => this.setState({showModalCuotasCredito: true})
-        if (IdTipoPago === FPAY)
+        } if (IdTipoPago === FPAY)
             return () => this.setState({showModalFpay: true})
         return () => this.addDetallePago(IdTipoPago);
     }
