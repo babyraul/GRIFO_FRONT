@@ -160,7 +160,7 @@ export const registroMovCajaPDF = async (data, isCopy = false) => {
         EmpresaDataSection.width
     );
 
-    usuarioSection.write(`FECHA DE EMISIÓN: ${moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
+    usuarioSection.write(`FECHA DE EMISIÓN: ${data.data.FechaHora || moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
     usuarioSection.write(` `);
