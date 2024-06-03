@@ -5,6 +5,7 @@ import Modal from "../Modal";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import TurnoCierre from "./TurnoCierre";
 import _ from 'lodash';
+import moment from 'moment';
 import {registroMovCajaPDF} from "./printDataCaja";
 import { BotonLetrasVerdeOscuro } from "../Plantillas/Botones"
 
@@ -24,6 +25,7 @@ export default class MovimientosCaja extends React.Component {
             mostrarTipoMovimiento: false,
             buttonAddMov: false,
             cierreCompletado: false,
+            pendingInvoices: [],
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -31,12 +33,58 @@ export default class MovimientosCaja extends React.Component {
         this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
         this.handleCierreTurnoCompletado = this.handleCierreTurnoCompletado.bind(this);
         this.handleRefreshPage = this.handleRefreshPage.bind(this);
+        this.comprobarEstadoComprobantes = this.comprobarEstadoComprobantes.bind(this);
     }
 
     async componentDidMount() {
         this.setState({isLoading: true})
         await this.obtenerMovimientos(this.state);
         this.setState({isLoading: false})
+        await this.comprobarEstadoComprobantes();
+    }
+
+    async comprobarEstadoComprobantes() {
+        this.setState({ pendingInvoices: [] });
+
+        const idSucursal = await (async () => {
+            const req = await fetch(`/api/usuarios/codigoConfirmacion/sucursal`);
+
+            if (!req.ok) {
+                return 0;
+            }
+
+            const data = await req.json();
+
+            return data[0   ].IdSucursal;
+        })();
+
+        if (!idSucursal) {
+            return;
+        }
+
+        try {
+            const req = await fetch(`/api/ventas/filter-fe?idSucursal=${idSucursal}&fecha=${moment().format('YYYY-MM-DD')}`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    "page": 0,
+                    "pageSize": 10000,
+                    "sorted": [],
+                    "filtered": []
+                }),
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (!req.ok) {
+                throw new Error();
+            }
+
+            const data = await req.json();
+            this.setState({ pendingInvoices: data.ventas.filter(x => ['Pendiente', 'Rechazado'].includes(x.EstadoCE)) })
+        } catch (e) {
+            notificarError("Ocurrió un error al verificar los documentos en estado pendiente.")
+        }
     }
 
     async obtenerMovimientos() {
@@ -166,12 +214,17 @@ export default class MovimientosCaja extends React.Component {
                 <div className="preventa__container2">
                     <div className="container mt-5">
                         <div className="encabezado">
+                            { this.state.pendingInvoices.length > 0 && <div className="alert alert-warning mt-3 my-2">
+                                <strong>Importante:</strong> Hay comprobantes pendientes por enviar a SUNAT. <a href="/facturacionelectronica"><i class="fas fa-external-link-alt"></i> Ir a facturación electrónica</a>
+                            </div>}
+
                             <BotonCerrarCajaLetras
                                     className="mt-1 w-100 borde-cerrar-caja" onClick={this.handleClickNuevoCierre}
                                     title="Cerrar Caja"/>
+
                             <div>
                                 {!this.state.mostrarTipoMovimiento && (
-                                    <button className="registrar-movimiento mt-3 mb-3" onClick={this.handleClickTipoMovimiento}>Seleccione el tipo de movimineto</button>
+                                    <button className="registrar-movimiento my-2" onClick={this.handleClickTipoMovimiento}>Seleccione el tipo de movimineto</button>
                                 )}
                                 {this.state.mostrarTipoMovimiento && (
                                     <div className="preventa__tipo--comprobante">
