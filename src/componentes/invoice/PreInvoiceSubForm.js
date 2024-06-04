@@ -62,9 +62,14 @@ export default class PreInvoiceSubForm extends React.Component {
     }
 
     componentDidMount() {
+        if (this.props.conf && 'defaultSellDocument' in this.props.conf) {
+            this.setState({ payload: { ...this.state.payload, IdTipoDocumentoSunat: this.props.conf.defaultSellDocument }})
+        }
+
         if (!this.props.preventaId) {
             return
         }
+
         const isNumber = !_.isNaN(Number(this.props.preventaId))
         let urlPreventa = "/api/gestionPreventas/preventa/"
         let urlDetalle = "/api/gestionPreventas/detallepreventa/"
