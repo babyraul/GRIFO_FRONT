@@ -6,7 +6,7 @@ import ProductPicker from "./ProductPicker";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
-import {BOLETA, calcTotal, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
+import {BOLETA, calcTotal, VALE, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -63,7 +63,15 @@ export default class PreInvoiceSubForm extends React.Component {
 
     componentDidMount() {
         if (this.props.conf && 'defaultSellDocument' in this.props.conf) {
-            this.setState({ payload: { ...this.state.payload, IdTipoDocumentoSunat: this.props.conf.defaultSellDocument }})
+            const defaultSellDocument = this.props.conf.defaultSellDocument;
+            
+            const _docs = {
+                [FACTURA]: {key: FACTURA, name: "Factura"},
+                [BOLETA]: {key: BOLETA, name: "Boleta"},
+                [VALE]: {key: VALE, name: "Vale"}
+            }
+
+            this.setState({ payload: { ...this.state.payload, _docType: _docs[defaultSellDocument], IdTipoDocumentoSunat: defaultSellDocument }})
         }
 
         if (!this.props.preventaId) {
