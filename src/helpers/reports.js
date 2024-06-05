@@ -85,7 +85,7 @@ export function getConfExcelForDocReport(data) {
                 let gravadas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.gravadas;
                 let inafectas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.inafectas;
                 let exoneradas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.exoneradas;
-                let igv = row.IGV;
+                let igv = row.igv;
 
                 const bonificadas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.gratuitas;
 

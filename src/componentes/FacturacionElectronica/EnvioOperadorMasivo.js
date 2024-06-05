@@ -1,12 +1,49 @@
-import React, { useRef, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
 
 
 export function EnvioOperadorMasivo(props) {
-    const invoices = useMemo(() => props.invoices.filter(x => ['Pendiente', 'Rechazado'].includes(x.EstadoCE) ), [props.invoices]);
+    const [invoices, setInvoices] = useState([]);
     const [counter, setCounter] = useState(-1);
     const [errorCounter, setErrorCounter] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        setInvoices([]);
+
+        if (isNaN(+props.idSucursal) || +props.idSucursal == 0) {
+            return;
+        }
+        
+        const task = async () => {
+            try {
+                const req = await fetch(`/api/ventas/filter-fe?idSucursal=${props.idSucursal}&fecha=${props.fechaBusqueda}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        "page": 0,
+                        "pageSize": 10000,
+                        "sorted": [],
+                        "filtered": []
+                    }),
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!req.ok) {
+                    throw new Error();
+                }
+
+                const data = await req.json();
+
+                setInvoices(data.ventas.filter(x => ['Pendiente', 'Rechazado'].includes(x.EstadoCE)))
+            } catch (e) {
+                notificarError("Ocurrió un error al verificar los documentos en estado pendiente.")
+            }
+        }
+
+        task();
+    }, [props.idSucursal, props.fechaBusqueda])
 
     useEffect(() => {
         if (invoices.length === 0) {

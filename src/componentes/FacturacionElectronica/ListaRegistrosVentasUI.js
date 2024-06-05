@@ -401,7 +401,7 @@ const RegistrosVentasUI = props => {
                     </div>
                 </div>
                 <div className="mt-3 mb-3 seccion-btn-verde-mfp">
-                    <EnvioOperadorMasivo className="mr-2" invoices={ventas} onCompleted={() => props.handlefechaBusquedaChange({ target: { value: props.fechaBusqueda }})}/>
+                    <EnvioOperadorMasivo className="mr-2" idSucursal={props.IdSucursal} fechaBusqueda={props.fechaBusqueda} onCompleted={() => props.handlefechaBusquedaChange({ target: { value: props.fechaBusqueda }})}/>
                     <button disabled={props.IsLoading} onClick={props.onReportHandler}
                             className="btn btn-outline-primary btn-verde-mfp">
                         {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
