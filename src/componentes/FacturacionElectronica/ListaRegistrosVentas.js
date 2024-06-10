@@ -576,6 +576,8 @@ class RegistrosVentas extends Component {
                     text: `La anulación del comprobante ${resSunat.serie}-${resSunat.numero} fue aceptada por la SUNAT`,
                     icon: 'success'
                 });
+
+                this.handlefechaBusquedaChange({ target: { value: this.state.fechaBusqueda }})
             }
         } catch (e) {
             console.error(e)
