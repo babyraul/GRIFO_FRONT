@@ -30,72 +30,73 @@ class Listener {
         }
 
         this.subscribers = [];
+        this.checkAvailability();
+        instance = this;
+    }
 
-        fetch("/api/pre-invoice/config")
-            .then((response) => response.json())
-            .then((data) => {
-                if (!('canSellWithoutScale' in data)) {
-                    return;
+    async checkAvailability() {
+        const reqAddons = await fetch(`/api/preVentas/addons/magellan`);
+
+        if (!reqAddons.ok) {
+            return;
+        }
+
+        try {
+            this.emitter = io('http://localhost:3000');
+
+            this.emitter.on("connect_error", () => {
+                const task = async () => {
+                    sourceIsRunning = false;
+
+                    const configReq = await fetch("/api/pre-invoice/config");
+
+                    if (configReq.ok) {
+                        const config = await configReq.json()
+        
+                        if ('canSellWithoutScale' in config && !config.canSellWithoutScale) {
+                            sourceIsRunning = true;
+                        }
+                        
+                    }
+
+                    this.onChangeAvailability();
+                    this.emitter.close();
                 }
 
-                if (data.canSellWithoutScale) {
-                    sourceIsRunning = true;
-                    scaleEnabled = false;
-                    scaleStatus = 'NOT_READY';
-
-                    return;
-                }
-
-                return fetch(`/api/preVentas/addons/magellan`).then((res) => {
-                    if (!res.ok) {
-                        return;
-                    }
-        
-                    try {
-                        this.emitter = io('http://localhost:3000');
-            
-                        this.emitter.on('connection_status', (msg) => {
-                            if (msg === 'RUNNING') {
-                                sourceIsRunning = true;
-                            }
-            
-                            this.onChangeAvailability();
-                        });
-            
-                        this.emitter.on('scale_enabled', (msg) => {
-                            scaleEnabled = !!(+msg)
-                        })
-            
-                        this.emitter.on('scale_status', (msg) => {
-                            scaleStatus = msg;
-                            this.notifyScaleStatus();
-                        })
-            
-                        this.emitter.on('connect_error', (error) => {
-                            sourceIsRunning = false;
-                            this.onChangeAvailability();
-                            this.emitter.close();
-                            console.warn(error);
-                        });
-            
-                        this.emitter.on('weight_req', (msg) => {
-                            if (msg === 'COMMAND_SENDED') {
-                                notificar('info', "Coloque el producto encima de la balanza.")
-                            } else {
-                                notificar('warning', "No se ha detectado un peso válido.")
-                            }
-                        });
-            
-                        this.emitter.on('weight', this.onRecieveWeight.bind(this))
-                        this.emitter.on('code', this.onRecieveCode.bind(this))
-                    } catch (e) {
-                        console.warn(e);
-                    }
-        
-                    instance = this;
-                }).catch(() => instance = this)
+                task();
+                
             })
-        
+            
+            this.emitter.on('connection_status', (msg) => {
+                if (msg === 'RUNNING') {
+                    sourceIsRunning = true;
+                }
+
+                this.onChangeAvailability();
+            });
+
+            this.emitter.on('scale_enabled', (msg) => {
+                scaleEnabled = !!(+msg)
+            })
+
+            this.emitter.on('scale_status', (msg) => {
+                scaleStatus = msg;
+                this.notifyScaleStatus();
+            })
+
+            this.emitter.on('weight_req', (msg) => {
+                if (msg === 'COMMAND_SENDED') {
+                    notificar('info', "Coloque el producto encima de la balanza.")
+                } else {
+                    notificar('warning', "No se ha detectado un peso válido.")
+                }
+            });
+
+            this.emitter.on('weight', this.onRecieveWeight.bind(this))
+            this.emitter.on('code', this.onRecieveCode.bind(this))
+        } catch (e) {
+            console.error(e)
+        }
     }
 
     addSubscriber(subscriber) {
