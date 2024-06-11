@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
@@ -334,6 +334,7 @@ function getCEAnulacion(row) {
 }
 
 const RegistrosVentasUI = props => {
+    const [attempt, setAttempt] = useState(0)
     let ventas = [...props.ventas];
     const table = props.tableInfo;
     const isActiveTurn = props.isActiveTurn;
@@ -401,7 +402,10 @@ const RegistrosVentasUI = props => {
                     </div>
                 </div>
                 <div className="mt-3 mb-3 seccion-btn-verde-mfp">
-                    <EnvioOperadorMasivo className="mr-2" idSucursal={props.IdSucursal} fechaBusqueda={props.fechaBusqueda} onCompleted={() => props.handlefechaBusquedaChange({ target: { value: props.fechaBusqueda }})}/>
+                    <EnvioOperadorMasivo className="mr-2"  attempt={attempt} idSucursal={props.IdSucursal} fechaBusqueda={props.fechaBusqueda} onCompleted={() => {
+                        setAttempt(attempt + 1);
+                        props.handlefechaBusquedaChange({ target: { value: props.fechaBusqueda }})
+                    }}/>
                     <button disabled={props.IsLoading} onClick={props.onReportHandler}
                             className="btn btn-outline-primary btn-verde-mfp">
                         {props.IsLoading ? 'Cargando' : 'Realizar reporte'}

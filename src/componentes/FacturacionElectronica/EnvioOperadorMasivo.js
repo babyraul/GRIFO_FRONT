@@ -36,14 +36,29 @@ export function EnvioOperadorMasivo(props) {
 
                 const data = await req.json();
 
-                setInvoices(data.ventas.filter(x => ['Pendiente', 'Rechazado'].includes(x.EstadoCE)))
+                const shuffle = (_invoices) => {
+                    let currentIndex = _invoices.length;
+
+                    while (currentIndex != 0) {
+                        let randomIndex = Math.floor(Math.random() * currentIndex);
+                        currentIndex--;
+                        [_invoices[currentIndex], _invoices[randomIndex]] = [_invoices[randomIndex], _invoices[currentIndex]];
+                      }
+                }
+                
+                const _invoices = data.ventas.filter(x => ['Pendiente', 'Rechazado'].includes(x.EstadoCE))
+                
+                shuffle(_invoices);
+
+                setInvoices(_invoices)
             } catch (e) {
+                console.error(e);
                 notificarError("Ocurrió un error al verificar los documentos en estado pendiente.")
             }
         }
 
         task();
-    }, [props.idSucursal, props.fechaBusqueda])
+    }, [props.attempt, props.idSucursal, props.fechaBusqueda])
 
     useEffect(() => {
         if (invoices.length === 0) {
