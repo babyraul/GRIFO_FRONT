@@ -17,6 +17,7 @@ export const BOLETA = 4;
 export const VALE = 1;
 export const NOTA_DE_CREDITO = 8;
 export const NOTA_EGRESO = 53;
+export const ORDEN_COMPRA = 55;
 
 //TIPOS PAGO
 export const EFECTIVO = 1;
