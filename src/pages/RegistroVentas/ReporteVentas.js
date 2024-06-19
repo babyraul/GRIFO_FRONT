@@ -149,14 +149,15 @@ class ReporteVentas extends Component {
     }
 
     extracNombreTipoPagos(tipoPagos) {
-        tipoPagos = tipoPagos && tipoPagos.length ? tipoPagos.split(",") : ""
-        let tipos = ""
-        for (let i = 0; i < tipoPagos.length; i += 2) {
-            let union = i + 2 < tipoPagos.length? "," : ""
-            tipos = tipos + tipoPagos[i] + union;
+        return tipoPagos.map((t, index) => {
+            let prefix = ""
 
-        }
-        return tipos;
+            if (index) {
+                prefix = " - "
+            }
+
+            return prefix + t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2)
+        }).join("");
     }
 
     handleSelectSucursal(e) {
@@ -523,6 +524,8 @@ class ReporteVentas extends Component {
     }
 
     getDataExportExcel(dataSet) {
+        console.log(dataSet);
+
         return [{
             columns: [{
                 title: "Fecha Emision", width: {wpx: 100}
@@ -602,7 +605,7 @@ class ReporteVentas extends Component {
                         fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                     }
                 }, {
-                    value: this.extracNombreTipoPagos(row.tipoPagos) || "", style: {
+                    value: this.extracNombreTipoPagos(row._tipoPagos) || "", style: {
                         fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                     }
                 }, {
