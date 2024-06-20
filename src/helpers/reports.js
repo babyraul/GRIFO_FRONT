@@ -92,7 +92,7 @@ export function getConfExcelForDocReport(data) {
                 if (gravadas === 0 && inafectas === 0 && exoneradas == 0) {
                     igv = bonificadas * tasaIGV;
                     gravadas = (bonificadas - igv);
-                } else if (bonificadas > 0 && bonificadas == row.GravaXBonificada) {
+                } else if (bonificadas > 0 && row.GravaXBonificada > 0) {
                     igv += +row.GravaXBonificada * tasaIGV;
                 }
 
