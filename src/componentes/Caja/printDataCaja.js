@@ -374,55 +374,13 @@ export const handleSavePDF = async (data) => {
     usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
-    usuarioSection.write(` `);
-
-
-    const totalEntregarStyle = new Style(10, "bold", 1.3, "center");
-    const totalEntregarSection = new Section(
-        doc,
-        usuarioSection.x,
-        usuarioSection.endY + 2,
-        totalEntregarStyle,
-        usuarioSection.width,
-        null,
-        1
-    );
-    
-    totalEntregarSection.write(`TOTAL A ENTREGAR EN EFECTIVO`);
-    totalEntregarSection.drawBorder(false, true);
-
-    const totalEntregarNumberStyle = new Style(9, "normal", 1, 'right');
-    const totalEntregarNumberSection = new Section(
-        doc,
-        4,
-        totalEntregarSection.endY + 1,
-        totalEntregarNumberStyle,
-        totalEntregarSection.width
-    );
-
-    const totalEntregarTextoStyle = new Style(9, "bold", 1, 'left');
-    const totalEntregarTextoSection = new Section(
-        doc,
-        4,
-        totalEntregarSection.endY + 1,
-        totalEntregarTextoStyle,
-        totalEntregarSection.width
-    );
-
-    totalEntregarTextoSection.write("T. CON MONTO DE APERTURA");
-    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarConApertura, -2).toFixed(2))}`);
-
-    totalEntregarTextoSection.write("T. SIN MONTO DE APERTURA");
-    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarSinApertura, -2).toFixed(2))}`);
-
-    //tipo venta section
 
     const tipoVentaStyle = new Style(10, "bold", 1.3, 'center');
 
     const tipoVentaSection = new Section(
         doc,
         3,
-        totalEntregarNumberSection.endY + 2,
+        usuarioSection.endY + 2,
         tipoVentaStyle,
         pageWidth - 6,
         null,
@@ -489,12 +447,50 @@ export const handleSavePDF = async (data) => {
     const letrasTotal = await numeroALetras(decimalAdjust('floor', calculatedAmounts.totalVentas, -2))
     TotalSection.write(`${calculatedAmounts.totalVentas !== 0 ? "SON " + letrasTotal : ''}`);
 
+    const totalEntregarStyle = new Style(10, "bold", 1.3, "center");
+    const totalEntregarSection = new Section(
+        doc,
+        TotalSection.x,
+        TotalSection.endY + 2,
+        totalEntregarStyle,
+        TotalSection.width,
+        null,
+        1
+    );
+    
+    totalEntregarSection.write(`TOTAL A ENTREGAR EN EFECTIVO`);
+    totalEntregarSection.drawBorder(false, true);
+
+    const totalEntregarNumberStyle = new Style(9, "normal", 1, 'right');
+    const totalEntregarNumberSection = new Section(
+        doc,
+        4,
+        totalEntregarSection.endY + 1,
+        totalEntregarNumberStyle,
+        totalEntregarSection.width
+    );
+
+    const totalEntregarTextoStyle = new Style(9, "bold", 1, 'left');
+    const totalEntregarTextoSection = new Section(
+        doc,
+        4,
+        totalEntregarSection.endY + 2,
+        totalEntregarTextoStyle,
+        totalEntregarSection.width
+    );
+
+    totalEntregarTextoSection.write("T. CON MONTO DE APERTURA");
+    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarConApertura, -2).toFixed(2))}`);
+
+    totalEntregarTextoSection.write("T. SIN MONTO DE APERTURA");
+    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarSinApertura, -2).toFixed(2))}`);
+
 
     const MovimientoCajaConEfectivoStyle = new Style(9, "bold", 1.3, 'center');
     const MovimientoCajaConEfectivoSection = new Section(
         doc,
         3,
-        TotalSection.endY + 2,
+        totalEntregarNumberSection.endY + 2.5,
         MovimientoCajaConEfectivoStyle,
         pageWidth - 6,
         null,
