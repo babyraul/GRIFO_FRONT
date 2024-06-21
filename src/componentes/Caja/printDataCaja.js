@@ -234,7 +234,18 @@ export const handleSavePDF = async (data) => {
 
     let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
 
+    const confEmpresa = await (async () => {
+        try {
+            const req = await fetch(`/api/config/emp`);
+            return await req.json();
+        } catch (e) {
+            console.error(e)
+        }
+    })()
+
     const calculatedAmounts = await ((async (data) => {
+        const totalIgnoresMontoApertura = 'ignoreInitialAmount' in confEmpresa ? confEmpresa.ignoreInitialAmount : false;
+
         let _amounts = {
             montoFinalSistemaTunki: (await getTotalByComprobante(8, data.idTurno)).total,
             montoFinalFisicoTunki: +data.MontoFinalTunki,
@@ -244,6 +255,8 @@ export const handleSavePDF = async (data) => {
             montoFinalFisicoYape: +data.MontoFinalYape,
             montoFinalSistemaRappi: (await getTotalByComprobante(11, data.idTurno)).total,
             montoFinalFisicoRappi: +data.MontoFinalRappi,
+            totalEntregarConApertura: totalIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema + +data.MontoInicial : +data.MontoFinalEfectivoSistema,
+            totalEntregarSinApertura: totalIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema : +data.MontoFinalEfectivoSistema - +data.MontoInicial,
         };
 
         const { montoFinalSistemaYape, montoFinalFisicoYape, montoFinalSistemaPlin, montoFinalFisicoPlin, montoFinalSistemaTunki, montoFinalFisicoTunki, montoFinalSistemaRappi, montoFinalFisicoRappi } = _amounts
@@ -364,17 +377,43 @@ export const handleSavePDF = async (data) => {
     usuarioSection.write(` `);
 
 
-    const totalEntregarStyle = new Style(8, "bold", 1);
+    const totalEntregarStyle = new Style(10, "bold", 1.3, "center");
     const totalEntregarSection = new Section(
         doc,
         usuarioSection.x,
         usuarioSection.endY + 2,
         totalEntregarStyle,
-        usuarioSection.width
+        usuarioSection.width,
+        null,
+        1
+    );
+    
+    totalEntregarSection.write(`TOTAL A ENTREGAR EN EFECTIVO`);
+    totalEntregarSection.drawBorder(false, true);
+
+    const totalEntregarNumberStyle = new Style(9, "normal", 1, 'right');
+    const totalEntregarNumberSection = new Section(
+        doc,
+        4,
+        totalEntregarSection.endY + 1,
+        totalEntregarNumberStyle,
+        totalEntregarSection.width
     );
 
+    const totalEntregarTextoStyle = new Style(9, "bold", 1, 'left');
+    const totalEntregarTextoSection = new Section(
+        doc,
+        4,
+        totalEntregarSection.endY + 1,
+        totalEntregarTextoStyle,
+        totalEntregarSection.width
+    );
 
-    totalEntregarSection.write(`TOTAL A ENTREGAR: S./ ${decimalAdjust('floor', +data.MontoFinalEfectivoSistema, -2).toFixed(2)}`);
+    totalEntregarTextoSection.write("T. CON MONTO DE APERTURA");
+    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarConApertura, -2).toFixed(2))}`);
+
+    totalEntregarTextoSection.write("T. SIN MONTO DE APERTURA");
+    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarSinApertura, -2).toFixed(2))}`);
 
     //tipo venta section
 
@@ -383,7 +422,7 @@ export const handleSavePDF = async (data) => {
     const tipoVentaSection = new Section(
         doc,
         3,
-        totalEntregarSection.endY + 2,
+        totalEntregarNumberSection.endY + 2,
         tipoVentaStyle,
         pageWidth - 6,
         null,
