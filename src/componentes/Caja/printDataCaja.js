@@ -237,14 +237,20 @@ export const handleSavePDF = async (data) => {
     const confEmpresa = await (async () => {
         try {
             const req = await fetch(`/api/config/emp`);
-            return await req.json();
+            const conf = await req.json();
+
+            if (!('ignoreInitialAmount' in conf)) {
+                conf['ignoreInitialAmount'] = false;
+            };
+
+            return conf;
         } catch (e) {
             console.error(e)
         }
     })()
 
     const calculatedAmounts = await ((async (data) => {
-        const totalIgnoresMontoApertura = 'ignoreInitialAmount' in confEmpresa ? confEmpresa.ignoreInitialAmount : false;
+        const totalIgnoresMontoApertura = confEmpresa.ignoreInitialAmount;
 
         let _amounts = {
             montoFinalSistemaTunki: (await getTotalByComprobante(8, data.idTurno)).total,
@@ -290,10 +296,13 @@ export const handleSavePDF = async (data) => {
         _amounts['totalTarjetasSistema'] = +data.MontoFinalTarjetaMasterCardSistema + +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema + +data.MontoFinalOtraTarjetaSistema;
         _amounts['totalTarjetasFisico'] = +data.MontoFinalTarjetaMasterCardFisico + +data.MontoFinalTarjetaVisaFisico + +data.MontoFinalTarjetaAmericanFisico + +data.MontoFinalOtraTarjetaFisico;
 
+        _amounts['sumatoriaMontosSistema'] = +data.MontoFinalEfectivoSistema + _amounts['totalTarjetasSistema'] + _amounts['totalPagosDigitalesSistema'];
+        _amounts['sumatoriaMontosFisico'] = +data.MontoFinalEfectivoFisico + _amounts['totalTarjetasFisico'] + _amounts['totalPagosDigitalesFisico'];
+
         _amounts['totalCreditoSistema'] = data.MontoFinalCreditoSistema;
         _amounts['totalCreditoFisico'] = data.MontoFinalCreditoSistema;
 
-        _amounts['totalGeneralSistema'] = _amounts['totalVentasEfectivo'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema']
+        _amounts['totalGeneralSistema'] = _amounts['totalVentasEfectivo'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalRestoEntradaSalida'];
 
         _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
         _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
@@ -518,10 +527,12 @@ export const handleSavePDF = async (data) => {
         MovimientoCajaConEfectivoSection.width
     );
 
-    MovimientoCajaEfectivoTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
+    if (!confEmpresa.ignoreInitialAmount) {
+        MovimientoCajaEfectivoTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
 
-    if (data.MontoInicial !== 0) {
-        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+        if (data.MontoInicial !== 0) {
+            MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+        }
     }
 
     MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalEntradas !== 0 ? "TOTAL ENTRADA" : ''}`);
@@ -680,11 +691,33 @@ export const handleSavePDF = async (data) => {
         writeMontos(TipoMontoNumberSection, simbolo, data.MontoFinalFpay, data.MontoFinalFpay);
     }
 
+    const SumatoriaMontosNumbersStyle = new Style(9, "bold", 1, 'right');
+    const SumatoriaMontosNumbersSection = new Section(
+        doc,
+        4,
+        TipoMontoNumberSection.endY + 1,
+        SumatoriaMontosNumbersStyle,
+        MontosSection.width
+    );
+
+    const SumatoriaMontosTextoStyle = new Style(9, "bold", 1, 'left');
+    const SumatoriaMontosTextoSection = new Section(
+        doc,
+        4,
+        TipoMontoNumberSection.endY + 1,
+        SumatoriaMontosTextoStyle,
+        MontosSection.width
+    );
+
+    SumatoriaMontosTextoSection.write("SUMATORIA".padEnd(27, ""));
+    
+    writeMontos(SumatoriaMontosNumbersSection, simbolo, calculatedAmounts.sumatoriaMontosFisico, calculatedAmounts.sumatoriaMontosSistema);
+
     const TotalMasterStyle = new Style(9, "bold", 1.3, 'center');
     const TotalMasterSection = new Section(
         doc,
         3,
-        TipoMontoNumberSection.endY + 2,
+        SumatoriaMontosNumbersSection.endY + 2,
         TotalMasterStyle,
         pageWidth - 6,
         null,
@@ -728,6 +761,12 @@ export const handleSavePDF = async (data) => {
     
     if (calculatedAmounts.totalTarjetasSistema !== 0) {
         TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalTarjetasSistema, -2)).toFixed(2)}`);
+    }
+
+    TotalMasterTextoSection.write(`${calculatedAmounts.totalRestoEntradaSalida !== 0 ? "R. ENTRADA Y SALIDA" : ''}`);
+    
+    if (calculatedAmounts.totalTarjetasSistema !== 0) {
+        TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalRestoEntradaSalida, -2)).toFixed(2)}`);
     }
 
     const TotalMasterTotalTextoStyle = new Style(9, "bold", 1, 'left');;
