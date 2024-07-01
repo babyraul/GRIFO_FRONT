@@ -250,9 +250,10 @@ export const handleSavePDF = async (data) => {
     })()
 
     const calculatedAmounts = await ((async (data) => {
-        const totalIgnoresMontoApertura = confEmpresa.ignoreInitialAmount;
+        const confIgnoresMontoApertura = confEmpresa.ignoreInitialAmount;
 
         let _amounts = {
+            confIgnoresMontoApertura,
             montoFinalSistemaTunki: (await getTotalByComprobante(8, data.idTurno)).total,
             montoFinalFisicoTunki: +data.MontoFinalTunki,
             montoFinalSistemaPlin: (await getTotalByComprobante(9, data.idTurno)).total,
@@ -261,8 +262,8 @@ export const handleSavePDF = async (data) => {
             montoFinalFisicoYape: +data.MontoFinalYape,
             montoFinalSistemaRappi: (await getTotalByComprobante(11, data.idTurno)).total,
             montoFinalFisicoRappi: +data.MontoFinalRappi,
-            totalEntregarConApertura: totalIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema + +data.MontoInicial : +data.MontoFinalEfectivoSistema,
-            totalEntregarSinApertura: totalIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema : +data.MontoFinalEfectivoSistema - +data.MontoInicial,
+            totalEntregarConApertura: confIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema + +data.MontoInicial : +data.MontoFinalEfectivoSistema,
+            totalEntregarSinApertura: confIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema : +data.MontoFinalEfectivoSistema - +data.MontoInicial,
         };
 
         const { montoFinalSistemaYape, montoFinalFisicoYape, montoFinalSistemaPlin, montoFinalFisicoPlin, montoFinalSistemaTunki, montoFinalFisicoTunki, montoFinalSistemaRappi, montoFinalFisicoRappi } = _amounts
@@ -488,11 +489,13 @@ export const handleSavePDF = async (data) => {
         totalEntregarSection.width
     );
 
-    totalEntregarTextoSection.write("T. CON MONTO DE APERTURA");
-    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarConApertura, -2).toFixed(2))}`);
-
-    totalEntregarTextoSection.write("T. SIN MONTO DE APERTURA");
-    totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarSinApertura, -2).toFixed(2))}`);
+    if (confEmpresa.ignoreInitialAmount) {
+        totalEntregarTextoSection.write("T. SIN MONTO DE APERTURA");
+        totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarSinApertura, -2).toFixed(2))}`);
+    } else {
+        totalEntregarTextoSection.write("T. CON MONTO DE APERTURA");
+        totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarConApertura, -2).toFixed(2))}`);
+    }
 
 
     const MovimientoCajaConEfectivoStyle = new Style(9, "bold", 1.3, 'center');
@@ -773,7 +776,7 @@ export const handleSavePDF = async (data) => {
     const TotalMasterTotalTextoSection = new Section(
         doc,
         4,
-        TotalMasterTextoSection.endY + 1,
+        TotalMasterNumberSection.endY + 1,
         TotalMasterTotalTextoStyle,
         MontosSection.width
     );
