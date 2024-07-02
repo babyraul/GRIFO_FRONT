@@ -303,7 +303,7 @@ export const handleSavePDF = async (data) => {
         _amounts['totalCreditoSistema'] = data.MontoFinalCreditoSistema;
         _amounts['totalCreditoFisico'] = data.MontoFinalCreditoSistema;
 
-        _amounts['totalGeneralSistema'] = _amounts['totalVentasEfectivo'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalRestoEntradaSalida'];
+        _amounts['totalGeneralSistema'] = (confIgnoresMontoApertura ? 0 : +data.MontoInicial) + _amounts['totalVentasEfectivo'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalRestoEntradaSalida'];
 
         _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
         _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
@@ -747,6 +747,14 @@ export const handleSavePDF = async (data) => {
         TotalMasterNumberStyle,
         MontosSection.width
     );
+
+    if (!confEmpresa.ignoreInitialAmount) {
+        TotalMasterTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
+
+        if (data.MontoInicial !== 0) {
+            TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+        }
+    }
 
     TotalMasterTextoSection.write(`${calculatedAmounts.totalEfectivoSistema !== 0 ? "TOTAL VENTAS EFECTIVO".padEnd(27, " ") : ''}`);
     
