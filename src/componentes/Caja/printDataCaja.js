@@ -234,8 +234,26 @@ export const handleSavePDF = async (data) => {
 
     let nombreArchivo = `${moment(new Date()).format('YYYY_MM_DD-HH_mm')}` + "-" + `${infoPdf[0][0][0].NombreCaja}`;
 
+    const confEmpresa = await (async () => {
+        try {
+            const req = await fetch(`/api/config/emp`);
+            const conf = await req.json();
+
+            if (!('ignoreInitialAmount' in conf)) {
+                conf['ignoreInitialAmount'] = false;
+            };
+
+            return conf;
+        } catch (e) {
+            console.error(e)
+        }
+    })()
+
     const calculatedAmounts = await ((async (data) => {
+        const confIgnoresMontoApertura = confEmpresa.ignoreInitialAmount;
+
         let _amounts = {
+            confIgnoresMontoApertura,
             montoFinalSistemaTunki: (await getTotalByComprobante(8, data.idTurno)).total,
             montoFinalFisicoTunki: +data.MontoFinalTunki,
             montoFinalSistemaPlin: (await getTotalByComprobante(9, data.idTurno)).total,
@@ -244,6 +262,8 @@ export const handleSavePDF = async (data) => {
             montoFinalFisicoYape: +data.MontoFinalYape,
             montoFinalSistemaRappi: (await getTotalByComprobante(11, data.idTurno)).total,
             montoFinalFisicoRappi: +data.MontoFinalRappi,
+            totalEntregarConApertura: confIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema + +data.MontoInicial : +data.MontoFinalEfectivoSistema,
+            totalEntregarSinApertura: confIgnoresMontoApertura ? +data.MontoFinalEfectivoSistema : +data.MontoFinalEfectivoSistema - +data.MontoInicial,
         };
 
         const { montoFinalSistemaYape, montoFinalFisicoYape, montoFinalSistemaPlin, montoFinalFisicoPlin, montoFinalSistemaTunki, montoFinalFisicoTunki, montoFinalSistemaRappi, montoFinalFisicoRappi } = _amounts
@@ -277,10 +297,13 @@ export const handleSavePDF = async (data) => {
         _amounts['totalTarjetasSistema'] = +data.MontoFinalTarjetaMasterCardSistema + +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema + +data.MontoFinalOtraTarjetaSistema;
         _amounts['totalTarjetasFisico'] = +data.MontoFinalTarjetaMasterCardFisico + +data.MontoFinalTarjetaVisaFisico + +data.MontoFinalTarjetaAmericanFisico + +data.MontoFinalOtraTarjetaFisico;
 
+        _amounts['sumatoriaMontosSistema'] = +data.MontoFinalEfectivoSistema + _amounts['totalTarjetasSistema'] + _amounts['totalPagosDigitalesSistema'];
+        _amounts['sumatoriaMontosFisico'] = +data.MontoFinalEfectivoFisico + _amounts['totalTarjetasFisico'] + _amounts['totalPagosDigitalesFisico'];
+
         _amounts['totalCreditoSistema'] = data.MontoFinalCreditoSistema;
         _amounts['totalCreditoFisico'] = data.MontoFinalCreditoSistema;
 
-        _amounts['totalGeneralSistema'] = _amounts['totalVentasEfectivo'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema']
+        _amounts['totalGeneralSistema'] = (confIgnoresMontoApertura ? 0 : +data.MontoInicial) + _amounts['totalVentasEfectivo'] + _amounts['totalPagosDigitalesSistema'] + _amounts['totalTarjetasSistema'] + _amounts['totalRestoEntradaSalida'];
 
         _amounts['totalMovimientosEfectivoSistema'] = +data.MontoFinalEfectivoSistema + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
         _amounts['totalMovimientosEfectivoFisico'] = +data.MontoFinalEfectivoFisico + +data.MontoInicial+ + _amounts['totalRestoEntradaSalida'];
@@ -361,29 +384,13 @@ export const handleSavePDF = async (data) => {
     usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
-    usuarioSection.write(` `);
-
-
-    const totalEntregarStyle = new Style(8, "bold", 1);
-    const totalEntregarSection = new Section(
-        doc,
-        usuarioSection.x,
-        usuarioSection.endY + 2,
-        totalEntregarStyle,
-        usuarioSection.width
-    );
-
-
-    totalEntregarSection.write(`TOTAL A ENTREGAR: S./ ${decimalAdjust('floor', +data.MontoFinalEfectivoSistema, -2).toFixed(2)}`);
-
-    //tipo venta section
 
     const tipoVentaStyle = new Style(10, "bold", 1.3, 'center');
 
     const tipoVentaSection = new Section(
         doc,
         3,
-        totalEntregarSection.endY + 2,
+        usuarioSection.endY + 2,
         tipoVentaStyle,
         pageWidth - 6,
         null,
@@ -450,12 +457,52 @@ export const handleSavePDF = async (data) => {
     const letrasTotal = await numeroALetras(decimalAdjust('floor', calculatedAmounts.totalVentas, -2))
     TotalSection.write(`${calculatedAmounts.totalVentas !== 0 ? "SON " + letrasTotal : ''}`);
 
+    const totalEntregarStyle = new Style(10, "bold", 1.3, "center");
+    const totalEntregarSection = new Section(
+        doc,
+        TotalSection.x,
+        TotalSection.endY + 2,
+        totalEntregarStyle,
+        TotalSection.width,
+        null,
+        1
+    );
+    
+    totalEntregarSection.write(`TOTAL A ENTREGAR EN EFECTIVO`);
+    totalEntregarSection.drawBorder(false, true);
+
+    const totalEntregarNumberStyle = new Style(9, "normal", 1, 'right');
+    const totalEntregarNumberSection = new Section(
+        doc,
+        4,
+        totalEntregarSection.endY + 1,
+        totalEntregarNumberStyle,
+        totalEntregarSection.width
+    );
+
+    const totalEntregarTextoStyle = new Style(9, "bold", 1, 'left');
+    const totalEntregarTextoSection = new Section(
+        doc,
+        4,
+        totalEntregarSection.endY + 2,
+        totalEntregarTextoStyle,
+        totalEntregarSection.width
+    );
+
+    if (confEmpresa.ignoreInitialAmount) {
+        totalEntregarTextoSection.write("T. SIN MONTO DE APERTURA");
+        totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarSinApertura, -2).toFixed(2))}`);
+    } else {
+        totalEntregarTextoSection.write("T. CON MONTO DE APERTURA");
+        totalEntregarNumberSection.write(`${infoPdf[0][0][0].Simbolo + '. ' + (decimalAdjust('floor', calculatedAmounts.totalEntregarConApertura, -2).toFixed(2))}`);
+    }
+
 
     const MovimientoCajaConEfectivoStyle = new Style(9, "bold", 1.3, 'center');
     const MovimientoCajaConEfectivoSection = new Section(
         doc,
         3,
-        TotalSection.endY + 2,
+        totalEntregarNumberSection.endY + 2.5,
         MovimientoCajaConEfectivoStyle,
         pageWidth - 6,
         null,
@@ -483,10 +530,12 @@ export const handleSavePDF = async (data) => {
         MovimientoCajaConEfectivoSection.width
     );
 
-    MovimientoCajaEfectivoTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
+    if (!confEmpresa.ignoreInitialAmount) {
+        MovimientoCajaEfectivoTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
 
-    if (data.MontoInicial !== 0) {
-        MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+        if (data.MontoInicial !== 0) {
+            MovimientoCajaEfectivoNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+        }
     }
 
     MovimientoCajaEfectivoTextoSection.write(`${calculatedAmounts.totalEntradas !== 0 ? "TOTAL ENTRADA" : ''}`);
@@ -645,11 +694,33 @@ export const handleSavePDF = async (data) => {
         writeMontos(TipoMontoNumberSection, simbolo, data.MontoFinalFpay, data.MontoFinalFpay);
     }
 
+    const SumatoriaMontosNumbersStyle = new Style(9, "bold", 1, 'right');
+    const SumatoriaMontosNumbersSection = new Section(
+        doc,
+        4,
+        TipoMontoNumberSection.endY + 1,
+        SumatoriaMontosNumbersStyle,
+        MontosSection.width
+    );
+
+    const SumatoriaMontosTextoStyle = new Style(9, "bold", 1, 'left');
+    const SumatoriaMontosTextoSection = new Section(
+        doc,
+        4,
+        TipoMontoNumberSection.endY + 1,
+        SumatoriaMontosTextoStyle,
+        MontosSection.width
+    );
+
+    SumatoriaMontosTextoSection.write("SUMATORIA".padEnd(27, ""));
+    
+    writeMontos(SumatoriaMontosNumbersSection, simbolo, calculatedAmounts.sumatoriaMontosFisico, calculatedAmounts.sumatoriaMontosSistema);
+
     const TotalMasterStyle = new Style(9, "bold", 1.3, 'center');
     const TotalMasterSection = new Section(
         doc,
         3,
-        TipoMontoNumberSection.endY + 2,
+        SumatoriaMontosNumbersSection.endY + 2,
         TotalMasterStyle,
         pageWidth - 6,
         null,
@@ -677,6 +748,14 @@ export const handleSavePDF = async (data) => {
         MontosSection.width
     );
 
+    if (!confEmpresa.ignoreInitialAmount) {
+        TotalMasterTextoSection.write(`${data.MontoInicial !== 0 ? "MONTO APERTURA" : ''}`);
+
+        if (data.MontoInicial !== 0) {
+            TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`);
+        }
+    }
+
     TotalMasterTextoSection.write(`${calculatedAmounts.totalEfectivoSistema !== 0 ? "TOTAL VENTAS EFECTIVO".padEnd(27, " ") : ''}`);
     
     if (calculatedAmounts.totalEfectivoSistema !== 0) {
@@ -695,11 +774,17 @@ export const handleSavePDF = async (data) => {
         TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalTarjetasSistema, -2)).toFixed(2)}`);
     }
 
+    TotalMasterTextoSection.write(`${calculatedAmounts.totalRestoEntradaSalida !== 0 ? "R. ENTRADA Y SALIDA" : ''}`);
+    
+    if (calculatedAmounts.totalTarjetasSistema !== 0) {
+        TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalRestoEntradaSalida, -2)).toFixed(2)}`);
+    }
+
     const TotalMasterTotalTextoStyle = new Style(9, "bold", 1, 'left');;
     const TotalMasterTotalTextoSection = new Section(
         doc,
         4,
-        TotalMasterTextoSection.endY + 1,
+        TotalMasterNumberSection.endY + 1,
         TotalMasterTotalTextoStyle,
         MontosSection.width
     );
