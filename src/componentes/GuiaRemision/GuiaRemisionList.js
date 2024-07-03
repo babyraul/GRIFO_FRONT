@@ -366,8 +366,16 @@ class Empresas extends React.Component {
             DomicilioStyle,
             80
         );
-        DomicilioSection.write(`DIRECCION: ${guia.DireccionSalida}`, DomicilioStyle)
-        DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigSalida[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigSalida[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigSalida[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+
+        const TIPO_ORDEN_COMPRA = 'Orden de compra';
+
+        if (guia.tipo === TIPO_ORDEN_COMPRA) {
+            DomicilioSection.write(`DIRECCION: ${guia.DireccionLlegada.toUpperCase()}`, DomicilioStyle)
+            DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+        } else {
+            DomicilioSection.write(`DIRECCION: ${guia.DireccionSalida}`, DomicilioStyle)
+            DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigSalida[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigSalida[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigSalida[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+        }
 
         DomicilioStyle = new Style(9, "", 1.5);
         DomicilioSection = new Section(
@@ -377,8 +385,15 @@ class Empresas extends React.Component {
             DomicilioStyle,
             80
         );
-        DomicilioSection.write(`DIRECCION: ${guia.DireccionLlegada.toUpperCase()}`, DomicilioStyle)
-        DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+
+        if (guia.tipo === TIPO_ORDEN_COMPRA) {
+            DomicilioSection.write(`DIRECCION: ${guia.DireccionSalida}`, DomicilioStyle)
+            DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigSalida[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigSalida[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigSalida[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+        } else {
+            DomicilioSection.write(`DIRECCION: ${guia.DireccionLlegada.toUpperCase()}`, DomicilioStyle)
+            DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+        }
+
         y = y + 33
         //Cuadrados con una linea separadora -> domicilio de partida, llegada
         doc.rect(x, y, 93, 30)

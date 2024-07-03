@@ -183,8 +183,12 @@ class GuiaRemision extends React.Component {
             await this.getNotasEgreso(this.state.Mes, this.state.Year, e.value);
         else if (String(e.value) === String(VALE))
             await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
-        else if (String(e.value) === String(ORDEN_COMPRA))
+        else if (String(e.value) === String(ORDEN_COMPRA)) {
             await this.gerOrdenesCompra()
+            this.setState({
+                IdAlmacen: this.state.IdSucursal
+            })
+        }
     }
 
     async getNotasEgreso(month, year, tipoDoc) {
@@ -749,6 +753,30 @@ class GuiaRemision extends React.Component {
         // console.log(this.state.IdUbigeoLlegada)
     };
 
+    handleChangeProvinciaSalida = (e) => {
+        const dataD = this.state.dataUbigeos.results.filter((item) => {
+            return item.CodRegion === this.state.RegionSalida && item.CodProvincia === e.target.value && item.CodDistrito !== "00"
+        });
+        this.setState({
+            datadistSalida: dataD,
+            IdUbigeoSalida: e.target.value,
+            ProvinciaSalida: e.target.value,
+            DistritoSalida: null,
+        });
+    };
+
+    handleChangeDistritoSalida = (e) => {
+        const ubigeoCode = `${this.state.RegionSalida}${this.state.ProvinciaSalida}${e.target.value}`;
+        const ubigeo = this.state.dataUbigeos.results.find((item) => {
+            return item.Ubigeo === ubigeoCode
+        });
+
+        this.setState({
+            [e.target.name]: e.target.value,
+            IdUbigeoSalida: ubigeo.IdUbigeo
+        });
+    };
+
     handleChangeUnicos = (e) => {
         this.setState({
             [e.target.name]: e.target.value,
@@ -797,7 +825,6 @@ class GuiaRemision extends React.Component {
     }
 
     handleAlmacenChange = async (e) => {
-        console.log(e.value)
         this.setState({IdAlmacen: e.value});
         await this.cargarUbigeoAlmacen(e.value);
     }
@@ -1334,158 +1361,326 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">*Punto de Partida</b>
-                                <div className="input__Almacen pt-3">
-                                    <SelectSearch
-                                        name="IdAlmacen"
-                                        value={this.state.IdAlmacen}
-                                        onChange={(e) => this.handleAlmacenChange(e)}
-                                        options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
-                                        className="select-search-box"
-                                        placeholder="Seleccionar Almacen"
-                                    />
-                                </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">Ubigeo de Salida</b>
-                                <div className="input__Almacen">
-                                    <select
+                            {
+                                this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
+                                    <div className="row form-group col-12">
+                                        <b className=" ">*INFORMACIÓN DE SALIDA</b>
+                                    </div>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Número de Documento</b>
+                                        <div className="input__Almacen">
 
-                                        disabled
-                                        className="input__linea col-4"
-                                        name="RegionSalida"
-                                        value={this.state.RegionSalida || ""}>
-                                        <option value={""}>Selecccione región</option>
-                                        {
-                                            this.state.dataregSalida.map((item) => {
-                                                return <option key={item.IdUbigeo}
-                                                               value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                            })
-                                        }
-                                    </select>
-                                    <select
+                                            <input
+                                                disabled={this.state.destinatarioDisabled}
+                                                name="NumeroDocDestinatario"
+                                                className="input__linea"
+                                                type="text"
+                                                value={this.state.NumeroDocDestinatario}
+                                                onChange={this.handleChangeUnicos}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Apellidos y nombres o razón social</b>
+                                        <div className="input__Almacen">
+                                            <input
+                                                disabled={this.state.destinatarioDisabled}
+                                                name="RazonSocialDestinatario"
+                                                className="input__linea"
+                                                type="text"
+                                                value={this.state.RazonSocialDestinatario}
+                                                onChange={this.handleChangeUnicos}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Ubigeo de Llegada</b>
+                                        <div className="input__Almacen">
+                                            <select onChange={this.handleChangeRegionLlegada}
+                                                    className="input__linea col-4" name="RegionLlegada"
+                                                    value={this.state.RegionLlegada}>
+                                                <option value={null}>Selecccione región</option>
+                                                {
+                                                    this.state.dataregLlegada.map((item) => {
+                                                        return <option key={item.IdUbigeo}
+                                                                    value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                    })
+                                                }
+                                            </select>
+                                            <select onChange={this.handleChangeProvinciaLlegada}
+                                                    className="input__linea col-4" name="ProvinciaLlegada"
+                                                    value={this.state.ProvinciaLlegada || ""}>
+                                                <option value={""}>Selecccione provincia</option>
+                                                {
+                                                    this.state.dataprovLlegada.map((item) => {
+                                                        return <option key={item.IdUbigeo}
+                                                                    value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                    })
+                                                }
+                                            </select>
+                                            <select onChange={this.handleChangeDistritoLlegada}
+                                                    className="input__linea col-4" name="DistritoLlegada"
+                                                    value={this.state.DistritoLlegada}>
+                                                <option value={null}>Selecccione distrito</option>
+                                                {
+                                                    this.state.datadistLlegada.map((item) => {
+                                                        return <option key={item.IdUbigeo} id={item.IdUbigeo}
+                                                                    value={item.IdUbigeo}> {item.NombreUbigeo} </option>
+                                                    })
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Dirección de Llegada</b>
+                                        <div className="input__Almacen">
+                                            <input
+                                                name="DireccionDeLlegada"
+                                                className="input__linea"
+                                                type="text"
+                                                value={this.state.DireccionDeLlegada}
+                                                onChange={this.handleChangeUnicos}
+                                            />
+                                        </div>
+                                    </div>
+                                </> : <>
+                                <div className="row form-group col-12">
+                                    <b className=" ">*INFORMACIÓN DE SALIDA</b>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Punto de Partida</b>
+                                    <div className="input__Almacen pt-3">
+                                        <SelectSearch
+                                            name="IdAlmacen"
+                                            value={this.state.IdAlmacen}
+                                            onChange={(e) => this.handleAlmacenChange(e)}
+                                            options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
+                                            className="select-search-box"
+                                            placeholder="Seleccionar Almacen"
+                                        />
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">Ubigeo de Salida</b>
+                                    <div className="input__Almacen">
+                                        <select
 
-                                        disabled
-                                        className="input__linea col-4"
-                                        name="ProvinciaSalida"
-                                        value={this.state.ProvinciaSalida || ""}>
-                                        <option value={""}>Selecccione provincia</option>
-                                        {
-                                            this.state.dataprovSalida.map((item) => {
-                                                return <option key={item.IdUbigeo}
-                                                               value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                            })
-                                        }
-                                    </select>
-                                    <select
-                                        disabled
-                                        className="input__linea col-4"
-                                        name="DistritoSalida"
-                                        value={this.state.DistritoSalida || ""}>
-                                        <option value={""}>Selecccione distrito</option>
-                                        {
-                                            this.state.datadistSalida.map((item) => {
-                                                return <option key={item.IdUbigeo}
-                                                               value={item.CodDistrito}> {item.NombreUbigeo} </option>
-                                            })
-                                        }
-                                    </select>
-                                </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">Dirección de Salida</b>
-                                <div className="input__Almacen">
-                                    <input
-                                        name="DireccionDeSalida"
-                                        className="input__linea"
-                                        type="text"
-                                        value={this.state.DireccionDeSalida}
-                                        onChange={this.handleChangeUnicos}
-                                        disabled
-                                    />
-                                </div>
-                            </div>
-                            <div className="row form-group col-12">
-                                <b className=" ">*DESTINATARIO</b>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">*Número de Documento</b>
-                                <div className="input__Almacen">
+                                            disabled
+                                            className="input__linea col-4"
+                                            name="RegionSalida"
+                                            value={this.state.RegionSalida || ""}>
+                                            <option value={""}>Selecccione región</option>
+                                            {
+                                                this.state.dataregSalida.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select
 
-                                    <input
-                                        disabled={this.state.destinatarioDisabled}
-                                        name="NumeroDocDestinatario"
-                                        className="input__linea"
-                                        type="text"
-                                        value={this.state.NumeroDocDestinatario}
-                                        onChange={this.handleChangeUnicos}
-                                    />
+                                            disabled
+                                            className="input__linea col-4"
+                                            name="ProvinciaSalida"
+                                            value={this.state.ProvinciaSalida || ""}>
+                                            <option value={""}>Selecccione provincia</option>
+                                            {
+                                                this.state.dataprovSalida.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select
+                                            disabled
+                                            className="input__linea col-4"
+                                            name="DistritoSalida"
+                                            value={this.state.DistritoSalida || ""}>
+                                            <option value={""}>Selecccione distrito</option>
+                                            {
+                                                this.state.datadistSalida.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">*Apellidos y nombres o razón social</b>
-                                <div className="input__Almacen">
-                                    <input
-                                        disabled={this.state.destinatarioDisabled}
-                                        name="RazonSocialDestinatario"
-                                        className="input__linea"
-                                        type="text"
-                                        value={this.state.RazonSocialDestinatario}
-                                        onChange={this.handleChangeUnicos}
-                                    />
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">Dirección de Salida</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="DireccionDeSalida"
+                                            className="input__linea"
+                                            type="text"
+                                            value={this.state.DireccionDeSalida}
+                                            onChange={this.handleChangeUnicos}
+                                            disabled
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">*Ubigeo de Llegada</b>
-                                <div className="input__Almacen">
-                                    <select onChange={this.handleChangeRegionLlegada}
-                                            className="input__linea col-4" name="RegionLlegada"
-                                            value={this.state.RegionLlegada}>
-                                        <option value={null}>Selecccione región</option>
-                                        {
-                                            this.state.dataregLlegada.map((item) => {
-                                                return <option key={item.IdUbigeo}
-                                                               value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                            })
-                                        }
-                                    </select>
-                                    <select onChange={this.handleChangeProvinciaLlegada}
-                                            className="input__linea col-4" name="ProvinciaLlegada"
-                                            value={this.state.ProvinciaLlegada || ""}>
-                                        <option value={""}>Selecccione provincia</option>
-                                        {
-                                            this.state.dataprovLlegada.map((item) => {
-                                                return <option key={item.IdUbigeo}
-                                                               value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                            })
-                                        }
-                                    </select>
-                                    <select onChange={this.handleChangeDistritoLlegada}
-                                            className="input__linea col-4" name="DistritoLlegada"
-                                            value={this.state.DistritoLlegada}>
-                                        <option value={null}>Selecccione distrito</option>
-                                        {
-                                            this.state.datadistLlegada.map((item) => {
-                                                return <option key={item.IdUbigeo} id={item.IdUbigeo}
-                                                               value={item.IdUbigeo}> {item.NombreUbigeo} </option>
-                                            })
-                                        }
-                                    </select>
+                                </>
+                            }
+
+                            {
+                                this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
+                                <div className="row form-group col-12">
+                                    <b className=" ">*INFORMACIÓN DE LLEGADA</b>
                                 </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">*Dirección de Llegada</b>
-                                <div className="input__Almacen">
-                                    <input
-                                        name="DireccionDeLlegada"
-                                        className="input__linea"
-                                        type="text"
-                                        value={this.state.DireccionDeLlegada}
-                                        onChange={this.handleChangeUnicos}
-                                    />
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Punto de Partida</b>
+                                    <div className="input__Almacen pt-3">
+                                        <SelectSearch
+                                            name="IdAlmacen"
+                                            value={this.state.IdAlmacen}
+                                            defaultValue
+                                            onChange={(e) => this.handleAlmacenChange(e)}
+                                            options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
+                                            className="select-search-box"
+                                            placeholder="Seleccionar Almacen"
+                                        />
+                                    </div>
                                 </div>
-                            </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">Ubigeo de Salida</b>
+                                    <div className="input__Almacen">
+                                        <select
+                                            className="input__linea col-4"
+                                            name="RegionSalida"
+                                            onChange={this.handleChangeRegionSalida}
+                                            value={this.state.RegionSalida || ""}>
+                                            <option value={""}>Selecccione región</option>
+                                            {
+                                                this.state.dataregSalida.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select
+                                            onChange={this.handleChangeProvinciaSalida}
+                                            className="input__linea col-4"
+                                            name="ProvinciaSalida"
+                                            value={this.state.ProvinciaSalida || ""}>
+                                            <option value={""}>Selecccione provincia</option>
+                                            {
+                                                this.state.dataprovSalida.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select
+                                            onChange={this.handleChangeDistritoSalida}
+                                            className="input__linea col-4"
+                                            name="DistritoSalida"
+                                            value={this.state.DistritoSalida || ""}>
+                                            <option value={""}>Selecccione distrito</option>
+                                            {
+                                                this.state.datadistSalida.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">Dirección de Salida</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="DireccionDeSalida"
+                                            className="input__linea"
+                                            type="text"
+                                            value={this.state.DireccionDeSalida}
+                                            onChange={this.handleChangeUnicos}
+                                        />
+                                    </div>
+                                </div>
+                                </> : <>
+                                <div className="row form-group col-12">
+                                    <b className=" ">*DESTINATARIO</b>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Número de Documento</b>
+                                    <div className="input__Almacen">
+
+                                        <input
+                                            disabled={this.state.destinatarioDisabled}
+                                            name="NumeroDocDestinatario"
+                                            className="input__linea"
+                                            type="text"
+                                            value={this.state.NumeroDocDestinatario}
+                                            onChange={this.handleChangeUnicos}
+                                        />
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Apellidos y nombres o razón social</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            disabled={this.state.destinatarioDisabled}
+                                            name="RazonSocialDestinatario"
+                                            className="input__linea"
+                                            type="text"
+                                            value={this.state.RazonSocialDestinatario}
+                                            onChange={this.handleChangeUnicos}
+                                        />
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Ubigeo de Llegada</b>
+                                    <div className="input__Almacen">
+                                        <select onChange={this.handleChangeRegionLlegada}
+                                                className="input__linea col-4" name="RegionLlegada"
+                                                value={this.state.RegionLlegada}>
+                                            <option value={null}>Selecccione región</option>
+                                            {
+                                                this.state.dataregLlegada.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select onChange={this.handleChangeProvinciaLlegada}
+                                                className="input__linea col-4" name="ProvinciaLlegada"
+                                                value={this.state.ProvinciaLlegada || ""}>
+                                            <option value={""}>Selecccione provincia</option>
+                                            {
+                                                this.state.dataprovLlegada.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select onChange={this.handleChangeDistritoLlegada}
+                                                className="input__linea col-4" name="DistritoLlegada"
+                                                value={this.state.DistritoLlegada}>
+                                            <option value={null}>Selecccione distrito</option>
+                                            {
+                                                this.state.datadistLlegada.map((item) => {
+                                                    return <option key={item.IdUbigeo} id={item.IdUbigeo}
+                                                                value={item.IdUbigeo}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Dirección de Llegada</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="DireccionDeLlegada"
+                                            className="input__linea"
+                                            type="text"
+                                            value={this.state.DireccionDeLlegada}
+                                            onChange={this.handleChangeUnicos}
+                                        />
+                                    </div>
+                                </div>
+                                </>
+                            }
+                            
                             <div className="row form-group col-12">
                                 <b className=" ">TRANSPORTE</b>
                             </div>
@@ -1692,7 +1887,7 @@ class GuiaRemision extends React.Component {
                                 </div>
                             </div>
 
-                            <div className=" caja-fondo-blanco-m-2">
+                            {/* <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">Número de contenedor (solo si es importación)</b>
                                 <div className="input__Almacen">
                                     <input
@@ -1703,7 +1898,7 @@ class GuiaRemision extends React.Component {
                                         onChange={e => this.setState({numContenedor: e.target.value})}
                                     />
                                 </div>
-                            </div>
+                            </div> */}
                             <div className="seccion-btn-verde-mfp mb-5">
                                 <BotonCrearLetras className="ml-3" type="submit" onClick={this.newGuiaRemision}/>
                             </div>
