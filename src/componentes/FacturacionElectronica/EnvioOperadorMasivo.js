@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
 
 
+const MAX_ERROR_COUNT = 20;
+
+
 export function EnvioOperadorMasivo(props) {
     const [invoices, setInvoices] = useState([]);
     const [counter, setCounter] = useState(-1);
@@ -72,7 +75,7 @@ export function EnvioOperadorMasivo(props) {
             return;
         }
 
-        if (errorCounter >= 5) {
+        if (errorCounter >= MAX_ERROR_COUNT) {
             setCounter(-1);
             setIsLoading(false);
             notificarError("En este momento no es posible enviar los comprobantes al operador. Intente luego.")
