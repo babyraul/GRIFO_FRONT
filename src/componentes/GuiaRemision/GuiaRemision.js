@@ -11,7 +11,7 @@ import {BotonCrearLetras, BotonCancelar, BotonAddDoc} from "../Plantillas/Botone
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
-import {BOLETA, DNI, FACTURA, NOTA_EGRESO, RUC, VALE} from "../../Global";
+import {BOLETA, DNI, FACTURA, NOTA_EGRESO, ORDEN_COMPRA, RUC, VALE, decimalAdjust} from "../../Global";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {EmpresaTransportistaAddForm} from '../EmpresasTransportistas/EmpresaTransportistaAddForm';
 
@@ -93,6 +93,7 @@ class GuiaRemision extends React.Component {
             DetallesVentaNuevo: [],
             IdRegistroVentas: null,
             isVale: false,
+            isOrdenCompra: false,
             IdVales: null,
             Mes: null,
             Year: null,
@@ -182,6 +183,8 @@ class GuiaRemision extends React.Component {
             await this.getNotasEgreso(this.state.Mes, this.state.Year, e.value);
         else if (String(e.value) === String(VALE))
             await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
+        else if (String(e.value) === String(ORDEN_COMPRA))
+            await this.gerOrdenesCompra()
     }
 
     async getNotasEgreso(month, year, tipoDoc) {
@@ -229,6 +232,12 @@ class GuiaRemision extends React.Component {
             this.ObtenerDetalleVale(data.IdVale)
             return;
         }
+
+        if ('IdOrdenCompra' in data) {
+            this.ObtenerOrdenCompra(data.IdOrdenCompra);
+            this.ObtenerOrdenCompraDetalles(data.IdOrdenCompra);
+            return;
+        }
         //console.log("es otro")
         this.ObtenerVenta(IdRegistroVentas, data)
         this.ObtenerDetalleVenta(IdRegistroVentas, data)
@@ -238,7 +247,6 @@ class GuiaRemision extends React.Component {
         await fetch(`/api/vales/get/${IdVales}`)
             .then(response => response.json())
             .then(async Venta => {
-                    console.log({Venta})
                     this.setState({
                         Venta: Venta.respuesta[0],
                         IdRegistroVentas: Venta.respuesta[0].IdVale,
@@ -283,6 +291,59 @@ class GuiaRemision extends React.Component {
             )
             .catch(error => this.setState({error, isLoading: false}));
 
+    }
+
+    ObtenerOrdenCompra = async (IdOrdenCompra) => {
+        await fetch(`/api/ordenescompra/item/${IdOrdenCompra}`)
+            .then(response => response.json())
+            .then(async response => {
+                    const ordenCompra = response[0][0];
+                    this.setState({
+                        Venta: ordenCompra,
+                        IdRegistroVentas: ordenCompra.IdOrdenCompra,
+                        TipoDocDestinatario: RUC,
+                        NumeroDocDestinatario: ordenCompra.RucProveedor,
+                        RazonSocialDestinatario: ordenCompra.NombreProveedor,
+                        isLoading: false,
+                        isOrdenCompra: true,
+                        destinatarioDisabled: true,
+                        numYCorrelativoRV: ordenCompra.Numero,
+                        DireccionDeLlegada: ordenCompra.DireccionProveedor,
+                    })
+                    await this.getUbigeoByCodigoUbigeo(ordenCompra.UbigeoProveedor)
+                }
+            )
+            .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    ObtenerOrdenCompraDetalles = async (IdOrdenCompra) => {
+        await fetch(`/api/ordenescompra/detalleoc/${IdOrdenCompra}`)
+            .then(response => response.json())
+            .then(async response => {
+                const detalles = response[1];
+
+                this.setState({
+                    DetallesVentaNuevo: [],
+                    DetallesVenta: detalles,
+                    isLoading: false
+                })
+
+                let detReg = detalles.map(d => ({
+                    ...d,
+                    IdDetalleVenta: d.IdDetalleOC,
+                    NombreProducto: d.NomProducto,
+                    PrecioVenta: d.PrecioReferencial,
+                    Importe: decimalAdjust('floor', d.PrecioReferencial * d.Cantidad, -2),
+                    Peso: 0,
+                    Observacion: ''
+                }))
+
+                this.setState({
+                    DetallesVentaNuevo: detReg
+                })
+            }
+        )
+        .catch(error => this.setState({error, isLoading: false}));
     }
 
 
@@ -481,6 +542,17 @@ class GuiaRemision extends React.Component {
                 }
             )
             .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    gerOrdenesCompra = async () => {
+        await fetch(`/api/ordenescompra/list/suc`)
+            .then(response => response.json())
+            .then(response => {
+                const { ordenesCompra: [, ordenes] } = response;
+                this.setState({
+                    ventas: ordenes
+                })
+            })
     }
 
     getCorrelativo = async () => {
@@ -861,7 +933,11 @@ class GuiaRemision extends React.Component {
                     return {...obj, Peso: e.target.value};
                 }
             } else {
-                if (obj.IdDetalleVale === item.IdDetalleVale) {
+                if ('IdDetalleVale' in item && (obj.IdDetalleVale === item.IdDetalleVale)) {
+                    return {...obj, Peso: e.target.value};
+                }
+
+                if ('IdDetalleOC' in item && (obj.IdDetalleOC == item.IdDetalleOC)) {
                     return {...obj, Peso: e.target.value};
                 }
             }
@@ -1066,6 +1142,13 @@ class GuiaRemision extends React.Component {
             return {
                 table: "Vales",
                 pk: "IdVale",
+                value: this.state.IdRegistroVentas,
+                tipoDocAttr: "IdTipoComprobante"
+            }
+        if (String(tipoDoc) === String(ORDEN_COMPRA))
+            return {
+                table: "OrdenesCompra",
+                pk: "IdOrdenCompra",
                 value: this.state.IdRegistroVentas,
                 tipoDocAttr: "IdTipoComprobante"
             }
