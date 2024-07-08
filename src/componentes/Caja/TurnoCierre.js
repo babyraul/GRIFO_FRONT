@@ -64,6 +64,7 @@ export default class TurnoCierre extends React.Component {
             IdSucursal: 0,
             fechaActual: moment(new Date()).format('YYYY-MM-DD'),
             fechaDB:"",
+            configuration: {},
         }
         this.handleChange = this.handleChange.bind(this);
         this.CerrarTurno = this.CerrarTurno.bind(this);
@@ -91,12 +92,23 @@ export default class TurnoCierre extends React.Component {
     async componentDidMount() {
         this.setState({isLoading: true})
         await this.fpayService.getUserFpay()
+        await this.getConfiguration();
         await this.calcularTotales();
         await this.verificarMontosCaja();
         await this.DatosUser();
         await this.traerFechaBase();
         await this.getVentas();
         this.setState({isLoading: false})
+    }
+
+    async getConfiguration() {
+        try {
+            const req = await fetch(`/api/config/emp`);
+            const res = await req.json();
+            this.setState({ configuration: {...res} });
+        } catch (e) {
+            console.error(e)
+        }
     }
 
     async verificarMontosCaja() {
@@ -258,9 +270,11 @@ export default class TurnoCierre extends React.Component {
         let redondeoOk = await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`)
         let redondeoBad = await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`)
 
+        const ignoreInitialAmount = 'ignoreInitialAmount' in this.state.configuration ? this.state.configuration.ignoreInitialAmount : false;
+
         this.setState({
-            MontoFinalEfectivoSistema: Number(decimalAdjust('floor', totalEfectivoVentas + +this.props.montoInicial, -2)),
-            MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', totalEfectivoVentas + +this.props.montoInicial, -2)),
+            MontoFinalEfectivoSistema: Number(decimalAdjust('floor', ignoreInitialAmount ? totalEfectivoVentas : (totalEfectivoVentas + +this.props.montoInicial), -2)),
+            MontoFinalEfectivoSistemaTemp: Number(decimalAdjust('floor', ignoreInitialAmount ? totalEfectivoVentas : (totalEfectivoVentas + +this.props.montoInicial), -2)),
             MontoFinalTarjetaMasterCardSistema: Number(decimalAdjust('floor', totalOkMaster - totalBadMaster, -2)),
             MontoFinalTarjetaVisaSistema: Number(decimalAdjust('floor', totalOkVisa - totalBadVisa, -2)),
             MontoFinalTarjetaAmericanSistema: Number(decimalAdjust('floor', totalOkAmerican - totalBadAmerican, -2)),

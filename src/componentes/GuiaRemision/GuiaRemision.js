@@ -183,6 +183,7 @@ class GuiaRemision extends React.Component {
             await this.getNotasEgreso(this.state.Mes, this.state.Year, e.value);
         else if (String(e.value) === String(VALE))
             await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
+
         else if (String(e.value) === String(ORDEN_COMPRA)) {
             await this.gerOrdenesCompra()
             this.setState({
