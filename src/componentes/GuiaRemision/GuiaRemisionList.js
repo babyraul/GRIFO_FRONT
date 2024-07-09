@@ -20,7 +20,7 @@ import {
 } from "../Plantillas/Botones";
 import Notify from '../Notify';
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales';
-import {convertStrToJson, doDownload} from "../../Global";
+import {convertStrToJson, doDownload, GUIA_REMISION} from "../../Global";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -614,6 +614,19 @@ class Empresas extends React.Component {
 
         // doc.autoP brint();
         // window.open(doc.output("bloburl"), "_blank");
+        
+        const blob = doc.output('blob');
+
+        const formData = new FormData();
+        formData.append('pdf', blob);
+        formData.append('tipoDoc', `${GUIA_REMISION}`.padStart(2, '0'));
+        formData.append('serie', guia.SerieGR);
+        formData.append('correlativo', +guia.NumeroComprobanteGR);
+
+        await fetch('/api/guiaRemision/subir-pdf', {
+            method: 'POST',
+            body: formData
+        })
 
         doc.save(nombreArchivo + ".pdf");
 
