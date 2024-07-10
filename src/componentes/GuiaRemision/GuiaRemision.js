@@ -1881,6 +1881,7 @@ class GuiaRemision extends React.Component {
                                         name="numBultos"
                                         className="input__linea "
                                         type="number"
+                                        defaultValue={1}
                                         value={this.state.numBultos}
                                         onChange={this.handleChangeUnicos}
                                         placeholder='0'
