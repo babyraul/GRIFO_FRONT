@@ -107,7 +107,7 @@ class GuiaRemision extends React.Component {
             loading: false,
             error: null,
             numContenedor: null,
-            numBultos: null,
+            numBultos: 1,
             isOpenModalVehiculo: false,
             isOpenModalEmpresaTransportista: false,
             isEmpleado: false,
@@ -1089,7 +1089,7 @@ class GuiaRemision extends React.Component {
                 numYCorrelativo: this.state.numYCorrelativoRV,
                 IdAlmacenSalida: this.state.IdAlmacen,
                 numContenedor: this.state.numContenedor || "",
-                numBultos: this.state.numBultos,
+                numBultos: `${this.state.numBultos}`,
                 referenceDoc: this.getDocReference(this.state.IdTipoDocumentoSunat),
                 TipoDocDestinatario: this.state.TipoDocDestinatario && this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
                 NumeroDocDestinatario: this.state.NumeroDocDestinatario,
@@ -1395,7 +1395,7 @@ class GuiaRemision extends React.Component {
                                         </div>
                                     </div>
                                     <div className=" caja-fondo-blanco-m-2">
-                                        <b className=" ">*Ubigeo de Llegada</b>
+                                        <b className=" ">*Ubigeo </b>
                                         <div className="input__Almacen">
                                             <select onChange={this.handleChangeRegionLlegada}
                                                     className="input__linea col-4" name="RegionLlegada"
@@ -1433,7 +1433,7 @@ class GuiaRemision extends React.Component {
                                         </div>
                                     </div>
                                     <div className=" caja-fondo-blanco-m-2">
-                                        <b className=" ">*Dirección de Llegada</b>
+                                        <b className=" ">*Dirección</b>
                                         <div className="input__Almacen">
                                             <input
                                                 name="DireccionDeLlegada"
@@ -1462,7 +1462,7 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">Ubigeo de Salida</b>
+                                    <b className=" ">Ubigeo</b>
                                     <div className="input__Almacen">
                                         <select
 
@@ -1508,7 +1508,7 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">Dirección de Salida</b>
+                                    <b className=" ">Dirección</b>
                                     <div className="input__Almacen">
                                         <input
                                             name="DireccionDeSalida"
@@ -1543,7 +1543,7 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">Ubigeo de Salida</b>
+                                    <b className=" ">Ubigeo</b>
                                     <div className="input__Almacen">
                                         <select
                                             className="input__linea col-4"
@@ -1587,7 +1587,7 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">Dirección de Salida</b>
+                                    <b className=" ">Dirección</b>
                                     <div className="input__Almacen">
                                         <input
                                             name="DireccionDeSalida"
@@ -1630,7 +1630,7 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">*Ubigeo de Llegada</b>
+                                    <b className=" ">*Ubigeo</b>
                                     <div className="input__Almacen">
                                         <select onChange={this.handleChangeRegionLlegada}
                                                 className="input__linea col-4" name="RegionLlegada"
@@ -1668,7 +1668,7 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">*Dirección de Llegada</b>
+                                    <b className=" ">*Dirección</b>
                                     <div className="input__Almacen">
                                         <input
                                             name="DireccionDeLlegada"
