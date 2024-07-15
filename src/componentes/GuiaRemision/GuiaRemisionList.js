@@ -1,6 +1,7 @@
 import React from 'react';
 import '../styles/tabla.css';
 import JsBarcode from 'jsbarcode';
+import QRCode from "qrcode";
 import {Style, Section} from "../../pages/RegistroVentas/ClasesImpresion";
 import swal from "sweetalert";
 import PageLoading from '../PageLoading.js';
@@ -19,8 +20,8 @@ import {
     BotonDelete
 } from "../Plantillas/Botones";
 import Notify from '../Notify';
-import {loadLogoByRUC} from '../../helpers/funcionesGlobales';
-import {convertStrToJson, doDownload} from "../../Global";
+import {getLoadImage, loadLogoByRUC} from '../../helpers/funcionesGlobales';
+import {convertStrToJson, doDownload, GUIA_REMISION} from "../../Global";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -509,6 +510,38 @@ class Empresas extends React.Component {
         }
         //Aqui la parte del final
 
+        const facturadorFileUrl = await ((async () => {
+            const req = await fetch('/api/guiaRemision/facturador-file-url', {
+                method: 'POST',
+                body: JSON.stringify({
+                    tipoDoc: `${GUIA_REMISION}`.padStart(2, '0'),
+                    serie: guia.SerieGR,
+                    correlativo: +guia.NumeroComprobanteGR
+                }),
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+
+            if (!req.ok) {
+                return null;
+            }
+
+            const data = await req.json();
+
+            if (!('url' in data)) {
+                return null;
+            }
+
+            return data['url'];
+        })())
+
+        if (!!facturadorFileUrl) {
+            const qr = await QRCode.toDataURL(facturadorFileUrl);
+            const imgQR = await getLoadImage(qr);
+            const imgQRmmHeight = imgQR.height / 3.779528 + 13;
+            doc.addImage(imgQR, "PNG", 6, pageHeight - 32 - imgQRmmHeight, 35, 35);
+        }
 
         y = finalTable + 2
         doc.rect(x, pageHeight - 56, 60, 25)
@@ -614,6 +647,19 @@ class Empresas extends React.Component {
 
         // doc.autoP brint();
         // window.open(doc.output("bloburl"), "_blank");
+        
+        const blob = doc.output('blob');
+
+        const formData = new FormData();
+        formData.append('pdf', blob);
+        formData.append('tipoDoc', `${GUIA_REMISION}`.padStart(2, '0'));
+        formData.append('serie', guia.SerieGR);
+        formData.append('correlativo', +guia.NumeroComprobanteGR);
+
+        await fetch('/api/guiaRemision/subir-pdf', {
+            method: 'POST',
+            body: formData
+        })
 
         doc.save(nombreArchivo + ".pdf");
 

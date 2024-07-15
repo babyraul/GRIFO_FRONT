@@ -102,6 +102,11 @@ class GuiaRemision extends React.Component {
             datatipoDocumento: {
                 tipoDocumento: []
             },
+            OrdenCompra: {
+                IdTipoDocumentoSunat: '',
+                Serie: '',
+                Correlativo: ''
+            },
             IdTipoDocumentoSunat: '',
             ventasBF: [],
             loading: false,
@@ -160,6 +165,14 @@ class GuiaRemision extends React.Component {
         }
     }
 
+    handleOrdenCompraTipoDocChange = async (e) => {
+        this.setState({
+            OrdenCompra: {
+                IdTipoDocumentoSunat: e.value,
+            }
+        })
+    }
+
     handleTipoDocSunatChange = async (e) => {
 
         this.setState({
@@ -200,8 +213,23 @@ class GuiaRemision extends React.Component {
         })
     }
 
-    ListaTipoDocSunat = (TipoDocumentoSunat) => {
-        return TipoDocumentoSunat.map(Documento => {
+    handleChangeDocOrdenCompra = (e) => {
+        this.setState({
+            OrdenCompra: {
+                ...this.state.OrdenCompra,
+                [e.target.name]: e.target.value
+            }
+        })
+    }
+
+    ListaTipoDocSunat = (TipoDocumentoSunat, ables = []) => {
+        let availables = [...TipoDocumentoSunat];
+
+        if (ables.length > 0) {
+            availables = TipoDocumentoSunat.filter(doc => ables.includes(doc.IdTipoDocumentoSunat))
+        }
+
+        return availables.map(Documento => {
             //console.log(producto)
             return {
                 title: Documento.NombreDoc == "Otros" ? "Vales " + "(" + Documento.NombreDoc.toLowerCase() + ")" : Documento.NombreDoc,
@@ -968,6 +996,10 @@ class GuiaRemision extends React.Component {
                 if ('IdDetalleOC' in item && (obj.IdDetalleOC == item.IdDetalleOC)) {
                     return {...obj, Peso: e.target.value};
                 }
+                
+                if ('IdDetalleMovimientosAlmacen' in item && (obj.IdDetalleMovimientosAlmacen == item.IdDetalleMovimientosAlmacen)) {
+                    return {...obj, Peso: e.target.value};
+                }
             }
             return obj;
         });
@@ -1095,6 +1127,11 @@ class GuiaRemision extends React.Component {
                 NumeroDocDestinatario: this.state.NumeroDocDestinatario,
                 RazonSocialDestinatario: this.state.RazonSocialDestinatario,
                 IdEmpresaTransportista: this.state.IdEmpresaTransportista,
+                ordenCompraDoc: {
+                    serie: this.state.OrdenCompra.Serie,
+                    correlativo: this.state.OrdenCompra.Correlativo,
+                    tipoDoc: this.state.OrdenCompra.IdTipoDocumentoSunat,
+                }
             }),
             headers: {
                 Accept: "application/json",
@@ -1362,6 +1399,51 @@ class GuiaRemision extends React.Component {
                                     />
                                 </div>
                             </div>
+
+                            {
+                                this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">Tipo de documento asociado</b>
+                                        <div className="input__Almacen col-12 no-pad pt-3">
+                                            <SelectSearch
+                                                name="IdTipoDocumentoSunat"
+                                                value={this.state.OrdenCompra.IdTipoDocumentoSunat}
+                                                onChange={(e) => this.handleOrdenCompraTipoDocChange(e)}
+                                                options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento, [FACTURA, BOLETA])}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Tipo de Documento"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Serie</b>
+                                        <div className="input__Almacen">
+                                            <input
+                                                name="Serie"
+                                                className="input__linea"
+                                                type="text"
+                                                value={this.state.OrdenCompra.Serie}
+                                                onChange={this.handleChangeDocOrdenCompra}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Correlativo</b>
+                                        <div className="input__Almacen">
+                                            <input
+                                                name="Correlativo"
+                                                className="input__linea"
+                                                type="text"
+                                                value={this.state.OrdenCompra.Correlativo}
+                                                onChange={this.handleChangeDocOrdenCompra}
+                                            />
+                                        </div>
+                                    </div>
+                                </> : null
+                            }
+
                             {
                                 this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
                                     <div className="row form-group col-12">
