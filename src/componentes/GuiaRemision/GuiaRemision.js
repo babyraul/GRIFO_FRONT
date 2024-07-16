@@ -1130,7 +1130,20 @@ class GuiaRemision extends React.Component {
                 ordenCompraDoc: {
                     serie: this.state.OrdenCompra.Serie,
                     correlativo: this.state.OrdenCompra.Correlativo,
-                    tipoDoc: this.state.OrdenCompra.IdTipoDocumentoSunat,
+                    tipoDoc: (() => {
+                        if (this.state.OrdenCompra.IdTipoDocumentoSunat == "") {
+                            return ""
+                        }
+
+                        const tipos = this.state.datatipoDocumento.tipoDocumento;
+                        const tipoDoc = tipos.find(x => x.IdTipoDocumentoSunat == this.state.OrdenCompra.IdTipoDocumentoSunat)
+
+                        if (!tipoDoc) {
+                            return ""
+                        }
+                        
+                        return tipoDoc.CodigoDoc
+                    })(),
                 }
             }),
             headers: {
