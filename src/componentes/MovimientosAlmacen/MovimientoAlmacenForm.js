@@ -407,7 +407,7 @@ class MovimientoAlmacenForm extends React.Component {
                         </div>
 
                         <div
-                            className={this.props.activeItems ? 'tab-pane fade show active p-3' : 'tab-pane p-3'}
+                            className={this.props.activeItems ? 'tab-pane fade show active' : 'tab-pane'}
                             id="pills-items" role="tabpanel"
                             aria-labelledby="pills-items-tab">
                             <div className="form-row">
@@ -557,6 +557,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <MovimientoAlmacenDetalle
                                     data={this.props.dataDetalleMovimientoAlmacen}
                                     handleEliminarItem={this.props.handleEliminarItem}
+                                    handleAddQuantityItem={this.props.handleAddQuantityItem}
                                 />
                             </div>
 
