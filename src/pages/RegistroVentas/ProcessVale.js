@@ -109,6 +109,7 @@ export default class ProcessVale extends React.Component {
             alias: '',
             isPedido: false,
             processingProgressPercent: 0,
+            montoAnadido: 0,
         }
         this.idsVales = props.match.params.idsVales;
         this.montoTotalDetalle = this.montoTotalDetalle.bind(this);
@@ -127,6 +128,7 @@ export default class ProcessVale extends React.Component {
         this.aliasChange = this.aliasChange.bind(this);
         this.fetchConfigAlias = this.fetchConfigAlias.bind(this);
         this.handleClickNuevo = this.handleClickNuevo.bind(this);
+        this.handleMontoAnadidoChange = this.handleMontoAnadidoChange.bind(this);
     }
 
     componentDidMount() {
@@ -612,6 +614,32 @@ export default class ProcessVale extends React.Component {
         });
     }
 
+    handleMontoAnadidoChange(e) {
+        const montoAnadido =  +e.target.value;
+
+        this.setState({ montoAnadido: e.target.value });
+
+        if (isNaN(montoAnadido) || montoAnadido <= 0) {
+            this.state.detalles.forEach((detalle) => {
+                this.InputPrecioVentaChange({
+                    target: {
+                        value: decimalAdjust('floor', +detalle.PrecioReferencial, -2)
+                    }
+                }, detalle)    
+            });
+
+            return;
+        }
+
+        this.state.detalles.forEach((detalle) => {
+            this.InputPrecioVentaChange({
+                target: {
+                    value: decimalAdjust('floor', +detalle.PrecioCosto + montoAnadido, -2)
+                }
+            }, detalle)
+        })
+    }
+
     render() {
         const {idTipoDoc, detalles, isLoading, tiposPago, idTipoPago, cantCuotas, cantDias, error} = this.state;
 
@@ -623,21 +651,38 @@ export default class ProcessVale extends React.Component {
                     </div>
                 </div>
 
-                <BuscarClientePorDocVale
-                    style={{display: "flex"}}
-                    hideGoBack={true}
-                    hideAddCliente={false}
-                    DocChange={this.DocChange}
-                    Documento={this.state.Documento}
-                    Alias={this.state.alias}
-                    aliasClass={"x"}
-                    aliasStyle={{width: "70%"}}
-                    setActiveInputDoc={() => {
-                    }}
-                    AliasChange={this.aliasChange}
-                    handleClickNuevo={this.handleClickNuevo}
-                    placeholder={this.state.aliasPlaceholder}
-                />
+                <div className="row">
+                    <div className="col-10">
+                        <BuscarClientePorDocVale
+                            style={{display: "flex"}}
+                            hideGoBack={true}
+                            hideAddCliente={false}
+                            DocChange={this.DocChange}
+                            Documento={this.state.Documento}
+                            Alias={this.state.alias}
+                            aliasClass={"x"}
+                            aliasStyle={{width: "70%"}}
+                            setActiveInputDoc={() => {
+                            }}
+                            AliasChange={this.aliasChange}
+                            handleClickNuevo={this.handleClickNuevo}
+                            placeholder={this.state.aliasPlaceholder}
+                        />
+                    </div>
+                    <div className="col-2">
+                        <div className="form-group">
+                            <input
+                                className="px-3 py-2 w-100 rounded-left" style={{ border: "2px solid #01A59C", boxShadow: "4px 4px 5px 0px rgba(122,121,121,0.50)", background: "#DBEDEC"}}
+                                name="MontoAnadido"
+                                onChange={this.handleMontoAnadidoChange}
+                                type="text"
+                                autoComplete="off"
+                                value={this.state.montoAnadido}
+                                placeholder={"Monto a añadir"}
+                            />
+                        </div>
+                    </div>
+                </div>
 
                 {'label' in this.state.cliente && <div class="alert alert-light text-dark mt-3" role="alert">
                             CLIENTE: {this.state.cliente.label}
