@@ -126,7 +126,6 @@ class RegistrosVentas extends Component {
         }
         this.setState({showModalValidacion: false})
         this.setState({codigoValidacionInput: ""})
-
     }
 
     handleChangeCodigoAnular = (text) => {
