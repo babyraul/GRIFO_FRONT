@@ -3,7 +3,7 @@ import ValesUI from "./ValesUI";
 import jsPDF from "jspdf";
 import moment from "moment";
 import AsyncSelect from 'react-select/async';
-import {notificarError} from "../../componentes/Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 import swal from "sweetalert";
 import {ACTION, ENTITY} from "contatrib-utils";
 import {execInContext} from "../../helpers/utils";
@@ -31,6 +31,11 @@ class Vales extends Component {
             hasDeletePerm: false,
             canSelectSucursal: false,
             idSucursal: null,
+
+            valeInfo: null,
+            codigoValidacion: null,
+            codigoValidacionInput: "",
+            showModalValidacion: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
@@ -46,6 +51,10 @@ class Vales extends Component {
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
         this.reCalculateVales = this.reCalculateVales.bind(this)
         this.goToPreventa = this.goToPreventa.bind(this)
+        this.openModalValidacion = this.openModalValidacion.bind(this)
+        this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this)
+        this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this)
+        this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
     }
 
     onChangeCliente(test) {
@@ -57,6 +66,7 @@ class Vales extends Component {
     async componentDidMount() {
         await execInContext(this)
         await this.fetchValesPerm();
+        await this.fetchCodigoValidacion()
 
         const timeRange = window.sessionStorage.getItem(VALES_TIME_RANGE_SESSION_KEY)
 
@@ -74,6 +84,25 @@ class Vales extends Component {
         if (res.ok) {
             const data = await res.json()
             this.setState({hasEditPerm: data.hasEditPerm, hasDeletePerm: data.hasDeletePerm})
+        }
+    }
+
+    async fetchCodigoValidacion() {
+        this.setState({loading: true});
+
+        try {
+            const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+
+            if (!req.ok) {
+                throw new Error('No fue posible obtener el código de confirmación')
+            }
+
+            const res = await req.json();
+            this.setState({ codigoValidacion: res[0].Codigo})
+        } catch (e) {
+            console.error(e)
+        } finally {
+            this.setState({ loading: false });
         }
     }
 
@@ -289,6 +318,34 @@ class Vales extends Component {
         this.props.history.push(`/pre-invoice/add/${idPreventa}`)
     }
 
+    openModalValidacion(objAnular) {
+        this.setState({valeInfo: objAnular, showModalValidacion: true})
+    }
+
+    handleChangeCodigoAnular = (text) => {
+        const value = text.target.value
+        this.setState({ codigoValidacionInput: value });
+    }
+
+    async validarCodigoUsuario() {
+        const codigoInput = this.state.codigoValidacionInput;
+        const codigoUsuario = this.state.codigoValidacion;
+
+        if (codigoInput != codigoUsuario) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+        } else {
+            notificarMsg("Validacion completada exitosamente.");
+            this.anularValeHandler(this.state.valeInfo)
+        }
+
+        this.setState({showModalValidacion: false})
+        this.setState({codigoValidacionInput: ""})
+    }
+
+    handleCloseModalValidarAnular = (e) => {
+        this.setState({ valeInfo: null, showModalValidacion: false })
+    }
+
     render() {
         const styleCalendar = {
             border: "0.5px solid #acacac",
@@ -372,6 +429,9 @@ class Vales extends Component {
                     pdfViewer={this.handleSavePDF}
                     onCheckVale={this.onCheckVale}
                     reCalculateVales={this.reCalculateVales}
+                    handleChangeCodigoAnular={this.handleChangeCodigoAnular}
+                    openModalValidacion={this.openModalValidacion}
+                    validarCodigoUsuario={this.validarCodigoUsuario}
                 />}
 
             </section>

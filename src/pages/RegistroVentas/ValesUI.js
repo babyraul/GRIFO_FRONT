@@ -7,6 +7,7 @@ import "react-moment";
 import {decimalAdjust} from "../../Global";
 import SelectAll from "../../../src/pages/RegistroVentas/images/select-all.png"
 import Process from "../../../src/pages/RegistroVentas/images/money.png"
+import Modal from "../../componentes/clientes/ClienteModal";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -306,7 +307,7 @@ const ValesUI = props => {
                                                     f.original.Estado === "PENDIENTE" && props.hasDeletePerm ?
                                                         (<button
                                                             className="btn-anular"
-                                                            onClick={() => props.handleAnularVale(f.original)}
+                                                            onClick={() => props.openModalValidacion(f.original)}
                                                             title="Anular vale"
                                                             style={{fontSize: "1rem"}}
                                                         >Anular
@@ -358,8 +359,9 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
-                                    Header: "Fecha",
+                                    Header: "Fecha de emisión",
                                     id: "fecha",
+                                    width: 160,
                                     accessor: d => d.FechaEmision,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
@@ -555,6 +557,26 @@ const ValesUI = props => {
                     pageSizeOptions={[10, 20, 25, 50, 100]}
                 />
             </div>
+
+            <Modal isOpen={props.showModalValidacion} onClose={props.handleCloseModalValidarAnular} width='900px'
+                   title="Validar anulación de vale">
+                <label className="font-weight-bold" htmlFor="inputValidacion">
+                    Codigó
+                </label>
+                <input type="password"
+                       name="inputValidacion"
+                       value={(props.codigoValidacionInput)}
+                       className="form-control mb-2"
+                       onChange={props.handleChangeCodigoAnular}/>
+
+                <div className="d-flex justify-content-end">
+                <button
+                    className="btn btn-verde-mfp-letra-normal"
+                    title="Validar"
+                    onClick={() => props.validarCodigoUsuario()}
+                >Validar</button>
+                </div>
+            </Modal>
         </>
     );
 };
