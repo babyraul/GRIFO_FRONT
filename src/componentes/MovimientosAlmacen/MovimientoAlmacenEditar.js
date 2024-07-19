@@ -90,6 +90,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.buscarProveedorById = this.buscarProveedorById.bind(this);
         this.buscarProveedorByRuc = this.buscarProveedorByRuc.bind(this);
         this.asignaProveedor = this.asignaProveedor.bind(this);
+        this.handleAddQuantityItem = this.handleAddQuantityItem.bind(this);
     }
 
     componentDidMount() {
@@ -668,6 +669,45 @@ class MovimientoAlmacenEditar extends React.Component {
 
     }
 
+    async handleAddQuantityItem(detalle, cantidad) {
+        if (!detalle.IdDetalleMovimientosAlmacen || isNaN(+cantidad)) {
+            return;
+        }
+
+        const newQuantity = +detalle.Cantidad + +cantidad;
+
+        if (newQuantity <= 0) {
+            notificarError('La cantidad no puede ser igual o inferior a 0.');
+            return;
+        }
+
+        try {
+            const req = await fetch(`/api/movimientosalmacen/detallemovimiento/${detalle.IdDetalleMovimientosAlmacen}`, {
+                method: "PATCH",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    Cantidad: newQuantity,
+                    Total: decimalAdjust('floor', newQuantity * detalle.Precio, -2)
+                })
+            });
+
+            if (!req.ok) {
+                throw new Error("Ocurrió un error al actualizar el campo 'cantidad'");
+            }
+
+            this.setState({activeItems: true})
+            await this.listaDetalleMovimientoAlmacen();
+        } catch (e) {
+            this.setState({
+                loading: false,
+                error: e
+            });
+        }
+    }
+
     handleAgregarItem = async () => {
         const prod = this.state.prod;
 
@@ -851,6 +891,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleChangeForm={this.handleChangeForm}
                     handleChange_SelectSearch={this.handleChange_SelectSearch}
                     handleEliminarItem={this.handleEliminarItem}
+                    handleAddQuantityItem={this.handleAddQuantityItem}
                     handleChangeProveedor={this.handleChangeProveedor}
                     activeItems={this.state.activeItems}
                     showPrecioSolIgv={this.state.showPrecioSolIgv}
