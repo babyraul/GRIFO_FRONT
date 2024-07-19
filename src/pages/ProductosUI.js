@@ -451,6 +451,16 @@ class ProductosUI extends React.Component {
                                                 };
                                             }
                                         },
+
+                                        {
+                                            Header: "Descripción",
+                                            id: "descripcion",
+                                            width: 250,
+                                            accessor: d => d.descripcion,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["descripcion"]}),
+                                            filterAll: true
+                                        },
                                         {
                                             Header: "P. Menor con IGV", //Con IGV
                                             id: "PrecioConIgv",
