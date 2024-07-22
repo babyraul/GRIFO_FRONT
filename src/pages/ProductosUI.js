@@ -33,6 +33,10 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 250}
                 },
                 {
+                    title: "Descripción",
+                    width: {wpx: 250}
+                },
+                {
                     title: "Stock Sunat",
                     width: {wpx: 80}
                 },
@@ -107,6 +111,12 @@ function getDataExportExcel(dataSet) {
                     },
                     {
                         value: row.nombre,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.descripcion || "",
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }

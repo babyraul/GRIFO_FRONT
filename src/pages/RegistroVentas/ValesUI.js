@@ -307,7 +307,7 @@ const ValesUI = props => {
                                                     f.original.Estado === "PENDIENTE" && props.hasDeletePerm ?
                                                         (<button
                                                             className="btn-anular"
-                                                            onClick={() => props.openModalValidacion(f.original)}
+                                                            onClick={() => props.permisosAnular ? props.openModalValidacion(f.original): props.handleAnularVale(f.original)}
                                                             title="Anular vale"
                                                             style={{fontSize: "1rem"}}
                                                         >Anular
