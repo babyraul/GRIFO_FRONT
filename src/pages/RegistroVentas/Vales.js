@@ -32,6 +32,7 @@ class Vales extends Component {
             canSelectSucursal: false,
             idSucursal: null,
 
+            permisosAnular: false,
             valeInfo: null,
             codigoValidacion: null,
             codigoValidacionInput: "",
@@ -51,6 +52,7 @@ class Vales extends Component {
         this.onSelectAllVales = this.onSelectAllVales.bind(this)
         this.reCalculateVales = this.reCalculateVales.bind(this)
         this.goToPreventa = this.goToPreventa.bind(this)
+        this.permisosAnularComprobante = this.permisosAnularComprobante.bind(this);
         this.openModalValidacion = this.openModalValidacion.bind(this)
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this)
         this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this)
@@ -67,6 +69,7 @@ class Vales extends Component {
         await execInContext(this)
         await this.fetchValesPerm();
         await this.fetchCodigoValidacion()
+        await this.permisosAnularComprobante()
 
         const timeRange = window.sessionStorage.getItem(VALES_TIME_RANGE_SESSION_KEY)
 
@@ -125,6 +128,16 @@ class Vales extends Component {
             this.props.history.push(`/check-access/?data=${data}`)
         } else {
             this.askForDelete(vale);
+        }
+    }
+
+    async permisosAnularComprobante() {
+        try {
+            const responseVal = await fetch('/api/usuarios/anularComprobante/validar');
+            const data = await responseVal.json();
+            this.setState({permisosAnular: true})
+        } catch (e) {
+            this.setState({permisosAnular: false})
         }
     }
 
@@ -432,6 +445,7 @@ class Vales extends Component {
                     handleChangeCodigoAnular={this.handleChangeCodigoAnular}
                     openModalValidacion={this.openModalValidacion}
                     validarCodigoUsuario={this.validarCodigoUsuario}
+                    handleCloseModalValidarAnular={this.handleCloseModalValidarAnular}
                 />}
 
             </section>
