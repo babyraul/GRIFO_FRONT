@@ -1010,6 +1010,35 @@ export const handleSavePDF = async (data) => {
 
     data.movCajas.forEach(m => movVentaTextSection.write(`${m.Tipo} - ${moment(m.FechaHora).format("DD/MM/YYYY HH:mm")} - ${m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"}`))
 
+    if (confEmpresa.ignoreInitialAmount) {
+        const movimientoAperturaTextStyle = new Style(10, "bold", 1.3);
+        const movimientoAperturaTextSection = new Section(
+            doc,
+            4,
+            movVentaTextSection.endY + 4,
+            movimientoAperturaTextStyle,
+            movVentaTextSection.width,
+            null,
+            1
+        );
+
+        const movimientoAperturaStyle = new Style(10, "normal", 1.3, 'right');
+        const movimientoAperturaSection = new Section(
+            doc,
+            4,
+            movVentaTextSection.endY + 4,
+            movimientoAperturaStyle,
+            movVentaTextSection.width,
+            null,
+            1
+        );
+
+        movimientoAperturaTextSection.write('MONTO DE APERTURA:')
+        movimientoAperturaTextSection.drawBorder(false, true);
+        movimientoAperturaSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +data.MontoInicial, -2)).toFixed(2)}`)
+
+    }
+
     doc.autoPrint();
     const bloburl = doc.output("bloburl");
     printBlob(bloburl)
