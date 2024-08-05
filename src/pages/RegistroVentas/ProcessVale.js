@@ -16,6 +16,7 @@ import BuscarClientePorDocVale from "../../componentes/Preventas/BuscarClientePo
 import Modal from "../../componentes/Modal";
 import DescuentoVales from "../../componentes/Vales/DescuentoVales";
 import swal from "sweetalert";
+import DividirVale from "./DividirVale";
 
 
 const TIPOS_PAGO_DISPONIBLES = [
@@ -880,7 +881,22 @@ export default class ProcessVale extends React.Component {
                 </div>
                 
                 <div className="row mt-3">
-                    <div className="col-sm d-flex justify-content-end">
+                    <div className="col-sm d-flex justify-content-between">
+                        {detalles.length == 1 && <DividirVale idsVales={this.idsVales}
+                            idTipoPago={this.state.idTipoPago}
+                            idTipoDoc={this.state.idTipoDoc}
+                            IdCliente={this.state.cliente.value}
+                            ventas={this.state.ventas}
+                            alias={this.state.alias}
+                            detalle={detalles[0]}
+                            onCompleted={() => {
+                                notificarMsg('La operación se ha completado satisfactoriamente.');
+                                
+                                setTimeout(() => {
+                                    window.location.href = "/vales"
+                                }, 500);
+                            }}
+                        />}
                         {!error && detalles.length > 0 && <button type="button" onClick={this.process} disabled={isLoading}
                                     className="btn btn-verde-mfp-letra-normal">
                             Convertir
