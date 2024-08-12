@@ -49,6 +49,7 @@ export default class CrearCotizacion extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
+            Creado: false,
             item: {},
             loading: true,
             error: null,
@@ -137,18 +138,17 @@ export default class CrearCotizacion extends React.Component {
     }
 
     async componentDidMount() {
-        let id = this.props.match.params.id
         this.getRUSS();
         this.getProductos();
-        await Promise.all([
-            await this.TraerClientePorDoc(this.state.Documento),
-        ]).then(() => {
-            this.newCotizacion()
-            if (id) {
-                this.duplicateCotizacion(id);
-            }
-        })
+        await this.TraerClientePorDoc(this.state.Documento);
 
+        let id = this.props.match.params.id;
+
+        if (!!id && !isNaN(+id)) {
+            this.newCotizacion().then(() => this.duplicateCotizacion(id))
+        }
+        
+        this.setState({ Creado: true })
     }
 
     handleOpenModal() {
@@ -565,6 +565,11 @@ export default class CrearCotizacion extends React.Component {
     }
 
     async addDetCotizacion(item) {
+        if (!this.state.Creado) {
+            await this.newCotizacion()
+            this.setState({ Creado: true })
+        }
+
         //console.log(item)
         try {
             console.log({itemParaAgregarDetalle: item})
@@ -605,7 +610,7 @@ export default class CrearCotizacion extends React.Component {
         }
     }
 
-    async addDetCotizacionDuplicate(item) {
+    async   addDetCotizacionDuplicate(item) {
         //console.log({item})
         try {
             let res = await fetch("/api/cotizaciones/detalles", {
