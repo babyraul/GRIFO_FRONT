@@ -145,10 +145,8 @@ export default class CrearCotizacion extends React.Component {
         let id = this.props.match.params.id;
 
         if (!!id && !isNaN(+id)) {
-            this.newCotizacion().then(() => this.duplicateCotizacion(id))
+            this.newCotizacion().then(() => this.duplicateCotizacion(id)).then(() => this.setState({ Creado: true }))
         }
-        
-        this.setState({ Creado: true })
     }
 
     handleOpenModal() {

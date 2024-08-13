@@ -1005,7 +1005,29 @@ export async function crearDocPDF(DetallesVenta, Venta, extImg = 'png', cuentasB
 }
 
 const printA4 = async (DetallesVenta, Venta, extImg = 'png', cuentasBancarias = [], doPrint = true) => {
-    const doc = await crearDocPdfV2(DetallesVenta, Venta, extImg, cuentasBancarias)
+    const confEmpresa = await (async () => {
+        try {
+            const req = await fetch(`/api/config/emp`);
+            const conf = await req.json();
+
+            if (!('printNewInvoice' in conf)) {
+                conf['printNewInvoice'] = false;
+            };
+
+            return conf;
+        } catch (e) {
+            console.error(e)
+        }
+    })()
+
+    let doc;
+
+    if (confEmpresa.printNewInvoice) {
+        doc = await crearDocPdfV2(DetallesVenta, Venta, extImg, cuentasBancarias)
+    } else {
+        doc = await crearDocPDF(DetallesVenta, Venta, extImg, cuentasBancarias)
+    }
+    
     if (doPrint) {
         doc.autoPrint();
         const bloburl = doc.output("bloburl");
