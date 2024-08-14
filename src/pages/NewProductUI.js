@@ -244,6 +244,16 @@ const NewProductUI = (props) => {
                                             rows="3"
                                         />
                                     </div>
+                                    <div className="caja-fondo-blanco-m-2 form-group">
+                                        <label className="">Ubicación</label>
+                                        <textarea
+                                            name="Ubicacion"
+                                            value={props.producto.Ubicacion}
+                                            onChange={props.escribirUbicacion}
+                                            className="input__linea"
+                                            rows="3"
+                                        />
+                                    </div>
                                 </div>
                                 <div className="">
                                     <div className="caja-fondo-blanco-m-2 form-group">

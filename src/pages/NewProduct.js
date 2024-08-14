@@ -43,7 +43,8 @@ class NewProduct extends Component {
                 StockMinimo: null,
                 IdUnidad: null,
                 Nombre: null,
-                TasaISC: null
+                TasaISC: null,
+                Ubicación: null,
             },
             clasificacionSunat: {
                 Segmento: null,
@@ -73,6 +74,7 @@ class NewProduct extends Component {
         this.handleNombreChange = this.handleNombreChange.bind(this);
         this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
         this.handleCodigoBarrasChange = this.handleCodigoBarrasChange.bind(this);
+        this.handleUbicacionChange = this.handleUbicacionChange.bind(this);
         this.handleStockMinimo = this.handleStockMinimo.bind(this);
         this.buscarPorCommodity = this.buscarPorCommodity.bind(this);
         this.buscarPorOsce = this.buscarPorOsce.bind(this);
@@ -375,6 +377,12 @@ class NewProduct extends Component {
         this.setState({producto: producto});
     }
 
+    handleUbicacionChange(e) {
+        let producto = {...this.state.producto};
+        producto.Ubicacion = e.target.value;
+        this.setState({producto: producto});
+    }
+
     handleCodigoBarrasChange(e) {
         let producto = {...this.state.producto};
         producto.CodigoBarra = e.target.value;
@@ -577,6 +585,7 @@ class NewProduct extends Component {
                 IdUnidad: this.state.producto.IdUnidad,
                 Nombre: this.state.producto.Nombre,
                 Descripcion: this.state.producto.Descripcion,
+                Ubicacion: this.state.producto.Ubicacion,
                 IdAfectacionIgv: this.state.producto.IdAfectacionIgv,
                 IdTipoExistencia: this.state.producto.IdTipoExistencia,
                 StockMinimo: this.state.producto.StockMinimo,
@@ -679,6 +688,7 @@ class NewProduct extends Component {
                         escribirnombre={this.handleNombreChange}
                         Descripcion={this.state.descripcionproducto}
                         escribirdescripcion={this.handleDescripcionChange}
+                        escribirUbicacion={this.handleUbicacionChange}
                         envionewproducto={this.handleSubmit}
                         CodigoBarra={this.state.codigobarra}
                         escribircodigobarras={this.handleCodigoBarrasChange}
