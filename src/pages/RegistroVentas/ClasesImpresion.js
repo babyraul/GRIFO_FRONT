@@ -186,3 +186,33 @@ export class Section {
         if (borderBottom) this.doc.line(this.startX, this.endY, this.endX, this.endY);
     }
 }
+
+
+export class DynamicSection {
+    constructor(doc, x, y, style, limit = 200) {
+        this.doc = doc;
+        this.x = x;
+        this.y = y;
+        this.style = style;
+        this.limit = limit;
+    }
+
+    write(text, style = this.style) {
+        const splitText = this.doc.splitTextToSize(text, this.limit);
+        this.doc.setFontSize(style.fontSize);
+        this.doc.setFont(this.style.fontFamily, style.fontWeight);
+        splitText.forEach(line => {
+            this.doc.text(line, this.x, this.y);
+            this.y += style.lineHeight * style.fontSize / 2;
+        });
+    }
+
+    drawLine(offsetX1 = 0, offsetX2 = 0) {
+        this.doc.line(this.x + offsetX1, this.y, this.x + this.limit - offsetX2, this.y);
+        this.y += this.style.lineHeight * this.style.fontSize / 2;
+    }
+
+    getCurrentY() {
+        return this.y;
+    }
+}
