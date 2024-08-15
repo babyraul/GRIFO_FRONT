@@ -2,7 +2,37 @@ import React from "react";
 import {decimalAdjust, TIPO_STOCK} from "../../Global";
 
 class ListaProductosPreventa extends React.Component {
-    handleClick = (producto) => {
+    constructor(props) {
+        super(props)
+        this.state = {
+            canShowDetail: false
+        }
+    }
+
+    async componentDidMount() {
+        const confEmpresa = await (async () => {
+            try {
+                const req = await fetch(`/api/config/emp`);
+                const conf = await req.json();
+    
+                if (!('showProductDetail' in conf)) {
+                    conf['showProductDetail'] = false;
+                };
+    
+                return conf;
+            } catch (e) {
+                console.error(e)
+            }
+        })()
+
+        this.setState({ canShowDetail: confEmpresa.showProductDetail })
+    }
+
+    handleClick = (e, producto) => {
+        if (e.target.tagName.toLowerCase() != 'td') {
+            return;
+        }
+
         const rowId = `prod-${producto.IdProducto}-${producto.IdPresentacion}`;
         const row = document.getElementById(rowId);
         if (row) {
@@ -32,7 +62,7 @@ class ListaProductosPreventa extends React.Component {
                             </thead>
                             <tbody>
                             {
-                                this.props.productos.map(p => {
+                                this.props.productos.map((p, index) => {
                                     let stock = 0
                                     if (stockKey) {
                                         stock = p[stockKey]
@@ -53,7 +83,8 @@ class ListaProductosPreventa extends React.Component {
                                     let color = showDefaultColor ? "" : (p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d")
 
                                     return (
-                                        <tr onClick={() => this.handleClick(p)}
+                                        <>
+                                        <tr onClick={(e) => this.handleClick(e, p)}
                                             className="prodPreventaTr"
                                             style={{cursor: "pointer"}}
                                             key={`prod-${p.IdProducto}-${p.IdPresentacion}`}
@@ -62,9 +93,10 @@ class ListaProductosPreventa extends React.Component {
                                         >
                                             <td style={{}}
                                                 bgcolor={color}>
+                                                {this.state.canShowDetail && <button onClick={(e) => 'onToggleDetail' in this.props && this.props.onToggleDetail(e, index)} className="btn btn-sm btn-info p-1 mr-2"><i className={p._showDetail ? "fas fa-chevron-up" : "fas fa-chevron-down"}></i></button>}
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
-                                            <td bgcolor={"#01a59c"}
+                                            <td rowSpan={p._showDetail ? 2 : 1} bgcolor={"#01a59c"}
                                                 style={{padding: '5px 0'}}>
                                                 <label
                                                     style={{color: "white"}}>{p.moneda}</label>
@@ -76,7 +108,7 @@ class ListaProductosPreventa extends React.Component {
                                                 </div>
                                             </td>
                                             {showStock ? (
-                                                <td style={{
+                                                <td rowSpan={p._showDetail ? 2 : 1} style={{
                                                     backgroundColor: "rgb(53,96,90,0.18)",
                                                     borderTop: "1px solid white"
                                                 }}>
@@ -88,6 +120,12 @@ class ListaProductosPreventa extends React.Component {
                                                 </td>
                                             ) : null}
                                         </tr>
+                                        { p._showDetail && <tr>
+                                            <td>
+                                                <span><strong>Ubicación:</strong> {p.Ubicacion}</span>
+                                            </td>
+                                        </tr> }
+                                        </>
                                     )
                                 })
                             }
