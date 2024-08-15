@@ -90,8 +90,8 @@ export function getConfExcelForDocReport(data) {
                 const bonificadas = row.type === 'ventas' && row.estadoCe === ESTADO_CE.ANULADO ? 0 : +row.gratuitas;
 
                 if (gravadas === 0 && inafectas === 0 && exoneradas == 0) {
-                    igv = bonificadas * tasaIGV;
-                    gravadas = (bonificadas - igv);
+                    gravadas = bonificadas / (1 + tasaIGV);
+                    igv = gravadas * tasaIGV;
                 } else if (bonificadas > 0 && row.GravaXBonificada > 0) {
                     igv += +row.GravaXBonificada * tasaIGV;
                 }
