@@ -331,7 +331,7 @@ class ClientesNuevo extends React.Component {
                     this.setState({
                         form: {
                             ...this.state.form,
-                            IdTipoPersona: cliente.doc_number.startsWith("20") ? "2" : "1",
+                            IdTipoPersona: "1",
                             IdTipoDocumento: "6",
                             NroTipoDocumento: cliente.doc_number,
                             RazonSocial: cliente.name,
