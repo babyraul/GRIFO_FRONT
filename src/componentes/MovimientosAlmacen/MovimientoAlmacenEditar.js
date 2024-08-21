@@ -75,7 +75,9 @@ class MovimientoAlmacenEditar extends React.Component {
                 precioUnidadDolar: 0,
                 precioIgvDolar: 0,
                 tipoDoc: {},
-                rucProveedor: ""
+                rucProveedor: "",
+
+                DocInterno: '',
             },
             tipoDoc: '',
             prod: {},
@@ -286,7 +288,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     Total: obj[1][0].Total,
                     nroSerie: serie,
                     tipoCambio: obj[1][0].tipoCambio,
-                    rucProveedor: proveedor.Ruc
+                    rucProveedor: proveedor?.Ruc || "",
+                    DocInterno: obj[1][0].DocInterno,
                 }
             }, async () => {
                 this.setTipoDoc(obj[1][0].IdTipoDocumentoSunat)
@@ -295,6 +298,7 @@ class MovimientoAlmacenEditar extends React.Component {
 
 
         } catch (error) {
+            console.error(error)
             this.setState({
                 loading: false,
                 error: error,
@@ -312,7 +316,12 @@ class MovimientoAlmacenEditar extends React.Component {
         return ["", nroDoc];
     }
 
-    handleSubmit = async (e) => {
+    handleSubmit = async (e, callback = null) => {
+        if (!!callback) {
+            await this.crearMovimientoAlmacen(callback);
+            return;
+        }
+
         if (this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.NroDocumentoSunat !== '' &&
@@ -335,7 +344,7 @@ class MovimientoAlmacenEditar extends React.Component {
         return (nroDocRegex.test(String(nroSerie)) && nroSerieRegex.test(String(nroDoc)));
     }
 
-    crearMovimientoAlmacen = async () => {
+    crearMovimientoAlmacen = async (callback = null) => {
         let infoSerie = this.state.form.tipoDoc.datosSerie ? this.state.form.tipoDoc.datosSerie.split(",") : null;
 
         window.sessionStorage.removeItem('idMovAlmacen')
@@ -356,6 +365,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
                     NroDocumentoSunat: `${this.state.form.nroSerie}-${this.state.form.NroDocumentoSunat}`,
+                    DocInterno: this.state.form.DocInterno,
                     IdOrdenCompra: this.state.form.IdOrdenCompra,
                     NroOrdenCompra: this.state.form.NroOrdenCompra,
                     Estado: this.state.form.Estado,
@@ -380,7 +390,13 @@ class MovimientoAlmacenEditar extends React.Component {
                         },
                         idMovAlmacen: rpta[0][0][0].estado
                     })
+
+                    if (!!callback) {
+                        await callback();
+                    }
+
                     await this.listaDetalleMovimientoAlmacen(rpta[0][0][0].estado)
+
                     await this.props.cambiarAccion('Editar');
 
 

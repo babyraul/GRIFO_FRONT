@@ -413,7 +413,8 @@ export const ID_TIPO_MOV_ALMACEN = {
 };
 
 export const ID_TIPO_TRANSACCION = {
-    ID_BONIFICACION: 7
+    ID_BONIFICACION: 7,
+    ID_TRANSFERENCIA_ENTRE_ALMACENES: 21
 }
 
 export default function dr(n, type = 'floor', places = 13, fix = 12) {

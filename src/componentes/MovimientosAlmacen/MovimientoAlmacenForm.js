@@ -8,7 +8,7 @@ import ModalProveedor from '../clientes/ClienteModal';
 import {BotonAddItem, BotonAddProveedorDos, BotonSearchProveedorDos} from '../Plantillas/Botones'
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
-import {decimalAdjust, ID_TIPO_MOV_ALMACEN} from "../../Global";
+import {decimalAdjust, ID_TIPO_MOV_ALMACEN, ID_TIPO_TRANSACCION} from "../../Global";
 import Select from 'react-select'
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import moment from "moment";
@@ -32,6 +32,7 @@ class MovimientoAlmacenForm extends React.Component {
         this.validacionComprobante = this.validacionComprobante.bind(this);
         this.showModalValidarComprobante = this.showModalValidarComprobante.bind(this);
         this.asignaProveedorOrdenCompra = this.asignaProveedorOrdenCompra.bind(this);
+        this.handleBuscarDocSucursal = this.handleBuscarDocSucursal.bind(this);
         this.proveedores = this.props.dataListaProveedores.map(item => ({
             ...item,
             value: item.IdProveedor + "-" + item.Ruc,
@@ -60,7 +61,7 @@ class MovimientoAlmacenForm extends React.Component {
     searchProducts(search) {
         const tipoDoc = this.props.form.tipoDoc;
         return new Promise((resolve, reject) => {
-            fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}&search=${search}`)
+            fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc?.Codigo || ""}&search=${search}`)
                 .then(r => r.json())
                 .then(prods => resolve(prods))
                 .catch(reject)
@@ -152,6 +153,78 @@ class MovimientoAlmacenForm extends React.Component {
         // console.log({rpta})
     }
 
+    async handleBuscarDocSucursal() {
+        const req = await fetch(`/api/movimientosalmacen/doc-sucursal?nroDocumento=${this.props.form.DocInterno}`)
+
+        if (!req.ok) {
+            notificarError("No se ha encontrado ningún documento similar.")
+            return;
+        }
+
+        const payload = {
+            nroSerie: '',
+            NroDocumentoSunat: '',
+            IdOrdenCompra: null,
+            NroOrdenCompra: null,
+            IdProveedor: null,
+        }
+
+        Object.entries(payload).forEach(([key, value]) => {
+            this.props.handleChangeForm({
+                target: {
+                    name: key,
+                    value: value
+                }
+            })
+        })
+
+        const res = await req.json()
+
+        const reqDetalles = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${res.IdMovimientoAlmacen}`)
+
+        const [, detalles] = await reqDetalles.json();
+
+        const afterSubmit = async function (detalles) {
+            const requests = detalles.map(d => {
+                const payload = {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        IdDetalleMovimientosAlmacen: "1",
+                        Cantidad: d.Cantidad,
+                        FechaCaducidad: null,
+                        IdMovimientoAlmacen: window.sessionStorage.getItem("idMovAlmacen"),
+                        IdProducto: d.IdProducto,
+                        IdLote: null,
+                        IdPresentacion: d.IdPresentacion,
+                        IdUnidad: d.IdUnidad,
+                        IdStock: null,
+                        Precio: d.Precio,
+                        precioUnidadDolar: 0,
+                        precioUnidadDolarSinIgv: 0,
+                        Total: d.Total,
+                        idTipoTransaccion: ID_TIPO_TRANSACCION.ID_TRANSFERENCIA_ENTRE_ALMACENES,
+                        Flete: d.Flete
+                    })
+                }
+
+                return fetch(`/api/movimientosalmacen/detallemovimiento/add/`, payload)
+            });
+
+            requests.reduce((acc, curr) => {
+                return acc.then(curr).then(result => {
+                console.log(result);
+                return result;
+                });
+            }, Promise.resolve());
+        }
+
+        this.props.handleSubmit({}, afterSubmit.bind(this, detalles))
+    }
+
     render() {
         let totalExoneradas = Number(this.props.form.totalExoneradas);
         let totalInafectas = Number(this.props.form.totalInafectas);
@@ -207,14 +280,35 @@ class MovimientoAlmacenForm extends React.Component {
                             aria-labelledby="pills-proveedor-tab">
 
                             <div className="form-row">
-                                <div className="form-group col-12 col-sm-8">
-                                    <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
-                                    <Select defaultValue={this.currentProveedor} options={this.proveedores} onChange={e => this.props.handleChangeProveedor({
-                                        target: {
-                                            value: e.value
-                                        }
-                                    })}/>
-                                </div>
+                                {this.props.form.DocInterno == '' && 
+                                <>
+
+                                    <div className="form-group col-12 col-sm-8">
+                                        <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
+                                        <Select defaultValue={this.currentProveedor} options={this.proveedores} onChange={e => this.props.handleChangeProveedor({
+                                            target: {
+                                                value: e.value
+                                            }
+                                        })}/>
+                                    </div>
+                                    <div className="form-group col-12 col-sm-4 d-flex justify-content-end">
+                                        <BotonAddProveedorDos
+                                            type="button"
+                                            name="BtnAddProveedor"
+                                            className="mr-2 botones-proveedor"
+                                            onClick={this.props.handleClickNuevoProveedor}
+                                            title="agregar proveedor"
+                                        />
+                                        <BotonSearchProveedorDos
+                                            type="button"
+                                            name="BtnAddProveedor"
+                                            className="botones-proveedor"
+                                            onClick={this.props.handleClickBuscarProveedor}
+                                            title="buscar proveedor"
+                                        />
+                                    </div>
+                                </>
+                                }
                                 {/* <div className="form-group col-12 col-sm-8">
                                     <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                                     <select className="selectpicker form-control"
@@ -241,23 +335,6 @@ class MovimientoAlmacenForm extends React.Component {
                                         })}
                                     </select>
                                 </div> */}
-
-                                <div className="form-group col-12 col-sm-4 d-flex justify-content-end">
-                                    <BotonAddProveedorDos
-                                        type="button"
-                                        name="BtnAddProveedor"
-                                        className="mr-2 botones-proveedor"
-                                        onClick={this.props.handleClickNuevoProveedor}
-                                        title="agregar proveedor"
-                                    />
-                                    <BotonSearchProveedorDos
-                                        type="button"
-                                        name="BtnAddProveedor"
-                                        className="botones-proveedor"
-                                        onClick={this.props.handleClickBuscarProveedor}
-                                        title="buscar proveedor"
-                                    />
-                                </div>
 
                             </div>
 
@@ -306,30 +383,32 @@ class MovimientoAlmacenForm extends React.Component {
 
                                 </div>
 
-                                <div className="form-group col-12">
-                                    <label htmlFor="NroSerie"><strong>Serie</strong></label>
-                                    <input name="nroSerie"
-                                           id="NroSerie"
-                                           className="form-control"
-                                           onChange={this.props.handleChangeForm}
-                                           type="text"
-                                           min="1"
-                                           disabled={tipoDoc ? tipoDoc.canEditSerie : true}
-                                           value={dataSerie.serie}
-                                    />
-                                </div>
+                                {this.props.form.DocInterno == '' && <>
+                                    <div className="form-group col-12">
+                                        <label htmlFor="NroSerie"><strong>Serie</strong></label>
+                                        <input name="nroSerie"
+                                            id="NroSerie"
+                                            className="form-control"
+                                            onChange={this.props.handleChangeForm}
+                                            type="text"
+                                            min="1"
+                                            disabled={tipoDoc ? tipoDoc.canEditSerie : true}
+                                            value={dataSerie.serie}
+                                        />
+                                    </div>
 
-                                <div className="form-group col-12">
-                                    <label htmlFor="NroDocumentoSunat"><strong>Nro Documento</strong></label>
-                                    <input name="NroDocumentoSunat"
-                                           id="NroDocumentoSunat"
-                                           className="form-control"
-                                           onChange={this.props.handleChangeForm}
-                                           type="text"
-                                           disabled={tipoDoc ? tipoDoc.canEditSerie : true}
-                                           value={dataSerie.num}
-                                    />
-                                </div>
+                                    <div className="form-group col-12">
+                                        <label htmlFor="NroDocumentoSunat"><strong>Nro Documento</strong></label>
+                                        <input name="NroDocumentoSunat"
+                                            id="NroDocumentoSunat"
+                                            className="form-control"
+                                            onChange={this.props.handleChangeForm}
+                                            type="text"
+                                            disabled={tipoDoc ? tipoDoc.canEditSerie : true}
+                                            value={dataSerie.num}
+                                        />
+                                    </div>
+                                </>}
                             </div>
 
                             <div className="form-row">
@@ -363,7 +442,54 @@ class MovimientoAlmacenForm extends React.Component {
                                 }
 
                                 {
+                                    !this.props.form.EsCompraLocal && this.props.form.DocInterno != '' && 
+                                        <div className="input-group col-12">
+                                            <label><strong>Información de otra sucursal</strong></label>
+                                            <div className="input-group">
+                                                <input name="DocInterno"
+                                                       className="form-control"
+                                                       onChange={this.props.handleChangeForm}
+                                                       type="text"
+                                                       value={this.props.form.DocInterno || ""}
+                                                />
+                                                <div className="form-group-append mb-3">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-secondary "
+                                                        onClick={this.handleBuscarDocSucursal}
+                                                        title='Buscar documento'
+                                                    >
+                                                        <i className="fas fa-search"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                }
+
+                                {
                                     this.props.form.EsCompraLocal ?
+                                    <>
+                                        <div className="input-group col-12">
+                                            <label><strong>Información de otra sucursal</strong></label>
+                                            <div className="input-group">
+                                                <input name="DocInterno"
+                                                       className="form-control"
+                                                       onChange={this.props.handleChangeForm}
+                                                       type="text"
+                                                       value={this.props.form.DocInterno || ""}
+                                                />
+                                                <div className="form-group-append mb-3">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-secondary "
+                                                        onClick={this.handleBuscarDocSucursal}
+                                                        title='Buscar documento'
+                                                    >
+                                                        <i className="fas fa-search"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <div className="input-group col-12">
                                             <label><strong>Nro Orden Compra</strong></label>
                                             <div className="input-group">
@@ -386,7 +512,7 @@ class MovimientoAlmacenForm extends React.Component {
                                                 </div>
                                             </div>
                                         </div>
-                                        : null
+                                    </> : null
                                 }
 
                             </div>
