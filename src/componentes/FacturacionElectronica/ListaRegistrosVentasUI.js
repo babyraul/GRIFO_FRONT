@@ -450,135 +450,106 @@ const RegistrosVentasUI = props => {
                                                             data-toggle="dropdown" aria-expanded="false">
 
                                                     </button>
-                                                    <div className="dropdown-menu">
-                                                        <a className="dropdown-item" href="#">
-                                                            {props.isLoading ? null : (
+                                                    <div className="dropdown-menu py-1">
+                                                        {props.isLoading ? null : (
+                                                            <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-primary fas fa-file-import"
+                                                                    className="btn btn-primary btn-sm btn-block font-weight-bold"
                                                                     title="Enviar a Operador"
                                                                     disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
                                                                     onClick={props.handleEnviarVenta(
                                                                         f.original.IdRegistroVenta
                                                                     )}
                                                                 >
+                                                                    Enviar a operador
                                                                 </button>
-                                                            )}
-                                                        </a>
-                                                        {/* <a className="dropdown-item" href="#">
-                                                            <button
-                                                                className="btn btn-outline-success fas fa-download"
-                                                                target="blank"
-                                                                href={xml}
-                                                                title={`Descargar XML`}
-                                                                onClick={e => {
-                                                                    e.preventDefault();
-                                                                    doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
-                                                                }}
-                                                            >
-                                                            </button>
-                                                        </a> */}
+                                                            </div>
+                                                        )}
                                                         {xml ? (
-                                                            <div className="mb-1">
-                                                                <a
-                                                                    className="btn btn-outline-success fas fa-download ml-4 ancho-boton"
+                                                            <div className="dropdown-item px-2">
+                                                                <button
+                                                                    className="btn btn-success btn-sm btn-block font-weight-bold"
                                                                     target="blank"
-                                                                    href={xml}
                                                                     title={`Descargar XML`}
                                                                     onClick={e => {
                                                                         e.preventDefault();
                                                                         doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
                                                                     }}
-                                                                />
+                                                                >
+                                                                    Descargar XML
+                                                                </button>
                                                             </div>
                                                         ) : null}
-                                                        {/* <a className="dropdown-item" href="#">
-                                                            <button
-                                                                className="btn btn-outline-success fas fa-file-archive ancho-boton"
-                                                                target="blank"
-                                                                href={cdrZip}
-                                                                title="Descargar CDR"
-                                                            >
-                                                            </button>
-                                                        </a> */}
                                                         {cdrZip ? (
-                                                            <a
-                                                                className="btn btn-outline-success fas fa-file-archive ml-4 ancho-boton"
-                                                                target="blank"
-                                                                href={cdrZip}
-                                                                title="Descargar CDR"
-                                                            />
+                                                            <div className="dropdown-item px-2">
+                                                                <a
+                                                                    className="btn btn-success btn-sm btn-block font-weight-bold"
+                                                                    target="blank"
+                                                                    href={cdrZip}
+                                                                    title="Descargar CDR"
+                                                                >
+                                                                    Descargar CDR
+                                                                </a>
+                                                            </div>
                                                         ) : null}
-                                                        <a className="dropdown-item" href="#">
-                                                            {props.isLoading ? null : (isActiveTurn ? (
-                                                                <button
-                                                                    className="btn btn-outline-dark far fa-minus-square ancho-boton"
-                                                                    disabled={f.original.regresoStock || resEnvioSunat.ok}
-                                                                    onClick={e => props.onRegresarStock(f.original)}
-                                                                >
-                                                                </button>
-                                                            ) : null)}
-                                                        </a>
-                                                        <a className="dropdown-item" href="#">
-                                                            {props.isLoading ? null : (
-                                                                <button
-                                                                    className="btn btn-outline-danger fas fa-file-pdf ancho-boton"
-                                                                    title="Imprimir PDF"
-                                                                    onClick={e => {
-                                                                        props.onDownloadPdf(f.original.IdRegistroVenta, false)
-                                                                    }}
-                                                                >
-                                                                </button>
 
-                                                            )}
-                                                        </a>
-                                                        <a className="dropdown-item" href="#">
-                                                            {props.isLoading ? null : (
+                                                        {!props.isLoading && isActiveTurn && <>
+                                                            <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-info fas fa-envelope-open-text"
+                                                                    className="btn btn-outline-dark btn-sm btn-block font-weight-bold"
+                                                                    title="Anulación interna"
+                                                                    onClick={e => props.onRegresarStock(f.original)}
+                                                                    disabled={f.original.regresoStock || resEnvioSunat.ok}
+                                                                >
+                                                                    Anulación interna
+                                                                </button>
+                                                            </div>
+                                                        </>}
+
+                                                        {!props.isLoading && <>
+                                                            <div className="dropdown-item px-2">
+                                                                <button
+                                                                    className="btn btn-danger btn-sm btn-block font-weight-bold"
+                                                                    title="Descargar PDF"
+                                                                    onClick={e => props.onDownloadPdf(f.original.IdRegistroVenta, false)}
+                                                                >
+                                                                    Descargar PDF
+                                                                </button>
+                                                            </div>
+                                                        </>}
+
+                                                        {!props.isLoading && <>
+                                                            <div className="dropdown-item px-2">
+                                                                <button
+                                                                    className="btn btn-info btn-sm btn-block font-weight-bold"
+                                                                    title="Enviar correo"
+                                                                    onClick={e => props.handleEnviarCorreo(f.original)}
                                                                     disabled={f.original.EstadoCE === "Anulado" && "true"}
-                                                                    title="Enviar Correo"
+                                                                >
+                                                                    Enviar correo
+                                                                </button>
+                                                            </div>
+                                                        </>}
+
+                                                        {!props.isLoading && <>
+                                                            <div className="dropdown-item px-2">
+                                                                <button
+                                                                    className="btn btn-danger btn-sm btn-block font-weight-bold"
+                                                                    title="Comunicación de baja"
                                                                     onClick={
                                                                         () => {
-                                                                            props.handleEnviarCorreo(f.original)
+                                                                            props.permisosAnular ?
+                                                                                props.openModalValidacion(getCEAnulacion(f.original))
+                                                                                : props.handleEnviarAnulacion(getCEAnulacion(f.original))
                                                                         }
                                                                     }
+                                                                    disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                                    hidden={!!f.original.EstadoFromNc || f.original.EstadoCE !== "Aceptado" }
                                                                 >
+                                                                    Comunicación de baja
                                                                 </button>
-                                                            )}
-                                                        </a>
-                                                        {/* <a className="dropdown-item" href="#">
-                                                            {
-                                                                resAnulacionSunat.xmlFirmado ? (<button
-                                                                    className="btn btn-outline-info fas fa-file-archive"
-                                                                    target="blank"
-                                                                    href={resAnulacionSunat.xmlFirmado}
-                                                                    title="XML Baja"
-                                                                    onClick={e => {
-                                                                        e.preventDefault();
-                                                                        doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
-                                                                    }}
-                                                                >
-                                                                </button>) : null
-                                                            }
-                                                        </a> */}
-                                                        <a className="dropdown-item" href="#">
-                                                            {props.isLoading ? null : (isActiveTurn ?
-                                                                    <button
-                                                                        className="btn btn-danger fas fa-folder-minus"
-                                                                        title="Anular Comprobante"
-                                                                        disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                                        hidden={!!f.original.EstadoFromNc || f.original.EstadoCE !== "Aceptado" }
-                                                                        onClick={
-                                                                            () => {
-                                                                                props.permisosAnular ? props.openModalValidacion(getCEAnulacion(f.original)) :
-                                                                                    props.handleEnviarAnulacion(getCEAnulacion(f.original))
-
-                                                                            }
-                                                                        }
-                                                                    >
-                                                                    </button> : null
-                                                            )}
-                                                        </a>
+                                                            </div>
+                                                        </>}
 
                                                         {!props.isLoading && isActiveTurn ? (() => {
                                                             const respuestaAnulacionSunat = JSON.parse(f.original.respuestaAnulacionSunat);
@@ -589,127 +560,33 @@ const RegistrosVentasUI = props => {
 
                                                             if ('consultaTicket' in respuestaAnulacionSunat) {
                                                                 if (respuestaAnulacionSunat.consultaTicket.cdrZip) {
-                                                                    return <div className="dropdown-item">
+                                                                    return <div className="dropdown-item px-2">
                                                                         <a
-                                                                            className="btn btn-outline-success"
+                                                                            className="btn btn-success btn-sm font-weight-bold"
                                                                             target="blank"
                                                                             href={respuestaAnulacionSunat.consultaTicket.cdrZip.replace('http', 'https')}
                                                                             title="Descargar CDR"
                                                                         >
-                                                                            <i className="fas fa-file-archive"></i>   
+                                                                            Descargar CDR
                                                                         </a>
                                                                     </div>
                                                                 }
                                                             }
 
-                                                            return <a className="dropdown-item" href="#">
+                                                            return <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-warning fas fa-mail-bulk"
+                                                                    className="btn btn-warning btn-sm btn-block font-weight-bold"
                                                                     title="Consultar ticket"
                                                                     onClick={() => props.handleQueryTicketBaja(f.original.IdRegistroVenta, respuestaAnulacionSunat)}
                                                                 >
+                                                                    Consultar ticket
                                                                 </button>
-                                                            </a>
-                                                            })()  
+                                                            </div>})()  
                                                         : null}
 
                                                         
                                                     </div>
                                                 </div>
-                                                {/* <div align="left" className="drop-resp">
-
-                                                    {props.isLoading ? null : (
-                                                        <button
-                                                            className="btn btn-primary fas fa-file-import"
-                                                            title="Enviar a Operador"
-                                                            disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
-                                                            onClick={props.handleEnviarVenta(
-                                                                f.original.IdRegistroVenta
-                                                            )}
-                                                        >
-                                                        </button>
-                                                    )}
-
-                                                    <a
-                                                        className="btn btn-outline-success fas fa-download ml-1 "
-                                                        target="blank"
-                                                        href={xml}
-                                                        title={`Descargar XML`}
-                                                        onClick={e => {
-                                                            e.preventDefault();
-                                                            doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
-                                                        }}
-                                                    >
-                                                    </a>
-                                                    <a
-                                                        className="btn btn-outline-success fas fa-file-archive ml-1"
-                                                        target="blank"
-                                                        href={cdrZip}
-                                                        title="Descargar CDR"
-                                                    >
-                                                    </a>
-
-                                                    {props.isLoading ? null : (isActiveTurn ? (
-                                                        <button
-                                                            className="btn btn-outline-dark far fa-minus-square ml-1"
-                                                            disabled={f.original.regresoStock || resEnvioSunat.ok}
-                                                            onClick={e => props.onRegresarStock(f.original)}
-                                                        >
-                                                        </button>
-                                                    ) : null)}
-
-                                                    {props.isLoading ? null : (
-                                                        <button
-                                                            className="btn btn-outline-danger fas fa-file-pdf ml-1"
-                                                            title="Imprimir PDF"
-                                                            onClick={e => {
-                                                                props.onDownloadPdf(f.original.IdRegistroVenta, true)
-                                                            }}
-                                                        >
-                                                        </button>
-                                                    )}
-
-                                                    {props.isLoading ? null : (
-                                                        <button
-                                                            className="btn btn-info fas fa-envelope-open-text ml-1"
-                                                            disabled={f.original.EstadoCE === "Anulado" && "true"}
-                                                            title="Enviar Correo"
-                                                            onClick={
-                                                                () => {
-                                                                    props.handleEnviarCorreo(f.original)
-                                                                }
-                                                            }
-                                                        >
-                                                        </button>
-                                                    )}
-                                                    {props.isLoading ? null : (isActiveTurn ?
-                                                        <button
-                                                            className="btn btn-danger fas fa-folder-minus ml-1"
-                                                            title="Anular Comprobante"
-                                                            disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
-                                                            hidden={f.original.EstadoCE !== "Aceptado"}
-                                                            onClick={
-                                                                () => {
-                                                                    props.handleEnviarAnulacion(getCEAnulacion(f.original))
-                                                                }
-                                                            }
-                                                        >
-                                                        </button> : null
-                                                    )}
-                                                    {
-                                                        resAnulacionSunat.xmlFirmado ? (<a
-                                                            className="btn btn-outline-info fas fa-file-archive ml-1"
-                                                            target="blank"
-                                                            href={resAnulacionSunat.xmlFirmado}
-                                                            title="XML Baja"
-                                                            onClick={e => {
-                                                                e.preventDefault();
-                                                                doDownload(xml, `${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`);
-                                                            }}
-                                                        >
-                                                        </a>) : null
-                                                    }
-                                                </div> */}
                                             </>
                                         );
                                     }
