@@ -454,21 +454,21 @@ const RegistrosVentasUI = props => {
                                                         {props.isLoading ? null : (
                                                             <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-primary btn-sm btn-block"
+                                                                    className="btn btn-primary btn-sm btn-block font-weight-bold"
                                                                     title="Enviar a Operador"
                                                                     disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
                                                                     onClick={props.handleEnviarVenta(
                                                                         f.original.IdRegistroVenta
                                                                     )}
                                                                 >
-                                                                    <i className="fas fa-file-import"></i> Enviar a operador
+                                                                    Enviar a operador
                                                                 </button>
                                                             </div>
                                                         )}
                                                         {xml ? (
                                                             <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-outline-success btn-sm btn-block"
+                                                                    className="btn btn-success btn-sm btn-block font-weight-bold"
                                                                     target="blank"
                                                                     title={`Descargar XML`}
                                                                     onClick={e => {
@@ -476,19 +476,19 @@ const RegistrosVentasUI = props => {
                                                                         doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
                                                                     }}
                                                                 >
-                                                                    <i className="fas fa-download"></i> Descargar XML
+                                                                    Descargar XML
                                                                 </button>
                                                             </div>
                                                         ) : null}
                                                         {cdrZip ? (
                                                             <div className="dropdown-item px-2">
                                                                 <a
-                                                                    className="btn btn-outline-success btn-sm btn-block"
+                                                                    className="btn btn-success btn-sm btn-block font-weight-bold"
                                                                     target="blank"
                                                                     href={cdrZip}
                                                                     title="Descargar CDR"
                                                                 >
-                                                                    <i className="fas fa-file-archive"></i> Descargar CDR
+                                                                    Descargar CDR
                                                                 </a>
                                                             </div>
                                                         ) : null}
@@ -496,11 +496,12 @@ const RegistrosVentasUI = props => {
                                                         {!props.isLoading && isActiveTurn && <>
                                                             <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-outline-dark btn-sm btn-block"
+                                                                    className="btn btn-outline-dark btn-sm btn-block font-weight-bold"
+                                                                    title="Anulación interna"
                                                                     onClick={e => props.onRegresarStock(f.original)}
                                                                     disabled={f.original.regresoStock || resEnvioSunat.ok}
                                                                 >
-                                                                    <i className="far fa-minus-square"></i> Regresar stock
+                                                                    Anulación interna
                                                                 </button>
                                                             </div>
                                                         </>}
@@ -508,11 +509,11 @@ const RegistrosVentasUI = props => {
                                                         {!props.isLoading && <>
                                                             <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-outline-danger btn-sm btn-block"
-                                                                    title="Imprimir PDF"
+                                                                    className="btn btn-danger btn-sm btn-block font-weight-bold"
+                                                                    title="Descargar PDF"
                                                                     onClick={e => props.onDownloadPdf(f.original.IdRegistroVenta, false)}
                                                                 >
-                                                                    <i className="fas fa-file-pdf"></i> Descargar PDF
+                                                                    Descargar PDF
                                                                 </button>
                                                             </div>
                                                         </>}
@@ -520,12 +521,12 @@ const RegistrosVentasUI = props => {
                                                         {!props.isLoading && <>
                                                             <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-info btn-sm btn-block"
-                                                                    title="Enviar Correo"
+                                                                    className="btn btn-info btn-sm btn-block font-weight-bold"
+                                                                    title="Enviar correo"
                                                                     onClick={e => props.handleEnviarCorreo(f.original)}
                                                                     disabled={f.original.EstadoCE === "Anulado" && "true"}
                                                                 >
-                                                                    <i className="fas fa-envelope-open-text"></i> Enviar Correo
+                                                                    Enviar correo
                                                                 </button>
                                                             </div>
                                                         </>}
@@ -533,8 +534,8 @@ const RegistrosVentasUI = props => {
                                                         {!props.isLoading && <>
                                                             <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-danger btn-sm btn-block"
-                                                                    title="Anular Comprobante"
+                                                                    className="btn btn-danger btn-sm btn-block font-weight-bold"
+                                                                    title="Comunicación de baja"
                                                                     onClick={
                                                                         () => {
                                                                             props.permisosAnular ?
@@ -545,7 +546,7 @@ const RegistrosVentasUI = props => {
                                                                     disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
                                                                     hidden={!!f.original.EstadoFromNc || f.original.EstadoCE !== "Aceptado" }
                                                                 >
-                                                                    <i className="fas fa-envelope-open-text"></i> Anular Comprobante
+                                                                    Comunicación de baja
                                                                 </button>
                                                             </div>
                                                         </>}
@@ -561,12 +562,12 @@ const RegistrosVentasUI = props => {
                                                                 if (respuestaAnulacionSunat.consultaTicket.cdrZip) {
                                                                     return <div className="dropdown-item px-2">
                                                                         <a
-                                                                            className="btn btn-outline-success btn-sm"
+                                                                            className="btn btn-success btn-sm font-weight-bold"
                                                                             target="blank"
                                                                             href={respuestaAnulacionSunat.consultaTicket.cdrZip.replace('http', 'https')}
                                                                             title="Descargar CDR"
                                                                         >
-                                                                            <i className="fas fa-file-archive"></i> Descargar CDR
+                                                                            Descargar CDR
                                                                         </a>
                                                                     </div>
                                                                 }
@@ -574,11 +575,11 @@ const RegistrosVentasUI = props => {
 
                                                             return <div className="dropdown-item px-2">
                                                                 <button
-                                                                    className="btn btn-warning btn-sm btn-block"
+                                                                    className="btn btn-warning btn-sm btn-block font-weight-bold"
                                                                     title="Consultar ticket"
                                                                     onClick={() => props.handleQueryTicketBaja(f.original.IdRegistroVenta, respuestaAnulacionSunat)}
                                                                 >
-                                                                    <i className="fas fa-mail-bulk"></i> Consultar ticket
+                                                                    Consultar ticket
                                                                 </button>
                                                             </div>})()  
                                                         : null}
