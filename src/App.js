@@ -145,6 +145,7 @@ import {ConfirmAccess} from "./componentes/RequestAccess/ConfirmAccess";
 import {RequestsAccessScreen} from "./componentes/RequestAccess/RequestsAccessScreen";
 import {DisableEnableConf} from "./componentes/Jobs/DisableEnableConf";
 import TurnosCajas from './componentes/TurnosCajas/TurnosCajas';
+import UpdateDefaultDiscountJobScreen from './componentes/Jobs/UpdateDefaultDiscountScreen';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -303,6 +304,8 @@ function App() {
                         <RouterConLogin path="/pre-invoice/add/:id?" component={PreInvoiceScreen}/>
 
                         <RouterConLogin path="/jobs/add/update-cost" component={UpdateCostJobScreen}/>
+
+                        <RouterConLogin path="/jobs/add/update-discount" component={UpdateDefaultDiscountJobScreen}/>
 
                         <RouterConLogin path="/jobs/add/disable-enable-conf" component={DisableEnableConf}/>
 
