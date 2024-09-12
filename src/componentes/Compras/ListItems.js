@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
-import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import ReactTable from "react-table";
-import DetalleOrdenCompraItem from "./DetalleOrdenCompraItem"
 import {BotonDeletePequeno, BotonEditPequeno, BotonCheckPequeno, BotonCancelPequeno} from '../Plantillas/Botones';
 import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
 
@@ -58,8 +56,10 @@ function ListItems(props) {
             data={props.dataDetalleOC}
             columns={[
                 {
+                    id: "Nombre",
                     Header: "Producto",
-                    accessor: "Nombre"
+                    accessor: d => `${d.Nombre} ${d.Unidad}`,
+                    width: 350,
                 },
                 {
                     Header: "Precio",
