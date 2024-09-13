@@ -316,12 +316,7 @@ class MovimientoAlmacenEditar extends React.Component {
         return ["", nroDoc];
     }
 
-    handleSubmit = async (e, callback = null) => {
-        if (!!callback) {
-            await this.crearMovimientoAlmacen(callback);
-            return;
-        }
-
+    handleSubmit = async (e) => {
         if (this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.NroDocumentoSunat !== '' &&
@@ -917,6 +912,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleChangeTotal={this.handleChangeTotal}
                     rucUsuario={this.props.rucUsuario}
                     asignaProveedor={this.asignaProveedor}
+                    listaDetalleMovimientoAlmacen={this.listaDetalleMovimientoAlmacen}
                 />
             </div>
         )
