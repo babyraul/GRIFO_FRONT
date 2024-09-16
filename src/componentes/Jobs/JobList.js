@@ -96,9 +96,9 @@ export default class JobList extends React.Component {
                     </div>
                     <div className="row d-flex justify-content-end">                       
                         <div className="col-sm-auto">
-                            <button onClick={() => this.props.history.push("/jobs/add/update-cost")}
+                            <button onClick={() => this.props.history.push("/jobs/add/update-discount")}
                                 className="btn btn-outline-primary btn-verde-mfp mt-3">
-                                Crear Job para actualizar costos
+                                Crear Job para actualizar descuento
                             </button>
                         </div>
                         <div className="col-sm-auto">
