@@ -49,7 +49,7 @@ import DetallesProductoPreventa from "./DetallesProductoPreventa";
 import $ from "jquery";
 import Noty from "noty";
 import ListaProductosPreventa from "./ListaProductosPreventa";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import {isNumber, safe} from "../../helpers/utils";
 import {ACTION, ENTITY} from "contatrib-utils";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
@@ -126,7 +126,13 @@ class PreVentaEdit extends React.Component {
             canUpdateTotal: false,
             cleanSearch: false,
             accessCode: "",
-            magellanListenerIsAvailable: false
+            magellanListenerIsAvailable: false,
+
+            codigoValidacion: "",
+            codigoValidacionInput: "",
+            permisosDescuento: false,
+            codigoValido: false,
+            showModalValidacion: false,
         }
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
@@ -161,6 +167,14 @@ class PreVentaEdit extends React.Component {
         this.onChangeTotal = this.onChangeTotal.bind(this);
         this.onBlurTotal = this.onBlurTotal.bind(this);
         this.setAfectsIgv = this.setAfectsIgv.bind(this);
+
+        this.permisosDescuentoItem = this.permisosDescuentoItem.bind(this)
+        this.openModalValidacion = this.openModalValidacion.bind(this)
+        this.handleChangeCodigoDescuento = this.handleChangeCodigoDescuento.bind(this)
+        this.handleCloseModalValidarDescuento = this.handleCloseModalValidarDescuento.bind(this)
+        this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
+        this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
+        this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
     }
 
     componentDidMount = async () => {
@@ -174,6 +188,9 @@ class PreVentaEdit extends React.Component {
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
         await this.checkConfSearchProds();
+        await this.fetchCodigoValidacion();
+        await this.permisosDescuentoItem();
+        
         MagellanListener.addSubscriber(this);
 
         this.getPreventaById(IdPreventa) // forgive me Martin Fowler  I won't refactor this
@@ -234,6 +251,69 @@ class PreVentaEdit extends React.Component {
 
     onRecieveCode(code) {
         this.setState({buscar: code}, this.handleCodeReading.bind(this))
+    }
+
+    async validarCodigoUsuario() {
+        const codigoInput = this.state.codigoValidacionInput;
+        const codigoUsuario = this.state.codigoValidacion;
+        if (codigoInput != codigoUsuario) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+
+        }
+        if (codigoInput == codigoUsuario) {
+            notificarMsg("Validacion completada exitosamente.");
+            this.setState({codigoValido: true});
+
+            this.handleOpenModalDescuento(this.state.ItemDescuento, true)
+        }
+        this.setState({showModalValidacion: false})
+        this.setState({codigoValidacionInput: ""})
+    }
+
+    async fetchCodigoValidacion() {
+        this.setState({loading: true});
+        let res = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+        const codigoValidacion = await res.json();
+        //console.log({codigoValidacion: codigoValidacion})
+        try {
+            if (res.ok)
+                var codigo = codigoValidacion[0].Codigo
+            this.setState({codigoValidacion: codigo})
+        } catch (e) {
+            //
+        }
+        //console.log({codigoValidacion: this.state.codigoValidacion})
+        this.setState({loading: false});
+    }
+
+    async permisosDescuentoItem() {
+        try {
+            const responseVal = await fetch('/api/usuarios/descuentoItem/validar');
+            const data = await responseVal.json();
+            this.setState({permisosDescuento: true})
+        } catch (e) {
+            this.setState({permisosDescuento: false})
+        }
+    }
+
+    openModalValidacion(item) {
+        this.setState({showModalValidacion: true})
+    }
+
+    handleChangeCodigoDescuento = (text) => {
+        const value = text.target.value
+        this.setState({codigoValidacionInput: value});
+    }
+
+    handleCloseModalValidarDescuento = (e) => {
+        this.setState({
+            showModalValidacion: false
+        })
+    }
+
+    handleChangeCodigoAnular = (text) => {
+        const value = text.target.value
+        this.setState({codigoValidacionInput: value});
     }
 
     getConfigVendeConStock = async () => {
@@ -544,7 +624,10 @@ class PreVentaEdit extends React.Component {
         });
     }
 
-    async handleOpenModalDescuento(item) {
+    async handleOpenModalDescuento(item, codigoValidated = false) {
+        const permisoDescuento = this.state.permisosDescuento;
+        const codigoValido = codigoValidated ? codigoValidated : this.state.codigoValido;
+
         this.setState({
             load: true,
             ItemDescuento: item
@@ -552,10 +635,20 @@ class PreVentaEdit extends React.Component {
 
         await this.setAfectsIgv(item.IdGrupoClasificacionIgv)
 
+        if (permisoDescuento && codigoValido || permisoDescuento == false) {
+            this.setState({
+                load: false,
+                statusModalDescuento: true,
+            })
+
+            return;
+        }
+
         this.setState({
-            load: false,
-            statusModalDescuento: true,
+            load: false
         })
+
+        this.openModalValidacion();
     }
 
     async setAfectsIgv(idAfect) {
@@ -1798,6 +1891,27 @@ class PreVentaEdit extends React.Component {
                         </div>
                     </div>
                 </div>
+
+                <ModalCliente isOpen={this.state.showModalValidacion} onClose={this.handleCloseModalValidarDescuento}
+                       title="Validar Descuento de producto"
+                >
+                                <label className="font-weight-bold" htmlFor="inputValidacion">
+                                    Codigó
+                                </label>
+                                <input type="password"
+                                       name="inputValidacion"
+                                       value={this.state.codigoValidacionInput}
+                                       className="form-control mb-2"
+                                       onChange={this.handleChangeCodigoAnular}/>
+                    <div className="d-flex justify-content-end">
+                        <button
+                            className="btn btn-verde-mfp-letra-normal"
+                            title="Validar"
+                            onClick={this.validarCodigoUsuario}
+                        >Validar
+                        </button>
+                    </div>
+                </ModalCliente>
 
             </React.Fragment>
         )

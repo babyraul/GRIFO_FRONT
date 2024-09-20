@@ -14,6 +14,7 @@ export default class DetallesProductoPreventa extends React.Component {
             cantidadInput: 1,
             verPrecios: true,
             magellanListenerIsAvailable: false,
+            isEditing: false,
         }
         this.verificarPrecioCosto = this.verificarPrecioCosto.bind(this);
     }
@@ -37,6 +38,10 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     async componentDidMount() {
+        this.setState({
+            isEditing: window.location.href.includes("/edit/")
+        })
+
         MagellanListener.addSubscriber(this);
         this.setState({ magellanListenerIsAvailable: MagellanListener.sourceIsRunning() });
         await this.verificarPrecioCosto()
@@ -114,43 +119,45 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     }
 
                                                 </div>
-                                                <div className="botones-desk">
-                                                    {this.props.venderConListaPrecios === 1 ?
-                                                        (
+                                                {
+                                                    !this.state.isEditing && <div className="botones-desk">
+                                                        {this.props.venderConListaPrecios === 1 ?
+                                                            (
 
-                                                            <select
-                                                                required
-                                                                disabled={this.props.load}
-                                                                className="mt-1 mr-1"
-                                                                value={det.Precio}
-                                                                onChange={(e) => this.props.PrecioChange(e, det)}
-                                                            >
-                                                                <option value={det.PrecioMenor}>
-                                                                    Menor/Lista
-                                                                </option>
-                                                                <option value={det.PrecioFamiliar}>
-                                                                    Familiar
-                                                                </option>
-                                                                <option value={det.PrecioEspecial}>
-                                                                    Especial
-                                                                </option>
-                                                            </select>
-                                                        ) : null
-                                                    }
-                                                    {this.state.verPrecios ?
-                                                        (
-                                                            <div>
-                                                                Precio Costo:
-                                                                    {det.PrecioCosto
-                                                                        .toLocaleString("en-GB", {
-                                                                            minimumFractionDigits: 2,
-                                                                            maximumFractionDigits: 2
-                                                                        })}
-                                                            </div>
-                                                        ) :
-                                                        null
-                                                    }
-                                                </div>
+                                                                <select
+                                                                    required
+                                                                    disabled={this.props.load}
+                                                                    className="mt-1 mr-1"
+                                                                    value={det.Precio}
+                                                                    onChange={(e) => this.props.PrecioChange(e, det)}
+                                                                >
+                                                                    <option value={det.PrecioMenor}>
+                                                                        Menor/Lista
+                                                                    </option>
+                                                                    <option value={det.PrecioFamiliar}>
+                                                                        Familiar
+                                                                    </option>
+                                                                    <option value={det.PrecioEspecial}>
+                                                                        Especial
+                                                                    </option>
+                                                                </select>
+                                                            ) : null
+                                                        }
+                                                        {this.state.verPrecios ?
+                                                            (
+                                                                <div>
+                                                                    Precio Costo:
+                                                                        {det.PrecioCosto
+                                                                            .toLocaleString("en-GB", {
+                                                                                minimumFractionDigits: 2,
+                                                                                maximumFractionDigits: 2
+                                                                            })}
+                                                                </div>
+                                                            ) :
+                                                            null
+                                                        }
+                                                    </div>
+                                                }
                                             </div>
                                         </div>
 
