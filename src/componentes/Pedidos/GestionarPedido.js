@@ -205,7 +205,7 @@ export default function (props) {
             montoPagado: totalPagado,
             total: totales.total,
             restante: montoRestante,
-            fechaEntrega: moment(preventa.FechaEntrega).format("DD-MM-YYYY"),
+            fechaEntrega: moment(pedido.FechaEntrega).format("DD-MM-YYYY"),
         });
     };
 
