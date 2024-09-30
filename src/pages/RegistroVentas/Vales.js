@@ -57,6 +57,7 @@ class Vales extends Component {
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this)
         this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this)
         this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
+        this.onSelectTwentyVales = this.onSelectTwentyVales.bind(this)
     }
 
     onChangeCliente(test) {
@@ -304,6 +305,27 @@ class Vales extends Component {
         })
     }
 
+    onSelectTwentyVales() {
+        let tmpVales = [];
+
+        for (let i = 0; i < 20; i++) {
+            const vale = {...this.state.vales[i]};
+            console.log(vale)
+
+            if (vale?.Estado === 'PENDIENTE') {
+                tmpVales.push({
+                    ...vale,
+                    isChecked: true
+                });
+            }
+        }
+
+        this.setState({
+            vales: tmpVales,
+            totalSelected: tmpVales.filter(v => v.isChecked).map(v => v.Total).reduce((a, b) => a + b, 0),
+        })
+    }
+
     onProcesarVales() {
         const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
 
@@ -441,6 +463,7 @@ class Vales extends Component {
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
                     onCheckVale={this.onCheckVale}
+                    onSelectFirstTwenties={this.onSelectTwentyVales}
                     reCalculateVales={this.reCalculateVales}
                     handleChangeCodigoAnular={this.handleChangeCodigoAnular}
                     openModalValidacion={this.openModalValidacion}
