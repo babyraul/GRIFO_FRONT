@@ -131,7 +131,7 @@ const ValesUI = props => {
         <>
             <div className="container mt-5">
                 
-                <div className="d-flex row mb-3 caja-fondo-blanco-m-2 ml-1 mr-1">
+                <div className="d-flex row mb-3 caja-fondo-blanco-m-2 ml-1 mr-1 justify-content-end">
                     {/* <div className="mb-3" align="right"> */}
                             {/* <div className="col-sm no-pad">
                             <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
@@ -139,16 +139,25 @@ const ValesUI = props => {
                                 this.props.history.push("/vales/reportes/sucursales")
                             }}>Reporte por sucursales</button>
                         </div> */}
-                            <div className="col-3 no-pad">
-                            <a
-                                onClick={props.onSelectAllVales}
-                                className="">
-                                <img className="icon-vale" src={SelectAll} alt="icono vale"/>
-                                <p className="icon-name">Seleccionar todos los pendientes</p>
-                            </a>
+                            <div className="col-2 no-pad">
+                                <a
+                                    onClick={props.onSelectAllVales}
+                                    className="">
+                                    <img className="icon-vale" src={SelectAll} alt="icono vale"/>
+                                    <p className="icon-name">Seleccionar todos los pendientes</p>
+                                </a>
                             </div>
 
-                            <div className="col-3 no-pad">
+                            <div className="col-2 no-pad">
+                                <a
+                                    onClick={props.onSelectFirstTwenties}
+                                    className="">
+                                    <img className="icon-vale" src={SelectAll} alt="icono vale"/>
+                                    <p className="icon-name">Seleccionar los 20 primeros</p>
+                                </a>
+                            </div>
+
+                            <div className="col-2 no-pad">
                             {props.hasEditPerm ? (<a
                                 onClick={props.onProcesarVales}
                                 className="">
@@ -157,7 +166,7 @@ const ValesUI = props => {
                             </a>) : null}
                             </div>
 
-                    <div className="col-3 no-pad">
+                    <div className="col-2 no-pad">
                         <button
                             className="boton__Rojo icon-vale"
                             onClick={props.pdfViewer}
@@ -167,7 +176,7 @@ const ValesUI = props => {
                         </button>
                     </div>
 
-                    <div className="col-3 no-pad">
+                    <div className="col-2 no-pad">
                         <ExcelFile
                             element={
                                 <button
