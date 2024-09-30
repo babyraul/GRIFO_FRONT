@@ -908,7 +908,7 @@ class PreVentaEdit extends React.Component {
     AddProductoInList = async (item) => {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({load: true});
-        $("#InputBuscarProd").focus();
+
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
         let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
@@ -977,7 +977,8 @@ class PreVentaEdit extends React.Component {
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(targetItem)
         await this.montoTotalDetalle(dets)
-        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar})
+        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,})
+        $("#InputBuscarProd").focus();
         this.getProductos(tipoStock, this.state.buscar)
     }
 
@@ -1540,18 +1541,16 @@ class PreVentaEdit extends React.Component {
         if (e.key === "Enter") {
             this.setState({searchDisabled: true})
             await this.getProductos(tipoStock, this.state.buscar);
-            this.setState({searchDisabled: false})
+            
             const productos = this.state.dataProductos.productos;
             if (productos.length === 1) {
-                this.AddProductoInList(productos[0])
+                await this.AddProductoInList(productos[0])
                 this.setState({
                     buscar: this.state.cleanSearch ? "" : this.state.buscar,
-                    searchDisabled: false
                 })
             } else {
                 this.setState({
                     buscar: this.state.cleanSearch ? "" : this.state.buscar,
-                    searchDisabled: false
                 })
                 notificationNoHayProducto()
             }
@@ -1559,6 +1558,9 @@ class PreVentaEdit extends React.Component {
         } else {
             this.getProductos(tipoStock, this.state.buscar);
         }
+
+        this.setState({ searchDisabled: false });
+        $("#InputBuscarProd").focus();
     }
 
     onSecretKeyPress(event, detItem) {
