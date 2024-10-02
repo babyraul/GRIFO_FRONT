@@ -146,6 +146,7 @@ import {RequestsAccessScreen} from "./componentes/RequestAccess/RequestsAccessSc
 import {DisableEnableConf} from "./componentes/Jobs/DisableEnableConf";
 import TurnosCajas from './componentes/TurnosCajas/TurnosCajas';
 import UpdateDefaultDiscountJobScreen from './componentes/Jobs/UpdateDefaultDiscountScreen';
+import StockDiario from './componentes/StockDiario/StockDiario';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -338,6 +339,8 @@ function App() {
                                             reportUrl: "/api/vales-reports/general-sucursal",
                                             title: "Reporte de totales por sucursal - Vales"
                                         }}/>
+
+                        <RouterConLogin path="/stock-diario" component={StockDiario} />
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
