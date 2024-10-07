@@ -308,16 +308,33 @@ class Vales extends Component {
     onSelectTwentyVales() {
         let tmpVales = [];
 
-        for (let i = 0; i < 20; i++) {
-            const vale = {...this.state.vales[i]};
-            console.log(vale)
+        const calculatePedingVales = (arr) => {
+            return arr.reduce((acc, curr) =>{
+                if (curr?.Estado === 'PENDIENTE') {
+                    return ++acc;
+                }
+                return acc;
+            }, 0);
+        }
 
-            if (vale?.Estado === 'PENDIENTE') {
+        for (const vale of this.state.vales) { 
+            const pendingVales = calculatePedingVales(tmpVales);
+
+            if (pendingVales < 20 && vale?.Estado === 'PENDIENTE') {
                 tmpVales.push({
                     ...vale,
                     isChecked: true
                 });
+            } else {
+                tmpVales.push({
+                    ...vale,
+                    isChecked: false
+                });
             }
+        }
+
+        if (calculatePedingVales(tmpVales) < 20) {
+            notificarMsg("Se han seleccionado menos de 20 vales.")
         }
 
         this.setState({
