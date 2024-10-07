@@ -1,5 +1,6 @@
 import React from "react";
 import {decimalAdjust, TIPO_STOCK} from "../../Global";
+import CombosService from "../../services/CombosService";
 
 class ListaProductosPreventa extends React.Component {
     constructor(props) {
@@ -7,6 +8,8 @@ class ListaProductosPreventa extends React.Component {
         this.state = {
             canShowDetail: false
         }
+
+        this.combosService = new CombosService();
     }
 
     async componentDidMount() {
@@ -42,6 +45,29 @@ class ListaProductosPreventa extends React.Component {
         }
     }
 
+    handleClickCombo = async (e, combo) => {
+        let comboDetail = {
+            detalles: []
+        }
+
+        try {
+            comboDetail = await this.combosService.fetchDetail(combo.IdCombo);
+        } catch (e) {
+            console.error(e)
+        }
+
+        for (const detalle of comboDetail.detalles) {
+            const candidates = await this.combosService.buscarProducto(detalle.Producto);
+            const producto = candidates.find(x => x.IdPresentacion == detalle.IdPresentacion);
+
+            if (!producto) {
+                continue
+            }
+
+            await this.props.AddProductoInList(producto, detalle.Descuento);
+        }
+    }
+
     render() {
         const showDefaultColor = Boolean(this.props.showDefaultColor);
         const stockKey = this.props.stockKey
@@ -61,6 +87,23 @@ class ListaProductosPreventa extends React.Component {
                             </tr>
                             </thead>
                             <tbody>
+                            {
+                                this.props.combos.map((c, index) => {
+                                    return <>
+                                        <tr onClick={(e) => this.handleClickCombo(e, c)}
+                                            className="prodPreventaTr"
+                                            style={{cursor: "pointer"}}
+                                            key={`combo-${c.IdCombo}`}
+                                            title={`${c.Nombre}`}
+                                            id={`combo-${c.IdCombo}`}
+                                        >
+                                            <td colSpan={3} className={"pb-3 text-uppercase"} style={{}}>
+                                                {c.Nombre}
+                                            </td>
+                                        </tr>
+                                    </>
+                                })
+                            }
                             {
                                 this.props.productos.map((p, index) => {
                                     let stock = 0

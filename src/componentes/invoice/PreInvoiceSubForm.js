@@ -300,7 +300,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateState(items)
     }
 
-    onSelectItem(item) {
+    onSelectItem(item, descuentoPredefinido = null) {
         $("#InputBuscarProd").focus();
         let items = [...this.state.payload.detalles];
         const i = items.indexOfObject(item, 'IdPresentacion')
@@ -309,9 +309,7 @@ export default class PreInvoiceSubForm extends React.Component {
             items[i].Cantidad++;
             FindPrecioPorMayor([], items[i])
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
-            console.log("aqui")
         } else {
-            console.log("agrega")
             FindPrecioPorMayor([], item)
             try {
                 const descuento = item.Descuento + (item.PrecioVenta * this.state.descuentoCliente/100)
@@ -338,10 +336,16 @@ export default class PreInvoiceSubForm extends React.Component {
                 NombreProducto: item.descripcion
             })
         }
-        //console.log({state: this.state})
+        
         this.updateState(items);
 
-        this.verifyPredefinedDiscount(item);
+        if (!!descuentoPredefinido) {
+            this.onChangeDiscount({
+                target: { value: descuentoPredefinido }
+            }, item);
+        } else {
+            this.verifyPredefinedDiscount(item);
+        }
     }
 
     async verifyPredefinedDiscount(item) {
