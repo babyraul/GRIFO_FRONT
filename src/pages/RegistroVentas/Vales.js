@@ -57,6 +57,7 @@ class Vales extends Component {
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this)
         this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this)
         this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
+        this.onSelectTwentyVales = this.onSelectTwentyVales.bind(this)
     }
 
     onChangeCliente(test) {
@@ -304,6 +305,44 @@ class Vales extends Component {
         })
     }
 
+    onSelectTwentyVales() {
+        let tmpVales = [];
+
+        const calculatePedingVales = (arr) => {
+            return arr.reduce((acc, curr) =>{
+                if (curr?.Estado === 'PENDIENTE') {
+                    return ++acc;
+                }
+                return acc;
+            }, 0);
+        }
+
+        for (const vale of this.state.vales) { 
+            const pendingVales = calculatePedingVales(tmpVales);
+
+            if (pendingVales < 20 && vale?.Estado === 'PENDIENTE') {
+                tmpVales.push({
+                    ...vale,
+                    isChecked: true
+                });
+            } else {
+                tmpVales.push({
+                    ...vale,
+                    isChecked: false
+                });
+            }
+        }
+
+        if (calculatePedingVales(tmpVales) < 20) {
+            notificarMsg("Se han seleccionado menos de 20 vales.")
+        }
+
+        this.setState({
+            vales: tmpVales,
+            totalSelected: tmpVales.filter(v => v.isChecked).map(v => v.Total).reduce((a, b) => a + b, 0),
+        })
+    }
+
     onProcesarVales() {
         const idsVales = this.state.vales.filter(v => v.isChecked).map(v => v.IdVale);
 
@@ -441,6 +480,7 @@ class Vales extends Component {
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
                     onCheckVale={this.onCheckVale}
+                    onSelectFirstTwenties={this.onSelectTwentyVales}
                     reCalculateVales={this.reCalculateVales}
                     handleChangeCodigoAnular={this.handleChangeCodigoAnular}
                     openModalValidacion={this.openModalValidacion}

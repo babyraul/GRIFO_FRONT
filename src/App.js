@@ -150,6 +150,7 @@ import StockDiario from './componentes/StockDiario/StockDiario';
 import Combos from './componentes/Combos/Lista'
 
 
+
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
     for (let i = 0; i < a.length; i++) {
@@ -344,6 +345,7 @@ function App() {
                         <RouterConLogin path="/stock-diario" component={StockDiario} />
 
                         <RouterConLogin path="/combos" component={Combos} />
+
 
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
