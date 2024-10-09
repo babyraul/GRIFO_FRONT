@@ -53,6 +53,7 @@ import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import {isNumber, safe} from "../../helpers/utils";
 import {ACTION, ENTITY} from "contatrib-utils";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
+import CombosService from "../../services/CombosService";
 
 
 class PreVentaEdit extends React.Component {
@@ -133,7 +134,12 @@ class PreVentaEdit extends React.Component {
             permisosDescuento: false,
             codigoValido: false,
             showModalValidacion: false,
+
+            combos: [],
         }
+
+        this.combosService = new CombosService();
+
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -175,6 +181,7 @@ class PreVentaEdit extends React.Component {
         this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
+        this.fetchCombos = this.fetchCombos.bind(this);
     }
 
     componentDidMount = async () => {
@@ -184,6 +191,7 @@ class PreVentaEdit extends React.Component {
         this.setState({
             accessCode: accessCode
         })
+        await this.fetchCombos();
         await this.fetchTipoAfectsGratuitas();
         await this.checkCanUpdatePrice();
         await this.checkCanUpdateTotal();
@@ -210,6 +218,15 @@ class PreVentaEdit extends React.Component {
             })
 
     };
+
+    async fetchCombos() {
+        try {
+            const combos = await this.combosService.fetchAll();
+            this.setState({ combos });
+        } catch (e) {
+            console.error(e);
+        }
+    }
 
     async checkConfSearchProds() {
         this.setState({load: true})
@@ -905,7 +922,7 @@ class PreVentaEdit extends React.Component {
         this.setState({load: false});
     }
 
-    AddProductoInList = async (item) => {
+    AddProductoInList = async (item, descuentoPredefinido = null) => {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({load: true});
 
@@ -977,6 +994,18 @@ class PreVentaEdit extends React.Component {
         await this.ActualizarPreventaMontoInDB();
         await this.ActualizarDetallePreventa(targetItem)
         await this.montoTotalDetalle(dets)
+
+
+        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,}, () => {
+            if (!!descuentoPredefinido) {
+                this.DescuentoChange({
+                    target: {
+                        value: descuentoPredefinido
+                    }
+                }, targetItem)
+            }
+        })
+
         this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,})
         $("#InputBuscarProd").focus();
         this.getProductos(tipoStock, this.state.buscar)
@@ -1722,6 +1751,7 @@ class PreVentaEdit extends React.Component {
                                     disableHeight={true}
                                     load={this.state.load}
                                     productos={productos}
+                                    combos={this.state.combos}
                                     AddProductoInList={this.AddProductoInList}
                                     checkedTipoStock={this.state.checkfiltroTipoStock}
                                 />

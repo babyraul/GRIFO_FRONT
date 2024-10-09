@@ -5,6 +5,7 @@ import {setPreciosYDescuento} from "../../helpers/calcularVenta";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import ListaProductosPreventa from "../Preventas/ListaProductosPreventa";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
+import CombosService from "../../services/CombosService";
 
 export default class ProductPicker extends React.Component {
 
@@ -15,20 +16,33 @@ export default class ProductPicker extends React.Component {
             search: "",
             prods: [],
             isStockGood: true,
-            magellanListenerIsAvailable: false
+            magellanListenerIsAvailable: false,
+            combos: [],
         }
         this.timer = null
+        this.combosService = new CombosService();
         this.onChangeOtherStock = this.onChangeOtherStock.bind(this)
         this.onChangeSearch = this.onChangeSearch.bind(this)
         this.onClickItem = this.onClickItem.bind(this)
         this.reloadProds = this.reloadProds.bind(this)
         this.onSubmitSearch = this.onSubmitSearch.bind(this)
         this.onToggleDetail = this.onToggleDetail.bind(this)
+        this.fetchCombos = this.fetchCombos.bind(this);
     }
 
     componentDidMount() {
         this.fetchProds();
+        this.fetchCombos();
         MagellanListener.addSubscriber(this);
+    }
+
+    async fetchCombos() {
+        try {
+            const combos = await this.combosService.fetchAll();
+            this.setState({ combos });
+        } catch (e) {
+            console.error(e);
+        }
     }
 
     onMagellanChangeAvailability(availability) {
@@ -39,13 +53,13 @@ export default class ProductPicker extends React.Component {
         this.setState({search: code}, this.onSubmitSearch.bind(this, { preventDefault: () => null }))
     }
 
-    onClickItem(e) {
+    onClickItem(e, descuentoPredefinido = null) {
         const cleanSearch = this.props.cleanSearch
         if (cleanSearch && this.state.search && this.state.search.length) {
             this.onChangeSearch({target: {value: ""}})
             this.fetchProds(this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE, '')
         }
-        this.props.onSelectItem({...e})
+        this.props.onSelectItem({...e}, descuentoPredefinido)
 
         if (this.state.magellanListenerIsAvailable && e.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) {
             const alreadyExists = this.props.detalles.some(p => p.IdProducto === e.IdProducto)
@@ -195,6 +209,7 @@ export default class ProductPicker extends React.Component {
                         stockKey={this.props.stockKey}
                         load={this.state.isLoading}
                         productos={this.state.prods}
+                        combos={this.state.combos}
                         AddProductoInList={this.onClickItem}
                         checkedTipoStock={this.state.isStockGood}
                         onToggleDetail={this.onToggleDetail}

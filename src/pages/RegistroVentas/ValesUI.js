@@ -158,6 +158,16 @@ const ValesUI = props => {
                             </div>
 
                             <div className="col-2 no-pad">
+
+                                <a
+                                    onClick={props.onSelectFirstTwenties}
+                                    className="">
+                                    <img className="icon-vale" src={SelectAll} alt="icono vale"/>
+                                    <p className="icon-name">Seleccionar los 20 primeros pendientes</p>
+                                </a>
+                            </div>
+
+                            <div className="col-2 no-pad">
                             {props.hasEditPerm ? (<a
                                 onClick={props.onProcesarVales}
                                 className="">

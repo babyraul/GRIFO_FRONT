@@ -460,7 +460,7 @@ class PreVentaAdd extends React.Component {
             })
             .catch(err => {
                 this.setState({error: err});
-                console.log("getProductos error: ", err)
+                console.error(err)
             })
     }
 
@@ -1573,6 +1573,7 @@ class PreVentaAdd extends React.Component {
                                 <ListaProductosPreventa
                                     load={this.state.load}
                                     productos={productos}
+                                    combos={[]}
                                     AddProductoInList={this.AddProductoInList}
                                     checkedTipoStock={this.state.checkfiltroTipoStock}
                                 />
