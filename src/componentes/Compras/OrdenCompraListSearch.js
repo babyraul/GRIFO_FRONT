@@ -33,7 +33,9 @@ class OrdenCompraListSearch extends React.Component {
         try {
             this.setState({loading: true, error: null});
 
-            const response = await fetch(`/api/ordenescompra/list/suc/poratender`);
+            const url = this.props.paraNotaEgreso ? `/api/ordenescompra/list/allsuc/poratender` : `/api/ordenescompra/list/suc/poratender`;
+
+            const response = await fetch(url);
             const data = await response.json();
 
             this.setState({
@@ -48,8 +50,12 @@ class OrdenCompraListSearch extends React.Component {
     ClickSeleccionar = (reg) => {
         this.props.form.IdOrdenCompra = reg.IdOrdenCompra;
         this.props.form.NroOrdenCompra = reg.Numero;
-        console.log({reg})
-        this.props.asignarDatosProveedor(reg.RucProveedor)
+
+        if (this.props.paraNotaEgreso) {
+            this.props.agregarItems();
+        } else {
+            this.props.asignarDatosProveedor(reg.RucProveedor)
+        }
         this.props.onClose();
     }
 

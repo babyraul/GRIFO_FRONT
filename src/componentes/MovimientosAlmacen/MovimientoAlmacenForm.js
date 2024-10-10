@@ -27,6 +27,7 @@ class MovimientoAlmacenForm extends React.Component {
             error: null,
             EsCompraLocal: false,
             IdOrdenCompra: null,
+            OrdenCompraSucursal: "",
         }
         this.searchProducts = this.searchProducts.bind(this);
         this.validacionComprobante = this.validacionComprobante.bind(this);
@@ -38,7 +39,9 @@ class MovimientoAlmacenForm extends React.Component {
             label: item.NombreComercial
         }))
         this.handleBuscarDocSucursal = this.handleBuscarDocSucursal.bind(this);
+        this.handleBuscarOrdenCompraSucursal = this.handleBuscarOrdenCompraSucursal.bind(this);
         this.currentProveedor = this.proveedores.find(x => x.value === this.props.form.IdProveedor + "-" + this.props.form.rucProveedor)
+        this.agregarItemsOc = this.agregarItemsOc.bind(this);
     }
 
     handleCloseModalLOC = (e) => {
@@ -65,6 +68,62 @@ class MovimientoAlmacenForm extends React.Component {
                 .then(prods => resolve(prods))
                 .catch(reject)
         })
+    }
+
+    async agregarItemsOc() {
+        try {
+            const req = await fetch(`/api/ordenescompra/detalleoc/${this.props.form.IdOrdenCompra}`);
+
+            if (!req.ok) {
+                throw new Error();
+            }
+
+            const  [, detalles]  = await req.json();
+        
+            const requests = detalles.map(d => {
+                const payload = {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        IdDetalleMovimientosAlmacen: "1",
+                        Cantidad: d.Cantidad,
+                        FechaCaducidad: null,
+                        IdMovimientoAlmacen: this.props.form.IdMovimientoAlmacen,
+                        IdProducto: d.IdProducto,
+                        IdLote: null,
+                        IdPresentacion: d.IdPresentacion,
+                        IdUnidad: d.IdUnidad,
+                        IdStock: null,
+                        Precio: d.PrecioReferencial,
+                        precioUnidadDolar: 0,
+                        precioUnidadDolarSinIgv: 0,
+                        Total: d.Total,
+                        idTipoTransaccion: ID_TIPO_TRANSACCION.ID_RETIRO,
+                        Flete: d.Flete
+                    })
+                }
+
+                return fetch(`/api/movimientosalmacen/detallemovimiento/add/`, payload)
+            });
+
+        requests.reduce((acc, curr) => {
+            return acc.then(curr).then(result => {
+                return result;
+            });
+        }, Promise.resolve());
+
+        setTimeout(() => {
+            this.props.listaDetalleMovimientoAlmacen();
+        }, 500)
+
+        await fetch(`/api/ordenescompra/change-state/${this.props.form.IdOrdenCompra}`);
+
+        } catch (e) {
+            console.error(e)
+        }
     }
 
 
@@ -152,6 +211,12 @@ class MovimientoAlmacenForm extends React.Component {
         // console.log({rpta})
     }
 
+    async handleBuscarOrdenCompraSucursal() {
+        this.setState({
+            modalLOCIsOpen: true
+        })
+    }
+
     async handleBuscarDocSucursal() {
         const req = await fetch(`/api/movimientosalmacen/doc-sucursal?nroDocumento=${this.props.form.DocInterno}`)
 
@@ -228,6 +293,8 @@ class MovimientoAlmacenForm extends React.Component {
             serie: infoSerie && this.props.accion !== "Editar" && tipoDoc.canEditSerie ? infoSerie[1] : this.props.form.nroSerie,
             num: infoSerie && this.props.accion !== "Editar" && tipoDoc.canEditSerie ? Number(infoSerie[2]) + 1 : this.props.form.NroDocumentoSunat
         }
+
+        const esNotaEgreso = String(this.props.form.tipoDoc?.IdTipoDocumentoSunat) == "53";
 
         const isEgreso = String(this.props.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA)
             || String(this.props.form.IdTipoDocumentoSunat) === "52";
@@ -462,7 +529,7 @@ class MovimientoAlmacenForm extends React.Component {
                             className={this.props.activeItems ? 'tab-pane fade show active' : 'tab-pane'}
                             id="pills-items" role="tabpanel"
                             aria-labelledby="pills-items-tab">
-                            <div className="form-row">
+                            {!esNotaEgreso && <div className="form-row mt-2">
                                 <div className="col-sm-12">
                                     <label><strong>Completar con información de otra sucursal</strong></label>
                                     <div className="input-group">
@@ -484,7 +551,30 @@ class MovimientoAlmacenForm extends React.Component {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div>}
+                            {esNotaEgreso && <div className="form-row mt-2">
+                                <div className="col-sm-12">
+                                    <label><strong>Orden de compra de sucursal</strong></label>
+                                    <div className="input-group">
+                                        <input name="OrdenCompraSucursal"
+                                                className="form-control"
+                                                onChange={this.props.handleChangeForm}
+                                                type="text"
+                                                value={this.props.form.OrdenCompraSucursal || ""}
+                                        />
+                                        <div className="form-group-append mb-3">
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-secondary "
+                                                onClick={this.handleOpenModalLOC}
+                                                title='Buscar documento'
+                                            >
+                                                <i className="fas fa-search"/>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>}
                             <div className="form-row">
                                 <div className="col-sm-12">
                                     <label><strong>Buscar producto</strong></label>
@@ -669,8 +759,10 @@ class MovimientoAlmacenForm extends React.Component {
                 <Modal isOpen={this.state.modalLOCIsOpen} onClose={this.handleCloseModalLOC} width='900px'
                        title="Lista Ordenes de Compra">
                     <ListaOC
+                        paraNotaEgreso={esNotaEgreso}
                         onClose={this.handleCloseModalLOC}
                         asignarDatosProveedor={this.asignaProveedorOrdenCompra}
+                        agregarItems={this.agregarItemsOc}
                         form={this.props.form}
                     />
                 </Modal>
