@@ -514,6 +514,9 @@ class RegistrosVentas extends Component {
                 body: JSON.stringify(comprobante)
             };
             const response = await fetch(`/api/configFactElectronica/ce/baja`, config);
+            if (response.status === 429)
+                await this.onFilterVentas(this.state.table);
+                return {ok: false, msg: "Solo se puede hacer una anulación por minuto."}
             if (response.status === 403 || response.status > 400)
                 return {ok: false, msg: "No tiene permiso o ha ocurrido otro error."}
             return await response.json();
@@ -724,10 +727,9 @@ class RegistrosVentas extends Component {
             let res = await this.ventaService.restarStock(venta);
             if (res) {
                 notificarMsg('Se ha restaurado el stock con éxito')
-
-                await this.onFilterVentas(this.state.table)
             } else
                 notificarError('No se ha podido restaurar el stock')
+            await this.onFilterVentas(this.state.table)
             this.setState({isLoading: false})
         }
     }
