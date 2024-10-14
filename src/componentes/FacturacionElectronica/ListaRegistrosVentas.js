@@ -486,9 +486,6 @@ class RegistrosVentas extends Component {
                     text: `Nro Ticket de Anulación: ${rpta.ticket}`,
                     icon: 'success'
                 })
-
-                await this.onFilterVentas(this.state.table)
-
             } else {
                 swal({
                     title: 'Anulación de Comprobante Fallida: ' + rpta.msg || "",
@@ -496,6 +493,8 @@ class RegistrosVentas extends Component {
                     icon: 'warning'
                 })
             }
+
+            await this.onFilterVentas(this.state.table)
         }
     }
 
@@ -514,8 +513,14 @@ class RegistrosVentas extends Component {
                 body: JSON.stringify(comprobante)
             };
             const response = await fetch(`/api/configFactElectronica/ce/baja`, config);
-            if (response.status === 403 || response.status > 400)
+
+            if (response.status === 429) {
+                return {ok: false, msg: "Solo se puede hacer una anulación por minuto."}
+            } if (response.status === 400) {
+                return {ok: false, msg: "El comprobante ya ha sido anulado previamente."}
+            } if (response.status > 400) {
                 return {ok: false, msg: "No tiene permiso o ha ocurrido otro error."}
+            }
             return await response.json();
         } catch (error) {
             this.setState({error, isLoading: false});
@@ -724,10 +729,9 @@ class RegistrosVentas extends Component {
             let res = await this.ventaService.restarStock(venta);
             if (res) {
                 notificarMsg('Se ha restaurado el stock con éxito')
-
-                await this.onFilterVentas(this.state.table)
             } else
                 notificarError('No se ha podido restaurar el stock')
+            await this.onFilterVentas(this.state.table)
             this.setState({isLoading: false})
         }
     }

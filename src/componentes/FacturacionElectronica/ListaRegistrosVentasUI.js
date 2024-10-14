@@ -562,7 +562,7 @@ const RegistrosVentasUI = props => {
                                                                 if (respuestaAnulacionSunat.consultaTicket.cdrZip) {
                                                                     return <div className="dropdown-item px-2">
                                                                         <a
-                                                                            className="btn btn-success btn-sm font-weight-bold"
+                                                                            className="btn btn-success btn-sm btn-block font-weight-bold"
                                                                             target="blank"
                                                                             href={respuestaAnulacionSunat.consultaTicket.cdrZip.replace('http', 'https')}
                                                                             title="Descargar CDR"
