@@ -79,9 +79,9 @@ class MovimientoAlmacenForm extends React.Component {
             }
 
             const  [, detalles]  = await req.json();
-        
-            const requests = detalles.map(d => {
-                const payload = {
+
+            for (const d of detalles) {
+                const config = {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
@@ -106,21 +106,12 @@ class MovimientoAlmacenForm extends React.Component {
                     })
                 }
 
-                return fetch(`/api/movimientosalmacen/detallemovimiento/add/`, payload)
-            });
+                await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config)
+            }
 
-        requests.reduce((acc, curr) => {
-            return acc.then(curr).then(result => {
-                return result;
-            });
-        }, Promise.resolve());
-
-        setTimeout(() => {
+            await fetch(`/api/ordenescompra/change-state/${this.props.form.IdOrdenCompra}`);
+            
             this.props.listaDetalleMovimientoAlmacen();
-        }, 500)
-
-        await fetch(`/api/ordenescompra/change-state/${this.props.form.IdOrdenCompra}`);
-
         } catch (e) {
             console.error(e)
         }
