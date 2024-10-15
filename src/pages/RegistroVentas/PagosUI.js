@@ -157,7 +157,7 @@ const PagosUI = props => {
                             <div className="col-12 col-sm-6 mt-3">
                                 {showNuevaPreventa && (
                                     <BotonNuevaPreventa
-                                        to="/gestionpreventas"
+                                        to="/pre-invoice/add"
                                         title="Lista de Preventas Pendientes"
                                         tabIndex="0"
                                     />
@@ -840,7 +840,7 @@ const PagosUI = props => {
 
                         {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
                             props.hasPayed ? <BotonNuevaPreventa
-                                to="/gestionpreventas"
+                                to="/pre-invoice/add"
                                 title="Lista de Preventas Pendientes"
                                 tabIndex="0"
                                 style={{height: "100%"}}
