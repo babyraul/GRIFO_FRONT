@@ -140,13 +140,22 @@ const GestionPreventasUI = props => {
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
                     <div className="row justify-content-between mb-3 mr-0 ml-0">
-                        <LinkButton
-                            className="btn-verde-mfp mb-3"
-                            to="/pre-invoice/add"
-                        >
-                            {/* <i className="fas fa-plus" /> */}
-                            Nueva Preventa
-                        </LinkButton>
+                        <div className="d-flex">
+                            <LinkButton
+                                className="btn-verde-mfp mb-3 mr-2"
+                                to="/pre-invoice/add"
+                            >
+                                {/* <i className="fas fa-plus" /> */}
+                                Nueva Preventa
+                            </LinkButton>
+                            <button
+                                className="btn-verde-mfp mb-3"
+                                onClick={props.actualizar}
+                            >
+                                {/* <i className="fas fa-plus" /> */}
+                                Actualizar  
+                            </button>
+                        </div>
                         <div className="d-flex justify-content-end" align="right">
                             <div className="row mr-2 ml-0">
                                 {/* <span className="align-self-center letra-fecha-fpay">Desde: </span> */}

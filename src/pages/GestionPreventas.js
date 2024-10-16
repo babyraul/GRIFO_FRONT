@@ -21,6 +21,7 @@ class GestionPreventas extends Component {
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.handleCalendar = this.handleCalendar.bind(this);
         this.getPreventas = this.getPreventas.bind(this);
+        this.actualizar = this.actualizar.bind(this);
     }
 
     componentDidMount() {
@@ -142,6 +143,10 @@ class GestionPreventas extends Component {
         doc.save("PreventasPendientes.pdf");
     }
 
+    actualizar() {
+        this.getPreventas(this.state.FechaPreventas);
+    }
+
     render() {
         return (
             <div id="gestionPreventas">
@@ -154,6 +159,7 @@ class GestionPreventas extends Component {
                     pdfViewer={this.handleSavePDF}
                     handleCalendar={this.handleCalendar}
                     tienePermisoCaja={this.state.tienePermisoCaja}
+                    actualizar={this.actualizar}
                 />
             </div>
         );

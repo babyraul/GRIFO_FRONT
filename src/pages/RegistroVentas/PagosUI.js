@@ -157,7 +157,7 @@ const PagosUI = props => {
                             <div className="col-12 col-sm-6 mt-3">
                                 {showNuevaPreventa && (
                                     <BotonNuevaPreventa
-                                        to="/pre-invoice/add"
+                                        to="/gestionpreventas"
                                         title="Lista de Preventas Pendientes"
                                         tabIndex="0"
                                     />
