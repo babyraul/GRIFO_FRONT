@@ -156,8 +156,11 @@ class Vales extends Component {
                 this.setState({isLoading: true});
                 pfetch({
                         fetch: {
-                            url: `/api/vales/anular-vale/${vale.IdVale}`,
-                            method: "GET",
+                            url: `/api/vales/anular-vale`,
+                            method: "POST",
+                            body: JSON.stringify({
+                                IdVale: vale.IdVale
+                            }),
                             headers: {
                                 Accept: "application/json",
                                 "Content-Type": "application/json",
@@ -171,10 +174,12 @@ class Vales extends Component {
                             if (!this.state.isLoading)
                                 this.setState({isLoading: true})
                         },
-                        then: () => this.getVales(this.state.fechaInicio, this.state.fechaFin),
+                        then: () => notificarMsg("Se anuló correctamente"),
                         forbidden: () => notificarError("No tiene permiso para realizar la acción"),
                         catch: () => notificarError("Ha ocurrido un error al momento de anular"),
                         finally: () => {
+                            this.getVales(this.state.fechaInicio, this.state.fechaFin)
+
                             if (this.state.isLoading)
                                 this.setState({isLoading: false})
                         }

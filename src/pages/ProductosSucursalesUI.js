@@ -183,7 +183,7 @@ class ProductosSucursalesUI extends React.Component {
                                             return {
                                                 Header: s.Nombre,
                                                 id: s.IdSucursal,
-                                                width: 350,
+                                                width: 150,
                                                 accessor: d => d[`Sucursal${s.IdSucursal}`],
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["nombre"]}),

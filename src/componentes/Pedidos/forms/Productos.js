@@ -6,7 +6,7 @@ import {
   TIPO_STOCK,
 } from "../../../Global";
 import { setPreciosYDescuento } from "../../../helpers/calcularVenta";
-import { debounce, isNumber, set } from "lodash";
+import { debounce, isNumber } from "lodash";
 import { BotonCancelarLetras } from "../../Plantillas/Botones";
 import {
   FindPrecioEspecial,
@@ -33,7 +33,10 @@ const ListaProductosStock = (props) => {
     );
     const data = await req.json();
 
-    const products = data.productos.map((d) => {
+    const products = data.productos.filter(d => {
+      const itemCalculado = setPreciosYDescuento(d);
+      return itemCalculado.PrecioVenta > 0;
+    }).map((d) => {
       const itemCalculado = setPreciosYDescuento(d);
       return {
         ...d,
