@@ -37,6 +37,9 @@ class Vales extends Component {
             codigoValidacion: null,
             codigoValidacionInput: "",
             showModalValidacion: false,
+
+            canShowPaymentInfo: false,
+            canChangeDateForRecords: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
@@ -58,6 +61,7 @@ class Vales extends Component {
         this.handleCloseModalValidarAnular = this.handleCloseModalValidarAnular.bind(this)
         this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this)
         this.onSelectTwentyVales = this.onSelectTwentyVales.bind(this)
+        this.checkPermissions = this.checkPermissions.bind(this);
     }
 
     onChangeCliente(test) {
@@ -71,6 +75,7 @@ class Vales extends Component {
         await this.fetchValesPerm();
         await this.fetchCodigoValidacion()
         await this.permisosAnularComprobante()
+        await this.checkPermissions();
 
         const timeRange = window.sessionStorage.getItem(VALES_TIME_RANGE_SESSION_KEY)
 
@@ -81,6 +86,28 @@ class Vales extends Component {
         } else {
             this.getVales(this.state.fechaInicio, this.state.fechaFin);
         }
+    }
+
+    async checkPermissions() {
+      try {
+        const req = await fetch(`/api/pre-invoice/config`);
+
+        if (!req.ok) {
+          throw new Error(await req.text())
+        }
+
+        const res = await req.json()
+
+        if ('canShowPaymentInfo' in res) {
+          this.setState({ canShowPaymentInfo: !!res.canShowPaymentInfo })
+        }
+
+        if ('canChangeDateForRecords' in res) {
+          this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+      } catch (e) {
+        console.error(e)
+      }
     }
 
     async fetchValesPerm() {
@@ -317,7 +344,7 @@ class Vales extends Component {
             }, 0);
         }
 
-        for (const vale of this.state.vales) { 
+        for (const vale of this.state.vales) {
             const pendingVales = calculatePedingVales(tmpVales);
 
             if (pendingVales < 20 && vale?.Estado === 'PENDIENTE') {
@@ -409,7 +436,7 @@ class Vales extends Component {
 
         return (
             <section className="ventas-fpay-section">
-                <div className="pt-5">
+                {this.state.canChangeDateForRecords && <div className="pt-5">
                     <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                         <span className="align-self-center letra-fecha-fpay">Desde: </span>
                         <input
@@ -428,7 +455,7 @@ class Vales extends Component {
                             style={styleCalendar}
                         />
                     </div>
-                </div>
+                </div>}
                 <div className="container pt-3">
                     <div className="mt-3 no-pad">
 
@@ -436,7 +463,7 @@ class Vales extends Component {
                             d = d && d.length ? d : null
                             this.setState({ idSucursal: d })
                         }} />
-                    </div>           
+                    </div>
                     <div className="col-sm no-pad seccion-btn-verde-mfp">
                             <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
                                 e.preventDefault()
@@ -457,7 +484,7 @@ class Vales extends Component {
                             />
                         </div>
                     </div>
-                   
+
                     <div className="mt-1 seccion-btn-verde-mfp">
                             <button onClick={() => this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
                                     this.state.cliente.value : null, this.state.idSucursal)} className="btn btn-outline-primary btn-verde-mfp">
