@@ -319,7 +319,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 console.log({e})
             }
 
-            items.push({
+            const detail = {
                 ...item,
                 Cantidad: 1,
                 PrecioVenta: item.PrecioVenta,
@@ -334,7 +334,37 @@ export default class PreInvoiceSubForm extends React.Component {
                 initialAfectGrat: item.IdAfectacionIgv,
                 oldCants: [1],
                 NombreProducto: item.descripcion
-            })
+            }
+
+            const detailHandler = {
+                set(target, property, value) {
+
+                    
+                    if (property == 'Cantidad') {
+                        const oldQuantity = target.Cantidad;
+                        const oldDescuento = target.Descuento;
+
+                        const perUnitDescuento = oldDescuento / oldQuantity;
+
+                        if (value == 0) {
+                            target[property] = value;
+                            target["Descuento"] = perUnitDescuento;
+                            return true;
+                        }
+
+                        target[property] = value;
+                        target["Descuento"] = value * perUnitDescuento;
+                    } else {
+                        target[property] = value;
+                    }
+
+                    return true;
+                }
+            }
+
+            const detailProxy = new Proxy(detail, detailHandler)
+
+            items.push(detailProxy)
         }
         
         this.updateState(items);
