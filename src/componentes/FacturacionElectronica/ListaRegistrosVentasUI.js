@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
@@ -335,6 +335,35 @@ function getCEAnulacion(row) {
 
 const RegistrosVentasUI = props => {
     const [attempt, setAttempt] = useState(0)
+    const [canShowPaymentInfo, setCanShowPaymentInfo] = useState(false);
+    const [canChangeDateForRecords, setCanChangeDateForRecords] = useState(false);
+
+      useEffect(() => {
+        checkPermissions();
+      }, [])
+
+      const checkPermissions = async () => {
+        try {
+          const req = await fetch(`/api/pre-invoice/config`);
+
+          if (!req.ok) {
+            throw new Error(await req.text())
+          }
+
+          const res = await req.json()
+
+          if ('canShowPaymentInfo' in res) {
+            setCanShowPaymentInfo(!!res.canShowPaymentInfo)
+          }
+
+          if ('canChangeDateForRecords' in res) {
+            setCanChangeDateForRecords(!!res.canChangeDateForRecords)
+          }
+        } catch (e) {
+          console.error(e)
+        }
+      }
+
     let ventas = [...props.ventas];
     const table = props.tableInfo;
     const isActiveTurn = props.isActiveTurn;
@@ -381,7 +410,7 @@ const RegistrosVentasUI = props => {
                     </div>
                 </div>
                 <div className=" pt-5">
-                    <div className="col-12 col-sm-3 offset-sm-9 mt-3 no-pad">
+                    {canChangeDateForRecords && <div className="col-12 col-sm-3 offset-sm-9 mt-3 no-pad">
                         <input
                             name="fechaBusqueda"
                             disabled={table.isLoading}
@@ -390,7 +419,7 @@ const RegistrosVentasUI = props => {
                             value={props.fechaBusqueda}
                             type="date"
                         />
-                    </div>
+                    </div>}
                     <div className="col-12 mt-3 caja-fondo-blanco-m-2">
                         <h5 className="sucursal-text-color">Sucursal:</h5>
                         <SelectSucursal
@@ -581,10 +610,10 @@ const RegistrosVentasUI = props => {
                                                                 >
                                                                     Consultar ticket
                                                                 </button>
-                                                            </div>})()  
+                                                            </div>})()
                                                         : null}
 
-                                                        
+
                                                     </div>
                                                 </div>
                                             </>
@@ -1000,4 +1029,3 @@ const RegistrosVentasUI = props => {
 };
 
 export default RegistrosVentasUI;
-

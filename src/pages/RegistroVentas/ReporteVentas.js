@@ -39,7 +39,9 @@ class ReporteVentas extends Component {
             FiltrarSucursal: false,
             user: {},
             totalAceptados: 0,
-            totalAnulados: 0
+            totalAnulados: 0,
+            canShowPaymentInfo: false,
+            canChangeDateForRecords: false,
         };
 
         this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -64,11 +66,35 @@ class ReporteVentas extends Component {
         this.DatosUser = this.DatosUser.bind(this);
         this.onSearchVentas = this.onSearchVentas.bind(this);
         this.extracNombreTipoPagos = this.extracNombreTipoPagos.bind(this);
+        this.checkPermissions = this.checkPermissions.bind(this);
     }
 
     componentDidMount() {
         this.DatosUser();
         this.getClientes();
+        this.checkPermissions();
+    }
+
+    async checkPermissions() {
+      try {
+        const req = await fetch(`/api/pre-invoice/config`);
+
+        if (!req.ok) {
+          throw new Error(await req.text())
+        }
+
+        const res = await req.json()
+
+        if ('canShowPaymentInfo' in res) {
+          this.setState({ canShowPaymentInfo: !!res.canShowPaymentInfo })
+        }
+
+        if ('canChangeDateForRecords' in res) {
+          this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+      } catch (e) {
+        console.error(e)
+      }
     }
 
     async DatosUser() {
@@ -80,6 +106,7 @@ class ReporteVentas extends Component {
             })
             await this.ValidarRol()
         } catch (error) {
+          console.error(error)
         }
     }
 
@@ -149,6 +176,10 @@ class ReporteVentas extends Component {
     }
 
     extracNombreTipoPagos(tipoPagos) {
+        if (!this.state.canShowPaymentInfo) {
+          return "";
+        }
+
         return tipoPagos.map((t, index) => {
             let prefix = ""
 
@@ -1120,7 +1151,7 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "Tipos de pago", id: "tipoPagos", width: 300, accessor: d => {
+                                    Header: "Tipos de pago", show: this.state.canShowPaymentInfo, id: "tipoPagos", width: 300, accessor: d => {
                                         return d._tipoPagos.map(t => {
                                             return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
                                         });

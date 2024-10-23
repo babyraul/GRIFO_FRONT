@@ -17,6 +17,8 @@ class RegistrosVentas extends Component {
             reportePLE: null,
             xmlresponse: null,
             extImg: 'png',
+            canShowPaymentInfo: false,
+            canChangeDateForRecords: false,
         };
         this.getVentas = this.getVentas.bind(this);
         this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -27,10 +29,12 @@ class RegistrosVentas extends Component {
         this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
         this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
         this.handleMasReportesVentas = this.handleMasReportesVentas.bind(this);
+        this.checkPermissions = this.checkPermissions.bind(this);
     }
 
     componentDidMount() {
         const Fecha = new Date();
+        this.checkPermissions();
         this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
         this.getVentas(Fecha.getMonth(), Fecha.getFullYear());
         this.setState({
@@ -39,6 +43,28 @@ class RegistrosVentas extends Component {
         });
 
         this.getRUC();
+    }
+
+    async checkPermissions() {
+      try {
+        const req = await fetch(`/api/pre-invoice/config`);
+
+        if (!req.ok) {
+          throw new Error(await req.text())
+        }
+
+        const res = await req.json()
+
+        if ('canShowPaymentInfo' in res) {
+          this.setState({ canShowPaymentInfo: !!res.canShowPaymentInfo })
+        }
+
+        if ('canChangeDateForRecords' in res) {
+          this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+      } catch (e) {
+        console.error(e)
+      }
     }
 
     async getVentas(Mes, Year) {

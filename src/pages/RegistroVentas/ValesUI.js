@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactTable from "react-table";
@@ -51,6 +51,10 @@ function getDataExportExcel(dataSet) {
                 {
                     title: "Total",
                     width: {wpx: 100}
+                },
+                {
+                    title: "Tipos de pago",
+                    width: {wpx: 200}
                 }
             ],
 
@@ -110,7 +114,12 @@ function getDataExportExcel(dataSet) {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
                     },
-
+                    {
+                        value: row.tiposPagos.join(", "),
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    }
                 ];
             })
         }
@@ -119,7 +128,35 @@ function getDataExportExcel(dataSet) {
 
 
 const ValesUI = props => {
-    const dataExport = getDataExportExcel(props.vales);
+  const [canShowPaymentInfo, setCanShowPaymentInfo] = useState(false);
+  const [canChangeDateForRecords, setCanChangeDateForRecords] = useState(false);
+
+    useEffect(() => {
+      checkPermissions();
+    }, [])
+
+    const checkPermissions = async () => {
+      try {
+        const req = await fetch(`/api/pre-invoice/config`);
+
+        if (!req.ok) {
+          throw new Error(await req.text())
+        }
+
+        const res = await req.json()
+
+        if ('canShowPaymentInfo' in res) {
+          setCanShowPaymentInfo(!!res.canShowPaymentInfo)
+        }
+
+        if ('canChangeDateForRecords' in res) {
+          setCanChangeDateForRecords(!!res.canChangeDateForRecords)
+        }
+      } catch (e) {
+        console.error(e)
+      }
+    }
+
     if (props.isLoading)
         return (
             <div className="container mt-10 d-flex justify-content-center">
@@ -127,10 +164,25 @@ const ValesUI = props => {
                 </div>
             </div>
         );
+
+    const vales = props.vales.map(v => {
+      if (!canShowPaymentInfo) {
+        return {...v, tiposPagos: [] }
+      }
+
+      return {
+        ...v, tiposPagos: v._tipoPagos.map(t => {
+          return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+        })
+      }
+    })
+
+    const dataExport = getDataExportExcel(vales);
+
     return (
         <>
             <div className="container mt-5">
-                
+
                 <div className="d-flex row mb-3 caja-fondo-blanco-m-2 ml-1 mr-1 justify-content-end">
                     {/* <div className="mb-3" align="right"> */}
                             {/* <div className="col-sm no-pad">
@@ -252,7 +304,7 @@ const ValesUI = props => {
 
                 <ReactTable
                     id="Vales"
-                    data={props.vales}
+                    data={vales}
                     filterable
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value
@@ -532,13 +584,16 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
-                                    Header: "Tipos de pago", id: "tipoPagos",
+                                    Header: "Tipos de pago",
+                                    id: "tiposPagos",
+                                    show: canShowPaymentInfo,
                                     width: 300,
-                                    accessor: d => {
-                                        return d._tipoPagos.map(t => {
-                                            return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
-                                        });
-                                    }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                    accessor: d => d.tiposPagos,
+                                    // accessor: d => {
+                                    //     return d._tipoPagos.map(t => {
+                                    //         return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+                                    //     });
+                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["tipoPagos"]
                                     }), filterAll: true,
                                     getProps: (state, rowInfo, column) => {
