@@ -21,6 +21,7 @@ class AperturarTurnosMovcaja extends React.Component {
             extImg: 'png',
             IdTurno: 0,
             hasTurno: false,
+            infoCajas: [],
         }
         this.verificarTurno = this.verificarTurno.bind(this)
         this.handleCloseModal = this.handleCloseModal.bind(this);
@@ -30,6 +31,7 @@ class AperturarTurnosMovcaja extends React.Component {
     componentDidMount = async () => {
         this.setState({loading: true})
         await this.verificarTurno();
+        await this.getInfoCajas();
         this.setState({loading: false})
     }
 
@@ -52,7 +54,20 @@ class AperturarTurnosMovcaja extends React.Component {
         }
     }
 
+    async getInfoCajas() {
+        try {
+            const response = await fetch(`/api/cajas/info-sucursal`);
+            if (!response.ok) {
+                throw new Error()
+            }
 
+            const cajas = await response.json();
+            this.setState({ infoCajas: cajas });
+
+        } catch (error) {
+            this.setState({ infoCajas: [] })
+        }
+    }
 
     handleCloseModal = () => {
         this.setState({
@@ -88,6 +103,33 @@ class AperturarTurnosMovcaja extends React.Component {
                         </div>
                         <BotonLetrasVerdeOscuro className="mt-5 d-flex justify-content-center mt-2 aperturar-caja ml-auto mr-auto"
                                                 onClick={this.handleClickNuevo}>Aperturar Caja</BotonLetrasVerdeOscuro>
+                        { !!this.state.infoCajas.length && <div className='row mt-3 justify-content-center '>
+                            <div className='col-8'>
+                                <table className='table table-hover'>
+                                    <thead>
+                                        <tr>
+                                           <th colSpan={3} className='text-center'>Cajas activas</th> 
+                                        </tr>
+                                        <tr>
+                                            <th>Caja</th>
+                                            <th>Usuario</th>
+                                            <th>Fecha y hora</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {
+                                            this.state.infoCajas.map(c => {
+                                                return <tr>
+                                                    <td>{ c.Nombre }</td>
+                                                    <td>{ c.Usuario }</td>
+                                                    <td>{ c.FechaInicio }</td>
+                                                </tr>
+                                            })
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div> }
                     </div>
                 </div>
                 <Modal
