@@ -108,9 +108,7 @@ class MovimientoAlmacenForm extends React.Component {
 
                 await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config)
             }
-
-            await fetch(`/api/ordenescompra/change-state/${this.props.form.IdOrdenCompra}`);
-            
+                        
             this.props.listaDetalleMovimientoAlmacen();
         } catch (e) {
             console.error(e)
