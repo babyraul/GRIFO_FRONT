@@ -6,18 +6,39 @@ class PreventaModalDescuentos extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            descuento: props.ItemDescuento.Descuento > 0 ? props.ItemDescuento.Descuento / props.ItemDescuento.Cantidad : 0
+            descuento: 0,
         }
 
-        this.notifyDescuentoChange = this.notifyDescuentoChange.bind(this);
+        this.onChangeDescuento = this.onChangeDescuento.bind(this);
+        this.fetchDescuentoPredefinido = this.fetchDescuentoPredefinido.bind(this);
+        this.calculateDiscountFromProps = this.calculateDiscountFromProps.bind(this);
     }
 
-    componentDidMount() {
-        this.fetchDescuentoPredefinido();
+    async componentDidMount() {
+        let descuento = this.calculateDiscountFromProps();
+
+        if (descuento === 0) {
+            descuento = await this.fetchDescuentoPredefinido();
+        }
+
+        this.onChangeDescuento(descuento)
+
+        this.setState({ descuento })
     }
 
     componentWillUnmount() {
         this.props.onBlurDescuento(null, this.props.ItemDescuento)
+    }
+    
+    calculateDiscountFromProps() {
+        const item = this.props.ItemDescuento;
+        const { Descuento, Cantidad } = item;
+
+        if (Descuento == 0) {
+            return 0;
+        }
+
+        return decimalAdjust('floor', Descuento / Cantidad, -2)
     }
 
     async fetchDescuentoPredefinido() {
@@ -26,26 +47,23 @@ class PreventaModalDescuentos extends React.Component {
         const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
 
         if (!req.ok) {
-            return;
+            return 0;
         }
 
-        const data = await req.json();
+        const { Descuento } = await req.json();
 
-        this.props.DescuentoChange({
-            target: { value: data.Descuento }
-        }, this.props.ItemDescuento);
+        return Descuento;
     }
 
-    notifyDescuentoChange(e) {
-        this.setState({ descuento: e.target.value })
-
-        this.props.DescuentoChange({
-            target: {
-                value: e.target.value * this.props.ItemDescuento.Cantidad
-            }
-        }, this.props.ItemDescuento)
+    onChangeDescuento(val) {
+        this.setState({
+            descuento: val
+        }, () => {
+            this.props.DescuentoChange({
+                target: { value: val * this.props.ItemDescuento.Cantidad }
+            }, this.props.ItemDescuento);
+        })
     }
-    
 
     render() {
         const item = this.props.ItemDescuento;
@@ -67,8 +85,8 @@ class PreventaModalDescuentos extends React.Component {
                             min="0"
                             onClick={e => e.target.select()}
                             className='form-control'
-                            value={this.props.ItemDescuento.Descuento}
-                            onChange={this.notifyDescuentoChange}
+                            value={this.state.descuento}
+                            onChange={e => this.onChangeDescuento(e.target.value)}
                             onBlur={e => this.props.onBlurDescuento(e, this.props.ItemDescuento)}
                         />
                     </div>
@@ -91,7 +109,7 @@ class PreventaModalDescuentos extends React.Component {
                             className='form-control'
                             readOnly={true}
                             disabled={true}
-                            value={this.props.ItemDescuento.Cantidad * this.props.ItemDescuento.Descuento}
+                            value={this.props.ItemDescuento.Descuento}
                         />
                     </div>
                 </div>

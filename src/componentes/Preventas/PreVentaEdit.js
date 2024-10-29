@@ -938,9 +938,13 @@ class PreVentaEdit extends React.Component {
         }
 
         if (itemFounded) {
+            const oldQuantity = itemFounded.Cantidad;
+            const oldDescuento = itemFounded.Descuento;
+            const perUnitDescuento = oldDescuento / oldQuantity;
             itemFounded.Cantidad++;
+            itemFounded.Descuento = perUnitDescuento * itemFounded.Cantidad;
             FindPrecioPorMayor([], itemFounded)
-            itemFounded.Total = calcTotal(itemFounded);
+            itemFounded.Total = calcTotal(itemFounded) - itemFounded.Descuento;
             itemFounded.oldCants.push(itemFounded.Cantidad)
         } else {
             tmpDetails = detalles.map(dp => ({
@@ -960,7 +964,8 @@ class PreVentaEdit extends React.Component {
                 initialAfectGrat: item.IdAfectacionIgv
             }))
             FindPrecioPorMayor([], item)
-            tmpDetails.push({
+
+            const detail = {
                 ...item,
                 Cantidad: 1,
                 PrecioVenta: item.PrecioVenta,
@@ -976,7 +981,36 @@ class PreVentaEdit extends React.Component {
                 oldPrecios: [item.PrecioVenta],
                 initialAfectGrat: item.IdAfectacionIgv,
                 oldCants: [1]
-            })
+            }
+
+            const detailHandler = {
+                set(target, property, value) {
+                    if (property == 'Cantidad') {
+                        const oldQuantity = target.Cantidad;
+                        const oldDescuento = target.Descuento;
+
+                        const perUnitDescuento = oldDescuento / oldQuantity;
+
+                        if (value <= 0) {
+                            target[property] = value;
+                            target["Descuento"] = perUnitDescuento;
+                            target['Total'] = 0;
+                            return true;
+                        }
+
+                        target[property] = value;
+                        target["Descuento"] = value * perUnitDescuento;
+                        target['Total'] = calcTotal(target) - target['Descuento'];
+                    } else {
+                        target[property] = value;
+                    }
+
+                    return true;
+                }
+            }
+
+            const detailProxy = new Proxy(detail, detailHandler)
+            tmpDetails.push(detailProxy)
         }
 
         let dets = itemFounded ? detalles : tmpDetails;
@@ -997,7 +1031,7 @@ class PreVentaEdit extends React.Component {
 
 
         this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,}, () => {
-            if (!!descuentoPredefinido) {
+            if (!itemFounded && !!descuentoPredefinido) {
                 this.DescuentoChange({
                     target: {
                         value: descuentoPredefinido
@@ -1052,10 +1086,14 @@ class PreVentaEdit extends React.Component {
             return;
         }
 
-        items[i].Cantidad++
+        const oldQuantity = items[i].Cantidad;
+        const oldDescuento = items[i].Descuento;
+        const perUnitDescuento = oldDescuento / oldQuantity;
+        items[i].Cantidad++;
+        items[i].Descuento = perUnitDescuento * items[i].Cantidad;
         items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
-        items[i].Total = calcTotal(items[i]);
+        items[i].Total = calcTotal(items[i]) - items[i].Descuento
         this.setState({detalles: items})
         this.montoTotalDetalle(items)
         await this.ActualizarPreventaMontoInDB();
@@ -1074,10 +1112,15 @@ class PreVentaEdit extends React.Component {
         const i = items.indexOf(item)
 
         if (items[i].Cantidad > 1) {
-            items[i].Cantidad--
+            const oldQuantity = items[i].Cantidad;
+            const oldDescuento = items[i].Descuento;
+            const perUnitDescuento = oldDescuento / oldQuantity;
+
+            items[i].Cantidad--;
+            items[i].Descuento = perUnitDescuento * items[i].Cantidad;
             items[i].oldCants.push(items[i].Cantidad)
             FindPrecioPorMayor([], items[i])
-            items[i].Total = calcTotal(items[i])
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
 
             this.setState({detalles: items})
             await this.montoTotalDetalle(items)
