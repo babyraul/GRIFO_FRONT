@@ -240,20 +240,35 @@ export default class PreInvoiceSubForm extends React.Component {
     onAddQuantity(item) {
         const items = [...this.state.payload.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
+        const oldQuantity = items[i].Cantidad;
+        const oldDescuento = items[i].Descuento;
+        const perUnitDescuento = oldDescuento / oldQuantity;
         items[i].Cantidad++
+        items[i].Descuento = perUnitDescuento * items[i].Cantidad;
         items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
-        items[i].Total = calcTotal(items[i])
+        items[i].Total = calcTotal(items[i]) - items[i].Descuento
         this.updateState(items)
     }
 
     onSubstractQuantity(item) {
         const items = [...this.state.payload.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
+        const oldQuantity = items[i].Cantidad;
+        const oldDescuento = items[i].Descuento;
+        const perUnitDescuento = oldDescuento / oldQuantity;
         items[i].Cantidad--
-        items[i].oldCants.push(items[i].Cantidad)
-        FindPrecioPorMayor([], items[i])
-        items[i].Total = calcTotal(items[i])
+
+        if (items[i].Cantidad <= 0) {
+            items[i].Descuento = 0;
+            items[i].Total = 0;
+        } else {
+            items[i].Descuento = perUnitDescuento * items[i].Cantidad;
+            items[i].oldCants.push(items[i].Cantidad)
+            FindPrecioPorMayor([], items[i])
+            items[i].Total = calcTotal(items[i]) - items[i].Descuento
+        }
+
         this.updateState(items)
     }
 
@@ -306,7 +321,11 @@ export default class PreInvoiceSubForm extends React.Component {
         const i = items.indexOfObject(item, 'IdPresentacion')
 
         if (i !== -1) {
+            const oldQuantity = items[i].Cantidad;
+            const oldDescuento = items[i].Descuento;
+            const perUnitDescuento = oldDescuento / oldQuantity;
             items[i].Cantidad++;
+            items[i].Descuento = perUnitDescuento * items[i].Cantidad;
             FindPrecioPorMayor([], items[i])
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
         } else {
@@ -346,14 +365,16 @@ export default class PreInvoiceSubForm extends React.Component {
 
                         const perUnitDescuento = oldDescuento / oldQuantity;
 
-                        if (value == 0) {
+                        if (value <= 0) {
                             target[property] = value;
                             target["Descuento"] = perUnitDescuento;
+                            target['Total'] = 0;
                             return true;
                         }
 
                         target[property] = value;
                         target["Descuento"] = value * perUnitDescuento;
+                        target['Total'] = calcTotal(target) - target['Descuento'];
                     } else {
                         target[property] = value;
                     }
@@ -369,12 +390,16 @@ export default class PreInvoiceSubForm extends React.Component {
         
         this.updateState(items);
 
-        if (!!descuentoPredefinido) {
-            this.onChangeDiscount({
-                target: { value: descuentoPredefinido }
-            }, item);
-        } else {
-            this.verifyPredefinedDiscount(item);
+        if (i < 0) {
+            if (!!descuentoPredefinido) {
+                setTimeout(() => {
+                    this.onChangeDiscount({
+                        target: { value: descuentoPredefinido }
+                    }, item);
+                }, 250)
+            } else if (item.Descuento === 0){
+                this.verifyPredefinedDiscount(item);
+            }
         }
     }
 
