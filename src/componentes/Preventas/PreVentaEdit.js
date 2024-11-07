@@ -1036,7 +1036,7 @@ class PreVentaEdit extends React.Component {
                     target: {
                         value: descuentoPredefinido
                     }
-                }, targetItem)
+                }, targetItem, true)
             }
         })
 
@@ -1269,7 +1269,7 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    DescuentoChange = async (event, item) => {
+    DescuentoChange = async (event, item, save = false) => {
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
         const value = isNumber(event.target.value) ? event.target.value : 0;
@@ -1277,6 +1277,9 @@ class PreVentaEdit extends React.Component {
         if (Number(listaItems[key].Gratuito) === 0) {
             if (value <= listaItems[key].Total) {
                 listaItems[key].Descuento = value
+                if (save) {
+                    listaItems[key].DescuentoGuardado = value;
+                }
                 listaItems[key].Total = calcTotal(listaItems[key]) - listaItems[key].Descuento
                 this.setState({detalles: listaItems, ItemDescuento: listaItems[key]})
                 await this.montoTotalDetalle(listaItems)

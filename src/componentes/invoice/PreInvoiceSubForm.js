@@ -278,12 +278,15 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateState(items)
     }
 
-    onChangeDiscount(e, item) {
+    onChangeDiscount(e, item, save = false) {
         const items = [...this.state.payload.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value
         if (Number(items[i].Gratuito) === 0) {
             items[i].Descuento = val
+            if (save) {
+                items[i].DescuentoGuardado = val;
+            }
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
             this.updateState(items, {selectedItem: items[i]})
         }
@@ -357,23 +360,21 @@ export default class PreInvoiceSubForm extends React.Component {
 
             const detailHandler = {
                 set(target, property, value) {
-
-                    
                     if (property == 'Cantidad') {
-                        const oldQuantity = target.Cantidad;
-                        const oldDescuento = target.Descuento;
+                        const cantidad = +value;
+                        let perUnitDescuento = 'DescuentoGuardado' in target ? target['DescuentoGuardado'] : 0;
 
-                        const perUnitDescuento = oldDescuento / oldQuantity;
+                        if (cantidad > 0) {
+                            const oldQuantity = target.Cantidad;
 
-                        if (value <= 0) {
-                            target[property] = value;
-                            target["Descuento"] = perUnitDescuento;
-                            target['Total'] = 0;
-                            return true;
+                            if (oldQuantity > 0) {
+                                const oldDescuento = target.Descuento;
+                                perUnitDescuento = oldDescuento / oldQuantity;
+                            }
                         }
 
-                        target[property] = value;
-                        target["Descuento"] = value * perUnitDescuento;
+                        target[property] = cantidad;
+                        target["Descuento"] = cantidad * perUnitDescuento;
                         target['Total'] = calcTotal(target) - target['Descuento'];
                     } else {
                         target[property] = value;
@@ -395,7 +396,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 setTimeout(() => {
                     this.onChangeDiscount({
                         target: { value: descuentoPredefinido }
-                    }, item);
+                    }, item, true);
                 }, 250)
             } else if (item.Descuento === 0){
                 this.verifyPredefinedDiscount(item);
@@ -416,7 +417,7 @@ export default class PreInvoiceSubForm extends React.Component {
 
         this.onChangeDiscount({
             target: { value: data.Descuento }
-        }, item);
+        }, item, true);
     }
 
     updateState(items, additional = {}) {
