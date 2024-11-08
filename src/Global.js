@@ -106,6 +106,12 @@ export const TRIBUTO = {
     OTROS: 9,
 }
 
+// Motivo de traslado para guia de remision
+
+export const MOTIVO_TRASLADO = {
+    ENTRE_ALMACENES: 6
+}
+
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
 export const decimalAdjust = function (type, value, exp) {
     // Si el exp no está definido o es cero...
