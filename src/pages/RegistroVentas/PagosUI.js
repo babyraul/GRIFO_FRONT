@@ -6,7 +6,6 @@ import "./styles/Pagos.css";
 import {
     FACTURA,
     YAPE,
-    FPAY,
     BOLETA,
     VALE,
     round,
@@ -19,7 +18,8 @@ import {
     TUNKI,
     RAPPI,
     PLIN,
-    decimalAdjust
+    decimalAdjust,
+    CONTADO
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -90,8 +90,9 @@ const PagosUI = props => {
     const [showModalValidacion, setShowModalValidacion] = useState(false);
     const [codigoValidacionUsuario, setCodigoValidacionUsuario] = useState(DEFAULT_VALIDATION_CODE);
     const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("")
-
-    let disableCredit = props.Pagos.length ? props.Pagos.find(p => p.IdTipoPago !== PAGO_CREDITO) : false;
+    const [disableCredit, setDisableCredit] = useState(false);
+    const [disableAll, setDisableAll] = useState(false);
+    const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
 
     useEffect(() => {
         const task = async () => {
@@ -99,8 +100,73 @@ const PagosUI = props => {
             setCodigoValidacionUsuario(codigo);
         }
 
+        const clienteVarios = props.preventa.NroTipoDocumento == "99999999";
+        setDisableCredit(clienteVarios)
+
         task();
     }, [])
+
+    useEffect(() => {
+        const clienteVarios = props.preventa.NroTipoDocumento == "99999999";
+        const hasCreditPayment = props.Pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
+
+        setDisableCredit(clienteVarios || hasCreditPayment);
+
+        if (props.Pagos.length == 0) {
+            setDisableAll(false);
+            return;
+        }
+
+        const lastPaymentIsContado = props.Pagos[props.Pagos.length - 1].IdTipoPago === CONTADO;
+        setDisableAll(lastPaymentIsContado);
+    }, [props.Pagos.length])
+
+    useEffect(() => {
+        const lastPaymentIsContado = props.Pagos.length > 0 && props.Pagos[props.Pagos.length - 1].IdTipoPago === CONTADO;
+        if (lastPaymentIsContado) {
+            setDisableAll(true);
+            return;
+        }
+
+        const isCompleted = round(props.Total - props.TotalPagado, 2) <= 0;
+        setDisableAll(isCompleted)
+    }, [props.TotalPagado])
+
+    useEffect(() => {
+        if (!Array.isArray(props.Pagos) || props.Pagos.length == 0) {
+            setShouldRemovePayments(false);
+            return;
+        }
+
+        let fromLeft = false;
+        let fromRight = false;
+
+        let restante = props.Total;
+
+        for (let i = 0; i < props.Pagos.length; i++) {
+            const pago = props.Pagos[i];
+            restante = restante - pago.Monto;
+
+            if (restante < 0 && props.Pagos.length - 1 != i) {
+                fromLeft = true
+                break;
+            }
+        }
+
+        restante = props.Total;
+
+        for (let i = props.Pagos.length - 1; i >= 0; i--) {
+            const pago = props.Pagos[i];
+            restante = restante - pago.Monto;
+
+            if (restante < 0 && i > 0) {
+                fromRight = true
+                break;
+            }
+        }
+
+        setShouldRemovePayments(fromLeft || fromRight)
+    }, [props.TotalPagado])
 
     const checkPerm = async (perm) => {
         try {
@@ -144,6 +210,10 @@ const PagosUI = props => {
     }
 
     const handleFirstButtonClick = () => {
+        if (shouldRemovePayments) {
+            alert("El orden de los medios de pago seleccionados no son válidos. Verique si todos son necesarios e inténtelo otra vez.")
+            return;
+        }
         setShowNuevaPreventa(true);
         props.handlePagar();
     };
@@ -371,7 +441,7 @@ const PagosUI = props => {
                                                     data-placement="bottom"
                                                     title="Efectivo"
                                                     tabIndex="1"
-                                                    disabled={props.PagoEfectivoUnico || props.creditoSelected}
+                                                    disabled={disableAll || props.PagoEfectivoUnico || props.creditoSelected}
                                                     autoFocus
                                                 />
                                             </div>
@@ -384,7 +454,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -396,7 +466,7 @@ const PagosUI = props => {
                                                     onClick={props.handleTipoPago(VISA)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     title="Visa"
                                                     tabIndex="1"
                                                 />
@@ -414,7 +484,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="American Express"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -427,7 +497,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Mastercard"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -440,7 +510,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Otros métodos de pago"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -457,20 +527,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Crédito"
-                                                    disabled={disableCredit}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                            <div className="pagos__methods ml-2">
-                                                <input
-                                                    type="image"
-                                                    src={Fpay}
-                                                    className="btn btn-fpay"
-                                                    onClick={props.handleTipoPago(FPAY)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Fpay"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || disableCredit}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -483,7 +540,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -500,7 +557,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -512,8 +569,8 @@ const PagosUI = props => {
                                                     onClick={props.handleTipoPago(RAPPI)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
-                                                    title="Fpay"
-                                                    disabled={props.creditoSelected}
+                                                    title="Rappi"
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -547,7 +604,7 @@ const PagosUI = props => {
                                                     data-placement="bottom"
                                                     title="Efectivo"
                                                     tabIndex="1"
-                                                    disabled={props.PagoEfectivoUnico || props.creditoSelected}
+                                                    disabled={disableAll || props.PagoEfectivoUnico || props.creditoSelected}
                                                     autoFocus
                                                 />
                                             </div>
@@ -564,7 +621,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -580,7 +637,7 @@ const PagosUI = props => {
                                                     onClick={props.handleTipoPago(VISA)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     title="Visa"
                                                     tabIndex="1"
                                                 />
@@ -615,7 +672,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="American Express"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -632,7 +689,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Otros métodos de pago"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || props.creditoSelected}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -649,24 +706,7 @@ const PagosUI = props => {
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Crédito"
-                                                    disabled={disableCredit}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Fpay}
-                                                    className="btn btn-fpay"
-                                                    onClick={props.handleTipoPago(FPAY)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Fpay"
-                                                    disabled={props.creditoSelected}
+                                                    disabled={disableAll || disableCredit}
                                                     tabIndex="1"
                                                 />
                                             </div>
@@ -897,7 +937,7 @@ const PagosUI = props => {
             </div>
 
             <Modal isOpen={showModalValidacion} onClose={() => setShowModalValidacion(false)} width='900px'
-                   title="Validar Anulación de Comprobante">
+                   title="Validar venta crédito">
                 <label className="font-weight-bold" htmlFor="inputValidacion">
                     Código
                 </label>
