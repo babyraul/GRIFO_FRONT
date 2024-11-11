@@ -5,9 +5,10 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
-import {convertStrToJson, decimalAdjust, doDownload} from "../../Global";
+import {convertStrToJson, decimalAdjust} from "../../Global";
 import Modal from "../clientes/ClienteModal";
 import { EnvioOperadorMasivo } from './EnvioOperadorMasivo';
+import moment from "moment";
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -496,17 +497,14 @@ const RegistrosVentasUI = props => {
                                                         )}
                                                         {xml ? (
                                                             <div className="dropdown-item px-2">
-                                                                <button
+                                                                <a
                                                                     className="btn btn-success btn-sm btn-block font-weight-bold"
                                                                     target="blank"
                                                                     title={`Descargar XML`}
-                                                                    onClick={e => {
-                                                                        e.preventDefault();
-                                                                        doDownload(xml, xml.substring(xml.lastIndexOf("/") + 1, xml.length))
-                                                                    }}
+                                                                    href={xml}
                                                                 >
                                                                     Descargar XML
-                                                                </button>
+                                                                </a>
                                                             </div>
                                                         ) : null}
                                                         {cdrZip ? (
@@ -560,7 +558,7 @@ const RegistrosVentasUI = props => {
                                                             </div>
                                                         </>}
 
-                                                        {!props.isLoading && <>
+                                                        {!props.isLoading  && f.original.FechaEmision === moment().format("DD-MM-YYYY") && <>
                                                             <div className="dropdown-item px-2">
                                                                 <button
                                                                     className="btn btn-danger btn-sm btn-block font-weight-bold"

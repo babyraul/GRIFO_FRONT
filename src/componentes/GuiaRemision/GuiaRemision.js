@@ -11,7 +11,7 @@ import {BotonCrearLetras, BotonCancelar, BotonAddDoc} from "../Plantillas/Botone
 import PageLoading from '../PageLoading';
 import VehiculoAddForm from "../Vehiculos/VehiculoAddForm";
 import AddTransportistaForm from "../Transportistas/AddTransportistaForm";
-import {BOLETA, DNI, FACTURA, NOTA_EGRESO, ORDEN_COMPRA, RUC, VALE, decimalAdjust} from "../../Global";
+import {BOLETA, DNI, FACTURA, NOTA_EGRESO, ORDEN_COMPRA, RUC, VALE, MOTIVO_TRASLADO, decimalAdjust} from "../../Global";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {EmpresaTransportistaAddForm} from '../EmpresasTransportistas/EmpresaTransportistaAddForm';
 
@@ -28,6 +28,7 @@ class GuiaRemision extends React.Component {
                 Motivos: []
             },
             IdAlmacen: '',
+            IdAlmacenLlegada: '',
             dataAlmacenes: {
                 Almacenes: []
             },
@@ -858,12 +859,34 @@ class GuiaRemision extends React.Component {
         await this.cargarUbigeoAlmacen(e.value);
     }
 
+    handleAlmacenLlegadaChange = async (e) => {
+        this.setState({IdAlmacenLlegada: e.value});
+
+        const almacen = this.state.dataAlmacenes.Almacenes.find(x => x.IdAlmacen == e.value);
+
+        if (!almacen) {
+            return;
+        }
+
+        const ubigeoLlegada = this.state.dataUbigeos.results.filter(obj => {
+            return obj.IdUbigeo === almacen.IdUbigeo
+        })
+
+        this.getUbigeoByCodigoUbigeo(ubigeoLlegada[0].Ubigeo)
+        
+        this.setState({
+            NumeroDocDestinatario: this.state.Ruc, 
+            RazonSocialDestinatario: this.state.RazonSocial,
+            DireccionDeLlegada: almacen.Direccion
+        })
+    }
+
 
     cargarUbigeoAlmacen = async (IdAlmacen) => {
         const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
             return obj.IdAlmacen === IdAlmacen //&& obj.IdSucursal == this.state.IdSucursal no recuerdo para que fue esta condicional
         })
-        console.log(Almacen)
+
         const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
             return obj.IdUbigeo === Almacen[0].IdUbigeo
         })
@@ -908,12 +931,17 @@ class GuiaRemision extends React.Component {
         });
     };
 
-    ListaAlmacenes = (Almacenes) => {
-        // console.log(Almacenes)
-        return Almacenes.map(Almacen => {
+    ListaAlmacenes = (Almacenes, excludeSalida = false) => {
+        const almacenes =  Almacenes.map(Almacen => {
             //console.log(producto)
             return {name: Almacen.Nombre, value: Almacen.IdAlmacen};
         });
+
+        if (!excludeSalida) {
+            return almacenes
+        }
+
+        return almacenes.filter(a => a.value != this.state.IdAlmacen)
     }
 
     handleChangeCheckBox = (e) => {
@@ -1619,6 +1647,77 @@ class GuiaRemision extends React.Component {
                             }
 
                             {
+                                this.state.IdMotivoDeTraslado == MOTIVO_TRASLADO.ENTRE_ALMACENES ? <>
+                                    <div className="row form-group col-12">
+                                        <b className=" ">*INFORMACIÓN DE LLEGADA</b>
+                                    </div>
+
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Punto de llegada</b>
+                                        <div className="input__Almacen pt-3">
+                                            <SelectSearch
+                                                name="IdAlmacenLlegada"
+                                                value={this.state.IdAlmacenLlegada}
+                                                defaultValue
+                                                onChange={(e) => this.handleAlmacenLlegadaChange(e)}
+                                                options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes, true)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Almacen"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Ubigeo de Llegada</b>
+                                    <div className="input__Almacen">
+                                        <select className="input__linea col-4" name="RegionLlegada"
+                                                value={this.state.RegionLlegada} disabled>
+                                            <option value={null}>Selecccione región</option>
+                                            {
+                                                this.state.dataregLlegada.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select className="input__linea col-4" name="ProvinciaLlegada"
+                                                value={this.state.ProvinciaLlegada || ""} disabled>
+                                            <option value={""}>Selecccione provincia</option>
+                                            {
+                                                this.state.dataprovLlegada.map((item) => {
+                                                    return <option key={item.IdUbigeo}
+                                                                value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                        <select className="input__linea col-4" name="DistritoLlegada"
+                                                value={this.state.DistritoLlegada} disabled>
+                                            <option value={null}>Selecccione distrito</option>
+                                            {
+                                                this.state.datadistLlegada.map((item) => {
+                                                    return <option key={item.IdUbigeo} id={item.IdUbigeo}
+                                                                value={item.IdUbigeo}> {item.NombreUbigeo} </option>
+                                                })
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Dirección de Llegada</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="DireccionDeLlegada"
+                                            className="input__linea"
+                                            type="text"
+                                            value={this.state.DireccionDeLlegada}
+                                            disabled
+                                        />
+                                    </div>
+                                </div>
+                                </> : null
+                            }
+
+                            {
                                 this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
                                 <div className="row form-group col-12">
                                     <b className=" ">*INFORMACIÓN DE LLEGADA</b>
@@ -1693,7 +1792,10 @@ class GuiaRemision extends React.Component {
                                         />
                                     </div>
                                 </div>
-                                </> : <>
+                                </> : null 
+                            }
+                            
+                            { this.state.IdMotivoDeTraslado != MOTIVO_TRASLADO.ENTRE_ALMACENES && this.state.IdTipoDocumentoSunat != ORDEN_COMPRA ? <>
                                 <div className="row form-group col-12">
                                     <b className=" ">*DESTINATARIO</b>
                                 </div>
@@ -1774,7 +1876,7 @@ class GuiaRemision extends React.Component {
                                         />
                                     </div>
                                 </div>
-                                </>
+                                </> : null
                             }
                             
                             <div className="row form-group col-12">
