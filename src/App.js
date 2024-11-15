@@ -147,6 +147,7 @@ import {DisableEnableConf} from "./componentes/Jobs/DisableEnableConf";
 import TurnosCajas from './componentes/TurnosCajas/TurnosCajas';
 import UpdateDefaultDiscountJobScreen from './componentes/Jobs/UpdateDefaultDiscountScreen';
 import StockDiario from './componentes/StockDiario/StockDiario';
+import StockHistorico from './componentes/StockHistorico/StockHistorico';
 import Combos from './componentes/Combos/Lista'
 
 
@@ -343,6 +344,7 @@ function App() {
                                         }}/>
 
                         <RouterConLogin path="/stock-diario" component={StockDiario} />
+                        <RouterConLogin path="/stock-historico" component={StockHistorico} />
 
                         <RouterConLogin path="/combos" component={Combos} />
 
