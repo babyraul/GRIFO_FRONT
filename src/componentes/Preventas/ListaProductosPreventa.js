@@ -63,7 +63,7 @@ class ListaProductosPreventa extends React.Component {
                 continue
             }
 
-            await this.props.AddProductoInList(producto, detalle.Descuento);
+            await this.props.AddProductoInList(producto, detalle.Descuento, detalle.Cantidad);
         }
     }
 

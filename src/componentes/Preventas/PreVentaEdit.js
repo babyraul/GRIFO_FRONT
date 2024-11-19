@@ -922,7 +922,7 @@ class PreVentaEdit extends React.Component {
         this.setState({load: false});
     }
 
-    AddProductoInList = async (item, descuentoPredefinido = null) => {
+    AddProductoInList = async (item, descuentoPredefinido = null, cantidad = 1) => {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({load: true});
 
@@ -967,7 +967,8 @@ class PreVentaEdit extends React.Component {
 
             const detail = {
                 ...item,
-                Cantidad: 1,
+                Cantidad: cantidad,
+                Descuento: !!descuentoPredefinido ? descuentoPredefinido * cantidad : item.Descuento,
                 PrecioVenta: item.PrecioVenta,
                 Total: item.PrecioVenta,
                 IdDetallePreventa: "",
@@ -983,24 +984,26 @@ class PreVentaEdit extends React.Component {
                 oldCants: [1]
             }
 
+            detail.Total = calcTotal(detail) - detail.Descuento
+
             const detailHandler = {
                 set(target, property, value) {
                     if (property == 'Cantidad') {
-                        const oldQuantity = target.Cantidad;
-                        const oldDescuento = target.Descuento;
+                        const cantidad = +value;
+                        let perUnitDescuento = 'DescuentoGuardado' in target ? target['DescuentoGuardado'] : 0;
 
-                        const perUnitDescuento = oldDescuento / oldQuantity;
+                        if (cantidad > 0) {
+                            const oldQuantity = target.Cantidad;
 
-                        if (value <= 0) {
-                            target[property] = value;
-                            target["Descuento"] = perUnitDescuento;
-                            target['Total'] = 0;
-                            return true;
+                            if (oldQuantity > 0) {
+                                const oldDescuento = target.Descuento;
+                                perUnitDescuento = oldDescuento / oldQuantity;
+                            }
                         }
 
-                        target[property] = value;
-                        target["Descuento"] = value * perUnitDescuento;
-                        target['Total'] = calcTotal(target) - target['Descuento'];
+                        target[property] = cantidad;
+                        target["Descuento"] = cantidad * perUnitDescuento;
+                        target['Total'] = calcTotal(target, false, 'cantidad', 'precioVenta') - target['Descuento'];
                     } else {
                         target[property] = value;
                     }
@@ -1029,19 +1032,16 @@ class PreVentaEdit extends React.Component {
         await this.ActualizarDetallePreventa(targetItem)
         await this.montoTotalDetalle(dets)
 
-
-        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,}, () => {
-            if (!itemFounded && !!descuentoPredefinido) {
-                this.DescuentoChange({
-                    target: {
-                        value: descuentoPredefinido
-                    }
-                }, targetItem, true)
-            }
-        })
-
         this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,})
+        
         $("#InputBuscarProd").focus();
+
+        if (!itemFounded) {
+            if (targetItem.Descuento === 0) {
+                this.verifyPredefinedDiscount(targetItem);
+            }
+        }
+
         this.getProductos(tipoStock, this.state.buscar)
     }
 
@@ -1275,6 +1275,10 @@ class PreVentaEdit extends React.Component {
         const value = isNumber(event.target.value) ? event.target.value : 0;
 
         if (Number(listaItems[key].Gratuito) === 0) {
+            if (save) {
+                listaItems[key].DescuentoGuardado = value;
+            }
+
             if (value <= listaItems[key].Total) {
                 listaItems[key].Descuento = value
                 if (save) {

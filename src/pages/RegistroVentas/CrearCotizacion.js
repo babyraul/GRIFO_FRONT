@@ -43,6 +43,7 @@ import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
 import "./styles/CrearCotizaciones.css";
 import Select from 'react-select'
+import CombosService from "../../services/CombosService";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -100,7 +101,11 @@ export default class CrearCotizacion extends React.Component {
             ],
             PlazoEntrega: null,
             IdTipoPago: null,
+
+            combos: [],
         }
+
+        this.combosService = new CombosService();
         this.getProductos = this.getProductos.bind(this);
         this.handleChangeBuscar = this.handleChangeBuscar.bind(this);
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
@@ -140,12 +145,22 @@ export default class CrearCotizacion extends React.Component {
     async componentDidMount() {
         this.getRUSS();
         this.getProductos();
+        await this.fetchCombos();
         await this.TraerClientePorDoc(this.state.Documento);
 
         let id = this.props.match.params.id;
 
         if (!!id && !isNaN(+id)) {
             this.newCotizacion().then(() => this.duplicateCotizacion(id)).then(() => this.setState({ Creado: true }))
+        }
+    }
+
+    async fetchCombos() {
+        try {
+            const combos = await this.combosService.fetchAll();
+            this.setState({ combos });
+        } catch (e) {
+            console.error(e);
         }
     }
 
@@ -161,7 +176,7 @@ export default class CrearCotizacion extends React.Component {
         });
     }
 
-    async onChangeDiscount(e, item) {
+    async onChangeDiscount(e, item, save = false) {
         const items = [...this.state.detalles]
         const i = items.indexOfObject(item, 'IdPresentacion')
         const val = e.target.value
@@ -170,6 +185,9 @@ export default class CrearCotizacion extends React.Component {
         if (Number(items[i].Gratuito) === 0) {
             //console.log("descuento")
             items[i].Descuento = val
+            if (save) {
+                items[i].DescuentoGuardado = val;
+            }
             items[i].Total = calcTotal(items[i]) -  Number(items[i].Descuento)
             items[i].total = calcTotal(items[i]) -  Number(items[i].Descuento)
             //console.log({itemModificado : items[i]})
@@ -466,7 +484,7 @@ export default class CrearCotizacion extends React.Component {
         }
     }
 
-    async AddProductoInList(item) {
+    async AddProductoInList(item, descuentoPredefinido = null, cantidad = 1) {
         this.setState({load: true});
         //console.log({item})
         $("#InputBuscarProd").focus();
@@ -475,10 +493,14 @@ export default class CrearCotizacion extends React.Component {
         let itemFounded = detalles.find(i => (String(i.IdPresentacion) === String(item.IdPresentacion)));
 
         if (itemFounded) {
+            const oldQuantity = itemFounded.Cantidad;
+            const oldDescuento = itemFounded.Descuento;
+            const perUnitDescuento = oldDescuento / oldQuantity;
             itemFounded.cantidad++;
             itemFounded.Cantidad = itemFounded.cantidad;
+            itemFounded.Descuento = perUnitDescuento * itemFounded.Cantidad;
             FindPrecioPorMayor([], itemFounded)
-            itemFounded.total = calcTotal(itemFounded, false, 'cantidad', 'precioVenta');
+            itemFounded.total = calcTotal(itemFounded, false, 'cantidad', 'precioVenta') - itemFounded.Descuento
         } else {
             tmpDetails = detalles.map(dp => ({
                 ...dp,
@@ -504,11 +526,12 @@ export default class CrearCotizacion extends React.Component {
                 valorUnitario: dp.ValorUnitario,
             }))
             FindPrecioPorMayor([], item)
-            tmpDetails.push({
+
+            const detail = {
                 ...item,
-                cantidad: 1,
-                Cantidad: 1,
-                Descuento: item.Descuento,
+                cantidad: cantidad,
+                Cantidad: cantidad,
+                Descuento: !!descuentoPredefinido ? descuentoPredefinido * cantidad : item.Descuento,
                 precioVenta: item.precioVenta,
                 total: item.precioVenta,
                 id: "",
@@ -526,13 +549,46 @@ export default class CrearCotizacion extends React.Component {
                 idAlmacen: item.IdAlmacen,
                 idAfectacionIgv: item.IdAfectacionIgv,
                 valorUnitario: item.ValorUnitario,
-            })
+            }
+
+            detail.total = calcTotal(detail, false, 'cantidad', 'precioVenta') - detail.Descuento;
+
+            const detailHandler = {
+                set(target, property, value) {
+                    if (property == 'Cantidad') {
+                        const cantidad = +value;
+                        let perUnitDescuento = 'DescuentoGuardado' in target ? target['DescuentoGuardado'] : 0;
+
+                        if (cantidad > 0) {
+                            const oldQuantity = target.Cantidad;
+
+                            if (oldQuantity > 0) {
+                                const oldDescuento = target.Descuento;
+                                perUnitDescuento = oldDescuento / oldQuantity;
+                            }
+                        }
+
+                        target[property] = cantidad;
+                        target["Descuento"] = cantidad * perUnitDescuento;
+                        target['total'] = calcTotal(target, false, 'cantidad', 'precioVenta') - target['Descuento'];
+                    } else {
+                        target[property] = value;
+                    }
+
+                    return true;
+                }
+            }
+
+            const detailProxy = new Proxy(detail, detailHandler)
+            tmpDetails.push(detailProxy)
         }
 
         let dets = itemFounded ? detalles : tmpDetails;
         let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
 
         this.montoTotalDetalle(dets)
+
+        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,})
 
         if (itemFounded)
             await this.updateDetCotizacion(targetItem)
@@ -541,9 +597,14 @@ export default class CrearCotizacion extends React.Component {
         
         await this.updateCotizacion();
 
-        this.verifyPredefinedDiscount(targetItem);
         //console.log({targetItem,detalles,dets})
         this.setState({load: false, buscar: '', detalles: dets});
+
+        if (!itemFounded) {
+            if (targetItem.Descuento === 0) {
+                this.verifyPredefinedDiscount(targetItem);
+            }
+        }
     }
 
     async verifyPredefinedDiscount(item) {
@@ -1026,7 +1087,7 @@ export default class CrearCotizacion extends React.Component {
                                 load={this.state.load}
                                 productos={productos}
                                 showStock={false}
-                                combos={[]}
+                                combos={this.state.combos}
                                 AddProductoInList={this.AddProductoInList}
                                 checkedTipoStock={true}
                             />

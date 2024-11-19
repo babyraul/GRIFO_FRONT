@@ -318,7 +318,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateState(items)
     }
 
-    onSelectItem(item, descuentoPredefinido = null) {
+    onSelectItem(item, descuentoPredefinido = null, cantidad = 1) {
         $("#InputBuscarProd").focus();
         let items = [...this.state.payload.detalles];
         const i = items.indexOfObject(item, 'IdPresentacion')
@@ -343,9 +343,9 @@ export default class PreInvoiceSubForm extends React.Component {
 
             const detail = {
                 ...item,
-                Cantidad: 1,
+                Cantidad: cantidad,
+                Descuento: !!descuentoPredefinido ? descuentoPredefinido * cantidad : item.Descuento,
                 PrecioVenta: item.PrecioVenta,
-                Total: item.PrecioVenta,
                 PrecioEspecial: FindPrecioEspecial([], item),
                 PrecioFamiliar: FindPrecioFamiliar([], item),
                 PrecioCosto: GetPrecioCosto([], item),
@@ -357,6 +357,8 @@ export default class PreInvoiceSubForm extends React.Component {
                 oldCants: [1],
                 NombreProducto: item.descripcion
             }
+
+            detail.Total = calcTotal(detail) - detail.Descuento
 
             const detailHandler = {
                 set(target, property, value) {
@@ -392,13 +394,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateState(items);
 
         if (i < 0) {
-            if (!!descuentoPredefinido) {
-                setTimeout(() => {
-                    this.onChangeDiscount({
-                        target: { value: descuentoPredefinido }
-                    }, item, true);
-                }, 250)
-            } else if (item.Descuento === 0){
+            if (item.Descuento === 0){
                 this.verifyPredefinedDiscount(item);
             }
         }

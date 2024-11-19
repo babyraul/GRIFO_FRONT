@@ -53,13 +53,13 @@ export default class ProductPicker extends React.Component {
         this.setState({search: code}, this.onSubmitSearch.bind(this, { preventDefault: () => null }))
     }
 
-    onClickItem(e, descuentoPredefinido = null) {
+    onClickItem(e, descuentoPredefinido = null, cantidad = 1) {
         const cleanSearch = this.props.cleanSearch
         if (cleanSearch && this.state.search && this.state.search.length) {
             this.onChangeSearch({target: {value: ""}})
             this.fetchProds(this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE, '')
         }
-        this.props.onSelectItem({...e}, descuentoPredefinido)
+        this.props.onSelectItem({...e}, descuentoPredefinido, cantidad)
 
         if (this.state.magellanListenerIsAvailable && e.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) {
             const alreadyExists = this.props.detalles.some(p => p.IdProducto === e.IdProducto)
