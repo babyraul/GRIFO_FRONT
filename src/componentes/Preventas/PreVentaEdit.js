@@ -1801,7 +1801,7 @@ class PreVentaEdit extends React.Component {
                                     disableHeight={true}
                                     load={this.state.load}
                                     productos={productos}
-                                    combos={this.state.combos}
+                                    combos={this.state.buscar == "" ? this.state.combos : []}
                                     AddProductoInList={this.AddProductoInList}
                                     checkedTipoStock={this.state.checkfiltroTipoStock}
                                 />
