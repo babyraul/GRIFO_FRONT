@@ -209,7 +209,7 @@ export default class ProductPicker extends React.Component {
                         stockKey={this.props.stockKey}
                         load={this.state.isLoading}
                         productos={this.state.prods}
-                        combos={this.state.combos}
+                        combos={this.state.search == "" ? this.state.combos : []}
                         AddProductoInList={this.onClickItem}
                         checkedTipoStock={this.state.isStockGood}
                         onToggleDetail={this.onToggleDetail}
