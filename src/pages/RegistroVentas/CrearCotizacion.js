@@ -1086,7 +1086,7 @@ export default class CrearCotizacion extends React.Component {
                             <ListaProductosPreventa
                                 load={this.state.load}
                                 productos={productos}
-                                showStock={false}
+                                showStock={true}
                                 combos={this.state.buscar == "" ? this.state.combos : []}
                                 AddProductoInList={this.AddProductoInList}
                                 checkedTipoStock={true}
