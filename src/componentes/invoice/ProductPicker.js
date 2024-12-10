@@ -61,6 +61,10 @@ export default class ProductPicker extends React.Component {
         }
         this.props.onSelectItem({...e}, descuentoPredefinido, cantidad)
 
+        if (!!descuentoPredefinido) {
+            return;
+        }
+
         if (this.state.magellanListenerIsAvailable && e.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) {
             const alreadyExists = this.props.detalles.some(p => p.IdProducto === e.IdProducto)
             MagellanListener.requestWeight(e.IdProducto, alreadyExists);
