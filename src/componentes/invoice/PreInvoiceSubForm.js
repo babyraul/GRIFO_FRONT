@@ -394,7 +394,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateState(items);
 
         if (i < 0) {
-            if (item.Descuento === 0){
+            if (descuentoPredefinido == null){
                 this.verifyPredefinedDiscount(item);
             }
         }

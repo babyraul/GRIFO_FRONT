@@ -601,7 +601,7 @@ export default class CrearCotizacion extends React.Component {
         this.setState({load: false, buscar: '', detalles: dets});
 
         if (!itemFounded) {
-            if (targetItem.Descuento === 0) {
+            if (descuentoPredefinido == null) {
                 this.verifyPredefinedDiscount(targetItem);
             }
         }

@@ -1018,11 +1018,6 @@ class PreVentaEdit extends React.Component {
 
         let dets = itemFounded ? detalles : tmpDetails;
         let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
-
-        if (!!descuentoPredefinido) {
-            return;
-        }
-
         if (this.state.magellanListenerIsAvailable && targetItem.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION ) {
             MagellanListener.requestWeight(targetItem.IdProducto, !!itemFounded);
         }
@@ -1041,7 +1036,7 @@ class PreVentaEdit extends React.Component {
         $("#InputBuscarProd").focus();
 
         if (!itemFounded) {
-            if (targetItem.Descuento === 0) {
+            if (descuentoPredefinido == null) {
                 this.verifyPredefinedDiscount(targetItem);
             }
         }
