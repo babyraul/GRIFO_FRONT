@@ -149,6 +149,7 @@ import UpdateDefaultDiscountJobScreen from './componentes/Jobs/UpdateDefaultDisc
 import StockDiario from './componentes/StockDiario/StockDiario';
 import StockHistorico from './componentes/StockHistorico/StockHistorico';
 import Combos from './componentes/Combos/Lista'
+import ReporteVentasVales from './componentes/Contable/ReporteVentasVales';
 
 
 
@@ -348,7 +349,7 @@ function App() {
 
                         <RouterConLogin path="/combos" component={Combos} />
 
-
+                        <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
