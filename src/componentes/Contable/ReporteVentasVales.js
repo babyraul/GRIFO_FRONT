@@ -228,7 +228,7 @@ const ReporteVentasVales = () => {
                         },
                         {
                             Header: "Total (S/ )",
-                            id: "Total",
+                            id: "MontoTotal",
                             accessor: (d) => decimalAdjust('floor', d.MontoVentas + d.MontoVales, -3),
                             headerClassName: "",
                             width: 175,
