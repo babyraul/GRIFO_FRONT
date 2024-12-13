@@ -486,7 +486,6 @@ export default class CrearCotizacion extends React.Component {
 
     async AddProductoInList(item, descuentoPredefinido = null, cantidad = 1) {
         this.setState({load: true});
-        //console.log({item})
         $("#InputBuscarProd").focus();
         let detalles = [...this.state.detalles];
         let tmpDetails = [];
@@ -496,7 +495,7 @@ export default class CrearCotizacion extends React.Component {
             const oldQuantity = itemFounded.Cantidad;
             const oldDescuento = itemFounded.Descuento;
             const perUnitDescuento = oldDescuento / oldQuantity;
-            itemFounded.cantidad++;
+            itemFounded.cantidad = itemFounded.cantidad + cantidad;
             itemFounded.Cantidad = itemFounded.cantidad;
             itemFounded.Descuento = perUnitDescuento * itemFounded.Cantidad;
             FindPrecioPorMayor([], itemFounded)

@@ -941,7 +941,7 @@ class PreVentaEdit extends React.Component {
             const oldQuantity = itemFounded.Cantidad;
             const oldDescuento = itemFounded.Descuento;
             const perUnitDescuento = oldDescuento / oldQuantity;
-            itemFounded.Cantidad++;
+            itemFounded.Cantidad = itemFounded.Cantidad + cantidad;
             itemFounded.Descuento = perUnitDescuento * itemFounded.Cantidad;
             FindPrecioPorMayor([], itemFounded)
             itemFounded.Total = calcTotal(itemFounded) - itemFounded.Descuento;
