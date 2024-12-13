@@ -457,6 +457,22 @@ function RptNC(props) {
                                 </View>
                                 }
 
+                                {Number(note.nota.totalDescuentos) > 0 &&
+                                <View style={Estilos.tableRow}>
+                                    <View style={[Estilos.tableColHeader, {
+                                        width: "88%",
+                                        textAlign: "right",
+                                        borderBottom: 0
+                                    }]}>
+                                        <Text style={Estilos.tableCellHeader}>{`Descuento ${moneda}`}</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
+                                        <Text
+                                            style={Estilos.tableCellHeader}>{decimalAdjust('floor', note.nota.totalDescuentos, -2)}</Text>
+                                    </View>
+                                </View>
+                                }
+
                                 {Number(note.nota.montoImporteVenta) > 0 &&
                                 <View style={Estilos.tableRow}>
                                     <View style={[Estilos.tableColHeader, {width: "88%", textAlign: "right"}]}>
