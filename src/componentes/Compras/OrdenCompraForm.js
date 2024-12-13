@@ -6,23 +6,38 @@ import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 import ModalProveedor from "../clientes/ClienteModal";
 import {
-    BotonAddProveedor,
-    BotonAddPequeño,
-    BotonSearchProveedor,
     BotonAddProveedorDos,
     BotonSearchProveedorDos,
 } from '../Plantillas/Botones';
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import { decimalAdjust } from '../../Global'
+import CombosService from '../../services/CombosService';
 
 
 class OrdenCompraForm extends React.Component {
     constructor(props) {
         super(props);
+
+        this.state = {
+            combos: [],
+        }
+        this.combosService = new CombosService();
+        this.searchProducts = this.searchProducts.bind(this);
+        this.handleAgregarItem = this.handleAgregarItem.bind(this);
     }
 
     componentDidMount() {
         this.fetchInfoEmpresa();
+        this.fetchCombos();
+    }
+
+    async fetchCombos() {
+        try {
+            const combos = await this.combosService.fetchAll();
+            this.setState({ combos });
+        } catch (e) {
+            console.error(e);
+        }
     }
 
     async fetchInfoEmpresa() {
@@ -44,9 +59,50 @@ class OrdenCompraForm extends React.Component {
         return new Promise((resolve, reject) => {
             fetch(`/api/ordenescompra/listprod/382?search=${search}`)
                 .then(r => r.json())
-                .then(prods => resolve(prods))
+                .then(prods => {
+                    const combos = this.state.combos.map((c) => ({
+                        ...c,
+                        precioCostoIgv: 0,
+                        label: c.Nombre,
+                        value: `COMBO-${c.IdCombo}`,
+                    }))
+                    resolve([...combos, ...prods])
+                })
                 .catch(reject)
         })
+    }
+
+    async handleAgregarItem() {
+        const producto = this.props.prod;
+
+        if (!`${producto.value}`.startsWith('COMBO-')) {
+            this.props.handleAgregarItem();
+            return;
+        }
+
+        let comboDetail = {
+            detalles: []
+        }
+
+        try {
+            comboDetail = await this.combosService.fetchDetail(producto.IdCombo);
+        } catch (e) {
+            console.error(e)
+        }
+
+        const masterQuantity = this.props.form.Cantidad
+
+        for (const detalle of comboDetail.detalles) {
+            const candidates = await this.searchProducts(detalle.Producto);
+            const producto = candidates.find(x => x.IdPresentacion == detalle.IdPresentacion);
+            this.props.handleChange_SelectSearch(producto);
+            this.props.handleChangeCantidad(detalle.Cantidad * masterQuantity)
+            this.props.handleChangePrecioCosto(producto.PrecioCosto)
+            this.props.handleAgregarItem(true)
+        }
+
+        this.props.handleChangeCantidad(0)
+        this.props.handleChangePrecioCosto(0)
     }
 
     render() {
@@ -276,7 +332,7 @@ class OrdenCompraForm extends React.Component {
                                      aria-labelledby="pills-items-tab">
                                     <div className="form-row mb-3">
                                         <div className="col-7">
-                                            <label>Elejir Item</label>
+                                            <label>Elegir Item</label>
                                             <AsyncSelect
                                                 defaultOptions={true}
                                                 onChange={this.props.handleChange_SelectSearch}
@@ -313,7 +369,7 @@ class OrdenCompraForm extends React.Component {
                                             />
                                         </div>
                                         <div className="col-1">
-                                            <button type="button" className='boton__verdeClaro--Pequeño w-100 mt-4' title="Agregar item" onClick={this.props.handleAgregarItem}>Agregar</button>
+                                            <button type="button" className='boton__verdeClaro--Pequeño w-100 mt-4' title="Agregar item" onClick={this.handleAgregarItem}>Agregar</button>
                                         </div>
                                     </div>
                                     <div className="form-group row">

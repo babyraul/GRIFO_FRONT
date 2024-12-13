@@ -719,7 +719,7 @@ class OrdenCompraEditar extends React.Component {
 
     }
 
-    handleAgregarItem = async () => {
+    handleAgregarItem = async (silence = false) => {
         if (!this.state.form.IdProducto) {
             swal({
                 title: 'Atención...! ',
@@ -760,11 +760,14 @@ class OrdenCompraEditar extends React.Component {
                     this.setState({
                         prod: null,
                     });
-                    swal({
-                        title: 'Atención...! ',
-                        text: `Item agregado con éxito...`,
-                        icon: 'success'
-                    })
+
+                    if (!silence) {
+                        swal({
+                            title: 'Atención...! ',
+                            text: `Item agregado con éxito...`,
+                            icon: 'success'
+                        })
+                    }
                 } else if (rpta[0][0][0].estado == 'Duplicado') {
                     swal({
                         title: 'Atención...! ',
