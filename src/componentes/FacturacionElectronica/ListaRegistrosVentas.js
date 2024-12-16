@@ -10,6 +10,7 @@ import VentaService from "../../services/VentaService";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import {ACTION, ENTITY} from "contatrib-utils";
 import {execInContext} from "../../helpers/utils";
+import { throttle } from 'lodash';
 
 class RegistrosVentas extends Component {
 
@@ -74,6 +75,7 @@ class RegistrosVentas extends Component {
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
         this.handleQueryTicketBaja = this.handleQueryTicketBaja.bind(this);
+        this.onValidarCodigoKeyDown = throttle(this.onValidarCodigoKeyDown.bind(this), 2_000);
     }
 
     async componentDidMount() {
@@ -115,17 +117,24 @@ class RegistrosVentas extends Component {
     async validarCodigoUsuario() {
         const codigoInput = this.state.codigoValidacionInput;
         const codigoUsuario = this.state.codigoValidacion;
-        const facturacion = this.state.facturacionInfo;
+
+        this.setState({codigoValidacionInput: ""});
+
         if (codigoInput != codigoUsuario) {
             notificarMsg('El codigo ingresado no es correcto.', 'warning')
-
-        }
-        if (codigoInput == codigoUsuario) {
+            return;
+        } else {
             notificarMsg("Validacion completada exitosamente.");
-            await this.handleEnviarAnulacion(facturacion)
         }
-        this.setState({showModalValidacion: false})
-        this.setState({codigoValidacionInput: ""})
+        
+        this.setState({showModalValidacion: false});
+        await this.handleEnviarAnulacion(this.state.facturacionInfo)
+    }
+
+    onValidarCodigoKeyDown(event) {
+        if (event.key == "Enter") {
+            this.validarCodigoUsuario();
+        }
     }
 
     handleChangeCodigoAnular = (text) => {
@@ -811,6 +820,7 @@ class RegistrosVentas extends Component {
                         handleChangeCodigoAnular={this.handleChangeCodigoAnular}
                         validarCodigoUsuario={this.validarCodigoUsuario}
                         handleQueryTicketBaja={this.handleQueryTicketBaja}
+                        onValidarCodigoKeyDown={this.onValidarCodigoKeyDown}
                     />
                 </div>
             </>
