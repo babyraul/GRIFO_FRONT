@@ -60,12 +60,14 @@ class OrdenCompraForm extends React.Component {
             fetch(`/api/ordenescompra/listprod/382?search=${search}`)
                 .then(r => r.json())
                 .then(prods => {
-                    const combos = this.state.combos.map((c) => ({
+                    let combos = this.state.combos.map((c) => ({
                         ...c,
                         precioCostoIgv: 0,
                         label: c.Nombre,
                         value: `COMBO-${c.IdCombo}`,
-                    }))
+                    }));
+
+                    combos = search == "" ? combos : combos.filter(c => c.label.toUpperCase().includes(search.toUpperCase()))
                     resolve([...combos, ...prods])
                 })
                 .catch(reject)
