@@ -625,7 +625,7 @@ const ValesUI = props => {
             <Modal isOpen={props.showModalValidacion} onClose={props.handleCloseModalValidarAnular} width='900px'
                    title="Validar anulación de vale">
                 <label className="font-weight-bold" htmlFor="inputValidacion">
-                    Codigó
+                    Codigo
                 </label>
                 <input type="password"
                        name="inputValidacion"

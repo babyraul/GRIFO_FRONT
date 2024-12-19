@@ -1977,7 +1977,7 @@ class PreVentaEdit extends React.Component {
                        title="Validar Descuento de producto"
                 >
                                 <label className="font-weight-bold" htmlFor="inputValidacion">
-                                    Codigó
+                                    Codigo
                                 </label>
                                 <input type="password"
                                        name="inputValidacion"

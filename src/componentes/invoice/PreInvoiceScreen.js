@@ -177,17 +177,17 @@ export default class PreInvoiceScreen extends React.Component {
     async validarCodigoUsuario() {
         const codigoInput = this.state.codigoValidacionInput;
         const codigoUsuario = this.state.codigoValidacion;
-        if (codigoInput != codigoUsuario) {
-            notificarMsg('El codigo ingresado no es correcto.', 'warning')
 
-        }
-        if (codigoInput == codigoUsuario) {
-            notificarMsg("Validacion completada exitosamente.");
-            this.setState({codigoValido: true})
-        }
-        this.setState({showModalValidacion: false})
         this.setState({codigoValidacionInput: ""})
 
+        if (codigoInput != codigoUsuario) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+            return
+        }
+
+        notificarMsg("Validacion completada exitosamente.");
+        this.setState({codigoValido: true})
+        this.setState({showModalValidacion: false})
     }
 
     verificarImprimirPreventa = async () => {
@@ -350,7 +350,7 @@ export default class PreInvoiceScreen extends React.Component {
                        title="Validar Descuento de producto"
                 >
                                 <label className="font-weight-bold" htmlFor="inputValidacion">
-                                    Codigó
+                                    Codigo
                                 </label>
                                 <input type="password"
                                        name="inputValidacion"
