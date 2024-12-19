@@ -327,7 +327,7 @@ export default class PreInvoiceSubForm extends React.Component {
             const oldQuantity = items[i].Cantidad;
             const oldDescuento = items[i].Descuento;
             const perUnitDescuento = oldDescuento / oldQuantity;
-            items[i].Cantidad++;
+            items[i].Cantidad = items[i].Cantidad + cantidad;
             items[i].Descuento = perUnitDescuento * items[i].Cantidad;
             FindPrecioPorMayor([], items[i])
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
@@ -394,7 +394,7 @@ export default class PreInvoiceSubForm extends React.Component {
         this.updateState(items);
 
         if (i < 0) {
-            if (item.Descuento === 0){
+            if (descuentoPredefinido == null){
                 this.verifyPredefinedDiscount(item);
             }
         }
