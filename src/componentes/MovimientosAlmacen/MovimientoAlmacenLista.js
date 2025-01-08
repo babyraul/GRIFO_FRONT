@@ -10,7 +10,8 @@ import {
     BotonDelete,
     BotonAdd,
     BotonProcesarPequeno,
-    BotonPDFpequeno
+    BotonPDFpequeno,
+    BotonTicket
 } from '../Plantillas/Botones';
 import swal from "sweetalert";
 import ModalPDF from '../Compras/Reportes/modalPDF';
@@ -22,6 +23,7 @@ import moment from "moment";
 import ReactExport from "react-data-export";
 import CreditForm from "./CreditForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import { printTicket } from './Ticket';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -67,6 +69,11 @@ class MovimientoAlmacenLista extends React.Component {
             selectedMov: null,
             turnoCaja: null,
             modalApertura: false,
+            permisos: {
+                canUpdate: false,
+                canProcess: false,
+                canDelete: false,
+            }
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -74,9 +81,11 @@ class MovimientoAlmacenLista extends React.Component {
         this.onChangeSucursal = this.onChangeSucursal.bind(this);
         this.fetchTurnoCaja = this.fetchTurnoCaja.bind(this);
         this.getTurno = this.getTurno.bind(this);
+        this.fetchPermissions = this.fetchPermissions.bind(this);
     }
 
     componentDidMount() {
+        this.fetchPermissions();
         this.inicio();
     }
 
@@ -84,6 +93,16 @@ class MovimientoAlmacenLista extends React.Component {
         this.DatosUser();
         this.fetchTurnoCaja();
         // await this.getSucursales();
+    }
+
+    async fetchPermissions() {
+        try {
+            const response = await fetch(`/api/movimientosalmacen/permisos`);
+            const data = await response.json();
+            this.setState({ permisos: data })
+        } catch (e) {
+            console.error(e)
+        }
     }
 
     async fetchTurnoCaja() {
@@ -397,6 +416,13 @@ class MovimientoAlmacenLista extends React.Component {
         })
     }
 
+    handleDownloadTicket = async (reg) => {
+        await this.cabeceraMA(reg.IdMovimientoAlmacen);
+        await this.detalleMA(reg.IdMovimientoAlmacen);
+
+        printTicket(this.state.detma, this.state.cabma, this.state.extImg);
+    }
+
     acciones(f) {
         return (
             <div align="center">
@@ -423,8 +449,6 @@ class MovimientoAlmacenLista extends React.Component {
             this.setState({
                 cabma: regma[1][0]
             })
-            console.log("cabecera", this.state.cabma)
-
         } catch (error) {
             console.error(error);
         }
@@ -774,7 +798,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                 }
                                                 return (
                                                     <div align='rigth'>
-                                                        <BotonEditar
+                                                        { this.state.permisos.canUpdate &&  <BotonEditar
                                                             className="mr-2"
                                                             id={f.value}
                                                             value={f.original.RazonSocial}
@@ -785,7 +809,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                                 }
                                                             }
                                                             title="Editar"
-                                                        />
+                                                        />}
 
                                                         <BotonPDFpequeno
                                                             className="mr-2"
@@ -797,7 +821,17 @@ class MovimientoAlmacenLista extends React.Component {
                                                             title="Descargar PDF"
                                                         />
 
-                                                        <BotonProcesarPequeno
+                                                        <BotonTicket
+                                                            className="mr-2"
+                                                            onClick={
+                                                                () => {
+                                                                    this.handleDownloadTicket(f.original)
+                                                                }
+                                                            }
+                                                            title="Ticket"
+                                                        />
+
+                                                        {this.state.permisos.canProcess && <BotonProcesarPequeno
                                                             className="mr-2"
                                                             title="procesar"
                                                             hidden={f.original.Estado === 'Procesado' || f.original.cantMovs <= 0}
@@ -806,19 +840,20 @@ class MovimientoAlmacenLista extends React.Component {
                                                                     this.ClickProcesarMA(f.original)
                                                                 }
                                                             }
-                                                        />
-                                                        <BotonDelete
+                                                        />}
+
+                                                        { this.state.permisos.canDelete && <BotonDelete
                                                             id={f.value}
                                                             className="mr-2"
                                                             value={f.original.RazonSocial}
-                                                            hidden={f.original.Estado === 'Procesado'}
+                                                            hidden={this.state.permisos.canDelete && f.original.Estado === 'Procesado'}
                                                             onClick={
                                                                 () => {
                                                                     this.ClickAnularMA(f.original)
                                                                 }
                                                             }
                                                             title="Anular"
-                                                        />
+                                                        />}
                                                     </div>
                                                 )
                                             },

@@ -210,21 +210,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             {header: "DESC", dataKey: "Descuento"},
             {header: "TOTAL", dataKey: "Importe"},
         ],
-        // didDrawCell: function(data) {
-        //         console.log({data})
-        // },
-        // didParseCell:function(data) {
-            // console.log({data})
-            // const row = data.row
-            // console.log({row})
-            // const raw = row.raw
-            // console.log({raw})
-            // data.row.forEach( row => {
-            //     if(row.raw.Unidad == "UNIDAD"){
-            //         indexElementosResaltar.push()
-            //     }
-            // })
-        // },
         theme: "plain"
     });
     doc.setFontSize(10);
