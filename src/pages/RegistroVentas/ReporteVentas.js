@@ -1185,9 +1185,7 @@ class ReporteVentas extends Component {
                                     Header: "Modalidad Pago",
                                     id: "IdModalidadPago",
                                     accessor: d => d.IdModalidadPago,
-                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                        keys: ["IdModalidadPago"]
-                                    }),
+                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["IdModalidadPago"]}),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
                                         return {
