@@ -19,7 +19,8 @@ import {
     RAPPI,
     PLIN,
     decimalAdjust,
-    CONTADO
+    CONTADO,
+    CREDITO
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -88,6 +89,7 @@ const PagosUI = props => {
 
     const [showNuevaPreventa, setShowNuevaPreventa] = useState(false);
     const [showModalValidacion, setShowModalValidacion] = useState(false);
+    const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
     const [codigoValidacionUsuario, setCodigoValidacionUsuario] = useState(DEFAULT_VALIDATION_CODE);
     const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("")
     const [disableCredit, setDisableCredit] = useState(false);
@@ -168,7 +170,7 @@ const PagosUI = props => {
         setShouldRemovePayments(fromLeft || fromRight)
     }, [props.TotalPagado])
 
-    const checkPerm = async (perm) => {
+    const checkPerm = async (perm, tipoPago) => {
         try {
             const req = await fetch(`/api/usuarios/${perm}/validar`);
 
@@ -176,9 +178,12 @@ const PagosUI = props => {
                 throw new Error();
             }
 
-            setShowModalValidacion(true);
+            const data = await req.json()
+
+            setModalValidacionTipoPago(tipoPago)
+            setShowModalValidacion(data.codigoConfirmacion);
         } catch (e) {
-            props.handleTipoPago(PAGO_CREDITO)();
+            props.handleTipoPago(tipoPago)();
             setShowModalValidacion(false);
         }
     }
@@ -201,7 +206,7 @@ const PagosUI = props => {
 
     const validarCodigoUsuario = () => {
         if (typedCodigoUsuario == codigoValidacionUsuario) {
-            props.handleTipoPago(PAGO_CREDITO)();
+            props.handleTipoPago(modalValidacionTipoPago)();
             setShowModalValidacion(false);
             notificarMsg("Validacion completada exitosamente.");
         } else {
@@ -506,7 +511,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={OtrosPagos}
                                                     className="btn btn-outline-warning"
-                                                    onClick={props.handleTipoPago(OTROS)}
+                                                    onClick={() => checkPerm('pago-otros', OTROS)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Otros métodos de pago"
@@ -523,7 +528,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Credito}
                                                     className="btn btn-outline-danger"
-                                                    onClick={() => checkPerm('vender-a-credito')}
+                                                    onClick={() => checkPerm('vender-a-credito', CREDITO)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Crédito"
