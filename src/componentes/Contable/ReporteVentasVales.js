@@ -10,7 +10,7 @@ const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const ReporteVentasVales = () => {
     const [params, setParams] = useState({
-        inicio: moment(new Date()).subtract({ days: 7 }).format('YYYY-MM-DD'),
+        inicio: moment(new Date()).format('YYYY-MM-DD'),
         fin: moment(new Date()).format('YYYY-MM-DD')
     })
     const [sucursales,setSucursales] = useState([])
