@@ -2,7 +2,8 @@ import React from "react";
 import {BotonRegistrar, BotonCerrarCajaLetras} from "../Plantillas/Botones";
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno";
 import Modal from "../Modal";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import ModalCliente from "../clientes/ClienteModal";
+import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import TurnoCierre from "./TurnoCierre";
 import _ from 'lodash';
 import moment from 'moment';
@@ -26,6 +27,12 @@ export default class MovimientosCaja extends React.Component {
             buttonAddMov: false,
             cierreCompletado: false,
             pendingInvoices: [],
+            showModalValidacion: false,
+            codigoValidacion: "",
+            codigoValidacionInput: "",
+            codigoValidacionOk: false,
+            validarMovEntrada: false,
+            validarMovSalida: false,
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -34,6 +41,12 @@ export default class MovimientosCaja extends React.Component {
         this.handleCierreTurnoCompletado = this.handleCierreTurnoCompletado.bind(this);
         this.handleRefreshPage = this.handleRefreshPage.bind(this);
         this.comprobarEstadoComprobantes = this.comprobarEstadoComprobantes.bind(this);
+        this.fetchConfigValidar = this.fetchConfigValidar.bind(this);
+        this.fetchCodigoValidacion = this.fetchCodigoValidacion.bind(this);
+        this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
+        this.handleCloseModalValidar = this.handleCloseModalValidar.bind(this);
+        this.onValidarCodigoKeyDown = this.onValidarCodigoKeyDown.bind(this);
+        this.handleChangeCodigo = this.handleChangeCodigo.bind(this);
     }
 
     async componentDidMount() {
@@ -41,6 +54,8 @@ export default class MovimientosCaja extends React.Component {
         await this.obtenerMovimientos(this.state);
         this.setState({isLoading: false})
         await this.comprobarEstadoComprobantes();
+        await this.fetchConfigValidar()
+        await this.fetchCodigoValidacion();
     }
 
     async comprobarEstadoComprobantes() {
@@ -99,16 +114,19 @@ export default class MovimientosCaja extends React.Component {
 
     async onSubmitHandler(e) {
         e.preventDefault()
+
+        if (!this.state.codigoValidacionOk && this.state[`validarMov${this.state.TipoMovimiento}`]) {
+            this.openModalValidacion();
+            return;
+        }
+
         this.setState({buttonAddMov: true})
         this.setState({isLoading: true})
         await this.addMovimientoCaja()
         await this.obtenerMovimientos();
         const data = {idTurno: this.props.idTurno, data: {...this.state}}
         await registroMovCajaPDF(data);
-        this.setState({Observacion: ''})
-        this.setState({Monto: 0})
-        this.setState({isLoading: false})
-        this.setState({buttonAddMov: false})
+        this.setState({Observacion: '', Monto: 0, isLoading: false, buttonAddMov: false, codigoValidacionOk: false })
     }
 
     async addMovimientoCaja() {
@@ -184,6 +202,75 @@ export default class MovimientosCaja extends React.Component {
 
     handleRefreshPage = () => {
         window.location.reload();
+    }
+
+    openModalValidacion(objAnular) {
+        this.setState({facturacionInfo: objAnular})
+        this.setState({showModalValidacion: true})
+    }
+
+    async fetchConfigValidar() {
+        this.setState({loading: true});
+        let res = await fetch('/api/cajas/validar');
+        const {
+            movEntrada,
+            movSalida
+        } = await res.json();
+
+        this.setState({
+            loading: false,
+            validarMovEntrada: movEntrada,
+            validarMovSalida: movSalida,
+        }) 
+    }
+
+    async fetchCodigoValidacion() {
+        this.setState({loading: true});
+        let res = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+        const codigoValidacion = await res.json();
+
+        try {
+            if (res.ok)
+                var codigo = codigoValidacion[0].Codigo
+            this.setState({codigoValidacion: codigo})
+        } catch (e) {
+            console.error(e)
+        }
+
+        this.setState({loading: false});
+    }
+
+    async validarCodigoUsuario() {
+        const codigoInput = this.state.codigoValidacionInput;
+        const codigoUsuario = this.state.codigoValidacion;
+
+        this.setState({codigoValidacionInput: ""});
+
+        if (codigoInput != codigoUsuario) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+            return;
+        } 
+        notificarMsg("Validacion completada exitosamente.");
+        this.setState({ showModalValidacion: false, codigoValidacionOk: true }, () => {
+            this.onSubmitHandler({ preventDefault: () => {} })
+        });        
+    }
+
+    handleCloseModalValidar = (e) => {
+        this.setState({
+            showModalValidacion: false
+        })
+    }
+
+    handleChangeCodigo = (text) => {
+        const value = text.target.value
+        this.setState({codigoValidacionInput: value});
+    }
+
+    onValidarCodigoKeyDown(event) {
+        if (event.key == "Enter") {
+            this.validarCodigoUsuario();
+        }
     }
 
     render() {
@@ -275,6 +362,27 @@ export default class MovimientosCaja extends React.Component {
                         </div>
                     </div>
                 </div>
+
+                <ModalCliente isOpen={this.state.showModalValidacion} onClose={() => this.setState({ showModalValidacion: false })} width='400px'
+                    title="Validar Anulación de Comprobante">
+                    <label className="font-weight-bold" htmlFor="inputValidacion">
+                        Codigo
+                    </label>
+                    <input type="password"
+                        name="inputValidacion"
+                        value={(this.codigoValidacionInput)}
+                        className="form-control mb-2"
+                        onChange={this.handleChangeCodigo}
+                        onKeyDown={this.onValidarCodigoKeyDown}/>
+
+                    <div className="d-flex justify-content-end">
+                    <button
+                        className="btn btn-verde-mfp-letra-normal"
+                        title="Validar"
+                        onClick={() => {this.validarCodigoUsuario()}}
+                    >Validar</button>
+                    </div>
+                </ModalCliente>
 
                 <Modal
                     isOpen={this.state.modalIsOpenCierre} onClose={this.handleCloseModalCierre}
