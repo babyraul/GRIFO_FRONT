@@ -54,6 +54,7 @@ import {isNumber, safe} from "../../helpers/utils";
 import {ACTION, ENTITY} from "contatrib-utils";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 import CombosService from "../../services/CombosService";
+import matchSorter from "match-sorter";
 
 
 class PreVentaEdit extends React.Component {
@@ -136,6 +137,7 @@ class PreVentaEdit extends React.Component {
             showModalValidacion: false,
 
             combos: [],
+            filteredCombos: [],
         }
 
         this.combosService = new CombosService();
@@ -1637,7 +1639,8 @@ class PreVentaEdit extends React.Component {
             this.getProductos(tipoStock, this.state.buscar);
         }
 
-        this.setState({ searchDisabled: false });
+        const filteredCombos = matchSorter(this.state.combos, this.state.buscar, { keys: ["Nombre", "CodigoBarras"] });
+        this.setState({ searchDisabled: false, filteredCombos });
         $("#InputBuscarProd").focus();
     }
 
@@ -1800,7 +1803,7 @@ class PreVentaEdit extends React.Component {
                                     disableHeight={true}
                                     load={this.state.load}
                                     productos={productos}
-                                    combos={this.state.buscar == "" ? this.state.combos : []}
+                                    combos={this.state.buscar == "" ? [] : this.state.filteredCombos}
                                     AddProductoInList={this.AddProductoInList}
                                     checkedTipoStock={this.state.checkfiltroTipoStock}
                                 />

@@ -44,6 +44,7 @@ import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDe
 import "./styles/CrearCotizaciones.css";
 import Select from 'react-select'
 import CombosService from "../../services/CombosService";
+import matchSorter from "match-sorter";
 
 export default class CrearCotizacion extends React.Component {
 
@@ -103,6 +104,7 @@ export default class CrearCotizacion extends React.Component {
             IdTipoPago: null,
 
             combos: [],
+            filteredCombos: [],
         }
 
         this.combosService = new CombosService();
@@ -786,6 +788,9 @@ export default class CrearCotizacion extends React.Component {
         } else {
             this.getProductos(tipoStock, this.state.buscar);
         }
+
+        const filteredCombos = matchSorter(this.state.combos, this.state.buscar, { keys: ["Nombre", "CodigoBarras"] });
+        this.setState({ filteredCombos })
     }
 
     handleChange(e) {
@@ -1086,7 +1091,7 @@ export default class CrearCotizacion extends React.Component {
                                 load={this.state.load}
                                 productos={productos}
                                 showStock={true}
-                                combos={this.state.buscar == "" ? this.state.combos : []}
+                                combos={this.state.buscar != "" ? [] : this.state.filteredCombos}
                                 AddProductoInList={this.AddProductoInList}
                                 checkedTipoStock={true}
                             />

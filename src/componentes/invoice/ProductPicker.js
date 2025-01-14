@@ -1,4 +1,5 @@
 import React from "react";
+import matchSorter from "match-sorter";
 import {TIPO_STOCK} from "../../Global";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {setPreciosYDescuento} from "../../helpers/calcularVenta";
@@ -18,6 +19,7 @@ export default class ProductPicker extends React.Component {
             isStockGood: true,
             magellanListenerIsAvailable: false,
             combos: [],
+            filteredCombos: [],
         }
         this.timer = null
         this.combosService = new CombosService();
@@ -78,6 +80,10 @@ export default class ProductPicker extends React.Component {
 
     onSubmitSearch(e) {
         e.preventDefault();
+
+        const filteredCombos = matchSorter(this.state.combos, this.state.search, { keys: ["Nombre", "CodigoBarras"] });
+        this.setState({ filteredCombos });
+
         const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.fetchProds(tipoStock, this.state.search, () => {
             if (this.state.prods.length === 1)
@@ -213,7 +219,7 @@ export default class ProductPicker extends React.Component {
                         stockKey={this.props.stockKey}
                         load={this.state.isLoading}
                         productos={this.state.prods}
-                        combos={this.state.search == "" ? this.state.combos : []}
+                        combos={this.state.search == "" ? [] : this.state.filteredCombos}
                         AddProductoInList={this.onClickItem}
                         checkedTipoStock={this.state.isStockGood}
                         onToggleDetail={this.onToggleDetail}
