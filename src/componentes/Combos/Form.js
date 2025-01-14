@@ -81,6 +81,7 @@ export default function(props) {
   const [descuento, setDescuento] = useState(0.000000);
   const [precioVenta, setPrecioVenta] = useState(0.000000);
   const [cantidad, setCantidad] = useState(0.000000);
+  const [codigoBarras, setCodigoBarraas] = useState("");
   const [detalles, setDetalles] = useState([]);
 
   useEffect(() => {
@@ -104,6 +105,7 @@ export default function(props) {
         const combo = await req.json();
 
         setNombre(combo.Nombre);
+        setCodigoBarraas(combo.CodigoBarras)
 
         let items = [];
 
@@ -211,6 +213,7 @@ export default function(props) {
         method: !!props.currentId ? "PUT" : "POST",
         body: JSON.stringify({
           Nombre: nombre,
+          CodigoBarras: codigoBarras,
           Detalles: detalles.map((d) => ({
             IdPresentacion: d.IdPresentacion,
             Descuento: d.Descuento,
@@ -256,6 +259,21 @@ export default function(props) {
               placeholder="Ingrese un nombre para el combo..."
               onChange={e => setNombre(e.target.value)}
               value={nombre}
+              autoComplete="off"
+            />
+          </div>
+        </div>
+
+        <div className="col-12 mt-2">
+          <div className="form-group">
+            <label>Codigo barras:</label>
+            <input
+              className="form-control"
+              name="codBarras"
+              type="text"
+              placeholder="Ingrese un codigo de barras para el combo..."
+              onChange={e => setCodigoBarraas(e.target.value)}
+              value={codigoBarras}
               autoComplete="off"
             />
           </div>

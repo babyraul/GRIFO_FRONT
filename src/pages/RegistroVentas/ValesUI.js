@@ -167,13 +167,15 @@ const ValesUI = props => {
 
     const vales = props.vales.map(v => {
       if (!canShowPaymentInfo) {
-        return {...v, tiposPagos: [] }
+        return {...v, tiposPagos: [], tiposPagosStr: "" }
       }
 
+      const tiposPagos = v._tipoPagos.map(t => {
+        return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+      })
+
       return {
-        ...v, tiposPagos: v._tipoPagos.map(t => {
-          return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
-        })
+        ...v, tiposPagos, tiposPagosStr : tiposPagos.join(", ")
       }
     })
 
@@ -585,17 +587,18 @@ const ValesUI = props => {
                                 },
                                 {
                                     Header: "Tipos de pago",
-                                    id: "tiposPagos",
+                                    id: "tiposPagosStr",
                                     show: canShowPaymentInfo,
                                     width: 300,
-                                    accessor: d => d.tiposPagos,
+                                    accessor: d => d.tiposPagosStr,
                                     // accessor: d => {
                                     //     return d._tipoPagos.map(t => {
                                     //         return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
                                     //     });
                                     filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                        keys: ["tipoPagos"]
-                                    }), filterAll: true,
+                                        keys: ["tiposPagosStr"]
+                                    }),
+                                    filterAll: true,
                                     getProps: (state, rowInfo, column) => {
 
                                         return {
