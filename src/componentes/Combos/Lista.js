@@ -195,6 +195,16 @@ export default function() {
                     matchSorter(rows, filter.value, { keys: ["Nombre"] }),
                   filterAll: true,
                 },
+                {
+                  Header: "Codigo barras",
+                  id: "CodigoBarras",
+                  width: "300",
+                  align: "center",
+                  accessor: (d) => d.CodigoBarras,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["CodigoBarras"] }),
+                  filterAll: true,
+                },
               ],
             },
           ]}
