@@ -352,6 +352,27 @@ function listPrecios(
 
 function VerDetallesPresentacionUI(props) {
     const [dscto, setDscto] = useState(0);
+    const [configImagen, setConfigImagen] =  useState(null);
+
+    useEffect(() => {
+        const task = async () => {
+            try {
+                const req = await fetch(`/api/productos/config-imagenes?IdProducto=${props.idProducto}&IdPresentacion=${props.presentacion.IdPresentacion}`);
+                
+                if (!req.ok) {
+                    throw new Error(await req.text());
+                }
+
+                setConfigImagen(await req.json());
+            } catch (e) {
+                console.error(e)
+            } finally {
+                console.log(configImagen)
+            }
+        }
+
+        task()
+    }, [])
 
     useEffect(() => {
         if (props.presentacion.IdPresentacion) {
@@ -399,6 +420,31 @@ function VerDetallesPresentacionUI(props) {
         await fetchDescuentoPredefinido();
         notificarMsg("Descuento predefinido actualizado correctamente.")
     }
+    
+    const onChangeImagen = async (e) => {
+        const file = e.target.files[0];
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('filename', configImagen.Producto.IdImagen);
+        formData.append('empresa', configImagen.Empresa);
+
+        try {
+            const req = await fetch(`${configImagen.Url}/api/upload`, {
+                method: 'POST',
+                body: formData,
+            })
+
+            if (!req.ok) {
+                throw new Error(await req.text())
+            }
+
+            notificarMsg("Se actualizó la imagen del producto correctamente")
+        } catch (e) {
+            notificarError('No se pudo subir el archivo correctamente.')
+            console.error(e)
+        }
+    }
 
     return (
         <>
@@ -440,6 +486,19 @@ function VerDetallesPresentacionUI(props) {
                         aria-selected="false"
                     >
                         NUEVO PRECIO
+                    </a>
+                </li>
+                <li className="nav-item">
+                    <a
+                        className="nav-link text-secondary"
+                        id="pills-autoservicios-tab"
+                        data-toggle="pill"
+                        href="#pills-autoservicios"
+                        role="tab"
+                        aria-controls="pills-contact"
+                        aria-selected="false"
+                    >
+                        AUTOSERVICIOS
                     </a>
                 </li>
             </ul>
@@ -835,6 +894,21 @@ function VerDetallesPresentacionUI(props) {
                                 <BotonLetras type="submit">Guardar</BotonLetras>
                             </div>
                         </form>
+                    </div>
+                    <div
+                        className="tab-pane fade card-body"
+                        id="pills-autoservicios"
+                        role="tabpanel"
+                        aria-labelledby="pills-autoservicios-tab"
+                    >
+                        <h4>Imagen</h4>
+
+                        <div className="row">
+                            <div className="col-12">
+                                <label for="imagenProducto">Seleccione una imagen:</label>
+                                <input type="file" id="imagenProducto" name="image" accept="image/*" onChange={onChangeImagen}/>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

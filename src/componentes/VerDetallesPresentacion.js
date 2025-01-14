@@ -1177,6 +1177,7 @@ class VerDetallesPresentacion extends Component {
                 handleSubmitNewPrecio={this.handleSubmitNewPrecio}
                 handleOnDeletePrecio={this.handleOnDeletePrecio}
                 nombreProducto={this.props.nombreProducto}
+                idProducto={this.props.IdProducto}
                 pdfViewer={this.handleSavePDF}
                 handleMoneda={this.handleMonedaChange}
                 handlePorcentaje={this.handlePorcentajeChange}
