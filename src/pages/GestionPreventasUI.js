@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
@@ -112,6 +112,59 @@ function getDataExportExcel(dataSet) {
     ];
 }
 
+const BarCodeScannerListener = (props) => {
+    const [scannedText, setScannedText] = useState('');
+
+    const ignoredKeys = new Set([
+        'Meta',
+        'Shift',
+        'CapsLock',
+        'Control',
+        'Alt',
+        'Tab',
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+    ]);
+    
+
+    const goToPreventa = (codPreventa) => {
+        const regex = /^PV-\d+$/;
+
+        if (!regex.test(codPreventa)) {
+            setScannedText("");
+            return;
+        }
+        
+        const idPreventa = codPreventa.replace("PV-", "");
+        props.onSubmitPreventa(idPreventa)
+    }
+
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            const { key } = event;
+
+            if (key === 'Enter') {
+                if (scannedText.trim()) {
+                    goToPreventa(scannedText.toUpperCase());
+                    setScannedText('');
+                }
+            } else if (!ignoredKeys.has(key)) {
+                setScannedText((prev) => prev + event.key);
+            }
+        };
+        
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [scannedText, goToPreventa]);
+
+    return <></>
+}
+
 const GestionPreventasUI = props => {
 
     let tienePermisoCaja = props.tienePermisoCaja;
@@ -139,6 +192,7 @@ const GestionPreventasUI = props => {
         <>
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
+                    <BarCodeScannerListener onSubmitPreventa={(idPreventa) => onClickEditPreventa(null, idPreventa)}/>
                     <div className="row justify-content-between mb-3 mr-0 ml-0">
                         <div className="d-flex">
                             <LinkButton
