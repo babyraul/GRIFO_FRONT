@@ -20,7 +20,6 @@ import {
     PLIN,
     decimalAdjust,
     CONTADO,
-    CREDITO
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -528,7 +527,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Credito}
                                                     className="btn btn-outline-danger"
-                                                    onClick={() => checkPerm('vender-a-credito', CREDITO)}
+                                                    onClick={() => checkPerm('vender-a-credito', PAGO_CREDITO)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Crédito"
