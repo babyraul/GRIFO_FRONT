@@ -7,7 +7,7 @@ import _ from "lodash";
 import $ from 'jquery';
 import {getPayloadFromPreVenta} from "../../helpers/utils";
 import swal from "sweetalert";
-import printTicket, {printTicketPreventa} from "../../pages/RegistroVentas/Ticket";
+import {printTicketPreventa} from "../../pages/RegistroVentas/Ticket";
 import {numeroALetras} from "../Caja/printDataCaja";
 import { MagellanStatus } from "./ThirdParty/MagellanStatus";
 
@@ -67,7 +67,6 @@ export default class PreInvoiceForm extends React.Component {
     }
 
     async onAddPreInvoice() {
-
         let tmpPayload = this.props.getNormalizedPayload ? this.props.getNormalizedPayload(this.state.payload) :
             this.getNormalizedPayload(this.state.payload);
 
@@ -82,7 +81,17 @@ export default class PreInvoiceForm extends React.Component {
             },
             before: () => this.setState({isLoading: true}),
             then: (v) => {
-                this.props.onSuccessAdd(v)
+
+                const queryParams = new URLSearchParams(window.location.search);
+
+                const next = queryParams.get('next');
+
+                if (!!next) {
+                    window.location.href = next
+                } else {
+                    this.props.onSuccessAdd(v)
+                }
+                
                 if (this.props.imprimirPreventa) {
                     //this.props.showModalImprPreventa();
                     this.showModalImprimirPreventa();
@@ -93,8 +102,9 @@ export default class PreInvoiceForm extends React.Component {
             error: () => notificarError("No se pudo agregar la venta"),
             finally: () => {
 
-                if (this.isMounted)
+                if (this.isMounted) {
                     this.setState({isLoading: false})
+                }
             }
         })
 

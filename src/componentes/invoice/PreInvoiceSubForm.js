@@ -32,6 +32,7 @@ export default class PreInvoiceSubForm extends React.Component {
             isLoadingDetails: false,
             descuentoCliente:0,
         }
+        this.queryParams = new URLSearchParams(window.location.search)
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this)
         this.onSelectItem = this.onSelectItem.bind(this)
         this.onDeleteItem = this.onDeleteItem.bind(this)
@@ -522,7 +523,7 @@ export default class PreInvoiceSubForm extends React.Component {
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                             </div>
                             <div className="col-12 col-md-3" style={{zIndex: "99"}}>
-                                <InvoiceInfoInput defaultText={payload.Alias} onChangeInfo={e => {
+                                <InvoiceInfoInput defaultText={this.queryParams.get("alias") ? this.queryParams.get("alias") : payload.Alias} onChangeInfo={e => {
                                     this.setState((state, props) => {
                                         return {
                                             payload: {
