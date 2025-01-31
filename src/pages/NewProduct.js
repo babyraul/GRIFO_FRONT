@@ -28,6 +28,7 @@ class NewProduct extends Component {
             error: null,
             newproduct: [],
             respuestaIdProducto: [],
+            areasProceso: [],
             producto: {
                 IdProducto: null,
                 Codigo: null,
@@ -45,6 +46,8 @@ class NewProduct extends Component {
                 Nombre: null,
                 TasaISC: null,
                 Ubicación: null,
+                TiempoPreparacionMin: null,
+                AreaProcesoId: null,
             },
             clasificacionSunat: {
                 Segmento: null,
@@ -91,6 +94,8 @@ class NewProduct extends Component {
         this.handleOnChangeTasaISC = this.handleOnChangeTasaISC.bind(this);
         this.handleCancelar = this.handleCancelar.bind(this);
         this.codBarrasOnKeyPress = this.codBarrasOnKeyPress.bind(this);
+        this.handleTiempoPreparacionMinChange = this.handleTiempoPreparacionMinChange.bind(this);
+        this.handleAreaProcesoChange = this.handleAreaProcesoChange.bind(this);
     }
 
     async componentDidMount() {
@@ -100,7 +105,8 @@ class NewProduct extends Component {
             this.getSegmentos(),
             this.getUnidades(),
             this.getTipoExistencia(),
-            this.getTipoAfectacion()
+            this.getTipoAfectacion(),
+            this.getAreaProcesos(),
         ]);
 
         if (this.props.match.params.IdProducto) {
@@ -389,10 +395,31 @@ class NewProduct extends Component {
         this.setState({producto: producto});
     }
 
+    handleTiempoPreparacionMinChange(e) {
+        let producto = {...this.state.producto};
+        producto.TiempoAproxPrepMin = e.target.value;
+        this.setState({producto: producto});
+    }
+
+    handleAreaProcesoChange(e) {
+        let producto = {...this.state.producto};
+        producto.AreaProcesoId = e.value;
+        this.setState({producto: producto});
+    }
+
     handleStockMinimo(e) {
         let producto = {...this.state.producto};
         producto.StockMinimo = e.target.value;
         this.setState({producto: producto});
+    }
+
+    async getAreaProcesos() {
+        await fetch("/api/preparacion-productos/areas")
+            .then(response => response.json())
+            .then(response =>
+                this.setState({areasProceso: response.areas, isLoading: false})
+            )
+            .catch(error => this.setState({error, isLoading: false}));
     }
 
     async getSegmentos() {
@@ -589,7 +616,9 @@ class NewProduct extends Component {
                 IdAfectacionIgv: this.state.producto.IdAfectacionIgv,
                 IdTipoExistencia: this.state.producto.IdTipoExistencia,
                 StockMinimo: this.state.producto.StockMinimo,
-                TasaISC: this.state.producto.TasaISC && this.state.producto.TasaISC
+                TiempoAproxPrepMin: this.state.producto.TiempoAproxPrepMin,
+                AreaProcesoId: this.state.producto.AreaProcesoId,
+                TasaISC: this.state.producto.TasaISC && this.state.producto.TasaISC,
             }),
             headers: {
                 Accept: "application/json",
@@ -661,6 +690,7 @@ class NewProduct extends Component {
                     <NewProductUI
                         {...this.state}
                         segmentos={this.state.segmentos}
+                        areasProceso={this.state.areasProceso}
                         unidades={this.state.unidades}
                         tipoexistencia={this.state.tipoexistencia}
                         tipoafectacion={this.state.afectacion}
@@ -692,6 +722,8 @@ class NewProduct extends Component {
                         envionewproducto={this.handleSubmit}
                         CodigoBarra={this.state.codigobarra}
                         escribircodigobarras={this.handleCodigoBarrasChange}
+                        escribirtiempopreparacionmin={this.handleTiempoPreparacionMinChange}
+                        changeAreaProceso={this.handleAreaProcesoChange}
                         producto={this.state.producto}
                         closeModal={this.props.handleOnCloseModal}
                         handleStockMinimo={this.handleStockMinimo}

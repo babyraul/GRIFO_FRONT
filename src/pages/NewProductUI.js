@@ -35,6 +35,12 @@ function listUnidades(unidades) {
     });
 }
 
+function listAreasProceso(areas) {
+    return areas.map((area) => {
+        return {name: area.Nombre, value: area.IdArea};
+    });
+}
+
 function listTipoExistencias(tipoexistencias) {
     return tipoexistencias.map((tipoexistencia) => {
         return {
@@ -195,6 +201,32 @@ const NewProductUI = (props) => {
                                             className="input__linea"
                                             required
                                         />
+                                    </div>
+                                    <div className="caja-fondo-blanco-m-2 form-group">
+                                        <label className="">Tiempo preparacion (Minutos)</label>
+                                        <input
+                                            type="number"
+                                            name="TiempoPreparacionMin"
+                                            value={props.producto.TiempoAproxPrepMin}
+                                            onChange={props.escribirtiempopreparacionmin}
+                                            className="input__linea"
+                                        />
+                                    </div>
+                                    <div className="caja-fondo-blanco-m-2">
+                                        <div className="">
+                                            <label>Area de proceso</label>
+                                        </div>
+                                        <div className="">
+                                            <SelectSearch
+                                                name="IdArea"
+                                                value={props.producto.AreaProcesoId}
+                                                onChange={props.changeAreaProceso}
+                                                options={listAreasProceso(props.areasProceso)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                                required
+                                            />
+                                        </div>
                                     </div>
                                     <div className="caja-fondo-blanco-m-2 form-group">
                                         <label className="">Código de Barras</label>
