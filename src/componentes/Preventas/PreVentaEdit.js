@@ -184,6 +184,7 @@ class PreVentaEdit extends React.Component {
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
         this.fetchCombos = this.fetchCombos.bind(this);
+        this.queryParams = new URLSearchParams(window.location.search)
     }
 
     componentDidMount = async () => {
@@ -1526,8 +1527,13 @@ class PreVentaEdit extends React.Component {
                                 window.sessionStorage.clear();
                                 if (tienePermisoCaja === "true")
                                     this.props.history.push(`/pagos/${IdPreventa}`)
-                                else
-                                    this.props.history.push(`/gestionpreventas`)
+                                else {
+                                    if (this.queryParams.get('disabled') === 'true') {
+                                        window.location.href = '/restaurantes/'
+                                    } else {
+                                        this.props.history.push(`/gestionpreventas`)
+                                    }
+                                }
 
                             })
                             .catch(err => {
@@ -1969,7 +1975,7 @@ class PreVentaEdit extends React.Component {
                                     type="submit"
                                     onClick={() => this.handleGenerarPreventa(this.state.IdPreventa)}
                                 >
-                                    Generar
+                                    {this.queryParams.get('disabled') === 'true' ? 'Actualizar' : 'Generar'}
                                 </button>
                             )}
                         </div>
