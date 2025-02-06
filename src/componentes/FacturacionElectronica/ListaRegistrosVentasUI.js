@@ -545,6 +545,20 @@ const RegistrosVentasUI = props => {
                                                             </div>
                                                         </>}
 
+                                                        {rv.Celular != '' && xml && cdrZip ? (
+                                                            <div className="dropdown-item px-2">
+                                                                <a
+                                                                    className="btn btn-success btn-sm btn-block font-weight-bold"
+                                                                    style={{ backgroundColor: "#075e54" }}
+                                                                    target="blank"
+                                                                    href={`https://web.whatsapp.com/send?phone=${rv.Celular}&text=*_HTTPS://WWW.MIFACTURAPERU.COM_*%0A%0A%20*SU*%20*COMPROBANTE*%20*DE*%20*PAGO*%F0%9F%A7%BE%0A%0A*XML*%F0%9F%93%91%3A%20${xml}%0A*CDR*%F0%9F%93%91%3A%20${cdrZip}%0A%0A*CONVIERTE*%20*TU*%20*COMPROBANTE*%20*EN*%20*PDF*:%20https%3A%2F%2Fmifacturaperu.com%2Fconvertidor.php%0A%0A*WWW.MIFACTURAPERU.COM*`}
+                                                                    title="Descargar CDR"
+                                                                >
+                                                                    Enviar por WhatsApp
+                                                                </a>
+                                                            </div>
+                                                        ) : null}
+
                                                         {!props.isLoading && <>
                                                             <div className="dropdown-item px-2">
                                                                 <button
