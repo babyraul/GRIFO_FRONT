@@ -17,6 +17,7 @@ export default class DetallesProductoPreventa extends React.Component {
             isEditing: false,
         }
         this.verificarPrecioCosto = this.verificarPrecioCosto.bind(this);
+        this.queryParams = new URLSearchParams(window.location.search)
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
@@ -239,7 +240,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div>
 
-                                                <div>
+                                                { this.queryParams.get('disabled') !== 'true' && <div>
                                                 { (this.state.magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) ?
                                                     <BotonPesar 
                                                         disabled={this.props.load}
@@ -289,7 +290,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         onClick={() => this.props.handleOpenModalDescuento(det)}
                                                         title="Descuento"
                                                     />
-                                                </div>
+                                                </div>}
                                             </div>
                                         </div>
                                         <div className="tdDetallePreventa-resp " key={`div-det-${det.id}`}
