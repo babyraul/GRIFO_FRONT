@@ -31,7 +31,7 @@ export default class PreInvoiceScreen extends React.Component {
             Sucursal: "",
             TelefonoDos: "",
             TelefonoTres: "",
-            codigoValidacion: "",
+            codigosValidacion: [],
             codigoValidacionInput: "",
             permisosDescuento: false,
             codigoValido: false,
@@ -176,11 +176,11 @@ export default class PreInvoiceScreen extends React.Component {
 
     async validarCodigoUsuario() {
         const codigoInput = this.state.codigoValidacionInput;
-        const codigoUsuario = this.state.codigoValidacion;
+        const codigosUsuarios = this.state.codigosValidacion;
 
         this.setState({codigoValidacionInput: ""})
-
-        if (codigoInput != codigoUsuario) {
+        const validCode = codigosUsuarios.some(c => c == codigoInput)
+        if (!validCode) {
             notificarMsg('El codigo ingresado no es correcto.', 'warning')
             return
         }
@@ -202,17 +202,17 @@ export default class PreInvoiceScreen extends React.Component {
 
     async fetchCodigoValidacion() {
         this.setState({loading: true});
-        let res = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
-        const codigoValidacion = await res.json();
-        //console.log({codigoValidacion: codigoValidacion})
+        const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+        const res = await req.json();
+
         try {
-            if (res.ok)
-                var codigo = codigoValidacion[0].Codigo
-            this.setState({codigoValidacion: codigo})
+            if (req.ok)
+                var codigos = res.map(c => c.Codigo)
+            this.setState({codigosValidacion: codigos})
         } catch (e) {
-            //
+            console.error(e)
         }
-        //console.log({codigoValidacion: this.state.codigoValidacion})
+
         this.setState({loading: false});
     }
 

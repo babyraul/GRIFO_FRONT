@@ -28,7 +28,7 @@ export default class MovimientosCaja extends React.Component {
             cierreCompletado: false,
             pendingInvoices: [],
             showModalValidacion: false,
-            codigoValidacion: "",
+            codigosValidacion: [],
             codigoValidacionInput: "",
             codigoValidacionOk: false,
             validarMovEntrada: false,
@@ -70,7 +70,7 @@ export default class MovimientosCaja extends React.Component {
 
             const data = await req.json();
 
-            return data[0   ].IdSucursal;
+            return data[0].IdSucursal;
         })();
 
         if (!idSucursal) {
@@ -226,13 +226,13 @@ export default class MovimientosCaja extends React.Component {
 
     async fetchCodigoValidacion() {
         this.setState({loading: true});
-        let res = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
-        const codigoValidacion = await res.json();
+        const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+        const res = await req.json();
 
         try {
-            if (res.ok)
-                var codigo = codigoValidacion[0].Codigo
-            this.setState({codigoValidacion: codigo})
+            if (req.ok)
+                var codigos = res.map(c => c.Codigo)
+            this.setState({codigosValidacion: codigos})
         } catch (e) {
             console.error(e)
         }
@@ -242,14 +242,17 @@ export default class MovimientosCaja extends React.Component {
 
     async validarCodigoUsuario() {
         const codigoInput = this.state.codigoValidacionInput;
-        const codigoUsuario = this.state.codigoValidacion;
+        const codigosUsuarios = this.state.codigosValidacion;
 
         this.setState({codigoValidacionInput: ""});
 
-        if (codigoInput != codigoUsuario) {
+        const validCode = codigosUsuarios.some(c => c == codigoInput)
+
+        if (!validCode) {
             notificarMsg('El codigo ingresado no es correcto.', 'warning')
             return;
-        } 
+        }
+        
         notificarMsg("Validacion completada exitosamente.");
         this.setState({ showModalValidacion: false, codigoValidacionOk: true }, () => {
             this.onSubmitHandler({ preventDefault: () => {} })
