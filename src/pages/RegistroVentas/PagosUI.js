@@ -28,7 +28,6 @@ import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
 import Cliente from "./images/cliente.png";
-import Fpay from "./images/fpy.jpeg";
 import Yape from "./images/yape.png";
 import Plin from "./images/plin logo.png";
 import Rappi from "./images/rappi logo.png";
@@ -47,8 +46,6 @@ function getDetallesPago(
     updateReferenciaPago,
     handleFocus,
     updateFechaPago,
-    IdPlazoCredito,
-    plazosCredito,
     handlePagoEnterKeyUp,
     removePago
 ) {
@@ -89,7 +86,7 @@ const PagosUI = props => {
     const [showNuevaPreventa, setShowNuevaPreventa] = useState(false);
     const [showModalValidacion, setShowModalValidacion] = useState(false);
     const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
-    const [codigoValidacionUsuario, setCodigoValidacionUsuario] = useState(DEFAULT_VALIDATION_CODE);
+    const [codigosValidacionUsuario, setCodigosValidacionUsuario] = useState([]);
     const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("")
     const [disableCredit, setDisableCredit] = useState(false);
     const [disableAll, setDisableAll] = useState(false);
@@ -97,8 +94,8 @@ const PagosUI = props => {
 
     useEffect(() => {
         const task = async () => {
-            const codigo = await fetchCodigoValidacion()
-            setCodigoValidacionUsuario(codigo);
+            const codigos = await fetchCodigosValidacion()
+            setCodigosValidacionUsuario(codigos);
         }
 
         const clienteVarios = props.preventa.NroTipoDocumento == "99999999";
@@ -187,7 +184,7 @@ const PagosUI = props => {
         }
     }
 
-    const fetchCodigoValidacion = async () => {
+    const fetchCodigosValidacion = async () => {
         try {
             const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
 
@@ -197,20 +194,23 @@ const PagosUI = props => {
 
             const res = await req.json();
 
-            return res[0].Codigo;
+            return res.map(c => c.Codigo);
         } catch (e) {
             return DEFAULT_VALIDATION_CODE
         }
     }
 
     const validarCodigoUsuario = () => {
-        if (typedCodigoUsuario == codigoValidacionUsuario) {
+        const validCode = codigosValidacionUsuario.some(c => c == typedCodigoUsuario)
+        
+        if (validCode) {
             props.handleTipoPago(modalValidacionTipoPago)();
             setShowModalValidacion(false);
             notificarMsg("Validacion completada exitosamente.");
         } else {
             notificarMsg('El codigo ingresado no es correcto.', 'warning')
         }
+        setTypedCodigoUsuario("")
     }
 
     const handleFirstButtonClick = () => {

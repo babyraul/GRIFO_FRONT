@@ -34,7 +34,7 @@ class Vales extends Component {
 
             permisosAnular: false,
             valeInfo: null,
-            codigoValidacion: null,
+            codigosValidacion: [],
             codigoValidacionInput: "",
             showModalValidacion: false,
 
@@ -121,20 +121,18 @@ class Vales extends Component {
     async fetchCodigoValidacion() {
         this.setState({loading: true});
 
+        const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+        const res = await req.json();
+
         try {
-            const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
-
-            if (!req.ok) {
-                throw new Error('No fue posible obtener el código de confirmación')
-            }
-
-            const res = await req.json();
-            this.setState({ codigoValidacion: res[0].Codigo})
+            if (req.ok)
+                var codigos = res.map(c => c.Codigo)
+            this.setState({codigosValidacion: codigos})
         } catch (e) {
             console.error(e)
-        } finally {
-            this.setState({ loading: false });
         }
+
+        this.setState({ loading: false });
     }
 
     async anularValeHandler(vale) {
@@ -413,17 +411,19 @@ class Vales extends Component {
 
     async validarCodigoUsuario() {
         const codigoInput = this.state.codigoValidacionInput;
-        const codigoUsuario = this.state.codigoValidacion;
+        const codigosUsuarios = this.state.codigosValidacion;
 
-        if (codigoInput != codigoUsuario) {
-            notificarMsg('El codigo ingresado no es correcto.', 'warning')
-        } else {
-            notificarMsg("Validacion completada exitosamente.");
-            this.anularValeHandler(this.state.valeInfo)
-        }
-
-        this.setState({showModalValidacion: false})
         this.setState({codigoValidacionInput: ""})
+        const validCode = codigosUsuarios.some(c => c == codigoInput)
+
+        if (!validCode) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+            return;
+        }
+        
+        notificarMsg("Validacion completada exitosamente.");
+        this.anularValeHandler(this.state.valeInfo)
+        this.setState({showModalValidacion: false})
     }
 
     handleCloseModalValidarAnular = (e) => {
