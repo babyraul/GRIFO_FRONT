@@ -5,11 +5,24 @@ import "./styles/Menu.css";
 
 function MenuItem({children, Ruta, Nombre}) {
 
-    const itemLink = (
-        Ruta === null
-            ? <span>{Nombre}</span>
-            : <div href="#Menu" data-toggle="collapse"><Link to={Ruta}>{Nombre}</Link></div>
-    )
+    const itemLinkMapper = () => {
+        if (Ruta === null) {
+            return <span>{Nombre}</span>
+        }
+
+        const specialBasePaths = ['/restaurantes', '/autoservicios'];
+
+        const hasSpecialBasePath = specialBasePaths.some(s => Ruta.startsWith(s));
+
+        if (!hasSpecialBasePath) {
+            return <div href="#Menu" data-toggle="collapse"><Link to={Ruta}>{Nombre}</Link></div>
+        }
+        
+        return <div href="#Menu" data-toggle="collapse"><a href={Ruta}>{Nombre}</a></div>
+    }
+
+    const itemLink = itemLinkMapper();
+
     // console.log(children)
     const subMenuList = (
         children.length === 0
@@ -188,7 +201,7 @@ function MenuItem({children, Ruta, Nombre}) {
       </div> */}
             </>
         );
-    else if (Nombre == "Todo Ventas")
+    else if (Nombre == "Todo Ventas") {
         return (
             <>
                 <div className="menu__nombrePadre d-flex align-items-center">
@@ -203,6 +216,7 @@ function MenuItem({children, Ruta, Nombre}) {
                 </div>
             </>
         );
+    }
 
     else if (Nombre == "Vender")
         return (

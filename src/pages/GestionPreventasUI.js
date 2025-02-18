@@ -166,8 +166,25 @@ const BarCodeScannerListener = (props) => {
 }
 
 const GestionPreventasUI = props => {
-
+    const [permisos, setPermisos] = useState({
+        canUpdate: false,
+        canDelete: false,
+    })
     let tienePermisoCaja = props.tienePermisoCaja;
+
+    useEffect(() => {
+        fetchPermissions();
+    }, [])
+
+    const fetchPermissions = async () => {
+        try {
+            const response = await fetch(`/api/gestionPreventas/permisos`);
+            const data = await response.json();
+            setPermisos(data)
+        } catch (e) {
+            console.error(e)
+        }
+    }
 
     const onClickEditPreventa = (e, id) => {
         if (props.conf.useAccessCode) {
@@ -282,13 +299,13 @@ const GestionPreventasUI = props => {
 
                                                         ) :
                                                         (
-                                                            <BotonEditar
+                                                            permisos.canUpdate && <BotonEditar
                                                                 onClick={e => onClickEditPreventa(e, f.original.IdPreventa)}
                                                                 className="mr-2"
                                                             />
                                                         )
                                                     }
-                                                    <button
+                                                    { permisos.canDelete && <button
                                                         value={f.original.IdPreventa}
                                                         type="button"
                                                         className="boton__outline-pequeno--r ml-3"
@@ -298,7 +315,7 @@ const GestionPreventasUI = props => {
                                                         )}
                                                     >
                                                         {<i className="fas fa-trash-alt" />}
-                                                    </button>
+                                                    </button> }
                                                 </div>
                                             );
                                         },

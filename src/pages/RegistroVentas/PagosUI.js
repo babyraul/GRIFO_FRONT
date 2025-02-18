@@ -40,44 +40,6 @@ import { GuiaRemisionSelect } from "./GuiaRemisionSelect";
 import Modal from "../../componentes/clientes/ClienteModal";
 import { notificarMsg } from "../../componentes/Almacenes/AlmacenNotify";
 
-function getDetallesPago(
-    Pagos,
-    updateMontoPago,
-    updateReferenciaPago,
-    handleFocus,
-    updateFechaPago,
-    handlePagoEnterKeyUp,
-    removePago
-) {
-    return Pagos.map((pago, index) => {
-        return (
-            <DetallePago
-                key={`pay_${index}`}
-                IdTipoPago={pago.IdTipoPago}
-                Monto={pago.Monto}
-                Referencia={pago.Referencia}
-                handleFocus={handleFocus}
-                handleMontoPago={async function (event) {
-                    await updateMontoPago(index, event.target.value);
-                }}
-                handleReferenciaPago={function (event) {
-                    updateReferenciaPago(index, event.target.value);
-                }}
-                handleSelectPlazosCredito={async function (event) {
-                    await updateFechaPago(index, event.target.value);
-                }}
-                PlazoCredito={pago.PlazoCredito}
-                handlePagoEnterKeyUp={handlePagoEnterKeyUp}
-                handleRemovePago={function () {
-                    removePago(index);
-                }}
-                fechaPago={pago.FechaPago}
-            />
-        );
-    });
-}
-
-
 const DEFAULT_VALIDATION_CODE = 'XXXXXXXX'
 
 
@@ -416,17 +378,33 @@ const PagosUI = props => {
                         </div>
                         <div className="detalles__pago">
                             <div className="detalles__pago__item">
-                                {getDetallesPago(
-                                    props.Pagos,
-                                    props.updateMontoPago,
-                                    props.updateReferenciaPago,
-                                    props.handleFocus,
-                                    props.updateFechaPago,
-                                    props.IdPlazoCredito,
-                                    props.plazosCredito,
-                                    props.handlePagoEnterKeyUp,
-                                    props.removePago,
-                                )}
+
+                                {props.Pagos.map((pago, index) => {
+                                    return (
+                                        <DetallePago
+                                            key={`pay_${index}`}
+                                            IdTipoPago={pago.IdTipoPago}
+                                            Monto={pago.Monto}
+                                            Referencia={pago.Referencia}
+                                            handleFocus={props.handleFocus}
+                                            handleMontoPago={async function (event) {
+                                                await props.updateMontoPago(index, event.target.value);
+                                            }}
+                                            handleReferenciaPago={function (event) {
+                                                props.updateReferenciaPago(index, event.target.value);
+                                            }}
+                                            handleSelectPlazosCredito={async function (event) {
+                                                await props.updateFechaPago(index, event.target.value);
+                                            }}
+                                            PlazoCredito={pago.PlazoCredito}
+                                            handlePagoEnterKeyUp={props.handlePagoEnterKeyUp}
+                                            handleRemovePago={function () {
+                                                props.removePago(index);
+                                            }}
+                                            fechaPago={pago.FechaPago}
+                                        />
+                                    );
+                                })}
                             </div>
                         </div>
                         <div className="pagos__methods--container w-100">
