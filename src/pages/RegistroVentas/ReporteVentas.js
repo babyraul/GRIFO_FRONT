@@ -1125,6 +1125,22 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
+                                    Header: "Alias",
+                                    id: "Alias",
+                                    accessor: d => d.Alias,
+                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                        keys: ["Alias"]
+                                    }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: 'center',
+                                                background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
+                                            }
+                                        };
+                                    }
+                                }, {
                                     Header: "Total", id: "Total", accessor: d => d.Total.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
                                     }), filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
