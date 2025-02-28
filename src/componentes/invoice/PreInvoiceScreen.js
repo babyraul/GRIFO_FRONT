@@ -55,12 +55,18 @@ export default class PreInvoiceScreen extends React.Component {
         this.validarCodigoUsuario = this.validarCodigoUsuario.bind(this);
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
         this.traerFechaBase = this.traerFechaBase.bind(this);
+        this.checkIsMobileDevice = this.checkIsMobileDevice.bind(this);
     }
 
     async componentDidMount() {
         const location = await safe(() => this.props.history.location.pathname, "")
         const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")
         let id = this.props.match.params.id
+
+        if (!id && this.checkIsMobileDevice()) {
+            this.props.history.push(`/preventa-mobile`)
+        }
+
         await this.traerFechaBase();
 
         this.setState({
@@ -76,6 +82,11 @@ export default class PreInvoiceScreen extends React.Component {
         await this.getEmpresa();
         await this.getInfoSucursal();
         this.fetchConfiguration();
+    }
+
+    checkIsMobileDevice() {
+        const userAgent = window.navigator.userAgent;
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
     }
 
     async getRUC() {
