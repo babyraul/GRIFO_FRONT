@@ -150,6 +150,7 @@ import StockDiario from './componentes/StockDiario/StockDiario';
 import StockHistorico from './componentes/StockHistorico/StockHistorico';
 import Combos from './componentes/Combos/Lista'
 import ReporteVentasVales from './componentes/Contable/ReporteVentasVales';
+import PreventaMobile from './componentes/PreventaMobile/PreventaMobile';
 
 
 
@@ -350,6 +351,7 @@ function App() {
                         <RouterConLogin path="/combos" component={Combos} />
 
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
+                        <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
