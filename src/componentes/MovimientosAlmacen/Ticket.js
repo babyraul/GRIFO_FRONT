@@ -33,10 +33,32 @@ function calcularTotales(items) {
     return calcularVentaDetalleMovPDF(detalle)
 }
 
+export async function fetchConfig() {
+    try {
+        const req = await fetch('/api/movimientosalmacen/configuracion');
+        
+        if (!req.ok) {
+            throw new Error(await req.text())
+        }
+
+        const conf = await req.json()
+
+        return conf
+    } catch (e) {
+        console.error(e)
+    }
+
+    return {}
+}
+
 export async function printTicket(detalles, movimiento, extImg = 'png') {
+    const config = await fetchConfig();
+
+    const canSetPrices = 'setPrices' in config && config['setPrices'];
+
     const isNota = movimiento.IdTipoDocumentoSunat == 52 || movimiento.IdTipoDocumentoSunat == 53;
 
-    if (isNota) {
+    if (!canSetPrices && isNota) {
         printNotaIngresoEgreso(detalles, movimiento, extImg);
     } else {
         printMovimientoAlmacen(detalles, movimiento, extImg)
