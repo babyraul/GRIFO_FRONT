@@ -96,9 +96,30 @@ class ListaProductosPreventa extends React.Component {
                                             title={`${c.Nombre}`}
                                             id={`combo-${c.IdCombo}`}
                                         >
-                                            <td colSpan={3} className={"pb-3 text-uppercase"} style={{}}>
+                                            <td className={"pb-3 text-uppercase"} style={{}}>
                                                 {c.Nombre}
                                             </td>
+                                            <td bgcolor={"#01a59c"} style={{padding: '5px 0'}}>
+                                                <label style={{color: "white"}}>{c.Moneda}</label>
+
+                                                <div className="">
+                                                    <div style={{color: "white", textAlign: "end"}}>
+                                                        {decimalAdjust('floor', c.Precio, -2)}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            {showStock &&
+                                                <td style={{
+                                                    backgroundColor: "rgb(53,96,90,0.18)",
+                                                    borderTop: "1px solid white"
+                                                }}>
+                                                    <div style={{textAlign: "end"}}>
+                                                        {
+                                                            decimalAdjust('floor', c.Stock, -2)
+                                                        }
+                                                    </div>
+                                                </td>
+                                            }
                                         </tr>
                                     </>
                                 })
