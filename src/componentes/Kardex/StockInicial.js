@@ -11,7 +11,7 @@ import moment from "moment";
 import TablaStockInicial from "./TablaStockInicial.js";
 import sunat from "../images/sunat.png"
 import {notificarError} from "../Almacenes/AlmacenNotify";
-import {decimalAdjust} from "../../Global";
+import {decimalAdjust, IGV_INCLUIDO} from "../../Global";
 
 class StockInicial extends React.Component {
     constructor(props) {
@@ -73,7 +73,7 @@ class StockInicial extends React.Component {
                             return {
                                 ...p,
                                 Precio: Boolean(p.afectacionFree) ? p.Precio :
-                                    Number(Number(p.Precio * 1.18).toFixed(6))
+                                    Number(Number(p.Precio * IGV_INCLUIDO).toFixed(6))
                             }
                         }),
                         idSucursal: data.idSucursal

@@ -1,6 +1,6 @@
 import React from "react";
 import PreInvoiceSubForm from "./PreInvoiceSubForm";
-import {BOLETA, calcularTotales, decimalAdjust, FACTURA, VALE} from "../../Global";
+import {BOLETA, calcularTotales, decimalAdjust, FACTURA, IGV, VALE} from "../../Global";
 import {defaultPostHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import _ from "lodash";
@@ -56,7 +56,7 @@ export default class PreInvoiceForm extends React.Component {
                     Gravado: totales.gravados,
                     Inafecto: totales.inafectos,
                     Exonerado: totales.exonerados,
-                    IGVPreventa: totales.gravados * 0.18,
+                    IGVPreventa: totales.gravados * IGV,
                     Gratuitas: totales.gratuitos,
                     totalMonto: totales.total,
                     ICBPERPreventa: totales.icbper,

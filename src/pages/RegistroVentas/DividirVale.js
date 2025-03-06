@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Modal from "../../componentes/Modal";
 import moment from "moment";
-import { calcularTotales, CONTADO, decimalAdjust } from '../../Global';
+import { calcularTotales, CONTADO, decimalAdjust, IGV } from '../../Global';
 import { notificarError, notificarMsg } from '../../componentes/Almacenes/AlmacenNotify';
 
 
@@ -88,7 +88,7 @@ const DividirVale = (props) => {
                 IdTipoComprobante: props.idTipoDoc,
                 IdMoneda: 1,
                 TipoCambio: 1,
-                TasaIGV: 0.18,
+                TasaIGV: IGV,
                 TasaICBPER: 0.3,
                 DescuentoTotal: 0,
                 Gravadas: totales.gravados,
@@ -99,7 +99,7 @@ const DividirVale = (props) => {
                 Total: totales.total,
                 Vuelto: 0,
                 Observacion: `GENERADO DE: ${props.ventas.map(v => `${v.Serie}-${v.NumeroComprobante}-${v.aliasPlaca && v.aliasPlaca.length ? v.aliasPlaca : "Sin información"}\n`).join(' ')}`,
-                IGV: totales.gravados * 0.18,
+                IGV: totales.gravados * IGV,
                 ISC: 0,
                 Gratuitas: totales.gratuitos,
                 PorcentajeDescuento: 0,

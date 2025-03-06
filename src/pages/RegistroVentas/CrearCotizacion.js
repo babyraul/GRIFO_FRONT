@@ -309,7 +309,7 @@ export default class CrearCotizacion extends React.Component {
             Gravado: totales.gravados,
             Inafecto: decimalAdjust('floor', totales.inafectos, -2),
             Exonerado: decimalAdjust('floor', totales.exonerados, -2),
-            IGVPreventa: totales.gravados * 0.18,
+            IGVPreventa: totales.gravados * IGV,
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: decimalAdjust('floor', totales.total, -2),
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),

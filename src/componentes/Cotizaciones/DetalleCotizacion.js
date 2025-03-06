@@ -6,7 +6,7 @@ import {
     GetPrecioCosto,
     getPrecioPorMayor
 } from "../Preventas/PreciosPreventa";
-import {calculateCotizaciones, decimalAdjust} from "../../Global";
+import {calculateCotizaciones, decimalAdjust, IGV} from "../../Global";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {notificarError, notificarMsg} from "../../componentes/Almacenes/AlmacenNotify";
 
@@ -67,7 +67,7 @@ export default class DetalleCotizacion extends React.Component {
             Gravado: extractTwoDecimalsForNumber(decimalAdjust('floor', totales.gravados, -3)),
             Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
             Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
-            IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * IGV),
             Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
             totalMonto: totales.totalRedondeado,
             ICBPERPreventa: extractTwoDecimalsForNumber(totales.icbper),

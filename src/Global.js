@@ -1,7 +1,47 @@
 //Impuestos
-export const IGV = 0.18
-export const ICBPER = 0.30;
-export const IVAP = 0.04;
+export let IGV = 0.18;
+export let ICBPER = 0.30;
+export let IVAP = 0.04;
+
+export let IGV_INCLUIDO = IGV + 1;
+
+const DEFAULT_IMPUESTOS = {
+    IGV: IGV,
+    ICBPER,
+    IVAP,
+}
+
+const fetchImpuestos = async () => {
+    try {
+        const req = await fetch('/api/config/impuestos/');
+
+        if (!req.ok) {
+            throw new Error(await req.text());
+        }
+
+        const impuestos = {}
+
+        const data = await req.json()
+
+        data.forEach((i) => {
+            impuestos[i.Nombre] = i.Valor
+        });
+
+        return {...DEFAULT_IMPUESTOS, ...impuestos}
+    } catch (e) {
+        console.error(e);
+    }
+
+    return {...DEFAULT_IMPUESTOS}
+}
+
+export async function loadImpuestos() {
+    const impuestos = await fetchImpuestos();
+
+    IGV = impuestos.IGV;
+    ICBPER = impuestos.ICBPER;
+    IVAP = impuestos.IVAP;
+}
 
 //Tipos de PrecioPlantilla
 export const PRECIO_COSTO = 1;
@@ -226,9 +266,9 @@ export function getApiDniStrategies() {
 export function calcularTotales(items) {
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
         .map(i => {
-            return {...i, PrecioVenta: i.PrecioVenta / 1.18}
+            return {...i, PrecioVenta: i.PrecioVenta / IGV_INCLUIDO}
         })
-        .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / 1.18))
+        .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / IGV_INCLUIDO))
         .reduce((a, b) => a + b, 0)
 
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito)
@@ -248,14 +288,14 @@ export function calcularTotales(items) {
         .map(i => i.Cantidad * 0.3)
         .reduce((a, b) => a + b, 0);
 
-    const baseConIgv = (gravados * 1.18)
+    const baseConIgv = (gravados * IGV_INCLUIDO)
 
     const total = baseConIgv + exonerados + inafectos + icbper;
 
     let totalForRound = total;
 
     if (!(Math.floor(total) === total) && total.toFixed(2) != total) {
-        totalForRound = (Number(gravados.toFixed(2)) * 1.18) + exonerados + inafectos + icbper;
+        totalForRound = (Number(gravados.toFixed(2)) * IGV_INCLUIDO) + exonerados + inafectos + icbper;
     }
 
     const totalRedondeado = decimalAdjust('floor', totalForRound, -1);
@@ -276,9 +316,9 @@ export function calcularTotales(items) {
 export function calcularTotalesDetMovAlmacen(items) {
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito)
         .map(i => {
-            return {...i, PrecioVenta: i.PrecioVenta / 1.18}
+            return {...i, PrecioVenta: i.PrecioVenta / IGV_INCLUIDO}
         })
-        .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / 1.18))
+        .map(i => (i.PrecioVenta * i.Cantidad) - (i.Descuento / IGV_INCLUIDO))
         .reduce((a, b) => a + b, 0)
 
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA && !i.Gratuito)
@@ -300,7 +340,7 @@ export function calcularTotalesDetMovAlmacen(items) {
         .map(i => i.Cantidad * 0.3)
         .reduce((a, b) => a + b, 0);
 
-    const baseConIgv = (gravados * 1.18)
+    const baseConIgv = (gravados * IGV_INCLUIDO)
 
     const total = baseConIgv + exonerados + inafectos + icbper + fletes ;
 
@@ -333,9 +373,9 @@ export function calculateCotizaciones(items) {
     console.log({items})
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !esFree(i))
         .map(i => {
-            return {...i, precioVenta: dr(i.precioVenta / 1.18), Descuento: i.Descuento? i.Descuento: 0}
+            return {...i, precioVenta: dr(i.precioVenta / IGV_INCLUIDO), Descuento: i.Descuento? i.Descuento: 0}
         })
-        .map(i => (i.precioVenta * i.cantidad) -(i.Descuento / 1.18))
+        .map(i => (i.precioVenta * i.cantidad) -(i.Descuento / IGV_INCLUIDO))
         .reduce((a, b) => a + b, 0)
 
     const descuento = items.map(i => i.Descuento).reduce((a, b) => a + b, 0);
@@ -344,7 +384,7 @@ export function calculateCotizaciones(items) {
     const gratuitos = items.filter(i => esFree(i)).map(i => i.total).reduce((a, b) => a + b, 0);
     const icbper = items.filter(i => String(i.idAfectacionIgv) === AFECTACION_ICBPER_ID || i.Tributos.includes(TRIBUTO.ICBPER)).map(i => i.cantidad * 0.3).reduce((a, b) => a + b, 0);
 
-    const baseConIgv = Number((gravados * 1.18).toFixed(6))
+    const baseConIgv = Number((gravados * IGV_INCLUIDO).toFixed(6))
 
     const total = baseConIgv + exonerados + inafectos + icbper;
     const totalRedondeado = decimalAdjust('floor', baseConIgv + exonerados + inafectos + icbper, -1);
@@ -370,8 +410,8 @@ export function calcTotal(item, doDiscount = false, attrCant = 'Cantidad', attrP
     if (item.IdGrupoClasificacionIgv === EXONERADA || item.IdGrupoClasificacionIgv === INAFECTA)
         return item[attrCant] * item[attrPv];
 
-    const pv = (item[attrPv] / 1.18)
-    return dr((pv * 1.18 * item[attrCant]) - (doDiscount ? item.Descuento : 0), 'floor', 13, 6);
+    const pv = (item[attrPv] / IGV_INCLUIDO)
+    return dr((pv * IGV_INCLUIDO * item[attrCant]) - (doDiscount ? item.Descuento : 0), 'floor', 13, 6);
 }
 
 export const NUMBER_KEYS = {

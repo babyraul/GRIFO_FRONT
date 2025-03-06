@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState, useEffect } from 'react';
 import {BrowserRouter, Route, Switch} from 'react-router-dom';
 import {Provider} from 'react-redux';
 import store from './redux/store';
@@ -150,6 +150,7 @@ import StockDiario from './componentes/StockDiario/StockDiario';
 import StockHistorico from './componentes/StockHistorico/StockHistorico';
 import Combos from './componentes/Combos/Lista'
 import ReporteVentasVales from './componentes/Contable/ReporteVentasVales';
+import { loadImpuestos } from './Global';
 
 
 
@@ -169,6 +170,20 @@ const Sesion = ({children}) => {
 }
 
 function App() {
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        loadImpuestos().finally(() => {
+            setIsLoading(false);
+        })
+    }, []);
+
+    if (isLoading) {
+        return <div>
+            Cargando...
+        </div>
+    }
+
     return (
         <Provider store={store}>
             <BrowserRouter>

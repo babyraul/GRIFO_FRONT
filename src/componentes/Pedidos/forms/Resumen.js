@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { calcularTotales, CREDITO } from "../../../Global";
+import { calcularTotales, CREDITO, IGV } from "../../../Global";
 import { defaultPostHeaders } from "../../../helpers/wrappers";
 import { notificarError, notificarMsg } from "../../Almacenes/AlmacenNotify";
 import moment from "moment";
@@ -91,7 +91,7 @@ export default function (props) {
       Total: totales.total,
       Vuelto: 0,
       Observacion: observacion,
-      IGV: totales.gravados * 0.18,
+      IGV: totales.gravados * IGV,
       Gratuitas: totales.gratuitos,
       Redondeo: totales.redondeo,
       PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
