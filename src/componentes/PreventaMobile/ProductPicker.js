@@ -5,7 +5,7 @@ import { decimalAdjust, TIPO_STOCK } from "../../Global";
 
 export function Combo({ combo, onChooseCombo }) {
     return <>
-        <div className="lista-producto-promo-content" onClick={onChooseCombo}>
+        <div className="abed-lista-producto-promo-content" onClick={onChooseCombo}>
             <div className="nombre-prunitario4">
                 <p className="nombre-producto4">{combo.Nombre}</p>
                 <p className="precio-producto4">{combo.Moneda} {decimalAdjust("floor", combo.Precio, -2)}</p>
@@ -22,7 +22,7 @@ export function Product({ product, onChooseProduct }) {
     };
 
     return <>
-        <div className="lista-producto-promo-content" onClick={onChooseProduct}>
+        <div className="abed-lista-producto-promo-content" onClick={onChooseProduct}>
             <div className="nombre-prunitario4">
                 <p className="nombre-producto4">{truncateText(`${product.descripcion} ${product.unidadMedida}`, 50)}</p>
                 <p className="precio-producto4">{product.moneda} {decimalAdjust("floor", product.precio, -2)}</p>
@@ -83,18 +83,16 @@ export function ProductPicker({ query, onChooseProduct }) {
     }
 
     return <>
-      <div className="fijado2">
+      <div className="abed-fijado2`">
           <div className="titulo-productos">
-              <p>PRODUCTO/PRESENTACION</p>
-              <p>PRECIO</p>
-              <p>STOCK</p>
+              <span className="abed-span-pro">PRODUCTO/PRESENTACION</span>
+              <span className='abed-span'>PRECIO</span>
+              <span className='abed-span'>STOCK</span>
           </div>
       </div>
-      <div className="productos-promo-scroll">
-          <div className="lista-producto-promo-general">
-            { combos.map((c, i) => <Combo key={i} combo={c} onChooseCombo={onChooseCombo} />)}
-            { products.map((p, i) => <Product key={i} product={p} onChooseProduct={() => onChooseProduct(p)}  />)}
-          </div>
+      <div className="abed-productos-promo-scroll">
+        { combos.map((c, i) => <Combo key={i} combo={c} onChooseCombo={onChooseCombo} />)}
+        { products.map((p, i) => <Product key={i} product={p} onChooseProduct={() => onChooseProduct(p)}  />)}
       </div>
     </>
 }

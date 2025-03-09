@@ -156,21 +156,16 @@ function PreventaMobile(props) {
 
   return (
     <div>
-      <div className='preventa__container '>
+      <div className='abed-preventa__container'>
         <IdentifyClient onChangeClient={client => setClient(client)}/>
-        <div className='ingresar_cliente'> 
-          <div className='text_producto'>
-              <input type="text" placeholder='ALIAS' value={alias} onChange={e => setAlias(e.target.value)}/>
-          </div>
+        <div className='abed-ingresar_cliente'> 
+            <input className='abed-DocCliente' type="text" placeholder='ALIAS' value={alias} onChange={e => setAlias(e.target.value)}/>
         </div>
-        <div className='preventa__producto'> 
-          <div className='text_producto'>
-            <input type="text" placeholder='Buscar Producto' value={buscarProducto} onChange={e => setBuscarProducto(e.target.value)} />
-          </div>
+        <div className='abed-ingresar_cliente'> 
+            <input className='abed-DocCliente' type="text" placeholder='Buscar Producto' value={buscarProducto} onChange={e => setBuscarProducto(e.target.value)} />
         </div>
-
       </div>
-      <section className="section-left">
+      <section className="abed-section-left">
         <ProductPicker query={buscarProducto} onChooseProduct={onChooseProduct}/>
       </section>
 
