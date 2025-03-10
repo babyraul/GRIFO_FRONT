@@ -37,7 +37,8 @@ import {
     RUC,
     VALE,
     NUMBER_KEYS,
-    calcularTotales, decimalAdjust, calcTotal
+    calcularTotales, decimalAdjust, calcTotal,
+    IGV
 } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {
@@ -475,7 +476,7 @@ class PreVentaEdit extends React.Component {
             Gravado: totales.gravados,
             Inafecto: decimalAdjust('floor', totales.inafectos, -2),
             Exonerado: decimalAdjust('floor', totales.exonerados, -2),
-            IGVPreventa: totales.gravados * 0.18,
+            IGVPreventa: totales.gravados * IGV,
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: totales.totalRedondeado,
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),

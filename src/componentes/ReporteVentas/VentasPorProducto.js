@@ -14,7 +14,7 @@ import matchSorter from "match-sorter";
 import {BotonLetras, BotonExcel, BotonPDF, BotonCancelar} from "../Plantillas/Botones.js";
 import {notificationKardexProductoNull, notificationKardexFechas} from "../Kardex/KardexNotify.js";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
-import {decimalAdjust} from "../../Global";
+import {decimalAdjust, IGV_INCLUIDO} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -136,7 +136,7 @@ class VentasPorProducto extends React.Component {
                     const data = {
                         items: items.items.map(i => {
                             i['PrecioVenta'] = i.Precio
-                            i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * 1.18;
+                            i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * IGV_INCLUIDO;
                             i['totalUtilidad'] = Boolean(i.esFree) ? 0 : Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
                             i['Total'] = Number((i.Cantidad * i.PrecioVenta) - i.descItems).toFixed(6)
                             return i;

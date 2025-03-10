@@ -3,7 +3,7 @@ import moment from "moment";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
-import {calculateCotizaciones, decimalAdjust} from "../../Global";
+import {calculateCotizaciones, decimalAdjust, IGV} from "../../Global";
 import printA4, {crearDocPDF} from "../../helpers/A4";
 import {
     FindPrecioEspecial,
@@ -183,7 +183,7 @@ export default class Cotizaciones extends React.Component {
             Exoneradas: totales.exonerados,
             Inafectas: totales.inafectos,
             ICBPER: totales.icbper,
-            IGV: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            IGV: decimalAdjust('floor', totales.gravados * IGV, -2),
             Exportacion: 0,
             Total: totales.total,
             Direccion: cotizacion.Direccion || "",

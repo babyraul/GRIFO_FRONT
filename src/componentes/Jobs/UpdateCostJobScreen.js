@@ -1,7 +1,7 @@
 import React from "react";
 import UpdateCostJobForm from "./UpdateCostJobForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
-import {decimalAdjust} from "../../Global";
+import {decimalAdjust, IGV_INCLUIDO} from "../../Global";
 
 let _isMounted = false
 
@@ -36,8 +36,8 @@ export default class UpdateCostJobScreen extends React.Component {
         tmpPayload.fechaInicio = `${tmpPayload.fechaInicio} ${tmpPayload.horaInicio}`
         tmpPayload.fechaFin = `${tmpPayload.fechaFin} ${tmpPayload.horaFin}`;
         tmpPayload.items = tmpPayload.items && tmpPayload.items.length ? tmpPayload.items.map(i => {
-            const precioMenorFinal = Boolean(i.afectacionFree) ? i.precioMenorFinal : i.precioMenorFinal / 1.18
-            const precioMayorFinal = Boolean(i.afectacionFree) ? i.precioMayorFinal : i.precioMayorFinal / 1.18
+            const precioMenorFinal = Boolean(i.afectacionFree) ? i.precioMenorFinal : i.precioMenorFinal / IGV_INCLUIDO
+            const precioMayorFinal = Boolean(i.afectacionFree) ? i.precioMayorFinal : i.precioMayorFinal / IGV_INCLUIDO
             return {
                 ...i,
                 precioMenorFinal: decimalAdjust("floor", precioMenorFinal, -6),

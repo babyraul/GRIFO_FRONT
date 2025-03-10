@@ -1,6 +1,7 @@
 import React from 'react';
 import {defaultGetHeaders, pfetch} from "../helpers/wrappers";
 import {notificarError} from "./Almacenes/AlmacenNotify";
+import { IGV_INCLUIDO } from '../Global';
 
 export default class PriceConsulter extends React.Component {
     constructor(props) {
@@ -54,7 +55,7 @@ export default class PriceConsulter extends React.Component {
                 prods: data.map(d => {
                     return {
                         ...d,
-                        precio: Boolean(d.afectacionFree) ? d.precio : d.precio * 1.18
+                        precio: Boolean(d.afectacionFree) ? d.precio : d.precio * IGV_INCLUIDO
                     }
                 })
             }),

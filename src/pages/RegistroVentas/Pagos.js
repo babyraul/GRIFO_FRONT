@@ -13,6 +13,7 @@ import {
     PAGO_CREDITO,
     TIPO_STOCK,
     VALE,
+    IGV,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -311,7 +312,7 @@ class Pagos extends Component {
             TotalInafectas: totales.inafectos,
             TotalExoneradas: totales.exonerados,
             TotalGravadas: totales.gravados,
-            TotalIGV: totales.gravados * 0.18,
+            TotalIGV: totales.gravados * IGV,
             TotalICBPER: totales.icbper,
             Gratuitas: totales.gratuitos,
             MostrarPagina: true,
@@ -637,7 +638,7 @@ class Pagos extends Component {
                     Total: totales.total,
                     Vuelto: this.state.Vuelto || "0",
                     Observacion: this.state.Observaciones,
-                    IGV: totales.gravados * 0.18,
+                    IGV: totales.gravados * IGV,
                     ISC: ventaCalculada.ISC,
                     Gratuitas: totales.gratuitos,
                     PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,

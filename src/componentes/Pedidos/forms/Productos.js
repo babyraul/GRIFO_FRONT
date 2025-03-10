@@ -4,6 +4,7 @@ import {
   calcularTotales,
   calcTotal,
   TIPO_STOCK,
+  IGV,
 } from "../../../Global";
 import { setPreciosYDescuento } from "../../../helpers/calcularVenta";
 import { debounce, isNumber } from "lodash";
@@ -173,7 +174,7 @@ export default function (props) {
       Gravado: _calculated.gravados,
       Inafecto: _calculated.inafectos,
       Exonerado: _calculated.exonerados,
-      IGVPreventa: _calculated.gravados * 0.18,
+      IGVPreventa: _calculated.gravados * IGV,
       Gratuitas: _calculated.gratuitos,
       totalMonto: _calculated.total,
       ICBPERPreventa: _calculated.icbper,

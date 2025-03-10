@@ -1,5 +1,5 @@
 import React from "react";
-import {BOLETA, calcularTotales, calcTotal, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO} from "../../Global";
+import {BOLETA, calcularTotales, calcTotal, CONTADO, CREDITO, decimalAdjust, FACTURA, PAGO_CREDITO, IGV} from "../../Global";
 import {extractTwoDecimalsForNumber, setValorUnitario} from "../../helpers/calcularVenta";
 import {
     FindPrecioEspecial,
@@ -251,7 +251,7 @@ export default class ProcessVale extends React.Component {
             Gravado: decimalAdjust('floor', totales.gravados, -2),
             Inafecto: decimalAdjust('floor', totales.inafectos, -2),
             Exonerado: decimalAdjust('floor', totales.exonerados, -2),
-            IGVPreventa: decimalAdjust('floor', totales.gravados * 0.18, -2),
+            IGVPreventa: decimalAdjust('floor', totales.gravados * IGV, -2),
             Gratuitas: decimalAdjust('floor', totales.gratuitos, -2),
             totalMonto: totales.totalRedondeado,
             ICBPERPreventa: decimalAdjust('floor', totales.icbper, -2),
@@ -432,7 +432,7 @@ export default class ProcessVale extends React.Component {
                 IdTipoComprobante: this.state.idTipoDoc,
                 IdMoneda: 1,
                 TipoCambio: 1,
-                TasaIGV: 0.18,
+                TasaIGV: IGV,
                 TasaICBPER: 0.3,
                 DescuentoTotal: 0,
                 Gravadas: totales.gravados,
@@ -443,7 +443,7 @@ export default class ProcessVale extends React.Component {
                 Total: totales.total,
                 Vuelto: 0,
                 Observacion: `GENERADO DE: ${this.state.ventas.map(v => `${v.Serie}-${v.NumeroComprobante}-${v.aliasPlaca && v.aliasPlaca.length ? v.aliasPlaca : "Sin información"}\n`).join(' ')}`,
-                IGV: totales.gravados * 0.18,
+                IGV: totales.gravados * IGV,
                 ISC: 0,
                 Gratuitas: totales.gratuitos,
                 PorcentajeDescuento: 0,
