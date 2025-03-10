@@ -28,6 +28,9 @@ class MovimientoAlmacenForm extends React.Component {
             EsCompraLocal: false,
             IdOrdenCompra: null,
             OrdenCompraSucursal: "",
+            conf: {
+                setPrices: false,
+            },
         }
         this.searchProducts = this.searchProducts.bind(this);
         this.validacionComprobante = this.validacionComprobante.bind(this);
@@ -42,6 +45,27 @@ class MovimientoAlmacenForm extends React.Component {
         this.handleBuscarOrdenCompraSucursal = this.handleBuscarOrdenCompraSucursal.bind(this);
         this.currentProveedor = this.proveedores.find(x => x.value === this.props.form.IdProveedor + "-" + this.props.form.rucProveedor)
         this.agregarItemsOc = this.agregarItemsOc.bind(this);
+        this.fetchConfig = this.fetchConfig.bind(this);
+    }
+
+    componentDidMount() {
+        this.fetchConfig()
+    }
+
+    async fetchConfig() {
+        try {
+            const req = await fetch('/api/movimientosalmacen/configuracion');
+            
+            if (!req.ok) {
+                throw new Error(await req.text())
+            }
+
+            const conf = await req.json()
+
+            this.setState({ conf })
+        } catch (e) {
+            console.error(e)
+        }
     }
 
     handleCloseModalLOC = (e) => {
@@ -580,7 +604,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <div className="col-12 mt-3">
                                     <label><strong>Precio x UND ($) sin IGV</strong></label>
                                     <input
-                                        disabled={isEgreso}
+                                        disabled={!this.state.conf.setPrices && isEgreso}
                                         className="form-control form-control-sm"
                                         name="precioUnidadDolar"
                                         min={0}
@@ -597,7 +621,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <div className="col-12 mt-3">
                                         <label><strong>Precio x UND ($) con IGV</strong></label>
                                         <input
-                                            disabled={isEgreso}
+                                            disabled={!this.state.conf.setPrices && isEgreso}
                                             className="form-control form-control-sm"
                                             min={0}
                                             max={10000}
@@ -613,7 +637,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <div className="col-12 mt-3">
                                     <label><strong>Precio Costo sin IGV</strong></label>
                                     <NumericInput
-                                        disabled={isEgreso}
+                                        disabled={!this.state.conf.setPrices && isEgreso}
                                         className="form-control form-control-sm"
                                         name="Precio"
                                         min={0}
@@ -630,7 +654,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <div className="col-12  mt-3">
                                         <label><strong>Precio costo con IGV</strong></label>
                                         <NumericInput
-                                            disabled={isEgreso}
+                                            disabled={!this.state.conf.setPrices && isEgreso}
                                             className="form-control form-control-sm"
                                             min={0}
                                             max={10000}
@@ -646,7 +670,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 <div className="col-12 mt-3">
                                     <label><strong>Flete</strong></label>
                                     <NumericInput
-                                        disabled={isEgreso}
+                                        disabled={!this.state.conf.setPrices && isEgreso}
                                         className="form-control form-control-sm"
                                         name="FletePorProducto"
                                         min={0}
