@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "./styles.css"
+import "./SelectedProductVIewer.css"
 import { calcularTotales, decimalAdjust } from "../../Global";
 
 function ListaProductos() {  
