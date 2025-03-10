@@ -27,17 +27,18 @@ function ListaProductos() {
     <div className='main'>
       <section className="section-rigth2">
           <div className="fijado">
-              <span className='cantidad'>CANTIDAD</span>
-              <span className='precio'>PRECIO</span>
-              <span className='total'>TOTAL</span>
+            <span className='producto'>PRODUCTO</span>
+            <span >/CANTIDAD</span>
+            <span >/PRECIO</span>
+            <span >/TOTAL</span>
           </div>
           <div className="productos-promo-scroll2">
               <div className="lista-producto-promo-general2">
                 {items.map((det, index) => (
                   <div className="lista-producto-promo-content3" key={index}>
                       <div className="nombre-prunitario3">
-                          <strong className="nombre-producto3">{`${det.descripcion} ${det.unidadMedida}`}</strong>
                           <div className="detalles-producto3">
+                              <p className="nombre-producto3">{`${det.descripcion} ${det.unidadMedida}`}</p>
                               <p className="cantidad-producto3">{det.Cantidad}</p>
                               <p className="precio-producto3">{`${det.moneda} ${det.PrecioVenta}`}</p>
                               <p className="stock-producto3">{decimalAdjust('round', det.Total, -2)}</p>
