@@ -326,7 +326,8 @@ const GestionPreventasUI = props => {
                                     {
                                         Header: "Fecha",
                                         id: "fecha",
-                                        accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
+                                        width: 200,
+                                        accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY hh:mm:ss a"),
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                                         filterAll: true
