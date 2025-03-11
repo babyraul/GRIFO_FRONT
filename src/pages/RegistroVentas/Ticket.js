@@ -8,13 +8,21 @@ import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
 import printBlob from "../../helpers/printBlob";
 import { calculateVueltoToDisplay } from './utils'
 
+
 async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=undefined) {
+    const req = await fetch('/api/gestionPreventas/permisos');
+    const permisos = await req.json();
+
+    if (!('hideMontoVales' in permisos)) {
+        permisos['hideMontoVales'] = false;
+    }
+
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
     const removeNoDocText = extraInfo ? extraInfo.removeNoDocText : false
     const hasRetencion = Number(Venta.retencion) > 0
-    // console.log({DetallesVenta})
+
     const DetalleVentaFormateado = DetallesVenta.map(producto => {
         return {
             ...producto,
@@ -22,8 +30,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             NombreProductoUnidadPrecio: `${producto.NombreProducto} X S./ ${showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta}`,
             PrecioVenta: showTwoDecimals ? decimalAdjust('floor', producto.PrecioVenta, -2) : producto.PrecioVenta,
             Importe: decimalAdjust('round', producto.Importe, -2),
-            Descuento: producto.Descuento ? producto.Descuento : 0,
-            // tipoUnidad: producto.Unidad == "UNIDAD"?,
+            Descuento: producto.Descuento ? producto.Descuento : 0,            
             tipoUnidad: producto.Unidad? producto.Unidad : "",
         };
     });
@@ -169,49 +176,91 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     doc.setDrawColor(0, 0, 0);
     doc.line(4, clienteSection.y + 4.5, 76, clienteSection.y + 4.5);
 
-    /** */
-    const indexElementosResaltar = [];
-    doc.autoTable({
-        body: DetalleVentaFormateado,
-        // willDrawCell: function (data){
-        //     console.log({data})
-        // },
-        bodyStyles: {
-            fontSize: 9,
-            fontStyle: "normal",
-            cellPadding: 1
-        },
-        headStyles: {fontSize: 6.9},
-        startY: clienteSection.y - 2,
-        showHead: "firstPage",
-        margin: {
-            right: 3,
-            left: 3,
-            // bottom: 1
-        },
-        rowPageBreak: "avoid",
-        columnStyles: {
-            NombreProductoUnidadPrecio: {columnWidth: 30, fontSize: 8},
-            Cantidad: {columnWidth: 5,fontSize: 8},
-            Unidad: {columnWidth: 5,fontSize: 5},
-            Importe: {columnWidth: 5, halign: "right",fontSize: 8},
-            Descuento: {columnWidth: 5, halign: "right",fontSize: 8}
-        },
-        styles: {
-            overflow: "linebreak",
-            tableWidth: "auto",
-            columnWidth: "auto",
-            halign: "left"
-        },
-        columns: [
-            {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
-            {header: "CANT", dataKey: "Cantidad"},
-            {header: "UNIDAD", dataKey: "Unidad", },
-            {header: "DESC", dataKey: "Descuento"},
-            {header: "TOTAL", dataKey: "Importe"},
-        ],
-        theme: "plain"
-    });
+    const tableStructure = (permisos) => {
+        if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+            return {
+                body: DetalleVentaFormateado,
+                // willDrawCell: function (data){
+                //     console.log({data})
+                // },
+                bodyStyles: {
+                    fontSize: 9,
+                    fontStyle: "normal",
+                    cellPadding: 1
+                },
+                headStyles: {fontSize: 6.9},
+                startY: clienteSection.y - 2,
+                showHead: "firstPage",
+                margin: {
+                    right: 3,
+                    left: 3,
+                    // bottom: 1
+                },
+                rowPageBreak: "avoid",
+                columnStyles: {
+                    NombreProductoUnidadPrecio: {columnWidth: 30, fontSize: 8},
+                    Cantidad: {columnWidth: 5,fontSize: 8},
+                    Unidad: {columnWidth: 5,fontSize: 5},
+                    Importe: {columnWidth: 5, halign: "right",fontSize: 8},
+                    Descuento: {columnWidth: 5, halign: "right",fontSize: 8}
+                },
+                styles: {
+                    overflow: "linebreak",
+                    tableWidth: "auto",
+                    columnWidth: "auto",
+                    halign: "left"
+                },
+                columns: [
+                    {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
+                    {header: "CANT", dataKey: "Cantidad"},
+                    {header: "UNIDAD", dataKey: "Unidad", },
+                    {header: "DESC", dataKey: "Descuento"},
+                    {header: "TOTAL", dataKey: "Importe"},
+                ],
+                theme: "plain"
+            }
+        }
+
+        return {
+            body: DetalleVentaFormateado,
+            // willDrawCell: function (data){
+            //     console.log({data})
+            // },
+            bodyStyles: {
+                fontSize: 9,
+                fontStyle: "normal",
+                cellPadding: 1
+            },
+            headStyles: {fontSize: 6.9},
+            startY: clienteSection.y - 2,
+            showHead: "firstPage",
+            margin: {
+                right: 3,
+                left: 3,
+                // bottom: 1
+            },
+            rowPageBreak: "avoid",
+            columnStyles: {
+                NombreProductoUnidadPrecio: {columnWidth: 40, fontSize: 8},
+                Cantidad: {columnWidth: 5,fontSize: 8},
+                Unidad: {columnWidth: 5,fontSize: 5},
+            },
+            styles: {
+                overflow: "linebreak",
+                tableWidth: "auto",
+                columnWidth: "auto",
+                halign: "left"
+            },
+            columns: [
+                {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
+                {header: "CANT", dataKey: "Cantidad"},
+                {header: "UNIDAD", dataKey: "Unidad", },
+            ],
+            theme: "plain"
+        }
+    }
+
+    doc.autoTable(tableStructure(permisos));
     doc.setFontSize(10);
     doc.setFontType("italic");
 
@@ -221,7 +270,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     const totalesStyle = new Style(10, "bold", 1.15, "right");
     const totalesTittleSection = new Section(doc, 21, 0, totalesStyle, 27);
-    totalesTittleSection.paddingY = 0.5
+    totalesTittleSection.paddingY = 0.5;
 
     let totalesTitle = ["TOTAL:  " + `${Venta.Simbolo}`];
 
@@ -249,7 +298,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     totalesTittleSection.y = finalTable + 1;
 
-    totalesTittleSection.write(totalesTitle);
+    if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+        totalesTittleSection.write(totalesTitle);
+    }
 
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 23);
     let gravadas = Venta.Gravadas.toFixed(2);
@@ -301,8 +352,9 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     totalesMontoSection.y = finalTable + 1;
 
-    totalesMontoSection.write(totales);
-
+    if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+        totalesMontoSection.write(totales);
+    }
 
     const LetrasStyle = new Style(7, "normal", 1);
     const LetrasSection = new Section(
@@ -313,18 +365,21 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         72
     );
 
-    LetrasSection.write(`SON: ${Venta.Letras}`);
-    LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
-    // LetrasSection.write(` `);
-    if (!pedidoInfo && Venta.IdModalidadPago === "CRÉDITO") {
-        LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
-        LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
-    } else if (!!pedidoInfo) {
-        LetrasSection.write(`MONTO PAGADO: S/ ${pedidoInfo.montoPagado || 0}`)
-        LetrasSection.write(`RESTANTE: S/ ${pedidoInfo.restante}`)
+    if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+        LetrasSection.write(`SON: ${Venta.Letras}`);
+        LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
+        // LetrasSection.write(` `);
+        if (!pedidoInfo && Venta.IdModalidadPago === "CRÉDITO") {
+            LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
+            LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
+        } else if (!!pedidoInfo) {
+            LetrasSection.write(`MONTO PAGADO: S/ ${pedidoInfo.montoPagado || 0}`)
+            LetrasSection.write(`RESTANTE: S/ ${pedidoInfo.restante}`)
+        }
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, totalesMontoSection.y - 1, 76, totalesMontoSection.y - 1);
     }
-    doc.setDrawColor(0, 0, 0);
-    doc.line(4, totalesMontoSection.y - 1, 76, totalesMontoSection.y - 1);
 
     const AliasStyle = new Style(8, "normal", 1);
     const AliasSection = new Section(
@@ -515,7 +570,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 }
 
 export async function printTicketPreventa(DetallesVenta, Venta, extImg = 'png') {
-    console.log({DetallesVenta,Venta,extImg})
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
