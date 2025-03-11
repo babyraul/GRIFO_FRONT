@@ -103,12 +103,10 @@ export function IdentifyClient({ onChangeClient }) {
     }, [docNumber, docType])
 
     return <>
-        <div className='abed-preventa__tipo--comprobante--select'>
-            <select name="selector" className='preventa__tipo--comprobante--select' value={docType} onChange={e => setDocType(e.target.value)}>
-                <option className='preventa__tipo--comprobante--option' value="6">FACTURA</option>
-                <option className='preventa__tipo--comprobante--option' value="1">BOLETA</option>
-            </select>
-        </div>
+        <select name="selector" className='abed-preventa__tipo--comprobante--select' value={docType} onChange={e => setDocType(e.target.value)}>
+            <option className='preventa__tipo--comprobante--option' value="6">FACTURA</option>
+            <option className='preventa__tipo--comprobante--option' value="1">BOLETA</option>
+        </select>
         <div className='abed-preventa__cliente'>
             <div className='abed-agregar_cliente'>
                 <button type="button">
@@ -116,7 +114,7 @@ export function IdentifyClient({ onChangeClient }) {
                 </button>
             </div>
             <div className='abed-ingresar_cliente'> 
-                <input className='DocCliente' type="number" placeholder='DNI/RUC' value={docNumber} onChange={e => setDocNumber(e.target.value)}/>
+                <input className='abed-DocCliente' type="number" placeholder='DNI/RUC' value={docNumber} onChange={e => setDocNumber(e.target.value)}/>
             </div>
         </div>
         {
