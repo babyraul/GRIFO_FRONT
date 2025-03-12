@@ -177,7 +177,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     doc.line(4, clienteSection.y + 4.5, 76, clienteSection.y + 4.5);
 
     const tableStructure = (permisos) => {
-        if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+        if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
             return {
                 body: DetalleVentaFormateado,
                 // willDrawCell: function (data){
@@ -298,7 +298,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     totalesTittleSection.y = finalTable + 1;
 
-    if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+    if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
         totalesTittleSection.write(totalesTitle);
     }
 
@@ -352,7 +352,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     totalesMontoSection.y = finalTable + 1;
 
-    if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+    if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
         totalesMontoSection.write(totales);
     }
 
@@ -365,7 +365,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         72
     );
 
-    if (!permisos.hideMontoVales && 'IdVale' in Venta) {
+    if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
         LetrasSection.write(`SON: ${Venta.Letras}`);
         LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
         // LetrasSection.write(` `);
