@@ -83,7 +83,7 @@ export function ProductPicker({ query, onChooseProduct }) {
     }
 
     return <>
-      <div className="abed-fijado2`">
+      <div className="abed-fijado2">
           <div className="titulo-productos">
               <span className="abed-span-pro">PRODUCTO/PRESENTACION</span>
               <span className='abed-span'>PRECIO</span>
