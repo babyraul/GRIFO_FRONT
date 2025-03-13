@@ -153,6 +153,7 @@ import ReporteVentasVales from './componentes/Contable/ReporteVentasVales';
 import { loadImpuestos } from './Global';
 import PreventaMobile from './componentes/PreventaMobile/PreventaMobile';
 import ListaProductos from './componentes/SelectedProductsViewer/SelectedProductsViewer';
+import ReporteDiarioCaja from './componentes/ReporteDiarioCaja/ReporteDiarioCaja';
 
 
 
@@ -366,6 +367,7 @@ function App() {
                         <RouterConLogin path="/stock-historico" component={StockHistorico} />
 
                         <RouterConLogin path="/combos" component={Combos} />
+                        <RouterConLogin path="/reporte-diario-caja" component={ReporteDiarioCaja} />
 
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
