@@ -215,7 +215,7 @@ const calcularTotalesGlobal = async (idTurno, movimientosCaja) => {
         totalTarjetas: (totalOkMaster - totalBadMaster) + (totalOkVisa - totalBadVisa) + (totalOkAmerican - totalBadAmerican) + (totalOkOtros - totalBadOtros),
         totalBilleterasDigitales: (totalOkYape - totalBadYape) + (totalOkTunki - totalBadTunki) + (totalOkRappi - totalBadRappi) + (totalOkPlin - totalBadPlin),
         entradas,
-        salidas: salidas + salidasComprobante + salidasNormales
+        salidas: salidas + salidasComprobante
     }
   }
 
@@ -394,7 +394,7 @@ function ReporteDiarioCaja() {
                             })}
                         </li>
                         <li style={{"background": "none"}} className="list-group-item border-0">
-                            <span className="font-weight-bold p-0">Total:</span> S/ {(totales.totalEfectivo + totales.totalTarjetas + totales.totalBilleterasDigitales).toLocaleString("en", {
+                            <span className="font-weight-bold p-0">Total:</span> S/ {(caja.MontoInicial + totales.totalEfectivo + totales.totalTarjetas + totales.totalBilleterasDigitales).toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                             })}
