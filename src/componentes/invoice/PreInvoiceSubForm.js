@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React from "react";
 import DocTypeSelector from "./DocTypeSelector";
 import ClientPicker from "./ClientPicker";
 import InvoiceInfoInput from "./InvoiceInfoInput";
@@ -19,24 +19,6 @@ import $ from "jquery";
 import _ from "lodash";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
-
-
-
-function DetailsObserver({ detalles }) {
-    useEffect(() => {
-        console.log(detalles)
-        const channel = new BroadcastChannel("mfp-productos-seleccionados");
-
-        const newDetails = JSON.parse(JSON.stringify(detalles))
-        console.log(newDetails)
-
-        channel.postMessage(newDetails)
-
-        return () => channel.close();
-    }, [detalles])
-
-    return <></>;
-}
 
 
 export default class PreInvoiceSubForm extends React.Component {
@@ -571,8 +553,6 @@ export default class PreInvoiceSubForm extends React.Component {
                     {/* <div className="preventa__cliente2 botones-desk">
                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                     </div> */}
-
-                    <DetailsObserver detalles={payload.detalles} />
 
                     <DetallesProductoPreventa
                         defaultBgInProductDetail={this.props.defaultBgInProductDetail}

@@ -29,7 +29,7 @@ export default class PreInvoiceForm extends React.Component {
         })
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
         this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
-
+        this.bchannel = new BroadcastChannel("mfp-productos-seleccionados");
     }
 
     async componentDidMount() {
@@ -38,11 +38,16 @@ export default class PreInvoiceForm extends React.Component {
 
     componentWillUnmount() {
         this.isMounted = false
+        this.bchannel.close();
     }
-
 
     onChangeSubForm(data) {
         const totales = calcularTotales(data.detalles)
+
+        this.bchannel.postMessage({
+            totales,
+            detalles: data.detalles
+        })
 
         //console.log({data})
         this.setState((state, props) => {

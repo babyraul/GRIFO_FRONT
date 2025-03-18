@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./SelectedProductVIewer.css"
-import { calcularTotales, decimalAdjust } from "../../Global";
+import { decimalAdjust } from "../../Global";
 
 function ListaProductos() {  
   const [items, setItems] = useState([]);
@@ -12,12 +12,12 @@ function ListaProductos() {
     channel.onmessage = (e) => {
         const data = e.data;
 
-        if (!Array.isArray(data)) {
+        if ('totales' in data && 'detalles' in data) {
             return;
         }
 
-        setItems(data);
-        setTotales(calcularTotales(data));
+        setItems(data.detalles);
+        setTotales(data.totales);
     }
 
     return () => channel.close();
@@ -52,7 +52,7 @@ function ListaProductos() {
       <footer className='footer2'>
         {
             'totalRedondeado' in totales && <div className='seccion2-footer'>
-                <span className='sub__total'>S/. {totales.totalRedondeado}</span>
+                <span className='sub__total'>S/. {decimalAdjust('round', totales.totalMonto, -1)}</span>
             </div>
         }
       </footer>
