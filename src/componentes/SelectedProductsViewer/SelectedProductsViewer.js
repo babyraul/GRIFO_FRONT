@@ -10,9 +10,9 @@ function ListaProductos() {
     const channel = new BroadcastChannel("mfp-productos-seleccionados");
 
     channel.onmessage = (e) => {
-        const data = e.data;
+        const data = JSON.parse(e.data);
 
-        if ('totales' in data && 'detalles' in data) {
+        if (!('totales' in data) || !('detalles' in data)) {
             return;
         }
 
@@ -51,8 +51,8 @@ function ListaProductos() {
       </section>
       <footer className='footer2'>
         {
-            'totalRedondeado' in totales && <div className='seccion2-footer'>
-                <span className='sub__total'>S/. {decimalAdjust('round', totales.totalMonto, -1)}</span>
+            'total' in totales && <div className='seccion2-footer'>
+                <span className='sub__total'>S/. {decimalAdjust('round', totales.total, -1)}</span>
             </div>
         }
       </footer>
