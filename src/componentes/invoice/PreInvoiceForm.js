@@ -44,12 +44,11 @@ export default class PreInvoiceForm extends React.Component {
     onChangeSubForm(data) {
         const totales = calcularTotales(data.detalles)
 
-        this.bchannel.postMessage({
+        this.bchannel.postMessage(JSON.stringify({
             totales,
             detalles: data.detalles
-        })
+        }))
 
-        //console.log({data})
         this.setState((state, props) => {
             return {
                 payload: {
