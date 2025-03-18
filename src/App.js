@@ -154,8 +154,8 @@ import { loadImpuestos } from './Global';
 import PreventaMobile from './componentes/PreventaMobile/PreventaMobile';
 import ListaProductos from './componentes/SelectedProductsViewer/SelectedProductsViewer';
 import ReporteDiarioCaja from './componentes/ReporteDiarioCaja/ReporteDiarioCaja';
-
-
+import ListaInsumos from './componentes/Insumos/List';
+import FormInsumos from './componentes/Insumos/Form';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -368,6 +368,8 @@ function App() {
 
                         <RouterConLogin path="/combos" component={Combos} />
                         <RouterConLogin path="/reporte-diario-caja" component={ReporteDiarioCaja} />
+                        <RouterConLogin path="/insumos/form/:insumoId?" component={FormInsumos} />
+                        <RouterConLogin path="/insumos" component={ListaInsumos} />
 
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
