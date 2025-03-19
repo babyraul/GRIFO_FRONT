@@ -138,12 +138,12 @@ export default function List() {
                                         filterAll: true
                                     },
                                     {
-                                        Header: "Descripción",
-                                        id: "Descripcion",
+                                        Header: "Categoria",
+                                        id: "Categoria",
                                         width: 250,
-                                        accessor: d => d.Descripcion,
+                                        accessor: d => d.Categoria,
                                         filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["Descripcion"]}),
+                                            matchSorter(rows, filter.value, {keys: ["Categoria"]}),
                                         filterAll: true
                                     },
                                     {

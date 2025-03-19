@@ -16,9 +16,11 @@ export default function Form({ history,match }) {
         IdUnidad: 0,
         IdTipoExistencia: 1,
         IdAfectacionIgv: 1,
-        Descripcion: "",
+        Categoria: "",
         Nombre: "",
         CodigoBarra: "",
+        Merma: 0,
+        StockMinimo: 0,
     });
     const [tributoSeleccionado, setTributoSeleccionado] = useState(String(TRIBUTO.IGV))
     const [tipoExistencia, setTipoExistencia] = useState([]);
@@ -193,10 +195,10 @@ export default function Form({ history,match }) {
                                 />
                             </div>
                             <div className="caja-fondo-blanco-m-2 form-group">
-                                <label className="">Descripción</label>
+                                <label className="">Categoría</label>
                                 <textarea
-                                    name="Descripcion"
-                                    value={insumo.Descripcion}
+                                    name="Categoria"
+                                    value={insumo.Categoria}
                                     onChange={onChangeInsumoProp}
                                     className="input__linea"
                                     rows="3"
@@ -208,6 +210,25 @@ export default function Form({ history,match }) {
                                     type="text"
                                     name="CodigoBarra"
                                     value={insumo.CodigoBarra}
+                                    onChange={onChangeInsumoProp}
+                                    className="input__linea"
+                                />
+                            </div>
+                            <div className="caja-fondo-blanco-m-2 form-group">
+                                <label className="">Merma</label>
+                                <div class="input-group mb-3">
+                                    <input type="number" name="Merma" value={insumo.Merma} onChange={onChangeInsumoProp} class="form-control input__linea" aria-label="Porcentaje de merma"/>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="caja-fondo-blanco-m-2 form-group">
+                                <label className="">Stock Minimo</label>
+                                <input
+                                    type="number"
+                                    name="StockMinimo"
+                                    value={insumo.StockMinimo}
                                     onChange={onChangeInsumoProp}
                                     className="input__linea"
                                 />
