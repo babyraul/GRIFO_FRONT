@@ -421,6 +421,30 @@ function ReporteDiarioCaja() {
                             })}
                         </li>
                     </ul>
+
+                    <h3>Total</h3>
+                    <ul className="p-0">
+                        {
+                            (() => {
+                                const efectivo  = +totales.totalEfectivo + (+totales.entradas - +totales.salidas);
+                                return <>
+                                    <li style={{"background": "none"}} className="list-group-item border-0">
+                                        <span className="font-weight-bold p-0">Efectivo:</span> S/ {efectivo.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </li>
+                                    <li style={{"background": "none"}} className="list-group-item border-0">
+                                        <span className="font-weight-bold p-0">Monto apertura + Efectivo:</span> S/ {(+caja.MontoInicial + efectivo).toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </li>
+                                </>
+                            })()
+                        }
+                        
+                    </ul>
                 </div>
                 <div className="col-6 border">
                     <div className="row mt-2">
