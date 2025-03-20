@@ -1,5 +1,5 @@
 import React from "react";
-import {BotonAperturar, BotonAperturarCaja} from "../Plantillas/Botones";
+import {BotonAperturarCaja} from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
 import {notificarError} from "../Almacenes/AlmacenNotify";
@@ -138,7 +138,9 @@ export default class TurnoApertura extends React.Component {
                             <BotonAperturarCaja title="Aperturar Caja"
                                             className="mt-3 mb-3 boton-aperturar"
                                             type="button"
-                                            onClick={this.AperturarTurno}/>
+                                            onClick={_.debounce((e) => {
+                                                this.AperturarTurno(e)
+                                            }, 3000)}/>
                         </div>
                     </div>
                 </form>
