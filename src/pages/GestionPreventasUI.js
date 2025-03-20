@@ -8,6 +8,8 @@ import moment from "moment";
 import LinkButton from "../componentes/LinkButton";
 import {BotonEditar} from "../componentes/Plantillas/Botones";
 import {ACTION, ENTITY} from "contatrib-utils";
+import { notificarMsg } from "../componentes/Almacenes/AlmacenNotify";
+import Modal from "../componentes/clientes/ClienteModal";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -169,11 +171,18 @@ const GestionPreventasUI = props => {
     const [permisos, setPermisos] = useState({
         canUpdate: false,
         canDelete: false,
+        validateOnDelete: false,
     })
+    const [currentPreventa, setCurrentPreventa] = useState(null);
+    const [codigoUsuarios, setCodigoUsuarios] = useState([]);
+    const [codigoUsuarioInput, setCodigoUsuarioInput] = useState("");
+    const [showModalValidacion, setShowModalValidacion] = useState(false);
+
     let tienePermisoCaja = props.tienePermisoCaja;
 
     useEffect(() => {
         fetchPermissions();
+        fetchCodigoValidacion();
     }, [])
 
     const fetchPermissions = async () => {
@@ -199,6 +208,55 @@ const GestionPreventasUI = props => {
             let btnPreventa = document.querySelector(`#BtnEditarPreventa-${id}`);
             window.sessionStorage.setItem('tienePermisoCaja', tienePermisoCaja);
             btnPreventa.click();
+        }
+    }
+
+    const fetchCodigoValidacion = async () => {
+        const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+        const res = await req.json();
+
+        try {
+            if (req.ok)
+                var codigos = res.map(c => c.Codigo)
+
+            setCodigoUsuarios(codigos)
+        } catch (e) {
+            console.error(e)
+        }
+    }
+
+    const openModalValidacion = (objAnular) => {
+        setCurrentPreventa(objAnular);
+
+        if (permisos.validateOnDelete) {
+            setShowModalValidacion(true);
+        } else {
+            props.handleOnDeletePreventa(objAnular)
+        }
+    }
+
+    const validarCodigoUsuario = () => {
+        const codigoInput = codigoUsuarioInput;
+
+        setCodigoUsuarioInput("");
+
+        const validCode = codigoUsuarios.some(c => c == codigoInput)
+
+        if (!validCode) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning')
+            return;
+        }
+        
+        notificarMsg("Validacion completada exitosamente.");
+
+        props.handleOnDeletePreventa(currentPreventa)
+
+        setShowModalValidacion(false); 
+    }
+
+    const onValidarCodigoKeyDown = (event) => {
+        if (event.key == "Enter") {
+            validarCodigoUsuario();
         }
     }
 
@@ -310,9 +368,7 @@ const GestionPreventasUI = props => {
                                                         type="button"
                                                         className="boton__outline-pequeno--r ml-3"
                                                         title="eliminar pre-venta"
-                                                        onClick={() => props.handleOnDeletePreventa(
-                                                            f.original.IdPreventa
-                                                        )}
+                                                        onClick={() => openModalValidacion(f.original.IdPreventa)}
                                                     >
                                                         {<i className="fas fa-trash-alt" />}
                                                     </button> }
@@ -441,6 +497,27 @@ const GestionPreventasUI = props => {
                     />
                 </div>
             </section>
+
+            <Modal isOpen={showModalValidacion} onClose={() => setShowModalValidacion(false)} width='900px'
+                   title="Validar Anulación de Preventa">
+                <label className="font-weight-bold" htmlFor="inputValidacion">
+                    Codigo
+                </label>
+                <input type="password"
+                       name="inputValidacion"
+                       value={codigoUsuarioInput}
+                       className="form-control mb-2"
+                       onChange={e => setCodigoUsuarioInput(e.target.value)}
+                       onKeyDown={onValidarCodigoKeyDown}/>
+
+                <div className="d-flex justify-content-end">
+                <button
+                    className="btn btn-verde-mfp-letra-normal"
+                    title="Validar"
+                    onClick={() => {validarCodigoUsuario()}}
+                >Validar</button>
+                </div>
+            </Modal>
         </>
     );
 };
