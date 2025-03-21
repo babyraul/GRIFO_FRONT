@@ -73,6 +73,8 @@ export const BotonCancelar3 = botonGenerator (
                                             );
 export const BotonNuevaPreventa = botonGenerator("btn-verde-mfp",(<a className="nueva-preventa-text"/>));
 
+export const BotonGestionPreventas = botonGenerator("btn-verde-mfp",(<a className="gestion-preventas-text"/>));
+
 export const BotonCancelarLetras = botonGenerator (
                                                     "boton__amarillo--letras",
                                                     (<span>Cancelar</span>),
