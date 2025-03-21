@@ -4,14 +4,12 @@ import 'moment/locale/es';
 import {useSelector} from "react-redux";
 import {
     AMERICAN,
-    decimalAdjust,
     EFECTIVO,
     ESTADO_CE,
     ESTADO_VALE,
     ESTADO_VENTA,
     MASTER,
     OTROS,
-    PAGO_CREDITO,
     PLIN,
     RAPPI,
     TUNKI,
@@ -211,7 +209,7 @@ const calcularTotalesGlobal = async (idTurno, movimientosCaja) => {
       );
     
     return {
-        totalEfectivo: totalEfectivoVentas,
+        totalEfectivo: totalEfectOk,
         totalTarjetas: (totalOkMaster - totalBadMaster) + (totalOkVisa - totalBadVisa) + (totalOkAmerican - totalBadAmerican) + (totalOkOtros - totalBadOtros),
         totalBilleterasDigitales: (totalOkYape - totalBadYape) + (totalOkTunki - totalBadTunki) + (totalOkRappi - totalBadRappi) + (totalOkPlin - totalBadPlin),
         entradas,
@@ -353,7 +351,7 @@ function ReporteDiarioCaja() {
                     <input type="text" className="input__linea" value={sucursal.Nombre} disabled/>
                 </div>
                 <div className="col-12 col-lg-4 caja-fondo-blanco-m-2">
-                    <label className="sucursal-text-color">Sucursal</label>
+                    <label className="sucursal-text-color">Caja</label>
                     <select
                         className="custom-select"
                         value={idTurnoCaja}
@@ -376,7 +374,7 @@ function ReporteDiarioCaja() {
                             })}
                         </li>
                         <li style={{"background": "none"}} className="list-group-item border-0">
-                            <span className="font-weight-bold p-0">Efectivo:</span> S/ {totales.totalEfectivo.toLocaleString("en", {
+                            <span className="font-weight-bold p-0">Efectivo ventas:</span> S/ {totales.totalEfectivo.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                             })}
@@ -394,7 +392,7 @@ function ReporteDiarioCaja() {
                             })}
                         </li>
                         <li style={{"background": "none"}} className="list-group-item border-0">
-                            <span className="font-weight-bold p-0">Total:</span> S/ {(+caja.MontoInicial + totales.totalEfectivo + totales.totalTarjetas + totales.totalBilleterasDigitales).toLocaleString("en", {
+                            <span className="font-weight-bold p-0">Total ventas:</span> S/ {(totales.totalEfectivo + totales.totalTarjetas + totales.totalBilleterasDigitales).toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                             })}
@@ -415,27 +413,27 @@ function ReporteDiarioCaja() {
                             })}
                         </li>
                         <li style={{"background": "none"}} className="list-group-item border-0">
-                            <span className="font-weight-bold p-0">Total:</span> S/ {(totales.entradas - totales.salidas).toLocaleString("en", {
+                            <span className="font-weight-bold p-0">Total resumen:</span> S/ {(totales.entradas - totales.salidas).toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                             })}
                         </li>
                     </ul>
 
-                    <h3>Total</h3>
+                    <h3>Total efectivo</h3>
                     <ul className="p-0">
                         {
                             (() => {
                                 const efectivo  = +totales.totalEfectivo + (+totales.entradas - +totales.salidas);
                                 return <>
                                     <li style={{"background": "none"}} className="list-group-item border-0">
-                                        <span className="font-weight-bold p-0">Efectivo:</span> S/ {efectivo.toLocaleString("en", {
+                                        <span className="font-weight-bold p-0">Efectivo Ventas + Total resumen:</span> S/ {efectivo.toLocaleString("en", {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
                                         })}
                                     </li>
                                     <li style={{"background": "none"}} className="list-group-item border-0">
-                                        <span className="font-weight-bold p-0">Monto apertura + Efectivo:</span> S/ {(+caja.MontoInicial + efectivo).toLocaleString("en", {
+                                        <span className="font-weight-bold p-0">Monto apertura + Efectivo Ventas + Total resumen:</span> S/ {(+caja.MontoInicial + efectivo).toLocaleString("en", {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
                                         })}

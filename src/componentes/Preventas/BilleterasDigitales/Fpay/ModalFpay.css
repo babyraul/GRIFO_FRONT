@@ -819,6 +819,17 @@
 /*Vender fin*/
 
 /*Almacenes */
+
+.gestion-preventas-text::before{
+    content: "Gestión de preventas";
+    width: 50px;
+    color: white;
+}
+
+.btn-verde-mfp:hover .gestion-preventas-text::before{
+    color: #01A59C;
+}
+
 .nueva-preventa-text::before{
     content: "Nueva Preventa";
     width: 50px;

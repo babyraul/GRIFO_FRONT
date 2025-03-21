@@ -35,7 +35,7 @@ import Tunki from "./images/tunki logo.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import {BotonNuevaPreventa} from "../../componentes/Plantillas/Botones";
+import {BotonGestionPreventas, BotonNuevaPreventa} from "../../componentes/Plantillas/Botones";
 import { GuiaRemisionSelect } from "./GuiaRemisionSelect";
 import Modal from "../../componentes/clientes/ClienteModal";
 import { notificarMsg } from "../../componentes/Almacenes/AlmacenNotify";
@@ -192,7 +192,7 @@ const PagosUI = props => {
                         <div className="row ">
                             <div className="col-12 col-sm-6 mt-3">
                                 {showNuevaPreventa && (
-                                    <BotonNuevaPreventa
+                                    <BotonGestionPreventas
                                         to="/gestionpreventas"
                                         title="Lista de Preventas Pendientes"
                                         tabIndex="0"
