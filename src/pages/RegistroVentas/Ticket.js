@@ -33,6 +33,11 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             Descuento: producto.Descuento ? producto.Descuento : 0,            
             tipoUnidad: producto.Unidad? producto.Unidad : "",
         };
+    }).map(producto => {
+        return {
+            ...producto,
+            NombreProductoUnidadSinPrecio: producto.NombreProductoUnidadPrecio.split('X S./')[0],
+        }
     });
 
     Venta.descItems = DetalleVentaFormateado.map(d => d.Descuento).reduce((a, b) => a + b, 0);
@@ -241,7 +246,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             },
             rowPageBreak: "avoid",
             columnStyles: {
-                NombreProductoUnidadPrecio: {columnWidth: 40, fontSize: 8},
+                NombreProductoUnidadSinPrecio: {columnWidth: 40, fontSize: 8},
                 Cantidad: {columnWidth: 5,fontSize: 8},
                 Unidad: {columnWidth: 5,fontSize: 5},
             },
@@ -252,7 +257,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
                 halign: "left"
             },
             columns: [
-                {header: "PROD", dataKey: "NombreProductoUnidadPrecio"},
+                {header: "PROD", dataKey: "NombreProductoUnidadSinPrecio"},
                 {header: "CANT", dataKey: "Cantidad"},
                 {header: "UNIDAD", dataKey: "Unidad", },
             ],
