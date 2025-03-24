@@ -53,11 +53,15 @@ const PagosUI = props => {
     const [disableCredit, setDisableCredit] = useState(false);
     const [disableAll, setDisableAll] = useState(false);
     const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
+    const [confEmpresa, setConfEmpresa] = useState(false);
 
     useEffect(() => {
         const task = async () => {
             const codigos = await fetchCodigosValidacion()
             setCodigosValidacionUsuario(codigos);
+
+            const confEmpresa = await fetchConfEmpresa()
+            setConfEmpresa(confEmpresa)
         }
 
         const clienteVarios = props.preventa.NroTipoDocumento == "99999999";
@@ -127,6 +131,21 @@ const PagosUI = props => {
 
         setShouldRemovePayments(fromLeft || fromRight)
     }, [props.TotalPagado])
+
+    const fetchConfEmpresa = async () => {
+        try {
+            const req = await fetch(`/api/config/emp`);
+            const conf = await req.json();
+
+            if (!('showExactChange' in conf)) {
+                conf['showExactChange'] = false;
+            };
+
+            return conf;
+        } catch (e) {
+            console.error(e)
+        }
+    }
 
     const checkPerm = async (perm, tipoPago) => {
         try {
@@ -733,11 +752,20 @@ const PagosUI = props => {
                                     placeholder="0.00"
                                     readOnly
                                     value={
-                                        (props.Vuelto && props.TotalPagado - props.TotalRedondeado) &&
-                                        (props.TotalPagado - props.TotalRedondeado).toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })
+                                        (() => {
+                                            if (!props.Vuelto) {
+                                                return 0.00
+                                            }
+
+                                            if (!confEmpresa.showExactChange) {
+                                                return (props.TotalPagado - props.TotalRedondeado) && (props.TotalPagado - props.TotalRedondeado).toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                })
+                                            } else {
+                                                return decimalAdjust("floor", props.Vuelto, -2)
+                                            }
+                                        })()
                                     }
                                 />
                             </div>
