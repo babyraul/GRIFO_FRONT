@@ -28,6 +28,10 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 80}
                 },
                 {
+                    title: "Area",
+                    width: {wpx: 100}
+                },
+                {
                     title: "Nombre",
                     width: {wpx: 200}
                 },
@@ -63,6 +67,12 @@ function getDataExportExcel(dataSet) {
                     },
                     {
                         value: row.CodigoBarra || "",
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Area || "",
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -256,6 +266,14 @@ export default function List() {
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["CodigoBarra"]}),
                                         filterAll: true
+                                    },
+                                    {
+                                        Header: "Area",
+                                        id: "Area",
+                                        width: 100,
+                                        accessor: d => d.Area,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Area"]}),
                                     },
                                     {
                                         Header: "Nombre",
