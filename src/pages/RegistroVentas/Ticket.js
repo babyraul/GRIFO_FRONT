@@ -248,7 +248,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             columnStyles: {
                 NombreProductoUnidadSinPrecio: {columnWidth: 40, fontSize: 8},
                 Cantidad: {columnWidth: 5,fontSize: 8},
-                Unidad: {columnWidth: 5,fontSize: 5},
             },
             styles: {
                 overflow: "linebreak",
@@ -259,7 +258,6 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
             columns: [
                 {header: "PROD", dataKey: "NombreProductoUnidadSinPrecio"},
                 {header: "CANT", dataKey: "Cantidad"},
-                {header: "UNIDAD", dataKey: "Unidad", },
             ],
             theme: "plain"
         }
