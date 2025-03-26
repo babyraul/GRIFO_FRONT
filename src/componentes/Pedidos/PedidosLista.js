@@ -5,6 +5,7 @@ import {notificarMsg} from "../Almacenes/AlmacenNotify";
 import GestionarPedido from "./GestionarPedido";
 import ReactTable from "react-table";
 import Modal from "../Modal";
+import BotonImprimir from "./BotonImprimir";
 
 const CALENDAR_STYLE = {
   border: "0.5px solid #acacac",
@@ -217,6 +218,27 @@ export default function () {
                 {
                   columns: [
                     {
+                      Header: "Acciones",
+                      headerClassName: "",
+                      width: 250,
+                      filterAll: true,
+                      Cell: (row) => {
+                        if (!!turnoCaja && row.original.IdCaja === turnoCaja.IdCaja) {
+                          return <div>
+                            <button
+                              className="btn btn-success btn-verde-mfp-letra-normal"
+                              onClick={() => setCurrentPedidoId(row.original.IdPedido)}
+                            >
+                              Gestionar
+                            </button>
+                            <BotonImprimir className="ml-2" idPedido={row.original.IdPedido} />
+                          </div>
+                        }
+
+                        return <></>
+                      },
+                    },
+                    {
                       Header: "Fecha de registro",
                       id: "FechaEmision",
                       headerClassName: "",
@@ -276,26 +298,6 @@ export default function () {
                       width: 340,
                       filterAll: true,
                       accessor: (d) => d.RazonSocial,
-                    },
-                    {
-                      Header: "Acciones",
-                      headerClassName: "",
-                      width: 100,
-                      filterAll: true,
-                      Cell: (row) => {
-                        if (!!turnoCaja && row.original.IdCaja === turnoCaja.IdCaja) {
-                          return <div>
-                            <button
-                              className="btn btn-success btn-verde-mfp-letra-normal"
-                              onClick={() => setCurrentPedidoId(row.original.IdPedido)}
-                            >
-                              Gestionar
-                            </button>
-                          </div>
-                        }
-
-                        return <></>
-                      },
                     },
                   ],
                 },
