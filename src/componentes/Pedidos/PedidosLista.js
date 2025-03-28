@@ -223,19 +223,15 @@ export default function () {
                       width: 250,
                       filterAll: true,
                       Cell: (row) => {
-                        if (!!turnoCaja && row.original.IdCaja === turnoCaja.IdCaja) {
                           return <div>
-                            <button
+                            {!!turnoCaja && row.original.IdCaja === turnoCaja.IdCaja && <button
                               className="btn btn-success btn-verde-mfp-letra-normal"
                               onClick={() => setCurrentPedidoId(row.original.IdPedido)}
                             >
                               Gestionar
-                            </button>
+                            </button>}
                             <BotonImprimir className="ml-2" idPedido={row.original.IdPedido} />
                           </div>
-                        }
-
-                        return <></>
                       },
                     },
                     {
