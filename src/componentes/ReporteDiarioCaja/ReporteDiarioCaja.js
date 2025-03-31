@@ -213,7 +213,7 @@ const calcularTotalesGlobal = async (idTurno, movimientosCaja) => {
         totalTarjetas: (totalOkMaster - totalBadMaster) + (totalOkVisa - totalBadVisa) + (totalOkAmerican - totalBadAmerican) + (totalOkOtros - totalBadOtros),
         totalBilleterasDigitales: (totalOkYape - totalBadYape) + (totalOkTunki - totalBadTunki) + (totalOkRappi - totalBadRappi) + (totalOkPlin - totalBadPlin),
         entradas,
-        salidas: salidas + salidasComprobante
+        salidas: salidas
     }
   }
 
