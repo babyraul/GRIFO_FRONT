@@ -1,8 +1,8 @@
 import React from "react";
-import {BotonAperturarCaja} from "../Plantillas/Botones";
+import { BotonAperturarCaja } from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
-import {notificarError} from "../Almacenes/AlmacenNotify";
+import { notificarError } from "../Almacenes/AlmacenNotify";
 
 export default class TurnoApertura extends React.Component {
 
@@ -10,12 +10,13 @@ export default class TurnoApertura extends React.Component {
         super(props);
         this.state = {
             cajas: [],
-            dataC: {Cajas: []},
+            dataC: { Cajas: [] },
             IdCaja: 0,
             GuardarEnAperturarCaja: false,
             ObservacionApertura: '',
             MontoInicial: 0,
             Observacion: '',
+            Usuario: '',
             isLoading: false
         }
         this.handleChange = this.handleChange.bind(this);
@@ -24,9 +25,9 @@ export default class TurnoApertura extends React.Component {
     }
 
     async componentDidMount() {
-        this.setState({isLoading: true})
+        this.setState({ isLoading: true })
         await this.obtenerCajas();
-        this.setState({isLoading: false})
+        this.setState({ isLoading: false })
     }
 
     async obtenerCajas() {
@@ -47,7 +48,7 @@ export default class TurnoApertura extends React.Component {
     }
 
     handleChange(e) {
-        const {name, value} = e.target
+        const { name, value } = e.target
         this.setState({
             [name]: e.target.getAttribute('type') === 'number' ? (_.isNumber(Number(value)) ? value : 0) : value
         })
@@ -70,7 +71,13 @@ export default class TurnoApertura extends React.Component {
                 body: JSON.stringify({
                     IdCaja: this.state.IdCaja,
                     MontoInicial: this.state.MontoInicial,
-                    Observacion: this.state.ObservacionApertura
+                    Observacion: (() => {
+                        if (this.state.Usuario.trim() == '') {
+                            return this.state.ObservacionApertura
+                        }
+
+                        return `Usuario: ${this.state.Usuario} \n ${this.state.ObservacionApertura}`
+                    })()
                 }),
                 headers: {
                     'Accept': 'application/json',
@@ -94,10 +101,10 @@ export default class TurnoApertura extends React.Component {
                             <b className="ml-2 mt-4 mr-2">Caja: </b>
                             <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
                                 <select required className="input_sin_linea" name="IdCaja"
-                                        onChange={this.handleChange} value={this.state.IdCaja}>{
-                                    this.state.dataC.Cajas.map((obj) => {
-                                        return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option>
-                                    })}
+                                    onChange={this.handleChange} value={this.state.IdCaja}>{
+                                        this.state.dataC.Cajas.map((obj) => {
+                                            return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option>
+                                        })}
                                 </select>
                             </div>
                         </div>
@@ -121,6 +128,18 @@ export default class TurnoApertura extends React.Component {
                                 </div>
                             </div>
                         </div>
+                        <div className="mt-3 ">
+                            <b className="ml-2 mt-4 mr-2">Usuario: </b>
+                            <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
+                                <input
+                                    type="text"
+                                    name="Usuario"
+                                    className="input_sin_linea mt-2"
+                                    value={this.state.Usuario}
+                                    onChange={this.handleChange}
+                                />
+                            </div>
+                        </div>
 
                         <div className="mt-3 ">
                             <b className="ml-2 mt-4 mr-2">Observación: </b>
@@ -136,11 +155,11 @@ export default class TurnoApertura extends React.Component {
                         </div>
                         <div align="center" className="mb-2">
                             <BotonAperturarCaja title="Aperturar Caja"
-                                            className="mt-3 mb-3 boton-aperturar"
-                                            type="button"
-                                            onClick={_.debounce((e) => {
-                                                this.AperturarTurno(e)
-                                            }, 3000)}/>
+                                className="mt-3 mb-3 boton-aperturar"
+                                type="button"
+                                onClick={_.debounce((e) => {
+                                    this.AperturarTurno(e)
+                                }, 3000)} />
                         </div>
                     </div>
                 </form>

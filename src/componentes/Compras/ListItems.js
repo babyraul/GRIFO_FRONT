@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import "../../pages/styles/SelectSearch.css";
 import ReactTable from "react-table";
 import {BotonDeletePequeno, BotonEditPequeno, BotonCheckPequeno, BotonCancelPequeno} from '../Plantillas/Botones';
@@ -18,6 +18,14 @@ function EditableQuantity(props) {
 
 function ListItems(props) {
     const [currentItemEditing, setCurrentItemEditing] = useState(null);
+    const [pageSize, setPageSize] = useState(10);
+    const [page, setPage] = useState(0);
+
+    const paginatedData = useMemo(() => {
+        const start = page * pageSize;
+        const end = start + pageSize;
+        return props.dataDetalleOC.slice(start, end);
+      }, [props.dataDetalleOC, page, pageSize]);
 
     const saveChange = async () => {
         if (isNaN(+currentItemEditing.Cantidad) || +currentItemEditing.Cantidad < 0) {
@@ -53,7 +61,8 @@ function ListItems(props) {
 
     return (
         <ReactTable
-            data={props.dataDetalleOC}
+            data={paginatedData}
+            manual={true}
             columns={[
                 {
                     id: "Nombre",
@@ -127,15 +136,27 @@ function ListItems(props) {
                     },
                 },
             ]}
-
-            defaultPageSize={20}
-            showPagination={false}
+            defaultPageSize={pageSize}
+            pages={Math.ceil(props.dataDetalleOC.length / pageSize)}
+            onPageChange={(pageIndex) => setPage(pageIndex)}
+            onPageSizeChange={(newPageSize, pageIndex) => {
+                setPageSize(newPageSize);
+                setPage(pageIndex);
+            }}
             style={{
                 height: "250px",
                 width: "100%",
                 fontSize: "14px"
             }}
             className="-striped -highlight"
+            previousText="Anterior"
+            nextText="Siguiente"
+            noDataText="No se encontraron registros"
+            loadingText="Cargando..."
+            ofText="de"
+            rowsText="filas"
+            pageText="Página"
+            pageSizeOptions={[10, 20, 25, 50, 100]}
         />
 
     )

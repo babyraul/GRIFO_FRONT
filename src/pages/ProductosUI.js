@@ -41,6 +41,10 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 80}
                 },
                 {
+                    title: "Descuento",
+                    width: {wpx: 80}
+                },
+                {
                     title: "Precio Dolar x Und",
                     width: {wpx: 80}
                 },
@@ -123,6 +127,15 @@ function getDataExportExcel(dataSet) {
                     },
                     {
                         value: row.sdcc,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.descuento ? row.descuento.toLocaleString("en", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }) : "0.00",
                         style: {
                             fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                         }
@@ -418,6 +431,18 @@ class ProductosUI extends React.Component {
                                             accessor: d => d.nombre,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["nombre"]}),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Descuento",
+                                            id: "descuento",
+                                            width: 90,
+                                            accessor: d => !!d.descuento ? d.descuento.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }) : "0.00",
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["descuento"]}),
                                             filterAll: true
                                         },
                                         {
