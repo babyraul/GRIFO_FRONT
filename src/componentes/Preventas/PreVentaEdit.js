@@ -190,6 +190,8 @@ class PreVentaEdit extends React.Component {
 
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
+        localStorage.setItem('lastIdPreventa', IdPreventa);
+
         this.getRUSS()
         const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")
         this.setState({
