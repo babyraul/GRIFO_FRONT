@@ -385,6 +385,10 @@ export const handleSavePDF = async (data) => {
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
 
+    if (data.Observacion) {
+        usuarioSection.write(`OBSERVACIÓN: ${data.Observacion}`);
+    }
+
     const tipoVentaStyle = new Style(10, "bold", 1.3, 'center');
 
     const tipoVentaSection = new Section(

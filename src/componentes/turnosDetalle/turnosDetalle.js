@@ -251,7 +251,9 @@ class turnosDetalle extends React.Component {
             objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
             objReporte.totalCaja = Number(this.state.montoInicial) + mtoTotalEfectivo + objReporte.totalIngresosCaja - (objReporte.totalSalidasCaja + objReporte.totalBadTarjeta)
-            objReporte._totalMtoEfectivo = mtoTotalEfectivo
+            
+            const turno = this.state.dataTur.turnos.find(t => t.IdTurnoCaja == this.state.IdTurno)
+            objReporte.Observacion = turno.Observacion
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte, movCajas});
         }
@@ -315,11 +317,12 @@ class turnosDetalle extends React.Component {
     }
 
     async printCajaInfo(d) {
-        const { FechaInicio, FechaFin, ...info } = d;
+        const { FechaInicio, FechaFin, Observacion, ...info } = d;
         let [entradas, salidas, , salidasNormales] = calcularMovsCaja(this.state.movCajas)
         Object.keys(info).forEach(k => d[k] = Number(d[k]))
         const payload = {
             ...d,
+            Observacion,
             FechaInicio, FechaFin,
             redondeoRVAceptados: await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`),
             redondeoRVAnulados: await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`),
@@ -497,6 +500,14 @@ class turnosDetalle extends React.Component {
                                             </ul>
                                         </div>
                                     </div>
+                                    {this.state.datosReporte.Observacion && <div className="row mt-3 caja-fondo-blanco-m-2 ml-auto mr-auto">
+                                        <div className="col-sm">
+                                            <label>Observaciones</label> <br/>
+                                            <p>
+                                                {this.state.datosReporte.Observacion}
+                                            </p>
+                                        </div>
+                                    </div>}
                                     <div className="row mt-3">
                                         <div className="col-sm-auto" style={{color: "#01a59c"}}>
                                             Total a
