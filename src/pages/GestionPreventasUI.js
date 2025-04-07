@@ -15,10 +15,21 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const styleCalendar = {
-    border: "0.5px solid #acacac",
+    border: "0.5px solid #01A59C",
     borderRadius: "25px",
     outline: "none"
 };
+
+const blinkingRowStyle = {
+    animation: "blinkingRow 1s linear 4"
+};
+
+const blinkingKeyframes = `
+@keyframes blinkingRow {
+    0% { background-color: transparent; }
+    50% { background-color: #01A59C; color: white; }
+    100% { background-color: transparent; }
+}`;
 
 function getDataExportExcel(dataSet) {
     return [
@@ -177,10 +188,14 @@ const GestionPreventasUI = props => {
     const [codigoUsuarios, setCodigoUsuarios] = useState([]);
     const [codigoUsuarioInput, setCodigoUsuarioInput] = useState("");
     const [showModalValidacion, setShowModalValidacion] = useState(false);
+    const [lastIdPreventa, setLastIdPreventa] = useState(null);
 
     let tienePermisoCaja = props.tienePermisoCaja;
 
     useEffect(() => {
+        const lastIdPreventa = localStorage.getItem('lastIdPreventa');
+        setLastIdPreventa(lastIdPreventa);
+        localStorage.removeItem('lastIdPreventa');
         fetchPermissions();
         fetchCodigoValidacion();
     }, [])
@@ -265,6 +280,7 @@ const GestionPreventasUI = props => {
 
     return (
         <>
+            <style>{blinkingKeyframes}</style>
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
                     <BarCodeScannerListener onSubmitPreventa={(idPreventa) => onClickEditPreventa(null, idPreventa)}/>
@@ -321,6 +337,14 @@ const GestionPreventasUI = props => {
                         id="carrito"
                         data={props.preventas}
                         filterable
+                        getTrProps={(state, rowInfo) => {
+                            if (rowInfo && rowInfo.original.IdPreventa == lastIdPreventa) {
+                                return {
+                                    style: blinkingRowStyle
+                                };
+                            }
+                            return {};
+                        }}
                         defaultFilterMethod={(filter, row) =>
                             String(row[filter.id]) === filter.value
                         }
@@ -484,7 +508,7 @@ const GestionPreventasUI = props => {
                                 ]
                             }
                         ]}
-                        defaultPageSize={10}
+                        defaultPageSize={20}
                         className="-striped -highlight"
                         previousText="Anterior"
                         nextText="Siguiente"
