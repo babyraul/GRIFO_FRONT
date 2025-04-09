@@ -314,14 +314,14 @@ const GestionPreventasUI = props => {
                             </div>
                             <div className="row mr-0 ml-0">
                                 {/* <div className=""> */}
-                                    <button className="btn btn-pdf-mfp ml-0 mr-2" style={{height:"fit-content"}} onClick={props.pdfViewer}>
+                                    <button className="btn btn-pdf-mfp ml-0 mr-2 mt-0" style={{height:"fit-content"}} onClick={props.pdfViewer}>
                                         {<a className="">Descargar PDF</a>}
                                     </button>
                                 {/* </div> */}
                                 {/* <div className=""> */}
                                     <ExcelFile
                                         element={
-                                            <button className="btn btn-excel-mfp">
+                                            <button className="btn btn-excel-mfp mt-0">
                                                 <a className="">Descargar Excel</a>
                                             </button>
                                         }
@@ -508,7 +508,7 @@ const GestionPreventasUI = props => {
                                 ]
                             }
                         ]}
-                        defaultPageSize={20}
+                        defaultPageSize={50}
                         className="-striped -highlight"
                         previousText="Anterior"
                         nextText="Siguiente"
