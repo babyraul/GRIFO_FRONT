@@ -265,7 +265,15 @@ const PagosUI = props => {
                                             {
                                                 Header: "Descripción",
                                                 id: "NombreProductoConPresentacion",
-                                                accessor: d => d.NombreProductoConPresentacion,
+                                                accessor: d => {
+                                                    const nombrePresentacion = d.NombrePresentacion == 'PRINCIPAL' ? '' : d.NombrePresentacion;
+
+                                                    if (nombrePresentacion.includes(d.NombreProducto)) {
+                                                        return nombrePresentacion + ' ' + d.unidadMedida;
+                                                    }
+
+                                                    return d.NombreProducto + ' ' + nombrePresentacion + ' ' + d.unidadMedida;
+                                                },
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["NombreProductoConPresentacion"]
