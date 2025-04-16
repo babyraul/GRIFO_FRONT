@@ -266,13 +266,19 @@ const PagosUI = props => {
                                                 Header: "Descripción",
                                                 id: "NombreProductoConPresentacion",
                                                 accessor: d => {
-                                                    const nombrePresentacion = d.NombrePresentacion == 'PRINCIPAL' ? '' : d.NombrePresentacion;
+                                                    let nombreProducto = d.NombreProductoConPresentacion;
 
-                                                    if (nombrePresentacion.includes(d.NombreProducto)) {
-                                                        return nombrePresentacion + ' ' + d.unidadMedida;
+                                                    if (nombreProducto.includes(d.unidadMedida)) {
+                                                        nombreProducto = nombreProducto.replace(d.unidadMedida, '') + ' ' + d.unidadMedida;
+                                                    } else {
+                                                        nombreProducto = nombreProducto + ' ' + d.unidadMedida;
                                                     }
 
-                                                    return d.NombreProducto + ' ' + nombrePresentacion + ' ' + d.unidadMedida;
+                                                    if (nombreProducto.includes(d.NombrePresentacion)) {
+                                                        nombreProducto = nombreProducto.replace(d.NombrePresentacion, '');
+                                                    }
+
+                                                    return nombreProducto;
                                                 },
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
