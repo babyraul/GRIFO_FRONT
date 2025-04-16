@@ -322,18 +322,6 @@ function listPrecios(
                                 onClick={e => actualizarPrecio2(e, precio)}>
                                 Actualizar
                             </button>
-                            {/* <button
-                type="button"
-                className="boton__outline-pequeno--y  mr-3 pr-2"
-                onClick={onClick(precio.IdPrecio, IdPresentacion)}
-                data-toggle="collapse"
-                href="#multiCollapseExample2"
-                role="button"
-                aria-expanded="false"
-                aria-controls="multiCollapseExample2"
-              >
-                <i className="fa fa-edit"></i>
-              </button> */}
                             <button
                                 type="button"
                                 className="boton__outline-pequeno--r"
