@@ -1,9 +1,9 @@
 import React from 'react';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
-import {BotonCancelar2, BotonLetras} from "../Plantillas/Botones";
+import {BotonLetras} from "../Plantillas/Botones";
 import "../styles/TurnosDetalleStyle.css"
-import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA,} from "../../Global";
+import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
@@ -49,6 +49,7 @@ class turnosDetalle extends React.Component {
             extImg: 'png',
             showPrintCaja: true,
             movCajas: [],
+            configuration: {},
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -60,6 +61,8 @@ class turnosDetalle extends React.Component {
         this.onClickGenerarReport = this.onClickGenerarReport.bind(this);
         this.onCambioTurnoChange = this.onCambioTurnoChange.bind(this);
         this.extractCajaInfo = this.extractCajaInfo.bind(this)
+        this.getConfiguration = this.getConfiguration.bind(this)
+        this.calcularTotales = this.calcularTotales.bind(this)
     }
 
     componentDidMount() {
@@ -67,6 +70,7 @@ class turnosDetalle extends React.Component {
         this.obtenerUsuarios();
         this.ToDay();
         this.fetchTiposPago();
+        this.getConfiguration();
     }
 
     fetchTiposPago() {
@@ -278,13 +282,12 @@ class turnosDetalle extends React.Component {
         return monto;
     }
 
-    async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
-        let queryParams =
-            `idsTipoPago=${idsTipoPago}&
-            idTurnoCaja=${this.state.IdTurno}&
-            estadoVenta=${estadoVenta}&
-            estadoVale=${estadoVale}            
-            `.replace(/\s/g, "");
+    async getTotalByComprobante(idTipoPago, estadoVenta, estadoVale) {
+        let queryParams = `idsTipoPago=${idTipoPago}&
+                idTurnoCaja=${this.state.IdTurno}&
+                estadoVenta=${estadoVenta}&
+                estadoVale=${estadoVale}
+                `.replace(/\s/g, "");
         let response = await fetch(`/api/turnos/total-ventas?${queryParams}`);
         let resJson = await response.json();
         return Number(resJson.total);
@@ -316,26 +319,310 @@ class turnosDetalle extends React.Component {
         })
     }
 
+    async getConfiguration() {
+        try {
+          const req = await fetch(`/api/config/emp`);
+          const res = await req.json();
+          this.setState({ configuration: { ...res } });
+        } catch (e) {
+          console.error(e);
+        }
+    }
+
+    async calcularTotales() {
+        let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.state.movCajas);
+        
+        let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
+        let [totalOkAmerican, totalBadAmerican] = await this.calcularTotalAmerican();
+        let [totalOkOtros, totalBadOtros] = await this.calcularTotalOtros();
+        let [totalOkYape, totalBadYape] = await this.calcularTotalYape();
+        let [totalOkTunki, totalBadTunki] = await this.calcularTotalTunki();
+        let [totalOkRappi, totalBadRappi] = await this.calcularTotalRappi();
+        let [totalOkPlin, totalBadPlin] = await this.calcularTotalPlin();
+        let [totalOkMaster, totalBadMaster] = await this.calcularTotalMaster();
+        let [totalOkFpay, totalBadFpay, totalFpayCancel] = await this.calcularTotalFpay();
+        let [totalOkCredito, totalBadCredito] = await this.calcularCreditos();
+
+        let totalAnuladosTarjetas = 0;
+        let [totalEfectivoVentas, totalEfectOk, totalEfectBad] = await this.calularTotalEfectivo(
+            totalAnuladosTarjetas,
+            entradas,
+            salidasNormales,
+        );
+
+        let redondeoOk = await getTotalRedondeo(
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        let redondeoBad = await getTotalRedondeo(
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+
+        const ignoreInitialAmount = "ignoreInitialAmount" in this.state.configuration
+            ? this.state.configuration.ignoreInitialAmount
+            : false;
+
+        this.setState({
+            MontoFinalEfectivoSistema: Number(
+                decimalAdjust(
+                    "floor",
+                    ignoreInitialAmount
+                        ? totalEfectivoVentas
+                        : totalEfectivoVentas + +this.props.montoInicial,
+                    -2,
+                ),
+            ),
+            MontoFinalEfectivoSistemaTemp: Number(
+                decimalAdjust(
+                    "floor",
+                    ignoreInitialAmount
+                        ? totalEfectivoVentas
+                        : totalEfectivoVentas + +this.props.montoInicial,
+                    -2,
+                ),
+            ),
+            MontoFinalTarjetaMasterCardSistema: Number(
+                decimalAdjust("floor", totalOkMaster - totalBadMaster, -2),
+            ),
+            MontoFinalTarjetaVisaSistema: Number(
+                decimalAdjust("floor", totalOkVisa - totalBadVisa, -2),
+            ),
+            MontoFinalTarjetaAmericanSistema: Number(
+                decimalAdjust("floor", totalOkAmerican - totalBadAmerican, -2),
+            ),
+            MontoFinalOtraTarjetaSistema: Number(
+                decimalAdjust("floor", totalOkOtros - totalBadOtros, -2),
+            ),
+            MontoFinalCreditoSistema: Number(
+                decimalAdjust("floor", totalOkCredito - totalBadCredito, -2),
+            ),
+            MontoFinalFpaySistema: Number(decimalAdjust("floor", totalOkFpay, -2)),
+            MontoFinalYapeSistema: Number(
+                decimalAdjust("floor", totalOkYape - totalBadYape, -2),
+            ),
+            MontoFinalTunkiSistema: Number(
+                decimalAdjust("floor", totalOkTunki - totalBadTunki, -2),
+            ),
+            MontoFinalRappiSistema: Number(
+                decimalAdjust("floor", totalOkRappi - totalBadRappi, -2),
+            ),
+            MontoFinalPlinSistema: Number(
+                decimalAdjust("floor", totalOkPlin - totalBadPlin, -2),
+            ),
+            Saldo: Number(decimalAdjust("floor", totalEfectivoVentas, -2)),
+            redondeoRVAceptados: redondeoOk,
+            redondeoRVAnulados: redondeoBad,
+            totales: {
+                entradas: decimalAdjust("floor", entradas, -2),
+                salidas: decimalAdjust("floor", salidas, -2),
+                totalOkMaster: decimalAdjust("floor", totalOkMaster, -2),
+                totalBadMaster: decimalAdjust("floor", totalBadMaster, -2),
+                totalOkVisa: decimalAdjust("floor", totalOkVisa, -2),
+                totalBadVisa: decimalAdjust("floor", totalBadVisa, -2),
+                totalOkAmerican: decimalAdjust("floor", totalOkAmerican, -2),
+                totalBadAmerican: decimalAdjust("floor", totalBadAmerican, -2),
+                totalOkOtros: decimalAdjust("floor", totalOkOtros, -2),
+                totalBadOtros: decimalAdjust("floor", totalBadOtros, -2),
+                totalOkCredito: decimalAdjust("floor", totalOkCredito, -2),
+                totalBadCredito: decimalAdjust("floor", totalBadCredito, -2),
+                totalOkFpay: decimalAdjust("floor", totalOkFpay, -2),
+                totalBadFpay: decimalAdjust("floor", totalBadFpay, -2),
+                totalOkYape: decimalAdjust("floor", totalOkYape, -2),
+                totalBadYape: decimalAdjust("floor", totalBadYape, -2),
+                totalOkTunki: decimalAdjust("floor", totalOkTunki, -2),
+                totalBadTunki: decimalAdjust("floor", totalBadTunki, -2),
+                totalOkRappi: decimalAdjust("floor", totalOkRappi, -2),
+                totalBadRappi: decimalAdjust("floor", totalBadRappi, -2),
+                totalOkPlin: decimalAdjust("floor", totalOkPlin, -2),
+                totalBadPlin: decimalAdjust("floor", totalBadPlin, -2),
+                totalCancelFpay: decimalAdjust("floor", totalFpayCancel, -2),
+                totalEfectOk: decimalAdjust("floor", totalEfectOk, -2),
+                totalEfectBad: decimalAdjust("floor", totalEfectBad, -2),
+                salidasComprobante: salidasComprobante,
+                salidasNormales: salidasNormales,
+            },
+        });
+    }
+
+    async calcularTotalVisa() {
+        const totalOk = await this.getTotalByComprobante(
+            VISA,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            VISA,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalAmerican() {
+        const totalOk = await this.getTotalByComprobante(
+            AMERICAN,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            AMERICAN,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalOtros() {
+        const totalOk = await this.getTotalByComprobante(
+            OTROS,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            OTROS,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalYape() {
+        const totalOk = await this.getTotalByComprobante(
+            YAPE,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            YAPE,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalTunki() {
+        const totalOk = await this.getTotalByComprobante(
+            TUNKI,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            TUNKI,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalRappi() {
+        const totalOk = await this.getTotalByComprobante(
+            RAPPI,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            RAPPI,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalPlin() {
+        const totalOk = await this.getTotalByComprobante(
+            PLIN,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            PLIN,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalMaster() {
+        const totalOk = await this.getTotalByComprobante(
+            MASTER,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            MASTER,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calcularTotalFpay() {
+        const totalOk = await this.getTotalByComprobante(
+            FPAY,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            FPAY,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        const totalCancel = await this.getTotalByComprobante(
+            FPAY,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad, totalCancel];
+    }
+
+    async calcularCreditos() {
+        const totalOk = await this.getTotalByComprobante(
+            PAGO_CREDITO,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.PENDIENTE}`,
+        );
+        const totalBad = await this.getTotalByComprobante(
+            PAGO_CREDITO,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [totalOk, totalBad];
+    }
+
+    async calularTotalEfectivo(anuladosTarjetas, totalIngresos, salidasNormales) {
+        const totalEfectOk = await this.getTotalByComprobante(
+            EFECTIVO,
+            `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO},${ESTADO_CE.NINGUNO}`,
+            `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`,
+        );
+        const totalEfectBad = await this.getTotalByComprobante(
+            EFECTIVO,
+            `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
+            `${ESTADO_VALE.ANULADO}`,
+        );
+        return [
+            totalEfectOk -
+                totalEfectBad +
+                totalIngresos -
+                salidasNormales -
+                anuladosTarjetas,
+            totalEfectOk,
+            totalEfectBad,
+        ];
+    }
+
     async printCajaInfo(d) {
-        const { FechaInicio, FechaFin, Observacion, ...info } = d;
-        let [entradas, salidas, , salidasNormales] = calcularMovsCaja(this.state.movCajas)
-        Object.keys(info).forEach(k => d[k] = Number(d[k]))
+        await this.calcularTotales();
+        Object.keys(d).forEach(k => d[k] = Number(d[k]))
         const payload = {
             ...d,
-            Observacion,
-            FechaInicio, FechaFin,
             redondeoRVAceptados: await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`),
             redondeoRVAnulados: await getTotalRedondeo(`${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.ANULADO}`),
             extImg: this.state.extImg,
             movCajas: this.state.movCajas,
             idTurno: this.state.IdTurno,
-            totales: {
-                entradas: Number(decimalAdjust('floor', entradas, -2)),
-                salidas: Number(decimalAdjust('floor', salidas, -2)),
-                salidasNormales: Number(salidasNormales),
-                totalEfectOk: this.state.datosReporte._totalMtoEfectivo,
-                totalEfectBad: 0,
-            },
+            totales: this.state.totales,
         }
 
         await handleSavePDF(payload);
