@@ -1,16 +1,12 @@
 import React, { useState } from "react";
 import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
-import {Link} from "react-router-dom";
 import "./styles/NewProduct.css";
-import LinkButton from "../componentes/LinkButton";
 import Presentaciones from "./Presentaciones";
 import {TRIBUTO, round} from "../Global";
 import {
     BotonGuardarLetras,
-    BotonCancelar,
     BotonBuscar,
-    BotonCancelar2,
     BotonCancelar3,
 } from "../componentes/Plantillas/Botones";
 
@@ -38,6 +34,18 @@ function listUnidades(unidades) {
 function listAreasProceso(areas) {
     return areas.map((area) => {
         return {name: area.Nombre, value: area.IdArea};
+    });
+}
+
+function listCategorias(categorias) {
+    return categorias.map((categoria) => {
+        return {name: categoria.Nombre, value: categoria.IdCategoria};
+    });
+}
+
+function listSubcategorias(subcategorias) {
+    return subcategorias.map((subcategoria) => {
+        return {name: subcategoria.Nombre, value: subcategoria.IdSubcategoria};
     });
 }
 
@@ -225,6 +233,36 @@ const NewProductUI = (props) => {
                                                 className="select-search-box"
                                                 placeholder="Selecciona"
                                                 required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="caja-fondo-blanco-m-2">
+                                        <div className="">
+                                            <label>Categoria</label>
+                                        </div>
+                                        <div className="">
+                                            <SelectSearch
+                                                name="IdCategoria"
+                                                value={props.producto.IdCategoria}
+                                                onChange={props.changeCategoria}
+                                                options={listCategorias(props.categorias)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="caja-fondo-blanco-m-2">
+                                        <div className="">
+                                            <label>Subcategoria</label>
+                                        </div>
+                                        <div className="">
+                                            <SelectSearch
+                                                name="IdSubcategoria"
+                                                value={props.producto.IdSubcategoria}
+                                                onChange={props.changeSubcategoria}
+                                                options={listSubcategorias(props.subcategorias)}
+                                                className="select-search-box"
+                                                placeholder="Selecciona"
                                             />
                                         </div>
                                     </div>
