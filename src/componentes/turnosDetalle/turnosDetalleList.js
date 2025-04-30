@@ -623,6 +623,24 @@ class turnosDetalleList extends React.Component {
             configuration: this.state.configuration,
         }
 
+        Object.keys(payload).forEach(k => {
+            if (!isNaN(+payload[k])) {
+                payload[k] = Number(payload[k])
+            }
+            else if (typeof payload[k] === 'object') {
+                Object.keys(payload[k]).forEach(k2 => {
+                    if (!isNaN(+payload[k][k2])) {
+                        payload[k][k2] = Number(payload[k][k2])
+                    } else {
+                        payload[k][k2] = payload[k][k2]
+                    }
+                })
+            }
+            else {
+                payload[k] = payload[k]
+            }
+        })
+
         await handleSavePDF(payload);
     }
 
