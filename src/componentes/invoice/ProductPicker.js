@@ -81,13 +81,27 @@ export default class ProductPicker extends React.Component {
     onSubmitSearch(e) {
         e.preventDefault();
 
-        const filteredCombos = matchSorter(this.state.combos, this.state.search, { keys: ["Nombre", "CodigoBarras"] });
+        let searchText = this.state.search;
+        let weightGrams = null;
+        
+        if (/^\d+99\d+99$/.test(this.state.search)) {
+            searchText = this.state.search.split('99')[0];
+            
+            weightGrams = parseInt(this.state.search.split('99')[1]);
+
+            if (isNaN(weightGrams)) {
+                weightGrams = null;
+            }
+        }
+
+        const filteredCombos = matchSorter(this.state.combos, searchText, { keys: ["Nombre", "CodigoBarras"] });
         this.setState({ filteredCombos });
 
         const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        this.fetchProds(tipoStock, this.state.search, () => {
-            if (this.state.prods.length === 1)
-                this.onClickItem({...this.state.prods[0]})
+        this.fetchProds(tipoStock, searchText, () => {
+            if (this.state.prods.length === 1) {
+                this.onClickItem({...this.state.prods[0]}, null, weightGrams ? weightGrams / 1000 : 1)
+            }
         })
     }
 
