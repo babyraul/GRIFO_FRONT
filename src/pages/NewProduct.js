@@ -1,7 +1,4 @@
 import React, {Component} from "react";
-import Header from "../componentes/Header";
-import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../componentes/images/icons8-add-property-501white.png";
 import NewProductUI from "./NewProductUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
@@ -29,6 +26,8 @@ class NewProduct extends Component {
             newproduct: [],
             respuestaIdProducto: [],
             areasProceso: [],
+            categorias: [],
+            subcategorias: [],
             producto: {
                 IdProducto: null,
                 Codigo: null,
@@ -48,6 +47,8 @@ class NewProduct extends Component {
                 Ubicación: null,
                 TiempoPreparacionMin: null,
                 AreaProcesoId: null,
+                IdCategoria: null,
+                IdSubcategoria: null,
             },
             clasificacionSunat: {
                 Segmento: null,
@@ -96,6 +97,8 @@ class NewProduct extends Component {
         this.codBarrasOnKeyPress = this.codBarrasOnKeyPress.bind(this);
         this.handleTiempoPreparacionMinChange = this.handleTiempoPreparacionMinChange.bind(this);
         this.handleAreaProcesoChange = this.handleAreaProcesoChange.bind(this);
+        this.handleCategoriaChange = this.handleCategoriaChange.bind(this);
+        this.handleSubcategoriaChange = this.handleSubcategoriaChange.bind(this);
     }
 
     async componentDidMount() {
@@ -107,11 +110,17 @@ class NewProduct extends Component {
             this.getTipoExistencia(),
             this.getTipoAfectacion(),
             this.getAreaProcesos(),
+            this.getCategorias(),
         ]);
 
         if (this.props.match.params.IdProducto) {
             await this.getProducto();
             await this.getTributosPorProducto();
+            if (this.state.producto.IdCategoria) {
+                const IdSubcategoria = this.state.producto.IdSubcategoria;
+                await this.getSubcategorias(this.state.producto.IdCategoria);
+                this.setState({producto: {...this.state.producto, IdSubcategoria: IdSubcategoria}});
+            }
         }
         if (this.state.producto.IdCommodity) {
             await this.getClasificacionSunatByIdCommodity(
@@ -413,6 +422,42 @@ class NewProduct extends Component {
         this.setState({producto: producto});
     }
 
+    handleCategoriaChange(e) {
+        let producto = {...this.state.producto};
+        producto.IdCategoria = e.value;
+        producto.IdSubcategoria = null;
+        this.setState({producto: producto});
+        this.getSubcategorias(e.value);
+    }
+    
+    handleSubcategoriaChange(e) {
+        let producto = {...this.state.producto};
+        producto.IdSubcategoria = e.value;
+        this.setState({producto: producto});
+    }
+
+    async getCategorias() {
+        await fetch("/api/productos/categorias")
+            .then(response => response.json())
+            .then(response =>
+                this.setState({categorias: response.categorias, isLoading: false})
+            )
+            .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    async getSubcategorias(categoriaId) {
+        if (categoriaId) {
+            await fetch(`/api/productos/subcategorias/${categoriaId}`)
+                .then(response => response.json())
+            .then(response =>
+                this.setState({subcategorias: response.subcategorias, isLoading: false})
+                )
+                .catch(error => this.setState({error, isLoading: false}));
+        } else {
+            this.setState({subcategorias: [], isLoading: false});
+        }
+    }
+
     async getAreaProcesos() {
         await fetch("/api/preparacion-productos/areas")
             .then(response => response.json())
@@ -619,6 +664,8 @@ class NewProduct extends Component {
                 TiempoAproxPrepMin: this.state.producto.TiempoAproxPrepMin,
                 AreaProcesoId: this.state.producto.AreaProcesoId,
                 TasaISC: this.state.producto.TasaISC && this.state.producto.TasaISC,
+                IdCategoria: this.state.producto.IdCategoria,
+                IdSubcategoria: this.state.producto.IdSubcategoria,
             }),
             headers: {
                 Accept: "application/json",
@@ -694,6 +741,8 @@ class NewProduct extends Component {
                         unidades={this.state.unidades}
                         tipoexistencia={this.state.tipoexistencia}
                         tipoafectacion={this.state.afectacion}
+                        categorias={this.state.categorias}
+                        subcategorias={this.state.subcategorias}
                         seleccionarsegmento={this.handleSegmentoChange}
                         clases={this.state.clases}
                         IdSegmento={this.state.idsegmento}
@@ -724,6 +773,8 @@ class NewProduct extends Component {
                         escribircodigobarras={this.handleCodigoBarrasChange}
                         escribirtiempopreparacionmin={this.handleTiempoPreparacionMinChange}
                         changeAreaProceso={this.handleAreaProcesoChange}
+                        changeCategoria={this.handleCategoriaChange}
+                        changeSubcategoria={this.handleSubcategoriaChange}
                         producto={this.state.producto}
                         closeModal={this.props.handleOnCloseModal}
                         handleStockMinimo={this.handleStockMinimo}
