@@ -1612,13 +1612,17 @@ class PreVentaEdit extends React.Component {
         let searchText = this.state.buscar;
         let weightGrams = null;
         
-        if (/^\d+99\d+99$/.test(this.state.buscar)) {
-            searchText = this.state.buscar.split('99')[0];
+        if (/^\d+0000\d+$/.test(this.state.buscar)) {
+            const formattedSearch = this.state.buscar.replace('0000', '$');
+            const splitted = formattedSearch.split('$');
+            const productCode = splitted[0];
             
-            weightGrams = parseInt(this.state.buscar.split('99')[1]);
+            weightGrams = parseInt(splitted[1]);
 
             if (isNaN(weightGrams)) {
                 weightGrams = null;
+            } else {
+                searchText = productCode;
             }
         }
 
@@ -1647,13 +1651,17 @@ class PreVentaEdit extends React.Component {
         let searchText = this.state.buscar;
         let weightGrams = null;
     
-        if (/^\d+99\d+99$/.test(this.state.buscar)) {
-            searchText = this.state.buscar.split('99')[0];
+        if (/^\d+0000\d+$/.test(this.state.buscar)) {
+            const formattedSearch = this.state.buscar.replace('0000', '$');
+            const splitted = formattedSearch.split('$');
+            const productCode = splitted[0];
             
-            weightGrams = parseInt(this.state.buscar.split('99')[1]);
+            weightGrams = parseInt(splitted[1]);
 
             if (isNaN(weightGrams)) {
                 weightGrams = null;
+            } else {
+                searchText = productCode;
             }
         }
 
