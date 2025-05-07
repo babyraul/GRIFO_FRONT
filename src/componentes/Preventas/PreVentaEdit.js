@@ -56,6 +56,7 @@ import {ACTION, ENTITY} from "contatrib-utils";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 import CombosService from "../../services/CombosService";
 import matchSorter from "match-sorter";
+import { validateEAN13 } from "../../helpers/barCodes";
 
 
 class PreVentaEdit extends React.Component {
@@ -1611,26 +1612,18 @@ class PreVentaEdit extends React.Component {
 
         let searchText = this.state.buscar;
         let weightGrams = null;
-        
-        if (/^\d+0000\d+$/.test(this.state.buscar)) {
-            const formattedSearch = this.state.buscar.replace('0000', '$');
-            const splitted = formattedSearch.split('$');
-            const productCode = splitted[0];
-            
-            weightGrams = parseInt(splitted[1]);
 
-            if (isNaN(weightGrams)) {
-                weightGrams = null;
-            } else {
-                searchText = productCode;
-            }
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "0000") {
+            const codProducto = searchText.substring(0, 3);
+            weightGrams = searchText.substring(7, 12);
+            searchText = codProducto;
         }
 
         await this.getProductos(tipoStock, searchText);
         this.setState({searchDisabled: false})
         const productos = this.state.dataProductos.productos;
         if (productos.length === 1) {
-            this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 10000 : 1)
+            this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 1000 : 1)
             this.setState({
                 buscar: this.state.cleanSearch ? "" : this.state.buscar,
                 searchDisabled: false
@@ -1650,19 +1643,11 @@ class PreVentaEdit extends React.Component {
         
         let searchText = this.state.buscar;
         let weightGrams = null;
-    
-        if (/^\d+0000\d+$/.test(this.state.buscar)) {
-            const formattedSearch = this.state.buscar.replace('0000', '$');
-            const splitted = formattedSearch.split('$');
-            const productCode = splitted[0];
-            
-            weightGrams = parseInt(splitted[1]);
 
-            if (isNaN(weightGrams)) {
-                weightGrams = null;
-            } else {
-                searchText = productCode;
-            }
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "0000") {
+            const codProducto = searchText.substring(0, 3);
+            weightGrams = searchText.substring(7, 12);
+            searchText = codProducto;
         }
 
         if (e.key === "Enter") {
@@ -1672,7 +1657,7 @@ class PreVentaEdit extends React.Component {
             
             const productos = this.state.dataProductos.productos;
             if (productos.length === 1) {
-                await this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 10000 : 1)
+                await this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 1000 : 1)
                 this.setState({
                     buscar: this.state.cleanSearch ? "" : this.state.buscar,
                 })
