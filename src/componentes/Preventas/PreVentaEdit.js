@@ -1608,11 +1608,29 @@ class PreVentaEdit extends React.Component {
     async handleCodeReading() {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({searchDisabled: true})
-        await this.getProductos(tipoStock, this.state.buscar);
+
+        let searchText = this.state.buscar;
+        let weightGrams = null;
+        
+        if (/^\d+0000\d+$/.test(this.state.buscar)) {
+            const formattedSearch = this.state.buscar.replace('0000', '$');
+            const splitted = formattedSearch.split('$');
+            const productCode = splitted[0];
+            
+            weightGrams = parseInt(splitted[1]);
+
+            if (isNaN(weightGrams)) {
+                weightGrams = null;
+            } else {
+                searchText = productCode;
+            }
+        }
+
+        await this.getProductos(tipoStock, searchText);
         this.setState({searchDisabled: false})
         const productos = this.state.dataProductos.productos;
         if (productos.length === 1) {
-            this.AddProductoInList(productos[0])
+            this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 1000 : 1)
             this.setState({
                 buscar: this.state.cleanSearch ? "" : this.state.buscar,
                 searchDisabled: false
@@ -1624,18 +1642,37 @@ class PreVentaEdit extends React.Component {
             })
             notificationNoHayProducto()
         }
-        this.getProductos(tipoStock, this.state.buscar);
+        this.getProductos(tipoStock, searchText);
     }
 
     async handleEnterKeyUp(e) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        
+        let searchText = this.state.buscar;
+        let weightGrams = null;
+    
+        if (/^\d+0000\d+$/.test(this.state.buscar)) {
+            const formattedSearch = this.state.buscar.replace('0000', '$');
+            const splitted = formattedSearch.split('$');
+            const productCode = splitted[0];
+            
+            weightGrams = parseInt(splitted[1]);
+
+            if (isNaN(weightGrams)) {
+                weightGrams = null;
+            } else {
+                searchText = productCode;
+            }
+        }
+
         if (e.key === "Enter") {
             this.setState({searchDisabled: true})
-            await this.getProductos(tipoStock, this.state.buscar);
+
+            await this.getProductos(tipoStock, searchText);
             
             const productos = this.state.dataProductos.productos;
             if (productos.length === 1) {
-                await this.AddProductoInList(productos[0])
+                await this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 1000 : 1)
                 this.setState({
                     buscar: this.state.cleanSearch ? "" : this.state.buscar,
                 })
@@ -1645,12 +1682,12 @@ class PreVentaEdit extends React.Component {
                 })
                 notificationNoHayProducto()
             }
-            this.getProductos(tipoStock, this.state.buscar);
+            this.getProductos(tipoStock, searchText);
         } else {
-            this.getProductos(tipoStock, this.state.buscar);
+            this.getProductos(tipoStock, searchText);
         }
 
-        const filteredCombos = matchSorter(this.state.combos, this.state.buscar, { keys: ["Nombre", "CodigoBarras"] });
+        const filteredCombos = matchSorter(this.state.combos, searchText, { keys: ["Nombre", "CodigoBarras"] });
         this.setState({ searchDisabled: false, filteredCombos });
         $("#InputBuscarProd").focus();
     }
