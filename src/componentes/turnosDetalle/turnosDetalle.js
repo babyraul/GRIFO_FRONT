@@ -614,7 +614,14 @@ class turnosDetalle extends React.Component {
 
     async printCajaInfo(d) {
         await this.calcularTotales();
-        Object.keys(d).forEach(k => d[k] = Number(d[k]))
+        Object.keys(d).forEach(k => {
+            if (!isNaN(+d[k])) {
+                d[k] = Number(d[k])
+            } else {
+                d[k] = d[k]
+            }
+        })
+        
         const payload = {
             ...d,
             redondeoRVAceptados: await getTotalRedondeo(`${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`, `${ESTADO_VALE.PENDIENTE}`),

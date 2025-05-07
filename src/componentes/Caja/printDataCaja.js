@@ -381,7 +381,7 @@ export const handleSavePDF = async (data) => {
         EmpresaDataSection.width
     );
 
-    usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm')}`);
+    usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm:ss')}`);
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
 
@@ -1012,7 +1012,14 @@ export const handleSavePDF = async (data) => {
         movVentaSection.width
     );
 
-    data.movCajas.forEach(m => movVentaTextSection.write(`${m.Tipo} - ${moment(m.FechaHora).format("DD/MM/YYYY HH:mm")} - ${m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"}`))
+    data.movCajas.forEach(m => {
+        const montoStr = m.Monto.toLocaleString("en", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })
+
+        movVentaTextSection.write(`${m.Tipo} - ${moment(m.FechaHora).format("DD/MM/YYYY HH:mm")} - ${m.Observacion && m.Observacion.length ? m.Observacion : "No se ingresó observación"} - S/ ${montoStr}`)
+    })
 
     if (confEmpresa.ignoreInitialAmount) {
         const movimientoAperturaTextStyle = new Style(10, "bold", 1.3);
