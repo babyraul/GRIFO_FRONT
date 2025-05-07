@@ -1630,7 +1630,7 @@ class PreVentaEdit extends React.Component {
         this.setState({searchDisabled: false})
         const productos = this.state.dataProductos.productos;
         if (productos.length === 1) {
-            this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 1000 : 1)
+            this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 10000 : 1)
             this.setState({
                 buscar: this.state.cleanSearch ? "" : this.state.buscar,
                 searchDisabled: false
@@ -1672,7 +1672,7 @@ class PreVentaEdit extends React.Component {
             
             const productos = this.state.dataProductos.productos;
             if (productos.length === 1) {
-                await this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 1000 : 1)
+                await this.AddProductoInList(productos[0], null, weightGrams ? weightGrams / 10000 : 1)
                 this.setState({
                     buscar: this.state.cleanSearch ? "" : this.state.buscar,
                 })

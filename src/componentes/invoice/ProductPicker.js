@@ -103,7 +103,7 @@ export default class ProductPicker extends React.Component {
         const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.fetchProds(tipoStock, searchText, () => {
             if (this.state.prods.length === 1) {
-                this.onClickItem({...this.state.prods[0]}, null, weightGrams ? weightGrams / 1000 : 1)
+                this.onClickItem({...this.state.prods[0]}, null, weightGrams ? weightGrams / 10000 : 1)
             }
         })
     }
