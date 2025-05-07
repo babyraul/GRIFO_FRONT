@@ -638,7 +638,7 @@ class turnosDetalle extends React.Component {
     }
 
     async fetchMontosCaja() {
-        const response = await fetch(`/api/cajas/`);
+        const response = await fetch(`/api/cajas/?turno=${this.state.IdTurno}`);
         const data = await response.json();
         return data.movCajas
     }
