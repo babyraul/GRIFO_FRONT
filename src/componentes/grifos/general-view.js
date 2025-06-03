@@ -9,10 +9,10 @@ export function GeneralView({ onSelectItem }) {
     const [selectedCara, setSelectedCara] = useState(null);
     const [islas, setIslas] = useState([])
     const [apiIsRunning, setApiIsRunning] = useState(false);
+    const [activeIslas, setActiveIslas] = useState([]);
 
     useEffect(() => {
         const fetchApiIsRunning = async () => {
-
             try {
                 const response = await fetch('http://localhost:8080/api/v1/ping');
 
@@ -46,6 +46,18 @@ export function GeneralView({ onSelectItem }) {
 
         if (apiIsRunning) {
             fetchIslas();
+        }
+    }, [apiIsRunning]);
+
+    useEffect(() => {
+        const fetchActiveIslas = async () => {
+            const response = await fetch('/api/third-party/active-islas');
+            const jsonData = await response.json();
+            setActiveIslas(jsonData);
+        }
+
+        if (apiIsRunning) {
+            fetchActiveIslas();
         }
     }, [apiIsRunning]);
 
@@ -203,11 +215,11 @@ export function GeneralView({ onSelectItem }) {
         <div className='abed__content__islas'>
             <div className='abed__content__islas__isla'>
                 <div className="islas-container">
-                    {islas.map(({ id, caras }, index) => (
+                    {islas.filter(isla => activeIslas.includes(isla.id)).map(({ id, caras }, index) => (
                         <div key={`isla-${id}`} className="isla-item">
                             <div className="isla-header">
-                                <span className="isla-number">{index + 1}</span><br />
-                                <span className="isla-label">Isla</span>
+                                <span className="isla-number text-white">{id}</span><br />
+                                <span className="isla-label text-white">Isla</span>
                             </div>
                             <div className="caras-container">
                                 {caras.map((cara) => {
