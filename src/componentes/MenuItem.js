@@ -10,7 +10,7 @@ function MenuItem({children, Ruta, Nombre}) {
             return <span>{Nombre}</span>
         }
 
-        const specialBasePaths = ['/restaurantes', '/autoservicios'];
+        const specialBasePaths = ['/restaurantes', '/autoservicios', '/grifos'];
 
         const hasSpecialBasePath = specialBasePaths.some(s => Ruta.startsWith(s));
 
