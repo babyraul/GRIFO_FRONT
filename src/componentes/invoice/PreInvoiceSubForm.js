@@ -580,6 +580,10 @@ export default class PreInvoiceSubForm extends React.Component {
                         onChangeTotal={this.onChangeTotal}
                         onBlurTotal={() => {
                         }}
+                        hideQuantityButtons={false}
+                        hideDeleteButton={false}
+                        hideDiscountButton={false}
+                        inline={false}
                     />
 
                 </div>
