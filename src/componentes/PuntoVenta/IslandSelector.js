@@ -3,7 +3,7 @@ import './left.css';
 import { TIPO_STOCK } from '../../Global';
 
 
-export function GeneralView({ onSelectItem }) {
+export function IslandSelector({ onSelectItem }) {
     const [pendings, setPendings] = useState([]);
     const [activeDispensers, setActiveDispensers] = useState({});
     const [selectedCara, setSelectedCara] = useState(null);
@@ -252,4 +252,4 @@ export function GeneralView({ onSelectItem }) {
     )
 }
 
-export default GeneralView;
+export default IslandSelector;

@@ -156,6 +156,7 @@ import ListaProductos from './componentes/SelectedProductsViewer/SelectedProduct
 import ReporteDiarioCaja from './componentes/ReporteDiarioCaja/ReporteDiarioCaja';
 import ListaInsumos from './componentes/Insumos/List';
 import FormInsumos from './componentes/Insumos/Form';
+import Grifos from './pages/Grifos';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -365,7 +366,7 @@ function App() {
 
                         <RouterConLogin path="/stock-diario" component={StockDiario} />
                         <RouterConLogin path="/stock-historico" component={StockHistorico} />
-
+                        <RouterConLogin path="/grifos" component={Grifos} />
                         <RouterConLogin path="/combos" component={Combos} />
                         <RouterConLogin path="/reporte-diario-caja" component={ReporteDiarioCaja} />
                         <RouterConLogin path="/insumos/form/:insumoId?" component={FormInsumos} />
