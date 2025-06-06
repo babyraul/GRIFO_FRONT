@@ -6,12 +6,13 @@ import IslandSelector from '../componentes/PuntoVenta/IslandSelector';
 import ClientPicker from '../componentes/invoice/ClientPicker';
 import InvoiceInfoInput from '../componentes/invoice/InvoiceInfoInput';
 import DetallesProductoPreventa from '../componentes/Preventas/DetallesProductoPreventa';
-import { BOLETA, calcularTotales, decimalAdjust, FACTURA, IGV, VALE } from '../Global';
+import { BOLETA, calcularTotales, FACTURA, IGV } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
-import { defaultGetHeaders, defaultPostHeaders, pfetch } from '../helpers/wrappers';
+import { defaultPostHeaders, pfetch } from '../helpers/wrappers';
 import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
 import _ from 'lodash';
 import $ from 'jquery';
+import { getPayloadFromPreVenta } from '../helpers/utils';
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -27,6 +28,7 @@ const Grifos = () => {
     const [payload, setPayload] = useState({ detalles: [] });
     const [totales, setTotales] = useState({});
     const [isLoading, setIsLoading] = useState(false);
+    const [addedFirstItem, setAddedFirstItem] = useState(false);
     const queryParams = new URLSearchParams(window.location.search);
 
     useEffect(() => {
@@ -39,6 +41,12 @@ const Grifos = () => {
 
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
+
+    useEffect(() => {
+        if (addedFirstItem) {
+            onAddPreInvoice();
+        }
+    }, [addedFirstItem]);
 
     const showDecrementPriceError = _.debounce(() => {
         const items = [...payload.detalles];
@@ -55,6 +63,7 @@ const Grifos = () => {
 
     const updateState = (items, additional = {}) => {
         const totales = calcularTotales(items);
+        
         setPayload(prev => ({
             ...prev,
             detalles: items,
@@ -69,6 +78,44 @@ const Grifos = () => {
             totalMonto: totales.total,
             ICBPERPreventa: totales.icbper,
             redondeo: totales.redondeo,
+        });
+
+        if (items.length === 1 && !addedFirstItem) {
+            setAddedFirstItem(true);
+        }
+    };
+
+    const onAddPreInvoice = async () => {
+        let tmpPayload = getPayloadFromPreVenta(payload);
+
+        $(".trDetallePreventa").removeClass("alert alert-danger");
+
+        pfetch({
+            fetch: {
+                url: "/api/pre-invoice/add/v2",
+                headers: { ...defaultPostHeaders() },
+                method: "POST",
+                body: JSON.stringify(tmpPayload)
+            },
+            before: () => setIsLoading(true),
+            then: (v) => {
+                alert("Venta agregada correctamente");
+            },
+            formErrors: (d) => {
+                const error = _.isObject(d.data) ? d.data : { msg: d.data, pos: -1 };
+                notificarError(error.msg);
+                if (error.pos !== -1) {
+                    $(`tr#det-${error.pos}`)
+                        .addClass("alert alert-danger")
+                        .focus();
+                }
+
+                if (error.msg.includes("stock")) {
+                    $("#BtnReloadProds").click();
+                }
+            },
+            error: () => notificarError("No se pudo agregar la venta"),
+            finally: () => setIsLoading(false)
         });
     };
 
@@ -105,6 +152,7 @@ const Grifos = () => {
             items.push(detail);
         }
         
+
         updateState(items);
     };
 
