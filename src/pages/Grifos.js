@@ -30,6 +30,7 @@ import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
 import calcularVenta from '../helpers/calcularVenta';
+import GrifosPagos from './GrifosPagos';
 
 const Grifos = () => {
     const [isMobile, setIsMobile] = useState(false);
@@ -47,17 +48,6 @@ const Grifos = () => {
     const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
     const [confEmpresa, setConfEmpresa] = useState(false);
     const queryParams = new URLSearchParams(window.location.search);
-
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth <= 768);
-        };
-
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
 
     useEffect(() => {
         if (addedFirstItem) {
@@ -392,33 +382,33 @@ const Grifos = () => {
 
         $(".trDetallePreventa").removeClass("alert alert-danger");
 
-        pfetch({
-            fetch: {
-                url: "/api/pre-invoice/add/v2",
-                headers: { ...defaultPostHeaders() },
+        try {
+            setIsLoading(true);
+            const response = await fetch("/api/pre-invoice/add/v2", {
                 method: "POST",
+                headers: { ...defaultPostHeaders() },
                 body: JSON.stringify(tmpPayload)
-            },
-            before: () => setIsLoading(true),
-            then: (v) => {
-                alert("Venta agregada correctamente");
-            },
-            formErrors: (d) => {
-                const error = _.isObject(d.data) ? d.data : { msg: d.data, pos: -1 };
-                notificarError(error.msg);
-                if (error.pos !== -1) {
-                    $(`tr#det-${error.pos}`)
-                        .addClass("alert alert-danger")
-                        .focus();
-                }
+            });
 
-                if (error.msg.includes("stock")) {
-                    $("#BtnReloadProds").click();
-                }
-            },
-            error: () => notificarError("No se pudo agregar la venta"),
-            finally: () => setIsLoading(false)
-        });
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            const data = await response.json();
+
+            const {IdPreventa} = data;
+            getPreventa(IdPreventa);
+            
+            alert("Venta agregada correctamente");
+        } catch (e) {
+            console.error(e);
+            if (e.message.includes("stock")) {
+                $("#BtnReloadProds").click();
+            }
+            notificarError(e.message || "No se pudo agregar la venta");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const onSelectItem = (item, descuento = 0, cantidad = 1) => {
@@ -452,11 +442,8 @@ const Grifos = () => {
             };
 
             detail.Total = calcTotal(detail);
-
-            debugger;
             items.push(detail);
         }
-        
 
         updateState(items);
     };
@@ -545,6 +532,77 @@ const Grifos = () => {
         items[i].Cantidad = val / items[i].PrecioVenta;
         items[i].Total = val;
         updateState(items);
+    };
+
+    const getPreventa = async (IdPreventa) => {
+        try {
+            setIsLoading(true);
+            const response = await fetch(`/api/gestionPreventas/preventa/${IdPreventa}`);
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            const preventa = await response.json();
+
+            const [{IdCliente, IdTipoDocumentoSunat, Observaciones, GuiaRemision, OrdenCompra, Alias}] = preventa.respuesta;
+
+            setPayload(prev => ({
+                ...prev,
+                IdPreventa,
+                IdCliente,
+                IdTipoDocumentoSunat,
+                Observaciones,
+                GuiaRemision,
+                OrdenCompra,
+                Alias
+            }));
+
+            await getDetallePreventa(IdPreventa)
+        } catch (e) {
+            console.error(e);
+            notificarError("No se pudo cargar la preventa");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const getDetallePreventa = async (IdPreventa) => {
+        try {
+            const response = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            const { respuesta: detalles } = await response.json();
+
+            const items = detalles.map(item => {
+                const detail = {
+                    ...item,
+                    Cantidad: item.Cantidad,
+                    Descuento: item.Descuento,
+                    PrecioVenta: item.PrecioVenta,
+                    PrecioEspecial: FindPrecioEspecial([], item),
+                    PrecioFamiliar: FindPrecioFamiliar([], item),
+                    PrecioCosto: GetPrecioCosto([], item),
+                    PrecioMenor: FindPrecioMenor([], item),
+                    precioMayor: getPrecioPorMayor([], item),
+                    checked: 0,
+                    oldPrecios: [item.PrecioVenta],
+                    initialAfectGrat: item.IdAfectacionIgv,
+                    oldCants: [1],
+                    NombreProducto: item.descripcion,
+                    Tributos: item.Tributos
+                };
+
+                detail.Total = calcTotal(detail);
+                return detail;
+            });
+
+            updateState(items);
+        } catch (e) {
+            console.error(e);
+            notificarError("No se pudo cargar el detalle de la preventa");
+        }
     };
 
     if (isMobile) {
