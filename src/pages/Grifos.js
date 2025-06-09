@@ -3,7 +3,7 @@ import IslandSelector from '../componentes/PuntoVenta/IslandSelector';
 import ClientPicker from '../componentes/invoice/ClientPicker';
 import InvoiceInfoInput from '../componentes/invoice/InvoiceInfoInput';
 import DetallesProductoPreventa from '../componentes/Preventas/DetallesProductoPreventa';
-import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, IVAP, CREDITO, CONTADO } from '../Global';
+import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, IVAP, CREDITO, CONTADO, decimalAdjust } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
 import { defaultPostHeaders, pfetch } from '../helpers/wrappers';
 import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
@@ -127,21 +127,6 @@ const Grifos = () => {
         setShouldRemovePayments(fromLeft || fromRight);
     }, [totalPagado]);
 
-    const fetchConfEmpresa = async () => {
-        try {
-            const req = await fetch(`/api/config/emp`);
-            const conf = await req.json();
-
-            if (!('showExactChange' in conf)) {
-                conf['showExactChange'] = false;
-            }
-
-            setConfEmpresa(conf);
-        } catch (e) {
-            console.error(e);
-        }
-    };
-
     const checkPerm = async (perm, tipoPago) => {
         try {
             const req = await fetch(`/api/usuarios/${perm}/validar`);
@@ -167,14 +152,22 @@ const Grifos = () => {
     };
 
     const addDetallePago = (IdTipoPago) => {
+        const remaining = totales.totalMonto - totalPagado;
+
         const newPago = {
             IdTipoPago,
-            Monto: 0,
+            Monto: decimalAdjust('floor', remaining, -2),
             Referencia: '',
             FechaPago: new Date().toISOString().split('T')[0]
         };
 
-        setPagos([...pagos, newPago]);
+        const newPagos = [...pagos, newPago];
+
+        setPagos(newPagos);
+
+        const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+        setTotalPagado(newTotalPagado);
+        setVuelto(newTotalPagado - totales.totalMonto);
     };
 
     const updateMontoPago = async (index, monto) => {
@@ -209,7 +202,7 @@ const Grifos = () => {
             return;
         }
 
-        if (totalPagado < totales.totalMonto) {
+        if (totalPagado < decimalAdjust('floor', totales.totalMonto, -2)) {
             notificarError("El monto pagado es menor al total");
             return;
         }
@@ -239,7 +232,6 @@ const Grifos = () => {
 
             await registrarVenta(ventaCalculada);
             alert("Venta registrada correctamente");
-            window.location.href = "/pre-invoice/add";
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
@@ -455,10 +447,13 @@ const Grifos = () => {
                 oldPrecios: [item.PrecioVenta],
                 initialAfectGrat: item.IdAfectacionIgv,
                 oldCants: [1],
-                NombreProducto: item.descripcion
+                NombreProducto: item.descripcion,
+                Tributos: item.Tributos
             };
 
             detail.Total = calcTotal(detail);
+
+            debugger;
             items.push(detail);
         }
         
@@ -977,7 +972,7 @@ const Grifos = () => {
                                         <button
                                             className="pagos__boton"
                                             onClick={handlePagar}
-                                            disabled={!payload.detalles.length || totalPagado < totales.totalMonto}
+                                            // disabled={!payload.detalles.length || totalPagado < totales.totalMonto}
                                         >
                                             PAGAR
                                         </button>
