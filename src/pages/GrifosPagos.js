@@ -1,0 +1,690 @@
+import React, { useState, useEffect } from 'react';
+import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO } from '../Global';
+import { defaultPostHeaders } from '../helpers/wrappers';
+import { calcularTotales } from '../Global';
+import calcularVenta from '../helpers/calcularVenta';
+import EfectivoImg from './RegistroVentas/images/efectivo.png';
+import Mastercard from './RegistroVentas/images/mastercard.png';
+import Visa from './RegistroVentas/images/visa.png';
+import American from './RegistroVentas/images/american.png';
+import OtrosPagos from './RegistroVentas/images/otros.png';
+import Credito from './RegistroVentas/images/credito.png';
+import Yape from './RegistroVentas/images/yape.png';
+import Plin from './RegistroVentas/images/plin logo.png';
+import Rappi from './RegistroVentas/images/rappi logo.png';
+import Tunki from './RegistroVentas/images/tunki logo.png';
+import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+
+const GrifosPagos = ({ IdPreventa }) => {
+    const [pagos, setPagos] = useState([]);
+    const [totalPagado, setTotalPagado] = useState(0);
+    const [vuelto, setVuelto] = useState(0);
+    const [showModalValidacion, setShowModalValidacion] = useState(false);
+    const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
+    const [disableCredit, setDisableCredit] = useState(false);
+    const [disableAll, setDisableAll] = useState(false);
+    const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [totales, setTotales] = useState({});
+    const [detalles, setDetalles] = useState([]);
+    const [preventa, setPreventa] = useState(null);
+
+    useEffect(() => {
+        if (IdPreventa) {
+            getPreventa(IdPreventa);
+        }
+    }, [IdPreventa]);
+
+    const getPreventa = async (IdPreventa) => {
+        try {
+            setIsLoading(true);
+            const response = await fetch(`/api/gestionPreventas/preventa/${IdPreventa}`);
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            const data = await response.json();
+            const [{IdCliente, IdTipoDocumentoSunat, Observaciones, GuiaRemision, OrdenCompra, Alias}] = data.respuesta;
+            setPreventa({ IdCliente, IdTipoDocumentoSunat, Observaciones, GuiaRemision, OrdenCompra, Alias });
+
+            await getDetallePreventa(IdPreventa);
+        } catch (e) {
+            console.error(e);
+            notificarError("No se pudo cargar la preventa");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const getDetallePreventa = async (IdPreventa) => {
+        try {
+            const response = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            const { respuesta: detalles } = await response.json();
+            setDetalles(detalles);
+
+            const totales = calcularTotales(detalles);
+            setTotales({
+                Gravado: totales.gravados,
+                Inafecto: totales.inafectos,
+                Exonerado: totales.exonerados,
+                IGVPreventa: totales.gravados * IGV,
+                Gratuitas: totales.gratuitos,
+                totalMonto: totales.total,
+                ICBPERPreventa: totales.icbper,
+                redondeo: totales.redondeo,
+            });
+        } catch (e) {
+            console.error(e);
+            notificarError("No se pudo cargar el detalle de la preventa");
+        }
+    };
+
+    useEffect(() => {
+        const clienteVarios = detalles?.[0]?._client?.NroTipoDocumento === "99999999";
+        const hasCreditPayment = pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
+
+        setDisableCredit(clienteVarios || hasCreditPayment);
+
+        if (pagos.length === 0) {
+            setDisableAll(false);
+            return;
+        }
+
+        const lastPaymentIsContado = pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
+        setDisableAll(lastPaymentIsContado);
+    }, [pagos.length]);
+
+    useEffect(() => {
+        const lastPaymentIsContado = pagos.length > 0 && pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
+        if (lastPaymentIsContado) {
+            setDisableAll(true);
+            return;
+        }
+
+        const isCompleted = totales.totalMonto - totalPagado <= 0;
+        setDisableAll(isCompleted);
+    }, [totalPagado, totales.totalMonto]);
+
+    useEffect(() => {
+        if (!Array.isArray(pagos) || pagos.length === 0) {
+            setShouldRemovePayments(false);
+            return;
+        }
+
+        let fromLeft = false;
+        let fromRight = false;
+        let restante = totales.totalMonto;
+
+        for (let i = 0; i < pagos.length; i++) {
+            const pago = pagos[i];
+            restante = restante - pago.Monto;
+
+            if (restante < 0 && pagos.length - 1 !== i) {
+                fromLeft = true;
+                break;
+            }
+        }
+
+        restante = totales.totalMonto;
+
+        for (let i = pagos.length - 1; i >= 0; i--) {
+            const pago = pagos[i];
+            restante = restante - pago.Monto;
+
+            if (restante < 0 && i > 0) {
+                fromRight = true;
+                break;
+            }
+        }
+
+        setShouldRemovePayments(fromLeft || fromRight);
+    }, [totalPagado, totales.totalMonto]);
+
+    const checkPerm = async (perm, tipoPago) => {
+        try {
+            const req = await fetch(`/api/usuarios/${perm}/validar`);
+
+            if (!req.ok) {
+                throw new Error();
+            }
+
+            const data = await req.json();
+            setModalValidacionTipoPago(tipoPago);
+            setShowModalValidacion(data.codigoConfirmacion);
+        } catch (e) {
+            handleTipoPago(tipoPago)();
+            setShowModalValidacion(false);
+        }
+    };
+
+    const handleTipoPago = (IdTipoPago) => {
+        if (IdTipoPago === PAGO_CREDITO) {
+            return () => checkPerm('vender-a-credito', PAGO_CREDITO);
+        }
+        return () => addDetallePago(IdTipoPago);
+    };
+
+    const addDetallePago = (IdTipoPago) => {
+        const remaining = totales.totalMonto - totalPagado;
+
+        const newPago = {
+            IdTipoPago,
+            Monto: decimalAdjust('floor', remaining, -2),
+            Referencia: '',
+            FechaPago: new Date().toISOString().split('T')[0]
+        };
+
+        const newPagos = [...pagos, newPago];
+        setPagos(newPagos);
+
+        const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+        setTotalPagado(newTotalPagado);
+        setVuelto(newTotalPagado - totales.totalMonto);
+    };
+
+    const updateMontoPago = async (index, monto) => {
+        const newPagos = [...pagos];
+        newPagos[index].Monto = parseFloat(monto) || 0;
+        setPagos(newPagos);
+
+        const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+        setTotalPagado(totalPagado);
+        setVuelto(totalPagado - totales.totalMonto);
+    };
+
+    const updateReferenciaPago = (index, referencia) => {
+        const newPagos = [...pagos];
+        newPagos[index].Referencia = referencia;
+        setPagos(newPagos);
+    };
+
+    const removePago = (index) => {
+        const newPagos = [...pagos];
+        newPagos.splice(index, 1);
+        setPagos(newPagos);
+
+        const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+        setTotalPagado(totalPagado);
+        setVuelto(totalPagado - totales.totalMonto);
+    };
+
+    const handlePagar = async () => {
+        if (shouldRemovePayments) {
+            alert("El orden de los medios de pago seleccionados no son válidos. Verifique si todos son necesarios e inténtelo otra vez.");
+            return;
+        }
+
+        if (totalPagado < decimalAdjust('floor', totales.totalMonto, -2)) {
+            notificarError("El monto pagado es menor al total");
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            const ventaCalculada = await calcularVenta({
+                Descuento: 0,
+                TasaIGV: IGV,
+                TasaICBPER: 0.3,
+                TasaIVAP: IVAP,
+                Items: detalles.map(detalle => ({
+                    ValorUnitario: detalle.ValorUnitario,
+                    Cantidad: detalle.Cantidad,
+                    Descuento: detalle.Descuento,
+                    Tributos: JSON.parse(detalle.Tributos),
+                    TasaISC: detalle.TasaIsc,
+                    IdStock: detalle.IdStock,
+                    PrecioReferencial: detalle.PrecioReferencial,
+                    IdAfectacionIgv: detalle.IdAfectacionIgv,
+                    IdPresentacion: detalle.IdPresentacion,
+                    TipoCambio: detalle.TipoCambio,
+                    Gratuito: detalle.Gratuito,
+                    PrecioVenta: detalle.PrecioVenta,
+                }))
+            });
+
+            await registrarVenta(ventaCalculada);
+            alert("Venta registrada correctamente");
+        } catch (e) {
+            console.error(e);
+            notificarError("No se pudo registrar la venta");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const registrarVenta = async (ventaCalculada) => {
+        const totales = calcularTotales(detalles);
+        const pagosInfo = pagos?.map(p => p.extra_metadata).filter(e => !!e);
+
+        const response = await fetch("/api/ventas/new", {
+            method: "POST",
+            headers: defaultPostHeaders(),
+            body: JSON.stringify({
+                IdCliente: preventa?.IdCliente,
+                IdTipoOperacion: IdPreventa,
+                TipoTabla: "Preventas",
+                Estado: "GENERADO",
+                IdModalidadPago: pagos.some(({IdTipoPago}) => IdTipoPago === PAGO_CREDITO) ? CREDITO : CONTADO,
+                IdTipoComprobante: preventa?.IdTipoDocumentoSunat || BOLETA,
+                IdMoneda: 1,
+                TipoCambio: 1,
+                TasaIGV: IGV,
+                TasaICBPER: 0.3,
+                DescuentoTotal: 0,
+                Gravadas: totales.gravados,
+                Exoneradas: totales.exonerados,
+                Inafectas: totales.inafectos,
+                ICBPER: totales.icbper,
+                Exportacion: 0.0,
+                Total: totales.total,
+                Vuelto: vuelto,
+                Observacion: "",
+                IGV: totales.gravados * IGV,
+                ISC: ventaCalculada.ISC,
+                Gratuitas: totales.gratuitos,
+                PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
+                IVAP: ventaCalculada.IVAP,
+                TasaIVAP: ventaCalculada.TasaIVAP,
+                TasaISC: ventaCalculada.ISC,
+                descuento: ventaCalculada.Descuento,
+                Redondeo: totales.redondeo,
+                pagosInfo: JSON.stringify(pagosInfo),
+                guiaRemision: null,
+                ordenCompra: ""
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const [[table_data], [header]] = await response.json();
+        let error = false;
+        if (header._estado) {
+            error = header._estado;
+        } else if (header._estadoRegistroVentas !== true) {
+            error = header._estadoRegistroVentas;
+        }
+
+        if (error) {
+            throw new Error(error);
+        }
+
+        const [{IdRegistroVenta}] = table_data;
+
+        // Registrar pagos
+        await fetch("/api/pagos/new", {
+            method: "POST",
+            headers: defaultPostHeaders(),
+            body: JSON.stringify({
+                DetallesPagos: pagos.map(pago => [
+                    IdRegistroVenta,
+                    pago.IdTipoPago,
+                    pago.Monto,
+                    "PAGADO",
+                    pago.Referencia,
+                    pago.FechaPago,
+                    true,
+                    0
+                ])
+            })
+        });
+
+        // Registrar detalles de venta
+        await fetch("/api/ventas/detalles/new", {
+            method: "POST",
+            headers: defaultPostHeaders(),
+            body: JSON.stringify({
+                Items: ventaCalculada.Items.map(detalle => [
+                    IdRegistroVenta,
+                    detalle.IdStock,
+                    detalle.Cantidad,
+                    detalle.PrecioReferencial,
+                    detalle.PrecioVenta,
+                    detalle.IdAfectacionIgv,
+                    detalle.IdPresentacion,
+                    detalle.Total,
+                    detalle.Descuento,
+                    detalle.TipoCambio,
+                    detalle.ISC,
+                    detalle.IGV,
+                    detalle.ICBPER,
+                    detalle.IVAP,
+                    detalle.TasaISC,
+                    detalle.ValorUnitario,
+                    detalle.DescuentoSI,
+                    detalle.Gratuito
+                ])
+            })
+        });
+
+        // Enviar a SUNAT
+        await fetch(`/api/configFactElectronica/ce/${IdRegistroVenta}`);
+    };
+
+    return (
+        <div className="card rounded-3 border-1 border-dark bg-transparent mb-2">
+            <div className="card-body pb-2">
+                <div className="pagos__container">
+                    <div className="row pagos">
+                        <div className="col-12">
+                            <div className="mt-1">PAGOS</div>
+                            <div className="detalles__pago">
+                                <div className="detalles__pago__item">
+                                    {pagos.map((pago, index) => (
+                                        <div key={`pay_${index}`} className="detalle__pago">
+                                            <div className="items__detalle__pago botones-desk">
+                                                {pago.IdTipoPago === EFECTIVO && (
+                                                    <input
+                                                        type="image"
+                                                        src={EfectivoImg}
+                                                        className="btn btn-outline-success item__detalle__pago--img"
+                                                        alt="Tipo pago Efectivo"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === MASTER && (
+                                                    <input
+                                                        type="image"
+                                                        src={Mastercard}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Master Card"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === VISA && (
+                                                    <input
+                                                        type="image"
+                                                        src={Visa}
+                                                        className="btn btn-outline-primary item__detalle__pago--img"
+                                                        alt="Tipo pago Visa"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === AMERICAN && (
+                                                    <input
+                                                        type="image"
+                                                        src={American}
+                                                        className="btn btn-outline-info item__detalle__pago--img"
+                                                        alt="Tipo pago American"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === OTROS && (
+                                                    <input
+                                                        type="image"
+                                                        src={OtrosPagos}
+                                                        className="btn btn-outline-warning item__detalle__pago--img"
+                                                        alt="Tipo pago Otros"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === PAGO_CREDITO && (
+                                                    <input
+                                                        type="image"
+                                                        src={Credito}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Crédito"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === PLIN && (
+                                                    <input
+                                                        type="image"
+                                                        src={Plin}
+                                                        className="btn btn-outline-info item__detalle__pago--img"
+                                                        alt="Tipo pago Plin"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === RAPPI && (
+                                                    <input
+                                                        type="image"
+                                                        src={Rappi}
+                                                        className="btn btn-outline-warning item__detalle__pago--img"
+                                                        alt="Tipo pago Rappi"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === TUNKI && (
+                                                    <input
+                                                        type="image"
+                                                        src={Tunki}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Tunki"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === YAPE && (
+                                                    <input
+                                                        type="image"
+                                                        src={Yape}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Yape"
+                                                    />
+                                                )}
+                                                <input
+                                                    className="item__detalle__pago"
+                                                    type="number"
+                                                    autoFocus
+                                                    placeholder="Monto"
+                                                    value={pago.Monto}
+                                                    onChange={(e) => updateMontoPago(index, e.target.value)}
+                                                    style={{width: "25%"}}
+                                                />
+                                                {pago.IdTipoPago !== PAGO_CREDITO ? (
+                                                    <input
+                                                        type="text"
+                                                        className="item__detalle__pago"
+                                                        placeholder="Ref."
+                                                        value={pago.Referencia}
+                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
+                                                        style={{width: "25%"}}
+                                                    />
+                                                ) : (
+                                                    <input
+                                                        type="date"
+                                                        className="item__detalle__pago"
+                                                        value={pago.FechaPago}
+                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
+                                                        style={{width: "25%"}}
+                                                    />
+                                                )}
+                                                <button 
+                                                    className="btn btn-outline-danger"
+                                                    onClick={() => removePago(index)}
+                                                    style={{marginLeft: "10px"}}
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="pagos__methods--container w-100">
+                                <div id="carousel-menu-method-pagos"
+                                     className="carousel carousel-dark slide w-100 botones-desk" data-interval="false">
+                                    <div className="carousel-inner">
+                                        <div className="carousel-item active">
+                                            <div className="pagos__methods--container">
+                                                <div className="pagos__methods">
+                                                    <input
+                                                        type="image"
+                                                        src={EfectivoImg}
+                                                        className="btn btn-outline-success"
+                                                        onClick={handleTipoPago(EFECTIVO)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Efectivo"
+                                                        tabIndex="1"
+                                                        disabled={disableAll}
+                                                        autoFocus
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
+                                                        src={Yape}
+                                                        className="btn btn-yape"
+                                                        onClick={handleTipoPago(YAPE)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Yape"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
+                                                        src={Visa}
+                                                        className="btn btn-outline-primary"
+                                                        onClick={handleTipoPago(VISA)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        disabled={disableAll}
+                                                        title="Visa"
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="carousel-item">
+                                            <div className="pagos__methods--container">
+                                                <div className="pagos__methods">
+                                                    <input
+                                                        type="image"
+                                                        src={Mastercard}
+                                                        className="btn btn-outline-danger"
+                                                        onClick={handleTipoPago(MASTER)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Mastercard"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
+                                                        src={American}
+                                                        className="btn btn-outline-info"
+                                                        onClick={handleTipoPago(AMERICAN)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="American Express"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
+                                                        src={OtrosPagos}
+                                                        className="btn btn-outline-warning"
+                                                        onClick={() => checkPerm('pago-otros', OTROS)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Otros métodos de pago"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="carousel-item">
+                                            <div className="pagos__methods--container">
+                                                <div className="pagos__methods">
+                                                    <input
+                                                        type="image"
+                                                        src={Credito}
+                                                        className="btn btn-outline-danger"
+                                                        onClick={() => checkPerm('vender-a-credito', PAGO_CREDITO)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Crédito"
+                                                        disabled={disableAll || disableCredit}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
+                                                        src={Plin}
+                                                        className="btn btn-yape"
+                                                        onClick={handleTipoPago(PLIN)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Plin"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
+                                                        src={Rappi}
+                                                        className="btn btn-fpay"
+                                                        onClick={handleTipoPago(RAPPI)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Rappi"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="carousel-item">
+                                            <div className="pagos__methods--container">
+                                                <div className="pagos__methods">
+                                                    <input
+                                                        type="image"
+                                                        src={Tunki}
+                                                        className="btn btn-yape"
+                                                        onClick={handleTipoPago(TUNKI)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        title="Tunki"
+                                                        disabled={disableAll}
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos"
+                                       role="button"
+                                       data-slide="prev">
+                                        <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span className="sr-only">Previous</span>
+                                    </a>
+                                    <a className="carousel-control-next" href="#carousel-menu-method-pagos" role="button"
+                                       data-slide="next">
+                                        <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span className="sr-only">Next</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div className="info__input__container">
+                                <div className="input__container">
+                                    <label>Vuelto</label>
+                                    <input
+                                        className="input"
+                                        value={vuelto.toFixed(2)}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                className="pagos__boton"
+                                onClick={handlePagar}
+                                disabled={isLoading}
+                            >
+                                PAGAR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default GrifosPagos; 
