@@ -86,7 +86,7 @@ export default class ProductPicker extends React.Component {
         let searchText = this.state.search;
         let weightGrams = null;
 
-        if (validateEAN13(searchText) && searchText.substring(3, 7) === "0000") {
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "6663") {
             const codProducto = searchText.substring(0, 3);
             weightGrams = searchText.substring(7, 12);
             searchText = codProducto;

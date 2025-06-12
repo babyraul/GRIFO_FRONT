@@ -1613,7 +1613,7 @@ class PreVentaEdit extends React.Component {
         let searchText = this.state.buscar;
         let weightGrams = null;
 
-        if (validateEAN13(searchText) && searchText.substring(3, 7) === "0000") {
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "6663") {
             const codProducto = searchText.substring(0, 3);
             weightGrams = searchText.substring(7, 12);
             searchText = codProducto;
@@ -1644,7 +1644,7 @@ class PreVentaEdit extends React.Component {
         let searchText = this.state.buscar;
         let weightGrams = null;
 
-        if (validateEAN13(searchText) && searchText.substring(3, 7) === "0000") {
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "6663") {
             const codProducto = searchText.substring(0, 3);
             weightGrams = searchText.substring(7, 12);
             searchText = codProducto;
