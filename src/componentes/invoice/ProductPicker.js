@@ -7,6 +7,7 @@ import {notificarError} from "../Almacenes/AlmacenNotify";
 import ListaProductosPreventa from "../Preventas/ListaProductosPreventa";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 import CombosService from "../../services/CombosService";
+import { validateEAN13 } from "../../helpers/barCodes";
 
 export default class ProductPicker extends React.Component {
 
@@ -30,6 +31,7 @@ export default class ProductPicker extends React.Component {
         this.onSubmitSearch = this.onSubmitSearch.bind(this)
         this.onToggleDetail = this.onToggleDetail.bind(this)
         this.fetchCombos = this.fetchCombos.bind(this);
+
     }
 
     componentDidMount() {
@@ -83,18 +85,11 @@ export default class ProductPicker extends React.Component {
 
         let searchText = this.state.search;
         let weightGrams = null;
-        
-        if (/^\d+0000\d+$/.test(this.state.search)) {
-            const formattedSearch = this.state.search.replace('0000', '$');
-            const splitted = formattedSearch.split('$');
-            const productCode = splitted[0];
-            weightGrams = parseInt(splitted[1]);
 
-            if (isNaN(weightGrams)) {
-                weightGrams = null;
-            } else {
-                searchText = productCode;
-            }
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "0000") {
+            const codProducto = searchText.substring(0, 3);
+            weightGrams = searchText.substring(7, 12);
+            searchText = codProducto;
         }
 
         const filteredCombos = matchSorter(this.state.combos, searchText, { keys: ["Nombre", "CodigoBarras"] });
