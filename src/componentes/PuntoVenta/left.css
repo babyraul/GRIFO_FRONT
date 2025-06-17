@@ -59,33 +59,71 @@
     display: flex;
     justify-content: space-between;
   }
-  
   /* Item de cara */
-  .cara-item {
-    flex: 1; /* flex-1 */
-    margin: 0.125rem; /* m-0.5 */
-    border: 2px solid #6b7280; /* border-gray-500 */
-    border-radius: 0.25rem; /* rounded */
-    font-weight: bold; /* font-bold */
+.cara-item {
+    flex: 1;
+    position: relative; /* Para posicionamiento absoluto de hijos */
+    margin: 0.125rem;
+    border: 2px solid #6b7280;
+    border-radius: 0.25rem; 
+    font-weight: bold;
     cursor: pointer;
-    transition: background-color 0.3s ease; /* transition-colors duration-300 */
-    padding: 0.25rem 0;
-    text-align: center;
-  }
+    transition: background-color 0.3s ease;
+    padding: 0.25rem 1rem;
+    min-height: 60px; /* Altura mínima para contener todo */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.abed__cara_content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.cara-numero {
+    font-size: 32px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.5);
+    position: absolute;
+    z-index: 1;
+    line-height: 1;
+}
+
+.abed__cara-info-line {
+    display: flex;
+    justify-content: space-around;
+    width: 125%;
+    z-index: 2;
+    position: relative;
+    gap: 16px;
+}
+
+/* Estilo para la información */
+.cara-info {
+    font-size: 14px;
+    font-weight: bold;
+    flex-direction: column;
+}
   
   /* Cara activa */
   .cara-active {
-    background-color: #0d9488; /* bg-teal-500 */
+    background-color: #0d9488;
   }
 
   .cara-pending {
-    background-color: #f97316; /* bg-orange-500 */
+    background-color: #0d9488;
     animation: blinker .5s linear infinite;
     color: white
   }
 
   .cara-selected {
-    background-color: #f97316;
+    background-color: #0d9488;
     color: white;
   }
 

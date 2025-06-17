@@ -79,16 +79,15 @@ export default class DetallesProductoPreventa extends React.Component {
             <div id="tableDetProdPreventa" className="preventa__carrito mt-2">
                 <table className="table table-hover" style={{overflow: "hidden"}}>
                     <thead>
-                    <tr>
+                        <tr>
+                            <th className="tdDetallePreventa cabecera-tabla" style={{borderRadius: '15px 15px 0 0', backgroundColor: "#01A59C"}}>
 
-                        <th className="tdDetallePreventa cabecera-tabla"
-                            style={{borderRadius: '15px 15px 0 0', backgroundColor: "#01A59C"}}>
-                            <div style={{color: "white"}} className='inputDet'>CANTIDAD&nbsp;</div>
-                            <div style={{color: "white"}} className='inputDet'>/ PRECIO</div>
-                            <div style={{color: "white"}} className='inputDet'>/ TOTAL</div>
-                            <div className='inputDet no-visible-resp'/>
-                        </th>
-                    </tr>
+                                <div style={{color: "white"}} className='inputDet'>CANTIDAD&nbsp;</div>
+                                <div style={{color: "white"}} className='inputDet'>/ PRECIO</div>
+                                <div style={{color: "white"}} className='inputDet'>/ TOTAL</div>
+                                <div className='inputDet no-visible-resp'/>
+                            </th>
+                        </tr>
                     </thead>
                     <tbody id="IdDetProductoCarrito">
                     {

@@ -367,136 +367,11 @@ const GrifosPagos = ({ IdPreventa }) => {
     };
 
     return (
-        <div className="card rounded-3 border-1 border-dark bg-transparent mb-2">
+         <div className="card abed__content-grifos">
             <div className="card-body pb-2">
                 <div className="pagos__container">
                     <div className="row pagos">
                         <div className="col-12">
-                            <div className="mt-1">PAGOS</div>
-                            <div className="detalles__pago">
-                                <div className="detalles__pago__item">
-                                    {pagos.map((pago, index) => (
-                                        <div key={`pay_${index}`} className="detalle__pago">
-                                            <div className="items__detalle__pago botones-desk">
-                                                {pago.IdTipoPago === EFECTIVO && (
-                                                    <input
-                                                        type="image"
-                                                        src={EfectivoImg}
-                                                        className="btn btn-outline-success item__detalle__pago--img"
-                                                        alt="Tipo pago Efectivo"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === MASTER && (
-                                                    <input
-                                                        type="image"
-                                                        src={Mastercard}
-                                                        className="btn btn-outline-danger item__detalle__pago--img"
-                                                        alt="Tipo pago Master Card"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === VISA && (
-                                                    <input
-                                                        type="image"
-                                                        src={Visa}
-                                                        className="btn btn-outline-primary item__detalle__pago--img"
-                                                        alt="Tipo pago Visa"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === AMERICAN && (
-                                                    <input
-                                                        type="image"
-                                                        src={American}
-                                                        className="btn btn-outline-info item__detalle__pago--img"
-                                                        alt="Tipo pago American"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === OTROS && (
-                                                    <input
-                                                        type="image"
-                                                        src={OtrosPagos}
-                                                        className="btn btn-outline-warning item__detalle__pago--img"
-                                                        alt="Tipo pago Otros"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === PAGO_CREDITO && (
-                                                    <input
-                                                        type="image"
-                                                        src={Credito}
-                                                        className="btn btn-outline-danger item__detalle__pago--img"
-                                                        alt="Tipo pago Crédito"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === PLIN && (
-                                                    <input
-                                                        type="image"
-                                                        src={Plin}
-                                                        className="btn btn-outline-info item__detalle__pago--img"
-                                                        alt="Tipo pago Plin"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === RAPPI && (
-                                                    <input
-                                                        type="image"
-                                                        src={Rappi}
-                                                        className="btn btn-outline-warning item__detalle__pago--img"
-                                                        alt="Tipo pago Rappi"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === TUNKI && (
-                                                    <input
-                                                        type="image"
-                                                        src={Tunki}
-                                                        className="btn btn-outline-danger item__detalle__pago--img"
-                                                        alt="Tipo pago Tunki"
-                                                    />
-                                                )}
-                                                {pago.IdTipoPago === YAPE && (
-                                                    <input
-                                                        type="image"
-                                                        src={Yape}
-                                                        className="btn btn-outline-danger item__detalle__pago--img"
-                                                        alt="Tipo pago Yape"
-                                                    />
-                                                )}
-                                                <input
-                                                    className="item__detalle__pago"
-                                                    type="number"
-                                                    autoFocus
-                                                    placeholder="Monto"
-                                                    value={pago.Monto}
-                                                    onChange={(e) => updateMontoPago(index, e.target.value)}
-                                                    style={{width: "25%"}}
-                                                />
-                                                {pago.IdTipoPago !== PAGO_CREDITO ? (
-                                                    <input
-                                                        type="text"
-                                                        className="item__detalle__pago"
-                                                        placeholder="Ref."
-                                                        value={pago.Referencia}
-                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
-                                                        style={{width: "25%"}}
-                                                    />
-                                                ) : (
-                                                    <input
-                                                        type="date"
-                                                        className="item__detalle__pago"
-                                                        value={pago.FechaPago}
-                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
-                                                        style={{width: "25%"}}
-                                                    />
-                                                )}
-                                                <button 
-                                                    className="btn btn-outline-danger"
-                                                    onClick={() => removePago(index)}
-                                                    style={{marginLeft: "10px"}}
-                                                >
-                                                    ×
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
                             <div className="pagos__methods--container w-100">
                                 <div id="carousel-menu-method-pagos"
                                      className="carousel carousel-dark slide w-100 botones-desk" data-interval="false">
@@ -662,6 +537,130 @@ const GrifosPagos = ({ IdPreventa }) => {
                                     </a>
                                 </div>
                             </div>
+                            <div className="detalles__pago">
+                                <div className="detalles__pago__item">
+                                    {pagos.map((pago, index) => (
+                                        <div key={`pay_${index}`} className="detalle__pago">
+                                            <div className="items__detalle__pago botones-desk">
+                                                {pago.IdTipoPago === EFECTIVO && (
+                                                    <input
+                                                        type="image"
+                                                        src={EfectivoImg}
+                                                        className="btn btn-outline-success item__detalle__pago--img"
+                                                        alt="Tipo pago Efectivo"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === MASTER && (
+                                                    <input
+                                                        type="image"
+                                                        src={Mastercard}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Master Card"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === VISA && (
+                                                    <input
+                                                        type="image"
+                                                        src={Visa}
+                                                        className="btn btn-outline-primary item__detalle__pago--img"
+                                                        alt="Tipo pago Visa"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === AMERICAN && (
+                                                    <input
+                                                        type="image"
+                                                        src={American}
+                                                        className="btn btn-outline-info item__detalle__pago--img"
+                                                        alt="Tipo pago American"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === OTROS && (
+                                                    <input
+                                                        type="image"
+                                                        src={OtrosPagos}
+                                                        className="btn btn-outline-warning item__detalle__pago--img"
+                                                        alt="Tipo pago Otros"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === PAGO_CREDITO && (
+                                                    <input
+                                                        type="image"
+                                                        src={Credito}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Crédito"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === PLIN && (
+                                                    <input
+                                                        type="image"
+                                                        src={Plin}
+                                                        className="btn btn-outline-info item__detalle__pago--img"
+                                                        alt="Tipo pago Plin"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === RAPPI && (
+                                                    <input
+                                                        type="image"
+                                                        src={Rappi}
+                                                        className="btn btn-outline-warning item__detalle__pago--img"
+                                                        alt="Tipo pago Rappi"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === TUNKI && (
+                                                    <input
+                                                        type="image"
+                                                        src={Tunki}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Tunki"
+                                                    />
+                                                )}
+                                                {pago.IdTipoPago === YAPE && (
+                                                    <input
+                                                        type="image"
+                                                        src={Yape}
+                                                        className="btn btn-outline-danger item__detalle__pago--img"
+                                                        alt="Tipo pago Yape"
+                                                    />
+                                                )}
+                                                <input
+                                                    className="item__detalle__pago"
+                                                    type="number"
+                                                    autoFocus
+                                                    placeholder="Monto"
+                                                    value={pago.Monto}
+                                                    onChange={(e) => updateMontoPago(index, e.target.value)}
+                                                    style={{width: "25%"}}
+                                                />
+                                                {pago.IdTipoPago !== PAGO_CREDITO ? (
+                                                    <input
+                                                        type="text"
+                                                        className="item__detalle__pago"
+                                                        placeholder="Ref."
+                                                        value={pago.Referencia}
+                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
+                                                        style={{width: "25%"}}
+                                                    />
+                                                ) : (
+                                                    <input
+                                                        type="date"
+                                                        className="item__detalle__pago"
+                                                        value={pago.FechaPago}
+                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
+                                                        style={{width: "25%"}}
+                                                    />
+                                                )}
+                                                <button 
+                                                    className="abed__delete-payment-button"
+                                                    onClick={() => removePago(index)}
+                                                    
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
                             <div className="info__input__container">
                                 <div className="input__container">
                                     <label>Vuelto</label>
@@ -672,13 +671,28 @@ const GrifosPagos = ({ IdPreventa }) => {
                                     />
                                 </div>
                             </div>
-                            <button
-                                className="pagos__boton"
-                                onClick={handlePagar}
-                                disabled={isLoading}
-                            >
-                                PAGAR
-                            </button>
+                            <div className="abed__print-options-container">
+                                <div className="abed__new-sale-button-container">
+                                    <button 
+                                        
+                                        className="abed__new-sale-button"
+                                    >
+                                        NUEVA VENTA
+                                    </button>
+
+                                </div>
+
+                                <div className="abed__action-pago-container">
+                                    <button
+                                        className="pagos__boton"
+                                        onClick={handlePagar}
+                                        disabled={isLoading}
+                                    >
+                                        PAGAR
+                                    </button>
+
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

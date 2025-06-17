@@ -729,26 +729,36 @@ class MovimientoAlmacenLista extends React.Component {
 
                             <div className="d-flex justify-content-end">
                                 <div className='row justify-content-end ml-0 mr-0'>
-                                    <ExcelFile
-                                        element={
-                                            <button className="btn btn-outline-primary btn-excel-mfp">
-                                                <a className="">Descargar Excel</a>
-                                            </button>
-                                        }
-                                        filename="MovimientoAlmacen"
-                                    >
-                                        <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
-                                    </ExcelFile>
-                                    {
-                                        !this.state.modalApertura && <button
-                                            // title="Nuevo Movimiento"
-                                            className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
-                                            type="button"
-                                            onClick={this.handleClickNuevo}>
-                                            Agregar movimiento
-                                        </button>
-                                    }
+                                    <div className='ml-3'>
+                                        <div className='seccion-btn-verde-mfp'>
+                                            <span className='p-0'>
+                                            <ExcelFile
+                                                element={
+                                                    <button className="btn btn-outline-primary btn-excel-mfp">
+                                                        <a className="">Descargar Excel</a>
+                                                    </button>
+                                                }
+                                                filename="MovimientoAlmacen"
+                                            >
+                                                <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
+                                            </ExcelFile>
+                                            </span>
+                                        </div>
+                                    </div>
 
+                                    <div className='ml-3'>
+                                        <div className="seccion-btn-verde-mfp">
+                                            {
+                                                !this.state.modalApertura && <button
+                                                    // title="Nuevo Movimiento"
+                                                    className="btn btn-outline-primary btn-verde-mfp "
+                                                    type="button"
+                                                    onClick={this.handleClickNuevo}>
+                                                    Agregar movimiento
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
                                     <div className="ml-3">
                                         <div className="seccion-btn-verde-mfp">
                                             <button onClick={this.loadMovsAlmacenHandler}
@@ -790,7 +800,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             Header: "Acciones",
                                             accessor: "IdMovimientoAlmacen",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: 350,
+                                            width: 500,
                                             filterable: false,
                                             Cell: (f) => {
                                                 if (!f) {

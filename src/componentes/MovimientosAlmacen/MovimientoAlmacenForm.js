@@ -636,8 +636,19 @@ class MovimientoAlmacenForm extends React.Component {
 
                                 <div className="col-12 mt-3">
                                     <label><strong>Precio Costo sin IGV</strong></label>
-                                    <NumericInput
+                                    <input
                                         disabled={!this.state.conf.setPrices && isEgreso}
+                                        className="form-control form-control-sm"
+                                        name="Precio"
+                                        type="number"
+                                        min={0}
+                                        max={10000}
+                                        step={0.000001}
+                                        onClick={e => e.target.select()}
+                                        onChange={(e) => this.props.handleChangePrecio(parseFloat(e.target.value) || 0)}
+                                        value={precioCosto}
+                                    />
+                                    {/* <NumericInput
                                         className="form-control form-control-sm"
                                         name="Precio"
                                         min={0}
@@ -647,13 +658,25 @@ class MovimientoAlmacenForm extends React.Component {
                                         onClick={e => e.target.select()}
                                         onChange={this.props.handleChangePrecio}
                                         value={precioCosto}
-                                    />
+                                    /> */}
                                 </div>
 
                                 {this.props.showPrecioSolIgv ? (
                                     <div className="col-12  mt-3">
                                         <label><strong>Precio costo con IGV</strong></label>
-                                        <NumericInput
+                                        <input 
+                                                disabled={!this.state.conf.setPrices && isEgreso}
+                                                className="form-control form-control-sm"
+                                                name="PrecioIgv"
+                                                type="number"
+                                                min={0}
+                                                max={10000}
+                                                step={0.000001}
+                                                onClick={e => e.target.select()}
+                                                onChange={(e) => this.props.handleChangePrecioIgv(parseFloat(e.target.value) || 0)}
+                                                value={precioCostoIgv}
+                                            />
+                                        {/* <NumericInput
                                             disabled={!this.state.conf.setPrices && isEgreso}
                                             className="form-control form-control-sm"
                                             min={0}
@@ -663,13 +686,25 @@ class MovimientoAlmacenForm extends React.Component {
                                             precision={6}
                                             onClick={e => e.target.select()}
                                             value={precioCostoIgv}
-                                        />
+                                        /> */}
                                     </div>
                                 ) : null}
 
                                 <div className="col-12 mt-3">
                                     <label><strong>Flete</strong></label>
-                                    <NumericInput
+                                    <input 
+                                        disabled={!this.state.conf.setPrices && isEgreso}
+                                        className="form-control form-control-sm"
+                                        name="FletePorProducto"
+                                        type="number"
+                                        min={0}
+                                        max={10000}
+                                        step={0.000001}
+                                        onClick={e => e.target.select()}
+                                        onChange={(e) => this.props.handleChangeFlete(parseFloat(e.target.value) || 0)}
+                                        value={this.props.form.FletePorProducto}
+                                    />
+                                    {/* <NumericInput
                                         disabled={!this.state.conf.setPrices && isEgreso}
                                         className="form-control form-control-sm"
                                         name="FletePorProducto"
@@ -680,12 +715,23 @@ class MovimientoAlmacenForm extends React.Component {
                                         onClick={e => e.target.select()}
                                         onChange={this.props.handleChangeFlete}
                                         value={this.props.form.FletePorProducto}
-                                    />
+                                    /> */}
                                 </div>
 
                                 <div className="col-12 mt-3">
                                     <label><strong>Cantidad</strong></label>
-                                    <NumericInput
+                                    <input 
+                                        className="form-control form-control-sm"
+                                        name="Cantidad"
+                                        type="number"
+                                        min={0}
+                                        max={10000}
+                                        step={0.001}
+                                        onChange={(e) => this.props.handleChangeCantidad(parseFloat(e.target.value) || 0)}
+                                        onClick={e => e.target.select()}
+                                        value={this.props.form.Cantidad}
+                                    />
+                                    {/* <NumericInput
                                         className="form-control form-control-sm"
                                         name="Cantidad"
                                         min={0}
@@ -695,7 +741,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         onChange={this.props.handleChangeCantidad}
                                         onClick={e => e.target.select()}
                                         value={this.props.form.Cantidad}
-                                    />
+                                    /> */}
                                 </div>
 
                             </div>
