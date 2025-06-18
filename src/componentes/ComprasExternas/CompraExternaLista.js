@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
 import "../Plantillas/Estilos.css";
 import Modal from "../clientes/ClienteModal";
-import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION } from "./constants";
+import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION, DETALLE_PDF_ACTION } from "./constants";
 import CompraExternaForm from "./CompraExternaForm";
 import moment from "moment";
-import { BotonDelete, BotonEditar } from '../Plantillas/Botones';
+import { BotonDelete, BotonEditar, BotonPDFList } from '../Plantillas/Botones';
 import matchSorter from 'match-sorter';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ReactExport from "react-data-export";
+import DetailPDF from "./DetailPDF";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -244,6 +245,12 @@ export default function ComprasExternasLista(props) {
     setModalTitle(`Editar compra externa: ${compraExternaId}`);
   };
 
+  const onShowPDF = (compraExternaId) => {
+    setCurrentId(compraExternaId);
+    setAction(DETALLE_PDF_ACTION);
+    setModalTitle(`PDF`);
+  }
+
   const onCloseForm = () => {
     setCurrentId(undefined);
     setAction(UNDEFINED_ACTION);
@@ -321,7 +328,7 @@ export default function ComprasExternasLista(props) {
                   Header: "Acciones",
                   accessor: "IdMovimientoAlmacen",
                   // headerClassName:'card-header bg-dark text-white',
-                  width: "150",
+                  width: "200",
                   filterable: false,
                   Cell: (f) => {
                     if (!f) {
@@ -341,6 +348,12 @@ export default function ComprasExternasLista(props) {
                           hidden={!f.original.canDelete}
                           onClick={() => onDelete(f.original.IdCompraExterna)}
                           title="Anular"
+                        />
+                        <BotonPDFList
+                          id={`${f.value}-pdf`}
+                          className="mr-2"
+                          onClick={() => onShowPDF(f.original.IdCompraExterna)}
+                          title="PDF"
                         />
                       </div>
                     );
@@ -491,7 +504,7 @@ export default function ComprasExternasLista(props) {
         />
       </div>
 
-      {action !== UNDEFINED_ACTION && (
+      {action !== UNDEFINED_ACTION && action !== DETALLE_PDF_ACTION && (
         <Modal isOpen={true} title={modalTitle} onClose={onCloseForm}>
           <CompraExternaForm
             action={action}
@@ -501,6 +514,12 @@ export default function ComprasExternasLista(props) {
             onChangeCurrentId={(e) => setCurrentId(e)}
             onCancel={onCloseForm}
           />
+        </Modal>
+      )}
+
+      {action === DETALLE_PDF_ACTION && (
+        <Modal isOpen={true} title={modalTitle} onClose={onCloseForm}>
+          <DetailPDF currentId={currentId} />
         </Modal>
       )}
     </div>
