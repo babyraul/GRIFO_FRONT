@@ -228,11 +228,39 @@ class Empleados extends React.Component{
             return(
                 <React.Fragment>
                     <div className="container mt-5">
-                      <div className="ProcesarBoton mt-1">
-                        {/* <BotonCancelar
+                      {/*CAMBIOS POR ABED */}
+                      <div className="seccion-btn-verde-mfp pt-3">
+                        <span className='m-0  letra16 text-left'>
+                          <BotonAddEmpleado
+                            className = "btn btn-outline-primary btn-verde-mfp letra14" 
+                            to="/empleados/add/" 
+                            title="Nuevo Empleado"
+                          />
+                          <BotonPDF
+                            className = "ml-2 mr-2"  
+                            title="Guardar PDF"
+                            onClick={(e)=>this.handleSavePDF(e)}
+                          />
+                          <ExcelFile
+                              element={
+                                  <BotonExcel type="button" title="Guardar Excel"/>
+                              }
+                              filename={`relación_Empleados`}
+                              >
+                              <ExcelSheet
+                                  dataSet={dataExport}
+                                  name="EmpleadosFile"
+                              >
+                              </ExcelSheet>
+                          </ExcelFile>    
+
+                        </span>
+                      </div>
+                      {/*<div className="ProcesarBoton mt-1">
+                         <BotonCancelar
                           onClick={this.props.history.goBack}
                           className="ml-4"
-                        /> */}
+                        /> 
 
                         <div className="ProcesarBotones mb-3">
                           <BotonAddEmpleado
@@ -258,9 +286,9 @@ class Empleados extends React.Component{
                               </ExcelSheet>
                           </ExcelFile>
                         </div>
-                      </div>
+                      </div>*/}
 
-                      <div className="RadioEstadoEmpl">
+                      <div className="RadioEstadoEmpl text-left" >
                         <div className="custom-control custom-radio mr-2">
                             <input
                                 type="radio"
@@ -339,11 +367,39 @@ class Empleados extends React.Component{
                 return(
                     <React.Fragment>
                         <div className="container mt-5">
-                          <div className="ProcesarBoton mt-1">
-                            {/* <BotonCancelar
+                           {/*CAMBIOS POR ABED */}
+                          <div className="seccion-btn-verde-mfp pt-3">
+                            <span className='m-0  letra16 text-left'>
+                              <BotonAddEmpleado
+                                className = "btn btn-outline-primary btn-verde-mfp letra14" 
+                                to="/empleados/add/" 
+                                title="Nuevo Empleado"
+                              />
+                              <BotonPDF
+                                className = "ml-2 mr-2"  
+                                title="Guardar PDF"
+                                onClick={(e)=>this.handleSavePDF(e)}
+                              />
+                              <ExcelFile
+                                  element={
+                                      <BotonExcel type="button" title="Guardar Excel"/>
+                                  }
+                                  filename={`relación_Empleados`}
+                                  >
+                                  <ExcelSheet
+                                      dataSet={dataExport}
+                                      name="EmpleadosFile"
+                                  >
+                                  </ExcelSheet>
+                              </ExcelFile>
+
+                            </span>
+                          </div>
+                          {/*<div className="ProcesarBoton mt-1">
+                             <BotonCancelar
                               onClick={this.props.history.goBack}
                               className="ml-4"
-                            /> */}
+                            /> 
 
                             <div className="ProcesarBotones mb-3">
                               <BotonAddEmpleado
@@ -369,9 +425,9 @@ class Empleados extends React.Component{
                                   </ExcelSheet>
                               </ExcelFile>
                             </div>
-                          </div>
+                          </div>*/}
 
-                          <div className="RadioEstadoEmpl">
+                          <div className="RadioEstadoEmpl  text-left">
                             <div className="custom-control custom-radio mr-2">
                                 <input
                                     type="radio"
@@ -440,11 +496,40 @@ class Empleados extends React.Component{
             return(
             <React.Fragment>
                 <div className="container mt-5">
-                  <div className="ProcesarBoton mt-1">
-                    {/* <BotonCancelar
+
+                  {/*CAMBIOS POR ABED */}
+                  <div className="seccion-btn-verde-mfp pt-3">
+                    <span className='m-0  letra16 text-left'>
+                      <BotonAddEmpleado
+                        className = "btn btn-outline-primary btn-verde-mfp letra14" 
+                        to="/empleados/add/" 
+                        title="Nuevo Empleado"
+                      />
+                      <BotonPDF
+                        className = "ml-2 mr-2"  
+                        title="Guardar PDF"
+                        onClick={(e)=>this.handleSavePDF(e)}
+                      />
+                      <ExcelFile
+                          element={
+                              <BotonExcel type="button" title="Guardar Excel"/>
+                          }
+                          filename={`relación_Empleados`}
+                          >
+                          <ExcelSheet
+                              dataSet={dataExport}
+                              name="EmpleadosFile"
+                          >
+                          </ExcelSheet>
+                      </ExcelFile>
+
+                    </span>
+                  </div>
+                  {/* <div className="ProcesarBoton mt-1">
+                    <BotonCancelar
                       onClick={this.props.history.goBack}
                       className="ml-4"
-                    /> */}
+                    /> 
 
                     <div className="ProcesarBotones mb-3">
                       <BotonAddEmpleado
@@ -470,9 +555,9 @@ class Empleados extends React.Component{
                           </ExcelSheet>
                       </ExcelFile>
                     </div>
-                  </div>
+                  </div> */}
 
-                  <div className="RadioEstadoEmpl">
+                  <div className="RadioEstadoEmpl  text-left">
                     <div className="custom-control custom-radio mr-2">
                         <input
                             type="radio"

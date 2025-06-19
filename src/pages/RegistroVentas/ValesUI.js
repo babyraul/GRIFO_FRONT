@@ -8,6 +8,7 @@ import {decimalAdjust} from "../../Global";
 import SelectAll from "../../../src/pages/RegistroVentas/images/select-all.png"
 import Process from "../../../src/pages/RegistroVentas/images/money.png"
 import Modal from "../../componentes/clientes/ClienteModal";
+import { pad } from "lodash";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -220,39 +221,46 @@ const ValesUI = props => {
                             </a>) : null}
                             </div>
 
-                    <div className="col-2 no-pad">
-                        <button
-                            className="boton__Rojo icon-vale"
-                            onClick={props.pdfViewer}
-                        >
-                            <i className="fas fa-file-pdf"/>
-                            <p className="icon-name">pdf</p>
-                        </button>
-                    </div>
-
-                    <div className="col-2 no-pad">
-                        <ExcelFile
-                            element={
+                            <div className="col-2 no-pad">
                                 <button
-                                    className="boton__verdeOscuro icon-vale"
+                                    className="boton__Rojo icon-vale"
+                                    onClick={props.pdfViewer}
+                                >
+                                    <i className="fas fa-file-pdf"/>
+                                    <p className="icon-name">pdf</p>
+                                </button>
+                            </div>
+
+                            <div className="col-2 no-pad " >
+                                
+                                <ExcelFile
+                                    element={
+                                        <span className="p-0 ml-22px font-weight-normal w-20" style={{    display: "inline-flex", justifyContent:"center", height: "fit-content", alignItems: "center"}}>
+                                            <button
+                                                className="boton__verdeOscuro icon-vale"
+
+                                            >
+                                                <i className="fas fa-file-excel"/>
+                                            </button>
+
+                                        </span>
+
+                                    }
+                                    filename="ReporteVales"
+                                    
 
                                 >
-                                    <i className="fas fa-file-excel"/>
-                                </button>
+                                    <ExcelSheet
+                                        dataSet={dataExport}
+                                        name="Vales"
+                                    >
+                                    </ExcelSheet>
 
-                            }
-                            filename="ReporteVales"
+                                </ExcelFile> 
 
-                        >
-                            <ExcelSheet
-                                dataSet={dataExport}
-                                name="Vales"
-                            >
-                            </ExcelSheet>
+                                {/* <p className="icon-name">excel</p> */}
 
-                        </ExcelFile>
-                        <p className="icon-name">excel</p>
-                    </div>
+                            </div>
                     {/* </div> */}
                 </div>
                 {/* <div className="row mb-3" align="right">

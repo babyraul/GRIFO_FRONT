@@ -231,7 +231,7 @@ class ClientesListaContainer extends React.Component {
                                                 Header: "Código",
                                                 id: "NroTipoDocumento",
                                                 // accessor: "NroTipoDocumento",
-                                                width: '150',
+                                                width: 150,
                                                 // headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.NroTipoDocumento,
                                                 filterMethod: (filter, rows) =>
@@ -251,7 +251,7 @@ class ClientesListaContainer extends React.Component {
                                                 id: "NombreCliente",
                                                 // accessor: "NombreCliente",
                                                 // headerClassName:'card-header bg-dark text-white',
-                                                width: '600',
+                                                width: 350,
                                                 accessor: d => d.NombreCliente,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
@@ -264,47 +264,50 @@ class ClientesListaContainer extends React.Component {
                                                     };
                                                 },
                                             },
-                                            {
-                                                Header: "Descuento",
-                                                id: "DescuentoPersonal",
-                                                width: '200',
-                                                show:  this.state.verDescuento,
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                accessor: d => d.DescuentoPersonal,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["DescuentoPersonal"] }),
-                                                filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                                        },
-                                                    };
-                                                }
-                                            },
+                                            // {
+                                            //     Header: "Descuento",
+                                            //     id: "DescuentoPersonal",
+                                            //     width: 80,
+                                            //     show:  this.state.verDescuento,
+                                            //     // headerClassName:'card-header bg-dark text-white',
+                                            //     accessor: d => d.DescuentoPersonal,
+                                            //     filterMethod: (filter, rows) =>
+                                            //         matchSorter(rows, filter.value, { keys: ["DescuentoPersonal"] }),
+                                            //     filterAll: true,
+                                            //     getProps: (state, rowInfo, column) => {
+                                            //         return {
+                                            //             style: {
+                                            //                 background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                            //             },
+                                            //         };
+                                            //     }
+                                            // },
 
-                                            {
-                                                Header: "Zona",
-                                                id: "Zona",
-                                                width: '400',
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                accessor: d => d.Zona,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["Zona"] }),
-                                                filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                                        },
-                                                    };
-                                                }
-                                            },
+                                            /*CAMBIOS DE DISEÑO POR ABED */
 
+                                            // {
+                                            //     Header: "Zona",
+                                            //     id: "Zona",
+                                            //     width: '400',
+                                            //     // headerClassName:'card-header bg-dark text-white',
+                                            //     accessor: d => d.Zona,
+                                            //     filterMethod: (filter, rows) =>
+                                            //         matchSorter(rows, filter.value, { keys: ["Zona"] }),
+                                            //     filterAll: true,
+                                            //     getProps: (state, rowInfo, column) => {
+                                            //         return {
+                                            //             style: {
+                                            //                 background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                            //             },
+                                            //         };
+                                            //     }
+                                            // },
+
+                                            
                                             {
                                                 Header: "Dirección",
                                                 id: "Direccion",
-                                                width: '600',
+                                                width: 220,
                                                 // headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.Direccion,
                                                 filterMethod: (filter, rows) =>
@@ -323,7 +326,7 @@ class ClientesListaContainer extends React.Component {
                                                 id: "Estado",
                                                 accessor: "Estado",
                                                 // headerClassName:'card-header bg-dark text-white',
-                                                width: '150',
+                                                width: 130,
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
@@ -371,7 +374,6 @@ class ClientesListaContainer extends React.Component {
                                 ofText='de'
                                 rowsText='filas'
                                 style={{
-                                    width: "100%",
                                     fontSize: "15px"
                                 }}
                                 pageSizeOptions={[5, 10, 20, 25, 50, 100]}
