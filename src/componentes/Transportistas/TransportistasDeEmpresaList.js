@@ -50,7 +50,7 @@ class TransportistasDeEmpresaList extends React.Component {
                     Header: "Categoria",
                     id:"Categoria",
                     // accessor: "Categoria",
-                    width:120,
+                    width:100,
                     // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.Categoria,
                     filterMethod: (filter, rows) =>
@@ -61,7 +61,7 @@ class TransportistasDeEmpresaList extends React.Component {
                     Header: "Numero Licencia",
                     id:"NumeroLicencia",
                     // accessor: "NumeroLicencia",
-                    width:240,
+                    width:200,
                     // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.NumeroLicencia,
                     filterMethod: (filter, rows) =>
@@ -94,7 +94,7 @@ class TransportistasDeEmpresaList extends React.Component {
                     Header: "Celular",
                     id:"Celular",
                     // accessor: "Celular",
-                    width:150,
+                    width:100,
                     // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.Celular,
                     filterMethod: (filter, rows) =>
@@ -116,7 +116,7 @@ class TransportistasDeEmpresaList extends React.Component {
                     pageText= 'Página'
                     ofText= 'de'
                     rowsText= 'filas'                        
-                    pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
+                    pageSizeOptions= {[10, 20, 25, 50, 100]}
                                                         
                 />
             );

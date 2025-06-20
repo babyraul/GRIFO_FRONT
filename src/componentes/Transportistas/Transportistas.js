@@ -223,7 +223,43 @@ class Transportistas extends React.Component {
                             </div>
                             <div className="">
 
-                                <div align="right"><b>Activos</b>
+
+                                {/*CAMBIOS REALIZADOS POR ABED */}
+                                <div className="seccion-btn-verde-mfp pt-3">
+                                    <span className='m-0  letra16 text-left'>
+                                        <BotonAdd
+                                            title="Nuevo Transportista" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state}
+                                            to={`/transportistas/add`}>Agregar Conductor
+                                        </BotonAdd>
+                                        <BotonPDF
+                                            hidden={this.state.mostrarButtonAdd}
+                                            title="Guardar PDF"
+                                            onClick={this.handleSavePDF}
+                                            className="ml-3"
+                                        />
+                                        <ExcelFile
+                                            element={
+                                                <BotonExcel
+                                                    hidden={this.state.mostrarButtonAdd}
+                                                    className="ml-3"
+                                                    type="button"
+                                                    title="Guardar Excel"
+                                                    style={{ display: `${this.state.displayButton}` }} />
+                                            }
+                                            filename={`Relacion_Conductores`}
+                                        >
+                                            <ExcelSheet
+
+                                                dataSet={dataExport}
+                                                name="ConductoresFile"
+                                            >
+                                            </ExcelSheet>
+                                        </ExcelFile>
+
+                                    </span>
+                                </div>
+
+                                <div className='p-12px' align="left"><b>Activos</b>
                                     <label className="checkbox-toggle">
                                         <div className="toggle">
                                             <input
@@ -239,36 +275,6 @@ class Transportistas extends React.Component {
                                             <div className="active-bg"/>
                                         </div>
                                     </label>
-                                </div>
-                                <div className="seccion-btn-verde-mfp pt-3">
-                                    <BotonAdd
-                                        title="Nuevo Transportista" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state}
-                                        to={`/transportistas/add`}>Agregar Conductor
-                                    </BotonAdd>
-                                    <BotonPDF
-                                        hidden={this.state.mostrarButtonAdd}
-                                        title="Guardar PDF"
-                                        onClick={this.handleSavePDF}
-                                        className="ml-3"
-                                    />
-                                    <ExcelFile
-                                        element={
-                                            <BotonExcel
-                                                hidden={this.state.mostrarButtonAdd}
-                                                className="ml-3"
-                                                type="button"
-                                                title="Guardar Excel"
-                                                style={{ display: `${this.state.displayButton}` }} />
-                                        }
-                                        filename={`Relacion_Conductores`}
-                                    >
-                                        <ExcelSheet
-
-                                            dataSet={dataExport}
-                                            name="ConductoresFile"
-                                        >
-                                        </ExcelSheet>
-                                    </ExcelFile>
                                 </div>
                             </div>
                         </div>

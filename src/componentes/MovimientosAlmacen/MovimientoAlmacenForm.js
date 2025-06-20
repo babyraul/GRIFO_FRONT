@@ -339,6 +339,7 @@ class MovimientoAlmacenForm extends React.Component {
                             aria-labelledby="pills-proveedor-tab">
 
                             <div className="form-row">
+                                
                                 <div className="form-group col-12 col-sm-8">
                                     <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                                     <Select defaultValue={this.currentProveedor} options={this.proveedores} onChange={e => this.props.handleChangeProveedor({

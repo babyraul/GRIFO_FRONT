@@ -56,6 +56,7 @@ import {ACTION, ENTITY} from "contatrib-utils";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 import CombosService from "../../services/CombosService";
 import matchSorter from "match-sorter";
+import { validateEAN13 } from "../../helpers/barCodes";
 
 
 class PreVentaEdit extends React.Component {
@@ -1611,19 +1612,11 @@ class PreVentaEdit extends React.Component {
 
         let searchText = this.state.buscar;
         let weightGrams = null;
-        
-        if (/^\d+0000\d+$/.test(this.state.buscar)) {
-            const formattedSearch = this.state.buscar.replace('0000', '$');
-            const splitted = formattedSearch.split('$');
-            const productCode = splitted[0];
-            
-            weightGrams = parseInt(splitted[1]);
 
-            if (isNaN(weightGrams)) {
-                weightGrams = null;
-            } else {
-                searchText = productCode;
-            }
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "6663") {
+            const codProducto = searchText.substring(0, 3);
+            weightGrams = searchText.substring(7, 12);
+            searchText = codProducto;
         }
 
         await this.getProductos(tipoStock, searchText);
@@ -1650,19 +1643,11 @@ class PreVentaEdit extends React.Component {
         
         let searchText = this.state.buscar;
         let weightGrams = null;
-    
-        if (/^\d+0000\d+$/.test(this.state.buscar)) {
-            const formattedSearch = this.state.buscar.replace('0000', '$');
-            const splitted = formattedSearch.split('$');
-            const productCode = splitted[0];
-            
-            weightGrams = parseInt(splitted[1]);
 
-            if (isNaN(weightGrams)) {
-                weightGrams = null;
-            } else {
-                searchText = productCode;
-            }
+        if (validateEAN13(searchText) && searchText.substring(3, 7) === "6663") {
+            const codProducto = searchText.substring(0, 3);
+            weightGrams = searchText.substring(7, 12);
+            searchText = codProducto;
         }
 
         if (e.key === "Enter") {
