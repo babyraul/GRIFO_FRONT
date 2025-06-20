@@ -14,8 +14,9 @@ import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
 import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+import printTicket from './RegistroVentas/Ticket';
 
-const GrifosPagos = ({ IdPreventa }) => {
+const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     const [pagos, setPagos] = useState([]);
     const [totalPagado, setTotalPagado] = useState(0);
     const [vuelto, setVuelto] = useState(0);
@@ -28,6 +29,7 @@ const GrifosPagos = ({ IdPreventa }) => {
     const [totales, setTotales] = useState({});
     const [detalles, setDetalles] = useState([]);
     const [preventa, setPreventa] = useState(null);
+    const [paymentDone, setPaymentDone] = useState(false);
 
     useEffect(() => {
         if (IdPreventa) {
@@ -246,8 +248,12 @@ const GrifosPagos = ({ IdPreventa }) => {
                 }))
             });
 
-            await registrarVenta(ventaCalculada);
-            alert("Venta registrada correctamente");
+            const {IdRegistroVenta} = await registrarVenta(ventaCalculada);
+
+            const venta = await getVenta(IdRegistroVenta);
+            const detallesVenta = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
+            
+            await printTicket(detallesVenta, venta, 'png');
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
@@ -255,6 +261,26 @@ const GrifosPagos = ({ IdPreventa }) => {
             setIsLoading(false);
         }
     };
+
+    const getVenta = async (IdRegistroVenta) => {
+        const response = await fetch(`/api/ventas/get/${IdRegistroVenta}`);
+        if (!response.ok) {
+            throw new Error();
+        }
+        const data = await response.json();
+        return data.respuesta[0];
+    }
+
+    const getDetalleVenta = async (IdRegistroVenta) => {
+        const response = await fetch(`/api/ventas/detalles/${IdRegistroVenta}`);
+        
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const data = await response.json();
+        return data.respuesta;
+    }
 
     const registrarVenta = async (ventaCalculada) => {
         const totales = calcularTotales(detalles);
@@ -364,7 +390,16 @@ const GrifosPagos = ({ IdPreventa }) => {
 
         // Enviar a SUNAT
         await fetch(`/api/configFactElectronica/ce/${IdRegistroVenta}`);
+
+        setPaymentDone(true);
+
+        await onCompleted();
+        return {IdRegistroVenta};
     };
+
+    const reload = () => {
+        window.location.reload();
+    }
 
     return (
          <div className="card abed__content-grifos">
@@ -673,12 +708,16 @@ const GrifosPagos = ({ IdPreventa }) => {
                             </div>
                             <div className="abed__print-options-container">
                                 <div className="abed__new-sale-button-container">
-                                    <button 
-                                        
-                                        className="abed__new-sale-button"
-                                    >
-                                        NUEVA VENTA
-                                    </button>
+                                    {
+                                        paymentDone && (
+                                            <button 
+                                                onClick={reload}
+                                                className="abed__new-sale-button"
+                                            >
+                                                NUEVA VENTA
+                                            </button>
+                                        )
+                                    }
 
                                 </div>
 
