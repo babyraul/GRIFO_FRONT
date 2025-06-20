@@ -21,6 +21,7 @@ import {
 import { calcTotal } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
 import GrifosPagos from './GrifosPagos';
+import DetallesProductoGrifos from '../componentes/Preventas/DetallesProductoGrifos';
 
 const Grifos = () => {
     const [isMobile, setIsMobile] = useState(false);
@@ -610,7 +611,7 @@ const Grifos = () => {
         <div className="container-fluid">
             <div className="row mt-2">
                 <div className="col-md-7 px-1">
-                    <div className="card rounded-3 border-1 border-dark bg-transparent mb-2">
+                    <div className="card abed__content-grifos">
                         <div className="card-body pb-2">
                             <IslandSelector onSelectItem={onSelectItem} />
                             <div className="preventa__cliente mt-1 mb-1" style={{ display: "block" }}>
@@ -627,7 +628,7 @@ const Grifos = () => {
                                             }}
                                         />
                                     </div>
-                                    <div className="preventa__cliente2 botones-desk muestra-clientes">
+                                    <div className="abed__muestra_cliente botones-desk ">
                                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                                     </div>
                                     <div className="preventa__cliente2 botones-resp">
@@ -658,7 +659,9 @@ const Grifos = () => {
                                     }));
                                 }}
                             />
-                            <DetallesProductoPreventa
+                        </div>
+                        
+                            <DetallesProductoGrifos
                                 defaultBgInProductDetail={payload.conf?.defaultBgInProductDetail}
                                 load={isLoading}
                                 detalles={payload.detalles}
@@ -703,12 +706,12 @@ const Grifos = () => {
                                 canUpdateTotal={payload.conf?.canUpdateTotal}
                                 onChangeTotal={onChangeTotal}
                                 onBlurTotal={() => {}}
-                                hideQuantityButtons={true}
-                                hideDeleteButton={true}
-                                hideDiscountButton={true}
-                                inline={true}
+                                hideQuantityButtons={false}
+                                hideDeleteButton={false}
+                                hideDiscountButton={false}
+                                inline={false}
                             />
-                        </div>
+              
                     </div>
                 </div>
                 <div className="col-md-5 px-1">

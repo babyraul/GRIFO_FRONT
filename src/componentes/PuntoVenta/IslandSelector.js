@@ -209,7 +209,16 @@ export function IslandSelector({ onSelectItem }) {
     if (!apiIsRunning) {
         return null;
     }
-    
+    const getPendingVol = (caraNumero) => {
+        const pendingSale = pendings.find(pending => pending.cara === caraNumero);
+        if (!pendingSale || !pendingSale.volumen) return null;
+        return pendingSale.volumen.toFixed(3);
+    };
+    const getPendingImporte = (caraNumero) => {
+        const pendingImport = pendings.find(pending => pending.cara === caraNumero);
+        if (!pendingImport || !pendingImport.importe) return null;
+        return pendingImport.importe.toFixed(2);
+    }
 
     return (
         <div className='abed__content__islas'>
@@ -218,19 +227,19 @@ export function IslandSelector({ onSelectItem }) {
                     {islas.filter(isla => activeIslas.includes(isla.id)).map(({ id, caras }, index) => (
                         <div key={`isla-${id}`} className="isla-item">
                             <div className="isla-header">
-                                <span className="isla-number text-white">{id}</span><br />
-                                <span className="isla-label text-white">Isla</span>
+                                <span className="isla-number text-white">Isla {id}</span><br />
+                                {/* <span className="isla-label text-white">Isla</span> */}
                             </div>
                             <div className="caras-container">
                                 {caras.map((cara) => {
                                     const dispenserStatus = false;
+                                    const volumen = getPendingVol(cara);
+                                    const importe = getPendingImporte(cara);
                                     return (
                                         <button
                                             key={`cara-${cara}`}
                                             id={`cara-${cara}`}
-                                            className={`cara-item ${
-                                                dispenserStatus ? 'cara-active' : 'cara-inactive'
-                                            }`}
+                                            className={`cara-item ${ dispenserStatus ? 'cara-active' : 'cara-inactive'}`}
                                             type="button"
                                             onClick={() => {
                                                 if (selectedCara == null) {
@@ -239,7 +248,15 @@ export function IslandSelector({ onSelectItem }) {
                                                 }
                                             }}
                                         >
-                                            {cara}
+                                            <div className='abed__cara_content'>
+                                                <span className="cara-numero">{cara}</span>
+                                                {volumen && importe && (
+                                                    <div className="abed__cara-info-line">
+                                                        <span className="cara-info">gal. {volumen}</span>
+                                                        <span className="cara-info">importe {importe}</span>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </button>
                                     );
                                 })}

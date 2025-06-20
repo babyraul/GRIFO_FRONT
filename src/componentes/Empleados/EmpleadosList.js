@@ -94,7 +94,7 @@ class EmpleadosList extends React.Component {
               ]
             }
           ]}
-          defaultPageSize={5}
+          defaultPageSize={10}
           //pageSize={10}
           className="-striped -highlight"
           // Text de paginación
@@ -105,7 +105,7 @@ class EmpleadosList extends React.Component {
           pageText="Página"
           ofText="de"
           rowsText="filas"
-          pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+          pageSizeOptions={[10, 20, 25, 50, 100]}
         />
       </React.Fragment>
     );

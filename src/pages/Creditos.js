@@ -16,6 +16,7 @@ export default class Creditos extends Component {
         this.state = {
             fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             fechaFin: moment(new Date()).format('YYYY-MM-DD'),
+
             cliente: {},
             isLoading: false,
             deudas: [],
@@ -239,7 +240,8 @@ export default class Creditos extends Component {
                                         },
                                         {
                                             Header: "Acciones",
-                                            width: "300",
+                                            minwidth: "200",
+                                            width: "200",
                                             filterable: false,
                                             Cell: (d) => {
                                                 if (d.original.estado === "Anulado" || d.original.estado === "Pagado")
@@ -271,6 +273,23 @@ export default class Creditos extends Component {
                                     ]
                                 }
                             ]}
+                            defaultPageSize={10}
+                            //pageSize={10}
+                            className="-striped -highlight"
+                            // Text de paginación
+                            previousText='Anterior'
+                            nextText='Siguiente'
+                            loadingText='Cargando...'
+                            noDataText='No se encontraron registros'
+                            pageText='Página'
+                            ofText='de'
+                            rowsText='filas'
+                            style={{
+                                width: "100%",
+                                fontSize: "15px"
+                            }}
+                            pageSizeOptions={[ 10, 20, 25, 50, 100]}
+
                         />
                     </div>
                 </div>
