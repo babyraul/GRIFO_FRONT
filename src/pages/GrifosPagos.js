@@ -672,7 +672,7 @@ const GrifosPagos = ({ IdPreventa }) => {
                                 </div>
                             </div>
                             <div className="abed__print-options-container">
-                                {/* <div className="abed__new-sale-button-container">
+                                <div className="abed__new-sale-button-container">
                                     <button 
                                         
                                         className="abed__new-sale-button"
@@ -680,7 +680,7 @@ const GrifosPagos = ({ IdPreventa }) => {
                                         NUEVA VENTA
                                     </button>
 
-                                </div> */}
+                                </div> 
 
                                 <div className="abed__action-pago-container">
                                     <button
