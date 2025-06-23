@@ -45,7 +45,7 @@ export default class TurnoApertura extends React.Component {
 
     async fetchApiIsRunning() {
         try {
-            const response = await fetch('http://0.0.0.0:8080/api/v1/ping');
+            const response = await fetch('http://192.168.212.237:8080/api/v1/ping');
 
             if (!response.ok) {
                 return false;
@@ -61,7 +61,7 @@ export default class TurnoApertura extends React.Component {
 
     async obtenerIslas() {
         try {
-            const response = await fetch('http://0.0.0.0:8080/api/v1/islas');
+            const response = await fetch('http://192.168.212.237:8080/api/v1/islas');
             const data = await response.json();
             return data.map(isla => ({...isla, busy: false}));
         } catch (error) {
