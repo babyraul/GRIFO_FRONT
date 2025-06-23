@@ -6,7 +6,7 @@ import DetallesProductoPreventa from '../componentes/Preventas/DetallesProductoP
 import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
 import { defaultPostHeaders } from '../helpers/wrappers';
-import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
 import _ from 'lodash';
 import $ from 'jquery';
 import { getPayloadFromPreVenta } from '../helpers/utils';
@@ -212,7 +212,7 @@ const Grifos = () => {
             });
 
             await registrarVenta(ventaCalculada);
-            alert("Venta registrada correctamente");
+            notificarMsg("Venta registrada correctamente");
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
@@ -390,7 +390,7 @@ const Grifos = () => {
             const {IdPreventa} = data;
             getPreventa(IdPreventa);
             
-            alert("Venta agregada correctamente");
+            notificarMsg("Venta agregada correctamente");
         } catch (e) {
             console.error(e);
             if (e.message.includes("stock")) {

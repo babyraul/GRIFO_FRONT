@@ -13,7 +13,7 @@ import Yape from './RegistroVentas/images/yape.png';
 import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
-import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
 
 const GrifosPagos = ({ IdPreventa }) => {
     const [pagos, setPagos] = useState([]);
@@ -247,7 +247,7 @@ const GrifosPagos = ({ IdPreventa }) => {
             });
 
             await registrarVenta(ventaCalculada);
-            alert("Venta registrada correctamente");
+            notificarMsg("Venta registrada correctamente");
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
