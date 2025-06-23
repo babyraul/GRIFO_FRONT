@@ -613,7 +613,7 @@ const Grifos = () => {
                 <div className="col-md-7 px-1">
                     <div className="card abed__content-grifos">
                         <div className="card-body pb-2">
-                            <IslandSelector onSelectItem={onSelectItem} />
+                            
                             <div className="preventa__cliente mt-1 mb-1" style={{ display: "block" }}>
                                 <div className="row contenedor-muestra-clientes">
                                     <div className="col-12 col-md-8 mb-1" style={{ zIndex: "99" }}>
@@ -659,6 +659,7 @@ const Grifos = () => {
                                     }));
                                 }}
                             />
+                            <IslandSelector onSelectItem={onSelectItem} />
                         </div>
                         
                             <DetallesProductoGrifos

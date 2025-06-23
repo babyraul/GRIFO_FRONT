@@ -253,9 +253,7 @@ export default class DetallesProductoGrifos extends React.Component {
                 {this.props.detalles.length === 0 && (
                     <div className="grifos__mensaje-vacio">
                         <div className="grifos__mensaje-contenido">
-                            <i className="fas fa-gas-pump grifos__icono-vacio"></i>
-                            <h5>No hay productos seleccionados</h5>
-                            <p>Selecciona combustible o productos para comenzar</p>
+                            <h3><i className="fas fa-gas-pump grifos__icono-vacio"></i> No hay productos seleccionados</h3>
                         </div>
                     </div>
                 )}
