@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO } from '../Global';
+import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE } from '../Global';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { calcularTotales } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
@@ -252,7 +252,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
             const venta = await getVenta(IdRegistroVenta);
             const detallesVenta = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
-            
+            debugger
             await printTicket(detallesVenta, venta, 'png');
         } catch (e) {
             console.error(e);
@@ -263,7 +263,9 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     };
 
     const getVenta = async (IdRegistroVenta) => {
-        const response = await fetch(`/api/ventas/get/${IdRegistroVenta}`);
+        const url = preventa.IdTipoDocumentoSunat == VALE ? `/api/vales/get/${IdRegistroVenta}` : `/api/ventas/get/${IdRegistroVenta}`;
+
+        const response = await fetch(url);
         if (!response.ok) {
             throw new Error();
         }
@@ -272,7 +274,9 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     }
 
     const getDetalleVenta = async (IdRegistroVenta) => {
-        const response = await fetch(`/api/ventas/detalles/${IdRegistroVenta}`);
+        const url = preventa.IdTipoDocumentoSunat == VALE ? `/api/vales/detalles/${IdRegistroVenta}` : `/api/ventas/detalles/${IdRegistroVenta}`;
+
+        const response = await fetch(url);
         
         if (!response.ok) {
             throw new Error();
@@ -342,8 +346,10 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const [{IdRegistroVenta}] = table_data;
 
+        const urlRegistroPagos = preventa.IdTipoDocumentoSunat == VALE ? "/api/pagos/vale/new" : "/api/pagos/new-grifo";
+
         // Registrar pagos
-        await fetch("/api/pagos/new", {
+        await fetch(urlRegistroPagos, {
             method: "POST",
             headers: defaultPostHeaders(),
             body: JSON.stringify({
@@ -360,8 +366,10 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
             })
         });
 
+        const urlRegistroDetalles = preventa.IdTipoDocumentoSunat == VALE ? "/api/ventas/detalles/vales/new" : "/api/ventas/detalles/new";
+
         // Registrar detalles de venta
-        await fetch("/api/ventas/detalles/new", {
+        await fetch(urlRegistroDetalles, {
             method: "POST",
             headers: defaultPostHeaders(),
             body: JSON.stringify({
