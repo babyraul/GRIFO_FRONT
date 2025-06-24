@@ -14,7 +14,7 @@ export function IslandSelector({ onSelectItem }) {
     useEffect(() => {
         const fetchApiIsRunning = async () => {
             try {
-                const response = await fetch('http://0.0.0.0:8080/api/v1/ping');
+                const response = await fetch('http://localhost:8080/api/v1/ping');
 
                 if (!response.ok) {
                     setApiIsRunning(false);
@@ -33,7 +33,7 @@ export function IslandSelector({ onSelectItem }) {
 
     useEffect(() => {
         const fetchIslas = async () => {
-            const response = await fetch('http://0.0.0.0:8080/api/v1/islas');
+            const response = await fetch('http://localhost:8080/api/v1/islas');
 
             if (!response.ok) {
                 setIslas([]);
@@ -94,7 +94,7 @@ export function IslandSelector({ onSelectItem }) {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const response = await fetch('http://0.0.0.0:8080/api/v1/pendientes');
+                const response = await fetch('http://localhost:8080/api/v1/pendientes');
                 const jsonData = await response.json();
                 setPendings(jsonData);
             } catch (error) {
