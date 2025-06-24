@@ -353,14 +353,17 @@ export default function DetailPDF({ currentId }) {
                             <View style={Estilos.body_detalle}>
                                 <View style={Estilos.table}>
                                     <View style={Estilos.tableRow}>
-                                        <View style={[Estilos.tableColHeader, {width: "6%", textAlign: "center"}]}>
+                                        <View style={[Estilos.tableColHeader, {width: "4%", textAlign: "center"}]}>
                                             <Text style={Estilos.tableCellHeader}>N°</Text>
                                         </View>
-                                        <View style={[Estilos.tableColHeader, {width: "70%", textAlign: "left"}]}>
+                                        <View style={[Estilos.tableColHeader, {width: "60%", textAlign: "left"}]}>
                                             <Text style={Estilos.tableCellHeader}>Descripción</Text>
                                         </View>
                                         <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "center"}]}>
                                             <Text style={Estilos.tableCellHeader}>Cantidad</Text>
+                                        </View>
+                                        <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "center"}]}>
+                                            <Text style={Estilos.tableCellHeader}>P.U.</Text>
                                         </View>
                                         <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "left"}]}>
                                             <Text style={Estilos.tableCellHeader}>Importe</Text>
@@ -370,17 +373,21 @@ export default function DetailPDF({ currentId }) {
                                         detalles.map((item) => {
                                             return (
                                                 <View key={item.Correlativo} style={Estilos.tableRow}>
-                                                    <View style={[Estilos.tableCol, {width: "6%"}]}>
+                                                    <View style={[Estilos.tableCol, {width: "4%"}]}>
                                                         <Text
                                                             style={[Estilos.tableCell, {textAlign: "center"}]}>{item.Correlativo}</Text>
                                                     </View>
-                                                    <View style={[Estilos.tableCol, {width: "70%"}]}>
+                                                    <View style={[Estilos.tableCol, {width: "60%"}]}>
                                                         <Text
                                                             style={[Estilos.tableCell, {textAlign: "left"}]}>{item.Descripcion}</Text>
                                                     </View>
                                                     <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                         <Text
                                                             style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
+                                                    </View>
+                                                    <View style={[Estilos.tableCol, {width: "12%"}]}>
+                                                        <Text
+                                                            style={[Estilos.tableCell, {textAlign: "right"}]}>S/ {(item.Precio).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</Text>
                                                     </View>
                                                     <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                         <Text
