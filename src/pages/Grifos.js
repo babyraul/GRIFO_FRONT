@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import IslandSelector from '../componentes/PuntoVenta/IslandSelector';
 import ClientPicker from '../componentes/invoice/ClientPicker';
 import InvoiceInfoInput from '../componentes/invoice/InvoiceInfoInput';
-import DetallesProductoPreventa from '../componentes/Preventas/DetallesProductoPreventa';
 import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
 import { defaultPostHeaders } from '../helpers/wrappers';
@@ -596,6 +595,15 @@ const Grifos = () => {
         }
     };
 
+    const onCompleted = async () => {
+        const pendingSaleId = sessionStorage.getItem('surtidores-pending-sale');
+
+        if (pendingSaleId) {
+            sessionStorage.removeItem('surtidores-pending-sale');
+            fetch(`http://localhost:8080/api/v1/pendientes/${pendingSaleId}/estado`);
+        }
+    };
+
     if (isMobile) {
         return (
             <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
@@ -725,7 +733,7 @@ const Grifos = () => {
                     </div>
                 </div>
                 <div className="col-md-5 px-1">
-                    <GrifosPagos IdPreventa={payload.IdPreventa} />
+                    <GrifosPagos IdPreventa={payload.IdPreventa} onCompleted={onCompleted} />
                 </div>
             </div>
         </div>

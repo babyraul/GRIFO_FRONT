@@ -218,19 +218,6 @@ export default class TurnoApertura extends React.Component {
                             </div>
                         </div>}
 
-                        <div className="">
-                            <b className="ml-2 mt-4 mr-2">Usuario: </b>
-                            <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
-                                <input
-                                    type="text"
-                                    name="Usuario"
-                                    className="input_sin_linea mt-2"
-                                    value={this.state.Usuario}
-                                    onChange={this.handleChange}
-                                />
-                            </div>
-                        </div>
-
                         <div className="mt-3 ">
                             <b className="ml-2 mt-4 mr-2">Observación: </b>
                             <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO } from '../Global';
+import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE } from '../Global';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { calcularTotales } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
@@ -14,8 +14,9 @@ import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
 import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
+import printTicket from './RegistroVentas/Ticket';
 
-const GrifosPagos = ({ IdPreventa }) => {
+const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     const [pagos, setPagos] = useState([]);
     const [totalPagado, setTotalPagado] = useState(0);
     const [vuelto, setVuelto] = useState(0);
@@ -28,6 +29,7 @@ const GrifosPagos = ({ IdPreventa }) => {
     const [totales, setTotales] = useState({});
     const [detalles, setDetalles] = useState([]);
     const [preventa, setPreventa] = useState(null);
+    const [paymentDone, setPaymentDone] = useState(false);
 
     useEffect(() => {
         if (IdPreventa) {
@@ -246,8 +248,12 @@ const GrifosPagos = ({ IdPreventa }) => {
                 }))
             });
 
-            await registrarVenta(ventaCalculada);
-            notificarMsg("Venta registrada correctamente");
+            const {IdRegistroVenta} = await registrarVenta(ventaCalculada);
+
+            const venta = await getVenta(IdRegistroVenta);
+            const detallesVenta = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
+            debugger
+            await printTicket(detallesVenta, venta, 'png');
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
@@ -255,6 +261,30 @@ const GrifosPagos = ({ IdPreventa }) => {
             setIsLoading(false);
         }
     };
+
+    const getVenta = async (IdRegistroVenta) => {
+        const url = preventa.IdTipoDocumentoSunat == VALE ? `/api/vales/get/${IdRegistroVenta}` : `/api/ventas/get/${IdRegistroVenta}`;
+
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error();
+        }
+        const data = await response.json();
+        return data.respuesta[0];
+    }
+
+    const getDetalleVenta = async (IdRegistroVenta) => {
+        const url = preventa.IdTipoDocumentoSunat == VALE ? `/api/vales/detalles/${IdRegistroVenta}` : `/api/ventas/detalles/${IdRegistroVenta}`;
+
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const data = await response.json();
+        return data.respuesta;
+    }
 
     const registrarVenta = async (ventaCalculada) => {
         const totales = calcularTotales(detalles);
@@ -316,8 +346,10 @@ const GrifosPagos = ({ IdPreventa }) => {
 
         const [{IdRegistroVenta}] = table_data;
 
+        const urlRegistroPagos = preventa.IdTipoDocumentoSunat == VALE ? "/api/pagos/vale/new" : "/api/pagos/new-grifo";
+
         // Registrar pagos
-        await fetch("/api/pagos/new", {
+        await fetch(urlRegistroPagos, {
             method: "POST",
             headers: defaultPostHeaders(),
             body: JSON.stringify({
@@ -334,8 +366,10 @@ const GrifosPagos = ({ IdPreventa }) => {
             })
         });
 
+        const urlRegistroDetalles = preventa.IdTipoDocumentoSunat == VALE ? "/api/ventas/detalles/vales/new" : "/api/ventas/detalles/new";
+
         // Registrar detalles de venta
-        await fetch("/api/ventas/detalles/new", {
+        await fetch(urlRegistroDetalles, {
             method: "POST",
             headers: defaultPostHeaders(),
             body: JSON.stringify({
@@ -364,7 +398,16 @@ const GrifosPagos = ({ IdPreventa }) => {
 
         // Enviar a SUNAT
         await fetch(`/api/configFactElectronica/ce/${IdRegistroVenta}`);
+
+        setPaymentDone(true);
+
+        await onCompleted();
+        return {IdRegistroVenta};
     };
+
+    const reload = () => {
+        window.location.reload();
+    }
 
     return (
          <div className="card abed__content-grifos">
@@ -673,12 +716,16 @@ const GrifosPagos = ({ IdPreventa }) => {
                             </div>
                             <div className="abed__print-options-container">
                                 <div className="abed__new-sale-button-container">
-                                    <button 
-                                        
-                                        className="abed__new-sale-button"
-                                    >
-                                        NUEVA VENTA
-                                    </button>
+                                    {
+                                        paymentDone && (
+                                            <button 
+                                                onClick={reload}
+                                                className="abed__new-sale-button"
+                                            >
+                                                NUEVA VENTA
+                                            </button>
+                                        )
+                                    }
 
                                 </div> 
 

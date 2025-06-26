@@ -550,7 +550,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 </div>
 
                 <div className="preventa__container_data col-12 col-sm-6 no-pad">
-                    <IslandSelector onSelectItem={this.onSelectItem} />
+                    {/* <IslandSelector onSelectItem={this.onSelectItem} /> */}
 
                     {/* <div className="preventa__cliente2 botones-desk">
                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
