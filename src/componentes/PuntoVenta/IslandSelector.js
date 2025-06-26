@@ -3,7 +3,7 @@ import './left.css';
 import { TIPO_STOCK } from '../../Global';
 
 
-export function IslandSelector({ onSelectItem }) {
+export function IslandSelector({ onSelectItem, isBlocked }) {
     const [pendings, setPendings] = useState([]);
     const [activeDispensers, setActiveDispensers] = useState({});
     const [selectedCara, setSelectedCara] = useState(null);
@@ -217,6 +217,7 @@ export function IslandSelector({ onSelectItem }) {
     const getPendingImporte = (caraNumero) => {
         const pendingImport = pendings.find(pending => pending.cara === caraNumero);
         if (!pendingImport || !pendingImport.importe) return null;
+        console.log(pendingImport.importe);
         return pendingImport.importe.toFixed(2);
     }
 
@@ -238,10 +239,13 @@ export function IslandSelector({ onSelectItem }) {
                                         <button
                                             key={`cara-${cara}`}
                                             id={`cara-${cara}`}
-                                            className={`cara-item ${ dispenserStatus ? 'cara-active' : 'cara-inactive'}`}
+                                            className={`cara-item ${dispenserStatus ? 'cara-active' : 'cara-inactive'} ${
+                                                importe > 699 && isBlocked ? 'abed__cara-bloqued' : ''
+                                            }`}
                                             type="button"
+                                            disabled={importe > 699 && isBlocked}
                                             onClick={() => {
-                                                if (selectedCara == null) {
+                                                if (selectedCara == null && !(importe > 699 && isBlocked)) {
                                                     setSelectedCara(cara);
                                                     onCaraClick(cara);
                                                 }

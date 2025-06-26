@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import IslandSelector from '../componentes/PuntoVenta/IslandSelector';
 import ClientPicker from '../componentes/invoice/ClientPicker';
 import InvoiceInfoInput from '../componentes/invoice/InvoiceInfoInput';
-import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust } from '../Global';
+import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust, VALE } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
@@ -21,6 +21,7 @@ import { calcTotal } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
 import GrifosPagos from './GrifosPagos';
 import DetallesProductoGrifos from '../componentes/Preventas/DetallesProductoGrifos';
+import PagosUI from './RegistroVentas/PagosUI';
 
 const Grifos = () => {
     const [isMobile, setIsMobile] = useState(false);
@@ -37,6 +38,8 @@ const Grifos = () => {
     const [disableAll, setDisableAll] = useState(false);
     const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
     const [confEmpresa, setConfEmpresa] = useState(false);
+    /*bloqueo de panel cliente en funcion al producto */
+    const [panelBloqueado, setPanelBloqueado] = useState(false);
     const queryParams = new URLSearchParams(window.location.search);
 
     useEffect(() => {
@@ -434,7 +437,7 @@ const Grifos = () => {
             detail.Total = calcTotal(detail);
             items.push(detail);
         }
-
+        setPanelBloqueado(true);
         updateState(items);
     };
 
@@ -614,6 +617,21 @@ const Grifos = () => {
             </div>
         );
     }
+    /*bloqueo de cara en funcion al monto */
+    const isClientValid = () => {
+        if (payload.IdTipoDocumentoSunat === VALE) {
+            return true;
+        }
+        if(!payload._client || payload._client.RazonSocial?.trim() === "VARIOS") {
+            return false;
+        }
+        
+        return payload._client.NroTipoDocumento && 
+            (payload._client.NroTipoDocumento.length === 8 || 
+                payload._client.NroTipoDocumento.length === 11 && 
+            payload._client.NroTipoDocumento !== "99999999");
+    };
+
 
     return (
         <div className="container-fluid">
@@ -622,7 +640,23 @@ const Grifos = () => {
                     <div className="card abed__content-grifos">
                         <div className="card-body pb-2">
                             
-                            <div className="preventa__cliente mt-1 mb-1" style={{ display: "block" }}>
+                            <div className="preventa__cliente mt-1 mb-1" style={{ display: "block", 
+                                opacity: panelBloqueado ? 0.5 : 1, 
+                                position: "relative",
+                                pointerEvents: panelBloqueado ? "none" : "auto" }}
+                                >
+                                  {panelBloqueado && (
+                                        <div style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        zIndex: 100,
+                                        backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                                        cursor: 'not-allowed'
+                                        }} />
+                                    )}
                                 <div className="row contenedor-muestra-clientes">
                                     <div className="col-12 col-md-8 mb-1" style={{ zIndex: "99" }}>
                                         <ClientPicker 
@@ -656,18 +690,42 @@ const Grifos = () => {
                                     </div>
                                 </div>
                             </div>
-                            <DocTypeSelector
-                                hideDocKeys={payload.conf?.disableSellBtn ? [BOLETA, FACTURA] : null}
-                                value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
-                                onChange={d => {
-                                    setPayload(prev => ({
-                                        ...prev,
-                                        _docType: d,
-                                        IdTipoDocumentoSunat: d ? d.key : d,
-                                    }));
-                                }}
+                            <div style={{ 
+                                opacity: panelBloqueado ? 0.5 : 1, 
+                                position: "relative",
+                                pointerEvents: panelBloqueado ? "none" : "auto" 
+                                }}>
+                                {panelBloqueado && (
+                                    <div style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    zIndex: 100,
+                                    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                                    cursor: 'not-allowed'
+                                    }} />
+                                )}
+                                
+                                    <DocTypeSelector
+                                        hideDocKeys={payload.conf?.disableSellBtn ? [BOLETA, FACTURA] : null}
+                                        value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
+                                        onChange={d => {
+                                        if (!panelBloqueado) {
+                                            setPayload(prev => ({
+                                            ...prev,
+                                            _docType: d,
+                                            IdTipoDocumentoSunat: d ? d.key : d,
+                                            }));
+                                        }
+                                        }}
+                                    />
+                            </div>
+                            <IslandSelector 
+                                onSelectItem={onSelectItem}
+                                isBlocked={!isClientValid()}
                             />
-                            <IslandSelector onSelectItem={onSelectItem} />
                         </div>
                         
                             <DetallesProductoGrifos
