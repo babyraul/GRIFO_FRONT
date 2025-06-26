@@ -217,7 +217,6 @@ export function IslandSelector({ onSelectItem, isBlocked }) {
     const getPendingImporte = (caraNumero) => {
         const pendingImport = pendings.find(pending => pending.cara === caraNumero);
         if (!pendingImport || !pendingImport.importe) return null;
-        console.log(pendingImport.importe);
         return pendingImport.importe.toFixed(2);
     }
 
