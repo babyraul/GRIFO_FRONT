@@ -606,6 +606,12 @@ const Grifos = () => {
             </div>
         );
     }
+    const isClientValid = () => {
+        return payload._client && 
+            (payload._client.NroTipoDocumento?.length === 8 || 
+            payload._client.NroTipoDocumento?.length === 11); 
+
+    }
 
     return (
         <div className="container-fluid">
@@ -659,7 +665,10 @@ const Grifos = () => {
                                     }));
                                 }}
                             />
-                            <IslandSelector onSelectItem={onSelectItem} />
+                            <IslandSelector 
+                                onSelectItem={onSelectItem}
+                                isBloqued={!isClientValid()}
+                            />
                         </div>
                         
                             <DetallesProductoGrifos

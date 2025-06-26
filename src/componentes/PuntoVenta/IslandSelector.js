@@ -3,7 +3,7 @@ import './left.css';
 import { TIPO_STOCK } from '../../Global';
 
 
-export function IslandSelector({ onSelectItem }) {
+export function IslandSelector({ onSelectItem, isBloqued }) {
     const [pendings, setPendings] = useState([]);
     const [activeDispensers, setActiveDispensers] = useState({});
     const [selectedCara, setSelectedCara] = useState(null);
@@ -238,8 +238,11 @@ export function IslandSelector({ onSelectItem }) {
                                         <button
                                             key={`cara-${cara}`}
                                             id={`cara-${cara}`}
-                                            className={`cara-item ${ dispenserStatus ? 'cara-active' : 'cara-inactive'}`}
+                                            className={`cara-item ${ dispenserStatus ? 'cara-active' : 'cara-inactive'} ${
+                                                importe > 699 && isBloqued ? 'abed__cara-bloqued' : ''
+                                            }`}
                                             type="button"
+                                            disabled={importe > 699 && isBloqued}
                                             onClick={() => {
                                                 if (selectedCara == null) {
                                                     setSelectedCara(cara);
