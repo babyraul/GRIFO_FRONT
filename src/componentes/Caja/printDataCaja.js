@@ -380,8 +380,18 @@ export const handleSavePDF = async (data) => {
         usuarioStyle,
         EmpresaDataSection.width
     );
+    
+    const currentPath = window.location.pathname;
 
-    usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm:ss')}`);
+    let prefix = 'C';
+
+    if (currentPath.includes('turnosDetalleList')) {
+        prefix = 'L';
+    } else if (currentPath.includes('turnosDetalle')) {
+        prefix = 'T';
+    }
+
+    usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm')} / ${prefix}`);
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
 
@@ -780,7 +790,7 @@ export const handleSavePDF = async (data) => {
 
     TotalMasterTextoSection.write(`${calculatedAmounts.totalRestoEntradaSalida !== 0 ? "R. ENTRADA Y SALIDA" : ''}`);
     
-    if (calculatedAmounts.totalTarjetasSistema !== 0) {
+    if (calculatedAmounts.totalRestoEntradaSalida !== 0) {
         TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalRestoEntradaSalida, -2)).toFixed(2)}`);
     }
 
@@ -788,7 +798,7 @@ export const handleSavePDF = async (data) => {
     const TotalMasterTotalTextoSection = new Section(
         doc,
         4,
-        TotalMasterNumberSection.endY + 1,
+        TotalMasterTextoSection.endY + 1,
         TotalMasterTotalTextoStyle,
         MontosSection.width
     );
@@ -797,7 +807,7 @@ export const handleSavePDF = async (data) => {
     const TotalMasterTotalNumberSection = new Section(
         doc,
         4,
-        TotalMasterNumberSection.endY + 1,
+        TotalMasterTextoSection.endY + 1,
         TotalMasterTotalNumberStyle,
         MontosSection.width
     );
