@@ -1169,7 +1169,7 @@ class ReporteVentas extends Component {
                                 }, {
                                     Header: "Tipos de pago", show: this.state.canShowPaymentInfo, id: "tipoPagos", width: 300, accessor: d => {
                                         return d._tipoPagos.map(t => {
-                                            return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+                                            return (t.tipo + ": S/ " + decimalAdjust('floor', t.monto, -2) + "\n")
                                         });
                                     }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["tipoPagos"]
