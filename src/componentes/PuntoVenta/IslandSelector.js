@@ -227,8 +227,7 @@ export function IslandSelector({ onSelectItem }) {
                     {islas.filter(isla => activeIslas.includes(isla.id)).map(({ id, caras }, index) => (
                         <div key={`isla-${id}`} className="isla-item">
                             <div className="isla-header">
-                                <span className="isla-number text-white">Isla {id}</span><br />
-                                {/* <span className="isla-label text-white">Isla</span> */}
+                                <span className="isla-number text-white">Isla 0{id}</span><br />
                             </div>
                             <div className="caras-container">
                                 {caras.map((cara) => {
@@ -251,9 +250,16 @@ export function IslandSelector({ onSelectItem }) {
                                             <div className='abed__cara_content'>
                                                 <span className="cara-numero">{cara}</span>
                                                 {volumen && importe && (
-                                                    <div className="abed__cara-info-line">
-                                                        <span className="cara-info">gal. {volumen}</span>
-                                                        <span className="cara-info">importe {importe}</span>
+
+                                                    <div class="abed__cara-info-line">
+                                                        <div class="cara-info-group">
+                                                            <span class="cara-label">galones</span>
+                                                            <span class="cara-value">{volumen}</span>
+                                                        </div>
+                                                        <div class="cara-info-group">
+                                                            <span class="cara-label">importe</span>
+                                                            <span class="cara-value">{importe}</span>
+                                                        </div>
                                                     </div>
                                                 )}
                                             </div>

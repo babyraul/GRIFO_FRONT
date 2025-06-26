@@ -12,8 +12,6 @@
   .abed__content__islas{
     display: flex;
     flex-wrap: wrap;
-    border: 2px solid #6b7280;
-    background-color: #bbcfcd;
     margin: 8px;
     border-radius: 10px;
     justify-content: center;
@@ -30,18 +28,25 @@
   
   
   .isla-item {
-      text-align: center;
+    display: flex;
+    text-align: center;
+    justify-content: center;
   }
   
   /* Encabezado de isla */
   .isla-header {
+    display: flex;
     border: 2px solid #6b7280;
     background-color: #115e59;
+    align-items: center;
     border-radius: 1rem;
     padding: 0 2rem;
-    margin-bottom: 0.25rem; 
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
+  }
+    /* Contenedor de caras */
+  .caras-container {
+    display: flex;
+    justify-content: space-between;
+    width: 580px;
   }
   
   /* Número de isla */
@@ -54,11 +59,7 @@
     font-size: 0.75rem;
   }
   
-  /* Contenedor de caras */
-  .caras-container {
-    display: flex;
-    justify-content: space-between;
-  }
+
   /* Item de cara */
 .cara-item {
     flex: 1;
@@ -69,7 +70,7 @@
     font-weight: bold;
     cursor: pointer;
     transition: background-color 0.3s ease;
-    padding: 0.25rem 1rem;
+    padding: 0.25rem 0;
     min-height: 60px; /* Altura mínima para contener todo */
     display: flex;
     align-items: center;
@@ -96,19 +97,25 @@
 }
 
 .abed__cara-info-line {
-    display: flex;
-    justify-content: space-around;
-    width: 125%;
-    z-index: 2;
-    position: relative;
-    gap: 16px;
+  display: flex;
+  gap: 20px;  /* Espacio entre las columnas (ajustable) */
 }
 
-/* Estilo para la información */
-.cara-info {
-    font-size: 14px;
-    font-weight: bold;
-    flex-direction: column;
+.cara-info-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Alinea a la izquierda (opcional) */
+}
+
+.cara-label {
+  font-size: 11px;
+  font-weight: bold;
+  padding: 0px 28px;
+}
+
+.cara-value {
+  font-size: 26px;
+  padding: 0px 26px;
 }
   
   /* Cara activa */
@@ -117,8 +124,8 @@
   }
 
   .cara-pending {
-    background-color: #0d9488;
-    animation: blinker .5s linear infinite;
+    background-color: #b38b0b;
+    animation: blinker .8s linear infinite;
     color: white
   }
 

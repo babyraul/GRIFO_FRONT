@@ -13,7 +13,7 @@ import Yape from './RegistroVentas/images/yape.png';
 import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
-import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
 import printTicket from './RegistroVentas/Ticket';
 
 const GrifosPagos = ({ IdPreventa, onCompleted }) => {
@@ -252,7 +252,6 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
             const venta = await getVenta(IdRegistroVenta);
             const detallesVenta = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
-            debugger
             await printTicket(detallesVenta, venta, 'png');
         } catch (e) {
             console.error(e);
@@ -727,7 +726,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                         )
                                     }
 
-                                </div>
+                                </div> 
 
                                 <div className="abed__action-pago-container">
                                     <button

@@ -5,7 +5,7 @@ import InvoiceInfoInput from '../componentes/invoice/InvoiceInfoInput';
 import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
 import { defaultPostHeaders } from '../helpers/wrappers';
-import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
 import _ from 'lodash';
 import $ from 'jquery';
 import { getPayloadFromPreVenta } from '../helpers/utils';
@@ -211,7 +211,7 @@ const Grifos = () => {
             });
 
             await registrarVenta(ventaCalculada);
-            alert("Venta registrada correctamente");
+            notificarMsg("Venta registrada correctamente");
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
@@ -389,7 +389,7 @@ const Grifos = () => {
             const {IdPreventa} = data;
             getPreventa(IdPreventa);
             
-            alert("Venta agregada correctamente");
+            notificarMsg("Venta agregada correctamente");
         } catch (e) {
             console.error(e);
             if (e.message.includes("stock")) {
@@ -621,7 +621,7 @@ const Grifos = () => {
                 <div className="col-md-7 px-1">
                     <div className="card abed__content-grifos">
                         <div className="card-body pb-2">
-                            <IslandSelector onSelectItem={onSelectItem} />
+                            
                             <div className="preventa__cliente mt-1 mb-1" style={{ display: "block" }}>
                                 <div className="row contenedor-muestra-clientes">
                                     <div className="col-12 col-md-8 mb-1" style={{ zIndex: "99" }}>
@@ -667,6 +667,7 @@ const Grifos = () => {
                                     }));
                                 }}
                             />
+                            <IslandSelector onSelectItem={onSelectItem} />
                         </div>
                         
                             <DetallesProductoGrifos
