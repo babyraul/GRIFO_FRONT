@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import IslandSelector from '../componentes/PuntoVenta/IslandSelector';
 import ClientPicker from '../componentes/invoice/ClientPicker';
 import InvoiceInfoInput from '../componentes/invoice/InvoiceInfoInput';
-import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust } from '../Global';
+import { BOLETA, calcularTotales, FACTURA, IGV, EFECTIVO, PAGO_CREDITO, IVAP, CREDITO, CONTADO, decimalAdjust, VALE } from '../Global';
 import DocTypeSelector from '../componentes/invoice/DocTypeSelector';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
@@ -21,6 +21,7 @@ import { calcTotal } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
 import GrifosPagos from './GrifosPagos';
 import DetallesProductoGrifos from '../componentes/Preventas/DetallesProductoGrifos';
+import PagosUI from './RegistroVentas/PagosUI';
 
 const Grifos = () => {
     const [isMobile, setIsMobile] = useState(false);
@@ -618,6 +619,9 @@ const Grifos = () => {
     }
     /*bloqueo de cara en funcion al monto */
     const isClientValid = () => {
+        if (payload.IdTipoDocumentoSunat === VALE) {
+            return true;
+        }
         if(!payload._client || payload._client.RazonSocial?.trim() === "VARIOS") {
             return false;
         }
