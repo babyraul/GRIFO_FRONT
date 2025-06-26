@@ -252,7 +252,6 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
             const venta = await getVenta(IdRegistroVenta);
             const detallesVenta = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
-            debugger
             await printTicket(detallesVenta, venta, 'png');
         } catch (e) {
             console.error(e);
