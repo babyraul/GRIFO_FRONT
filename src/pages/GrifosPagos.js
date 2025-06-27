@@ -13,7 +13,7 @@ import Yape from './RegistroVentas/images/yape.png';
 import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
-import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
+import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
 import printTicket from './RegistroVentas/Ticket';
 
 const GrifosPagos = ({ IdPreventa, onCompleted }) => {
@@ -185,7 +185,8 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(newTotalPagado);
-        setVuelto(newTotalPagado - totales.totalMonto);
+        const newVuelto = newTotalPagado > totales.totalMonto ? newTotalPagado - totales.totalMonto : 0;
+        setVuelto(newVuelto);
     };
 
     const updateMontoPago = async (index, monto) => {
@@ -195,7 +196,8 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(totalPagado);
-        setVuelto(totalPagado - totales.totalMonto);
+        const newVuelto = totalPagado > totales.totalMonto ? totalPagado - totales.totalMonto : 0;
+        setVuelto(newVuelto);
     };
 
     const updateReferenciaPago = (index, referencia) => {
@@ -211,7 +213,8 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(totalPagado);
-        setVuelto(totalPagado - totales.totalMonto);
+        const newVuelto = totalPagado > totales.totalMonto ? totalPagado - totales.totalMonto : 0;
+        setVuelto(newVuelto);
     };
 
     const handlePagar = async () => {
