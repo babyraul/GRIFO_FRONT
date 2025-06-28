@@ -909,7 +909,50 @@ class Empresas extends React.Component {
                     <div id="productosContainer">
                         <div className="container pt-5">
                             <div className="row mb-3">
-                                <div className="container mb-3 seccion-btn-verde-mfp">
+                                <div className='row justify-content-end ml-0 mr-0 mb-4'>
+                                    <div className='ml-3'>
+                                        <div className="seccion-btn-verde-mfp">
+                                            <button
+                                                // to= "/GuiaRemision"
+                                                onClick={this.verificarSerie}
+                                                title="Nueva Guía de Remisión"
+                                                className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
+                                            >
+                                                <span>Nueva Guía</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className='ml-3'>
+                                        <div className='seccion-btn-verde-mfp'>
+                                            <span className='p-0'>
+                                                <ExcelFile
+                                                    element={
+                                                        <BotonExcel type="button" title="Guardar Excel"/>
+                                                    }
+                                                    filename={`relación_Guias`}
+                                                >
+
+                                                    <ExcelSheet
+                                                        dataSet={dataExport}
+                                                        name="GuiasFile"
+                                                    >
+                                                    </ExcelSheet>
+                                                </ExcelFile>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className='ml-3'>
+                                        <div className="seccion-btn-verde-mfp">
+                                            <BotonPDF
+                                                title="Guardar PDF"
+                                                onClick={this.handleSavePDF}
+                                                className="mr-3"
+                                            />  
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* <div className="container mb-3 seccion-btn-verde-mfp">
                                     <button
                                         // to= "/GuiaRemision"
                                         onClick={this.verificarSerie}
@@ -929,13 +972,14 @@ class Empresas extends React.Component {
                                         }
                                         filename={`relación_Guias`}
                                     >
+
                                         <ExcelSheet
                                             dataSet={dataExport}
                                             name="GuiasFile"
                                         >
                                         </ExcelSheet>
                                     </ExcelFile>
-                                </div>
+                                </div> */}
 
                                 <div className='container'>
                                     <ReactTable
