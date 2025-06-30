@@ -118,6 +118,7 @@ class GuiaRemision extends React.Component {
             isOpenModalEmpresaTransportista: false,
             isEmpleado: false,
             isOpenModalTrans: false,
+            CodigoAnexoSunat:"",
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -812,6 +813,11 @@ class GuiaRemision extends React.Component {
             [e.target.name]: e.target.value,
         });
     };
+    handleChangeCodigoAnexo = (e) => {
+        this.setState({
+            [e.target.name] : e.target.value
+        });
+    }
 
     handleVehiculoChange(e) {
         this.setState({IdVehiculo: e.value});
@@ -1300,19 +1306,47 @@ class GuiaRemision extends React.Component {
                                 <div className='add-pad pt-3'>Guía de Remisión -
                                     Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>
                             </div>
-                            <div className="caja-fondo-blanco-m-2">
-                                <b className=" ">Ruc</b>
-                                <div className="input__Almacen">
-                                    <input
-                                        name="Ruc"
-                                        className="input__linea"
-                                        disabled
-                                        type="text"
-                                        value={this.state.Ruc}
-                                    />
+                            {/** */}
+                            <div className="caja-fondo-blanco-m-2 p-4">
+                                <div className="row">
+                                    <div className='col-md-6'>
+                                        <div className='mb-3'>
+                                            <p className="text-muted small mb-1">RUC</p>
+                                            <h6 className="mb-0">{this.state.Ruc}</h6>
+                                        </div>
+                                    </div>
+                                    <div className='col-md-6'>
+                                        <div className='mb-3'>
+                                            <p className="text-muted small mb-1">Razón Social</p>
+                                            <h6 className="mb-0">{this.state.RazonSocial}</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="row">
+                                    <div className="col-md-6">
+                                        <div className="mb-3">
+                                            <p className="text-muted small mb-1">Sucursal</p>
+                                            <p className="mb-0">Sucursal - {this.state.Sucursal}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="col-md-6">
+                                        <div className="mb-3">
+                                            <p className="text-muted small mb-1">Dirección</p>
+                                            <p className="mb-0">{this.state.Direccion}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="row">
+                                    <div className="col-md-6">
+                                        <div className="mb-3">
+                                            <p className="text-muted small mb-1">Fecha de Emisión</p>
+                                            <p className="mb-0">{this.state.FechaDeEmision}</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div className=" caja-fondo-blanco-m-2">
+                            {/* <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">Razón Social</b>
                                 <div className="input__Almacen">
                                     <input
@@ -1323,9 +1357,9 @@ class GuiaRemision extends React.Component {
                                         value={this.state.RazonSocial}
                                     />
                                 </div>
-                            </div>
+                            </div> */}
 
-                            <div className=" caja-fondo-blanco-m-2">
+                            {/* <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">Sucursal</b>
                                 <div className="input__Almacen">
                                     <input
@@ -1336,8 +1370,8 @@ class GuiaRemision extends React.Component {
                                         value={this.state.Sucursal}
                                     />
                                 </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
+                            </div> */}
+                            {/* <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">Dirección</b>
                                 <div className="input__Almacen">
                                     <input
@@ -1348,9 +1382,9 @@ class GuiaRemision extends React.Component {
                                         value={this.state.Direccion}
                                     />
                                 </div>
-                            </div>
+                            </div> */}
 
-                            <div className=" caja-fondo-blanco-m-2">
+                            {/* <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">Fecha de Emisión </b>
                                 <div className="input__Almacen">
                                     <input
@@ -1361,6 +1395,20 @@ class GuiaRemision extends React.Component {
                                         value={this.state.FechaDeEmision}
                                         className="input__linea"
                                         type="date"
+                                    />
+                                </div>
+                            </div> */}
+
+                            <div className=" caja-fondo-blanco-m-2">
+                                <b className=" ">Tipo de Transporte</b>
+                                <div className="input__Almacen col-12 no-pad pt-3">
+                                    <SelectSearch
+                                        name="IdTipoDocumentoSunat"
+                                        value={this.state.IdTipoDocumentoSunat}
+                                        onChange={(e) => this.handleTipoDocSunatChange(e)}
+                                        options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
+                                        className="select-search-box"
+                                        placeholder="Seleccionar Tipo de Transporte"
                                     />
                                 </div>
                             </div>
@@ -1428,7 +1476,7 @@ class GuiaRemision extends React.Component {
                                     </select>
                                 </div>
                             </div>
-                            <div className=" caja-fondo-blanco-m-2">
+                            {/* <div className=" caja-fondo-blanco-m-2">
                                 <b className=" ">* Descipción del Motivo de Traslado</b>
                                 <div className="input__Almacen">
                                     <input
@@ -1439,7 +1487,7 @@ class GuiaRemision extends React.Component {
                                         onChange={this.handleChangeUnicos}
                                     />
                                 </div>
-                            </div>
+                            </div> */}
 
                             {
                                 this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
@@ -1640,6 +1688,19 @@ class GuiaRemision extends React.Component {
                                             value={this.state.DireccionDeSalida}
                                             onChange={this.handleChangeUnicos}
                                             disabled
+                                        />
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">Codigo anexo Sunat</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="CodigoAnexoSunat"
+                                            className="input__linea"
+                                            type="number"
+                                            placeholder='codigo'
+                                            value={this.state.CodigoAnexoSunat}
+                                            onChange={this.handleChangeCodigoAnexo}
                                         />
                                     </div>
                                 </div>
@@ -1873,6 +1934,19 @@ class GuiaRemision extends React.Component {
                                             type="text"
                                             value={this.state.DireccionDeLlegada}
                                             onChange={this.handleChangeUnicos}
+                                        />
+                                    </div>
+                                </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">Codigo anexo Sunat</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="CodigoAnexoSunat"
+                                            className="input__linea"
+                                            type="text"
+                                            placeholder='codigo'
+                                            value={this.state.CodigoAnexoSunat}
+                                            onChange={this.handleChangeCodigoAnexo}
                                         />
                                     </div>
                                 </div>
