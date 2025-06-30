@@ -60,6 +60,8 @@ class GuiaRemision extends React.Component {
             RegionSalida: "",
             ProvinciaSalida: "",
             DistritoSalida: "",
+            CodigoAnexoSunatSalida: "0000",
+            CodigoAnexoSunatLlegada: "0000",
             dataUbigeos: {
                 results: []
             },
@@ -118,7 +120,18 @@ class GuiaRemision extends React.Component {
             isOpenModalEmpresaTransportista: false,
             isEmpleado: false,
             isOpenModalTrans: false,
-            CodigoAnexoSunat:"",
+            ModosTraslado: [
+                {
+                    value: "01",
+                    name: "Transporte público"
+                },
+                {
+                    value: "02",
+                    name: "Transporte privado"
+                },
+            ],
+            ModoTraslado: "01",
+            EnviarDocumentoSunat: true,
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -1043,6 +1056,10 @@ class GuiaRemision extends React.Component {
         });
     };
 
+    handleModoTrasladoChange = (e) => {
+        this.setState({ModoTraslado: e.target.value});
+    }
+
 
     // obBlurInputNumerIsEmpty = (e, item) => {
 
@@ -1156,10 +1173,11 @@ class GuiaRemision extends React.Component {
                 IdAlmacenSalida: this.state.IdAlmacen,
                 numContenedor: this.state.numContenedor || "",
                 numBultos: this.state.numBultos,
-                referenceDoc: this.getDocReference(this.state.IdTipoDocumentoSunat),
+                referenceDoc: {...this.getDocReference(this.state.IdTipoDocumentoSunat), attach: this.state.EnviarDocumentoSunat},
                 TipoDocDestinatario: this.state.TipoDocDestinatario && this.state.NumeroDocDestinatario.length === 11 ? RUC : DNI,
                 NumeroDocDestinatario: this.state.NumeroDocDestinatario,
                 RazonSocialDestinatario: this.state.RazonSocialDestinatario,
+                ModoTraslado: this.state.ModoTraslado,
                 IdEmpresaTransportista: this.state.IdEmpresaTransportista,
                 ordenCompraDoc: {
                     serie: this.state.OrdenCompra.Serie,
@@ -1403,10 +1421,10 @@ class GuiaRemision extends React.Component {
                                 <b className=" ">Tipo de Transporte</b>
                                 <div className="input__Almacen col-12 no-pad pt-3">
                                     <SelectSearch
-                                        name="IdTipoDocumentoSunat"
-                                        value={this.state.IdTipoDocumentoSunat}
-                                        onChange={(e) => this.handleTipoDocSunatChange(e)}
-                                        options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
+                                        name="ModoTraslado"
+                                        value={this.state.ModoTraslado}
+                                        onChange={(e) => this.handleModoTrasladoChange(e)}
+                                        options={this.state.ModosTraslado}
                                         className="select-search-box"
                                         placeholder="Seleccionar Tipo de Transporte"
                                     />
@@ -1437,6 +1455,16 @@ class GuiaRemision extends React.Component {
                                         className="select-search-box"
                                         placeholder="Seleccionar Tipo de Documento"
                                     />
+                                </div>
+                                <div className="input__Almacen">
+                                    <input
+                                        type="checkbox"
+                                        name="EnviarDocumentoSunat"
+                                        className="mr-2"
+                                        checked={this.state.EnviarDocumentoSunat}
+                                        onChange={(e) => this.setState({EnviarDocumentoSunat: e.target.checked})}
+                                    />
+                                    <label htmlFor="EnviarDocumentoSunat">Enviar documento a SUNAT</label>
                                 </div>
                             </div>
                             <div className=" caja-fondo-blanco-m-2">
@@ -1692,15 +1720,18 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">Codigo anexo Sunat</b>
+                                    <b className=" ">Código anexo SUNAT</b>
                                     <div className="input__Almacen">
                                         <input
-                                            name="CodigoAnexoSunat"
+                                            name="CodigoAnexoSunatSalida"
                                             className="input__linea"
                                             type="number"
                                             placeholder='codigo'
-                                            value={this.state.CodigoAnexoSunat}
-                                            onChange={this.handleChangeCodigoAnexo}
+                                            value={this.state.CodigoAnexoSunatSalida}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                                this.setState({CodigoAnexoSunatSalida: value})
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -1938,15 +1969,18 @@ class GuiaRemision extends React.Component {
                                     </div>
                                 </div>
                                 <div className=" caja-fondo-blanco-m-2">
-                                    <b className=" ">Codigo anexo Sunat</b>
+                                    <b className=" ">Código anexo SUNAT</b>
                                     <div className="input__Almacen">
                                         <input
-                                            name="CodigoAnexoSunat"
+                                            name="CodigoAnexoSunatLlegada"
                                             className="input__linea"
                                             type="text"
                                             placeholder='codigo'
-                                            value={this.state.CodigoAnexoSunat}
-                                            onChange={this.handleChangeCodigoAnexo}
+                                            value={this.state.CodigoAnexoSunatLlegada}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                                this.setState({CodigoAnexoSunatLlegada: value})
+                                            }}
                                         />
                                     </div>
                                 </div>
