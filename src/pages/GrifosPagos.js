@@ -15,6 +15,9 @@ import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
 import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
 import printTicket from './RegistroVentas/Ticket';
+import Modal from '../componentes/Modal';
+import { CuotasCreditoModal } from '../componentes/Preventas/CuotasCreditoModal';
+import moment from 'moment';
 
 const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     const [pagos, setPagos] = useState([]);
@@ -30,6 +33,11 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     const [detalles, setDetalles] = useState([]);
     const [preventa, setPreventa] = useState(null);
     const [paymentDone, setPaymentDone] = useState(false);
+    
+    // Estados para pagos a crédito
+    const [showModalCuotasCredito, setShowModalCuotasCredito] = useState(false);
+    const [creditoSelected, setCreditoSelected] = useState(false);
+    const [infoCuotasCredito, setInfoCuotasCredito] = useState({});
 
     useEffect(() => {
         if (IdPreventa) {
@@ -90,6 +98,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
         const hasCreditPayment = pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
 
         setDisableCredit(clienteVarios || hasCreditPayment);
+        setCreditoSelected(hasCreditPayment);
 
         if (pagos.length === 0) {
             setDisableAll(false);
@@ -146,6 +155,15 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
         setShouldRemovePayments(fromLeft || fromRight);
     }, [totalPagado, totales.totalMonto]);
 
+    // Función para calcular vuelto consistente con Pagos.js
+    const calcularVuelto = (totalPagado, total) => {
+        if (totalPagado > total) {
+            return totalPagado - total;
+        } else {
+            return 0.0;
+        }
+    };
+
     const checkPerm = async (perm, tipoPago) => {
         try {
             const req = await fetch(`/api/usuarios/${perm}/validar`);
@@ -165,7 +183,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
     const handleTipoPago = (IdTipoPago) => {
         if (IdTipoPago === PAGO_CREDITO) {
-            return () => checkPerm('vender-a-credito', PAGO_CREDITO);
+            return () => setShowModalCuotasCredito(true);
         }
         return () => addDetallePago(IdTipoPago);
     };
@@ -185,8 +203,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(newTotalPagado);
-        const newVuelto = newTotalPagado > totales.totalMonto ? newTotalPagado - totales.totalMonto : 0;
-        setVuelto(newVuelto);
+        setVuelto(calcularVuelto(newTotalPagado, totales.totalMonto));
     };
 
     const updateMontoPago = async (index, monto) => {
@@ -196,13 +213,19 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(totalPagado);
-        const newVuelto = totalPagado > totales.totalMonto ? totalPagado - totales.totalMonto : 0;
-        setVuelto(newVuelto);
+        setVuelto(calcularVuelto(totalPagado, totales.totalMonto));
     };
 
     const updateReferenciaPago = (index, referencia) => {
         const newPagos = [...pagos];
         newPagos[index].Referencia = referencia;
+        setPagos(newPagos);
+    };
+
+    const updateFechaPago = (index, fecha) => {
+        const newPagos = [...pagos];
+        newPagos[index].FechaPago = fecha;
+        newPagos[index].PlazoCredito = Number(fecha);
         setPagos(newPagos);
     };
 
@@ -213,8 +236,41 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(totalPagado);
-        const newVuelto = totalPagado > totales.totalMonto ? totalPagado - totales.totalMonto : 0;
-        setVuelto(newVuelto);
+        setVuelto(calcularVuelto(totalPagado, totales.totalMonto));
+        
+        // Actualizar creditoSelected
+        const hasCreditPayment = newPagos.some(p => p.IdTipoPago === PAGO_CREDITO);
+        setCreditoSelected(hasCreditPayment);
+    };
+
+    // Función para manejar cuotas de crédito
+    const onAceptarCuotasCredito = (data) => {
+        const IdTipoPago = PAGO_CREDITO;
+        const total = totales.totalMonto;
+        const montoPagar = total / data.cantCuotas;
+        const pagos = [];
+        let initialDate = moment(new Date()).add(data.cantDias, 'days');
+
+        for (let i = 1; i <= data.cantCuotas; i++) {
+            pagos.push({
+                IdTipoPago,
+                Monto: montoPagar,
+                Referencia: null,
+                FechaPago: initialDate,
+                PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+                descuento: data.descuento
+            });
+            initialDate = moment(initialDate).add(data.cantDias, 'days');
+        }
+
+        setInfoCuotasCredito(data);
+        setShowModalCuotasCredito(false);
+        setCreditoSelected(true);
+        setPagos([...pagos]);
+        
+        const newTotalPagado = pagos.reduce((total, pago) => total + pago.Monto, 0);
+        setTotalPagado(newTotalPagado);
+        setVuelto(calcularVuelto(newTotalPagado, totales.totalMonto));
     };
 
     const handlePagar = async () => {
@@ -313,7 +369,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                 ICBPER: totales.icbper,
                 Exportacion: 0.0,
                 Total: totales.total,
-                Vuelto: vuelto,
+                Vuelto: vuelto || 0,
                 Observacion: "",
                 IGV: totales.gravados * IGV,
                 ISC: ventaCalculada.ISC,
@@ -348,7 +404,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
 
         const [{IdRegistroVenta}] = table_data;
 
-        const urlRegistroPagos = preventa.IdTipoDocumentoSunat == VALE ? "/api/pagos/vale/new" : "/api/pagos/new-grifo";
+        const urlRegistroPagos = preventa.IdTipoDocumentoSunat == VALE ? "/api/pagos/vale/new" : "/api/pagos/new";
 
         // Registrar pagos
         await fetch(urlRegistroPagos, {
@@ -359,11 +415,11 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                     IdRegistroVenta,
                     pago.IdTipoPago,
                     pago.Monto,
-                    "PAGADO",
+                    pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
                     pago.Referencia,
-                    pago.FechaPago,
+                    pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD"),
                     true,
-                    0
+                    pago.descuento || 0
                 ])
             })
         });
@@ -433,7 +489,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-placement="bottom"
                                                         title="Efectivo"
                                                         tabIndex="1"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         autoFocus
                                                     />
                                                 </div>
@@ -446,7 +502,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="Yape"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -458,7 +514,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         onClick={handleTipoPago(VISA)}
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         title="Visa"
                                                         tabIndex="1"
                                                     />
@@ -476,7 +532,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="Mastercard"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -489,7 +545,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="American Express"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -502,7 +558,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="Otros métodos de pago"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -532,7 +588,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="Plin"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -545,7 +601,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="Rappi"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -562,7 +618,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         title="Tunki"
-                                                        disabled={disableAll}
+                                                        disabled={disableAll || creditoSelected}
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -689,8 +745,8 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                     <input
                                                         type="date"
                                                         className="item__detalle__pago"
-                                                        value={pago.FechaPago}
-                                                        onChange={(e) => updateReferenciaPago(index, e.target.value)}
+                                                        value={moment(pago.FechaPago).format("YYYY-MM-DD")}
+                                                        onChange={(e) => updateFechaPago(index, e.target.value)}
                                                         style={{width: "25%"}}
                                                     />
                                                 )}
@@ -746,6 +802,20 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                     </div>
                 </div>
             </div>
+            
+            {/* Modal de cuotas de crédito */}
+            <Modal
+                isOpen={showModalCuotasCredito}
+                onClose={() => setShowModalCuotasCredito(false)}
+                title={"Forma de pago crédito"}
+            >
+                <div className={showModalCuotasCredito ? "container" : null}
+                     style={showModalCuotasCredito ? {width: "200px"} : null}>
+                    <CuotasCreditoModal
+                        onAceptarCuotasCredito={onAceptarCuotasCredito}
+                    />
+                </div>
+            </Modal>
         </div>
     );
 };
