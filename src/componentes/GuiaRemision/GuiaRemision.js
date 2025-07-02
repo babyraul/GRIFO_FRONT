@@ -2118,8 +2118,6 @@ class GuiaRemision extends React.Component {
                                            name="Peso"
                                            className="input__linea "
                                            value={this.state.Peso}
-
-                                           disabled
                                     />
                                 </div>
 
@@ -2133,7 +2131,6 @@ class GuiaRemision extends React.Component {
                                             <th>Item</th>
                                             <th>Precio</th>
                                             <th>Importe</th>
-                                            <th>Peso(Kg)</th>
                                             <th>Observación</th>
                                         </tr>
                                         </thead>
@@ -2145,15 +2142,6 @@ class GuiaRemision extends React.Component {
                                                     <td>{item.NombreProducto}</td>
                                                     <td>{item.PrecioVenta}</td>
                                                     <td>{item.Importe}</td>
-                                                    <td className="input__Almacen">
-                                                        <input className="input__lineaaaa" style={{padding: 0}}
-                                                               name="Peso"
-                                                               value={item.Peso}
-                                                               onFocus={(e) => e.target.select()}
-                                                               onChange={(e) => this.handleChangePeso(e, item)}
-                                                               onBlur={(e) => this.obBlurInputNumerIsEmpty(e, item)}
-                                                               type="number" min={0}/>
-                                                    </td>
                                                     <td>
                                                         <input className="input__linea" name={item.Observacion}
                                                                onChange={(e) => this.handleChangeObservacion(e, item)}

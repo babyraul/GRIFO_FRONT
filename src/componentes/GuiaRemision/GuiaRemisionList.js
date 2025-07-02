@@ -500,7 +500,6 @@ class Empresas extends React.Component {
                 {header: "DESCRIPCIÓN", dataKey: "NombreProducto"},
                 {header: "CANTIDAD", dataKey: "Cantidad"},
                 {header: "MEDIDA", dataKey: "Unidad"},
-                {header: "PESO", dataKey: "Peso"},
             ],
             theme: "plain"
         });
