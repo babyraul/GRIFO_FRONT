@@ -40,6 +40,7 @@ class Vales extends Component {
 
             canShowPaymentInfo: false,
             canChangeDateForRecords: false,
+            canSeeTotalOnVales: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
@@ -104,6 +105,10 @@ class Vales extends Component {
 
         if ('canChangeDateForRecords' in res) {
           this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+
+        if ('canSeeTotalOnVales' in res) {
+          this.setState({ canSeeTotalOnVales: !!res.canSeeTotalOnVales })
         }
       } catch (e) {
         console.error(e)
