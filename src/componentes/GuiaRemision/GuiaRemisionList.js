@@ -1029,7 +1029,7 @@ class Empresas extends React.Component {
                                                                         <button
                                                                             title="Eliminar Guia de Remisión"
                                                                             onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
-                                                                            disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                            disabled={f.original.SunatTicket}
                                                                             className="btn btn-danger btn-sm ml-1"
                                                                         >
                                                                             ELIMINAR
@@ -1082,16 +1082,6 @@ class Empresas extends React.Component {
                                                                             >
                                                                                 XML
                                                                             </a>
-                                                                        ) : null}
-
-                                                                        {f.original.Cdr ? (
-                                                                            <button
-                                                                                className="btn btn-danger btn-sm ml-1"
-                                                                                title="Dar de baja"
-                                                                                onClick={() => this.sendGuiaDarBaja(f.original)}
-                                                                            >
-                                                                                ANULAR
-                                                                            </button>
                                                                         ) : null}
 
                                                                         {/*{cdrZip ? (*/}
