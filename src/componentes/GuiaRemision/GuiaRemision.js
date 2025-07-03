@@ -134,6 +134,7 @@ class GuiaRemision extends React.Component {
             EnviarDocumentoSunat: true,
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
+        this.handleModoTrasladoChange = this.handleModoTrasladoChange.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
         this.gerRegistrosVentaPorTurnos = this.gerRegistrosVentaPorTurnos.bind(this)
         this.gerValesPorTurnos = this.gerValesPorTurnos.bind(this)
@@ -1011,24 +1012,6 @@ class GuiaRemision extends React.Component {
         });
     }
 
-    // handleChangePeso = (e, item) => {
-    //     if (this.state.IdTipoDocumentoSunat === 2 || this.state.IdTipoDocumentoSunat === 4) {
-    //         this.state.DetallesVentaNuevo.map(obj => {
-    //             if (obj.IdDetalleVenta == item.IdDetalleVenta) {
-    //                 obj.Peso = e.target.value
-    //             }
-    //         })
-    //     } else {
-    //         this.state.DetallesVentaNuevo.map(obj => {
-    //             if (obj.IdDetalleVale == item.IdDetalleVale) {
-    //                 obj.Peso = e.target.value
-    //             }
-    //         })
-    //     }
-
-    //     this.calcularPesoTotal()
-    //     this.setState(this.state.DetallesVentaNuevo)
-    // }
     handleChangePeso = (e, item) => {
         const updatedDetallesVentaNuevo = this.state.DetallesVentaNuevo.map(obj => {
             if (this.state.IdTipoDocumentoSunat === 2 || this.state.IdTipoDocumentoSunat === 4) {
@@ -1057,21 +1040,9 @@ class GuiaRemision extends React.Component {
     };
 
     handleModoTrasladoChange = (e) => {
-        this.setState({ModoTraslado: e.target.value});
+        this.setState({ModoTraslado: e.value});
     }
 
-
-    // obBlurInputNumerIsEmpty = (e, item) => {
-
-    //     this.state.DetallesVentaNuevo.map(obj => {
-    //         if (obj.IdDetalleVenta == item.IdDetalleVenta) {
-    //             if (e.target.value == '') {
-    //                 obj.Peso = 0
-    //             }
-    //         }
-    //     })
-    //     this.setState(this.state.DetallesVentaNuevo)
-    // }
     obBlurInputNumerIsEmpty = (e, item) => {
         const updatedDetallesVentaNuevo = this.state.DetallesVentaNuevo.map(obj => {
             if (obj.IdDetalleVenta === item.IdDetalleVenta) {
@@ -1114,16 +1085,6 @@ class GuiaRemision extends React.Component {
         })
     }
 
-
-    // handleChangeObservacion = (e, item) => {
-
-    //     this.state.DetallesVentaNuevo.map(obj => {
-    //         if (obj.IdDetalleVenta == item.IdDetalleVenta) {
-    //             obj.Observacion = e.target.value
-    //         }
-    //     })
-    //     this.setState(this.state.DetallesVentaNuevo)
-    // }
     handleChangeObservacion = (e, item) => {
         const {DetallesVentaNuevo} = this.state;
 
@@ -1518,7 +1479,7 @@ class GuiaRemision extends React.Component {
                             </div> */}
 
                             {
-                                this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
+                                this.state.EnviarDocumentoSunat && this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>
                                     <div className=" caja-fondo-blanco-m-2">
                                         <b className=" ">Tipo de documento asociado</b>
                                         <div className="input__Almacen col-12 no-pad pt-3">
@@ -1640,6 +1601,22 @@ class GuiaRemision extends React.Component {
                                                 type="text"
                                                 value={this.state.DireccionDeLlegada}
                                                 onChange={this.handleChangeUnicos}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className=" ">*Código anexo SUNAT</b>
+                                        <div className="input__Almacen">
+                                            <input
+                                                name="CodigoAnexoSunatLlegada"
+                                                className="input__linea"
+                                                type="number"
+                                                value={this.state.CodigoAnexoSunatLlegada}
+                                                onChange={(e) => {
+                                                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                                    this.setState({CodigoAnexoSunatLlegada: value})
+                                                }}
                                             />
                                         </div>
                                     </div>
@@ -1884,6 +1861,21 @@ class GuiaRemision extends React.Component {
                                         />
                                     </div>
                                 </div>
+                                <div className=" caja-fondo-blanco-m-2">
+                                    <b className=" ">*Código anexo SUNAT</b>
+                                    <div className="input__Almacen">
+                                        <input
+                                            name="CodigoAnexoSunatSalida"
+                                            className="input__linea"
+                                            type="number"
+                                            value={this.state.CodigoAnexoSunatSalida}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                                this.setState({CodigoAnexoSunatSalida: value})
+                                            }}
+                                        />
+                                    </div>
+                                </div>
                                 </> : null 
                             }
                             
@@ -1986,113 +1978,123 @@ class GuiaRemision extends React.Component {
                                 </div>
                                 </> : null
                             }
-                            
                             <div className="row form-group col-12">
                                 <b className=" ">TRANSPORTE</b>
                             </div>
 
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className="pt-3 mb-3">Empresa transportista: </b>
-                                <div className="input__Almacen">
-                                    <SelectSearch
-                                        isDisabled
-                                        name="IdEmpresaTransportista"
-                                        value={this.state.IdEmpresaTransportista}
-                                        onChange={(e) => this.handleEmpresaTransportistaChange(e)}
-                                        options={this.ListaEmpresaTransportista(this.state.dataEmpresasTransportistas)}
-                                        className="select-search-box"
-                                        placeholder="Seleccionar empresa transportista"
 
-                                    />
-                                    <div className='seccion-btn-verde-mfp'>
-                                        <button onClick={() => this.setState({isOpenModalEmpresaTransportista: true})}
-                                                className="ml-2 mr-2 btn-verde-mfp seccion-btn-verde-mfp"
-                                                name="empresaTransportista" type="button">
-                                            <span>AGREGAR</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                            {
+                                this.state.ModoTraslado == "01" && (
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className="pt-3 mb-3">Empresa transportista: </b>
+                                        <div className="input__Almacen">
+                                            <SelectSearch
+                                                isDisabled
+                                                name="IdEmpresaTransportista"
+                                                value={this.state.IdEmpresaTransportista}
+                                                onChange={(e) => this.handleEmpresaTransportistaChange(e)}
+                                                options={this.ListaEmpresaTransportista(this.state.dataEmpresasTransportistas)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar empresa transportista"
 
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className="pt-3 mb-3">Vehículo: </b>
-                                <div className="input__Almacen">
-                                    <SelectSearch
-                                        isDisabled
-                                        name="IdVehiculo"
-                                        value={this.state.IdVehiculo}
-                                        onChange={(e) => this.handleVehiculoChange(e)}
-                                        options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
-                                        className="select-search-box"
-                                        placeholder="Seleccionar Vehiculo"
-
-                                    />
-                                    <div className='seccion-btn-verde-mfp'>
-                                        <button onClick={() => this.setState({isOpenModalVehiculo: true})}
-                                                className="ml-2 mr-2 btn-verde-mfp seccion-btn-verde-mfp"
-                                                name="docOrigen" type="button">
-                                            <span>AGREGAR</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className=" caja-fondo-blanco-m-2">
-                                <b className="pt-3 mb-3">Conductor </b> <br/>
-
-                                <div className="input__Almacen">
-                                    <SelectSearch
-                                        name="IdTransportista"
-                                        value={this.state.IdTransportista}
-                                        onChange={(e) => this.handleTransportistaChange(e)}
-                                        options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
-                                        className="select-search-box"
-                                        placeholder="Seleccionar Piloto"
-
-                                    />
-                                    <div className='seccion-btn-verde-mfp'>
-                                        <button onClick={() => this.setState({isOpenModalTrans: true})}
-                                                className="ml-2 mr-2 btn-verde-mfp "
-                                                name="docOrigen" type="button">
-                                            <span>AGREGAR</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </div>
-                            <div className="row form-group col-12 d-flex justify-content-end no-pad">
-                                <div className="" style={{display: "contents"}}>
-                                    <b className="">
-                                        <label align="left" className="checkbox-toggle">
-                                            <div className="toggle">
-                                                <input
-                                                    type="checkbox"
-                                                    name="Valorizacion"
-                                                    className="toggle-state"
-                                                    value={this.state.HabilitarCoPiloto}
-                                                    onChange={this.handleChangeCheckBox}
-                                                    checked={this.state.HabilitarCoPiloto}
-                                                />
-                                                <div className="toggle-inner">
-                                                    <div className="indicator"/>
-                                                </div>
-                                                <div className="active-bg"/>
+                                            />
+                                            <div className='seccion-btn-verde-mfp'>
+                                                <button onClick={() => this.setState({isOpenModalEmpresaTransportista: true})}
+                                                        className="ml-2 mr-2 btn-verde-mfp seccion-btn-verde-mfp"
+                                                        name="empresaTransportista" type="button">
+                                                    <span>AGREGAR</span>
+                                                </button>
                                             </div>
-                                        </label>
-                                        Co - Conductor
-                                    </b>
-                                    <div hidden={!this.state.HabilitarCoPiloto} className=""
-                                         style={{display: "contents"}}>
-                                        <SelectSearch
-                                            name="IdCoTransportista"
-                                            value={this.state.IdCoTransportista}
-                                            onChange={(e) => this.handleCoTransportistaChange(e)}
-                                            options={this.ListaTransportistas(this.state.dataCoTransportistas)}
-                                            className="select-search-box"
-                                            placeholder="Seleccionar Copiloto"
-                                        />
+                                        </div>
+                                    </div>        
+                                )
+                            }
+
+                            {
+                                this.state.ModoTraslado == "02" && (
+                                    <>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className="pt-3 mb-3">Vehículo: </b>
+                                        <div className="input__Almacen">
+                                            <SelectSearch
+                                                isDisabled
+                                                name="IdVehiculo"
+                                                value={this.state.IdVehiculo}
+                                                onChange={(e) => this.handleVehiculoChange(e)}
+                                                options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Vehiculo"
+
+                                            />
+                                            <div className='seccion-btn-verde-mfp'>
+                                                <button onClick={() => this.setState({isOpenModalVehiculo: true})}
+                                                        className="ml-2 mr-2 btn-verde-mfp seccion-btn-verde-mfp"
+                                                        name="docOrigen" type="button">
+                                                    <span>AGREGAR</span>
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
+                                    <div className=" caja-fondo-blanco-m-2">
+                                        <b className="pt-3 mb-3">Conductor </b> <br/>
+
+                                        <div className="input__Almacen">
+                                            <SelectSearch
+                                                name="IdTransportista"
+                                                value={this.state.IdTransportista}
+                                                onChange={(e) => this.handleTransportistaChange(e)}
+                                                options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Piloto"
+
+                                            />
+                                            <div className='seccion-btn-verde-mfp'>
+                                                <button onClick={() => this.setState({isOpenModalTrans: true})}
+                                                        className="ml-2 mr-2 btn-verde-mfp "
+                                                        name="docOrigen" type="button">
+                                                    <span>AGREGAR</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div className="row form-group col-12 d-flex justify-content-end no-pad">
+                                        <div className="" style={{display: "contents"}}>
+                                            <b className="">
+                                                <label align="left" className="checkbox-toggle">
+                                                    <div className="toggle">
+                                                        <input
+                                                            type="checkbox"
+                                                            name="Valorizacion"
+                                                            className="toggle-state"
+                                                            value={this.state.HabilitarCoPiloto}
+                                                            onChange={this.handleChangeCheckBox}
+                                                            checked={this.state.HabilitarCoPiloto}
+                                                        />
+                                                        <div className="toggle-inner">
+                                                            <div className="indicator"/>
+                                                        </div>
+                                                        <div className="active-bg"/>
+                                                    </div>
+                                                </label>
+                                                Co - Conductor
+                                            </b>
+                                            <div hidden={!this.state.HabilitarCoPiloto} className=""
+                                                style={{display: "contents"}}>
+                                                <SelectSearch
+                                                    name="IdCoTransportista"
+                                                    value={this.state.IdCoTransportista}
+                                                    onChange={(e) => this.handleCoTransportistaChange(e)}
+                                                    options={this.ListaTransportistas(this.state.dataCoTransportistas)}
+                                                    className="select-search-box"
+                                                    placeholder="Seleccionar Copiloto"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </>       
+                                )
+                            }
 
                             <Modal
                                 isOpen={this.state.statusModal}
