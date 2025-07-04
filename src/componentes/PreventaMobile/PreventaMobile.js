@@ -1,6 +1,6 @@
 import './PreventaMobile.css'; 
 import React, { useEffect, useState } from "react";
-import { ProductPicker } from './ProductPicker';
+import { Product, ProductPicker } from './ProductPicker';
 import { SelectedProducts } from './SelectedProducts';
 import { IdentifyClient } from './IdentifyClient';
 import { FindPrecioEspecial, FindPrecioFamiliar, FindPrecioMenor, FindPrecioPorMayor, GetPrecioCosto, getPrecioPorMayor } from '../Preventas/PreciosPreventa';
@@ -154,6 +154,40 @@ function PreventaMobile(props) {
     props.history.push(`/pagos/${data.IdPreventa}`)
   }
 
+  const onPriceChange = (index, newPrice) => {
+    let currentItems = [ ...selectedProducts];
+    currentItems[index].PrecioVenta = newPrice;
+    currentItems[index].total = calcTotal(currentItems[index]) - currentItems[index].Descuento;
+    setSelectedProducts([...currentItems]);
+  }
+
+  const onSelectPrice = (index, priceValue, priceName) => {
+    let currentItems = [...selectedProducts];
+    const product = currentItems(index);
+
+    const precio = product.precio.find(p => p.NombrePrecio.includes(priceName));
+    if(precio){
+      product.PrecioVenta = precio.Precio;
+      product.ValorUnitario = precio.ValorUnitario;
+      product.total = calcTotal({Cantidad: product.Cantidad, PrecioVenta: product.PrecioVenta});
+      product.PrecioReferencial = parseFloat(product.PrecioVenta);
+
+      setSelectedProducts([...currentItems]);
+    }
+  };
+
+  const onSecretKeyPress =(index) => {
+    let currentItems = [...selectedProducts];
+    const product = currentItems[index];
+    if (product.precioMayor) {
+      product.PrecioVenta = product.precioMayor.Precio;
+      product.Total = calcTotal(product) - product.Descuento;
+      setSelectedProducts([...currentItems]);
+    }
+  };
+
+
+
   return (
     <div>
       <div className='abed-preventa__container'>
@@ -174,7 +208,11 @@ function PreventaMobile(props) {
             products={selectedProducts}
             onSubtractQuantity={index => onChangeProductQuantity(index, 'subtract')}
             onAddQuantity={index => onChangeProductQuantity(index, 'add')}
-            onRemoveProduct={index => onRemoveProduct(index)}/>
+            onRemoveProduct={index => onRemoveProduct(index)}
+            onPriceChange={onPriceChange}
+            onSelectPrice={onSelectPrice}
+            onSecretKeyPress={onSecretKeyPress}
+            />
         </section>
       <footer>
         <div className='footer1'>
