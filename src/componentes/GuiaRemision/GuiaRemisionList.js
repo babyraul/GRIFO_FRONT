@@ -989,7 +989,7 @@ class Empresas extends React.Component {
                                                                                 title={`Descargar CDR`}
                                                                                 onClick={e => {
                                                                                     e.preventDefault();
-                                                                                    doDownload(f.original.Cdr, "CDR_GUIA")
+                                                                                    window.open(f.original.Cdr, "_blank")
                                                                                 }}
                                                                             >
                                                                                 CDR
