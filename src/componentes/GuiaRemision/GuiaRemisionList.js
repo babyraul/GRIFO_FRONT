@@ -989,7 +989,8 @@ class Empresas extends React.Component {
                                                                                 title={`Descargar CDR`}
                                                                                 onClick={e => {
                                                                                     e.preventDefault();
-                                                                                    window.open(f.original.Cdr, "_blank")
+                                                                                    let url = f.original.Cdr.replace("http://", "https://")
+                                                                                    window.open(url, "_blank")
                                                                                 }}
                                                                             >
                                                                                 CDR
