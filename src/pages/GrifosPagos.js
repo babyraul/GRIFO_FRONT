@@ -19,7 +19,7 @@ import Modal from '../componentes/Modal';
 import { CuotasCreditoModal } from '../componentes/Preventas/CuotasCreditoModal';
 import moment from 'moment';
 
-const GrifosPagos = ({ IdPreventa, onCompleted }) => {
+const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const [pagos, setPagos] = useState([]);
     const [totalPagado, setTotalPagado] = useState(0);
     const [vuelto, setVuelto] = useState(0);
@@ -468,7 +468,24 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
     }
 
     return (
-         <div className="card abed__content-grifos">
+       <div className="card abed__content-grifos" style={{ 
+            position: 'relative',
+            opacity: isBlocked ? 0.5 : 1,
+            pointerEvents: isBlocked ? 'none' : 'auto'
+        }}>
+            {isBlocked && (
+                <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    zIndex: 100,
+                    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                    cursor: 'not-allowed'
+                }} />
+            )}
+            
             <div className="card-body pb-2">
                 <div className="pagos__container">
                     <div className="row pagos">
