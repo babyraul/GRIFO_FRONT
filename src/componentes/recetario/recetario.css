@@ -44,6 +44,21 @@
   align-items: baseline;
 }
 
+/*FECHA*/
+.abed__input-fecha{
+  padding: 2px;
+  border: 1px solid #01A59C;
+  border-radius: 10px;
+  
+}
+.abed_content-fecha{
+  padding: 5px;
+  margin: 10px;
+  background-color: #f9f9f954;
+  font-size: 20px;
+  font-weight: bold ;
+}
+
 /*GRUPOS*/
 .grupo-section {
   margin-bottom: 2rem;

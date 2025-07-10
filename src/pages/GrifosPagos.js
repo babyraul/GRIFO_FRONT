@@ -193,7 +193,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
 
         const newPago = {
             IdTipoPago,
-            Monto: decimalAdjust('floor', remaining, -2),
+            Monto: decimalAdjust('floor', remaining.toFixed(2), -2),
             Referencia: '',
             FechaPago: new Date().toISOString().split('T')[0]
         };

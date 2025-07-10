@@ -441,7 +441,7 @@ const Grifos = () => {
         setPanelBloqueado(true);
         setTimeout(() => {
             setPanelPagosBloqueado(false);
-        }, 2000)
+        }, 1500)
         updateState(items);
     };
 

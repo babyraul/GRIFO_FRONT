@@ -70,9 +70,6 @@ export default function ListaRecetarioForm() {
   return (
     <div className="order-form-container">
       <div>
-        <div className="fecha">
-          <label>Registro:</label> <input type="date" />
-        </div>
         <div className="form-actions">
           <button type="button" className="btn-verde-mfp">Emitir Pedido</button>
           <button type="button" className="btn-anular ml-1">Cancelar</button>
@@ -80,6 +77,9 @@ export default function ListaRecetarioForm() {
       </div>
       
       <div className="bakery-order-form">
+        <div className="abed_content-fecha">
+          <label>Registro:</label> <input type="date" className="abed__input-fecha" readOnly />
+        </div>
         {/* Renderizar grupos */}
         {Object.values(grupos).map((grupo) => (
           <div key={grupo.id} className="order-section grupo-section">
