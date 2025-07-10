@@ -526,32 +526,6 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                 <div className="pagos__methods">
                                                     <input
                                                         type="image"
-                                                        src={Mastercard}
-                                                        className="btn btn-outline-danger"
-                                                        onClick={handleTipoPago(MASTER)}
-                                                        data-toggle="tooltip"
-                                                        data-placement="bottom"
-                                                        title="Mastercard"
-                                                        disabled={disableAll || creditoSelected}
-                                                        tabIndex="1"
-                                                    />
-                                                </div>
-                                                <div className="pagos__methods ml-2">
-                                                    <input
-                                                        type="image"
-                                                        src={American}
-                                                        className="btn btn-outline-info"
-                                                        onClick={handleTipoPago(AMERICAN)}
-                                                        data-toggle="tooltip"
-                                                        data-placement="bottom"
-                                                        title="American Express"
-                                                        disabled={disableAll || creditoSelected}
-                                                        tabIndex="1"
-                                                    />
-                                                </div>
-                                                <div className="pagos__methods ml-2">
-                                                    <input
-                                                        type="image"
                                                         src={OtrosPagos}
                                                         className="btn btn-outline-warning"
                                                         onClick={() => checkPerm('pago-otros', OTROS)}
@@ -562,11 +536,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         tabIndex="1"
                                                     />
                                                 </div>
-                                            </div>
-                                        </div>
-                                        <div className="carousel-item">
-                                            <div className="pagos__methods--container">
-                                                <div className="pagos__methods">
+                                                <div className="pagos__methods ml-2">
                                                     <input
                                                         type="image"
                                                         src={Credito}
@@ -592,7 +562,11 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         tabIndex="1"
                                                     />
                                                 </div>
-                                                <div className="pagos__methods ml-2">
+                                            </div>
+                                        </div>
+                                        <div className="carousel-item">
+                                            <div className="pagos__methods--container">
+                                                <div className="pagos__methods">
                                                     <input
                                                         type="image"
                                                         src={Rappi}
@@ -605,11 +579,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         tabIndex="1"
                                                     />
                                                 </div>
-                                            </div>
-                                        </div>
-                                        <div className="carousel-item">
-                                            <div className="pagos__methods--container">
-                                                <div className="pagos__methods">
+                                                <div className="pagos__methods ml-2">
                                                     <input
                                                         type="image"
                                                         src={Tunki}
