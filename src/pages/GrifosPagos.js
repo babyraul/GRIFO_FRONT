@@ -482,6 +482,19 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                 <div className="pagos__methods">
                                                     <input
                                                         type="image"
+                                                        src={Pos}
+                                                        className="btn btn-outline-primary"
+                                                        onClick={handleTipoPago(POS)}
+                                                        data-toggle="tooltip"
+                                                        data-placement="bottom"
+                                                        disabled={disableAll || creditoSelected}
+                                                        title="POS"
+                                                        tabIndex="1"
+                                                    />
+                                                </div>
+                                                <div className="pagos__methods ml-2">
+                                                    <input
+                                                        type="image"
                                                         src={EfectivoImg}
                                                         className="btn btn-outline-success"
                                                         onClick={handleTipoPago(EFECTIVO)}
@@ -503,19 +516,6 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         data-placement="bottom"
                                                         title="Yape"
                                                         disabled={disableAll || creditoSelected}
-                                                        tabIndex="1"
-                                                    />
-                                                </div>
-                                                <div className="pagos__methods ml-2">
-                                                    <input
-                                                        type="image"
-                                                        src={Pos}
-                                                        className="btn btn-outline-primary"
-                                                        onClick={handleTipoPago(POS)}
-                                                        data-toggle="tooltip"
-                                                        data-placement="bottom"
-                                                        disabled={disableAll || creditoSelected}
-                                                        title="POS"
                                                         tabIndex="1"
                                                     />
                                                 </div>
