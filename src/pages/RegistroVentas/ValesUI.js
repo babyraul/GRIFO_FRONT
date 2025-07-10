@@ -291,8 +291,7 @@ const ValesUI = props => {
                             </ExcelFile>
                         </div>
                     </div> */}
-
-
+                {props.canSeeTotalOnVales && (
                 <div className="row mt-5">
                     <div className="col-sm-auto">
                         <label className="mr-2">
@@ -311,6 +310,7 @@ const ValesUI = props => {
                         </label>
                     </div>
                 </div>
+                )}
 
                 <ReactTable
                     id="Vales"

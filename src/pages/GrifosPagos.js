@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE } from '../Global';
+import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE } from '../Global';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { calcularTotales } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
 import EfectivoImg from './RegistroVentas/images/efectivo.png';
 import Mastercard from './RegistroVentas/images/mastercard.png';
-import Visa from './RegistroVentas/images/visa.png';
+import Pos from './RegistroVentas/images/pos-icon.png';
 import American from './RegistroVentas/images/american.png';
 import OtrosPagos from './RegistroVentas/images/otros.png';
 import Credito from './RegistroVentas/images/credito.png';
@@ -509,13 +509,13 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                 <div className="pagos__methods ml-2">
                                                     <input
                                                         type="image"
-                                                        src={Visa}
+                                                        src={Pos}
                                                         className="btn btn-outline-primary"
-                                                        onClick={handleTipoPago(VISA)}
+                                                        onClick={handleTipoPago(POS)}
                                                         data-toggle="tooltip"
                                                         data-placement="bottom"
                                                         disabled={disableAll || creditoSelected}
-                                                        title="Visa"
+                                                        title="POS"
                                                         tabIndex="1"
                                                     />
                                                 </div>
@@ -659,12 +659,12 @@ const GrifosPagos = ({ IdPreventa, onCompleted }) => {
                                                         alt="Tipo pago Master Card"
                                                     />
                                                 )}
-                                                {pago.IdTipoPago === VISA && (
+                                                {pago.IdTipoPago === POS && (
                                                     <input
                                                         type="image"
-                                                        src={Visa}
+                                                        src={Pos}
                                                         className="btn btn-outline-primary item__detalle__pago--img"
-                                                        alt="Tipo pago Visa"
+                                                        alt="Tipo pago POS"
                                                     />
                                                 )}
                                                 {pago.IdTipoPago === AMERICAN && (

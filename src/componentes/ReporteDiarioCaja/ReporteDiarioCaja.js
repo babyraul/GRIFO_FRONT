@@ -13,7 +13,7 @@ import {
     PLIN,
     RAPPI,
     TUNKI,
-    VISA,
+    POS,
     YAPE,
   } from "../../Global";
 import { calcularMovsCaja } from "../../helpers/utils";
@@ -75,13 +75,13 @@ const calcularTotalMaster = async (idTurno) => {
 const calcularTotalVisa = async (idTurno) => {
     const totalVisaOk = await getTotalByComprobante(
         idTurno,
-        VISA,
+        POS,
         `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO},${ESTADO_CE.NINGUNO}`,
         `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`,
     );
     const totalVisaBad = await getTotalByComprobante(
         idTurno,
-        VISA,
+        POS,
         `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
         `${ESTADO_VALE.ANULADO}`,
     );
@@ -315,7 +315,7 @@ function ReporteDiarioCaja() {
 
             setMovimientosCaja(data.movCajas)
 
-            return data.movCajas;
+            return (data.movCajas || []);
         } catch (e) {
             console.error(e)
         }

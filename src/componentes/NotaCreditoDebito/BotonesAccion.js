@@ -10,7 +10,16 @@ const BotonesAccion = (props) => {
 
     let resEnvioSunat = convertStrToJson(data.respuestaAnulacionSunat)
     let xml = resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado : oldXmlUrl;
+
+    if (xml) {
+        xml = xml.replace("http://", "https://")
+    }
+
     let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : oldCdrUrl;
+
+    if (cdrZip) {
+        cdrZip = cdrZip.replace("http://", "https://")
+    }
 
     return (
         <div align="left">

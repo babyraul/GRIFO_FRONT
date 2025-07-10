@@ -3,7 +3,7 @@ import Notify from '../Notify.js';
 import Moment from 'react-moment';
 import {BotonLetras} from "../Plantillas/Botones";
 import "../styles/TurnosDetalleStyle.css"
-import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
+import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
@@ -448,12 +448,12 @@ class turnosDetalle extends React.Component {
 
     async calcularTotalVisa() {
         const totalOk = await this.getTotalByComprobante(
-            VISA,
+            POS,
             `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
             `${ESTADO_VALE.PENDIENTE}`,
         );
         const totalBad = await this.getTotalByComprobante(
-            VISA,
+            POS,
             `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
             `${ESTADO_VALE.ANULADO}`,
         );
@@ -641,7 +641,7 @@ class turnosDetalle extends React.Component {
     async fetchMontosCaja() {
         const response = await fetch(`/api/cajas/?turno=${this.state.IdTurno}`);
         const data = await response.json();
-        return data.movCajas
+        return (data.movCajas || [])
     }
 
     render() {

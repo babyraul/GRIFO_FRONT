@@ -1,7 +1,7 @@
 import React from "react";
 import EfectivoLogo from "../images/TarjetasLogo/LogoEfectivo.png";
 import MasterCardLogo from "../images/TarjetasLogo/MasterCardLogoPequeño.png";
-import VisaLogo from "../images/TarjetasLogo/Visa-LogoPequeño.png";
+import PosLogo from "../images/TarjetasLogo/pos-icon.png";
 
 import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
 import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
@@ -24,7 +24,7 @@ import {
   PLIN,
   RAPPI,
   TUNKI,
-  VISA,
+  POS,
   YAPE,
 } from "../../Global";
 import { BotonCerrarCajaLetras } from "../Plantillas/Botones";
@@ -424,12 +424,12 @@ export default class TurnoCierre extends React.Component {
 
   async calcularTotalVisa() {
     const totalVisaOk = await this.getTotalByComprobante(
-      VISA,
+      POS,
       `${ESTADO_CE.ACEPTADO},${ESTADO_CE.PENDIENTE},${ESTADO_VENTA.PROCESADA},${ESTADO_CE.RECHAZADO},${ESTADO_CE.NINGUNO}`,
       `${ESTADO_VALE.PENDIENTE},${ESTADO_VALE.ANULADO},${ESTADO_VALE.PROCESADO}`,
     );
     const totalVisaBad = await this.getTotalByComprobante(
-      VISA,
+      POS,
       `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
       `${ESTADO_VALE.ANULADO}`,
     );
@@ -746,8 +746,8 @@ export default class TurnoCierre extends React.Component {
                   </tr>
                   <tr>
                     <td>
-                      <img src={VisaLogo} alt="visa" />
-                      Tarjeta Visa
+                      <img className="mr-2" src={PosLogo} alt="POS" width={"50px"} height={"70px"} />
+                      POS
                     </td>
                     <td align="center">
                       {this.state.verMontosCaja
@@ -762,13 +762,13 @@ export default class TurnoCierre extends React.Component {
                         onChange={this.handleChange}
                         type="number"
                         step="0.01"
-                        placeholder="Visa"
+                        placeholder="POS"
                         name="MontoFinalTarjetaVisaFisico"
                         defaultValue={this.state.MontoFinalTarjetaVisaFisico}
                       />
                     </td>
                   </tr>
-                  <tr>
+                  {totales.mtoTotalMasterSis > 0 && (<tr>
                     <td>
                       <img src={MasterCardLogo} alt="mastercard" />
                       Tarjeta MasterCard
@@ -793,7 +793,9 @@ export default class TurnoCierre extends React.Component {
                         }
                       />
                     </td>
-                  </tr>
+                  </tr>)}
+
+                  {totales.mtoTotalAmericanSis > 0 && (
                   <tr>
                     <td>
                       <img src={AmericanLogo} alt="american express" />
@@ -820,6 +822,7 @@ export default class TurnoCierre extends React.Component {
                       />
                     </td>
                   </tr>
+                  )}
                   <tr>
                     <td>
                       <img src={otrasTarjetas} alt="tarjeta" />
@@ -844,7 +847,7 @@ export default class TurnoCierre extends React.Component {
                       />
                     </td>
                   </tr>
-                  <tr>
+                  {totales.mtoTotalFpay > 0 && (<tr>
                     <td>
                       <img
                         width={"110px"}
@@ -868,7 +871,7 @@ export default class TurnoCierre extends React.Component {
                         defaultValue={this.state.MontoFinalFpay}
                       />
                     </td>
-                  </tr>
+                  </tr>)}
                   <tr>
                     <td>
                       <img

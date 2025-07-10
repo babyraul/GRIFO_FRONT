@@ -42,6 +42,7 @@ class ReporteVentas extends Component {
             totalAnulados: 0,
             canShowPaymentInfo: false,
             canChangeDateForRecords: false,
+            canSeeTotalOnVentas: false,
         };
 
         this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -91,6 +92,10 @@ class ReporteVentas extends Component {
 
         if ('canChangeDateForRecords' in res) {
           this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+
+        if ('canSeeTotalOnVentas' in res) {
+          this.setState({ canSeeTotalOnVentas: !!res.canSeeTotalOnVentas })
         }
       } catch (e) {
         console.error(e)
@@ -898,26 +903,27 @@ class ReporteVentas extends Component {
                 {Reporte ? (<div className="container mt-5">
                     {Reporte.length > 0 && (<>
                         <div className="justify-content-between seccion-sucursal-m no-marg">
-                            <div className="row mb-2">
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
-                                </h4>
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
-                                </h4>
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Pagado: {ReporteTotalPagado}
-                                </h4>
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Redondeos: {ReporteTotalRedondeo}
-                                </h4>
-                            </div>
-
-                            {!this.state.isLoading &&
+                            {this.state.canSeeTotalOnVentas && (
+                                <div className="row mb-2">
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                    </h4>
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
+                                    </h4>
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Pagado: {ReporteTotalPagado}
+                                    </h4>
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Redondeos: {ReporteTotalRedondeo}
+                                    </h4>
+                                </div>
+                            )}
+                            {this.state.canSeeTotalOnVentas && !this.state.isLoading &&
                                 <div className="mt-4 mb-4 seccion-btn-generar seccion-btn-pdf-excel">
                                     <button
                                         className="btn-pdf-mfp mb-3"
