@@ -221,47 +221,48 @@ const ValesUI = props => {
                             </a>) : null}
                             </div>
 
-                            <div className="col-2 no-pad">
-                                <button
-                                    className="boton__Rojo icon-vale"
-                                    onClick={props.pdfViewer}
-                                >
-                                    <i className="fas fa-file-pdf"/>
-                                    <p className="icon-name">pdf</p>
-                                </button>
-                            </div>
-
-                            <div className="col-2 no-pad " >
-                                
-                                <ExcelFile
-                                    element={
-                                        <span className="p-0 ml-22px font-weight-normal w-20" style={{    display: "inline-flex", justifyContent:"center", height: "fit-content", alignItems: "center"}}>
-                                            <button
-                                                className="boton__verdeOscuro icon-vale"
-
-                                            >
-                                                <i className="fas fa-file-excel"/>
-                                            </button>
-
-                                        </span>
-
-                                    }
-                                    filename="ReporteVales"
-                                    
-
-                                >
-                                    <ExcelSheet
-                                        dataSet={dataExport}
-                                        name="Vales"
+                            {props.canSeeTotalOnVales && (
+                                <div className="col-2 no-pad">
+                                    <button
+                                        className="boton__Rojo icon-vale"
+                                        onClick={props.pdfViewer}
                                     >
-                                    </ExcelSheet>
+                                        <i className="fas fa-file-pdf"/>
+                                        <p className="icon-name">pdf</p>
+                                    </button>
+                                </div>  
+                            )}
 
-                                </ExcelFile> 
+                            {props.canSeeTotalOnVales && (
 
-                                {/* <p className="icon-name">excel</p> */}
+                                <div className="col-2 no-pad " >
+                                    
+                                    <ExcelFile
+                                        element={
+                                            <span className="p-0 ml-22px font-weight-normal w-20" style={{    display: "inline-flex", justifyContent:"center", height: "fit-content", alignItems: "center"}}>
+                                                <button
+                                                    className="boton__verdeOscuro icon-vale"
 
-                            </div>
-                    {/* </div> */}
+                                                >
+                                                    <i className="fas fa-file-excel"/>
+                                                </button>
+
+                                            </span>
+
+                                        }
+                                        filename="ReporteVales"
+                                        
+
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExport}
+                                            name="Vales"
+                                        >
+                                        </ExcelSheet>
+
+                                    </ExcelFile> 
+                                </div>
+                            )}
                 </div>
                 {/* <div className="row mb-3" align="right">
                         <div className="col-sm">
@@ -512,6 +513,7 @@ const ValesUI = props => {
                                 {
                                     Header: "Total",
                                     id: "Total",
+                                    show: props.canSeeTotalColumnVales,
                                     accessor: d => d.Total.toLocaleString("en", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
