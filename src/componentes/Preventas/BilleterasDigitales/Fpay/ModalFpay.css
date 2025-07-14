@@ -1119,9 +1119,9 @@
             border-radius: 15px;
         }
 
-        .botones-desk{
+        /* .botones-desk{
             display: none !important;
-        }
+        } */
         .botones-resp{
             display: flex !important;
         }

@@ -40,6 +40,7 @@ const Grifos = () => {
     const [confEmpresa, setConfEmpresa] = useState(false);
     /*bloqueo de panel cliente en funcion al producto */
     const [panelBloqueado, setPanelBloqueado] = useState(false);
+    const [panelPagosBloqueado, setPanelPagosBloqueado] = useState(true);
     const queryParams = new URLSearchParams(window.location.search);
 
     useEffect(() => {
@@ -438,6 +439,9 @@ const Grifos = () => {
             items.push(detail);
         }
         setPanelBloqueado(true);
+        setTimeout(() => {
+            setPanelPagosBloqueado(false);
+        }, 1500)
         updateState(items);
     };
 
@@ -782,7 +786,11 @@ const Grifos = () => {
                     </div>
                 </div>
                 <div className="col-md-5 px-1">
-                    <GrifosPagos IdPreventa={payload.IdPreventa} onCompleted={onCompleted} />
+                    <GrifosPagos 
+                        IdPreventa={payload.IdPreventa} 
+                        onCompleted={onCompleted}
+                        isBlocked={panelPagosBloqueado}
+                    />
                 </div>
             </div>
         </div>

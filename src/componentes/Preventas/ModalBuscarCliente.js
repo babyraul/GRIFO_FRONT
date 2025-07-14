@@ -59,6 +59,22 @@ class ModalBuscarCliente extends React.Component {
                             {
                                 columns: [
                                     {
+                                        Header: "Acción",
+                                        filterable: false,
+                                        headerClassName: "",
+                                        width: 150,
+                                        Cell: original => {
+                                            return (
+                                                <div style={{textAlign:"center"}}>
+                                                <BotonBuscarCliente
+                                                    title="Escoger Cliente"
+                                                    onClick={() => this.props.GetCliente(original.original)}
+                                                />
+                                                </div>
+                                            );
+                                        }
+                                    },
+                                    {
                                         Header: "DNI / RUC",
                                         id: "NroTipoDocumento",
                                         headerClassName: "",
@@ -87,22 +103,7 @@ class ModalBuscarCliente extends React.Component {
                                             matchSorter(rows, filter.value, {keys: ["NombreCliente"]}),
                                         filterAll: true,
                                     },
-                                    {
-                                        Header: "Acción",
-                                        filterable: false,
-                                        headerClassName: "",
-                                        width: 200,
-                                        Cell: original => {
-                                            return (
-                                                <div style={{textAlign:"center"}}>
-                                                <BotonBuscarCliente
-                                                    title="Escoger Cliente"
-                                                    onClick={() => this.props.GetCliente(original.original)}
-                                                />
-                                                </div>
-                                            );
-                                        }
-                                    },
+                                    
                                 ]
                             },
                         ]}
