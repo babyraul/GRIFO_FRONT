@@ -494,6 +494,8 @@
 #tableDetProdPreventa {
     margin-left: 10px;
     overflow: auto;
+    flex-direction: column-reverse;
+    scroll-behavior: smooth;
     min-height: 80%; /*alto*/
     border-radius: 5px;
     max-width: 702px;
