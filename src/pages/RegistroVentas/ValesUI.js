@@ -8,7 +8,8 @@ import {decimalAdjust} from "../../Global";
 import SelectAll from "../../../src/pages/RegistroVentas/images/select-all.png"
 import Process from "../../../src/pages/RegistroVentas/images/money.png"
 import Modal from "../../componentes/clientes/ClienteModal";
-import { pad } from "lodash";
+import printTicket from "./Ticket";
+import moment from "moment";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -180,6 +181,36 @@ const ValesUI = props => {
       }
     })
 
+    const getVale = async (idVale) => {
+        const req = await fetch(`/api/vales/get/${idVale}`)
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json()
+
+        return data.respuesta[0]
+    }
+
+    const getDetalleVale = async (idVale) => {
+        const req = await fetch(`/api/vales/detalles/${idVale}`)
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json()
+
+        return data.respuesta
+    }
+
+    const handleReimprimirVale = async (idVale) => {
+        const Vale = await getVale(idVale)
+        const DetallesVale = await getDetalleVale(idVale)
+        printTicket(DetallesVale, Vale, 'png')
+    }
+
     const dataExport = getDataExportExcel(vales);
 
     return (
@@ -345,7 +376,8 @@ const ValesUI = props => {
                                             keys: ["IdVale"]
                                         }),
                                     Cell: f => {
-                                        return (
+                                        if (props.canSeeTotalColumnVales) {
+                                            return (
                                             <div>
 
                                                 {props.hasEditPerm ? (
@@ -358,6 +390,13 @@ const ValesUI = props => {
                                                     ) : null
                                                 ) : null}
 
+                                                <button
+                                                    className="btn-verde-mfp mr-1" style={{fontSize: "1rem"}}
+                                                    onClick={() => handleReimprimirVale(f.original.IdVale)}
+                                                    title="Ver detalle del Vale"
+                                                >
+                                                    <i className=""/>Reimprimir
+                                                </button>
 
                                                 <button
                                                     // className="boton__outline-pequeno--c ml-1"
@@ -386,7 +425,52 @@ const ValesUI = props => {
                                                         </button>) : null
                                                 }
                                             </div>
-                                        );
+                                            );
+                                        }
+
+                                        const today = moment();
+                                        const fechaEmision = moment(f.original.FechaEmision.split(' ')[0], 'DD-MM-YYYY');
+                                        const isToday = today.isSame(fechaEmision, 'day');
+
+                                        return (
+                                            <div>
+                                                {props.hasEditPerm ? (
+                                                    f.original.Estado === 'PENDIENTE' && f.original.showCheck ? (
+                                                        <div className="btn">
+                                                            <input className={"mr-1"} type="checkbox"
+                                                                   checked={f.original.isChecked}
+                                                                   onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+                                                        </div>
+                                                    ) : null
+                                                ) : null}
+
+                                                {isToday && f.index < 3 && (
+                                                    <span onClick={() => handleReimprimirVale(f.original.IdVale)}>
+                                                        <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
+                                                            Reimprimir
+                                                        </button>
+                                                    </span>
+                                                )}
+
+                                                <button style={{fontSize: "1rem"}} onClick={(e) => {
+                                                    e.preventDefault()
+                                                    props.goToPreventa(f.original.IdPreventa)
+                                                }} className="btn-verde-mfp mr-1">
+                                                    <i className=""/>Duplicar
+                                                </button>
+
+                                                {
+                                                    f.original.Estado === "PENDIENTE" && props.hasDeletePerm ?
+                                                        (<button
+                                                            className="btn-anular"
+                                                            onClick={() => props.permisosAnular ? props.openModalValidacion(f.original): props.handleAnularVale(f.original)}
+                                                            title="Anular vale"
+                                                            style={{fontSize: "1rem"}}
+                                                        >Anular
+                                                        </button>) : null
+                                                }
+                                            </div>
+                                        )
                                     },
 
                                     filterAll: true

@@ -7,9 +7,9 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-// import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
 import {decimalAdjust, ESTADO_CE} from "../../Global";
+import printTicket from "./Ticket";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -761,6 +761,36 @@ class ReporteVentas extends Component {
         }/>
     }
 
+    async getVenta(idPreventa) {
+        const req = await fetch(`/api/ventas/get/${idPreventa}`)
+        
+        if (!req.ok) {
+            return null;
+        }
+        const data = await req.json()
+
+        return data.respuesta[0]
+    }
+
+    async getDetalleVenta(idPreventa) {
+        const req = await fetch(`/api/ventas/detalles/${idPreventa}`)
+
+        if (!req.ok) {
+            return null;
+        }
+        const data = await req.json()
+
+        return data.respuesta
+    }
+
+    async onClickReimprimir(props) {
+        debugger
+        const Venta = await this.getVenta(props.original.IdRegistroVenta)
+        const DetallesVenta = await this.getDetalleVenta(props.original.IdRegistroVenta)
+
+        printTicket(DetallesVenta, Venta, this.state.extImg)
+    }
+
     getIdSucursal() {
         if (this.state.FiltrarSucursal) return null;
         return this.state.IdSucursal;
@@ -1056,11 +1086,14 @@ class ReporteVentas extends Component {
                                     if (this.state.canSeeTotalColumnVentas) {
                                         return (
                                             <div>
-                                                <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                    <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
-                                                        Reimprimir
-                                                    </button>
-                                                </span>
+                                                <button className="btn-verde-mfp" style={{fontSize: "1rem"}} onClick={() => this.onClickReimprimir(props)}>
+                                                    Reimprimir
+                                                </button>
+
+                                                <button className="btn-verde-mfp ml-1" style={{fontSize: "1rem"}} onClick={() => this.onClickDetalleVenta(props)}>
+                                                    Detalle
+                                                </button>
+
                                                 <button
                                                     className="ml-1 btn-verde-mfp"
                                                     style={{fontSize: "1rem"}}
@@ -1083,7 +1116,7 @@ class ReporteVentas extends Component {
                                     return (
                                         <div>
                                             {isToday && props.index < 3 && (
-                                                <span onClick={() => this.onClickDetalleVenta(props)}>
+                                                <span onClick={() => this.onClickReimprimir(props)}>
                                                     <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
                                                         Reimprimir
                                                     </button>
@@ -1334,6 +1367,7 @@ class ReporteVentas extends Component {
                                 }, {
                                     Header: "TotalRedondeo",
                                     id: "TotalRedondeo",
+                                    show: this.state.canSeeTotalColumnVentas,
                                     accessor: d => d.TotalRedondeo.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
                                     }) ? d.TotalRedondeo.toLocaleString("en", {
