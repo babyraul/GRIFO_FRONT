@@ -3,7 +3,7 @@ import "./styles/DetallePago.css";
 import {
     EFECTIVO,
     MASTER,
-    VISA,
+    POS,
     AMERICAN,
     OTROS,
     PAGO_CREDITO,
@@ -11,7 +11,7 @@ import {
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
-import Visa from "./images/visa.png";
+import Pos from "./images/pos-icon.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
@@ -51,12 +51,12 @@ const DetallePagoUI = props => {
                                 alt="Tipo pago Master Card"
                             />
                         )}
-                        {props.IdTipoPago === VISA && (
+                        {props.IdTipoPago === POS && (
                             <input
                                 type="image"
-                                src={Visa}
-                                className="btn btn-outline-primary item__detalle__pago--img"
-                                alt="Tipo pago Visa"
+                                src={Pos}
+                                className="btn btn-outline-secondary item__detalle__pago--img"
+                                alt="Tipo pago POS"
                             />
                         )}
                         {props.IdTipoPago === AMERICAN && (
@@ -209,13 +209,13 @@ const DetallePagoUI = props => {
                                 alt="Tipo pago Master Card"
                             />
                         )}
-                        {props.IdTipoPago === VISA && (
+                        {props.IdTipoPago === POS && (
                             <input
                                 type="image"
                                 style={{margin: "1.5rem 20px 0 0"}}
-                                src={Visa}
-                                className="btn btn-outline-primary item__detalle__pago--img"
-                                alt="Tipo pago Visa"
+                                src={Pos}
+                                className="btn btn-outline-secondary item__detalle__pago--img"
+                                alt="Tipo pago POS"
                             />
                         )}
                         {props.IdTipoPago === AMERICAN && (

@@ -63,7 +63,7 @@ export const GUIA_REMISION = 9;
 //TIPOS PAGO
 export const EFECTIVO = 1;
 export const MASTER = 2;
-export const VISA = 3;
+export const POS = 3;
 export const AMERICAN = 4;
 export const OTROS = 5;
 export const PAGO_CREDITO = 6;
@@ -76,7 +76,7 @@ export const PEDIDO = 13;
 
 
 export function getTiposPago() {
-    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, FPAY];
+    return [EFECTIVO, MASTER, POS, AMERICAN, OTROS, PAGO_CREDITO, FPAY];
 }
 
 //MODALIDAD PAGO

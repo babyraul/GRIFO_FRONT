@@ -85,6 +85,12 @@ export default class PreInvoiceForm extends React.Component {
             },
             before: () => this.setState({isLoading: true}),
             then: (v) => {
+                const pendingSaleId = sessionStorage.getItem('surtidores-pending-sale');
+
+                if (pendingSaleId) {
+                    sessionStorage.removeItem('surtidores-pending-sale');
+                    fetch(`http://localhost:8080/api/v1/pendientes/${pendingSaleId}/estado`);
+                }
 
                 const queryParams = new URLSearchParams(window.location.search);
 

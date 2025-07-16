@@ -8,6 +8,8 @@ import {decimalAdjust} from "../../Global";
 import SelectAll from "../../../src/pages/RegistroVentas/images/select-all.png"
 import Process from "../../../src/pages/RegistroVentas/images/money.png"
 import Modal from "../../componentes/clientes/ClienteModal";
+import printTicket from "./Ticket";
+import moment from "moment";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -179,6 +181,36 @@ const ValesUI = props => {
       }
     })
 
+    const getVale = async (idVale) => {
+        const req = await fetch(`/api/vales/get/${idVale}`)
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json()
+
+        return data.respuesta[0]
+    }
+
+    const getDetalleVale = async (idVale) => {
+        const req = await fetch(`/api/vales/detalles/${idVale}`)
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json()
+
+        return data.respuesta
+    }
+
+    const handleReimprimirVale = async (idVale) => {
+        const Vale = await getVale(idVale)
+        const DetallesVale = await getDetalleVale(idVale)
+        printTicket(DetallesVale, Vale, 'png')
+    }
+
     const dataExport = getDataExportExcel(vales);
 
     return (
@@ -220,40 +252,48 @@ const ValesUI = props => {
                             </a>) : null}
                             </div>
 
-                    <div className="col-2 no-pad">
-                        <button
-                            className="boton__Rojo icon-vale"
-                            onClick={props.pdfViewer}
-                        >
-                            <i className="fas fa-file-pdf"/>
-                            <p className="icon-name">pdf</p>
-                        </button>
-                    </div>
+                            {props.canSeeTotalOnVales && (
+                                <div className="col-2 no-pad">
+                                    <button
+                                        className="boton__Rojo icon-vale"
+                                        onClick={props.pdfViewer}
+                                    >
+                                        <i className="fas fa-file-pdf"/>
+                                        <p className="icon-name">pdf</p>
+                                    </button>
+                                </div>  
+                            )}
 
-                    <div className="col-2 no-pad">
-                        <ExcelFile
-                            element={
-                                <button
-                                    className="boton__verdeOscuro icon-vale"
+                            {props.canSeeTotalOnVales && (
 
-                                >
-                                    <i className="fas fa-file-excel"/>
-                                </button>
+                                <div className="col-2 no-pad " >
+                                    
+                                    <ExcelFile
+                                        element={
+                                            <span className="p-0 ml-22px font-weight-normal w-20" style={{    display: "inline-flex", justifyContent:"center", height: "fit-content", alignItems: "center"}}>
+                                                <button
+                                                    className="boton__verdeOscuro icon-vale"
 
-                            }
-                            filename="ReporteVales"
+                                                >
+                                                    <i className="fas fa-file-excel"/>
+                                                </button>
 
-                        >
-                            <ExcelSheet
-                                dataSet={dataExport}
-                                name="Vales"
-                            >
-                            </ExcelSheet>
+                                            </span>
 
-                        </ExcelFile>
-                        <p className="icon-name">excel</p>
-                    </div>
-                    {/* </div> */}
+                                        }
+                                        filename="ReporteVales"
+                                        
+
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExport}
+                                            name="Vales"
+                                        >
+                                        </ExcelSheet>
+
+                                    </ExcelFile> 
+                                </div>
+                            )}
                 </div>
                 {/* <div className="row mb-3" align="right">
                         <div className="col-sm">
@@ -283,8 +323,7 @@ const ValesUI = props => {
                             </ExcelFile>
                         </div>
                     </div> */}
-
-
+                {props.canSeeTotalOnVales && (
                 <div className="row mt-5">
                     <div className="col-sm-auto">
                         <label className="mr-2">
@@ -303,6 +342,7 @@ const ValesUI = props => {
                         </label>
                     </div>
                 </div>
+                )}
 
                 <ReactTable
                     id="Vales"
@@ -336,7 +376,8 @@ const ValesUI = props => {
                                             keys: ["IdVale"]
                                         }),
                                     Cell: f => {
-                                        return (
+                                        if (props.canSeeTotalColumnVales) {
+                                            return (
                                             <div>
 
                                                 {props.hasEditPerm ? (
@@ -349,6 +390,13 @@ const ValesUI = props => {
                                                     ) : null
                                                 ) : null}
 
+                                                <button
+                                                    className="btn-verde-mfp mr-1" style={{fontSize: "1rem"}}
+                                                    onClick={() => handleReimprimirVale(f.original.IdVale)}
+                                                    title="Ver detalle del Vale"
+                                                >
+                                                    <i className=""/>Reimprimir
+                                                </button>
 
                                                 <button
                                                     // className="boton__outline-pequeno--c ml-1"
@@ -377,7 +425,52 @@ const ValesUI = props => {
                                                         </button>) : null
                                                 }
                                             </div>
-                                        );
+                                            );
+                                        }
+
+                                        const today = moment();
+                                        const fechaEmision = moment(f.original.FechaEmision.split(' ')[0], 'DD-MM-YYYY');
+                                        const isToday = today.isSame(fechaEmision, 'day');
+
+                                        return (
+                                            <div>
+                                                {props.hasEditPerm ? (
+                                                    f.original.Estado === 'PENDIENTE' && f.original.showCheck ? (
+                                                        <div className="btn">
+                                                            <input className={"mr-1"} type="checkbox"
+                                                                   checked={f.original.isChecked}
+                                                                   onChange={(e) => props.onCheckVale(e, f.original.IdVale)}/>
+                                                        </div>
+                                                    ) : null
+                                                ) : null}
+
+                                                {isToday && f.index < 3 && (
+                                                    <span onClick={() => handleReimprimirVale(f.original.IdVale)}>
+                                                        <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
+                                                            Reimprimir
+                                                        </button>
+                                                    </span>
+                                                )}
+
+                                                <button style={{fontSize: "1rem"}} onClick={(e) => {
+                                                    e.preventDefault()
+                                                    props.goToPreventa(f.original.IdPreventa)
+                                                }} className="btn-verde-mfp mr-1">
+                                                    <i className=""/>Duplicar
+                                                </button>
+
+                                                {
+                                                    f.original.Estado === "PENDIENTE" && props.hasDeletePerm ?
+                                                        (<button
+                                                            className="btn-anular"
+                                                            onClick={() => props.permisosAnular ? props.openModalValidacion(f.original): props.handleAnularVale(f.original)}
+                                                            title="Anular vale"
+                                                            style={{fontSize: "1rem"}}
+                                                        >Anular
+                                                        </button>) : null
+                                                }
+                                            </div>
+                                        )
                                     },
 
                                     filterAll: true
@@ -504,6 +597,7 @@ const ValesUI = props => {
                                 {
                                     Header: "Total",
                                     id: "Total",
+                                    show: props.canSeeTotalColumnVales,
                                     accessor: d => d.Total.toLocaleString("en", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2

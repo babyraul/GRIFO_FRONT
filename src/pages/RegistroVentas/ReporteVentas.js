@@ -7,9 +7,9 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-// import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 import {Redirect} from "react-router-dom";
 import {decimalAdjust, ESTADO_CE} from "../../Global";
+import printTicket from "./Ticket";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -42,6 +42,8 @@ class ReporteVentas extends Component {
             totalAnulados: 0,
             canShowPaymentInfo: false,
             canChangeDateForRecords: false,
+            canSeeTotalOnVentas: false,
+            canSeeTotalColumnVentas: false,
         };
 
         this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -91,6 +93,14 @@ class ReporteVentas extends Component {
 
         if ('canChangeDateForRecords' in res) {
           this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+
+        if ('canSeeTotalOnVentas' in res) {
+          this.setState({ canSeeTotalOnVentas: !!res.canSeeTotalOnVentas })
+        }
+
+        if ('canSeeTotalColumnVentas' in res) {
+          this.setState({ canSeeTotalColumnVentas: !!res.canSeeTotalColumnVentas })
         }
       } catch (e) {
         console.error(e)
@@ -751,6 +761,36 @@ class ReporteVentas extends Component {
         }/>
     }
 
+    async getVenta(idPreventa) {
+        const req = await fetch(`/api/ventas/get/${idPreventa}`)
+        
+        if (!req.ok) {
+            return null;
+        }
+        const data = await req.json()
+
+        return data.respuesta[0]
+    }
+
+    async getDetalleVenta(idPreventa) {
+        const req = await fetch(`/api/ventas/detalles/${idPreventa}`)
+
+        if (!req.ok) {
+            return null;
+        }
+        const data = await req.json()
+
+        return data.respuesta
+    }
+
+    async onClickReimprimir(props) {
+        debugger
+        const Venta = await this.getVenta(props.original.IdRegistroVenta)
+        const DetallesVenta = await this.getDetalleVenta(props.original.IdRegistroVenta)
+
+        printTicket(DetallesVenta, Venta, this.state.extImg)
+    }
+
     getIdSucursal() {
         if (this.state.FiltrarSucursal) return null;
         return this.state.IdSucursal;
@@ -898,26 +938,27 @@ class ReporteVentas extends Component {
                 {Reporte ? (<div className="container mt-5">
                     {Reporte.length > 0 && (<>
                         <div className="justify-content-between seccion-sucursal-m no-marg">
-                            <div className="row mb-2">
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
-                                </h4>
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
-                                </h4>
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Pagado: {ReporteTotalPagado}
-                                </h4>
-                                <h4 className="align-self-center col-12 col-sm-3">
-                                    {" "}
-                                    Total Redondeos: {ReporteTotalRedondeo}
-                                </h4>
-                            </div>
-
-                            {!this.state.isLoading &&
+                            {this.state.canSeeTotalOnVentas && (
+                                <div className="row mb-2">
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Aceptados: {decimalAdjust('floor', this.state.totalAceptados, -4)}
+                                    </h4>
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Anulados: {decimalAdjust('floor', this.state.totalAnulados, -4)}
+                                    </h4>
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Pagado: {ReporteTotalPagado}
+                                    </h4>
+                                    <h4 className="align-self-center col-12 col-sm-3">
+                                        {" "}
+                                        Total Redondeos: {ReporteTotalRedondeo}
+                                    </h4>
+                                </div>
+                            )}
+                            {this.state.canSeeTotalOnVentas && !this.state.isLoading &&
                                 <div className="mt-4 mb-4 seccion-btn-generar seccion-btn-pdf-excel">
                                     <button
                                         className="btn-pdf-mfp mb-3"
@@ -1039,26 +1080,63 @@ class ReporteVentas extends Component {
                                 this.getReporteTotalVentas(tmpData);
                             }}
                             columns={[{
-                                Header: "Info", width: 200, Cell: props => (<div>
-                                            <span onClick={() => this.onClickDetalleVenta(props)}>
-                                                <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
+                                Header: "Info",
+                                width: 200,
+                                Cell: props => {
+                                    if (this.state.canSeeTotalColumnVentas) {
+                                        return (
+                                            <div>
+                                                <button className="btn-verde-mfp" style={{fontSize: "1rem"}} onClick={() => this.onClickReimprimir(props)}>
                                                     Reimprimir
                                                 </button>
-                                            </span>
-                                        <button
-                                            className="ml-1 btn-verde-mfp"
-                                            style={{fontSize: "1rem"}}
-                                            onClick={e => {
-                                                e.preventDefault()
-                                                console.log({props})
-                                                this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
-                                            }}
-                                        >
-                                            Duplicar
-                                        </button>
-                                    </div>
 
-                                )
+                                                <button className="btn-verde-mfp ml-1" style={{fontSize: "1rem"}} onClick={() => this.onClickDetalleVenta(props)}>
+                                                    Detalle
+                                                </button>
+
+                                                <button
+                                                    className="ml-1 btn-verde-mfp"
+                                                    style={{fontSize: "1rem"}}
+                                                    onClick={e => {
+                                                        e.preventDefault()
+                                                        console.log({props})
+                                                        this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
+                                                    }}
+                                                >
+                                                    Duplicar
+                                                </button>
+                                            </div>
+                                        );
+                                    }
+
+                                    const today = moment();
+                                    const fechaEmision = moment(props.original.FechaEmision.split(' ')[0], 'DD-MM-YYYY');
+                                    const isToday = today.isSame(fechaEmision, 'day');
+
+                                    return (
+                                        <div>
+                                            {isToday && props.index < 3 && (
+                                                <span onClick={() => this.onClickReimprimir(props)}>
+                                                    <button className="btn-verde-mfp" style={{fontSize: "1rem"}}>
+                                                        Reimprimir
+                                                    </button>
+                                                </span>
+                                            )}
+                                            <button
+                                                className="ml-1 btn-verde-mfp"
+                                                style={{fontSize: "1rem"}}
+                                                onClick={e => {
+                                                    e.preventDefault()
+                                                    console.log({props})
+                                                    this.props.history.push(`/pre-invoice/add/${props.original.IdProceso}`)
+                                                }}
+                                            >
+                                                Duplicar
+                                            </button>
+                                        </div>
+    
+                                    )
+                                }
                             }, {
                                 columns: [{
                                     Header: "Cliente",
@@ -1141,11 +1219,16 @@ class ReporteVentas extends Component {
                                         };
                                     }
                                 }, {
-                                    Header: "Total", id: "Total", accessor: d => d.Total.toLocaleString("en", {
+                                    Header: "Total",
+                                    id: "Total",
+                                    show: this.state.canSeeTotalColumnVentas,
+                                    accessor: d => d.Total.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
-                                    }), filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                    }),
+                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["Total"]
-                                    }), filterAll: true, getProps: (state, rowInfo, column) => {
+                                    }),
+                                    filterAll: true, getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
                                                 textAlign: "right",
@@ -1169,7 +1252,7 @@ class ReporteVentas extends Component {
                                 }, {
                                     Header: "Tipos de pago", show: this.state.canShowPaymentInfo, id: "tipoPagos", width: 300, accessor: d => {
                                         return d._tipoPagos.map(t => {
-                                            return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
+                                            return (t.tipo + ": S/ " + decimalAdjust('floor', t.monto, -2) + "\n")
                                         });
                                     }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
                                         keys: ["tipoPagos"]
@@ -1284,6 +1367,7 @@ class ReporteVentas extends Component {
                                 }, {
                                     Header: "TotalRedondeo",
                                     id: "TotalRedondeo",
+                                    show: this.state.canSeeTotalColumnVentas,
                                     accessor: d => d.TotalRedondeo.toLocaleString("en", {
                                         minimumFractionDigits: 2, maximumFractionDigits: 2
                                     }) ? d.TotalRedondeo.toLocaleString("en", {

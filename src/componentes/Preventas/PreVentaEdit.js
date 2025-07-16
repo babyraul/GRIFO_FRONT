@@ -140,6 +140,7 @@ class PreVentaEdit extends React.Component {
 
             combos: [],
             filteredCombos: [],
+            canOnlyUpdateBasicDocInfo: false,
         }
 
         this.combosService = new CombosService();
@@ -205,6 +206,7 @@ class PreVentaEdit extends React.Component {
         await this.checkConfSearchProds();
         await this.fetchCodigoValidacion();
         await this.permisosDescuentoItem();
+        await this.checkPermissions();
         
         MagellanListener.addSubscriber(this);
 
@@ -225,6 +227,24 @@ class PreVentaEdit extends React.Component {
             })
 
     };
+
+    async checkPermissions() {
+        try {
+          const req = await fetch(`/api/pre-invoice/config`);
+  
+          if (!req.ok) {
+            throw new Error(await req.text())
+          }
+  
+          const res = await req.json()
+  
+          if ('canOnlyUpdateBasicDocInfo' in res) {
+            this.setState({ canOnlyUpdateBasicDocInfo: !!res.canOnlyUpdateBasicDocInfo })
+          }
+        } catch (e) {
+          console.error(e)
+        }
+      }
 
     async fetchCombos() {
         try {
@@ -1804,7 +1824,7 @@ class PreVentaEdit extends React.Component {
                                     className=" mr-2"
                                     style={{ width: "100%", height: "47px", boxShadow: "none", borderRadius: "15px 15px 15px 15px", paddingTop: "10px", paddingBottom: "10px", border:"none" }}
                                     onKeyUp={this.handleEnterKeyUp}
-                                    disabled={this.state.searchDisabled}
+                                    disabled={this.state.canOnlyUpdateBasicDocInfo || this.state.searchDisabled}
                                     value={this.state.buscar}
                                     onChange={this.handleChange}
                                     autoFocus/>
@@ -1829,10 +1849,8 @@ class PreVentaEdit extends React.Component {
                                 </div>
                             </div>
                             <div className="form-group encabezadoPV h-100 flex-grow-1">
-                                {/* <div className="preventa__tipo--comprobante">
-                                    {this.BotonTipoLista(1, `General${this.state.loading ? " - cargando" : ""}`)}
-                                </div> */}
                                 <ListaProductosPreventa
+                                    readOnly={this.state.canOnlyUpdateBasicDocInfo}
                                     disableHeight={true}
                                     load={this.state.load}
                                     productos={productos}
@@ -1859,6 +1877,7 @@ class PreVentaEdit extends React.Component {
 
                             <DetallesProductoPreventa
                                 descuentoPorCliente={0}
+                                readOnly={this.state.canOnlyUpdateBasicDocInfo}
                                 load={this.state.load}
                                 conStockChecked={this.state.checkfiltroTipoStock}
                                 detalles={this.state.detalles}

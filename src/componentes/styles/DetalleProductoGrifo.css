@@ -1,0 +1,414 @@
+/* Contenedor principal del carrito */
+.grifos__carrito {
+  background: transparent;
+  border-radius: 8px;
+  border: 1px solid #6b7280;
+  overflow: hidden;
+}
+
+/* Contenedor de la tabla */
+.grifos__tabla-container {
+  max-height: 400px;
+  overflow-y: auto;
+ 
+}
+
+/* Tabla principal */
+.grifos__tabla {
+  margin-bottom: 0;
+}
+
+/* Cabecera de la tabla */
+.grifos__cabecera {
+  background: #0d9488;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.grifos__cabecera th {
+  border: none;
+  padding: 12px 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Columnas específicas */
+.grifos__th-producto {
+  width: 40%;
+  min-width: 200px;
+}
+
+.grifos__th-cantidad {
+  width: 15%;
+  min-width: 80px;
+}
+
+.grifos__th-precio {
+  width: 15%;
+  min-width: 80px;
+}
+
+.grifos__th-total {
+  width: 15%;
+  min-width: 80px;
+}
+
+.grifos__th-acciones {
+  width: 15%;
+  min-width: 120px;
+}
+
+/* Filas de la tabla */
+.grifos__fila {
+  transition: all 0.2s ease;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.grifos__fila:hover {
+  background-color: #f8f9fa;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.grifos__fila--sin-comprobante {
+  background-color: #fff3cd;
+  border-left: 4px solid #ffc107;
+}
+
+.grifos__fila--sin-comprobante:hover {
+  background-color: #ffeaa7;
+}
+
+/* Celdas */
+.grifos__td-producto,
+.grifos__td-cantidad,
+.grifos__td-precio,
+.grifos__td-total,
+.grifos__td-acciones {
+  padding: 12px 8px;
+  vertical-align: middle;
+  border: none;
+}
+
+/* Información del producto */
+.grifos__producto-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grifos__producto-nombre {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.grifos__nombre-normal {
+  color: #2c3e50;
+}
+
+.grifos__nombre-especial {
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+/* Opciones de precio */
+.grifos__opciones-precio {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grifos__select-precio {
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  background: #fff;
+  color: #555;
+}
+
+.grifos__select-precio:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.grifos__precio-costo {
+  font-size: 0.75rem;
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+/* Inputs */
+.abed__grifos__input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.grifos__input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  transform: scale(1.02);
+}
+
+.grifos__input--cantidad {
+  font-weight: 600;
+  color: black;
+  background: none;
+  border: none;
+
+}
+
+.grifos__input--precio {
+  background: none;
+  border: none;
+  font-weight: 600;
+  color: black;
+}
+
+.grifos__input--total {
+  background: none;
+  border: none;
+  font-weight: 700;
+  color: black;
+  font-size: 1rem;
+}
+
+.grifos__input--readonly {
+  cursor: not-allowed;
+}
+
+/* Contenedor de acciones */
+/* .grifos__acciones-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.grifos__botones-cantidad {
+  display: flex;
+  gap: 4px;
+}
+
+.grifos__botones-acciones {
+  display: flex;
+  gap: 4px;
+} */
+
+/* Botones */
+/*.grifos__boton {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+}
+
+.grifos__boton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.grifos__boton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.grifos__boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+ .grifos__boton--menos {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+}
+
+.grifos__boton--menos:hover:not(:disabled) {
+  background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+}
+
+.grifos__boton--mas {
+  background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+  color: white;
+}
+
+.grifos__boton--mas:hover:not(:disabled) {
+  background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+}
+
+.grifos__boton--eliminar {
+  background: linear-gradient(135deg, #e67e22 0%, #d68910 100%);
+  color: white;
+}
+
+.grifos__boton--eliminar:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d68910 0%, #b7670c 100%);
+}
+
+.grifos__boton--descuento {
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+  color: white;
+}
+
+.grifos__boton--descuento:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%);
+}
+
+.grifos__boton--pesar {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: white;
+  font-weight: 600;
+}
+
+.grifos__boton--pesar:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2980b9 0%, #21618c 100%);
+} */
+
+/* Mensaje cuando no hay productos */
+.grifos__mensaje-vacio {
+  padding: 30px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 8px;
+  margin: 20px;
+}
+
+.grifos__mensaje-contenido {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.grifos__icono-vacio {
+  font-size: 2rem;
+  color: #6c757d;
+  margin-bottom: 20px;
+  opacity: 0.7;
+}
+
+.grifos__mensaje-vacio h5 {
+  color: #495057;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.grifos__mensaje-vacio p {
+  color: #6c757d;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+  .grifos__tabla-container {
+    max-height: 300px;
+  }
+  
+  .grifos__th-producto {
+    min-width: 150px;
+  }
+  
+  .grifos__th-cantidad,
+  .grifos__th-precio,
+  .grifos__th-total {
+    min-width: 70px;
+  }
+  
+  .grifos__th-acciones {
+    min-width: 100px;
+  }
+  
+  .grifos__cabecera th {
+    padding: 8px 4px;
+    font-size: 0.8rem;
+  }
+  
+  .grifos__td-producto,
+  .grifos__td-cantidad,
+  .grifos__td-precio,
+  .grifos__td-total,
+  .grifos__td-acciones {
+    padding: 8px 4px;
+  }
+  
+  .grifos__input {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+  
+  /* .grifos__boton {
+    padding: 4px 8px;
+    min-width: 28px;
+    height: 28px;
+    font-size: 0.7rem;
+  }
+  
+  .grifos__acciones-container {
+    gap: 4px;
+  }
+  
+  .grifos__botones-cantidad,
+  .grifos__botones-acciones {
+    gap: 2px;
+  } */
+}
+
+/* Scrollbar personalizado para la tabla */
+.grifos__tabla-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.grifos__tabla-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.grifos__tabla-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+  border-radius: 4px;
+}
+
+.grifos__tabla-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+/* Animaciones */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.grifos__fila {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Estados de carga */
+.grifos__tabla.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.grifos__tabla.loading .grifos__input,
+.grifos__tabla.loading .grifos__boton {
+  cursor: wait;
+}

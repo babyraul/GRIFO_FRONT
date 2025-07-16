@@ -106,7 +106,7 @@ export default class MovimientosCaja extends React.Component {
         try {
             const response = await fetch(`/api/cajas/`);
             const data = await response.json();
-            this.setState({movs: data.movCajas})
+            this.setState({movs: (data.movCajas || [])})
         } catch (error) {
             notificarError("No se pudieron cargar los movimientos de caja.")
         }

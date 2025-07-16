@@ -17,7 +17,10 @@ export default class TurnoApertura extends React.Component {
             MontoInicial: 0,
             Observacion: '',
             Usuario: '',
-            isLoading: false
+            isLoading: false,
+            islas: [],
+            selectedIslas: [],
+            grifosApiIsRunning: false,
         }
         this.handleChange = this.handleChange.bind(this);
         this.montoAperturaVacio = this.montoAperturaVacio.bind(this);
@@ -28,6 +31,56 @@ export default class TurnoApertura extends React.Component {
         this.setState({ isLoading: true })
         await this.obtenerCajas();
         this.setState({ isLoading: false })
+
+        const grifosApiIsRunning = await this.fetchApiIsRunning();
+
+        this.setState({ grifosApiIsRunning });
+
+        if (grifosApiIsRunning) {
+            const islas = await this.obtenerIslas();
+            this.setState({ islas });
+            await this.obtenerIslasStatus();
+        }
+    }
+
+    async fetchApiIsRunning() {
+        try {
+            const response = await fetch('http://localhost:8080/api/v1/ping');
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const jsonData = await response.json();
+
+            return jsonData.code == 'MFP-SURTIDORES';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    async obtenerIslas() {
+        try {
+            const response = await fetch('http://localhost:8080/api/v1/islas');
+            const data = await response.json();
+            return data.map(isla => ({...isla, busy: false}));
+        } catch (error) {
+            return [];
+        }
+    }
+
+    async obtenerIslasStatus() {
+        try {
+            const response = await fetch('/api/third-party/grifo-islas-status');
+            const data = await response.json();
+
+            const busyIslas = data.map(isla => +isla);
+            const freeIslas = this.state.islas.filter(isla => !busyIslas.includes(isla.id));
+
+            this.setState({ islas: freeIslas });
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     async obtenerCajas() {
@@ -77,7 +130,8 @@ export default class TurnoApertura extends React.Component {
                         }
 
                         return `Usuario: ${this.state.Usuario} \n ${this.state.ObservacionApertura}`
-                    })()
+                    })(),
+                    GrifoIslas: this.state.selectedIslas.length > 0 ? this.state.selectedIslas.join(',') : null
                 }),
                 headers: {
                     'Accept': 'application/json',
@@ -128,18 +182,41 @@ export default class TurnoApertura extends React.Component {
                                 </div>
                             </div>
                         </div>
-                        <div className="mt-3 ">
-                            <b className="ml-2 mt-4 mr-2">Usuario: </b>
-                            <div className="input__Almacen mr-2 ml-2 caja-fondo-blanco-modal">
-                                <input
-                                    type="text"
-                                    name="Usuario"
-                                    className="input_sin_linea mt-2"
-                                    value={this.state.Usuario}
-                                    onChange={this.handleChange}
-                                />
+
+                        {this.state.grifosApiIsRunning && this.state.islas.length > 0 && <div className="mt-3 ">
+                            <b className="ml-2 mt-4 mr-2">Islas disponibles: </b>
+                            <div className="input__Almacen mr-2 ml-2">
+                                <div className="row">
+                                    {this.state.islas.filter(isla => !isla.busy).map((isla, index) => (
+                                        <div key={index} className="col-4 mb-2">
+                                            <div className="form-check">
+                                                <input
+                                                    className="form-check-input"
+                                                    type="checkbox"
+                                                    id={`isla-${isla.id}`}
+                                                    name="islas"
+                                                    value={isla.id}
+                                                    onChange={(e) => {
+                                                        const selectedIslas = new Set([...this.state.selectedIslas]);
+
+                                                        if (e.target.checked && !selectedIslas.has(e.target.value)) {
+                                                            selectedIslas.add(e.target.value);
+                                                        } else {
+                                                            selectedIslas.delete(e.target.value);
+                                                        }
+
+                                                        this.setState({ selectedIslas: Array.from(selectedIslas) });
+                                                    }}
+                                                />
+                                                <label className="form-check-label" htmlFor={`isla-${isla.id}`}>
+                                                    Isla {isla.id}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        </div>}
 
                         <div className="mt-3 ">
                             <b className="ml-2 mt-4 mr-2">Observación: </b>

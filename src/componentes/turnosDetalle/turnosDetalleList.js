@@ -4,7 +4,7 @@ import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import {BotonPDFpequeno} from "../Plantillas/Botones";
 import PageLoading from '../PageLoading.js';
-import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
+import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
 import { handleSavePDF } from '../Caja/printDataCaja.js';
 
@@ -274,7 +274,8 @@ class turnosDetalleList extends React.Component {
     getMontosEntradasSalidas = () => {
         let sumEntTemp = 0;
         let sumSalTemp = 0;
-        this.state.data.movCajas.map((obj) => {
+        const movCajas = this.state.data.movCajas || []
+        movCajas.map((obj) => {
             if (obj.Tipo == "Entrada") {
                 sumEntTemp = sumEntTemp + obj.Monto
 
@@ -290,7 +291,8 @@ class turnosDetalleList extends React.Component {
     }
 
     async calcularTotales() {
-        let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(this.state.data.movCajas);
+        const movCajas = this.state.data.movCajas || []
+        let [entradas, salidas, salidasComprobante, salidasNormales] = calcularMovsCaja(movCajas);
         
         // Calculate totals for each payment method
         let [totalOkVisa, totalBadVisa] = await this.calcularTotalVisa();
@@ -408,12 +410,12 @@ class turnosDetalleList extends React.Component {
 
     async calcularTotalVisa() {
         const totalOk = await this.getTotalByComprobante(
-            VISA,
+            POS,
             `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
             `${ESTADO_VALE.PENDIENTE}`,
         );
         const totalBad = await this.getTotalByComprobante(
-            VISA,
+            POS,
             `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
             `${ESTADO_VALE.ANULADO}`,
         );
@@ -597,7 +599,7 @@ class turnosDetalleList extends React.Component {
     async fetchMontosCaja() {
         const response = await fetch(`/api/cajas/`);
         const data = await response.json();
-        return data.movCajas
+        return (data.movCajas || [])
     }
 
     printItem = async (item) => {

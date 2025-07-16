@@ -292,7 +292,7 @@ export default function ComprasExternasLista(props) {
         </div>
       </div>
 
-      <div className="mt-3 container">
+      {/* <div className="mt-3 container">
         <div className="d-flex justify-content-end">
           <ExcelFile
               element={
@@ -312,8 +312,44 @@ export default function ComprasExternasLista(props) {
             Registrar compra externa
           </button>
         </div>
-      </div>
+      </div> */}
+      {/*CAMBIOS DE DISEÑO POR ABED */}
+      
+      <div className="mt-3 container">
+        <div className="d-flex justify-content-end">
+          <div className='row justify-content-end ml-0 mr-0'>
+            <div className='ml-3'>
+              <div className='seccion-btn-verde-mfp'>
+                <span className='p-0'>
+                  <ExcelFile
+                      element={
+                          <button className="btn btn-outline-primary btn-excel-mfp">
+                              <a className="">Descargar Excel</a>
+                          </button>
+                      }
+                      filename="ComprasExternas"
+                  >
+                      <ExcelSheet dataSet={excelSheet} name="ComprasExternas"/>
+                  </ExcelFile>
+                </span>
+              </div>
+            </div>
 
+            <div className='ml-3'>
+              <div className="seccion-btn-verde-mfp">
+                <button 
+                  className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
+                  type="button"
+                  onClick={() => onCreate()}
+                >
+                  Registrar compra externa
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* */}
       <div className="mt-3 container">
         <ReactTable
           data={comprasExternas}

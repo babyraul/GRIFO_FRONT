@@ -79,16 +79,15 @@ export default class DetallesProductoPreventa extends React.Component {
             <div id="tableDetProdPreventa" className="preventa__carrito mt-2">
                 <table className="table table-hover" style={{overflow: "hidden"}}>
                     <thead>
-                    <tr>
+                        <tr>
+                            <th className="tdDetallePreventa cabecera-tabla" style={{borderRadius: '15px 15px 0 0', backgroundColor: "#01A59C"}}>
 
-                        <th className="tdDetallePreventa cabecera-tabla"
-                            style={{borderRadius: '15px 15px 0 0', backgroundColor: "#01A59C"}}>
-                            <div style={{color: "white"}} className='inputDet'>CANTIDAD&nbsp;</div>
-                            <div style={{color: "white"}} className='inputDet'>/ PRECIO</div>
-                            <div style={{color: "white"}} className='inputDet'>/ TOTAL</div>
-                            <div className='inputDet no-visible-resp'/>
-                        </th>
-                    </tr>
+                                <div style={{color: "white"}} className='inputDet'>CANTIDAD&nbsp;</div>
+                                <div style={{color: "white"}} className='inputDet'>/ PRECIO</div>
+                                <div style={{color: "white"}} className='inputDet'>/ TOTAL</div>
+                                <div className='inputDet no-visible-resp'/>
+                            </th>
+                        </tr>
                     </thead>
                     <tbody id="IdDetProductoCarrito">
                     {
@@ -181,6 +180,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         className="inputCantidadDet"
                                                         onChange={e => this.props.InputCantidadDetalleChange(e, det)}
                                                         onBlur={e => this.props.onBlurInputCantidad(e, det)}
+                                                        disabled={this.props.readOnly}
                                                     />
                                                 }
                                                 
@@ -202,6 +202,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         name="PrecioVenta"
                                                         className="inputPrecioVentaDet"
                                                         onBlur={e => this.props.onBlurPrecioVenta(e, det)}
+                                                        disabled={this.props.readOnly}
                                                     />
 
                                                 ) : (
@@ -233,14 +234,16 @@ export default class DetallesProductoPreventa extends React.Component {
                                                            readOnly={!this.props.canUpdateTotal}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
                                                            value={decimalAdjust('round', det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)}
-                                                           className="inputPrecioVentaDet"/>
+                                                           className="inputPrecioVentaDet"
+                                                           disabled={this.props.readOnly}
+                                                           />
                                                     {/*// decimalAdjust('round',det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)*/}
                                                 {/*}*/}
                                             </div>
 
                                             <div>
 
-                                                { this.queryParams.get('disabled') !== 'true' && <div>
+                                                { !this.props.readOnly && this.queryParams.get('disabled') !== 'true' && <div>
                                                 { (this.state.magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) ?
                                                     <BotonPesar 
                                                         disabled={this.props.load}

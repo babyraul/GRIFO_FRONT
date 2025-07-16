@@ -7,6 +7,7 @@ import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION } from './constants';
 import { BotonDelete, BotonEditar, BotonInformacion } from '../Plantillas/Botones';
 import ComboForm from './Form';
 import { notificarMsg } from '../Almacenes/AlmacenNotify';
+import { min } from 'lodash';
 
 
 export default function() {
@@ -124,6 +125,12 @@ export default function() {
         <ReactTable
           data={combos}
           filterable
+          style={{
+            minwidth: "100%",
+            overflowY: "none",
+            overflowX: "none",
+            fontSize: "15px",
+          }}
           defaultFilterMethod={(filter, row) =>
             String(row[filter.id]) === filter.value
           }
@@ -133,7 +140,7 @@ export default function() {
                 {
                   Header: "Acciones",
                   accessor: "IdCombo",
-                  width: "250",
+                  width: 250,
                   filterable: false,
                   Cell: (f) => {
                     if (!f) {
@@ -163,7 +170,7 @@ export default function() {
                 {
                   Header: "Estado",
                   id: "Estado",
-                  width: "90",
+                  width: 90,
                   align: "center",
                   accessor: (d) => d.Estado,
                   filterMethod: (filter, rows) =>
@@ -188,7 +195,7 @@ export default function() {
                 {
                   Header: "Nombre",
                   id: "Nombre",
-                  width: "300",
+                  width: 300,
                   align: "center",
                   accessor: (d) => d.Nombre,
                   filterMethod: (filter, rows) =>
@@ -198,7 +205,7 @@ export default function() {
                 {
                   Header: "Codigo barras",
                   id: "CodigoBarras",
-                  width: "300",
+                  width: 300,
                   align: "center",
                   accessor: (d) => d.CodigoBarras,
                   filterMethod: (filter, rows) =>
@@ -218,10 +225,6 @@ export default function() {
           pageText="Página"
           ofText="de"
           rowsText="filas"
-          style={{
-            width: "100%",
-            fontSize: "15px",
-          }}
           pageSizeOptions={[5, 10, 20, 25, 50, 100]}
         />
       </div>

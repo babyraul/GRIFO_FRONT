@@ -156,7 +156,9 @@ import ListaProductos from './componentes/SelectedProductsViewer/SelectedProduct
 import ReporteDiarioCaja from './componentes/ReporteDiarioCaja/ReporteDiarioCaja';
 import ListaInsumos from './componentes/Insumos/List';
 import FormInsumos from './componentes/Insumos/Form';
+import Grifos from './pages/Grifos';
 
+import ListaRecetarioForm from './componentes/recetario/Form'
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -365,7 +367,7 @@ function App() {
 
                         <RouterConLogin path="/stock-diario" component={StockDiario} />
                         <RouterConLogin path="/stock-historico" component={StockHistorico} />
-
+                        <RouterConLogin path="/grifos" component={Grifos} />
                         <RouterConLogin path="/combos" component={Combos} />
                         <RouterConLogin path="/reporte-diario-caja" component={ReporteDiarioCaja} />
                         <RouterConLogin path="/insumos/form/:insumoId?" component={FormInsumos} />
@@ -374,6 +376,7 @@ function App() {
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
                         <RouterConLogin path="/lista-productos" component={ListaProductos} />
+                        <RouterConLogin path="/recetarioForm" component={ListaRecetarioForm} />
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>

@@ -135,14 +135,14 @@ export class RequestsAccessScreen extends React.Component {
                                             {
                                                 Header: "Descripción",
                                                 id: "description",
-                                                width: 349,
+                                                width: 300,
                                                 accessor: d => d.description,
                                                 filterAll: true
                                             },
                                             {
                                                 Header: "Usuario",
                                                 id: "nombres",
-                                                width: 204,
+                                                width: 160,
                                                 accessor: d => d.nombres,
                                                 filterAll: true
                                             },
@@ -163,14 +163,14 @@ export class RequestsAccessScreen extends React.Component {
                                             {
                                                 Header: "¿Está bloqueado?",
                                                 id: "isBlocked",
-                                                width: 156,
+                                                width: 140,
                                                 accessor: d => d.isBlocked,
                                                 filterAll: true
                                             },
                                             {
                                                 Header: "Fecha de creación",
                                                 id: "createdAt",
-                                                width: 186,
+                                                width: 160,
                                                 filterAll: true,
                                                 accessor: d => moment(d.createdAt).format("DD/MM/YYYY HH:mm")
                                             },

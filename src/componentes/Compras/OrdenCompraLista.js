@@ -526,7 +526,7 @@ class OrdenCompraLista extends React.Component {
                                             id: "Estado",
                                             accessor: "Estado",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width: '125',
+                                            width: 125,
                                             Cell: row => <div style={{textAlign: "center"}}>{row.value}</div>,
 
                                             getProps: (state, rowInfo, column) => {
@@ -578,7 +578,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Código",
                                             id: "Numero",
                                             // accessor: "NombreCliente",
-                                            width: '130',
+                                            width: 130,
                                             accessor: d => d.Numero,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["Numero"]}),
@@ -595,7 +595,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "RUC Proveedor",
                                             id: "Ruc",
                                             // accessor: "NroTipoDocumento",
-                                            width: '130',
+                                            width: 130,
                                             accessor: d => d.RucProveedor,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["Ruc"]}),
@@ -614,7 +614,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Proveedor",
                                             id: "NombreProveedor",
                                             // accessor: "NombreCliente",
-                                            width: '250',
+                                            width: 250,
                                             accessor: d => d.NombreProveedor,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["NombreProveedor"]}),
@@ -651,7 +651,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Fecha Emisión",
                                             id: "FechaEmision",
                                             // accessor: "NombreCliente",
-                                            width: '120',
+                                            width: 120,
                                             accessor: d => d.FechaEmision,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
@@ -670,7 +670,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "Fecha Entrega",
                                             id: "FechaEntrega",
                                             // accessor: "NombreCliente",
-                                            width: '120',
+                                            width: 120,
                                             accessor: d => d.FechaEntrega,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {keys: ["FechaEntrega"]}),
@@ -689,7 +689,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "SubTotal",
                                             id: "SubTotal",
                                             // accessor: "NombreCliente",
-                                            width: '120',
+                                            width: 120,
                                             align: 'center',
                                             accessor: d => d.SubTotal,
                                             filterMethod: (filter, rows) =>
@@ -709,7 +709,7 @@ class OrdenCompraLista extends React.Component {
                                             Header: "IGV",
                                             id: "IGV",
                                             // accessor: "NombreCliente",
-                                            width: '100',
+                                            width: 100,
                                             align: 'center',
                                             accessor: d => d.IGV,
                                             filterMethod: (filter, rows) =>
@@ -765,7 +765,6 @@ class OrdenCompraLista extends React.Component {
                             rowsText='filas'
                             // width='100%'
                             style={{
-                                width: "100%",
                                 fontSize: "15px"
                             }}
                             pageSizeOptions={[5, 10, 20, 25, 50, 100]}

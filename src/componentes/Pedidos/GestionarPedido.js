@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Modal from "../clientes/ClienteModal";
-import {EFECTIVO, MASTER, AMERICAN, VISA, YAPE, PLIN, RAPPI, TUNKI, calcularTotales, decimalAdjust} from "../../Global";
+import {EFECTIVO, MASTER, AMERICAN, POS, YAPE, PLIN, RAPPI, TUNKI, calcularTotales, decimalAdjust} from "../../Global";
 import {defaultPostHeaders} from "../../helpers/wrappers";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import { getPreventaFromDB, getDetallesPreventaFromDB } from './shared';
@@ -338,7 +338,7 @@ export default function (props) {
                                                     <option value={EFECTIVO}>Efectivo</option>
                                                     <option value={MASTER}>Master</option>
                                                     <option value={AMERICAN}>American</option>
-                                                    <option value={VISA}>Visa</option>
+                                                    <option value={POS}>POS</option>
                                                     <option value={YAPE}>Yape</option>
                                                     <option value={PLIN}>Plin</option>
                                                     <option value={RAPPI}>Rappi</option>

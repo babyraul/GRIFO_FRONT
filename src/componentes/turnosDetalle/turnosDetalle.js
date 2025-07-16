@@ -3,11 +3,12 @@ import Notify from '../Notify.js';
 import Moment from 'react-moment';
 import {BotonLetras} from "../Plantillas/Botones";
 import "../styles/TurnosDetalleStyle.css"
-import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA, VISA, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
+import {decimalAdjust, EFECTIVO, ESTADO_CE, ESTADO_VALE, ESTADO_VENTA, TIPO_MOV_CAJA, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, FPAY, YAPE, PLIN, RAPPI, TUNKI} from "../../Global";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {calcularMovsCaja, getTotalRedondeo} from "../../helpers/utils";
 import {handleSavePDF} from "../Caja/printDataCaja";
+import Select from 'react-select';
 import moment from "moment";
 
 
@@ -447,12 +448,12 @@ class turnosDetalle extends React.Component {
 
     async calcularTotalVisa() {
         const totalOk = await this.getTotalByComprobante(
-            VISA,
+            POS,
             `${ESTADO_CE.ACEPTADO},${ESTADO_VENTA.PROCESADA}`,
             `${ESTADO_VALE.PENDIENTE}`,
         );
         const totalBad = await this.getTotalByComprobante(
-            VISA,
+            POS,
             `${ESTADO_CE.ANULADO},${ESTADO_VENTA.PROCESADA}`,
             `${ESTADO_VALE.ANULADO}`,
         );
@@ -640,7 +641,7 @@ class turnosDetalle extends React.Component {
     async fetchMontosCaja() {
         const response = await fetch(`/api/cajas/?turno=${this.state.IdTurno}`);
         const data = await response.json();
-        return data.movCajas
+        return (data.movCajas || [])
     }
 
     render() {
@@ -693,33 +694,70 @@ class turnosDetalle extends React.Component {
                             </div>
                         </div>
                     </div>
-
+                    {/*CAMBIOS ABED */}
                     <div className="caja-fondo-blanco-m-2 row mt-3 ml-auto mr-auto">
                         <div className="col-sm-auto">
                             <b style={{color: "red"}}>* </b> Cajas:
                         </div>
                         <div className="col-sm">
-                            <select required className="input__lineaTurnos" name="IdCaja"
+
+                            {/* <select required className="input__lineaTurnos" name="IdCaja"
                                     onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
                                 <option defaultValue value={0}>Seleccionar Caja</option>
                                 {
                                     this.state.dataCaj.cajasSucursal.map((obj) => {
                                         return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option>
                                     })}
-                            </select>
+                            </select> */}
+                            <Select
+                                
+                                name="IdCaja"
+                                value={this.state.dataCaj.cajasSucursal.find(option => option.IdCaja === this.state.IdCaja) || null}
+                                onChange={(selectedOption) => this.handleChangeCaja({
+                                    target: {
+                                        name: "IdCaja",
+                                        value: selectedOption ? selectedOption.IdCaja : 0
+                                    }
+                                })}
+                                options={this.state.dataCaj.cajasSucursal}
+                                getOptionLabel={(option) => option.Nombre}
+                                getOptionValue={(option) => option.IdCaja}
+                                placeholder="Seleccionar Caja"
+                                isClearable
+                            />
+                            
                         </div>
                         <div className="col-sm-auto mt-3">
                             <b style={{color: "red"}}>* </b> Usuario:
                         </div>
                         <div className="col-sm">
-                            <select required className="input__lineaTurnos" name="IdUsuario"
+                            {/* <select required className="input__lineaTurnos" name="IdUsuario"
                                     onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario}
                                     aria-haspopup="true" aria-expanded="false">
                                 <option defaultValue value={0}>Seleccionar Usuario</option>
                                 {this.state.dataUser.usuariosSucursal.map((obj) => {
                                     return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option>
                                 })}
-                            </select>
+                            </select> */}
+                            <Select
+                                name="IdUsuario"
+                                value={this.state.dataUser.usuariosSucursal.find(option => option.IdUsuario === this.state.IdUsuario)}
+                                onChange={(selectedOption) => this.handleChangeUsuario({
+                                    target: {
+                                        name: "IdUsuario",
+                                        value: selectedOption ? selectedOption.IdUsuario : 0
+                                    }
+                                })}
+                                options={this.state.dataUser.usuariosSucursal}
+                                getOptionLabel={(option) => option.Usuario}
+                                getOptionValue={(option) => option.IdUsuario}
+                                placeholder="Seleccionar Usuario"
+                                isClearable
+                                noOptionsMessage={() => "No hay usuarios disponibles"}
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                required
+                            />
                         </div>
                     </div>
 
@@ -739,7 +777,7 @@ class turnosDetalle extends React.Component {
                                 <b style={{color: "red"}}>* </b> Turnos:
                             </div>
                             <div className="col-sm">
-                                <select required className="input__lineaTurnos" name="IdTurno"
+                                {/* <select required className="input__lineaTurnos" name="IdTurno"
                                         value={this.state.IdTurno} onChange={this.onCambioTurnoChange}
                                         aria-haspopup="true" aria-expanded="false">
                                     <option defaultValue value={0}>Seleccionar Turno</option>
@@ -754,7 +792,31 @@ class turnosDetalle extends React.Component {
                                                 Turno en curso</option>
                                         }
                                     })}
-                                </select>
+                                </select> */}
+                                <Select
+                                    
+                                    name="IdTurno"
+                                    value={this.state.dataTur.turnos.find(option => option.IdTurnoCaja === this.state.IdTurno)}
+                                    onChange={(selectedOption) => this.onCambioTurnoChange({
+                                        target: {
+                                            name: "IdTurno",
+                                            value: selectedOption ? selectedOption.IdTurnoCaja : 0
+                                        }
+                                    })}
+                                    options={this.state.dataTur.turnos}
+                                    getOptionLabel={(option) => 
+                                        option.FechaFin !== null 
+                                            ? `Apertura: ${option.FechaInicio} - Cierre: ${option.FechaFin}`
+                                            : `Apertura: ${option.FechaInicio} - Cierre: Turno en curso`
+                                    }
+                                    getOptionValue={(option) => option.IdTurnoCaja}
+                                    placeholder="Seleccionar Turno"
+                                    isClearable
+                                    noOptionsMessage={() => "No hay turnos disponibles"}
+                                    aria-haspopup="true"
+                                    aria-expanded="false"
+                                    required
+                                />
                             </div>
                         </div>
 

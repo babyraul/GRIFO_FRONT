@@ -272,7 +272,7 @@ export const handleSavePDF = async (data) => {
         +data.MontoFinalTarjetaVisaSistema + +data.MontoFinalTarjetaAmericanSistema +
         +data.MontoFinalOtraTarjetaSistema + +data.MontoFinalCreditoSistema;
         
-        let comprobantesAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
+        let comprobantesAnulados = (data.movCajas || []).filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"))
         let sumComprobantesAnulados = comprobantesAnulados.reduce((acc, curr) => acc + curr.Monto, 0);
 
         _amounts['sumComprobantesAnulados'] = sumComprobantesAnulados;
@@ -380,8 +380,18 @@ export const handleSavePDF = async (data) => {
         usuarioStyle,
         EmpresaDataSection.width
     );
+    
+    const currentPath = window.location.pathname;
 
-    usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm:ss')}`);
+    let prefix = 'C';
+
+    if (currentPath.includes('turnosDetalleList')) {
+        prefix = 'L';
+    } else if (currentPath.includes('turnosDetalle')) {
+        prefix = 'T';
+    }
+
+    usuarioSection.write(`FECHA DE EMISIÓN: ${data.FechaFin || moment(new Date()).format('DD/MM/YYYY HH:mm')} / ${prefix}`);
     usuarioSection.write(`USUARIO: ${infoPdf[0][0][0].Usuario}`);
     usuarioSection.write(`EMPLEADO: ${infoPdf[0][0][0].nomEmpleado}`);
 
@@ -668,7 +678,7 @@ export const handleSavePDF = async (data) => {
         writeMontos(TipoMontoNumberSection, simbolo, calculatedAmounts.montoFinalFisicoRappi, calculatedAmounts.montoFinalSistemaRappi);
     }
 
-    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "VISA".padEnd(27, "") : ''}`);
+    TipoMontoTextoSection.write(`${data.MontoFinalTarjetaVisaSistema !== 0 ? "POS".padEnd(27, "") : ''}`);
     
     if (data.MontoFinalTarjetaVisaSistema !== 0) {
         writeMontos(TipoMontoNumberSection, simbolo, data.MontoFinalTarjetaVisaFisico, data.MontoFinalTarjetaVisaSistema)
@@ -780,7 +790,7 @@ export const handleSavePDF = async (data) => {
 
     TotalMasterTextoSection.write(`${calculatedAmounts.totalRestoEntradaSalida !== 0 ? "R. ENTRADA Y SALIDA" : ''}`);
     
-    if (calculatedAmounts.totalTarjetasSistema !== 0) {
+    if (calculatedAmounts.totalRestoEntradaSalida !== 0) {
         TotalMasterNumberSection.write(`${simbolo + '. ' + (decimalAdjust('floor', +calculatedAmounts.totalRestoEntradaSalida, -2)).toFixed(2)}`);
     }
 
@@ -788,7 +798,7 @@ export const handleSavePDF = async (data) => {
     const TotalMasterTotalTextoSection = new Section(
         doc,
         4,
-        TotalMasterNumberSection.endY + 1,
+        TotalMasterTextoSection.endY + 1,
         TotalMasterTotalTextoStyle,
         MontosSection.width
     );
@@ -797,7 +807,7 @@ export const handleSavePDF = async (data) => {
     const TotalMasterTotalNumberSection = new Section(
         doc,
         4,
-        TotalMasterNumberSection.endY + 1,
+        TotalMasterTextoSection.endY + 1,
         TotalMasterTotalNumberStyle,
         MontosSection.width
     );
@@ -860,7 +870,7 @@ export const handleSavePDF = async (data) => {
     DiferenciaNumberSection.write(`${diferenciaRappi !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") + '. ' + decimalAdjust('floor', diferenciaRappi, -2).toFixed(2) : ''}`);
 
     const diferenciaVisa = data.MontoFinalTarjetaVisaFisico - data.MontoFinalTarjetaVisaSistema;
-    DiferenciaTextoSection.write(`${diferenciaVisa !== 0 ? "D. VISA" : ''}`);
+    DiferenciaTextoSection.write(`${diferenciaVisa !== 0 ? "D. POS" : ''}`);
     DiferenciaNumberSection.write(`${diferenciaVisa !== 0 ? infoPdf[0][0][0].Simbolo.padEnd(2, " ") + '. ' + decimalAdjust('floor', diferenciaVisa, -2).toFixed(2) : ''}`);
 
     const diferenciaMastercard = data.MontoFinalTarjetaMasterCardFisico - data.MontoFinalTarjetaMasterCardSistema;
@@ -979,7 +989,7 @@ export const handleSavePDF = async (data) => {
         comprobantesAnuladosTitleSection.width
     );
 
-    const movsCajasAnulados = data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
+    const movsCajasAnulados = (data.movCajas || []).filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
     movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: S/. ${m.Monto} `))
 
     let sum = 0;
@@ -1012,7 +1022,7 @@ export const handleSavePDF = async (data) => {
         movVentaSection.width
     );
 
-    data.movCajas.forEach(m => {
+    (data.movCajas || []).forEach(m => {
         const montoStr = m.Monto.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2

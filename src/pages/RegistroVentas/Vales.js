@@ -40,6 +40,8 @@ class Vales extends Component {
 
             canShowPaymentInfo: false,
             canChangeDateForRecords: false,
+            canSeeTotalOnVales: false,
+            canSeeTotalColumnVales: false,
         };
         this.conf = JSON.parse(window.localStorage.getItem('extraConf'))
         this.getVales = this.getVales.bind(this);
@@ -104,6 +106,14 @@ class Vales extends Component {
 
         if ('canChangeDateForRecords' in res) {
           this.setState({ canChangeDateForRecords: !!res.canChangeDateForRecords })
+        }
+
+        if ('canSeeTotalOnVales' in res) {
+          this.setState({ canSeeTotalOnVales: !!res.canSeeTotalOnVales })
+        }
+
+        if ('canSeeTotalColumnVales' in res) {
+          this.setState({ canSeeTotalColumnVales: !!res.canSeeTotalColumnVales })
         }
       } catch (e) {
         console.error(e)
@@ -462,6 +472,13 @@ class Vales extends Component {
                     </div>
                 </div>}
                 <div className="container pt-3">
+                    {/*Cambios Abed */}
+                    <div className="col-sm no-pad seccion-btn-verde-mfp">
+                            <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
+                                e.preventDefault()
+                                this.props.history.push("/vales/reportes/sucursales")
+                            }}>Reporte por sucursales</button>
+                    </div>
                     <div className="mt-3 no-pad">
 
                         <SucursalPicker colStyle={true} checkPermission={true} onChangeSucursal={d => {
@@ -469,33 +486,36 @@ class Vales extends Component {
                             this.setState({ idSucursal: d })
                         }} />
                     </div>
-                    <div className="col-sm no-pad seccion-btn-verde-mfp">
-                            <button className="btn btn-outline-primary btn-verde-mfp" href="#" onClick={e => {
-                                e.preventDefault()
-                                this.props.history.push("/vales/reportes/sucursales")
-                            }}>Reporte por sucursales</button>
-                    </div>
-                    <div className="caja-fondo-blanco-m-2 mt-3">
+
+                    <div className="caja-fondo-blanco-m-2 mt-3 d-flex align-items-center"> 
+
                         <div className="col-sm-auto sucursal-text-color no-pad">
                             Cliente
                         </div>
-                        <div className="col-sm no-pad">
+                        <div className="col-sm no-pad mr-2 ml-2">
                             <AsyncSelect
-                                defaultOptions={true}
-                                onChange={this.onChangeCliente}
-                                value={this.state.cliente}
-                                loadOptions={this.searchClients}
-                                isClearable={true}
+                            defaultOptions={true}
+                            onChange={this.onChangeCliente}
+                            value={this.state.cliente}
+                            loadOptions={this.searchClients}
+                            isClearable={true}
                             />
                         </div>
-                    </div>
 
-                    <div className="mt-1 seccion-btn-verde-mfp">
-                            <button onClick={() => this.getVales(this.state.fechaInicio, this.state.fechaFin, this.state.cliente ?
-                                    this.state.cliente.value : null, this.state.idSucursal)} className="btn btn-outline-primary btn-verde-mfp">
-                                Filtrar
+                        <div className="no-pad">
+                            <button 
+                            onClick={() => this.getVales(
+                                this.state.fechaInicio, 
+                                this.state.fechaFin, 
+                                this.state.cliente ? this.state.cliente.value : null, 
+                                this.state.idSucursal
+                            )} 
+                            className="btn btn-outline-primary btn-verde-mfp"
+                            >
+                            Filtrar
                             </button>
                         </div>
+                    </div>
                 </div>
                 {this.state.isLoading ? (
                     <div className="d-flex justify-content-center">

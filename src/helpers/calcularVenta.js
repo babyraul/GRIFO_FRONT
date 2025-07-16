@@ -420,10 +420,6 @@ export const calcularVenta = _Venta => {
     Venta.Items = Venta.Items.map(_item => {
         const item = {..._item};
 
-        if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC) {
-
-        }
-
         if (!('DescuentoSI' in item)) {
             if (!('Descuento' in item)) item.DescuentoSI = 0;
             else item.DescuentoSI = getDescuentoSI(item, Venta.TasaIGV, Venta.TasaIVAP);

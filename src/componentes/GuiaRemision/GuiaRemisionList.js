@@ -1,6 +1,5 @@
 import React from 'react';
 import '../styles/tabla.css';
-import JsBarcode from 'jsbarcode';
 import QRCode from "qrcode";
 import {Style, Section} from "../../pages/RegistroVentas/ClasesImpresion";
 import swal from "sweetalert";
@@ -12,13 +11,7 @@ import matchSorter from 'match-sorter';
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
-import {
-    BotonPDFpequeno,
-    BotonExcel,
-    BotonAdd,
-    BotonPDF,
-    BotonDelete
-} from "../Plantillas/Botones";
+import { BotonExcel, BotonPDF } from "../Plantillas/Botones";
 import Notify from '../Notify';
 import {getLoadImage, loadLogoByRUC} from '../../helpers/funcionesGlobales';
 import {convertStrToJson, doDownload, GUIA_REMISION} from "../../Global";
@@ -256,6 +249,17 @@ class Empresas extends React.Component {
         ];
     }
 
+    obtenerSunatPdf = async (IdGuiaRemision) => {
+        const response = await fetch(`/api/guiaRemision/sunat-pdf/${IdGuiaRemision}`);
+
+        if (!response.ok) {
+            return null;
+        }
+
+        const data = await response.json();
+        return data.documentDescription;
+    }
+
     handleSavePDFitem = async (IdGuiaRemision) => {
         Notify("Creando Documento, por favor espere", "success", 1500);
         // debugger
@@ -395,12 +399,22 @@ class Empresas extends React.Component {
             DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
         }
 
-        y = y + 33
-        //Cuadrados con una linea separadora -> domicilio de partida, llegada
+        const hasContent = (str) => {
+            return str && str.trim() !== '';
+        }
+
+        const showDriverInfo = hasContent(guia.Vehiculo) || hasContent(guia.certificadoInscripcion) || hasContent(guia.NumeroLicencia1) || hasContent(guia.NumeroLicencia2)
+
+        y = y + 33;
+
         doc.rect(x, y, 93, 30)
         doc.line(x, y + 6, x + 93, y + 6)
-        doc.rect(x + 99, y, 93, 30)
-        doc.line(x + 99, y + 6, x + 99 + 93, y + 6)
+
+        if (showDriverInfo) {
+            doc.rect(x + 99, y, 93, 30)
+            doc.line(x + 99, y + 6, x + 99 + 93, y + 6)
+        }
+        
         y = y - 3
         let destinatarioTransporteStyle = new Style(11, "bold", 1.5);
         let destinatarioTransporteSection = new Section(
@@ -410,7 +424,8 @@ class Empresas extends React.Component {
             destinatarioTransporteStyle,
             0
         );
-        destinatarioTransporteSection.write("            DESTINATARIO                                              UNIDAD DE TRANSPORTE Y CONDUCTOR", destinatarioTransporteStyle)
+
+        destinatarioTransporteSection.write(`            DESTINATARIO                                              ${showDriverInfo ? "UNIDAD DE TRANSPORTE Y CONDUCTOR" : ""}`, destinatarioTransporteStyle)
 
         destinatarioTransporteStyle = new Style(9, "", 1.5);
         destinatarioTransporteSection = new Section(
@@ -420,29 +435,29 @@ class Empresas extends React.Component {
             destinatarioTransporteStyle,
             90
         );
+        
         destinatarioTransporteSection.write(`APELLIDOS Y NOMBRES O RAZON SOCIAL: `, destinatarioTransporteStyle)
         destinatarioTransporteSection.write(` ${guia.Cliente.toUpperCase()}`, destinatarioTransporteStyle)
         destinatarioTransporteSection.write(`RUC: ${guia.NroTipoDocumento.length == 8 ? "-" : guia.NroTipoDocumento} `, destinatarioTransporteStyle)
         destinatarioTransporteSection.write(`TIPO DOCUMENTO IDENTIDAD:  ${guia.TipoDocumentoCliente.toUpperCase()}    Nº ${guia.NroTipoDocumento.toUpperCase()}`, destinatarioTransporteStyle)
 
-        destinatarioTransporteStyle = new Style(9, "", 1.5);
-        destinatarioTransporteSection = new Section(
-            doc,
-            x + 101,
-            y + 10,
-            destinatarioTransporteStyle,
-            80
-        );
+        if (showDriverInfo) {
+            destinatarioTransporteStyle = new Style(9, "", 1.5);
+            destinatarioTransporteSection = new Section(
+                doc,
+                x + 101,
+                y + 10,
+                destinatarioTransporteStyle,
+                80
+            );
 
-        destinatarioTransporteSection.write(`VEHICULO MARCA Y PLACA Nº: ${guia.Vehiculo ? guia.Vehiculo.toUpperCase() : "-"} `, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`CERTIFICADO DE INSCRIPCION: ${guia.certificadoInscripcion ? guia.certificadoInscripcion.toUpperCase() : "-"}`, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 1 Nº ${guia.NumeroLicencia1 ? guia.NumeroLicencia1.toUpperCase() : "-"}`, destinatarioTransporteStyle)
-        destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${guia.NumeroLicencia2 ? guia.NumeroLicencia2.toUpperCase() : "-"}`, destinatarioTransporteStyle)
+            destinatarioTransporteSection.write(`VEHICULO MARCA Y PLACA Nº: ${guia.Vehiculo ? guia.Vehiculo.toUpperCase() : "-"} `, destinatarioTransporteStyle)
+            destinatarioTransporteSection.write(`CERTIFICADO DE INSCRIPCION: ${guia.certificadoInscripcion ? guia.certificadoInscripcion.toUpperCase() : "-"}`, destinatarioTransporteStyle)
+            destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 1 Nº ${guia.NumeroLicencia1 ? guia.NumeroLicencia1.toUpperCase() : "-"}`, destinatarioTransporteStyle)
+            destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${guia.NumeroLicencia2 ? guia.NumeroLicencia2.toUpperCase() : "-"}`, destinatarioTransporteStyle)   
+        }
 
         y = y + 37
-        // doc.rect(x, y, 192, 127)
-        // doc.line(x, y+8, x+192,y+8)
-        // doc.line(x, y+115, x+192,y+115)
 
         let TransporteStyle = new Style(9, "bold", 1.5);
         let TransporteSection = new Section(
@@ -485,7 +500,6 @@ class Empresas extends React.Component {
                 {header: "DESCRIPCIÓN", dataKey: "NombreProducto"},
                 {header: "CANTIDAD", dataKey: "Cantidad"},
                 {header: "MEDIDA", dataKey: "Unidad"},
-                {header: "PESO", dataKey: "Peso"},
             ],
             theme: "plain"
         });
@@ -537,10 +551,25 @@ class Empresas extends React.Component {
         })())
 
         if (!!facturadorFileUrl) {
-            const qr = await QRCode.toDataURL(facturadorFileUrl);
+            const qr = await QRCode.toDataURL(facturadorFileUrl, { margin: 1.7 });
             const imgQR = await getLoadImage(qr);
-            const imgQRmmHeight = imgQR.height / 3.779528 + 13;
-            doc.addImage(imgQR, "PNG", 6, pageHeight - 32 - imgQRmmHeight, 35, 35);
+            
+            doc.setFontSize(8);
+            doc.setFontType("normal");
+            doc.text("MI FACTURA PERÚ", 12, pageHeight - 94);
+            doc.addImage(imgQR, "PNG", 6, pageHeight - 93, 38, 38);
+        }
+
+        const sunatPdf = await this.obtenerSunatPdf(IdGuiaRemision)
+
+        if (!!sunatPdf) {
+            const qr = await QRCode.toDataURL(sunatPdf, { margin: 0 });
+            const imgQR = await getLoadImage(qr);
+
+            doc.setFontSize(8);
+            doc.setFontType("normal");
+            doc.text("SUNAT", 60, pageHeight - 94);
+            doc.addImage(imgQR, "PNG", 49, pageHeight - 92, 35, 35);
         }
 
         y = finalTable + 2
@@ -879,7 +908,50 @@ class Empresas extends React.Component {
                     <div id="productosContainer">
                         <div className="container pt-5">
                             <div className="row mb-3">
-                                <div className="container mb-3 seccion-btn-verde-mfp">
+                                <div className='row justify-content-end ml-0 mr-0 mb-4'>
+                                    <div className='ml-3'>
+                                        <div className="seccion-btn-verde-mfp">
+                                            <button
+                                                // to= "/GuiaRemision"
+                                                onClick={this.verificarSerie}
+                                                title="Nueva Guía de Remisión"
+                                                className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
+                                            >
+                                                <span>Nueva Guía</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className='ml-3'>
+                                        <div className='seccion-btn-verde-mfp'>
+                                            <span className='p-0'>
+                                                <ExcelFile
+                                                    element={
+                                                        <BotonExcel type="button" title="Guardar Excel"/>
+                                                    }
+                                                    filename={`relación_Guias`}
+                                                >
+
+                                                    <ExcelSheet
+                                                        dataSet={dataExport}
+                                                        name="GuiasFile"
+                                                    >
+                                                    </ExcelSheet>
+                                                </ExcelFile>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className='ml-3'>
+                                        <div className="seccion-btn-verde-mfp">
+                                            <BotonPDF
+                                                title="Guardar PDF"
+                                                onClick={this.handleSavePDF}
+                                                className="mr-3"
+                                            />  
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* <div className="container mb-3 seccion-btn-verde-mfp">
                                     <button
                                         // to= "/GuiaRemision"
                                         onClick={this.verificarSerie}
@@ -899,13 +971,14 @@ class Empresas extends React.Component {
                                         }
                                         filename={`relación_Guias`}
                                     >
+
                                         <ExcelSheet
                                             dataSet={dataExport}
                                             name="GuiasFile"
                                         >
                                         </ExcelSheet>
                                     </ExcelFile>
-                                </div>
+                                </div> */}
 
                                 <div className='container'>
                                     <ReactTable
@@ -956,7 +1029,7 @@ class Empresas extends React.Component {
                                                                         <button
                                                                             title="Eliminar Guia de Remisión"
                                                                             onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
-                                                                            disabled={resEnvioOp.ok || this.state.isLoading}
+                                                                            disabled={f.original.SunatTicket}
                                                                             className="btn btn-danger btn-sm ml-1"
                                                                         >
                                                                             ELIMINAR
@@ -989,7 +1062,8 @@ class Empresas extends React.Component {
                                                                                 title={`Descargar CDR`}
                                                                                 onClick={e => {
                                                                                     e.preventDefault();
-                                                                                    doDownload(f.original.Cdr, "CDR_GUIA")
+                                                                                    let url = f.original.Cdr.replace("http://", "https://")
+                                                                                    window.open(url, "_blank")
                                                                                 }}
                                                                             >
                                                                                 CDR
@@ -1009,16 +1083,6 @@ class Empresas extends React.Component {
                                                                             >
                                                                                 XML
                                                                             </a>
-                                                                        ) : null}
-
-                                                                        {f.original.Cdr ? (
-                                                                            <button
-                                                                                className="btn btn-danger btn-sm ml-1"
-                                                                                title="Dar de baja"
-                                                                                onClick={() => this.sendGuiaDarBaja(f.original)}
-                                                                            >
-                                                                                ANULAR
-                                                                            </button>
                                                                         ) : null}
 
                                                                         {/*{cdrZip ? (*/}
