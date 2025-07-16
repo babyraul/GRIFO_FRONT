@@ -180,6 +180,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         className="inputCantidadDet"
                                                         onChange={e => this.props.InputCantidadDetalleChange(e, det)}
                                                         onBlur={e => this.props.onBlurInputCantidad(e, det)}
+                                                        disabled={this.props.readOnly}
                                                     />
                                                 }
                                                 
@@ -201,6 +202,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         name="PrecioVenta"
                                                         className="inputPrecioVentaDet"
                                                         onBlur={e => this.props.onBlurPrecioVenta(e, det)}
+                                                        disabled={this.props.readOnly}
                                                     />
 
                                                 ) : (
@@ -232,14 +234,16 @@ export default class DetallesProductoPreventa extends React.Component {
                                                            readOnly={!this.props.canUpdateTotal}
                                                            style={{backgroundColor: "#034b2f", color: "white"}}
                                                            value={decimalAdjust('round', det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)}
-                                                           className="inputPrecioVentaDet"/>
+                                                           className="inputPrecioVentaDet"
+                                                           disabled={this.props.readOnly}
+                                                           />
                                                     {/*// decimalAdjust('round',det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)*/}
                                                 {/*}*/}
                                             </div>
 
                                             <div>
 
-                                                { this.queryParams.get('disabled') !== 'true' && <div>
+                                                { !this.props.readOnly && this.queryParams.get('disabled') !== 'true' && <div>
                                                 { (this.state.magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) ?
                                                     <BotonPesar 
                                                         disabled={this.props.load}

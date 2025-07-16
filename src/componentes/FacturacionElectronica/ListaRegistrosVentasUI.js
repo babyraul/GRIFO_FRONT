@@ -338,6 +338,8 @@ const RegistrosVentasUI = props => {
     const [attempt, setAttempt] = useState(0)
     const [canShowPaymentInfo, setCanShowPaymentInfo] = useState(false);
     const [canChangeDateForRecords, setCanChangeDateForRecords] = useState(false);
+    const [canSeeExportReportFactElectronica, setCanSeeExportReportFactElectronica] = useState(false);
+    const [canSeeTotalColumnFactElectronica, setCanSeeTotalColumnFactElectronica] = useState(false);
 
       useEffect(() => {
         checkPermissions();
@@ -359,6 +361,14 @@ const RegistrosVentasUI = props => {
 
           if ('canChangeDateForRecords' in res) {
             setCanChangeDateForRecords(!!res.canChangeDateForRecords)
+          }
+
+          if ('canSeeExportReportFactElectronica' in res) {
+            setCanSeeExportReportFactElectronica(!!res.canSeeExportReportFactElectronica)
+          }
+
+          if ('canSeeTotalColumnFactElectronica' in res) {
+            setCanSeeTotalColumnFactElectronica(!!res.canSeeTotalColumnFactElectronica)
           }
         } catch (e) {
           console.error(e)
@@ -392,7 +402,6 @@ const RegistrosVentasUI = props => {
                     </div>
 
                     <div className="p-1">
-
                         <ExcelFile
                             element={
                                 <button
@@ -436,10 +445,12 @@ const RegistrosVentasUI = props => {
                         setAttempt(attempt + 1);
                         props.handlefechaBusquedaChange({ target: { value: props.fechaBusqueda }})
                     }}/>
-                    <button disabled={props.IsLoading} onClick={props.onReportHandler}
-                            className="btn btn-outline-primary btn-verde-mfp">
-                        {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
-                    </button>
+                    {canSeeExportReportFactElectronica && (
+                        <button disabled={props.IsLoading} onClick={props.onReportHandler}
+                                className="btn btn-outline-primary btn-verde-mfp">
+                            {props.IsLoading ? 'Cargando' : 'Realizar reporte'}
+                        </button>
+                    )}
                 </div>
                 <ReactTable
                     id="ventas"
@@ -788,6 +799,7 @@ const RegistrosVentasUI = props => {
                                 {
                                     Header: "Total",
                                     id: "Total",
+                                    show: canSeeTotalColumnFactElectronica,
                                     accessor: d => d.Total.toLocaleString("en", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
@@ -839,6 +851,7 @@ const RegistrosVentasUI = props => {
                                 {
                                     Header: "TotalRedondeo",
                                     id: "TotalRedondeo",
+                                    show: canSeeTotalColumnFactElectronica,
                                     accessor: d => d.TotalRedondeo.toLocaleString("en", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
