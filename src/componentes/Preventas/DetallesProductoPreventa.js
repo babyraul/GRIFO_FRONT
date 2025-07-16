@@ -24,7 +24,7 @@ export default class DetallesProductoPreventa extends React.Component {
         let divCarrito = $("#tableDetProdPreventa");
         let rows = $("#IdDetProductoCarrito").find('tr');
 
-        if (rows.length >= 6)
+        if (rows.length >= 6 && !this.state.isEditing && this.props.detalles.length !== prevProps.detalles.length)
             divCarrito.scrollTop(divCarrito.prop('scrollHeight'))
     }
 

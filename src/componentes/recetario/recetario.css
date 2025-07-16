@@ -37,6 +37,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 5px;
+  justify-items: end;
 }
 
 .producto-individual {
@@ -133,12 +134,10 @@
   font-weight: 500;
 }
 
-/* Efectos hover para mejor interacción */
 .variante-item:hover {
   background-color: #f0f0f0;
 }
 
-/* Focus styles para accesibilidad */
 input:focus {
   outline: 2px solid #01A59C;
   border-color: transparent;
