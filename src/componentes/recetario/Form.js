@@ -11,9 +11,9 @@ export default function ListaRecetarioForm() {
       id: 2,
       nombre: "PASTELES",
       tipo: "grupo",
-      principal: { key: "kilos", label: "KILOS" },
+      principal: { key: "kilospaste", label: "KILOS" },
+      secundario: {key:"pastel", label:"PASTEL"},
       calcularTotal: (variantes) => variantes.reduce((total, variante) => total + (variante.cantidad || 0),0),
-      secundario: {key:"Pastel", label:"PASTEL"},
       variantes: [
         {id: 1, cantidad:0, key: "pastelJamonQueso", label: "PASTEL DE JAMÓN Y QUESO" },
         {id: 2, cantidad:0, key: "pastelCarne", label: "P. DE CARNE" },
@@ -60,6 +60,7 @@ export default function ListaRecetarioForm() {
       tipo: "grupo",
       principal: { key: "tandaqueque", label: "TANDA" },
       secundario:{key:"queque", label:"QUEQUE"},
+      observaciones:"",
       calcularTotal:(variante) => variante.reduce((total, variante) => total + (variante.cantidad || 0),0),
       variantes: [
         {id: 1, cantidad:0, key: "chispas", label: "QUEQUES CHISPAS" },
@@ -191,14 +192,26 @@ export default function ListaRecetarioForm() {
       // 2. Calcular el nuevo total usando la función específica del grupo
       const nuevoTotal = grupoActualizado.calcularTotal(grupoActualizado.variantes);
 
-      const nuevoTotalGeneral = Math.floor(nuevoTotal / 6);
+      let totalTanda;
+      if (grupoKey === 'biscochuelos') {
+        totalTanda = Math.floor(nuevoTotal / 6);
+      } else if (grupoKey === 'queque') {
+        totalTanda = Math.floor(nuevoTotal / 94);
+      } else if (grupoKey === 'pasteles'){
+        totalTanda = Math.floor(nuevoTotal / 60);
+      }else {
+        totalTanda = nuevoTotal;
+      }
 
       // 3. Actualizar formData con los nuevos valores
       setFormData(prevFormData => ({
         ...prevFormData,
         [varianteKey]: numValue,
-        [grupoActualizado.secundario.key]: nuevoTotal,
-        [grupoActualizado.principal.key]: nuevoTotalGeneral
+        [grupoActualizado.secundario.key]: nuevoTotal ,
+        [grupoActualizado.principal.key]: totalTanda,
+        ...(grupoKey === 'queque' && {
+          observaciones_queque: prev[grupoKey].observaciones
+        })
       }));
 
       // 4. Retornar el estado actualizado de los grupos
@@ -208,6 +221,22 @@ export default function ListaRecetarioForm() {
       };
     });
   };
+  const handleObservacionesChange = (e,grupoKey) => {
+    const {value} = e.target;
+
+    setGruposState(prev => ({
+      ...prev,
+      [grupoKey] : {
+        ...prev[grupoKey],
+        observaciones: value
+      }
+    }));
+
+    setFormData(prev => ({
+      ...prev,
+      [`observaciones_${grupoKey}`]: value
+    }))
+  }
   const handleChangeIndividual = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -272,6 +301,18 @@ export default function ListaRecetarioForm() {
                   </div>
                 ))}
               </div>
+              {grupoKey === 'queque' && (
+                <div className="observaciones-container">
+                  <label>Observaciones:</label>
+                  <input
+                    type="text"
+                    value={grupo.observaciones || ''}
+                    onChange={(e) => handleObservacionesChange(e, grupoKey)}
+                    className="abed__input-text"
+                    placeholder="Notas adicionales para los queques"
+                  />
+                </div>
+              )}
             </div>
           </div>
         ))}
