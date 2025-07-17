@@ -3,7 +3,7 @@ import { decimalAdjust } from "../../Global"
 import { BotonAddPequeño, BotonMenosPequeño, BotonRemovePequeño } from "../Plantillas/Botones";
 
 
-export function SelectedProduct({ menuIsActivated, onToggleMenu, product, onSubtract, onAdd, onRemove, }) {
+export function SelectedProduct({ menuIsActivated, onToggleMenu, product, onSubtract, onAdd, onRemove, onPrecioVentaChange }) {
     return <>
         <div className="lista-producto-promo-content3">
             <div className="lista-producto-promo3">
@@ -11,7 +11,12 @@ export function SelectedProduct({ menuIsActivated, onToggleMenu, product, onSubt
                     <div className="nombre-producto3">{`${product.descripcion} ${product.unidadMedida}`}</div>
                     <div className="detalles-producto3">
                         <p className="cantidad-producto3">{product.Cantidad}</p>
-                        <p className="precio-producto3">S/ {decimalAdjust("round", product.Precio, -2)}</p>
+                        <input
+                            className="precio-producto3"
+                            type="number"
+                            value={product.PrecioVenta}
+                            onChange={(e) => onPrecioVentaChange(e.target.value)}
+                        />
                         <p className="stock-producto3">S/ {decimalAdjust("round", product.Total, -2)}</p>
                         <button
                             className="btn-toggle-menu"
@@ -40,11 +45,15 @@ export function SelectedProduct({ menuIsActivated, onToggleMenu, product, onSubt
 }
 
 
-export function SelectedProducts({ products, onSubtractQuantity, onAddQuantity, onRemoveProduct }) {
+export function SelectedProducts({ products, onSubtractQuantity, onAddQuantity, onRemoveProduct, onPrecioVentaChange }) {
     const [activeMenu, setActiveMenu] = useState(null);
 
     const toggleMenu = (index) => {
         setActiveMenu(activeMenu === index ? null : index);
+    };
+
+    const handlePrecioVentaChange = (index, value) => {
+        onPrecioVentaChange({index, value});
     };
 
     return <>
@@ -69,6 +78,7 @@ export function SelectedProducts({ products, onSubtractQuantity, onAddQuantity, 
                         onSubtract={() => onSubtractQuantity(index)}
                         onAdd={() => onAddQuantity(index)}
                         onRemove={() => onRemoveProduct(index)}
+                        onPrecioVentaChange={(value) => handlePrecioVentaChange(index, value)}
                     />)
                 }
             </div>

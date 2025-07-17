@@ -7,6 +7,7 @@ import { FindPrecioEspecial, FindPrecioFamiliar, FindPrecioMenor, FindPrecioPorM
 import { calcTotal, calcularTotales, decimalAdjust } from '../../Global';
 import { isNumber } from 'lodash';
 import { notificarMsg } from '../Almacenes/AlmacenNotify';
+import { setValorUnitario } from '../../helpers/calcularVenta';
 
 
 function PreventaMobile(props) {  
@@ -103,6 +104,36 @@ function PreventaMobile(props) {
     setSelectedProducts([...currentItems]);
   }
 
+  const getItemCalculo = (item) => {
+    return {
+        "PrecioVenta": item.PrecioVenta,
+        "Tributos": item.Tributos,
+        "TasaISC": item.TasaISC,
+        "Cantidad": item.Cantidad,
+        "Gratuito": item.Gratuito,
+        "Descuento": item.Descuento
+    }
+  }
+
+  const onPrecioVentaChange = (index, value) => {
+    if (isNaN(value) || value === "" || value === null) {
+      return;
+    }
+
+    let currentItems = [...selectedProducts];
+    const item = currentItems[index];
+    const itemcalculo = getItemCalculo(item);
+
+    item.oldPrecios.push(item.PrecioVenta);
+    item.PrecioVenta = value;
+    item.ValorUnitario = setValorUnitario(itemcalculo);
+    item.Total = calcTotal(item) - item.Descuento;
+
+    currentItems[index] = item;
+
+    setSelectedProducts([...currentItems]);
+  }
+
   const onRemoveProduct = (index) => {
     let currentItems = [...selectedProducts].filter((_, idx) => idx != index);
     setSelectedProducts([...currentItems]);
@@ -174,7 +205,9 @@ function PreventaMobile(props) {
             products={selectedProducts}
             onSubtractQuantity={index => onChangeProductQuantity(index, 'subtract')}
             onAddQuantity={index => onChangeProductQuantity(index, 'add')}
-            onRemoveProduct={index => onRemoveProduct(index)}/>
+            onRemoveProduct={index => onRemoveProduct(index)}
+            onPrecioVentaChange={e => onPrecioVentaChange(e.index, e.value)}
+          />
         </section>
       <footer>
         <div className='footer1'>
