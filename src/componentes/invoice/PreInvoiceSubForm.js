@@ -19,7 +19,6 @@ import $ from "jquery";
 import _ from "lodash";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
-import IslandSelector from "../PuntoVenta/IslandSelector";
 
 
 export default class PreInvoiceSubForm extends React.Component {
@@ -155,7 +154,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 IdAfectacionIgv: d.idAfectacionIgv,
                 ValorUnitario: d.valorUnitario,
                 Total: d.total,
-                Descuento: 0,
+                Descuento: d.Descuento,
                 Gratuito: 0
             }
         })
