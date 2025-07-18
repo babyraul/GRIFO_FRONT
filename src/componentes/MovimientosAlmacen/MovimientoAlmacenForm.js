@@ -294,7 +294,7 @@ class MovimientoAlmacenForm extends React.Component {
         let precioCosto = this.props.form.Precio;
         let flete = this.props.form.Flete;
         let fletePorProducto = this.props.form.FletePorProducto
-        let precioCostoIgv = precioCosto * 1.18;
+        let precioCostoIgv = decimalAdjust('round', precioCosto * 1.18, -6);
 
         let precioUnidadDolar = this.props.form.precioUnidadDolar;
         let precioUnidadDolarIgv = this.props.form.precioIgvDolar;
@@ -647,7 +647,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         step={0.000001}
                                         onClick={e => e.target.select()}
                                         onChange={(e) => this.props.handleChangePrecio(parseFloat(e.target.value) || 0)}
-                                        value={precioCosto}
+                                        value={decimalAdjust('floor', precioCosto, -3 )}
                                     />
                                     {/* <NumericInput
                                         className="form-control form-control-sm"
@@ -675,7 +675,7 @@ class MovimientoAlmacenForm extends React.Component {
                                                 step={0.000001}
                                                 onClick={e => e.target.select()}
                                                 onChange={(e) => this.props.handleChangePrecioIgv(parseFloat(e.target.value) || 0)}
-                                                value={precioCostoIgv}
+                                                value={decimalAdjust('floor', precioCostoIgv, -3)}
                                             />
                                         {/* <NumericInput
                                             disabled={!this.state.conf.setPrices && isEgreso}

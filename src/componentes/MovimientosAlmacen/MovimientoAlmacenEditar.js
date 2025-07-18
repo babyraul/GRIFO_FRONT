@@ -619,7 +619,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.setState({
             form: {
                 ...this.state.form,
-                Precio: this.state.showPrecioSolIgv ? (e / 1.18) : 0
+                Precio: this.state.showPrecioSolIgv ? decimalAdjust('round', e / 1.18, -6) : 0
             }
         });
     }
@@ -728,7 +728,7 @@ class MovimientoAlmacenEditar extends React.Component {
             notificarError(`Verifique valores de Precio y Cantidad...`)
         } else {
 
-            const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18;
+            const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : decimalAdjust('round', this.state.form.Precio * 1.18, -6);
             const precioDolar = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioIgvDolar;
             const precioDolarSinIgv = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.precioUnidadDolar : this.state.form.precioUnidadDolar;
 
@@ -838,7 +838,7 @@ class MovimientoAlmacenEditar extends React.Component {
             form: {
                 ...this.state.form,
                 precioUnidadDolar: e,
-                precioIgvDolar: e * 1.18,
+                precioIgvDolar: decimalAdjust('round', e * 1.18, -6),
                 Precio: String(e) !== "0" ? e * this.state.form.tipoCambio : this.state.Precio
             }
         })
@@ -849,8 +849,8 @@ class MovimientoAlmacenEditar extends React.Component {
             form: {
                 ...this.state.form,
                 precioIgvDolar: this.state.showPrecioSolIgv ? e : 0,
-                precioUnidadDolar: e / 1.18,
-                Precio: String(e) !== "0" ? (e * this.state.form.tipoCambio) / 1.18 : this.state.Precio
+                precioUnidadDolar: decimalAdjust('round', e / 1.18, -6),
+                Precio: String(e) !== "0" ? decimalAdjust('round', (e * this.state.form.tipoCambio) / 1.18, -6) : this.state.Precio
             }
         });
     }
