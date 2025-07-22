@@ -457,7 +457,6 @@ const PagosUI = props => {
                                                     disabled={disableAll || props.creditoSelected}
                                                     title="POS"
                                                     tabIndex="1"
-                                                    autoFocus
                                                 />
                                             </div>
                                             <div className="pagos__methods ml-2">
@@ -471,6 +470,7 @@ const PagosUI = props => {
                                                     title="Efectivo"
                                                     tabIndex="1"
                                                     disabled={disableAll || props.PagoEfectivoUnico || props.creditoSelected}
+                                                    autoFocus
                                                 />
                                             </div>
                                             <div className="pagos__methods ml-2">
