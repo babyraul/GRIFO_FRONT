@@ -12,6 +12,7 @@ import {
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import { decimalAdjust } from '../../Global'
 import CombosService from '../../services/CombosService';
+import '../styles/Compra.css'
 
 
 class OrdenCompraForm extends React.Component {
@@ -248,9 +249,9 @@ class OrdenCompraForm extends React.Component {
                                     </div>
                                     <div className="form-group row">
                                         <div className="col-12">
-                                            <label>Almacén</label>
+                                            <label>Sucursal</label>
                                             <select
-                                                className="form-control"
+                                                className="abed__form-control"
                                                 aria-haspopup="true"
                                                 name="IdAlmacen"
                                                 value={this.props.form.IdAlmacen}
@@ -290,6 +291,18 @@ class OrdenCompraForm extends React.Component {
                                         <div className="col-3">
                                             <div className="form-check">
                                                 <label> Tipo Cambio</label>
+                                                <input 
+                                                    type='number'
+                                                    className='form-control form-control-sm'
+                                                    name='TipoCambio'
+                                                    min={0}
+                                                    max={10000}
+                                                    step={0.0001}
+                                                    onChange={(e)=> this.props.handleChangeTipoCambio(parseFloat(e.target.value) || 0)}
+                                                    value={this.props.form.TipoCambio}
+                                                    onClick={e => e.target.select()}
+                                                />
+                                                {/* 
                                                 <NumericInput
                                                     className="form-control form-control-sm"
                                                     name="TipoCambio"
@@ -300,7 +313,7 @@ class OrdenCompraForm extends React.Component {
                                                     onChange={this.props.handleChangeTipoCambio}
                                                     value={this.props.form.TipoCambio}
                                                     onClick={e => e.target.select()}
-                                                />
+                                                /> */}
                                             </div>
                                         </div>
                                         <div className="col-3">
@@ -344,31 +357,53 @@ class OrdenCompraForm extends React.Component {
                                         </div>
                                         <div className="col-2">
                                             <label> Precio Compra</label>
-                                            <NumericInput
+                                            <input 
+                                                type='number'
+                                                className='form-control form-control-sm'
+                                                name='PrecioCosto'
+                                                min={0}
+                                                max={10000}
+                                                step={0.00001}
+                                                onChange={(e) => this.props.handleChangePrecioCosto(parseFloat(e.target.value) || 0)}
+                                                value={this.props.form.PrecioCosto}
+                                                onClick={e => e.target.select()}
+                                            />
+                                            {/* <NumericInput
                                                 className="form-control form-control-sm"
                                                 name="PrecioCosto"
                                                 min={0}
                                                 max={10000}
                                                 step={1}
                                                 precision={5}
-                                                onChange={this.props.handleChangePrecioCosto}
+                                                onChange={(e) => this.props.handleChangePrecioCosto(parseFloat(e.target.value) || 0)}
                                                 value={this.props.form.PrecioCosto}
                                                 onClick={e => e.target.select()}
-                                            />
+                                            /> */}
                                         </div>
                                         <div className="col-2">
                                             <label> Cantidad</label>
-                                            <NumericInput
+                                            <input 
+                                                type='number'
+                                                className='form-control form-control-sm'
+                                                name='Cantidad'
+                                                min={0}
+                                                max={10000}
+                                                step={0.001}
+                                                onChange={(e) => this.props.handleChangeCantidad(parseFloat(e.target.value) || 0)}
+                                                value={this.props.form.Cantidad}
+                                                onClick={e => e.target.select()}
+                                            />
+                                            {/* <NumericInput
                                                 className="form-control form-control-sm"
                                                 name="Cantidad"
                                                 min={0}
                                                 max={10000}
                                                 step={1}
                                                 precision={3}
-                                                onChange={this.props.handleChangeCantidad}
+                                                onChange={(e) => this.props.handleChangeCantidad(parseFloat(e.target.value) || 0)}
                                                 value={this.props.form.Cantidad}
                                                 onClick={e => e.target.select()}
-                                            />
+                                            /> */}
                                         </div>
                                         <div className="col-1">
                                             <button type="button" className='boton__verdeClaro--Pequeño w-100 mt-4' title="Agregar item" onClick={this.handleAgregarItem}>Agregar</button>

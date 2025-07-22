@@ -1,13 +1,12 @@
 import './PreventaMobile.css'; 
 import React, { useEffect, useState } from "react";
-import { ProductPicker } from './ProductPicker';
+import { Product, ProductPicker } from './ProductPicker';
 import { SelectedProducts } from './SelectedProducts';
 import { IdentifyClient } from './IdentifyClient';
 import { FindPrecioEspecial, FindPrecioFamiliar, FindPrecioMenor, FindPrecioPorMayor, GetPrecioCosto, getPrecioPorMayor } from '../Preventas/PreciosPreventa';
 import { calcTotal, calcularTotales, decimalAdjust } from '../../Global';
 import { isNumber } from 'lodash';
 import { notificarMsg } from '../Almacenes/AlmacenNotify';
-import { setValorUnitario } from '../../helpers/calcularVenta';
 
 
 function PreventaMobile(props) {  
@@ -104,36 +103,6 @@ function PreventaMobile(props) {
     setSelectedProducts([...currentItems]);
   }
 
-  const getItemCalculo = (item) => {
-    return {
-        "PrecioVenta": item.PrecioVenta,
-        "Tributos": item.Tributos,
-        "TasaISC": item.TasaISC,
-        "Cantidad": item.Cantidad,
-        "Gratuito": item.Gratuito,
-        "Descuento": item.Descuento
-    }
-  }
-
-  const onPrecioVentaChange = (index, value) => {
-    if (isNaN(value) || value === "" || value === null) {
-      return;
-    }
-
-    let currentItems = [...selectedProducts];
-    const item = currentItems[index];
-    const itemcalculo = getItemCalculo(item);
-
-    item.oldPrecios.push(item.PrecioVenta);
-    item.PrecioVenta = value;
-    item.ValorUnitario = setValorUnitario(itemcalculo);
-    item.Total = calcTotal(item) - item.Descuento;
-
-    currentItems[index] = item;
-
-    setSelectedProducts([...currentItems]);
-  }
-
   const onRemoveProduct = (index) => {
     let currentItems = [...selectedProducts].filter((_, idx) => idx != index);
     setSelectedProducts([...currentItems]);
@@ -185,6 +154,40 @@ function PreventaMobile(props) {
     props.history.push(`/pagos/${data.IdPreventa}`)
   }
 
+  const onPriceChange = (index, newPrice) => {
+    let currentItems = [ ...selectedProducts];
+    currentItems[index].PrecioVenta = newPrice;
+    currentItems[index].total = calcTotal(currentItems[index]) - currentItems[index].Descuento;
+    setSelectedProducts([...currentItems]);
+  }
+
+  const onSelectPrice = (index, priceValue, priceName) => {
+    let currentItems = [...selectedProducts];
+    const product = currentItems(index);
+
+    const precio = product.precio.find(p => p.NombrePrecio.includes(priceName));
+    if(precio){
+      product.PrecioVenta = precio.Precio;
+      product.ValorUnitario = precio.ValorUnitario;
+      product.total = calcTotal({Cantidad: product.Cantidad, PrecioVenta: product.PrecioVenta});
+      product.PrecioReferencial = parseFloat(product.PrecioVenta);
+
+      setSelectedProducts([...currentItems]);
+    }
+  };
+
+  const onSecretKeyPress =(index) => {
+    let currentItems = [...selectedProducts];
+    const product = currentItems[index];
+    if (product.precioMayor) {
+      product.PrecioVenta = product.precioMayor.Precio;
+      product.Total = calcTotal(product) - product.Descuento;
+      setSelectedProducts([...currentItems]);
+    }
+  };
+
+
+
   return (
     <div>
       <div className='abed-preventa__container'>
@@ -206,8 +209,10 @@ function PreventaMobile(props) {
             onSubtractQuantity={index => onChangeProductQuantity(index, 'subtract')}
             onAddQuantity={index => onChangeProductQuantity(index, 'add')}
             onRemoveProduct={index => onRemoveProduct(index)}
-            onPrecioVentaChange={e => onPrecioVentaChange(e.index, e.value)}
-          />
+            onPriceChange={onPriceChange}
+            onSelectPrice={onSelectPrice}
+            onSecretKeyPress={onSecretKeyPress}
+            />
         </section>
       <footer>
         <div className='footer1'>

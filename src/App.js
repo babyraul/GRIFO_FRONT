@@ -158,6 +158,8 @@ import ListaInsumos from './componentes/Insumos/List';
 import FormInsumos from './componentes/Insumos/Form';
 import Grifos from './pages/Grifos';
 
+import ListaRecetarioForm from './componentes/recetario/Form'
+import RecetarioLista from './componentes/recetario/RecetarioLista';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -375,6 +377,8 @@ function App() {
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
                         <RouterConLogin path="/lista-productos" component={ListaProductos} />
+                        <RouterConLogin path="/recetarioForm" component={ListaRecetarioForm} />
+                        <RouterConLogin exact path="/recetario" component={RecetarioLista} />
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>

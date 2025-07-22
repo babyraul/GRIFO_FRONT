@@ -1,4 +1,5 @@
 import React , {useState, useEffect} from "react";
+import ClientPicker from "../invoice/ClientPicker";
 
 
 export function IdentifyClient({ onChangeClient }) {
@@ -102,21 +103,30 @@ export function IdentifyClient({ onChangeClient }) {
         search();
     }, [docNumber, docType])
 
+    const handleSelectClient = (client) => {
+        setClientData(client);
+        setDocNumber(client.NumeroDocumento || "99999999");
+
+        if(client.NumeroDocumento?.length == 8){
+            setDocType("1")
+        }
+        if(client.NumeroDocumento?.length == 11){
+            setDocType("6")
+        }
+    }
+
     return <>
         <select name="selector" className='abed-preventa__tipo--comprobante--select' value={docType} onChange={e => setDocType(e.target.value)}>
             <option className='preventa__tipo--comprobante--option' value="6">FACTURA</option>
             <option className='preventa__tipo--comprobante--option' value="1">BOLETA</option>
         </select>
-        <div className='abed-preventa__cliente'>
-            <div className='abed-agregar_cliente'>
-                <button type="button">
-                <a className='abed-agregar_cliente_text'>Agregar Cliente</a>
-                </button>
-            </div>
-            <div className='abed-ingresar_cliente'> 
-                <input className='abed-DocCliente' type="number" placeholder='DNI/RUC' value={docNumber} onChange={e => setDocNumber(e.target.value)}/>
-            </div>
-        </div>
+
+            <ClientPicker
+                onSelectClient={handleSelectClient}
+                defaultClient={docNumber}
+                className="custom-client-picker"
+            />
+
         {
             clientName != "" && <div className='abed-ingresar_cliente'>
                 <span className="fw-bold">{clientName}</span>
