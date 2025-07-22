@@ -706,6 +706,10 @@ class MovimientoAlmacenEditar extends React.Component {
             });
 
             if (!req.ok) {
+                const responseData = await req.json();
+                if (responseData && responseData.mensaje) {
+                    throw new Error(responseData.mensaje);
+                }
                 throw new Error("Ocurrió un error al actualizar el campo 'cantidad'");
             }
 
