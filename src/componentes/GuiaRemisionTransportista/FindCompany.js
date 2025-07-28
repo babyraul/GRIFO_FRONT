@@ -3,22 +3,34 @@ import { notificarError } from "../Almacenes/AlmacenNotify";
 import UbigeoSelector from "./UbigeoSelector";
 
 
-function FindCompany({ subtitle }) {
+function FindCompany({ subtitle, onChange }) {
     const [ruc, setRuc] = useState('');
     const [company, setCompany] = useState(null);
+    const [ubigeo, setUbigeo] = useState(null);
+    const [address, setAddress] = useState("");
+
+    useEffect(() => {
+        if (!company || !ubigeo || !address) {
+            return;
+        }
+
+        onChange && onChange({ ruc, name: company.name, ubigeo, address });
+    }, [company, ubigeo, address, onChange]);
 
     const handleSearch = (ruc) => {
         const rucValido = /^20\d{9}$/.test(ruc);
 
         if (!rucValido) {
-            notificarError('El formato del RUC ingresado es incorrecto.');
+            notificarError('El RUC ingresado no es válido.');
             return;
-        }        
+        }
 
         fetchCompany(ruc);
     }
 
     const fetchCompany = async (ruc) => {
+        reset();
+
         const req = await fetch(`https://prorucdni.mifacturaperu.com/documentos/buscar/ruc/${ruc}`, {
             headers: {
                 "Authorization": `Bearer 60e5b0d7bd24e8fa2dcefa1bf3550f6b020c0948`
@@ -32,6 +44,16 @@ function FindCompany({ subtitle }) {
 
         const data = await req.json();
         setCompany(data);
+
+        if (data.address) {
+            setAddress(data.address);
+        }
+    }
+
+    const reset = () => {
+        setCompany(null);
+        setUbigeo(null);
+        setAddress('');
     }
 
     return <>
@@ -43,7 +65,7 @@ function FindCompany({ subtitle }) {
             )
         }
         <div className="caja-fondo-blanco-m-2 p-4 container-fluid">
-            <div className="row">            
+            <div className="row">
                 <div className="col-12 col-md-4 col-lg-3">
                     <div className="form-group">
                         <label htmlFor="companyName">RUC</label>
@@ -78,19 +100,20 @@ function FindCompany({ subtitle }) {
                         </div>
                     </div>
                 </div>
-                <div className="col-12">
-                    <div className="form-group">
-                        <label htmlFor="companyName">Ubigeo</label>
-                        <UbigeoSelector onChange={(ubigeo) => {
-                            alert(ubigeo);
-                        }} />
+                {
+                    company && <div className="col-12">
+                        <div className="form-group">
+                            <label htmlFor="companyName">Ubigeo</label>
+                            <UbigeoSelector initialUbigeo={company?.ubigeo} onChange={(ubigeo) => setUbigeo(ubigeo)} />
+                        </div>
                     </div>
-                </div>
+                }
+
                 <div className="col-12">
                     <div className="form-group">
                         <label htmlFor="companyName">Dirección</label>
-                        <div className="input__Almacen" disabled>
-                            <input name="Direccion" className="input__linea" type="text" disabled value={company?.address} />
+                        <div className="input__Almacen">
+                            <input name="Direccion" className="input__linea" type="text" value={address} onChange={(e) => setAddress(e.target.value)} />
                         </div>
                     </div>
                 </div>

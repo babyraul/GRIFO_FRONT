@@ -3,7 +3,7 @@ import { notificarError } from "../Almacenes/AlmacenNotify";
 
 const DEFAULT_CODE = "";
 
-function UbigeoSelector({ onChange }) {
+function UbigeoSelector({ onChange, initialUbigeo }) {
     const [ubigeos, setUbigeos] = useState([]);
 
     const [region, setRegion] = useState(DEFAULT_CODE);
@@ -14,6 +14,20 @@ function UbigeoSelector({ onChange }) {
     const [provincias, setProvincias] = useState([]);
     const [distritos, setDistritos] = useState([]);
 
+    const [currentUbigeo, setCurrentUbigeo] = useState(initialUbigeo);
+
+    const decomposeUbigeo = (ubigeoCode) => {
+        if (!ubigeoCode || typeof ubigeoCode !== 'string' || ubigeoCode.length !== 6) {
+            return { region: DEFAULT_CODE, provincia: DEFAULT_CODE, distrito: DEFAULT_CODE };
+        }
+        
+        return {
+            region: ubigeoCode.substring(0, 2),
+            provincia: ubigeoCode.substring(2, 4),
+            distrito: ubigeoCode.substring(4, 6)
+        };
+    };
+
     useEffect(() => {
         fetchUbigeos();
     }, []);
@@ -23,29 +37,83 @@ function UbigeoSelector({ onChange }) {
     }, [ubigeos]);
 
     useEffect(() => {
-        setProvincias([]);
-        setProvincia(DEFAULT_CODE);
-        setDistrito(DEFAULT_CODE);
-        setDistritos([]);
+        if (ubigeos.length > 0 && initialUbigeo) {
+            const { region: initialRegion, provincia: initialProvincia, distrito: initialDistrito } = decomposeUbigeo(initialUbigeo);
+            
+            const regionExists = ubigeos.some(ubigeo => 
+                ubigeo.CodRegion === initialRegion && 
+                ubigeo.CodProvincia === '00' && 
+                ubigeo.CodDistrito === '00'
+            );
+            
+            const provinciaExists = ubigeos.some(ubigeo => 
+                ubigeo.CodRegion === initialRegion && 
+                ubigeo.CodProvincia === initialProvincia && 
+                ubigeo.CodDistrito === '00'
+            );
+            
+            const distritoExists = ubigeos.some(ubigeo => 
+                ubigeo.CodRegion === initialRegion && 
+                ubigeo.CodProvincia === initialProvincia && 
+                ubigeo.CodDistrito === initialDistrito
+            );
 
-        if (region !== DEFAULT_CODE) {
-            updateProvincias();
+            if (regionExists) {
+                setRegion(initialRegion);
+
+                const provinciasFiltradas = ubigeos.filter(ubigeo => 
+                    ubigeo.CodRegion === initialRegion && 
+                    ubigeo.CodProvincia !== '00' && 
+                    ubigeo.CodDistrito === '00'
+                );
+                setProvincias(provinciasFiltradas);
+                
+                if (provinciaExists) {
+                    setProvincia(initialProvincia);
+
+                    const distritosFiltrados = ubigeos.filter(ubigeo => 
+                        ubigeo.CodRegion === initialRegion && 
+                        ubigeo.CodProvincia === initialProvincia && 
+                        ubigeo.CodDistrito !== '00'
+                    );
+                    setDistritos(distritosFiltrados);
+                    
+                    if (distritoExists) {
+                        setDistrito(initialDistrito);
+                    }
+                }
+            }
         }
-    }, [region]);
+    }, [ubigeos, initialUbigeo]);
 
     useEffect(() => {
-        setDistrito(DEFAULT_CODE);
-        setDistritos([]);
+        if (!initialUbigeo || region !== decomposeUbigeo(initialUbigeo).region) {
+            setProvincias([]);
+            setProvincia(DEFAULT_CODE);
+            setDistrito(DEFAULT_CODE);
+            setDistritos([]);
 
-        if (provincia !== DEFAULT_CODE) {
-            updateDistritos();
+            if (region !== DEFAULT_CODE) {
+                updateProvincias();
+            }
         }
-    }, [provincia]);
+    }, [region, initialUbigeo]);
+
+    useEffect(() => {
+        if (!initialUbigeo || provincia !== decomposeUbigeo(initialUbigeo).provincia) {
+            setDistrito(DEFAULT_CODE);
+            setDistritos([]);
+
+            if (provincia !== DEFAULT_CODE) {
+                updateDistritos();
+            }
+        }
+    }, [provincia, initialUbigeo]);
 
     useEffect(() => {
         if (distrito !== DEFAULT_CODE) {
             const ubigeoCode = region + provincia + distrito;
-            onChange && onChange(ubigeoCode);
+            onChange && onChange(ubigeoCode) && setCurrentUbigeo(ubigeoCode);
         }
     }, [distrito, region, provincia, onChange]);
 
@@ -95,7 +163,6 @@ function UbigeoSelector({ onChange }) {
     return (
         <div className="d-flex">
             <select 
-                id="region" 
                 className="input__linea" 
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
@@ -110,7 +177,6 @@ function UbigeoSelector({ onChange }) {
                 }
             </select>
             <select 
-                id="provincia" 
                 className="input__linea" 
                 value={provincia}
                 onChange={(e) => setProvincia(e.target.value)}
@@ -126,7 +192,6 @@ function UbigeoSelector({ onChange }) {
                 }
             </select>
             <select 
-                id="distrito" 
                 className="input__linea" 
                 value={distrito}
                 onChange={(e) => setDistrito(e.target.value)}
