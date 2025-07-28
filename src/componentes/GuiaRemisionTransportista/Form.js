@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import moment from 'moment';
 import FindCompany from './FindCompany';
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
@@ -7,6 +8,7 @@ import VehiculoAddForm from '../Vehiculos/VehiculoAddForm';
 import AddTransportistaForm from '../Transportistas/AddTransportistaForm';
 import ItemPicker from './ItemPicker';
 import { BotonCrearLetras } from '../Plantillas/Botones';
+import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
 
 
 function Form() {
@@ -24,11 +26,24 @@ function Form() {
     const [pesoCarga, setPesoCarga] = useState('');
     const [observaciones, setObservaciones] = useState('');
     const [items, setItems] = useState([]);
+    const [infoSucursal, setInfoSucursal] = useState(null);
 
     useEffect(() => {
+        getInfoSucursal();
         getVehiculos();
         getTransportistas();
     }, []);
+
+    const getInfoSucursal = async () => {
+        try {
+            const response = await fetch(`/api/guiaRemision/InfoEmpresa`);
+            const data = await response.json();
+            setInfoSucursal(data[0]);
+        } catch (error) {
+            console.error(error);
+        }
+
+    }
 
     const getVehiculos = async () => {
         try {
@@ -65,30 +80,124 @@ function Form() {
     }
 
     const onSaveTransportista = (transportista) => {
-        debugger
+        setTransportistas([...transportistas, transportista.data]);
+        setTransportista(transportista.data.IdTransportista);
+        setShowModalTransportista(false);
     }
 
-    const onSaveGuiaRemision = () => {
-        const payload = {
-            fechaTraslado: fechaTraslado,
-            remitente: remitente,
-            destinatario: destinatario,
-            vehiculo: vehiculo,
-            transportista: transportista,
-            pesoCarga: pesoCarga,
-            observaciones: observaciones,
-            items: items
+    const validarCampos = () => {
+        const hoy = moment().startOf('day');
+        if (fechaTraslado) {
+            const fechaTrasladoDate = moment(fechaTraslado, 'YYYY-MM-DD').startOf('day');
+            if (fechaTrasladoDate.isBefore(hoy)) {
+                notificarError("La fecha de inicio de traslado no puede ser anterior al día de hoy");
+                return false;
+            }
         }
-        debugger
+
+        if (!fechaTraslado) {
+            notificarError("La fecha de inicio de traslado es obligatoria");
+            return false;
+        }
+
+        if (!remitente || !remitente.ruc || !remitente.name || !remitente.ubigeo || !remitente.address) {
+            notificarError("Debe completar toda la información del remitente");
+            return false;
+        }
+
+        if (!destinatario || !destinatario.ruc || !destinatario.name || !destinatario.ubigeo || !destinatario.address) {
+            notificarError("Debe completar toda la información del destinatario");
+            return false;
+        }
+
+        if (!pesoCarga || isNaN(pesoCarga) || parseFloat(pesoCarga) <= 0) {
+            notificarError("El peso debe ser un número mayor a 0");
+            return false;
+        }
+
+        if (!items || items.length === 0) {
+            notificarError("Debe agregar al menos un producto");
+            return false;
+        }
+
+        for (let i = 0; i < items.length; i++) {
+            if (!items[i].cantidad || items[i].cantidad <= 0) {
+                notificarError(`El producto ${items[i].name} debe tener una cantidad válida`);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    const onSaveGuiaRemision = async () => {
+        if (!validarCampos()) {
+            return;
+        }
+
+        const payload = {
+            IdSucursal: infoSucursal.IdSucursal,
+            IdTipoDocumentoSunat: 1,
+            fechaEmision: new Date().toISOString().split('T')[0],
+            fechaTraslado: fechaTraslado,
+            tipoDocRemitente: 6,
+            numeroDocRemitente: remitente.ruc,
+            razonSocialRemitente: remitente.name,
+            codUbigeoRemitente: remitente.ubigeo,
+            direccionRemitente: remitente.address,
+            tipoDocDestinatario: 6,
+            numeroDocDestinatario: destinatario.ruc,
+            razonSocialDestinatario: destinatario.name,
+            codUbigeoDestinatario: destinatario.ubigeo,
+            direccionDestinatario: destinatario.address,
+            IdVehiculo: vehiculo || null,
+            IdTransportista: transportista || null,
+            Peso: parseFloat(pesoCarga),
+            observaciones: observaciones.trim(),
+            items: items.map(item => ({
+                IdPresentacion: item.IdPresentacion,
+                cantidad: parseInt(item.cantidad),
+                observacion: item.observacion || ""
+            }))
+        };
+
+        try {
+            const response = await fetch('/api/guias-remision-transportista/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                notificarError(errorData.message || "Error al crear la guía de remisión");
+                return;
+            }
+
+            const result = await response.json();
+            notificarMsg("Guía de remisión creada exitosamente");
+            
+            setRemitente(null);
+            setDestinatario(null);
+            setVehiculo(null);
+            setTransportista(null);
+            setPesoCarga('');
+            setObservaciones('');
+            setItems([]);
+            
+        } catch (error) {
+            notificarError("Error de conexión al crear la guía de remisión");
+        }
+    }
+
+    if (!infoSucursal) {
+        return <div>Cargando...</div>
     }
 
     return <section className='ventas-fpay-section-vh' style={{ height: '100vh' }}>
         <div className="container pt-5 pb-5">
-            <div className="row">
-                <div className="col-12 text-right">
-                    <span>Guía de Remisión - Remitente 1234567890 - 1234567890</span>
-                </div>
-            </div>
             <div className="row mb-3">
                 <div className="col-12">
                     <div className="caja-fondo-blanco-m-2 p-4">
@@ -96,13 +205,13 @@ function Form() {
                             <div className='col-md-6'>
                                 <div className='mb-3'>
                                     <p className="text-muted small mb-1">RUC</p>
-                                    <h6 className="mb-0">1234567890</h6>
+                                    <h6 className="mb-0">{infoSucursal.Ruc}</h6>
                                 </div>
                             </div>
                             <div className='col-md-6'>
                                 <div className='mb-3'>
                                     <p className="text-muted small mb-1">Razón Social</p>
-                                    <h6 className="mb-0">Razón Social</h6>
+                                    <h6 className="mb-0">{infoSucursal.RazonSocial}</h6>
                                 </div>
                             </div>
                         </div>
@@ -110,14 +219,14 @@ function Form() {
                             <div className="col-md-6">
                                 <div className="mb-3">
                                     <p className="text-muted small mb-1">Sucursal</p>
-                                    <p className="mb-0">Sucursal - 1234567890</p>
+                                    <p className="mb-0">{infoSucursal.Nombre}</p>
                                 </div>
                             </div>
 
                             <div className="col-md-6">
                                 <div className="mb-3">
                                     <p className="text-muted small mb-1">Dirección</p>
-                                    <p className="mb-0">Dirección</p>
+                                    <p className="mb-0">{infoSucursal.Direccion}</p>
                                 </div>
                             </div>
                         </div>
@@ -125,7 +234,7 @@ function Form() {
                             <div className="col-md-6">
                                 <div className="mb-3">
                                     <p className="text-muted small mb-1">Fecha de Emisión</p>
-                                    <p className="mb-0">Fecha de Emisión</p>
+                                    <p className="mb-0">{moment().format('DD/MM/YYYY')}</p>
                                 </div>
                             </div>
                         </div>
