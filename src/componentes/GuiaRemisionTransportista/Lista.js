@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
@@ -7,6 +7,19 @@ import { useHistory } from 'react-router-dom';
 
 function Lista() {
     const history = useHistory();
+    const [guias, setGuias] = useState([]);
+
+    useEffect(() => {
+        getGuias();
+    }, []);
+
+    const getGuias = async () => {
+        const response = await fetch('/api/guias-remision-transportista/');
+        const data = await response.json();
+        setGuias(data);
+
+        debugger
+    }
 
     const handleNewGuia = () => {
         history.push('/guia-remision-transportista/0');
@@ -22,7 +35,7 @@ function Lista() {
                 </div>
                 <div className="col-12">
                 <ReactTable
-                    data={[]}
+                    data={guias}
                     filterable
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value}
@@ -39,60 +52,59 @@ function Lista() {
                                     filterable: false,
                                 },
                                 {
-                                    Header: "Guía",
-                                    id: "SerieNumeroComprobante",
+                                    Header: "Fecha Emisión",
+                                    id: "fechaEmision",
+                                    width: 120,
+                                    accessor: d => d.fechaEmision,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["fechaEmision"]}),
+                                    filterAll: true
+                                },
+                                {
+                                    Header: "Fecha Traslado",
+                                    id: "fechaTraslado",
+                                    width: 120,
+                                    accessor: d => d.fechaTraslado,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["fechaTraslado"]}),
+                                    filterAll: true
+                                },
+                                {
+                                    Header: "Remitente",
+                                    id: "razonSocialRemitente",
+                                    width: 280,
+                                    accessor: d => d.razonSocialRemitente,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["razonSocialRemitente"]}),
+                                    filterAll: true
+                                },
+                                {
+                                    Header: "Destinatario",
+                                    id: "razonSocialDestinatario",
+                                    width: 280,
+                                    accessor: d => d.razonSocialDestinatario,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["razonSocialDestinatario"]}),
+                                    filterAll: true
+                                },
+                                {
+                                    Header: "Peso",
+                                    id: "Peso",
+                                    width: 80,
+                                    accessor: d => `${d.Peso} Kg`,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["Peso"]}),
+                                    filterAll: true
+                                },
+                                {
+                                    Header: "Observaciones",
+                                    id: "observaciones",
                                     width: 150,
-                                    accessor: d => d.SerieNumeroComprobante,
+                                    accessor: d => d.observaciones,
                                     filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["SerieNumeroComprobante"]}),
+                                        matchSorter(rows, filter.value, {keys: ["observaciones"]}),
                                     filterAll: true
                                 },
-                                {
-                                    Header: "Motivo",
-                                    id: "MotivoDeTraslado",
-                                    width: 200,
-                                    accessor: d => d.MotivoDeTraslado,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["MotivoDeTraslado"]}),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Inicio de traslado",
-                                    id: "FechaInicioTraslado",
-                                    width: 150,
-                                    accessor: d => d.FechaInicioTraslado,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["FechaInicioTraslado"]}),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Vehiculo",
-                                    id: "Vehiculo",
-                                    width: 100,
-                                    accessor: d => d.Vehiculo,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["Vehiculo"]}),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Transportista",
-                                    id: "Transportista",
-                                    width: 100,
-                                    accessor: d => d.Transportista,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["Transportista"]}),
-                                    filterAll: true
-                                },
-                                {
-                                    Header: "Direccion de Llegada",
-                                    id: "DireccionLlegada",
-                                    width: 200,
-                                    accessor: d => d.DireccionLlegada,
-                                    filterMethod: (filter, rows) =>
-                                        matchSorter(rows, filter.value, {keys: ["DireccionLlegada"]}),
-                                    filterAll: true
-                                }
-                                ,
                             ]
                         },
                     ]}

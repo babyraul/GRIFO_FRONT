@@ -156,8 +156,8 @@ function Form() {
             observaciones: observaciones.trim(),
             items: items.map(item => ({
                 IdPresentacion: item.IdPresentacion,
-                cantidad: parseInt(item.cantidad),
-                observacion: item.observacion || ""
+                Cantidad: parseInt(item.cantidad),
+                Observacion: item.observacion || ""
             }))
         };
 
@@ -176,17 +176,9 @@ function Form() {
                 return;
             }
 
-            const result = await response.json();
             notificarMsg("Guía de remisión creada exitosamente");
             
-            setRemitente(null);
-            setDestinatario(null);
-            setVehiculo(null);
-            setTransportista(null);
-            setPesoCarga('');
-            setObservaciones('');
-            setItems([]);
-            
+            window.location.href = "/guia-remision-transportista";
         } catch (error) {
             notificarError("Error de conexión al crear la guía de remisión");
         }
