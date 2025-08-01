@@ -18,10 +18,10 @@ function FindCompany({ subtitle, onChange }) {
     }, [company, ubigeo, address, onChange]);
 
     const handleSearch = (ruc) => {
-        const rucValido = /^20\d{9}$/.test(ruc);
+        const rucValido = (/^(10|20)\d{9}$/.test(ruc) || /^\d{8}$/.test(ruc));
 
         if (!rucValido) {
-            notificarError('El RUC ingresado no es válido.');
+            notificarError('El número de documento ingresado no es válido. Debe ser un RUC de 11 dígitos o un DNI de 8 dígitos.');
             return;
         }
 
@@ -31,14 +31,16 @@ function FindCompany({ subtitle, onChange }) {
     const fetchCompany = async (ruc) => {
         reset();
 
-        const req = await fetch(`https://prorucdni.mifacturaperu.com/documentos/buscar/ruc/${ruc}`, {
+        const docType = ruc.length === 11 ? 'ruc' : 'dni';
+
+        const req = await fetch(`https://prorucdni.mifacturaperu.com/documentos/buscar/${docType}/${ruc}`, {
             headers: {
                 "Authorization": `Bearer 60e5b0d7bd24e8fa2dcefa1bf3550f6b020c0948`
             }
         });
 
         if (!req.ok) {
-            notificarError('No se encontró la empresa con el RUC ingresado.');
+            notificarError('No se encontró la empresa con el RUC o DNI ingresado.');
             return;
         }
 
@@ -68,7 +70,7 @@ function FindCompany({ subtitle, onChange }) {
             <div className="row">
                 <div className="col-12 col-md-4 col-lg-3">
                     <div className="form-group">
-                        <label htmlFor="companyName">RUC</label>
+                        <label htmlFor="companyName">RUC o DNI</label>
                         <div className="d-flex">
                             <div className="input__Almacen">
                                 <input
