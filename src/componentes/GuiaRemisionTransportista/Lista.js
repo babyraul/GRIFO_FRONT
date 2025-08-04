@@ -97,6 +97,7 @@ function Lista() {
         }
 
         const data = await response.json();
+
         
         if (data.ok) {
             notificarMsg("Se ha enviado la guía con éxito.");
@@ -104,6 +105,7 @@ function Lista() {
         } else {
             notificarError("Error al enviar la guía. Intente nuevamente.");
         }
+
     }
 
     const getGuia = async (idGuia) => {
