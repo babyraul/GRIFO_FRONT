@@ -97,7 +97,15 @@ function Lista() {
         }
 
         const data = await response.json();
-        console.log(data);
+
+        
+        if (data.ok) {
+            notificarMsg("Se ha enviado la guía con éxito.");
+            getGuias();
+        } else {
+            notificarError("Error al enviar la guía. Intente nuevamente.");
+        }
+
     }
 
     const getGuia = async (idGuia) => {
