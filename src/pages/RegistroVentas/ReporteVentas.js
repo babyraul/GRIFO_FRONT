@@ -784,7 +784,6 @@ class ReporteVentas extends Component {
     }
 
     async onClickReimprimir(props) {
-        debugger
         const Venta = await this.getVenta(props.original.IdRegistroVenta)
         const DetallesVenta = await this.getDetalleVenta(props.original.IdRegistroVenta)
 
