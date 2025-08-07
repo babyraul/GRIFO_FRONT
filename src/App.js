@@ -157,7 +157,8 @@ import ReporteDiarioCaja from './componentes/ReporteDiarioCaja/ReporteDiarioCaja
 import ListaInsumos from './componentes/Insumos/List';
 import FormInsumos from './componentes/Insumos/Form';
 import Grifos from './pages/Grifos';
-
+import ListaGuiaRemisionTransportista from './componentes/GuiaRemisionTransportista/Lista';
+import FormGuiaRemisionTransportista from './componentes/GuiaRemisionTransportista/Form';
 import ListaRecetarioForm from './componentes/recetario/Form'
 import RecetarioLista from './componentes/recetario/RecetarioLista';
 
@@ -373,6 +374,8 @@ function App() {
                         <RouterConLogin path="/reporte-diario-caja" component={ReporteDiarioCaja} />
                         <RouterConLogin path="/insumos/form/:insumoId?" component={FormInsumos} />
                         <RouterConLogin path="/insumos" component={ListaInsumos} />
+                        <RouterConLogin path="/guia-remision-transportista/:guiaId" component={FormGuiaRemisionTransportista} />
+                        <RouterConLogin path="/guia-remision-transportista" component={ListaGuiaRemisionTransportista} />
 
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />

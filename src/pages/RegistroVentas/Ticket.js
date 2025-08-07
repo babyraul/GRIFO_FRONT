@@ -369,9 +369,23 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     );
 
     if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
+        const pagos = await (async () => {
+            const response = await fetch(`/api/pagos/get/${Venta.IdRegistroVenta}`);
+            const {respuesta} = await response.json();
+            return respuesta;
+        })();
+
+        const pagosString = pagos.map(pago => {
+            const monto = pago.Monto.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            const tipoPago = pago.TipoPago;
+
+            return `${tipoPago} - S/ ${monto}`;
+        }).join("\n");
+
         LetrasSection.write(`SON: ${Venta.Letras}`);
         LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
-        // LetrasSection.write(` `);
+        LetrasSection.write(`METODO(S) DE PAGO: ${pagosString}`);
+        
         if (!pedidoInfo && Venta.IdModalidadPago === "CRÉDITO") {
             LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
             LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
