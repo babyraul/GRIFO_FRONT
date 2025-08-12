@@ -249,8 +249,10 @@ class Empresas extends React.Component {
         ];
     }
 
-    obtenerSunatPdf = async (IdGuiaRemision) => {
-        const response = await fetch(`/api/guiaRemision/sunat-pdf/${IdGuiaRemision}`);
+    obtenerSunatPdf = async () => {
+        const guia = this.state.dataGuia
+
+        const response = await fetch(`/api/guiaRemision/sunat-pdf/${guia.IdGuiaRemision}`);
 
         if (!response.ok) {
             return null;
@@ -258,6 +260,34 @@ class Empresas extends React.Component {
 
         const data = await response.json();
         return data.documentDescription;
+    }
+
+    obtenerFacturadorPdf = async () => {
+        const guia = this.state.dataGuia.guia
+
+        const req = await fetch('/api/guiaRemision/facturador-file-url', {
+            method: 'POST',
+            body: JSON.stringify({
+                tipoDoc: `${GUIA_REMISION}`.padStart(2, '0'),
+                serie: guia.SerieGR,
+                correlativo: +guia.NumeroComprobanteGR
+            }),
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json();
+
+        if (!('url' in data)) {
+            return null;
+        }
+
+        return data['url'];
     }
 
     handleSavePDFitem = async (IdGuiaRemision) => {
@@ -524,31 +554,7 @@ class Empresas extends React.Component {
         }
         //Aqui la parte del final
 
-        const facturadorFileUrl = await ((async () => {
-            const req = await fetch('/api/guiaRemision/facturador-file-url', {
-                method: 'POST',
-                body: JSON.stringify({
-                    tipoDoc: `${GUIA_REMISION}`.padStart(2, '0'),
-                    serie: guia.SerieGR,
-                    correlativo: +guia.NumeroComprobanteGR
-                }),
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-
-            if (!req.ok) {
-                return null;
-            }
-
-            const data = await req.json();
-
-            if (!('url' in data)) {
-                return null;
-            }
-
-            return data['url'];
-        })())
+        const facturadorFileUrl = await this.obtenerFacturadorPdf()
 
         if (!!facturadorFileUrl) {
             const qr = await QRCode.toDataURL(facturadorFileUrl, { margin: 1.7 });
@@ -560,7 +566,7 @@ class Empresas extends React.Component {
             doc.addImage(imgQR, "PNG", 6, pageHeight - 93, 38, 38);
         }
 
-        const sunatPdf = await this.obtenerSunatPdf(IdGuiaRemision)
+        const sunatPdf = await this.obtenerSunatPdf()
 
         if (!!sunatPdf) {
             const qr = await QRCode.toDataURL(sunatPdf, { margin: 0 });
@@ -701,7 +707,10 @@ class Empresas extends React.Component {
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataGuia: data,
+                dataGuia: {
+                    ...data,
+                    IdGuiaRemision
+                },
             })
             await this.obtenerNombreUbigeoSalida(data.guia.IdUbigeoSalida);
             await this.obtenerNombreUbigeoLlegada(data.guia.IdUbigeoLlegada)
@@ -896,6 +905,31 @@ class Empresas extends React.Component {
         this.setState({isLoading: false})
     }
 
+    async sendWhatsApp(guia) {
+        let numeroCelular = prompt("Por favor, ingrese el número de celular (solo dígitos):");
+        if (!numeroCelular || !/^\d{9}$/.test(numeroCelular)) {
+            alert("Debe ingresar un número de celular válido.");
+            return;
+        }
+
+        await this.obtenerGuiaRemisionPorId(guia.IdGuiaRemision)
+
+        let resEnvioOp = convertStrToJson(guia.resOperador);
+        let xml = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
+        let cdrZip = resEnvioOp.cdrZip ? resEnvioOp.cdrZip : null;
+
+        const facturadorFileUrl = await this.obtenerFacturadorPdf()
+        const facturadorText = facturadorFileUrl ? `*FACTURADOR*%F0%9F%93%91%3A%20${facturadorFileUrl}` : ""
+
+        const sunatPdf = await this.obtenerSunatPdf()
+        const sunatText = sunatPdf ? `*SUNAT*%F0%9F%93%91%3A%20${sunatPdf}` : ""
+
+        const url = `https://web.whatsapp.com/send?phone=${numeroCelular}&text=*_HTTPS://WWW.MIFACTURAPERU.COM_*%0A%0A%20*GUÍA*%20*DE*%20*REMISIÓN*%20*REMITENTE*%F0%9F%A7%BE%0A%0A*XML*%F0%9F%93%91%3A%20${xml}%0A*CDR*%F0%9F%93%91%3A%20${cdrZip}%0A${sunatText}%0A${facturadorText}%0A%0A*WWW.MIFACTURAPERU.COM*`
+
+        window.open(url, "_blank")
+        
+    }
+
     render() {
         if (this.state.loading === false && this.state.dataGuia.length === 0)
             return <PageLoading/>;
@@ -1043,16 +1077,15 @@ class Empresas extends React.Component {
                                                                             </a>
                                                                         ) : null}
 
-                                                                        {/*{cdrZip ? (*/}
-                                                                        {/*    <a*/}
-                                                                        {/*        className="btn btn-outline-success fas fa-file-archive ml-1"*/}
-                                                                        {/*        target="blank"*/}
-                                                                        {/*        href={cdrZip}*/}
-                                                                        {/*        title="Descargar CDR"*/}
-                                                                        {/*    />*/}
-                                                                        {/*) : null}*/}
-
-
+                                                                        {f.original.Cdr ? (
+                                                                            <button
+                                                                                className="btn btn-success btn-sm font-weight-bold ml-1"
+                                                                                title={`WhatsApp`}
+                                                                                onClick={() => this.sendWhatsApp(f.original)}
+                                                                            >
+                                                                                WhatsApp
+                                                                            </button>
+                                                                        ) : null}
                                                                     </div>
                                                                 </React.Fragment>
                                                             );

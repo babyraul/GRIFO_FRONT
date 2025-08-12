@@ -59,6 +59,7 @@ export const NOTA_DE_CREDITO = 8;
 export const NOTA_EGRESO = 53;
 export const ORDEN_COMPRA = 55;
 export const GUIA_REMISION = 9;
+export const GUIA_REMISION_TRANSPORTISTA = 31;
 
 //TIPOS PAGO
 export const EFECTIVO = 1;

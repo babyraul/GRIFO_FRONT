@@ -156,6 +156,9 @@ function Form() {
             observaciones: observaciones.trim(),
             items: items.map(item => ({
                 IdPresentacion: item.IdPresentacion,
+                IdUnidad: item.unidadMedida,
+                Codigo: item.codigo,
+                Descripcion: item.descripcion,
                 Cantidad: parseInt(item.cantidad),
                 Observacion: item.observacion || ""
             }))

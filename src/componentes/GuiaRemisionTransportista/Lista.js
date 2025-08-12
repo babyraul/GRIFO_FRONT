@@ -4,11 +4,12 @@ import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import { useHistory } from 'react-router-dom';
 import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
-import { convertStrToJson, doDownload } from '../../Global';
+import { convertStrToJson, doDownload, GUIA_REMISION_TRANSPORTISTA } from '../../Global';
 import jsPDF from "jspdf";
-import { loadLogoByRUC } from '../../helpers/funcionesGlobales';
+import { getLoadImage, loadLogoByRUC } from '../../helpers/funcionesGlobales';
 import {Style, Section} from "../../pages/RegistroVentas/ClasesImpresion";
 import moment from 'moment';
+import QRCode from "qrcode";
 
 
 function Lista() {
@@ -113,6 +114,43 @@ function Lista() {
         const response = await fetch(url);
         const data = await response.json();
         return data;
+    }
+
+    const obtenerSunatPdf = async (idGuia) => {
+        const response = await fetch(`/api/guias-remision-transportista/sunat-pdf/${idGuia}`);
+
+        if (!response.ok) {
+            return null;
+        }
+
+        const data = await response.json();
+        return data.documentDescription;
+    }
+
+    const obtenerFacturadorPdf = async (guia) => {
+        const req = await fetch('/api/guiaRemision/facturador-file-url', {
+            method: 'POST',
+            body: JSON.stringify({
+                tipoDoc: `${GUIA_REMISION_TRANSPORTISTA}`.padStart(2, '0'),
+                serie: guia.serie,
+                correlativo: guia.correlativo
+            }),
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json();
+
+        if (!('url' in data)) {
+            return null;
+        }
+
+        return data['url'];
     }
 
     const handleSavePDFitem = async (idGuia) => {
@@ -345,11 +383,35 @@ function Lista() {
         doc.rect(x, pageHeight - 56, 93, 25)
         doc.line(x, pageHeight - 50, x + 93, pageHeight - 50)
 
+        const facturadorFileUrl = await obtenerFacturadorPdf(data.guia);
+
+        if (!!facturadorFileUrl) {
+            const qr = await QRCode.toDataURL(facturadorFileUrl, { margin: 1.7 });
+            const imgQR = await getLoadImage(qr);
+            
+            doc.setFontSize(8);
+            doc.setFontType("normal");
+            doc.text("MI FACTURA PERÚ", 12, pageHeight - 94);
+            doc.addImage(imgQR, "PNG", 6, pageHeight - 93, 38, 38);
+        }
+
+        const sunatPdf = await obtenerSunatPdf(idGuia)
+
+        if (!!sunatPdf) {
+            const qr = await QRCode.toDataURL(sunatPdf, { margin: 0 });
+            const imgQR = await getLoadImage(qr);
+
+            doc.setFontSize(8);
+            doc.setFontType("normal");
+            doc.text("SUNAT", 60, pageHeight - 94);
+            doc.addImage(imgQR, "PNG", 49, pageHeight - 92, 35, 35);
+        }
+
         PiePagStyle = new Style(9, "bold", 1.5);
         PiePagSection = new Section(
             doc,
             x + 2,
-            pageHeight - 53,
+            pageHeight - 54,
             PiePagStyle,
             0
         );
@@ -376,13 +438,45 @@ function Lista() {
         PiePagSection.write(`LICENCIA CONDUCTOR 1 Nº: ${guia.NumeroLicencia || ""}`, PiePagStyle)
 
         const blob = doc.output('blob');
-        // En vez de descargar el PDF, lo mostramos en una nueva pestaña para previsualización
-        const blobUrl = URL.createObjectURL(blob);
-        window.open(blobUrl, "_blank");
+
+        const formData = new FormData();
+        formData.append('pdf', blob);
+        formData.append('tipoDoc', `${GUIA_REMISION_TRANSPORTISTA}`.padStart(2, '0'));
+        formData.append('serie', guia.serie);
+        formData.append('correlativo', guia.correlativo);
+
+        await fetch('/api/guias-remision-transportista/subir-pdf', {
+            method: 'POST',
+            body: formData
+        })
+
+        doc.save(nombreArchivo + ".pdf");
     }
 
     const handleNewGuia = () => {
         history.push('/guia-remision-transportista/0');
+    }
+
+    const sendWhatsApp = async (guia) => {
+        let numeroCelular = prompt("Por favor, ingrese el número de celular (solo dígitos):");
+        if (!numeroCelular || !/^\d{9}$/.test(numeroCelular)) {
+            alert("Debe ingresar un número de celular válido.");
+            return;
+        }
+
+        let resEnvioOp = convertStrToJson(guia.resOperador);
+        let xml = resEnvioOp.xmlFirmado ? resEnvioOp.xmlFirmado : null;
+        let cdrZip = resEnvioOp.cdrZip ? resEnvioOp.cdrZip : null;
+
+        const facturadorFileUrl = await obtenerFacturadorPdf(guia)
+        const facturadorText = facturadorFileUrl ? `*FACTURADOR*%F0%9F%93%91%3A%20${facturadorFileUrl}` : ""
+
+        const sunatPdf = await obtenerSunatPdf(guia.IdGuiaRemisionTransportista)
+        const sunatText = sunatPdf ? `*SUNAT*%F0%9F%93%91%3A%20${sunatPdf}` : ""
+
+        const url = `https://web.whatsapp.com/send?phone=${numeroCelular}&text=*_HTTPS://WWW.MIFACTURAPERU.COM_*%0A%0A%20*GUÍA*%20*DE*%20*REMISIÓN*%20*TRANSPORTISTA*%F0%9F%A7%BE%0A%0A*XML*%F0%9F%93%91%3A%20${xml}%0A*CDR*%F0%9F%93%91%3A%20${cdrZip}%0A${sunatText}%0A${facturadorText}%0A%0A*WWW.MIFACTURAPERU.COM*`
+
+        window.open(url, "_blank")
     }
 
     return <section className='ventas-fpay-section-vh' style={{height: '100vh'}}>
@@ -473,6 +567,16 @@ function Lista() {
                                                 >
                                                     XML
                                                 </a>
+                                            ) : null}
+
+                                            {f.original.Cdr ? (
+                                                <button
+                                                    className="btn btn-success btn-sm ml-1"
+                                                    title="Enviar a WhatsApp"
+                                                    onClick={() => sendWhatsApp(f.original)}
+                                                >
+                                                    WhatsApp
+                                                </button>
                                             ) : null}
                                         </div>
                                     }
