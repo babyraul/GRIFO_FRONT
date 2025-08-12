@@ -5,14 +5,16 @@ import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";
 import Notify from '../componentes/Notify';
-import {BotonLetras, BotonEditar, BotonDelete, BotonCheck, BotonAperturar} from '../componentes/Plantillas/Botones';
+import {BotonLetras, BotonEditar, BotonDelete, BotonCheck, BotonAperturar, BotonUsuarioCajas} from '../componentes/Plantillas/Botones';
 import {simpleReactTableColumn} from '../helpers/funcionesGlobales';
+import UsuarioCajas from '../componentes/UsuarioCajas';
 
 const Usuarios = () => {
 
     const [usuarios, setUsuarios] = useState(null);
     // usuario que se va a mostrar en el formulario en el modal. Si está null el modal se mantendrá cerrado, de lo contrario abre
     const [usuario, setUsuario] = useState(null);
+    const [cajas, setCajas] = useState(false)
 
     // Obtener usuarios cuando se cargue el componente
     useEffect(() => {
@@ -66,6 +68,16 @@ const Usuarios = () => {
         Notify(msg);
     }
 
+    const onConfigureCajas = (usuario) => {
+        setCajas(true);
+        setUsuario(usuario);
+    }
+
+    const onEditUsuario = (usuario) => {
+        setCajas(false);
+        setUsuario(usuario);
+    }
+
     const columns = [
         simpleReactTableColumn("Usuario"),
         simpleReactTableColumn("Empleado"),
@@ -79,7 +91,8 @@ const Usuarios = () => {
                 const usuario = f.original
                 return (
                     <div align="center">
-                        <BotonEditar className="mr-3" onClick={() => setUsuario(usuario)}/>
+                        <BotonUsuarioCajas className="mr-3" onClick={() => onConfigureCajas(usuario)}/>
+                        <BotonEditar className="mr-3" onClick={() => onEditUsuario(usuario)}/>
                         {
                             usuario.Estado === "inactivo" ? (
                                     <BotonCheck
@@ -111,15 +124,24 @@ const Usuarios = () => {
                 }
             </div>
 
+         
             <Modal
                 isOpen={usuario !== null}
                 onClose={() => setUsuario(null)}
-                title="Nuevo Usuario"
+                title={cajas ? "Cajas habilitadas" : "Nuevo Usuario"}
             >
-                <UsuarioForm
-                    closeModal={() => setUsuario(null)}
-                    Usuario={usuario}
-                />
+                {
+                    cajas ?
+                        <UsuarioCajas
+                            closeModal={() => setUsuario(null)}
+                            Usuario={usuario}
+                            Cajas={cajas}
+                        /> :
+                        <UsuarioForm
+                            closeModal={() => setUsuario(null)}
+                            Usuario={usuario}
+                        />
+                }
             </Modal>
         </section>
     )

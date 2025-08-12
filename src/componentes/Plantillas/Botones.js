@@ -113,6 +113,8 @@ export const BotonBuscarCliente = botonGenerator (
 //                                              (<i className="fas fa-edit"/>),
 //                                              "Editar"
 //                                            );
+export const BotonUsuarioCajas = botonGenerator ("btn-verde-mfp-letra-normal",(<a className="cajas-text"/>), "Cajas");
+
 export const BotonEditar = botonGenerator ("btn-naranja-mfp-letra-normal",(<a className="editar-text"/>)
 );
 

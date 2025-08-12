@@ -381,6 +381,13 @@
     border: 2px solid #ff6600;
 }
 
+
+.cajas-text::before{
+    content: "Cajas";
+    width: 50px;
+    color: white;
+}
+
 .editar-text::before{
     content: "Editar";
     width: 50px;
