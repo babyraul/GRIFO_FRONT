@@ -49,6 +49,7 @@ class NewProduct extends Component {
                 AreaProcesoId: null,
                 IdCategoria: null,
                 IdSubcategoria: null,
+                Proveedores: []
             },
             clasificacionSunat: {
                 Segmento: null,
@@ -62,7 +63,8 @@ class NewProduct extends Component {
             busquedaPorCommodity: "",
             busquedaPorOsce: "",
             Tributos: [],
-            tributoSeleccionado: null
+            tributoSeleccionado: null,
+            proveedores: []
         };
 
         this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -99,6 +101,8 @@ class NewProduct extends Component {
         this.handleAreaProcesoChange = this.handleAreaProcesoChange.bind(this);
         this.handleCategoriaChange = this.handleCategoriaChange.bind(this);
         this.handleSubcategoriaChange = this.handleSubcategoriaChange.bind(this);
+        this.handleProveedoresChange = this.handleProveedoresChange.bind(this);
+        this.getSelectedProveedores = this.getSelectedProveedores.bind(this);
     }
 
     async componentDidMount() {
@@ -156,6 +160,12 @@ class NewProduct extends Component {
             ICBPER: false,
             ISC: false
         });
+    }
+    
+    handleProveedoresChange(proveedores) {
+        let producto = {...this.state.producto};
+        producto.Proveedores = proveedores;
+        this.setState({producto: producto});
     }
 
     async handleICBPERChange(e) {
@@ -630,10 +640,29 @@ class NewProduct extends Component {
             .catch(error => this.setState({error, isLoading: false}));
     }
 
+    async getSelectedProveedores(proveedoresIds) {
+        const getProveedor = async (idProveedor) => {
+            const response = await fetch(`/api/proveedores/item/${idProveedor}`);
+            const data = await response.json();
+
+            if (Array.isArray(data) && data.length > 0) {
+                if (Array.isArray(data[0]) && data[0].length > 0) {
+                    return data[0][0];
+                }
+            }
+
+            return null;
+        }
+
+        const proveedores = await Promise.all(proveedoresIds.map(getProveedor));
+        this.setState({proveedores: proveedores});
+    }
+
     async getProducto() {
         await fetch(`/api/productos/get/${this.props.match.params.IdProducto}`)
             .then(response => response.json())
             .then(async producto => {
+                this.getSelectedProveedores(producto.proveedores);
                 this.setState({
                     producto: producto.respuesta[0],
                     isLoading: false
@@ -666,6 +695,7 @@ class NewProduct extends Component {
                 TasaISC: this.state.producto.TasaISC && this.state.producto.TasaISC,
                 IdCategoria: this.state.producto.IdCategoria,
                 IdSubcategoria: this.state.producto.IdSubcategoria,
+                Proveedores: this.state.producto.Proveedores.map(proveedor => proveedor.IdProveedor)
             }),
             headers: {
                 Accept: "application/json",
@@ -795,6 +825,7 @@ class NewProduct extends Component {
                         handleOnChangeTasaISC={this.handleOnChangeTasaISC}
                         handleCancelar={this.handleCancelar}
                         codBarrasOnKeyPress={this.codBarrasOnKeyPress}
+                        handleProveedoresChange={this.handleProveedoresChange}
                     />
                 </div>
             </div>
