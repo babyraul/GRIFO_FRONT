@@ -499,7 +499,7 @@ function Lista() {
                                 {
                                     Header: "Acciones",
                                     accessor: "Editar",
-                                    maxWidth: 450,
+                                    maxWidth: 500,
                                     minWidth: 150,
                                     width: 300,
                                     wrap: true,
