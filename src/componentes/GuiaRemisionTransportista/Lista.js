@@ -501,7 +501,7 @@ function Lista() {
                                     accessor: "Editar",
                                     maxWidth: 500,
                                     minWidth: 150,
-                                    width: 300,
+                                    width: 450,
                                     wrap: true,
                                     filterable: false,
                                     Cell: (f) => {
