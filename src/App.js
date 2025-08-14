@@ -315,6 +315,8 @@ function App() {
 
                         <RouterConLogin path="/cotizaciones/crear/:id?" component={CrearCotizacion}/>
 
+                        <RouterConLogin path="/cotizaciones/editar/:id" component={CrearCotizacion}/>
+
                         <RouterConLogin path="/cotizaciones/detalle/:id" component={DetalleCotizacion}/>
 
                         <RouterConLogin path="/cotizaciones" component={Cotizaciones}/>
