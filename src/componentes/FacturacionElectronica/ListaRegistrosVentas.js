@@ -522,14 +522,16 @@ class RegistrosVentas extends Component {
             };
             const response = await fetch(`/api/configFactElectronica/ce/baja`, config);
 
+            const data = await response.json();
+
             if (response.status === 429) {
-                return {ok: false, msg: "Solo se puede hacer una anulación por minuto."}
+                return {ok: false, msg: data.msg || "Solo se puede hacer una anulación por minuto."}
             } if (response.status === 400) {
-                return {ok: false, msg: "El comprobante ya ha sido anulado previamente."}
+                return {ok: false, msg: data.msg || "El comprobante ya ha sido anulado previamente."}
             } if (response.status > 400) {
-                return {ok: false, msg: "No tiene permiso o ha ocurrido otro error."}
+                return {ok: false, msg: data.msg || "No tiene permiso o ha ocurrido otro error."}
             }
-            return await response.json();
+            return data;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
