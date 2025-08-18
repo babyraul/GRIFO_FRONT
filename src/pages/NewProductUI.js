@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import "./styles/NewProduct.css";
@@ -9,6 +9,9 @@ import {
     BotonBuscar,
     BotonCancelar3,
 } from "../componentes/Plantillas/Botones";
+import ModalProveedor from "../componentes/clientes/ClienteModal";
+import ProveedorSearch from "../componentes/Proveedores/ProveedoresListaSearch";
+import { notificarMsg } from "../componentes/Almacenes/AlmacenNotify";
 
 function listCommodities(commodities) {
     return commodities.map((commodity) => {
@@ -131,19 +134,55 @@ function listTipoAfectaciones(afectaciones) {
 }
 
 const NewProductUI = (props) => {
-
+    const [modalProveedorIsOpen, setModalProveedorIsOpen] = useState(false);
+    const [proveedorSeleccionado, setProveedorSeleccionado] = useState({});
+    const [proveedores, setProveedores] = useState([]);
     const [mostrarSelectSearchCommodity, setMostrarSelectSearchCommodity] = useState(false);
     const [mostrarSelectSearchOsce, setMostrarSelectSearchOsce] = useState(false);
+
+    useEffect(() => {
+        setProveedores(props.proveedores);
+    }, [props.proveedores]);
+
+    useEffect(() => {
+        props.handleProveedoresChange(proveedores);
+    }, [proveedores]);
+
     //console.log("producto", props.producto)
     const handleOnClickBuscarCommodity = () => {
-    props.buscarPorCommodity();
-    setMostrarSelectSearchCommodity(true);
+        props.buscarPorCommodity();
+        setMostrarSelectSearchCommodity(true);
     };
 
     const handleOnClickBuscarOsce = () => {
-    props.buscarPorOsce();
-    setMostrarSelectSearchOsce(true);
-    };
+        props.buscarPorOsce();
+        setMostrarSelectSearchOsce(true);
+    }
+
+    const handleCloseModalProv = () => {
+        const proveedor = proveedorSeleccionado;
+
+        if (proveedor.IdProveedor === undefined) {
+            setProveedorSeleccionado({});
+            setModalProveedorIsOpen(false);
+            return;
+        }
+
+        if (proveedores.some(p => p.IdProveedor === proveedor.IdProveedor)) {
+            setProveedorSeleccionado({});
+            setModalProveedorIsOpen(false);
+            notificarMsg("El proveedor ya ha sido seleccionado previamente.", "info");
+            return;
+        }
+
+        setProveedores([...proveedores, proveedor]);
+        setProveedorSeleccionado({});
+        setModalProveedorIsOpen(false);
+    }
+
+    const handleRemoverProveedor = (idProveedor) => {
+        setProveedores(proveedores.filter(proveedor => proveedor.IdProveedor !== idProveedor));
+    }
 
     return (
         <>
@@ -219,6 +258,32 @@ const NewProductUI = (props) => {
                                             onChange={props.escribirtiempopreparacionmin}
                                             className="input__linea"
                                         />
+                                    </div>
+                                    <div className="caja-fondo-blanco-m-2">
+                                        <div className="d-flex justify-content-between">
+                                            <label>Proveedores</label>
+                                            <button type="button" className="btn btn-primary btn-verde-mfp-letra-normal" onClick={() => setModalProveedorIsOpen(true)}>Agregar</button>
+                                        </div>
+                                        <div className="">
+                                            {proveedores.length === 0 && (
+                                                <div className="mt-2">
+                                                    <span className="text-muted">No hay proveedores seleccionados</span>
+                                                </div>
+                                            )}
+                                            {proveedores.map((proveedor) => (
+                                                <div key={proveedor.IdProveedor} className="mt-2">
+                                                    <span>{proveedor.NomProveedor || proveedor.RazonSocial}</span>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-danger btn-sm ml-2"
+                                                        onClick={() => handleRemoverProveedor(proveedor.IdProveedor)}
+                                                        title="Remover proveedor"
+                                                    >
+                                                        Quitar
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
                                     <div className="caja-fondo-blanco-m-2">
                                         <div className="">
@@ -780,6 +845,15 @@ const NewProductUI = (props) => {
                             </div>
                         </form>
                     </div>
+
+                    <ModalProveedor isOpen={modalProveedorIsOpen}
+                                    onClose={() => handleCloseModalProv()}
+                                    title="BUSCAR PROVEEDOR">
+                        <ProveedorSearch
+                            onClose={() => handleCloseModalProv()}
+                            form={proveedorSeleccionado}
+                        />
+                    </ModalProveedor>
 
                     {props.IdProducto && (
                         <div
