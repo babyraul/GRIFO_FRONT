@@ -31,6 +31,7 @@ export default class Cotizaciones extends React.Component {
             selectedCot: {},
             email: "",
             cuentasBancarias: [],
+            canUpdate: false,
         }
 
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -52,6 +53,13 @@ export default class Cotizaciones extends React.Component {
         sessionStorage.removeItem(CURRENT_QUOTATION_KEY);
         this.fetchCotizaciones();
         this.fetchNumerosCuenta();
+        this.fetchPermisos();
+    }
+
+    async fetchPermisos() {
+        const res = await fetch('/api/cotizaciones/permisos');
+        const data = await res.json();
+        this.setState({canUpdate: data.canUpdate})
     }
 
     async fetchCuentasBancarias() {
@@ -264,6 +272,10 @@ export default class Cotizaciones extends React.Component {
             notificarError("Ocurrió un error! Intente otra vez.")
         }
     }
+    
+    async editarCotizacion(cotizacion) {
+        this.props.history.push(`/cotizaciones/editar/${cotizacion.id}`)
+    }
 
     render() {
         return (
@@ -416,6 +428,19 @@ export default class Cotizaciones extends React.Component {
                                                                     </>
                                                                 }
                                                                 <div class="dropdown-divider"></div>
+                                                                {
+                                                                    this.state.canUpdate && (['GENERADO'].includes(d.original.estado) || !d.original.estado) && <>
+                                                                        <div className="dropdown-item">
+                                                                            <button className="btn btn-info btn-sm w-100"
+                                                                                    disabled={this.state.isLoading}
+                                                                                    title={"Editar"}
+                                                                                    onClick={() => this.editarCotizacion(d.original)}
+                                                                            >
+                                                                                <i className="fas fa-edit"></i> Editar 
+                                                                            </button>
+                                                                        </div>
+                                                                    </>
+                                                                }
                                                                 <div className="dropdown-item">
                                                                     <button onClick={() => this.onDetalleCotizacion(d.original)}
                                                                             className="btn btn-secondary btn-sm w-100"

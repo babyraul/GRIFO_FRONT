@@ -153,7 +153,13 @@ export default class CrearCotizacion extends React.Component {
         let id = this.props.match.params.id;
 
         if (!!id && !isNaN(+id)) {
-            this.newCotizacion().then(() => this.duplicateCotizacion(id)).then(() => this.setState({ Creado: true }))
+            const currentPath = window.location.pathname;
+
+            if (currentPath.includes('editar')) {
+                this.loadCotizacion(id);
+            } else {
+                this.newCotizacion().then(() => this.duplicateCotizacion(id)).then(() => this.setState({ Creado: true }))
+            }
         }
     }
 
@@ -238,16 +244,56 @@ export default class CrearCotizacion extends React.Component {
         })
     }
 
+    async loadCotizacion(id) {
+        this.setState({ cotizacionId: id })
+
+        try {
+            const response = await fetch(`/api/cotizaciones/detalles/${id}`);
+            const data = await response.json();
+
+            const { NroTipoDocumento, idCliente } = data.cot;
+
+            this.setState({
+                IdCliente: idCliente,
+                Documento: NroTipoDocumento,
+            })
+
+            await this.TraerClientePorDoc(NroTipoDocumento);
+            
+            let detsProd = data.dets.map(dp => ({
+                ...dp,
+                PrecioVenta: dp.precioVenta,
+                IdTipoStock: dp.IdTipoStock,
+                Tributos: dp.Tributos,
+                TasaISC: dp.TasaISC,
+                PrecioEspecial: FindPrecioEspecial([], dp),
+                PrecioFamiliar: FindPrecioFamiliar([], dp),
+                PrecioCosto: GetPrecioCosto([], dp),
+                PrecioMenor: FindPrecioMenor([], dp),
+                oldPrecios: [],
+                precioMayor: getPrecioPorMayor([], dp),
+            }))
+
+            this.montoTotalDetalle(detsProd)
+            this.setState({detalles: detsProd})
+
+        } catch (error) {
+            this.setState({loading: false, error: error});
+        }
+    }
 
     async newCotizacion() {
         this.setState({loading: true, error: null});
-        let cotizaId = window.localStorage.getItem('cotizacionId');
+        const cotizaIdFromLocalStorage = window.localStorage.getItem('cotizacionId');
+        const currentCotizaId = this.state.cotizacionId;
+
+        let cotizaId = cotizaIdFromLocalStorage || currentCotizaId;
+
         if (cotizaId) {
             this.setState({cotizacionId: cotizaId})
             try {
                 const response = await fetch(`/api/cotizaciones/detalles/${cotizaId}`);
                 const data = await response.json();
-                console.log({data})
                 let detsProd = data.dets.map(dp => ({
                     ...dp,
                     PrecioVenta: dp.precioVenta,
@@ -1271,7 +1317,7 @@ export default class CrearCotizacion extends React.Component {
                             type="submit"
                             onClick={() => this.saveCotizacion()}
                         >
-                            Crear
+                            Guardar
                             {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
                         </button>
                     </div>
