@@ -22,6 +22,30 @@ function ListaDetalles(props) {
           Header: "Cantidad",
           accessor: "Cantidad",
           maxWidth: 140,
+          Cell: row => (
+            <div style={{ textAlign: "right" }}>
+              <input
+                type="number"
+                min={0.000001}
+                className="form-control form-control-sm"
+                style={{ width: "80px", display: "inline-block", textAlign: "right" }}
+                value={row.value}
+                onChange={e => {
+                  const nuevaCantidad = parseInt(e.target.value, 10) || 1;
+                  if (typeof row.original.onCantidadChange === "function") {
+                    row.original.onCantidadChange(nuevaCantidad, row.original);
+                  } else if (typeof props.onCantidadChange === "function") {
+                    props.onCantidadChange(nuevaCantidad, row.original);
+                  }
+                }}
+              />
+            </div>
+          )
+        },
+        {
+          Header: "Precio costo",
+          accessor: "PrecioCosto",
+          maxWidth: 140,
           Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
         },
         {
@@ -34,7 +58,25 @@ function ListaDetalles(props) {
           Header: "Descuento",
           accessor: "Descuento",
           maxWidth: 110,
-          Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
+          Cell: row => (
+            <div style={{ textAlign: "right" }}>
+              <input
+                type="number"
+                min={0}
+                className="form-control form-control-sm"
+                style={{ width: "80px", display: "inline-block", textAlign: "right" }}
+                value={row.value}
+                onChange={e => {
+                  const nuevoDescuento = parseFloat(e.target.value) || 0;
+                  if (typeof row.original.onDescuentoChange === "function") {
+                    row.original.onDescuentoChange(nuevoDescuento, row.original);
+                  } else if (typeof props.onDescuentoChange === "function") {
+                    props.onDescuentoChange(nuevoDescuento, row.original);
+                  }
+                }}
+              />
+            </div>
+          )
         },
         {
           Header: "Precio c/ dscto.",
@@ -114,6 +156,9 @@ export default function(props) {
 
           const p = productos.find(x => x.IdPresentacion == det.IdPresentacion);
 
+          const precios = p.precios;
+          const costo = precios.find(x => x.IdPrecioPlantilla == 1);
+
           if (!p) {
             continue;
           }
@@ -124,6 +169,7 @@ export default function(props) {
             Descuento: det.Descuento,
             Cantidad: det.Cantidad,
             PrecioVenta: p.precio,
+            PrecioCosto: costo.Precio,
           })
         }
 
@@ -242,6 +288,16 @@ export default function(props) {
 
   const onDelete = (detalle) => {
     const newDetalles = detalles.filter(x => x.IdPresentacion != detalle.IdPresentacion);
+    setDetalles(newDetalles);
+  }
+
+  const onCantidadChange = (cantidad, detalle) => {
+    const newDetalles = detalles.map(x => x.IdPresentacion == detalle.IdPresentacion ? { ...x, Cantidad: cantidad } : x);
+    setDetalles(newDetalles);
+  }
+
+  const onDescuentoChange = (descuento, detalle) => {
+    const newDetalles = detalles.map(x => x.IdPresentacion == detalle.IdPresentacion ? { ...x, Descuento: descuento } : x);
     setDetalles(newDetalles);
   }
 
@@ -365,7 +421,7 @@ export default function(props) {
         </div>
 
         <div className="col-12 mt-3">
-          <ListaDetalles detalles={detalles} onDelete={onDelete}/>
+          <ListaDetalles detalles={detalles} onDelete={onDelete} onCantidadChange={onCantidadChange} onDescuentoChange={onDescuentoChange}/>
 
           <br />
 
