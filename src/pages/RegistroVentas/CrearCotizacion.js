@@ -540,7 +540,7 @@ export default class CrearCotizacion extends React.Component {
         let itemFounded = detalles.find(i => (String(i.IdPresentacion) === String(item.IdPresentacion)));
 
         if (itemFounded) {
-            const oldQuantity = itemFounded.Cantidad;
+            const oldQuantity = itemFounded.Cantidad || itemFounded.cantidad;
             const oldDescuento = itemFounded.Descuento;
             const perUnitDescuento = oldDescuento / oldQuantity;
             itemFounded.cantidad = itemFounded.cantidad + cantidad;
