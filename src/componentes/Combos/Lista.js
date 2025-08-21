@@ -7,7 +7,6 @@ import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION } from './constants';
 import { BotonDelete, BotonEditar, BotonInformacion } from '../Plantillas/Botones';
 import ComboForm from './Form';
 import { notificarMsg } from '../Almacenes/AlmacenNotify';
-import { min } from 'lodash';
 
 
 export default function() {
