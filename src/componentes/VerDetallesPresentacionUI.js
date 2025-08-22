@@ -335,13 +335,6 @@ function listPrecios(
               >
                 <i className="fa fa-edit"></i>
               </button> */}
-                            <button
-                                type="button"
-                                className="boton__outline-pequeno--r"
-                                onClick={onDelete(precio.IdPrecio)}
-                            >
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
                         </div>
                     </td>
                 </tr>
@@ -591,15 +584,6 @@ function VerDetallesPresentacionUI(props) {
                                 className="boton__outline-pequenoPreciosList px-3"
                                 onClick={() => updateDescuentoPredefinito()}>
                                 Actualizar
-                            </button>
-                            <button
-                                type="button"
-                                className="boton__outline-pequeno--r px-3 mr-3"
-                                onClick={() => {
-                                    updateDescuentoPredefinito(0);
-                                }}
-                            >
-                                <i class="fas fa-trash-alt"></i>
                             </button>
                         </div>
 
