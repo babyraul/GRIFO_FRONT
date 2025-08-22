@@ -404,7 +404,7 @@ export default class PreInvoiceSubForm extends React.Component {
     async verifyPredefinedDiscount(item) {
         const idPresentacion = item.IdPresentacion;
 
-        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
+        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido?validate=true`);
 
         if (!req.ok) {
             return;

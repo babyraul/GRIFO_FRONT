@@ -346,6 +346,8 @@ function listPrecios(
 function VerDetallesPresentacionUI(props) {
     const [dscto, setDscto] = useState(0);
     const [configImagen, setConfigImagen] =  useState(null);
+    const [sucursales, setSucursales] = useState([]);
+    const [sucursalesSeleccionadas, setSucursalesSeleccionadas] = useState([]);
 
     useEffect(() => {
         const task = async () => {
@@ -364,7 +366,8 @@ function VerDetallesPresentacionUI(props) {
             }
         }
 
-        task()
+        task();
+        fetchSucursales();
     }, [])
 
     useEffect(() => {
@@ -372,6 +375,21 @@ function VerDetallesPresentacionUI(props) {
             fetchDescuentoPredefinido();
         }
     }, [props.presentacion.IdPresentacion])
+
+    const fetchSucursales = async () => {
+        const req = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
+
+        if (!req.ok) {
+            console.error("Error al obtener las sucursales:", req.statusText);
+            return;
+        }
+        const data = await req.json();
+        if (!data || !Array.isArray(data)) {
+            console.error("La respuesta de sucursales no es válida:", data);
+            return;
+        }
+        setSucursales(data);
+    }
 
     const fetchDescuentoPredefinido = async () => {
         const req = await fetch(`/api/presentaciones/${props.presentacion.IdPresentacion}/descuento-predefinido`);
@@ -384,6 +402,7 @@ function VerDetallesPresentacionUI(props) {
         const data = await req.json();
 
         setDscto(data.Descuento || 0);
+        setSucursalesSeleccionadas(data.Sucursales.split(",").map(Number));
     }
 
     const updateDescuentoPredefinito = async (val = undefined) => {
@@ -397,7 +416,8 @@ function VerDetallesPresentacionUI(props) {
         const req = await fetch(`/api/presentaciones/${props.presentacion.IdPresentacion}/descuento-predefinido`, {
             method: 'PUT',
             body: JSON.stringify({
-                Descuento: value
+                Descuento: value,
+                Sucursales: sucursalesSeleccionadas.join(",")
             }),
             headers: {
                 'Accept': 'application/json',
@@ -578,12 +598,58 @@ function VerDetallesPresentacionUI(props) {
                                 onChange={e => setDscto(e.target.value)}
                                 type="number"
                             />
+                        </div>
+
+                        <div className="ml-2">
+                            <label style={{fontWeight: 'bold'}}>Aplicar descuento predefinido en sucursales:</label>
+                            <div>
+                                <input
+                                    type="checkbox"
+                                    id="check-todas-sucursales"
+                                    checked={sucursales.length > 0 && (sucursalesSeleccionadas?.length === sucursales.length)}
+                                    onChange={e => {
+                                        if (e.target.checked) {
+                                            setSucursalesSeleccionadas(sucursales.map(s => s.IdSucursal));
+                                        } else {
+                                            setSucursalesSeleccionadas([]);
+                                        }
+                                    }}
+                                />
+                                <label htmlFor="check-todas-sucursales" className="ml-2" style={{fontWeight: 'normal'}}>Marcar/Desmarcar todo</label>
+                            </div>
+                            <hr className="my-0 mb-2" />
+                            <div className="d-flex flex-column mb-3">
+                                {sucursales.map(sucursal => (
+                                    <div key={sucursal.IdSucursal} className="form-check">
+                                        <input
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            id={`sucursal-${sucursal.IdSucursal}`}
+                                            checked={sucursalesSeleccionadas?.includes(sucursal.IdSucursal)}
+                                            onChange={e => {
+                                                let nuevasSeleccionadas = Array.isArray(sucursalesSeleccionadas) ? [...sucursalesSeleccionadas] : [];
+                                                if (e.target.checked) {
+                                                    if (!nuevasSeleccionadas.includes(sucursal.IdSucursal)) {
+                                                        nuevasSeleccionadas.push(sucursal.IdSucursal);
+                                                    }
+                                                } else {
+                                                    nuevasSeleccionadas = nuevasSeleccionadas.filter(id => id !== sucursal.IdSucursal);
+                                                }
+                                                setSucursalesSeleccionadas(nuevasSeleccionadas);
+                                            }}
+                                        />
+                                        <label className="form-check-label ml-2" htmlFor={`sucursal-${sucursal.IdSucursal}`}>
+                                            {sucursal.Nombre}
+                                        </label>
+                                    </div>
+                                ))}
+                            </div>
 
                             <button
-                                type="button"
-                                className="boton__outline-pequenoPreciosList px-3"
-                                onClick={() => updateDescuentoPredefinito()}>
-                                Actualizar
+                                className="btn btn-block btn-verde-mfp-letra-normal mb-3"
+                                onClick={() => updateDescuentoPredefinito()}
+                            >
+                                Guardar cambios
                             </button>
                         </div>
 
