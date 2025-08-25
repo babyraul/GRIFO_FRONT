@@ -161,7 +161,7 @@ import ListaGuiaRemisionTransportista from './componentes/GuiaRemisionTransporti
 import FormGuiaRemisionTransportista from './componentes/GuiaRemisionTransportista/Form';
 import ListaRecetarioForm from './componentes/recetario/Form'
 import RecetarioLista from './componentes/recetario/RecetarioLista';
-import CierreCajaCentralizado from './componentes/cierrecentralizado/cierrecajacentralizado';
+import CierreCajaCentralizado from './componentes/CierreCentralizado/CierreCentralizado';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;

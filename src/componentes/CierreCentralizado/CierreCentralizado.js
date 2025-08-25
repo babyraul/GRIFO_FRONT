@@ -110,7 +110,7 @@ class CierreCajaCentralizado extends React.Component {
                                         filterAll: true
                                     },
                                     {
-                                        id: 'FechaCierre',
+                                        id: 'FechaInicio',
                                         Header: 'Fecha Inicio',
                                         width: 200,
                                         accessor: d => d.FechaInicio
@@ -119,7 +119,7 @@ class CierreCajaCentralizado extends React.Component {
                                         id: 'FechaCierre',
                                         Header: 'Fecha Cierre',
                                         width: 200,
-                                        accessor: d => d.FechaInicio
+                                        accessor: d => d.FechaFin || "En curso"
                                     },
                                     {
                                         id: 'total',
