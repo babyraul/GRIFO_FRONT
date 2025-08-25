@@ -107,7 +107,7 @@ function ListaDetalles(props) {
       defaultPageSize={20}
       showPagination={true}
       style={{
-          height: "200px",
+          height: "890px",
           width: "100%",
           fontSize: "13px"
       }}
@@ -351,7 +351,18 @@ export default function(props) {
           <div className="form-group">
             <label htmlFor="descuento">Cantidad: </label>
 
-            <NumericInput
+            <input 
+              className='form-control'
+              type='number'
+              name='cantidad'
+              min={0}
+              max={10000}
+              step={1}
+              onChange={(e) => setCantidad(Number(e.target.value))}
+              value={decimalAdjust('floor', cantidad, -6)}
+
+            />
+            {/* <NumericInput
               className="form-control"
               name="cantidad"
               min={0}
@@ -360,7 +371,7 @@ export default function(props) {
               type="number"
               onChange={val => setCantidad(val)}
               value={decimalAdjust('floor', cantidad, -6)}
-            />
+            /> */}
           </div>
         </div>
 
@@ -368,7 +379,17 @@ export default function(props) {
           <div className="form-group">
             <label htmlFor="precio-venta">Precio de venta: </label>
 
-            <NumericInput
+            <input
+              className='form-control'
+              name='precio-venta'
+              type='number'
+              min={0}
+              max={10000}
+              step={1}
+              value={decimalAdjust('floor', precioVenta, -6)}
+              disabled
+            />
+            {/* <NumericInput
               className="form-control"
               name="precio-venta"
               min={0}
@@ -377,7 +398,7 @@ export default function(props) {
               type="number"
               value={decimalAdjust('floor', precioVenta, -6)}
               disabled
-            />
+            /> */}
           </div>
         </div>
 
@@ -385,7 +406,17 @@ export default function(props) {
           <div className="form-group">
             <label htmlFor="descuento">Descuento: </label>
 
-            <NumericInput
+            <input
+              className='form-control'
+              type='number'
+              name='descuento'
+              min={0}
+              max={10000}
+              step={1}
+              onChange={(e) => setDescuento(Number(e.target.value))}
+              value={decimalAdjust('floor', descuento, -6)}
+            />
+            {/* <NumericInput
               className="form-control"
               name="descuento"
               min={0}
@@ -394,7 +425,7 @@ export default function(props) {
               type="number"
               onChange={val => setDescuento(val)}
               value={decimalAdjust('floor', descuento, -6)}
-            />
+            /> */}
           </div>
         </div>
 
@@ -402,13 +433,21 @@ export default function(props) {
           <div className="form-group">
             <label htmlFor="precio-venta-descuento">Subtotal: </label>
 
-            <NumericInput
+            <input
+              className='form-control'
+              name='precio-venta-descuento'
+              type='number'
+              value={decimalAdjust('floor', precioVenta - descuento, -3)}
+              disabled
+            />
+            
+            {/* <NumericInput
               className="form-control"
               name="precio-venta-descuento"
               type="number"
               value={decimalAdjust('floor', precioVenta - descuento, -3)}
               disabled
-            />
+            /> */}
           </div>
         </div>
 
