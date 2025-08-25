@@ -64,7 +64,8 @@ class NewProduct extends Component {
             busquedaPorOsce: "",
             Tributos: [],
             tributoSeleccionado: null,
-            proveedores: []
+            proveedores: [],
+            confEmpresa: {}
         };
 
         this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -103,6 +104,7 @@ class NewProduct extends Component {
         this.handleSubcategoriaChange = this.handleSubcategoriaChange.bind(this);
         this.handleProveedoresChange = this.handleProveedoresChange.bind(this);
         this.getSelectedProveedores = this.getSelectedProveedores.bind(this);
+        this.fetchConfEmpresa = this.fetchConfEmpresa.bind(this);
     }
 
     async componentDidMount() {
@@ -115,6 +117,7 @@ class NewProduct extends Component {
             this.getTipoAfectacion(),
             this.getAreaProcesos(),
             this.getCategorias(),
+            this.fetchConfEmpresa()
         ]);
 
         if (this.props.match.params.IdProducto) {
@@ -135,6 +138,21 @@ class NewProduct extends Component {
             await this.getClasificacionSunatByIdOsce(
                 this.state.producto.IdProductoOsce
             );
+        }
+    }
+
+    async fetchConfEmpresa() {
+        try {
+            const req = await fetch(`/api/config/emp`);
+            const conf = await req.json();
+
+            if (!('validateProductCatAndSubcat' in conf)) {
+                conf['validateProductCatAndSubcat'] = false;
+            };
+
+            this.setState({confEmpresa: conf});
+        } catch (e) {
+            console.error(e)
         }
     }
 
@@ -674,6 +692,13 @@ class NewProduct extends Component {
 
         if (this.state.tributoSeleccionado !== String(TRIBUTO.IGV)) {
             this.state.producto.TasaISC = 0
+        }
+
+        if (this.state.confEmpresa.validateProductCatAndSubcat) {
+            if (!this.state.producto.IdCategoria || !this.state.producto.IdSubcategoria) {
+                swal("Valide la categoría y la subcategoría", "La categoría y la subcategoría son atributos requeridos", "error");
+                return;
+            }
         }
 
         fetch("/api/productos/new", {
