@@ -255,24 +255,6 @@ class Pagos extends Component {
         }
     }
 
-    // async setTotalPagado(Pagos) {
-    //     let pagado = await Pagos.map((pago) => {
-    //         if (pago.Monto > 0) {
-    //             return Number.isNaN(pago.Monto) ? Number(pago.Monto) : pago.Monto;
-    //         } else {
-    //             return 0.0;
-    //         }
-    //     });
-    //     const pagos = this.state.Pagos.length
-    //     let reducer_pagos = (totalpagos, pagado) => Number(totalpagos) + Number(pagado);
-    //     let acumulado = 0
-    //     if (pagos > 1) {
-    //         acumulado = this.state.Pagos.reduce((a, b) => Number(a.Monto) + Number(b.Monto))
-    //     }
-    //     await this.setState({
-    //         TotalPagado: pagado.reduce(reducer_pagos, 0),
-    //     });
-    // }
     async setTotalPagado(Pagos) {
         let pagado = await Pagos.map((pago) => {
             if (pago.Monto > 0) {
@@ -291,14 +273,11 @@ class Pagos extends Component {
       
 
     async getVuelto() {
-        if (this.state.TotalPagado > this.state.Total) {
-            let vuelto = this.state.TotalPagado - this.state.Total;
+        const vuelto = this.state.TotalPagado - this.state.Total;
+
+        if (this.state.Vuelto != vuelto) {
             await this.setState({
                 Vuelto: vuelto,
-            });
-        } else {
-            await this.setState({
-                Vuelto: 0.0,
             });
         }
     }
@@ -614,6 +593,9 @@ class Pagos extends Component {
         const totales = calcularTotales([...this.state.detallePreventa]);
         const pagos = [...this.state.Pagos]
         const pagosInfo = pagos? [...pagos.map(p => p.extra_metadata)].filter(e => !!e) : {}
+
+        this.getVuelto();
+        
         const body = {
                     IdCliente: this.state.preventa.IdCliente,
                     IdTipoOperacion: this.state.preventa.IdPreventa,

@@ -147,7 +147,45 @@ const PagosUI = props => {
         }
     }
 
+    const canPaymentTypeExceedBalance = (tipoPago) => {
+        return tipoPago === EFECTIVO;
+    }
+
+    const getSaldoRestante = () => {
+        return round(props.Total - props.TotalPagado, 2);
+    }
+
+    const validatePaymentAmount = (tipoPago) => {
+        const saldoRestante = getSaldoRestante();
+        
+        if (saldoRestante <= 0 && !canPaymentTypeExceedBalance(tipoPago)) {
+            const tiposPagoTexto = {
+                [YAPE]: "Yape",
+                [POS]: "POS", 
+                [OTROS]: "Otros",
+                [PAGO_CREDITO]: "Crédito",
+                [PLIN]: "Plin",
+                [TUNKI]: "Tunki",
+                [RAPPI]: "Rappi",
+                [MASTER]: "Mastercard",
+                [AMERICAN]: "American Express"
+            };
+
+            notificarMsg(
+                `No se puede agregar un pago de ${tiposPagoTexto[tipoPago] || 'este tipo'} porque el monto ya está cubierto y este método no permite vuelto.`,
+                'warning'
+            );
+            return false;
+        }
+
+        return true;
+    }
+
     const checkPerm = async (perm, tipoPago) => {
+        if (!validatePaymentAmount(tipoPago)) {
+            return;
+        }
+
         try {
             const req = await fetch(`/api/usuarios/${perm}/validar`);
 
@@ -192,6 +230,50 @@ const PagosUI = props => {
             notificarMsg('El codigo ingresado no es correcto.', 'warning')
         }
         setTypedCodigoUsuario("")
+    }
+
+    const handleTipoPagoWithValidation = (tipoPago) => {
+        return () => {
+            if (!validatePaymentAmount(tipoPago)) {
+                return;
+            }
+            props.handleTipoPago(tipoPago)();
+        };
+    }
+
+    const validateMontoUpdate = async (index, nuevoMonto, tipoPago) => {
+        const montoNumerico = parseFloat(nuevoMonto) || 0;
+        
+        if (!canPaymentTypeExceedBalance(tipoPago)) {
+            const saldoRestante = getSaldoRestante();
+            
+            const montoActual = props.Pagos[index]?.Monto || 0;
+            const saldoAjustado = +saldoRestante + +montoActual;
+            
+            if (montoNumerico > saldoAjustado) {
+                const tiposPagoTexto = {
+                    [YAPE]: "Yape",
+                    [POS]: "POS", 
+                    [OTROS]: "Otros",
+                    [PAGO_CREDITO]: "Crédito",
+                    [PLIN]: "Plin",
+                    [TUNKI]: "Tunki",
+                    [RAPPI]: "Rappi",
+                    [MASTER]: "Mastercard",
+                    [AMERICAN]: "American Express"
+                };
+
+                notificarMsg(
+                    `El monto de ${tiposPagoTexto[tipoPago] || 'este tipo de pago'} no puede ser mayor a S/. ${saldoAjustado.toFixed(2)} porque este método no permite vuelto.`,
+                    'warning'
+                );
+                
+                await props.updateMontoPago(index, saldoAjustado.toString());
+                return;
+            }
+        }
+        
+        await props.updateMontoPago(index, nuevoMonto);
     }
 
     const handleFirstButtonClick = () => {
@@ -421,7 +503,7 @@ const PagosUI = props => {
                                             Referencia={pago.Referencia}
                                             handleFocus={props.handleFocus}
                                             handleMontoPago={async function (event) {
-                                                await props.updateMontoPago(index, event.target.value);
+                                                await validateMontoUpdate(index, event.target.value, pago.IdTipoPago);
                                             }}
                                             handleReferenciaPago={function (event) {
                                                 props.updateReferenciaPago(index, event.target.value);
@@ -451,7 +533,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Pos}
                                                     className="btn btn-outline-secondary"
-                                                    onClick={props.handleTipoPago(POS)}
+                                                    onClick={handleTipoPagoWithValidation(POS)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     disabled={disableAll || props.creditoSelected}
@@ -464,7 +546,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={EfectivoImg}
                                                     className="btn btn-outline-success"
-                                                    onClick={props.handleTipoPago(EFECTIVO)}
+                                                    onClick={handleTipoPagoWithValidation(EFECTIVO)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Efectivo"
@@ -478,7 +560,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Yape}
                                                     className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(YAPE)}
+                                                    onClick={handleTipoPagoWithValidation(YAPE)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
@@ -521,7 +603,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Plin}
                                                     className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(PLIN)}
+                                                    onClick={handleTipoPagoWithValidation(PLIN)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
@@ -538,7 +620,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Tunki}
                                                     className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(TUNKI)}
+                                                    onClick={handleTipoPagoWithValidation(TUNKI)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
@@ -551,7 +633,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Rappi}
                                                     className="btn btn-fpay"
-                                                    onClick={props.handleTipoPago(RAPPI)}
+                                                    onClick={handleTipoPagoWithValidation(RAPPI)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Rappi"
@@ -584,7 +666,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Pos}
                                                     className="btn btn-outline-secondary"
-                                                    onClick={props.handleTipoPago(POS)}
+                                                    onClick={handleTipoPagoWithValidation(POS)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     disabled={disableAll || props.creditoSelected}
@@ -601,7 +683,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={EfectivoImg}
                                                     className="btn btn-outline-success"
-                                                    onClick={props.handleTipoPago(EFECTIVO)}
+                                                    onClick={handleTipoPagoWithValidation(EFECTIVO)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Efectivo"
@@ -619,7 +701,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Yape}
                                                     className="btn btn-yape"
-                                                    onClick={props.handleTipoPago(YAPE)}
+                                                    onClick={handleTipoPagoWithValidation(YAPE)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Yape"
@@ -636,7 +718,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Mastercard}
                                                     className="btn btn-outline-danger"
-                                                    onClick={props.handleTipoPago(MASTER)}
+                                                    onClick={handleTipoPagoWithValidation(MASTER)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Mastercard"
@@ -653,7 +735,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={American}
                                                     className="btn btn-outline-info"
-                                                    onClick={props.handleTipoPago(AMERICAN)}
+                                                    onClick={handleTipoPagoWithValidation(AMERICAN)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="American Express"
@@ -670,7 +752,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={OtrosPagos}
                                                     className="btn btn-outline-warning"
-                                                    onClick={props.handleTipoPago(OTROS)}
+                                                    onClick={handleTipoPagoWithValidation(OTROS)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Otros métodos de pago"
@@ -687,7 +769,7 @@ const PagosUI = props => {
                                                     type="image"
                                                     src={Credito}
                                                     className="btn btn-outline-danger"
-                                                    onClick={props.handleTipoPago(PAGO_CREDITO)}
+                                                    onClick={handleTipoPagoWithValidation(PAGO_CREDITO)}
                                                     data-toggle="tooltip"
                                                     data-placement="bottom"
                                                     title="Crédito"
