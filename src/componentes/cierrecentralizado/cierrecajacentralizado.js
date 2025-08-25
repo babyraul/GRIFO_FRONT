@@ -2,63 +2,63 @@ import React from "react";
 import moment from "moment";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
-import PageLoading from "../PageLoading";
-import PageError from "../PageError";
-import Header from "../Header";
 
 class CierreCajaCentralizado extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            productos: [
-                {
-                    Codigo: "Caja 01",
-                    CodigoBarra: "Usuario1",
-                    total: "1200.00",
-                    Efectivo: "1500.00",
-                    POST: "800.00",
-                    Yape: "300.00",
-                    otros: "200.00",
-                    plin: "560.00",
-                    fechacierre: "2024-01-15"
-                },
-                {
-                    Codigo: "Caja 02",
-                    CodigoBarra: "Usuario2",
-                    total: "20000.00",
-                    Efectivo: "2200.50",
-                    POST: "1200.75",
-                    Yape: "450.25",
-                    otros: "10.00",
-                    plin: "100.00",
-                    fechacierre: "2024-01-15"
-                },
-                {
-                    Codigo: "Caja 03",
-                    CodigoBarra: "Usuario3",
-                    total: "18000.00",
-                    Efectivo: "1800.00",
-                    POST: "950.00",
-                    Yape: "280.50",
-                    otros: "600.00",
-                    plin: "80.00",
-                    fechacierre: "2024-01-15"
-                }
-            ],
+            cajas: [],
             columns: [],
             isLoading: false,
             fecha: this.formatMomentForInput(moment())
         }
+
+
+        this.formatAmount = this.formatAmount.bind(this);
+    }
+
+    formatAmount = (amount) => {
+        let monto = parseFloat(amount);
+        if (isNaN(monto)) {
+            monto = 0;
+        }
+
+        const formattedMonto = monto.toLocaleString("en", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })
+
+        return `S/ ${formattedMonto}`;
+    }
+    
+    componentDidMount = async () => {
+        this.setState({
+            isLoading: true
+        });
+
+        this.fetchTurnos();
+    }
+
+    fetchTurnos = async () => {
+        const req = await fetch(`/api/cajas/cajas-sucursal?fecha=${this.state.fecha}`);
+        const data = await req.json();
+        this.setState({
+            cajas: data,
+            isLoading: false
+        });
     }
 
     formatMomentForInput = (momentDate) => {
         return momentDate.format("YYYY-MM-DD");
     }
 
-    onChange = (e) => {
+    onChangeFecha = (e) => {
         this.setState({
-            [e.target.name]: e.target.value
+            fecha: e.target.value
+        }, () => {
+            this.fetchTurnos();
         });
+
     }
 
     render(){
@@ -73,13 +73,13 @@ class CierreCajaCentralizado extends React.Component {
                         <input  type="date"
                                 className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 name="fecha"
-                                onChange={this.onChange}
+                                onChange={this.onChangeFecha}
                                 value={this.state.fecha}/>
 
                     </div>
                     <ReactTable
                         id="table-productos-to-xls"
-                        data={this.state.productos}
+                        data={this.state.cajas}
                         pages={-1}
                         loading={this.state.isLoading}
                         defaultFilterMethod={(filter, row) =>
@@ -95,7 +95,7 @@ class CierreCajaCentralizado extends React.Component {
                                         Header: "Caja",
                                         id: "Caja",
                                         width: 120,
-                                        accessor: d => d.Codigo,
+                                        accessor: d => d.NombreCaja,
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["Caja"]}),
                                         filterAll: true
@@ -103,29 +103,35 @@ class CierreCajaCentralizado extends React.Component {
                                     {
                                         Header: "Usuario",
                                         id: "Usuario",
-                                        width: 150,
-                                        accessor: d => d.CodigoBarra,
+                                        width: 130,
+                                        accessor: d => d.NombreUsuario,
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["Usuario"]}),
                                         filterAll: true
                                     },
                                     {
                                         id: 'FechaCierre',
-                                        Header: 'FechaCierre',
-                                        width: 150,
-                                        accessor: d => d.fechacierre
+                                        Header: 'Fecha Inicio',
+                                        width: 200,
+                                        accessor: d => d.FechaInicio
+                                    },
+                                    {
+                                        id: 'FechaCierre',
+                                        Header: 'Fecha Cierre',
+                                        width: 200,
+                                        accessor: d => d.FechaInicio
                                     },
                                     {
                                         id: 'total',
                                         Header: 'Total',
                                         width: 150,
-                                        accessor: d => d.total
+                                        accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema)
                                     },
                                     {
                                         Header: "Efectivo",
                                         id: "Efectivo",
                                         width: 150,
-                                        accessor: d => d.Efectivo,
+                                        accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema),
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["Efectivo"]}),
                                         filterAll: true
@@ -134,27 +140,26 @@ class CierreCajaCentralizado extends React.Component {
                                         id: 'YAPE',
                                         Header: 'YAPE',
                                         width: 150,
-                                        accessor: d => d.Yape
+                                        accessor: d => this.formatAmount(d.MontoFinalYape)
                                     },
                                     {
-                                        id: 'POST',
-                                        Header: 'POST',
-                                        width: 150,
-                                        accessor: d => d.POST,
-                                    },
-                                    {
-                                        id: 'otros',
-                                        Header: 'Otra Tarjeta',
-                                        width: 150,
-                                        accessor: d=>d.otros
-                                    },
-                                    {
-                                        id: 'plin',
+                                        id: 'Plin',
                                         Header: 'Plin',
                                         width: 150,
-                                        accessor: d => d.plin
+                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
+                                    },
+                                    {
+                                        id: 'POS',
+                                        Header: 'POS',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaSistema)
+                                    },
+                                    {
+                                        id: 'OtraTarjeta',
+                                        Header: 'Otra Tarjeta',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaSistema)
                                     }
-
                                 ]
                             }
                         ]}
