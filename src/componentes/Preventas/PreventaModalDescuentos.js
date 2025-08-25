@@ -44,7 +44,7 @@ class PreventaModalDescuentos extends React.Component {
     async fetchDescuentoPredefinido() {
         const idPresentacion = this.props.ItemDescuento.IdPresentacion;
 
-        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido`);
+        const req = await fetch(`/api/presentaciones/${idPresentacion}/descuento-predefinido?validate=true`);
 
         if (!req.ok) {
             return 0;
