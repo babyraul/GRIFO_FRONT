@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "./ClasesImpresion";
-import {decimalAdjust, VALE} from "../../Global";
+import {BOLETA, decimalAdjust, FACTURA, VALE} from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
@@ -368,7 +368,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         72
     );
 
-    if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
+    if (!!Venta.IdRegistroVenta && ([BOLETA, FACTURA].includes(+Venta.IdTipoDocumentoSunat) || !permisos.hideMontoVales)) {
         const pagos = await (async () => {
             const response = await fetch(`/api/pagos/get/${Venta.IdRegistroVenta}`);
             const {respuesta} = await response.json();
