@@ -3,11 +3,12 @@ import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 import {
-    calcularTotales, calcularTotalesDetMovAlmacen,
+    calcularTotalesDetMovAlmacen,
     decimalAdjust,
     EXONERADA,
     ID_TIPO_TRANSACCION,
-    INAFECTA
+    INAFECTA,
+    TIPO_STOCK
 } from "../../Global";
 import {isNumber} from "../../helpers/utils";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
@@ -723,8 +724,27 @@ class MovimientoAlmacenEditar extends React.Component {
         }
     }
 
+    checkStockByIdPresentacion = async (IdPresentacion) => {
+        const req = await fetch(`/api/presentaciones/${IdPresentacion}/stocks`);
+        const data = await req.json();
+        return data;
+    }
+
     handleAgregarItem = async () => {
         const prod = this.state.prod;
+
+        const stocks = await this.checkStockByIdPresentacion(prod.IdPresentacion);
+
+        const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
+        
+        const currentQuantity = stockConComprobante.Stock;
+        const requestedQuantity = parseFloat(this.state.form.Cantidad);
+        const remainingStock = currentQuantity - requestedQuantity;
+
+        if (remainingStock < 0) {
+            notificarError(`No hay stock disponible para la cantidad requerida...`)
+            return;
+        }
 
         if (!this.state.form.IdProducto || _.isNull(prod)) {
             notificarError(`Elija un Producto...`)
