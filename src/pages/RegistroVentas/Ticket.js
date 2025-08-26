@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import {Style, Section} from "./ClasesImpresion";
-import {decimalAdjust, VALE} from "../../Global";
+import {BOLETA, decimalAdjust, FACTURA, VALE} from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC, loadImagePublic} from "../../helpers/funcionesGlobales";
@@ -15,6 +15,17 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
     if (!('hideMontoVales' in permisos)) {
         permisos['hideMontoVales'] = false;
+    }
+
+    const reqConfig = await fetch('/api/config/emp');
+    const config = await reqConfig.json();
+
+    if (!('showDetailPayments' in config)) {
+        config['showDetailPayments'] = false;
+    }
+
+    if (!('hideIgvGravadasEnVale' in config)) {
+        config['hideIgvGravadasEnVale'] = false;
     }
 
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
@@ -290,8 +301,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXO:  " + `${Venta.Simbolo}`)
     if (Venta.Inafectas > 0) ImpuestosTitle.push("INA:  " + `${Venta.Simbolo}`)
     if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
-    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
-    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.Gravadas > 0 && !config.hideIgvGravadasEnVale) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0 && !config.hideIgvGravadasEnVale) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
     if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
     if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
     if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
@@ -343,8 +354,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
     if (Venta.Inafectas > 0) Impuestos.push(inafectas)
     if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-    if (Venta.Gravadas > 0) Impuestos.push(gravadas)
-    if (Venta.IGV > 0) Impuestos.push(igv)
+    if (Venta.Gravadas > 0 && !config.hideIgvGravadasEnVale) Impuestos.push(gravadas)
+    if (Venta.IGV > 0 && !config.hideIgvGravadasEnVale) Impuestos.push(igv)
     if (Venta.ICBPER > 0) Impuestos.push(icbper)
     if (Venta.ISC > 0) Impuestos.push(isc)
     if (Venta.IVAP > 0) Impuestos.push(ivap)
@@ -368,7 +379,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         72
     );
 
-    if (Venta.IdTipoDocumentoSunat != 1 || !permisos.hideMontoVales) {
+    if (!!Venta.IdRegistroVenta && ([BOLETA, FACTURA].includes(+Venta.IdTipoDocumentoSunat) || !permisos.hideMontoVales)) {
         const pagos = await (async () => {
             const response = await fetch(`/api/pagos/get/${Venta.IdRegistroVenta}`);
             const {respuesta} = await response.json();
