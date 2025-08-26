@@ -8,6 +8,7 @@ import {
     EXONERADA,
     ID_TIPO_TRANSACCION,
     INAFECTA,
+    ID_TIPO_MOV_ALMACEN,
     TIPO_STOCK
 } from "../../Global";
 import {isNumber} from "../../helpers/utils";
@@ -733,17 +734,22 @@ class MovimientoAlmacenEditar extends React.Component {
     handleAgregarItem = async () => {
         const prod = this.state.prod;
 
-        const stocks = await this.checkStockByIdPresentacion(prod.IdPresentacion);
+        const isEgreso = String(this.state.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA)
+            || String(this.state.form.IdTipoDocumentoSunat) === "52";
 
-        const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
+        if (isEgreso) {
+            const stocks = await this.checkStockByIdPresentacion(prod.IdPresentacion);
+
+            const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
         
-        const currentQuantity = stockConComprobante.Stock;
-        const requestedQuantity = parseFloat(this.state.form.Cantidad);
-        const remainingStock = currentQuantity - requestedQuantity;
+            const currentQuantity = stockConComprobante.Stock;
+            const requestedQuantity = parseFloat(this.state.form.Cantidad);
+            const remainingStock = currentQuantity - requestedQuantity;
 
-        if (remainingStock < 0) {
-            notificarError(`No hay stock disponible para la cantidad requerida...`)
-            return;
+            if (remainingStock < 0) {
+                notificarError(`No hay stock disponible para la cantidad requerida...`)
+                return;
+            }
         }
 
         if (!this.state.form.IdProducto || _.isNull(prod)) {
