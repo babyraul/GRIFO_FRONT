@@ -27,7 +27,7 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     if (!('hideIgvGravadasEnVale' in config)) {
         config['hideIgvGravadasEnVale'] = false;
     }
-
+  
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
     const showExtraInfo = extraInfo ? extraInfo.showExtraInfo : false;
     const showTwoDecimals = extraInfo ? extraInfo.showTwoDecimals : false;
@@ -395,7 +395,10 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
 
         LetrasSection.write(`SON: ${Venta.Letras}`);
         LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
-        LetrasSection.write(`METODO(S) DE PAGO: ${pagosString}`);
+
+        if (config.showDetailPayments) {
+            LetrasSection.write(`METODO(S) DE PAGO: ${pagosString}`);
+        }
         
         if (!pedidoInfo && Venta.IdModalidadPago === "CRÉDITO") {
             LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
