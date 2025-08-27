@@ -37,6 +37,10 @@ export function getConfExcelForDocReport(data) {
                     width: {wpx: 100}
                 },
                 {
+                    title: "MEDIOS DE PAGO",
+                    width: {wpx: 100}
+                },
+                {
                     title: "ESTADO",
                     width: {wpx: 100}
                 },
@@ -120,6 +124,22 @@ export function getConfExcelForDocReport(data) {
                     },
                     {
                         value: row.modalidad || "",
+                    },
+                    {
+                        value: row.mediosPago
+                            ? row.mediosPago
+                                .split(',')
+                                .map(mp => {
+                                    const [medio, monto] = mp.split(':');
+                                    let montoNum = parseFloat(monto);
+                                    const montoStr = montoNum.toLocaleString("en", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    });
+                                    return `${medio}: S/ ${montoStr}`;
+                                })
+                                .join('; ')
+                            : "",
                     },
                     {
                         value: row.estadoCe || "",
