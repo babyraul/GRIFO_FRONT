@@ -734,8 +734,7 @@ class MovimientoAlmacenEditar extends React.Component {
     handleAgregarItem = async () => {
         const prod = this.state.prod;
 
-        const isEgreso = String(this.state.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA)
-            || String(this.state.form.IdTipoDocumentoSunat) === "52";
+        const isEgreso = String(this.state.form.IdTipoMovimientoAlmacen) === String(ID_TIPO_MOV_ALMACEN.SALIDA);
 
         if (isEgreso) {
             const stocks = await this.checkStockByIdPresentacion(prod.IdPresentacion);
