@@ -349,7 +349,7 @@ export default class Cotizaciones extends React.Component {
                                             {
                                                 Header: "Fecha emisión",
                                                 id: "fechaEmision",
-                                                width: "180",
+                                                width: 180,
                                                 filterable: true,
                                                 accessor: d => moment(d.fechaEmision).format('DD-MM-YYYY HH:mm'),
                                                 className: "centrado-cot"
@@ -357,7 +357,7 @@ export default class Cotizaciones extends React.Component {
                                             {
                                                 Header: "Serie-Correlativo",
                                                 id: "serieNum",
-                                                width: "180",
+                                                width: 180,
                                                 accessor: d => d.serieNum,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["serieNum"]}),
                                                 filterable: true,
@@ -366,7 +366,7 @@ export default class Cotizaciones extends React.Component {
                                             {
                                                 Header: "Cliente",
                                                 id: "razonSocial",
-                                                width: "180",
+                                                width: 180,
                                                 accessor: d => d.razonSocial,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, {keys: ["razonSocial"]}),
                                                 filterable: true,
@@ -375,7 +375,7 @@ export default class Cotizaciones extends React.Component {
                                             {
                                                 Header: "Importe total",
                                                 id: "total",
-                                                width: "150",
+                                                width: 150,
                                                 filterable: true,
                                                 Cell: (d) => decimalAdjust('floor', d.original.total, -2),
                                                 className: "centrado-cot"
@@ -383,14 +383,14 @@ export default class Cotizaciones extends React.Component {
                                             {
                                                 Header: "Estado",
                                                 id: "estado",
-                                                width: "150",
+                                                width: 150,
                                                 filterable: true,
                                                 accessor: d => d.estado,
                                                 className: "centrado-cot"
                                             },
                                             {
                                                 Header: "Acciones",
-                                                width: "500",
+                                                width: 250,
                                                 className: 'ancho-prueba',
                                                 filterable: false,
                                                 Cell: (d) => {
@@ -500,6 +500,21 @@ export default class Cotizaciones extends React.Component {
                                         ]
                                     }
                                 ]}
+                                defaultPageSize={10}
+                                className="-striped -highlight"
+                                showPageJump={false}
+                                previousText='Anterior'
+                                nextText='Siguiente'
+                                loadingText='Cargando...'
+                                noDataText='No se encontraron registros'
+                                pageText='Página'
+                                ofText='de'
+                                rowsText='filas'
+                                style={{
+                                    width: "100%",
+                                    fontSize: "15px"
+                                }}
+                                pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                             />
                         </div>
                     </div>
