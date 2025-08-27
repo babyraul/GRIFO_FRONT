@@ -122,8 +122,14 @@ class CierreCajaCentralizado extends React.Component {
                                         accessor: d => d.FechaFin || "En curso"
                                     },
                                     {
+                                        id: "MontoInicial",
+                                        Header: "Monto apertura",
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoInicial)
+                                    },
+                                    {
                                         id: 'total',
-                                        Header: 'Total',
+                                        Header: 'Total a entregar',
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema)
                                     },
