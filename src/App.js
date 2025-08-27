@@ -161,6 +161,7 @@ import ListaGuiaRemisionTransportista from './componentes/GuiaRemisionTransporti
 import FormGuiaRemisionTransportista from './componentes/GuiaRemisionTransportista/Form';
 import ListaRecetarioForm from './componentes/recetario/Form'
 import RecetarioLista from './componentes/recetario/RecetarioLista';
+import CierreCajaCentralizado from './componentes/CierreCentralizado/CierreCentralizado';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -384,6 +385,7 @@ function App() {
                         <RouterConLogin path="/lista-productos" component={ListaProductos} />
                         <RouterConLogin path="/recetarioForm" component={ListaRecetarioForm} />
                         <RouterConLogin exact path="/recetario" component={RecetarioLista} />
+                        <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
