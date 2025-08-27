@@ -19,6 +19,7 @@ export default class ClientPicker extends React.Component {
         }
         this.onSelectClient = this.onSelectClient.bind(this)
         this.onSearchChange = this.onSearchChange.bind(this)
+        this.inputRef = React.createRef()
     }
 
     componentDidMount() {
@@ -44,8 +45,14 @@ export default class ClientPicker extends React.Component {
         this.setState({
             doc: val
         })
-        if (val.length === 8 || val.length === 11)
+        if (val.length === 8 || val.length === 11) {
+            setTimeout(() => {
+                if (this.inputRef.current) {
+                    this.inputRef.current.focus();
+                }
+            }, 150);
             this.fetchClient(val)
+        }
     }
 
     fetchClient(val) {
@@ -100,6 +107,7 @@ export default class ClientPicker extends React.Component {
                     </div> */}
                     <div className="col-12 col-md-6 no-pad">
                     <input
+                        ref={this.inputRef}
                         className="DocClientePreventa mr-2 borde-15"
                         style={{ width: "100%" }}
                         onChange={this.onSearchChange}
