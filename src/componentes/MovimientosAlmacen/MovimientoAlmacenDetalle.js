@@ -193,7 +193,7 @@ function MovimientoAlmacenDetalle(props) {
             defaultPageSize={20}
             showPagination={true}
             style={{
-                height: "200px",
+                height: "600px",
                 width: "100%",
                 fontSize: "13px"
             }}

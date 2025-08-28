@@ -14,6 +14,7 @@ import AsyncSelect from "react-select/async/dist/react-select.esm";
 import moment from "moment";
 import swal from "sweetalert";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
+import TablaProveedores from "./TablaProveedores";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -778,7 +779,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
                             </div>
 
-                            <div className="form-row mt-3">
+                            <div className="form-row mt-3" >
                                 <MovimientoAlmacenDetalle
                                     data={this.props.dataDetalleMovimientoAlmacen}
                                     handleEliminarItem={this.props.handleEliminarItem}
@@ -803,6 +804,25 @@ class MovimientoAlmacenForm extends React.Component {
                                 </div>
                             </div>
 
+                            <div className="form-row mt-3" >
+                                <TablaProveedores
+                                    data={this.props.dataDetalleMovimientoAlmacen}
+                                    handleEliminarItem={this.props.handleEliminarItem}
+                                    handleAddQuantityItem={this.props.handleAddQuantityItem}
+                                />
+                            </div>
+                            {/* Total tabla proveedores */}
+                            <div className="form-row mt-1">
+                                <div className="col">
+                                    <div className="card">
+                                        <div className="card-body">
+                                            <div className="d-flex justify-content-around p-2 contenido-card">
+                                                <p> {`Total: ${decimalAdjust('floor', total, -2)}`} </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
