@@ -188,6 +188,7 @@ function TablaProveedores(props) {
     }
   ];
 
+  
   return (
     <ReactTable
       data={rows}
