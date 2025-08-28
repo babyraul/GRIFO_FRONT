@@ -20,7 +20,6 @@ const decimalAdjust = (type, value, exp) => {
   return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
 };
 
-// Componente para campos editables
 const EditableCell = ({
   value: initialValue,
   row: { index },
@@ -101,14 +100,12 @@ const datosProveedores = [
 function TablaProveedores(props) {
   const [rows, setRows] = useState([]);
 
-  // Función para actualizar datos cuando se edita un campo
   const updateData = (index, id, value) => {
     const newValue = parseFloat(value) || 0;
     
     setRows(prev => {
       const newData = [...prev];
       
-      // Validar que el elemento existe antes de acceder a sus propiedades
       if (!newData[index]) return prev;
       
       newData[index] = {
@@ -116,7 +113,6 @@ function TablaProveedores(props) {
         [id]: newValue,
       };
       
-      // Recalcular los campos derivados con validaciones
       const cantidad = newData[index].Cantidad || 0;
       const costo = newData[index].costo || 0;
       const venta = newData[index].venta || 0;
@@ -135,7 +131,6 @@ function TablaProveedores(props) {
     let data = props.data && props.data.length > 0 ? props.data : datosProveedores;
     
     if (props.data && props.data.length > 0) {
-      // Validar que cada item tenga las propiedades necesarias
       data = props.data.map(item => ({
         ...item,
         Cantidad: item.Cantidad || 0,
@@ -149,7 +144,6 @@ function TablaProveedores(props) {
     setRows(data.sort((a, b) => (a.IdDetalleMovimientosAlmacen < b.IdDetalleMovimientosAlmacen) ? 1 : -1));
   }, [props.data]);
 
-  // Definición de columnas con campos editables
   const columns = [
     {
       Header: "Producto",
