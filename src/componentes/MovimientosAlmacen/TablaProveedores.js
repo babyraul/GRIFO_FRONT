@@ -58,6 +58,7 @@ const datosProveedores = [
     Porcentaje: "15%",
     costo: 1250.00,
     venta: 1437.50,
+    bonificado: 120.0,
   },
   {
     IdDetalleMovimientosAlmacen: 2,
@@ -66,6 +67,7 @@ const datosProveedores = [
     Porcentaje: "20%",
     costo: 180.00,
     venta: 216.00,
+    bonificado: 0,
   },
   {
     IdDetalleMovimientosAlmacen: 3,
@@ -74,6 +76,7 @@ const datosProveedores = [
     Porcentaje: "25%",
     costo: 75.00,
     venta: 93.75,
+    bonificado: 0,
   },
   {
     IdDetalleMovimientosAlmacen: 4,
@@ -82,6 +85,7 @@ const datosProveedores = [
     Porcentaje: "30%",
     costo: 45.00,
     venta: 58.50,
+    bonificado: 5,
   },
   {
     IdDetalleMovimientosAlmacen: 5,
@@ -90,6 +94,7 @@ const datosProveedores = [
     Porcentaje: "18%",
     costo: 320.00,
     venta: 377.60,
+    bonificado: 50.0,
   }
 ].map(item => ({
   ...item,
@@ -173,6 +178,12 @@ function TablaProveedores(props) {
       accessor: "venta",
       maxWidth: 100,
       Cell: props => <EditableCell {...props} updateData={updateData} />
+    },
+    {
+      Header: "Bonificado",
+      accessor: "bonificado",
+      maxWidth: 100,
+      Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
     },
     {
       Header: "Total",
