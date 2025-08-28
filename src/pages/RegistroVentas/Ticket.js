@@ -596,6 +596,101 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         
     }
 
+    const generateComandaPage = (Venta, DetallesVenta) => {
+        const HoraStyle = new Style(10, "normal", 1, 'center');
+        const HoraSection = new Section(
+            doc,
+            4,
+            5,
+            HoraStyle,
+            74,
+        );
+
+        const fechaEmision = moment(Venta.FechaEmision);
+        const horaActual = moment();
+
+        HoraSection.write(`HORA: ${fechaEmision.format("DD/MM/YYYY")} ${horaActual.format("HH:mm:ss")}`);
+
+        const ComprobanteStyle = new Style(10, "bold", 1.3, 'center');
+        const ComprobanteSection = new Section(
+            doc,
+            3,
+            HoraSection.y + 4,  
+            ComprobanteStyle,
+            74,
+            null,
+            1
+        );
+
+        ComprobanteSection.write("COMANDA");
+        ComprobanteSection.drawBorder(false, true);
+
+        const ComprobanteCodigoStyle = new Style(14, "bold", 1, 'center');
+        const ComprobanteCodigoSection = new Section(
+            doc,
+            4,
+            ComprobanteSection.y + 1.5,
+            ComprobanteCodigoStyle,
+            ComprobanteSection.width
+        );
+
+        // Usar el número de comprobante o ID de la venta
+        const numeroComanda = Venta.NumeroComprobante || Venta.IdRegistroVenta || 'N/A';
+        ComprobanteCodigoSection.write(`Nº ${numeroComanda}`);
+
+        const userStyle = new Style(12, "normal", 1);
+        const userSection = new Section(
+            doc,
+            4,
+            ComprobanteSection.y + 8,
+            userStyle,
+            ComprobanteSection.width
+        );
+
+        // Usar el nombre del empleado si está disponible
+        const nombreUsuario = Venta.NombreEmpleado ? `${Venta.NombreEmpleado} ${Venta.ApellidoEmpleado || ''}`.trim() : 'USUARIO';
+        userSection.write(`MOZO: ${nombreUsuario}`);
+
+        const lineUserStartX = userSection.x;
+        const lineUserEndX = userSection.x + userSection.width;
+        const lineUserY = userSection.y;
+
+        doc.line(lineUserStartX, lineUserY, lineUserEndX, lineUserY);
+
+        const itemsStyle = new Style(12, "normal", 1);
+        const itemsSection = new Section(
+            doc,
+            4,
+            userSection.y + 6,
+            itemsStyle,
+            ComprobanteSection.width
+        );
+
+        // Agregar los productos de la venta
+        DetallesVenta.forEach(producto => {
+            const item = ` ${producto.Cantidad}  - ${producto.NombreProducto} \n`;
+            itemsSection.write(item);
+        });
+    };
+
+    let esPedidoParaLlevar = false;
+
+    if (Venta.RestaurantesMetadata) {
+        try {
+            const metadata = JSON.parse(Venta.RestaurantesMetadata);
+            esPedidoParaLlevar = metadata.pedidoParaLlevar === true;
+        } catch (error) {
+            console.warn('Error al parsear RestaurantesMetadata:', error);
+        }
+    }
+
+    const esRutaPagos = window.location.pathname.includes('/pagos');
+
+    if (esRutaPagos && esPedidoParaLlevar) {
+        doc.addPage();
+        generateComandaPage(Venta, DetallesVenta);
+    }
+
     doc.autoPrint();
     printBlob(doc.output("bloburl"));
 }

@@ -20,6 +20,7 @@ export default class PreInvoiceForm extends React.Component {
         this.state = {
             payload: {},
             totales: {},
+            RestaurantesMetadata: {}
         }
         Object.defineProperty(this, 'isMounted', {
             get: () => _isMounted,
@@ -29,6 +30,7 @@ export default class PreInvoiceForm extends React.Component {
         })
         this.onChangeSubForm = this.onChangeSubForm.bind(this)
         this.onAddPreInvoice = this.onAddPreInvoice.bind(this)
+        this.onChangePedidoParaLlevar = this.onChangePedidoParaLlevar.bind(this)
         this.bchannel = new BroadcastChannel("mfp-productos-seleccionados");
     }
 
@@ -81,7 +83,10 @@ export default class PreInvoiceForm extends React.Component {
                 url: this.props.endpointInvoice,
                 headers: {...defaultPostHeaders(), accessCode: this.props.accessCode},
                 method: "POST",
-                body: JSON.stringify(tmpPayload)
+                body: JSON.stringify({
+                    ...tmpPayload,
+                    RestaurantesMetadata: this.state.RestaurantesMetadata
+                })
             },
             before: () => this.setState({isLoading: true}),
             then: (v) => {
@@ -192,6 +197,13 @@ export default class PreInvoiceForm extends React.Component {
             $("#BtnReloadProds").click();
     }
 
+    onChangePedidoParaLlevar(checked) {
+        this.setState({RestaurantesMetadata: {
+            ...this.state.RestaurantesMetadata,
+            pedidoParaLlevar: checked
+        }})
+    }
+
     render() {
         const {conf, puedeVender} = this.props;
         const {totales, isLoading} = this.state;
@@ -209,7 +221,9 @@ export default class PreInvoiceForm extends React.Component {
                         stockKey={this.props.stockKey}
                         prodsUrl={this.props.prodsUrl} preventaId={this.props.preventaId}
                         onChange={this.onChangeSubForm} conf={conf}
-                        showModalPermisosDescuento={this.props.showModalPermisosDescuento}/>
+                        showModalPermisosDescuento={this.props.showModalPermisosDescuento}
+                        onChangePedidoParaLlevar={this.onChangePedidoParaLlevar}
+                    />
                 </div>
 
                 <div className="totals__container mt-5 botones-desk foot" style={{zIndex: 1}}>

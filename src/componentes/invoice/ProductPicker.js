@@ -21,6 +21,8 @@ export default class ProductPicker extends React.Component {
             magellanListenerIsAvailable: false,
             combos: [],
             filteredCombos: [],
+            restaurantsMode: false,
+            pedidoParaLlevar: false,
         }
         this.timer = null
         this.combosService = new CombosService();
@@ -31,13 +33,29 @@ export default class ProductPicker extends React.Component {
         this.onSubmitSearch = this.onSubmitSearch.bind(this)
         this.onToggleDetail = this.onToggleDetail.bind(this)
         this.fetchCombos = this.fetchCombos.bind(this);
-
+        this.getConfigRestaurantsMode = this.getConfigRestaurantsMode.bind(this);
+        this.onChangePedidoParaLlevar = this.onChangePedidoParaLlevar.bind(this);
     }
 
     componentDidMount() {
         this.fetchProds();
         this.fetchCombos();
         MagellanListener.addSubscriber(this);
+        this.getConfigRestaurantsMode();
+    }
+
+    getConfigRestaurantsMode = async () => {
+        const response = await fetch(`/api/preVentas/getConfEmpresa/${86}`);
+        const data = await response.json();
+
+        const enabled = String(data[0].Estado) === "1";
+
+        this.setState({restaurantsMode: enabled})
+    }
+
+    onChangeRestaurantsMode(e) {
+        const checked = e.target.checked;
+        this.setState({RestaurantsMode: checked})
     }
 
     async fetchCombos() {
@@ -139,6 +157,18 @@ export default class ProductPicker extends React.Component {
         this.fetchProds(checked ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE)
     }
 
+    onChangePedidoParaLlevar(e) {
+
+        if (!this.props.onChangePedidoParaLlevar) {
+            return;
+        }
+
+        const checked = e.target.checked;
+        
+        this.setState({pedidoParaLlevar: checked})
+        this.props.onChangePedidoParaLlevar(checked)
+    }
+
     reloadProds() {
         const tipoStock = this.state.isStockGood ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         const search = this.state.search
@@ -159,7 +189,7 @@ export default class ProductPicker extends React.Component {
                 <div className="PreVBuscarProducto row input-producto">
                     <div className="w-100 col-12 mt-1 mb-1 botones-desk pad-15 d-flex justify-content-end switch-comprobante">
                         {
-                            this.props.showSwitchStock && (
+                            !this.state.restaurantsMode && this.props.showSwitchStock && (
                                 <>
                                     <label className="checkbox-togglePreventa no-pad" title="Stock con Comprobante">
                                         <div className="togglePreventa">
@@ -170,6 +200,27 @@ export default class ProductPicker extends React.Component {
                                                 onChange={this.onChangeOtherStock}
                                                 checked={this.state.isStockGood}
                                                 disabled={this.state.isLoading}
+                                            />
+                                            <div className="togglePreventa-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
+                                        </div>
+                                    </label>
+                                </>
+                            )
+                        }
+                        {
+                            this.state.restaurantsMode && (
+                                <>
+                                    <label className="checkbox-togglePreventa no-pad" title="Pedido para Llevar">
+                                        <div className="togglePreventa">
+                                            <input
+                                                type="checkbox"
+                                                name="filtroRestaurantsMode"
+                                                className="toggle-state"
+                                                onChange={this.onChangePedidoParaLlevar}
+                                                checked={this.state.pedidoParaLlevar}
                                             />
                                             <div className="togglePreventa-inner">
                                                 <div className="indicator" />
@@ -195,7 +246,7 @@ export default class ProductPicker extends React.Component {
                     </div>
                     <div className="w-100 d-flex col-12 col-md-3 mt-3 botones-resp">
                         {
-                            this.props.showSwitchStock && (
+                            !this.state.restaurantsMode && this.props.showSwitchStock && (
                                 <>
                                     <label className="mr-2 mt-1 ml-auto">Stock con Comprobante</label>
                                     <label className="checkbox-togglePreventa">
@@ -207,6 +258,28 @@ export default class ProductPicker extends React.Component {
                                                 onChange={this.onChangeOtherStock}
                                                 checked={this.state.isStockGood}
                                                 disabled={this.state.isLoading}
+                                            />
+                                            <div className="togglePreventa-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
+                                        </div>
+                                    </label>
+                                </>
+                            )
+                        }
+                        {
+                            this.state.restaurantsMode && (
+                                <>
+                                    <label className="mr-2 mt-1 ml-auto">Pedido para Llevar</label>
+                                    <label className="checkbox-togglePreventa">
+                                        <div className="togglePreventa">
+                                            <input
+                                                type="checkbox"
+                                                name="filtroRestaurantsMode"
+                                                className="toggle-state"
+                                                onChange={this.onChangePedidoParaLlevar}
+                                                checked={this.state.pedidoParaLlevar}
                                             />
                                             <div className="togglePreventa-inner">
                                                 <div className="indicator" />

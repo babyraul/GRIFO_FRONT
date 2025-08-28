@@ -152,7 +152,6 @@ class PreVentaAdd extends React.Component {
         this.onBlurCantidad = this.onBlurCantidad.bind(this)
         this.onBlurPrecioVenta = this.onBlurPrecioVenta.bind(this)
         this.verifyPredefinedDiscount = this.verifyPredefinedDiscount.bind(this);
-
     }
 
     async componentDidMount() {
@@ -167,7 +166,6 @@ class PreVentaAdd extends React.Component {
         await this.getConfigVendeConListaPrecios();
         await this.fetchConfigAlias();
         await this.checkConfSearchProds();
-
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreVenta())
