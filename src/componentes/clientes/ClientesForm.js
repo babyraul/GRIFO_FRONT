@@ -1,7 +1,6 @@
-import React from 'react'
-import {BotonCancelarLetras, BotonCancelarSinLetras, BotonLetras, BotonAdd} from '../Plantillas/Botones';
-import ClientesNuevo from './ClientesNuevo';
-import {DNI} from "../../Global";
+import React from 'react';
+import { DNI } from "../../Global";
+import { BotonCancelarSinLetras, BotonLetras } from '../Plantillas/Botones';
 
 class ClientesForm extends React.Component {
 
@@ -9,6 +8,22 @@ class ClientesForm extends React.Component {
         super(props);
         this.state = {
             showApiUrls: props.formValues.IdTipoDocumento === String(DNI),
+        }
+    }
+
+    componentDidMount() {
+        const docClientePreventaElement = document.getElementById('docClientePreventa');
+        if (docClientePreventaElement && docClientePreventaElement.value && !this.props.formValues.NroTipoDocumento) {
+            const defaultValue = docClientePreventaElement.value;
+            const syntheticEvent = {
+                target: {
+                    name: 'NroTipoDocumento',
+                    value: defaultValue
+                }
+            };
+            if (this.props.onChange) {
+                this.props.onChange(syntheticEvent);
+            }
         }
     }
 
