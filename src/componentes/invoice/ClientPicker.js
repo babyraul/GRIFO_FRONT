@@ -107,6 +107,7 @@ export default class ClientPicker extends React.Component {
                     </div> */}
                     <div className="col-12 col-md-6 no-pad">
                     <input
+                        id="docClientePreventa"
                         ref={this.inputRef}
                         className="DocClientePreventa mr-2 borde-15"
                         style={{ width: "100%" }}
