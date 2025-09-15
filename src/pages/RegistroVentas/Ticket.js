@@ -24,8 +24,14 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
         config['showDetailPayments'] = false;
     }
 
+    let hideIgvGravadas = false;
+
     if (!('hideIgvGravadasEnVale' in config)) {
         config['hideIgvGravadasEnVale'] = false;
+    }
+
+    if (Venta.IdTipoDocumentoSunat === VALE && config.hideIgvGravadasEnVale) {
+        hideIgvGravadas = true;
     }
   
     const extraInfo = JSON.parse(window.localStorage.getItem('extraConf'))
@@ -294,15 +300,14 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     if (showExtraInfo) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
     if (hasRetencion) totalesTitle.push("IMP. NETO:  " + `${Venta.Simbolo}`)
 
-
     // if (Venta.IdTipoDocumentoSunat !== VALE) {
     let ImpuestosTitle = [];
     if (Venta.descItems > 0) ImpuestosTitle.push("T. DESC.:  " + `${Venta.Simbolo}`)
     if (Venta.Exoneradas > 0) ImpuestosTitle.push("EXO:  " + `${Venta.Simbolo}`)
     if (Venta.Inafectas > 0) ImpuestosTitle.push("INA:  " + `${Venta.Simbolo}`)
     if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
-    if (Venta.Gravadas > 0 && !config.hideIgvGravadasEnVale) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
-    if (Venta.IGV > 0 && !config.hideIgvGravadasEnVale) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.Gravadas > 0 && !hideIgvGravadas) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0 && !hideIgvGravadas) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
     if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
     if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
     if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
@@ -354,8 +359,8 @@ async function printTicket(DetallesVenta, Venta, extImg = 'png', pedidoInfo=unde
     if (Venta.Exoneradas > 0) Impuestos.push(exoneradas)
     if (Venta.Inafectas > 0) Impuestos.push(inafectas)
     if (Venta.Gratuitas > 0) Impuestos.push(gratuitas)
-    if (Venta.Gravadas > 0 && !config.hideIgvGravadasEnVale) Impuestos.push(gravadas)
-    if (Venta.IGV > 0 && !config.hideIgvGravadasEnVale) Impuestos.push(igv)
+    if (Venta.Gravadas > 0 && !hideIgvGravadas) Impuestos.push(gravadas)
+    if (Venta.IGV > 0 && !hideIgvGravadas) Impuestos.push(igv)
     if (Venta.ICBPER > 0) Impuestos.push(icbper)
     if (Venta.ISC > 0) Impuestos.push(isc)
     if (Venta.IVAP > 0) Impuestos.push(ivap)
