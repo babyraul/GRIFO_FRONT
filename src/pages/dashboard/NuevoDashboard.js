@@ -16,6 +16,7 @@ class NuevoDashboard extends Component {
             dataVentasDia: [],
             dataVentasPorMes: [],
             dataVentasPorSemana: [],
+            dataMediosPago: [],
             FechaInicio: moment().add(-30, 'days'),
             FechaFin: new Date(),
             MesActual: "",
@@ -28,6 +29,7 @@ class NuevoDashboard extends Component {
         this.getVentasDelDia = this.getVentasDelDia.bind(this);
         this.getVentasPorSemana = this.getVentasPorSemana.bind(this);
         this.getVentasPorMes = this.getVentasPorMes.bind(this);
+        this.getMediosPago = this.getMediosPago.bind(this);
     }
 
     componentDidMount() {
@@ -40,6 +42,7 @@ class NuevoDashboard extends Component {
         this.getVentasDelDia(Fin);
         this.getVentasPorSemana(Fin);
         this.getVentasPorMes(Fin);
+        this.getMediosPago(Fin);
     }
 
     // Función que convierte número de mes a nombre
@@ -116,6 +119,23 @@ class NuevoDashboard extends Component {
         }
     }
 
+    getMediosPago = async (Hoy) => {
+        try {
+            const response = await fetch(
+                `/api/dashboard/get/ventas-medio-pago/${Hoy}`
+            )
+            const ReporteMediosPago = await response.json();
+            this.setState({
+                dataMediosPago: ReporteMediosPago.respuesta,
+                isLoading: false
+            });
+
+            return ReporteMediosPago;
+        }catch (error) {
+            this.setState({error, isLoading: false})
+        }
+    }
+
     handleVerProductosAgotarStock() {
         this.props.history.push("/dashboard/productosporagotarstock/")
     }
@@ -138,7 +158,7 @@ class NuevoDashboard extends Component {
 
 
     render() {
-        const { dataVentasDia, dataVentasPorSemana, MesActual, dataVentasPorMeses} = this.state;
+        const { dataVentasDia, dataVentasPorSemana, MesActual, dataVentasPorMeses, dataMediosPago} = this.state;
         return (
             <section className="ventas-fpay-section-vh">
                 <div className="container-fluid px-md-5">
@@ -165,7 +185,10 @@ class NuevoDashboard extends Component {
                                     <div className="card-body">
                                         {dataVentasDia ? (
                                             <div className="">
-                                                <DashboardRecharts dataVentasDia={dataVentasDia} />
+                                                <DashboardRecharts 
+                                                    dataVentasDia={dataVentasDia}
+                                                    dataMediosPago={dataMediosPago}
+                                                />
                                             </div>
                                         ): (
                                             <div>Cargando Ventas del Dia</div>

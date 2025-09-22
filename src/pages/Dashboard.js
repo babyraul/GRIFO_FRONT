@@ -244,19 +244,19 @@ class Dashboard extends Component {
         });
 
           
-        //    const renderBarChartVentasDia = (
+           const renderBarChartVentasDia = (
             
-        //        <div className="row seccion-ventas-mes justify-content-evenly">
-        //          {this.state.dataVentasDia.map((venta, index) => (
-        //            <div key={index} className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-3">
-        //                 <div className="name-data">Facturas: {venta.Facturas}</div>
-        //                 <div className="ventas-data">Boletas: {venta.Boletas}</div>
-        //                 <div className="compras-data">Vales: {venta.Vales}</div>
-        //            </div>
+               <div className="row seccion-ventas-mes justify-content-evenly">
+                 {this.state.dataVentasDia.map((venta, index) => (
+                   <div key={index} className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-3">
+                        <div className="name-data">Facturas: {venta.Facturas}</div>
+                        <div className="ventas-data">Boletas: {venta.Boletas}</div>
+                        <div className="compras-data">Vales: {venta.Vales}</div>
+                   </div>
                    
-        //          ))}
-        //        </div>
-        //      );
+                 ))}
+               </div>
+             );
             
           
            const renderLineChartVentaMes = (

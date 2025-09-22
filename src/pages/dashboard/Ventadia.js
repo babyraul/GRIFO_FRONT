@@ -16,9 +16,10 @@ import './NuevoDashboard.css';
 
 const COLORS = ['#28a745', '#3a2c91', '#6c757d', '#00D8FE', '#ffc107'];
 
-const DashboardRecharts = ({ dataVentasDia }) => {
+const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
   // Verificar si hay datos y extraer el primer elemento del array
   const ventasData = dataVentasDia && dataVentasDia.length > 0 ? dataVentasDia[0] : null;
+  const mediosPagoData = dataMediosPago && dataMediosPago.length > 0 ? dataMediosPago : [];
   
   // Preparar datos para el gráfico de documentos
   const salesData = ventasData ? [
@@ -39,17 +40,25 @@ const DashboardRecharts = ({ dataVentasDia }) => {
     }
   ] : [];
 
-  // Datos de ejemplo para medios de pago (puedes reemplazar con datos reales si los tienes)
-  const methodSales = [
-    { metodo: 'Efectivo', ventas: 4650.44 },
-    { metodo: 'Yape', ventas: 6541.14 },
-    { metodo: 'Pos', ventas: 3514.50 },
-    { metodo: 'Plin', ventas: 1340 },
-    { metodo: 'Otros', ventas: 150 }
-  ];
+  // CORRECCIÓN: Mapeo correcto de datos
+  const methodSales = mediosPagoData.map(item => ({
+    metodo: item.medio_pago,
+    ventas: parseFloat(item.total_monto || 0), // ✅ Cambiado a "ventas"
+    transacciones: parseInt(item.cantidad_transacciones || 0),
+    promedio: parseFloat(item.monto_promedio || 0),
+    porcentaje: parseFloat(item.porcentaje_participacion || 0), // ✅ Nombre corregido
+    tipopago: item.id_tipo_pago,
+    color: item.color_grafico, // ✅ Nombre corregido
+    ranking: item.ranking_monto
+  }));
 
-  // Si no hay datos, mostrar mensaje
-  if (!ventasData) {
+  // Función para formatear currency de forma segura
+  const formatCurrency = (value) => {
+    const num = parseFloat(value);
+    return isNaN(num) ? '0.00' : num.toFixed(2);
+  };
+
+  if (!ventasData && methodSales.length === 0) {
     return (
       <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif', textAlign: 'center' }}>
         <h3>Cargando datos de ventas...</h3>
@@ -57,22 +66,61 @@ const DashboardRecharts = ({ dataVentasDia }) => {
     );
   }
 
+  const totalVentas = salesData.reduce((sum, item) => sum + item.ventas, 0).toFixed(2);
+  const totalCantidad = salesData.reduce((sum, item) => sum + item.cantidad, 0);
+  const totalMedioPago = methodSales.reduce((sum, item) => sum + item.ventas, 0).toFixed(2);
+  const totalTransacciones = methodSales.reduce((sum, item) => sum + item.transacciones, 0);
+
   return (
     <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+        {methodSales.length > 0 && (
+          <div style={{ backgroundColor: '#f8f9fa', padding: '15px', borderRadius: '5px', marginBottom: '20px' }}>
+            <h4 className='text-center'>Resumen de Medios de Pago</h4>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '15px' }}>
+              {methodSales.map((item, index) => (
+                <div key={index} style={{ 
+                  flex: '1', 
+                  minWidth: '180px', 
+                  padding: '10px', 
+                  backgroundColor: 'white', 
+                  borderRadius: '5px',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  borderLeft: `4px solid ${item.color}`
+                }}>
+                  <h5 style={{ margin: '0 0 5px 0', color: item.color }}>
+                    {item.metodo}
+                  </h5>
+                  <p style={{ margin: '0', fontSize: '14px' }}>
+                    <strong>Monto:</strong> S/ {formatCurrency(item.ventas)}
+                  </p>
+                  <p style={{ margin: '0', fontSize: '14px' }}>
+                    <strong>Transacciones:</strong> {item.transacciones}
+                  </p>
+                  <p style={{ margin: '0', fontSize: '12px', color: '#666' }}>
+                    Ranking: #{item.ranking}
+                  </p>
+                </div>
+              ))}
+              <div style={{
+                flex: '1',
+                minWidth: '180px',
+                padding: '10px',
+                backgroundColor: '#e9ecef',
+                borderRadius: '5px',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                borderLeft: '4px solid #6c757d'
+              }}>
+                <h5 style={{ margin: '0 0 5px 0'}}>TOTALES</h5>
+                <p><strong>Monto:</strong> S/ {formatCurrency(totalMedioPago)}</p>
+                <p><strong>Transacciones:</strong> {totalTransacciones}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
-      <div style={{ 
-        display: 'flex', 
-        width: "100%", 
-        marginBottom: '30px', 
-        gap: '20px',
-        flexWrap: 'wrap'
-      }}>
-        {/* Gráfico de Barras - Medios de Pago */}
-        <div style={{ 
-          flex: '1 1 48%', 
-          minWidth: '300px',
-          marginBottom: '30px' 
-        }}>
+      <div style={{ display: 'flex', width: "100%", marginBottom: '30px', gap: '20px', flexWrap: 'wrap' }}>
+        
+        <div style={{ flex: '1 1 48%', minWidth: '300px', marginBottom: '30px' }}>
           <h3>Ventas por Medio de Pago</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart
@@ -87,15 +135,12 @@ const DashboardRecharts = ({ dataVentasDia }) => {
               />
               <YAxis type="category" dataKey="metodo" />
               <Tooltip 
-                formatter={(value) => [`S/ ${value.toFixed(2)}`, 'Monto']}
+                formatter={(value) => [`S/ ${formatCurrency(value)}`, 'Monto Total']}
               />
               <Legend />
-              <Bar 
-                dataKey="ventas" 
-                name="Ventas S/"
-              >
+              <Bar dataKey="ventas" name="Ventas S/">
                 {methodSales.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Bar>
             </BarChart>
@@ -103,11 +148,7 @@ const DashboardRecharts = ({ dataVentasDia }) => {
         </div>
 
         {/* Gráfico Circular - Medios de Pago */}
-        <div style={{ 
-          flex: '1 1 48%', 
-          minWidth: '300px',
-          marginBottom: '30px' 
-        }}>
+        <div style={{ flex: '1 1 48%', minWidth: '300px', marginBottom: '30px' }}>
           <h3>Distribución Porcentual</h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
@@ -119,30 +160,27 @@ const DashboardRecharts = ({ dataVentasDia }) => {
                 innerRadius={50}
                 dataKey="ventas"
                 nameKey="metodo"
-                label={({ percent }) => `${(percent * 100).toFixed(1)}%`}
+                label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(1)}%`}
                 labelLine={false}
               >
                 {methodSales.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
               <Tooltip 
                 formatter={(value, name, props) => [
-                  `S/ ${value.toFixed(2)} (${(props.payload.percent * 100).toFixed(1)}%)`, 
+                  
+                  `S/ ${formatCurrency(value)} (${props.payload.porcentaje || 0}%)`, 
                   props.payload.metodo
                 ]} 
               />
-              <Legend 
-                formatter={(value, entry, index) => (
-                  <span style={{ color: '#333', fontSize: '12px' }}>
-                    {value}
-                  </span>
-                )}
-              />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
+
+      
 
       {/* Resumen de ventas por documento */}
       <div style={{ 
@@ -166,13 +204,25 @@ const DashboardRecharts = ({ dataVentasDia }) => {
                 {item.metodo}
               </h5>
               <p style={{ margin: '0', fontSize: '14px' }}>
-                Monto: S/ {item.ventas.toFixed(2)}
+                Monto: S/ {item.ventas}
               </p>
               <p style={{ margin: '0', fontSize: '14px' }}>
                 Cantidad: {item.cantidad}
               </p>
             </div>
           ))}
+          <div style={{
+            flex: '1',
+            minWidth: '150px',
+            padding: '10px',
+            backgroundColor: '#e9ecef',
+            borderRadius: '5px',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+          }}>
+            <h5 style={{ margin: '0 0 5px 0'}}>TOTALES</h5>
+            <p > Monto: S/ {totalVentas}</p>
+            <p > Cantidad: {totalCantidad}</p>
+          </div>
         </div>
       </div>
 

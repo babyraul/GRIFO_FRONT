@@ -284,7 +284,7 @@ function App() {
                         <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista"
                                         component={TransportistasEditPorEmpresa}/>
 
-                        <RouterConLogin exact path="/dashboard" component={Dashboard}/>
+                        <RouterConLogin exact path="/dashboard" component={NuevoDashboard}/>
                         <RouterConLogin exact path="/proveedores" component={Proveedores}/>
                         <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra}/>
                         <RouterConLogin exact path="/dashboard/productosporagotarstock"
