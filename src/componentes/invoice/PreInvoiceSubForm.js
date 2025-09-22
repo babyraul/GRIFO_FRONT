@@ -218,6 +218,24 @@ export default class PreInvoiceSubForm extends React.Component {
                 this.showDecrementPriceError();
             }
         }
+        
+        if (this.props.conf.canUpdatePrice) {
+            const items = [...this.state.payload.detalles]
+            const i = items.indexOfObject(item, 'IdPresentacion');
+            const nuevoPrecio = e.target.value;
+
+            const getPrecioCosto = (item) => {
+                const precios = item.precios;
+                const precioCosto = precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO);
+                return precioCosto.Precio;
+            }
+
+            items[i].priceIsOk = +nuevoPrecio >= +getPrecioCosto(items[i]);
+
+            if (!items[i].priceIsOk) {
+                this.showDecrementPriceError();
+            }
+        }
 
         const items = [...this.state.payload.detalles]
 
