@@ -14,16 +14,36 @@ class DetalleProductosAgotarStock extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            ProductosAgotarStock: null
+            ProductosAgotarStock: null,
+            isLoading: false,
+            filterStockPositivo: false,
         };
 
         this.getProductosAgotarStock = this.getProductosAgotarStock.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
+        this.handleFilterChange = this.handleFilterChange.bind(this);
+        this.getFilteredData = this.getFilteredData.bind(this);
     }
 
     componentDidMount() {
         this.setState({isLoading: true});
         this.getProductosAgotarStock();
+    }
+
+    handleFilterChange(event) {
+        this.setState({
+            filterStockPositivo: event.target.checked
+        })
+    }
+
+    getFilteredData() {
+        const { ProductosAgotarStock, filterStockPositivo } = this.state;
+
+        if (!ProductosAgotarStock) return [];
+
+        if(!filterStockPositivo) return ProductosAgotarStock;
+
+        return ProductosAgotarStock.filter(producto => parseFloat(producto.Stock) > 0);
     }
 
     async getProductosAgotarStock() {
@@ -125,6 +145,7 @@ class DetalleProductosAgotarStock extends Component {
     }
 
     handleSavePDF() {
+        const filteredData = this.getFilteredData();
         let doc = new jsPDF({
             orientation: "landscape",
             format: "a4"
@@ -136,8 +157,14 @@ class DetalleProductosAgotarStock extends Component {
             doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(14);
         doc.text("REPORTE DE PRODUCTOS PRÓXIMOS A AGOTAR EXISTENCIA", 80, 10);
+
+        if (this.state.filterStockPositivo){
+            doc.setFontSize(10);
+            doc.text("Filtro: Solo productos con Stock Positivo", 14, 16);
+        }
+
         doc.autoTable({
-            body: this.state.ProductosAgotarStock,
+            body: filteredData,
             theme: "grid",
             columnStyles: {
                 text: {
@@ -199,10 +226,11 @@ class DetalleProductosAgotarStock extends Component {
     }
 
     render() {
+        const filteredData = this.getFilteredData();
         let dataExcel = null;
         if (this.state.ProductosAgotarStock) {
             dataExcel = this.getDataProductosExportExcel(
-                this.state.ProductosAgotarStock
+                filteredData
             );
         }
 
@@ -219,27 +247,45 @@ class DetalleProductosAgotarStock extends Component {
                                     Detalle de Productos próximos a agotar Stock
                                 </h3>                                
                             </div>
-                            <div className="d-flex justify-content-end mb-3">
-                                    <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
-                                        {<i className="fas fa-file-pdf"></i>}
-                                    </button>
-                                    <ExcelFile
-                                        element={
-                                            <button className="boton__verdeOscuro">
-                                                <i className="fas fa-file-excel"></i>
-                                            </button>
-                                        }
-                                        filename="ReporteProductosPorAgotarStock"
-                                    >
-                                        <ExcelSheet
-                                            dataSet={dataExcel}
-                                            name="Productos"
+                            <div className="d-flex justify-content-between mb-3">
+                                <div className="d-flex align-items-center">
+                                    <label className="mb-0 mr-2 d-flex align-items-center">
+                                        <input
+                                            type="checkbox"
+                                            checked={this.state.filterStockPositivo}
+                                            onChange={this.handleFilterChange}
+                                            className="mr-2"
                                         />
-                                    </ExcelFile>
+                                        Mostrar Stock Positivos
+                                    </label>
+                                    <span className="badge badge-secondary ml-2">
+                                        {filteredData.length} registros
+                                    </span>
                                 </div>
+                                <div className="d-flex">
+                                    <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
+                                        <i className="fas fa-file-pdf"></i>
+                                    </button>
+                                    <button style={{padding:0, border:'none', background:'none'}}>
+                                        <ExcelFile
+                                            element={
+                                                <button className="boton__verdeOscuro">
+                                                    <i className="fas fa-file-excel"></i>
+                                                </button>
+                                            }
+                                            filename="ReporteProductosPorAgotarStock"
+                                        >
+                                            <ExcelSheet
+                                                dataSet={dataExcel}
+                                                name="Productos"
+                                            />
+                                        </ExcelFile>
+                                    </button>
+                                </div>
+                            </div>
                             <ReactTable
                                 id="table-productos-to-xls"
-                                data={this.state.ProductosAgotarStock}
+                                data={filteredData}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
                                     String(row[filter.id]) === filter.value
@@ -286,7 +332,7 @@ class DetalleProductosAgotarStock extends Component {
                                                 filterAll: true
                                             },
                                             {
-                                                Header: "Descripcion",
+                                                Header: "Und Medida",
                                                 id: "Descripcion",
                                                 accessor: d => d.Descripcion,
                                                 filterMethod: (filter, rows) =>
