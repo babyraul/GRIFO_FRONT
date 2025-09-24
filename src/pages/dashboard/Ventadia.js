@@ -40,15 +40,15 @@ const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
     }
   ] : [];
 
-  // CORRECCIÓN: Mapeo correcto de datos
+  
   const methodSales = mediosPagoData.map(item => ({
     metodo: item.medio_pago,
-    ventas: parseFloat(item.total_monto || 0), // ✅ Cambiado a "ventas"
+    ventas: parseFloat(item.total_monto || 0),
     transacciones: parseInt(item.cantidad_transacciones || 0),
     promedio: parseFloat(item.monto_promedio || 0),
-    porcentaje: parseFloat(item.porcentaje_participacion || 0), // ✅ Nombre corregido
+    porcentaje: parseFloat(item.porcentaje_participacion || 0),
     tipopago: item.id_tipo_pago,
-    color: item.color_grafico, // ✅ Nombre corregido
+    color: item.color_grafico,
     ranking: item.ranking_monto
   }));
 

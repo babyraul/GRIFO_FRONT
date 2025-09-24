@@ -91,7 +91,7 @@ class NuevoDashboard extends Component {
             );
             const ReporteVentasSemana = await response.json();
             this.setState({
-                dataVentasPorSemana: ReporteVentasSemana.respuesta,
+                dataVentasPorSemana: ReporteVentasSemana,
                 isLoading: false,
             });
 

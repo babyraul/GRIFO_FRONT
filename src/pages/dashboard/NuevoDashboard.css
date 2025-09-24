@@ -94,7 +94,15 @@
 .stat-card.danger {
   background: linear-gradient(135deg, #ef5350, #d32f2f);
 }
-
+.stat-card.info {
+  margin-top: 5px;
+  background: linear-gradient(135deg, #29b6f6, #0288d1);
+}
+.stat-card.dark {
+  margin-top: 5px;
+  background: linear-gradient(135deg, #757575, #424242);
+}
+ 
 .stat-label {
   font-size: 14px;
   opacity: 0.9;

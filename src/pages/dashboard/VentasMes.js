@@ -12,7 +12,10 @@ import {
 import './NuevoDashboard.css';
 
 const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
-    const tieneDatos = dataVentasPorSemana && Array.isArray(dataVentasPorSemana) && dataVentasPorSemana.length > 0;
+    const tieneDatos = dataVentasPorSemana && 
+                      dataVentasPorSemana.respuesta && 
+                      Array.isArray(dataVentasPorSemana.respuesta) && 
+                      dataVentasPorSemana.respuesta.length > 0;
     
     if (!tieneDatos) {
         return (
@@ -25,7 +28,12 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
         );
     }
 
-    const salesData = dataVentasPorSemana.map(semana => ({
+    const respuestaData = dataVentasPorSemana.respuesta;
+    const estadisticas = dataVentasPorSemana.estadisticas && dataVentasPorSemana.estadisticas[0] 
+        ? dataVentasPorSemana.estadisticas[0] 
+        : {};
+
+    const salesData = respuestaData.map(semana => ({
         semana: `${semana.Semana}`,
         ventas: parseFloat(semana.Ventas || 0),
         compras: parseFloat(semana.Compras || 0),
@@ -33,22 +41,7 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
         cantidadCompras: parseInt(semana.CantidadCompras || 0)
     }));
 
-    // Estadísticas de Ventas y Compras
-    const TotalVentas = salesData.reduce((total, item) => total + item.ventas, 0).toFixed(2);
-    const TotalCompras = salesData.reduce((total, item) => total + item.compras, 0).toFixed(2);
-    const MayorVenta = Math.max(...salesData.map(item => item.ventas)).toFixed(2);
-    const MenorVenta = Math.min(...salesData.map(item => item.ventas)).toFixed(2);
-    const MayorCompra = Math.max(...salesData.map(item => item.compras)).toFixed(2);
-    const MenorCompra = Math.min(...salesData.map(item => item.compras)).toFixed(2);
-    const Balance = (TotalVentas - TotalCompras).toFixed(2);
-
-    // Estadísticas de Cantidades
-    const TotalCantidadVentas = salesData.reduce((total, item) => total + item.cantidadVentas, 0);
-    const TotalCantidadCompras = salesData.reduce((total, item) => total + item.cantidadCompras, 0);
-    const MayorCantidadVentas = Math.max(...salesData.map(item => item.cantidadVentas));
-    const MayorCantidadCompras = Math.max(...salesData.map(item => item.cantidadCompras));
-    const MenorCantidadVentas = Math.min(...salesData.map(item => item.cantidadVentas));
-    const MenorCantidadCompras = Math.min(...salesData.map(item => item.cantidadCompras));
+    const Balance = (parseFloat(estadisticas.TotalVentas || 0) - parseFloat(estadisticas.TotalCompras || 0)).toFixed(2);
 
     return (
         <div className="dashboard-container">
@@ -57,11 +50,11 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
                 <div className="header-stats">
                     <div className="stat-card primary">
                         <span className="stat-label">Total Ventas</span>
-                        <span className="stat-value">S/ {TotalVentas}</span>
+                        <span className="stat-value">S/ {parseFloat(estadisticas.TotalVentas || 0).toFixed(2)}</span>
                     </div>
                     <div className="stat-card secondary">
                         <span className="stat-label">Total Compras</span>
-                        <span className="stat-value">S/ {TotalCompras}</span>
+                        <span className="stat-value">S/ {parseFloat(estadisticas.TotalCompras || 0).toFixed(2)}</span>
                     </div>
                     <div className={`stat-card ${Balance >= 0 ? 'success' : 'danger'}`}>
                         <span className="stat-label">Balance</span>
@@ -72,11 +65,11 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
                 <div className="header-stats">
                     <div className="stat-card info">
                         <span className="stat-label">Total Transacciones Ventas</span>
-                        <span className="stat-value">{TotalCantidadVentas}</span>
+                        <span className="stat-value">{estadisticas.TotalCantidadVentas || 0}</span>
                     </div>
                     <div className="stat-card dark">
                         <span className="stat-label">Total Transacciones Compras</span>
-                        <span className="stat-value">{TotalCantidadCompras}</span>
+                        <span className="stat-value">{estadisticas.TotalCantidadCompras || 0}</span>
                     </div>
                 </div>
             </div>
@@ -140,28 +133,32 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
                         <h4 className="text-center">Máximo y Mínimo</h4>
                         <div className="highlight-content">
                             <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMayorVenta}</span>
                                 <span className="highlight-label">Mayor Venta</span>
-                                <span className="highlight-value sales">S/ {MayorVenta}</span>
+                                <span className="highlight-value sales">S/ {parseFloat(estadisticas.MayorVenta || 0).toFixed(2)}</span>
                                 <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{MayorCantidadVentas}</span>
+                                <span className="highlight-value info">{estadisticas.MayorCantidadVentas || 0}</span>
                             </div>
                             <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMayorCompra}</span>
                                 <span className="highlight-label">Mayor Compra</span>
-                                <span className="highlight-value sales">S/ {MayorCompra} </span>
+                                <span className="highlight-value sales">S/ {parseFloat(estadisticas.MayorCompra || 0).toFixed(2)}</span>
                                 <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{MayorCantidadCompras}</span>
+                                <span className="highlight-value info">{estadisticas.MayorCantidadCompras || 0}</span>
                             </div>
                             <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMenorVenta}</span>
                                 <span className="highlight-label">Menor Venta</span>
-                                <span className="highlight-value purchases">S/ {MenorVenta}</span>
+                                <span className="highlight-value purchases">S/ {parseFloat(estadisticas.MenorVenta || 0).toFixed(2)}</span>
                                 <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{MenorCantidadVentas}</span>
+                                <span className="highlight-value info">{estadisticas.MenorCantidadVentas || 0}</span>
                             </div>
                             <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMenorCompra}</span>
                                 <span className="highlight-label">Menor Compra</span>
-                                <span className="highlight-value purchases">S/ {MenorCompra}</span>
+                                <span className="highlight-value purchases">S/ {parseFloat(estadisticas.MenorCompra || 0).toFixed(2)}</span>
                                 <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{MenorCantidadCompras}</span>
+                                <span className="highlight-value info">{estadisticas.MenorCantidadCompras || 0}</span>
                             </div>
                         </div>
                     </div>
