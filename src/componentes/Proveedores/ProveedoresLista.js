@@ -10,7 +10,10 @@ import Modal from '../clientes/ClienteModal';
 import ProveedorEditar from './ProveedorEditar';
 import ProveedorNuevo from './ProveedorNuevo';
 import { BotonAdd, BotonEditar } from '../Plantillas/Botones';
+import ReactExport from "react-data-export";
 
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class ProveedoresLista extends React.Component{
 
@@ -95,7 +98,57 @@ class ProveedoresLista extends React.Component{
 
     }
 
+    getDataProveedoresExportExcel(dataSet) {
+        return[
+            {
+                columns: [
+                    {
+                        title: "RUC",
+                        width: { wpx: 100 },
+                    },
+                    {
+                        title: "Razon Social",
+                        width: { wpx: 300 },
+                    },
+                    {
+                        title: "Dirección",
+                        width: { wpx: 300 },
+                    },
+                    {
+                        title: "Estado",
+                        width: { wpx: 100},
+                    }
+                ],
+                data: dataSet.map(row => {
+                    return [
+                        {
+                            value: row.Ruc,
+                            style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } }
+                        },
+                        {
+                            value: row.RazonSocial,
+                            style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } }
+                        },
+                        {
+                            value: row.Direccion,
+                            style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } }
+                        },
+                        {
+                            value: row.Estado,
+                            style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" }}
+                        }
+                    ];
+                })
+            }
+        ];
+    }
+
+
     render(){
+        let dataExcel = null;
+        if(this.state.data[1] !== undefined){
+            dataExcel = this.getDataProveedoresExportExcel(this.state.data[1]);
+        }
 
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
@@ -108,7 +161,7 @@ class ProveedoresLista extends React.Component{
         if(this.state.loading === true && this.state.data[1] === undefined){
             return <PageLoading/>;
         }
-
+ 
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
         if(this.state.data[1].length === 0 || this.state.data[1]=== undefined){
@@ -136,6 +189,22 @@ class ProveedoresLista extends React.Component{
                     <div className="container">
                             <div align ="right" className="seccion-btn-verde-mfp pt-3">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
+                                <button style={{border:'none', background:'none'}}>
+
+                                    <ExcelFile
+                                        element={
+                                            <button className="boton__verdeOscuro">
+                                                <i className="fas fa-file-excel"></i>
+                                            </button>
+                                        }
+                                        filename="ReporteProveedores"
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExcel}
+                                            name="Proveedores"
+                                        />
+                                    </ExcelFile>
+                                </button>
                                 <button 
                                     title="Nuevo Proveedor"
                                     type="button"
