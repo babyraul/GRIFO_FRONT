@@ -426,7 +426,7 @@ const GestionPreventasUI = props => {
                                     {
                                         Header: "Código",
                                         id: "Codigo",
-                                        width: 150,
+                                        width: 120,
                                         accessor: d => d.Codigo,
                                         Cell: f => `PV-${f.original.IdPreventa}`,
                                         filterMethod: (filter, rows) =>
@@ -437,7 +437,7 @@ const GestionPreventasUI = props => {
                                     {
                                         Header: "Alias",
                                         id: "Alias",
-                                        width: 200,
+                                        width: 170,
                                         accessor: d => d.Alias,
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {
