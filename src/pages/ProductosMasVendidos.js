@@ -7,6 +7,8 @@ import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
 import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
+import { IGV } from "../Global";
+import Header from "../componentes/Header";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -54,8 +56,14 @@ class ProductosMasVendidos extends Component {
                 `/api/dashboard/get/productos-mas-vendidos-sucursal/${Inicio}/${Fin}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`
             );
             const ProductosMasVendidos = await response.json();
+
+            const datosProcesados = ProductosMasVendidos.respuesta.map(item => ({
+                ...item,
+                TotalVendidoConIgv: (item.Cantidad * item.Venta ).toFixed(2),
+            }));
+
             this.setState({
-                ProductosMasVendidos: ProductosMasVendidos.respuesta,
+                ProductosMasVendidos: datosProcesados,
             });
         } catch (error) {
             this.setState({error});
@@ -190,8 +198,113 @@ class ProductosMasVendidos extends Component {
 
         return [
             {
-                columns: columns,
-                data: data.length > 0 ? data : [[]]
+                columns: [
+                    {
+                        title: "Código",
+                        width: {wpx: 90}
+                    },
+                    {
+                        title: "Producto",
+                        width: {wpx: 400}
+                    },
+                    {
+                        title: "Fecha de venta",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "P. Venta",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Cantidad",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Precio venta",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Descuento",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Afectación IGV",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Utilidad bruta X UND",
+                        width: {wpx: 130}
+                    },
+                    {
+                        title: "Utilidad bruta total",
+                        width: {wpx: 130}
+                    },
+                ],
+
+                data: dataSet.map(row => {
+                    return [
+                        {
+                            value: row.codigo,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.nombreProducto,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.fechaVenta,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.costo,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.cantidad,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.precioVenta,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.descuento || "0",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.descAfectacion,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.utilidadUnd,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.utilidadTotal,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        }
+                    ];
+                })
             }
         ];
     }
@@ -375,12 +488,56 @@ class ProductosMasVendidos extends Component {
                                                 filterAll: true
                                             },
                                             {
+                                                Header: "Presentación",
+                                                id: "NombrePresentacion",
+                                                accessor: d => d.NombrePresentacion,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["NombrePresentacion"]
+                                                    }),
+                                                filterAll: true
+                                            },
+                                            {
                                                 Header: "Cantidad",
                                                 id: "Cantidad",
                                                 accessor: d => d.Cantidad,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["Cantidad"]
+                                                    }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            textAlign: "right"
+                                                        }
+                                                    };
+                                                }
+                                            },
+                                            {
+                                                Header: "Precio Venta",
+                                                id: "Venta",
+                                                accessor: d => (d.Venta).toFixed(2),
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Venta"]
+                                                    }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            textAlign: "right"
+                                                        }
+                                                    };
+                                                }
+                                            },
+                                            {
+                                                Header: "Total Vendido",
+                                                id: "TotalVendidoConIgv",
+                                                accessor: d => d.TotalVendidoConIgv,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["TotalVendidoConIgv"]
                                                     }),
                                                 filterAll: true,
                                                 getProps: (state, rowInfo, column) => {

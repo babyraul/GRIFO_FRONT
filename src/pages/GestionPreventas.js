@@ -31,7 +31,7 @@ class GestionPreventas extends Component {
     componentWillUnmount() {
         clearInterval(this.intervalo)
     }
-
+ 
     async getPreventas(FechaPreventas) {
         var FechaPreventas = moment(FechaPreventas).format("YYYY-MM-DD");
 

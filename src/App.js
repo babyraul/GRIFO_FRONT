@@ -284,7 +284,7 @@ function App() {
                         <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista"
                                         component={TransportistasEditPorEmpresa}/>
 
-                        <RouterConLogin exact path="/dashboard" component={Dashboard}/>
+                        <RouterConLogin exact path="/dashboard" component={NuevoDashboard}/>
                         <RouterConLogin exact path="/proveedores" component={Proveedores}/>
                         <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra}/>
                         <RouterConLogin exact path="/dashboard/productosporagotarstock"
@@ -388,7 +388,6 @@ function App() {
                         <RouterConLogin path="/recetarioForm" component={ListaRecetarioForm} />
                         <RouterConLogin exact path="/recetario" component={RecetarioLista} />
                         <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
-                        <RouterConLogin path="/dashboard/reportes" component={NuevoDashboard} />
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                     </Switch>
                 </Sesion>
