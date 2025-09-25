@@ -5,7 +5,6 @@ import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import "react-moment";
-import "react-moment";
 import moment from "moment";
 import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
 
@@ -23,7 +22,8 @@ class ProductosMasVendidos extends Component {
             idSucursal: 0,
             sucursales: [],
             dataExcelReport: this.getDataProductosExportExcel([]),
-            cc: true
+            cc: true,
+            excelDataReady: false
         };
         this.getProductosMasVendidos = this.getProductosMasVendidos.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -140,116 +140,58 @@ class ProductosMasVendidos extends Component {
         doc.save("ProductosMasVendidos.pdf");
     }
 
+    sanitizeValue(value) {
+        if (value === null || value === undefined) {
+            return "";
+        }
+        if (typeof value === "number") {
+            return value;
+        }
+        if (typeof value === "string") {
+            return value.trim();
+        }
+        return String(value);
+    }
+
     getDataProductosExportExcel(dataSet) {
+        // Validar que dataSet sea un array
+        if (!Array.isArray(dataSet)) {
+            dataSet = [];
+        }
+
+        const columns = [
+            { title: "Código", width: { wpx: 90 } },
+            { title: "Producto", width: { wpx: 400 } },
+            { title: "Fecha de venta", width: { wpx: 100 } },
+            { title: "Costo", width: { wpx: 100 } },
+            { title: "Cantidad", width: { wpx: 100 } },
+            { title: "Precio venta", width: { wpx: 100 } },
+            { title: "Descuento", width: { wpx: 100 } },
+            { title: "Afectación IGV", width: { wpx: 100 } },
+            { title: "Utilidad bruta X UND", width: { wpx: 130 } },
+            { title: "Utilidad bruta total", width: { wpx: 130 } },
+        ];
+
+        // Sanitizar y validar cada fila de datos
+        const data = dataSet.map(row => {
+            return [
+                { value: this.sanitizeValue(row.codigo) },
+                { value: this.sanitizeValue(row.nombreProducto) },
+                { value: this.sanitizeValue(row.fechaVenta) },
+                { value: this.sanitizeValue(row.costo) },
+                { value: this.sanitizeValue(row.cantidad) },
+                { value: this.sanitizeValue(row.precioVenta) },
+                { value: this.sanitizeValue(row.descuento || "0") },
+                { value: this.sanitizeValue(row.descAfectacion) },
+                { value: this.sanitizeValue(row.utilidadUnd) },
+                { value: this.sanitizeValue(row.utilidadTotal) }
+            ];
+        });
+
         return [
             {
-                columns: [
-                    {
-                        title: "Código",
-                        width: {wpx: 90}
-                    },
-                    {
-                        title: "Producto",
-                        width: {wpx: 400}
-                    },
-                    {
-                        title: "Fecha de venta",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Costo",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Cantidad",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Precio venta",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Descuento",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Afectación IGV",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Utilidad bruta X UND",
-                        width: {wpx: 130}
-                    },
-                    {
-                        title: "Utilidad bruta total",
-                        width: {wpx: 130}
-                    },
-                ],
-
-                data: dataSet.map(row => {
-                    return [
-                        {
-                            value: row.codigo,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.nombreProducto,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.fechaVenta,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.costo,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.cantidad,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.precioVenta,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.descuento || "0",
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.descAfectacion,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.utilidadUnd,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.utilidadTotal,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        }
-                    ];
-                })
+                columns: columns,
+                data: data.length > 0 ? data : [[]]
             }
         ];
     }
@@ -264,9 +206,24 @@ class ProductosMasVendidos extends Component {
     }
 
     async fetchDataForExcel() {
-        let data = this.getDataProductosExportExcel(await this.getProdsForReporte())
-        this.setState({dataExcelReport: data})
+        try {
+            const prods = await this.getProdsForReporte();
+            const dataExcelReport = this.getDataProductosExportExcel(prods);
+            
+            this.setState({ 
+                dataExcelReport,
+                excelDataReady: true 
+            });
+        } catch (error) {
+            console.error('Error preparing Excel data:', error);
+            this.setState({ 
+                dataExcelReport: this.getDataProductosExportExcel([]),
+                excelDataReady: false 
+            });
+            notificarError("Error al preparar datos para Excel");
+        }
     }
+
 
     async getProdsForReporte() {
         let prods = this.state.ProductosMasVendidos;
@@ -299,6 +256,7 @@ class ProductosMasVendidos extends Component {
     }
 
     render() {
+        const {ProductosMasVendidos, dataExcelReport, excelDataReady} = this.state;
 
         return (
             <>
@@ -351,23 +309,37 @@ class ProductosMasVendidos extends Component {
                                     </select>
                                 </div>
                             </div>
-                            <div className="d-flex justify-content-end mb-3">
+                            <div className="d-flex justify-content-between mb-3">
                                     <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                                         {<i className="fas fa-file-pdf"/>}
                                     </button>
-                                    <ExcelFile
-                                        element={
-                                            <button className="boton__verdeOscuro">
-                                                <i className="fas fa-file-excel"/>
-                                            </button>
-                                        }
-                                        filename="ReporteProductosMasVendidos"
-                                    >
-                                        <ExcelSheet
-                                            dataSet={this.state.dataExcelReport}
-                                            name="Productos"
-                                        />
-                                    </ExcelFile>
+                            {excelDataReady && ProductosMasVendidos.length > 0 ? (
+                                <button style={{ border: 'none', background: 'none'}}>
+                                <ExcelFile
+                                    element={
+                                        <button className="boton__verdeOscuro">
+                                            <i className="fas fa-file-excel"/>
+                                        </button>
+                                    }
+                                    filename="ReporteProductosMasVendidos"
+                                >
+                                    <ExcelSheet
+                                        dataSet={dataExcelReport}
+                                        name="Productos"
+                                    />
+                                </ExcelFile>
+                                </button>
+                            ) : (
+                                <button 
+                                    className="boton__verdeOscuro"
+                                    style={{opacity: 0.5, cursor: 'not-allowed'}} 
+                                    disabled
+                                    title="Genere el reporte primero"
+                                >
+                                    <i className="fas fa-file-excel"/>
+                                </button>
+                            )}
+
                             </div>
                             <div className="d-flex justify-content-end col-sm-auto mb-3 no-pad">
                                     <button onClick={this.onClickExtraerMasVendidos}
