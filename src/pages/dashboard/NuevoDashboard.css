@@ -1,0 +1,286 @@
+.abed-container {
+    width: 100%;
+    height: 400px;
+}
+.abed__card-dashboard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: transparent;
+    background-clip: border-box;
+    border: 2px solid #01a59c;
+    border-radius: 1.25rem;
+    margin-bottom: 5px;
+}
+.abed__card-header{
+   padding:0.75rem 1.25rem;
+   margin-bottom: 0;
+   background-color: rgba(0, 0, 0, 0.03);
+   border-bottom: 1px solid #01a59c;
+}
+.dashboard-container {
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+}
+
+.spinner {
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #3498db;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.dashboard-header {
+  background-color: #ffffff63;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.dashboard-header h2 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.header-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 200px;
+  padding: 15px;
+  border-radius: 8px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-card.primary {
+  background: linear-gradient(135deg, #42a5f5, #1976d2);
+}
+
+.stat-card.secondary {
+  background: linear-gradient(135deg, #26a69a, #00796b);
+}
+
+.stat-card.success {
+  background: linear-gradient(135deg, #66bb6a, #388e3c);
+}
+
+.stat-card.danger {
+  background: linear-gradient(135deg, #ef5350, #d32f2f);
+}
+.stat-card.info {
+  margin-top: 5px;
+  background: linear-gradient(135deg, #29b6f6, #0288d1);
+}
+.stat-card.dark {
+  margin-top: 5px;
+  background: linear-gradient(135deg, #757575, #424242);
+}
+ 
+.stat-label {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chart-container {
+  background-color: #ffffff63;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container h3 {
+  margin-top: 0;
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.stats-highlights {
+  background-color: #ffffff63;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.stats-highlights h4 {
+  margin-top: 0;
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.highlight-card {
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.highlight-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.highlight-item {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  background-color: white;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.highlight-label {
+  font-size: 20px;
+  color: #6c757d;
+  margin-bottom: 5px;
+}
+
+.highlight-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.highlight-value.sales {
+  color: #4CAF50;
+}
+
+.highlight-value.purchases {
+  color: #F44336;
+}
+
+.weekly-breakdown {
+  background-color: #ffffff63;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.weekly-breakdown h3 {
+  margin-top: 0;
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.weekly-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.week-card {
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.week-card h4 {
+  margin: 0 0 15px 0;
+  color: #2c3e50;
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.week-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  background-color: white;
+  border-radius: 5px;
+}
+
+.week-label {
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.week-value {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.week-value.sales {
+  color: #4CAF50;
+}
+
+.week-value.purchases {
+  color: #F44336;
+}
+
+.week-value.positive {
+  color: #4CAF50;
+}
+
+.week-value.negative {
+  color: #F44336;
+}
+
+.chart-row {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.chart-container {
+  background-color: #ffffff63;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 25px;
+  width: 100%;
+}
+
+h3 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ecf0f1;
+}
+

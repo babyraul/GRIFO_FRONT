@@ -249,10 +249,11 @@ class Dashboard extends Component {
                <div className="row seccion-ventas-mes justify-content-evenly">
                  {this.state.dataVentasDia.map((venta, index) => (
                    <div key={index} className="cuadro-dashboard-1 mt-2 mb-3 col-12 col-md-3">
-                     <div className="name-data">Facturas: {venta.Facturas}</div>
-                     <div className="ventas-data">Boletas: {venta.Boletas}</div>
-                     <div className="compras-data">Vales: {venta.Vales}</div>
+                        <div className="name-data">Facturas: {venta.Facturas}</div>
+                        <div className="ventas-data">Boletas: {venta.Boletas}</div>
+                        <div className="compras-data">Vales: {venta.Vales}</div>
                    </div>
+                   
                  ))}
                </div>
              );
@@ -297,7 +298,7 @@ class Dashboard extends Component {
                                 <div className="col-12  mt-3 mb-3">
                                     <div className="" style={{textAlign:"center"}}>
                                         <h4 className="mt-2">VENTAS DEL DIA</h4>
-                                        {renderBarChartVentasDia}
+                                        {/* {renderBarChartVentasDia} */}
                                     </div>
                                 </div>
                                 <div className="col-12  mt-3 mb-3">
