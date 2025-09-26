@@ -24,6 +24,8 @@ import ReactExport from "react-data-export";
 import CreditForm from "./CreditForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import { printTicket } from './Ticket';
+import RegistrarIngreso from './RegistrarIngreso';
+import EditarIngreso from './EditarIngreso';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -61,6 +63,7 @@ class MovimientoAlmacenLista extends React.Component {
             idSucursal: 0,
             IdAlmacen: 0,
             idMovAlmacen: 0,
+            tipoMovimiendo: 'Ingreso',
             FiltrarSucursal: false,
             user: {},
             rucUsuario:"",
@@ -423,6 +426,14 @@ class MovimientoAlmacenLista extends React.Component {
         printTicket(this.state.detma, this.state.cabma, this.state.extImg);
     }
 
+    handleActualizacionCompletada = () => {
+        this.setState({
+            modalIsOpen: false,
+            accion: '',
+            idMovAlmacen: 0,
+        })
+    }
+
     acciones(f) {
         return (
             <div align="center">
@@ -622,6 +633,23 @@ class MovimientoAlmacenLista extends React.Component {
             this.listaMovimientosAlmacenPorAlmacen(idAlmacen);
     }
 
+    handleRegistroIngresoCompletado = (id) => {
+
+        this.setState({
+            modalIsOpen: false,
+        })
+
+
+        setTimeout(() => {
+            this.setState({
+                modalIsOpen: true,
+                idMovAlmacen: id,
+                tipoMovimiendo: 'Ingreso',
+                accion: 'Editar'
+            })
+        }, 500)
+    }
+
     async getSucursales() {
         const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
@@ -754,7 +782,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                     className="btn btn-outline-primary btn-verde-mfp "
                                                     type="button"
                                                     onClick={this.handleClickNuevo}>
-                                                    Agregar movimiento
+                                                    Registrar ingreso
                                                 </button>
                                             }
                                         </div>
@@ -1092,7 +1120,7 @@ class MovimientoAlmacenLista extends React.Component {
                             this.state.modalIsOpen && this.state.accion === 'Editar' ?
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                        title={`MODIFICAR: ${this.state.itemmovimientoalmacen.nroserie}`}>
-                                    <MovimientoAlmacenEditar
+                                    {/* <MovimientoAlmacenEditar
                                         onClose={this.handleCloseModal}
                                         cambiarAccion={this.cambiarAccion}
                                         listaMovimientosAlmacenPorAlmacen={this.listaMovimientosAlmacenPorAlmacen}
@@ -1102,12 +1130,18 @@ class MovimientoAlmacenLista extends React.Component {
                                         idMovAlmacen={this.state.idMovAlmacen}
                                         rucUsuario={this.state.rucUsuario}
                                         turnoCaja={this.state.turnoCaja}
-                                    />
+                                    /> */}
+
+                                    {
+                                        this.state.tipoMovimiendo === 'Ingreso' && <EditarIngreso idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
+                                    }
                                 </Modal>
                                 :
-                                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                                       title="Nuevo Movimiento de Almacen">
-                                    <MovimientoAlmacenEditar
+                                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
+                                       title="Registrar ingreso">
+
+                                    <RegistrarIngreso onRegistroCompletado={this.handleRegistroIngresoCompletado} />
+                                    {/* <MovimientoAlmacenEditar
                                         onClose={this.handleCloseModal}
                                         cambiarAccion={this.cambiarAccion}
                                         listaMovimientosAlmacenPorAlmacen={this.listaMovimientosAlmacenPorAlmacen}
@@ -1117,7 +1151,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         idMovAlmacen={this.state.idMovAlmacen}
                                         rucUsuario={this.state.rucUsuario}
                                         turnoCaja={this.state.turnoCaja}
-                                    />
+                                    /> */}
                                 </Modal>
 
                         }

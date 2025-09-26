@@ -1,0 +1,332 @@
+import React, { useState, useEffect } from "react";
+import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
+import ProductFinder from "./ProductFinder";
+import MovimientoAlmacenTable from "./MovimientoAlmacenTable";
+import moment from "moment";
+
+export default function EditarIngreso({ idMovimiento, onActualizacionCompletada }) {
+    const [proveedor, setProveedor] = useState(null);
+    const [items, setItems] = useState([]);
+    const [linkedDocument, setLinkedDocument] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [datosMovimiento, setDatosMovimiento] = useState(null);
+    const [tiposTransaccion, setTiposTransaccion] = useState([]);
+
+    useEffect(() => {
+        if (idMovimiento) {
+            cargarDatosMovimiento();
+        }
+    }, [idMovimiento]);
+
+    useEffect(() => {
+        if (datosMovimiento) {
+            fetchTiposTransaccion();
+        }
+    }, [datosMovimiento]);
+
+    const cargarDatosMovimiento = async () => {
+        try {
+            setLoading(true);
+            
+            const response = await fetch(`/api/movimientosalmacen/item/${idMovimiento}`);
+            
+            if (!response.ok) {
+                throw new Error('Error al cargar los datos del movimiento');
+            }
+            
+            const responseData = await response.json();
+            const data = Array.isArray(responseData) && responseData.length > 1 && Array.isArray(responseData[1]) && responseData[1].length > 0
+                ? responseData[1][0]
+                : {};
+            
+            setDatosMovimiento(data);
+            
+            if (data.IdProveedor) {
+                const proveedorResponse = await fetch(`/api/proveedores/item/${data.IdProveedor}`);
+                if (proveedorResponse.ok) {
+                    const proveedorData = await proveedorResponse.json();
+                    setProveedor(proveedorData[0][0]);
+                }
+            }
+
+            if (data.NroDocumentoSunat) {
+                const [serie, correlativo] = data.NroDocumentoSunat.split('-');
+                setLinkedDocument({
+                    serie: serie || '',
+                    correlativo: correlativo || '',
+                    tipoDoc: data.tipoDoc || '',
+                    total: data.total || 0,
+                    fechaMovimiento: data.FechaMovimiento,
+                    fechaEmision: data.FechaMovimiento
+                });
+            }
+
+            await loadItems()
+            
+        } catch (error) {
+            console.error('Error al cargar datos:', error);
+            notificarError('Error al cargar los datos del movimiento: ' + error.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const loadItems = async () => {
+        const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMovimiento}`);
+
+        if (!response.ok) {
+            setItems([]);
+            return;
+        }
+
+        const responseData = await response.json();
+        const detalles = responseData[1].map(x => ({
+            ...x,
+            label: x.NomProducto,
+            IdStock: x.IdStock,
+            PrecioCosto: x.Precio,
+            precioUnidadDolar: 0,
+            precioUnidadDolarSinIgv: 0,
+        }));
+        setItems(detalles);
+    }
+
+    const handleValueChange = (item, fieldName, newValue) => {
+        console.log(`Cambio en ${fieldName}:`, { item, newValue });
+
+        setItems(prevState => prevState.map(row =>
+            row.IdPresentacion === item.IdPresentacion
+                ? { ...row, [fieldName]: newValue }
+                : row
+        ));
+
+        notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
+    }
+
+    const handleChooseProduct = async (product) => {
+        const costos = await fetchCostos(product.IdPresentacion);
+
+        setItems(prevState => {
+            const index = prevState.findIndex(item => item.IdPresentacion === product.IdPresentacion);
+
+            if (index !== -1) {
+                notificarError("El producto ya se encuentra seleccionado.");
+                return prevState;
+            }
+
+            const newItem = {
+                ...product,
+                Cantidad: 1,
+                PrecioVenta: product.Precio,
+                PrecioCosto: product.precioCostoIgv,
+                Costos: costos,
+            };
+
+            newItem.Porcentaje = newItem.PrecioCosto && newItem.PrecioCosto !== 0
+                ? Number((((newItem.PrecioVenta - newItem.PrecioCosto) / newItem.PrecioCosto) * 100).toFixed(2))
+                : 0;
+
+            return [...prevState, newItem];
+        });
+    }
+
+    const fetchTiposTransaccion = async () => {
+        const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${datosMovimiento.IdTipoDocumentoSunat}?idTipoMovAlmacen=1`);
+        const data = await response.json();
+        setTiposTransaccion(data[1]);
+    }
+
+    const fetchCostos = async (IdPresentacion) => {
+        try {
+            const response = await fetch(`/api/movimientosAlmacen/costo-historico/${IdPresentacion}`);
+
+            if (!response.ok) {
+                return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
+            }
+
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('Error al obtener costos:', error);
+            return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
+        }
+    };
+
+    const deleteItem = async (item, showAlert = true) => {
+        try {
+            const response = await fetch(`/api/movimientosalmacen/detallemovimiento/delete/${item.IdDetalleMovimientosAlmacen}`, {
+                method: 'DELETE',
+            });
+
+            if (!response.ok) {
+                throw new Error('Error al eliminar el item');
+            }
+
+            if (showAlert) {
+                notificarMsg(`Item ${item.label} eliminado correctamente`);
+            }
+        } catch (error) {
+            console.error(error);
+
+            if (showAlert) {
+                notificarError(`Surgió un error al eliminar el item ${item.label}`);
+            }
+        }
+    }
+
+    const saveItem = async (item) => {
+        const req = await fetch('/api/movimientosalmacen/detallemovimiento/add/', {
+            method: 'POST',
+            body: JSON.stringify({
+                IdDetalleMovimientosAlmacen: 1,
+                Cantidad: item.Cantidad,
+                FechaCaducidad: null,
+                IdMovimientoAlmacen: idMovimiento,
+                IdProducto: item.IdProducto,
+                IdLote: null,
+                IdPresentacion: item.IdPresentacion,
+                IdUnidad: item.IdUnidad,
+                IdStock: null,
+                Precio: item.precioCostoIgv,
+                precioUnidadDolar: 0,
+                precioUnidadDolarSinIgv: 0,
+                Total: item.Cantidad * item.precioCostoIgv,
+                idTipoTransaccion: item.idTipoTransaccion,
+                Flete: 0,
+            }),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+        })
+
+        if (!req.ok) {
+            notificarError(`Surgió un error al registrar el item ${item.label}`);
+        }
+
+        notificarMsg(`Item ${item.label} registrado correctamente`);
+    }
+
+    const handleGuardarCambios = async () => {
+        try {
+            const itemsToDelete = items.filter(item => !!item.Correlativo);
+            if (itemsToDelete.length > 0) {
+                await Promise.all(itemsToDelete.map(item => deleteItem(item, false)));
+            }
+
+            if (items.length > 0) {
+                await Promise.all(items.map(item => saveItem(item)));
+            }
+
+            await loadItems();
+            
+            notificarMsg('Cambios guardados correctamente');
+        } catch (error) {
+            console.error('Error al guardar cambios:', error);
+            notificarError('Error al guardar los cambios');
+        }
+
+        onActualizacionCompletada();
+    }
+
+    if (loading) {
+        return (
+            <div className="container-fluid d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                <div className="spinner-border text-primary" role="status">
+                    <span className="sr-only">Cargando...</span>
+                </div>
+            </div>
+        );
+    }
+
+    return <div className="container-fluid" style={{ width: '100%' }}>
+        <hr className="border-0" width="1024px"/>
+
+        <nav>
+            <div className="nav nav-tabs" id="nav-tab" role="tablist">
+                <button className="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
+                <button className="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false">Items</button>
+            </div>
+        </nav>
+
+        <div className="tab-content" id="nav-tabContent">
+            <div className="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
+                <div className="row">
+                    <div className="col-12">
+                        <div className="form-row">
+                            <div className="form-group col-12">
+                                <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
+                                <input
+                                    type="text"
+                                    className="form-control w-100"
+                                    value={proveedor.NombreComercial}
+                                    disabled
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-row">
+                            <div className="form-group col-12">
+                                <label htmlFor="FechaMovimiento"><strong>Fecha Movimiento</strong></label>
+                                <input
+                                    type="text"
+                                    value={moment(datosMovimiento.FechaMovimiento).format("YYYY-MM-DD")}
+                                    className="form-control w-100"
+                                    disabled
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-row">
+                            <div className="form-group col-12">
+                                <label htmlFor="FechaMovimiento"><strong>Documento asociado</strong></label>
+                                <input
+                                    type="text"
+                                    value={datosMovimiento.NroDocumentoSunat}
+                                    className="form-control w-100"
+                                    disabled
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-row">
+                            <div className="form-group col-12">
+                                <label htmlFor="FechaMovimiento"><strong>Total</strong></label>
+                                <input
+                                    type="text"
+                                    value={`S/ ${datosMovimiento.Total}`}
+                                    className="form-control w-100"
+                                    disabled
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="d-flex justify-content-end">
+                    <button type="button" className="btn btn-secondary">Cerrar</button>
+                </div>
+            </div>
+            <div className="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
+                <div className="row mb-3">
+                    <div className="col-12">
+                        <ProductFinder onChoose={handleChooseProduct} tiposTransaccion={tiposTransaccion} />
+                    </div>
+                </div>
+
+                <div className="row" style={{ minHeight: '300px' }}>
+                    <div className="col-12">
+                        <MovimientoAlmacenTable
+                            data={items}
+                            handleValueChange={handleValueChange}
+                        />
+                    </div>
+                </div>
+
+                <div className="d-flex justify-content-end mt-3">
+                    <button type="button" className="btn btn-info" onClick={handleGuardarCambios}>Guardar cambios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
