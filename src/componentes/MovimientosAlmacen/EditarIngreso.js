@@ -96,6 +96,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
                 ...x,
                 label: x.NomProducto,
                 IdStock: x.IdStock,
+                precioCostoIgv: x.Precio,
                 PrecioCosto: x.Precio,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
