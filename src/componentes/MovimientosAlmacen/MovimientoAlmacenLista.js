@@ -1140,7 +1140,7 @@ class MovimientoAlmacenLista extends React.Component {
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
                                        title="Registrar ingreso">
 
-                                    <RegistrarIngreso onRegistroCompletado={this.handleRegistroIngresoCompletado} />
+                                    <RegistrarIngreso onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
                                     {/* <MovimientoAlmacenEditar
                                         onClose={this.handleCloseModal}
                                         cambiarAccion={this.cambiarAccion}

@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
-import ProductFinder from "./ProductFinder";
-import MovimientoAlmacenTable from "./MovimientoAlmacenTable";
 import moment from "moment";
 
-export default function RegistrarMovimientoAlmacen({ onRegistroCompletado}) {
+export default function RegistrarMovimientoAlmacen({ onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
@@ -162,7 +160,7 @@ export default function RegistrarMovimientoAlmacen({ onRegistroCompletado}) {
         <nav>
             <div class="nav nav-tabs" id="nav-tab" role="tablist">
                 <button class="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
-                <button class="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false">Items</button>
+                <button class="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false" disabled>Items</button>
             </div>
         </nav>
 
@@ -183,7 +181,7 @@ export default function RegistrarMovimientoAlmacen({ onRegistroCompletado}) {
         </div>
 
         <div className="d-flex justify-content-between">
-            <button type="button" className="btn btn-danger">Cancelar</button>
+            <button type="button" className="btn btn-danger" onClick={onCancel}>Cancelar</button>
             <button type="button" className="btn btn-info" onClick={handleValidarComprobante}>Validar movimiento</button>
         </div>    
     </div>

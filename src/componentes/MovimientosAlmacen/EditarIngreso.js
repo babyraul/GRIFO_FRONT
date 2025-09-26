@@ -3,6 +3,7 @@ import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ProductFinder from "./ProductFinder";
 import MovimientoAlmacenTable from "./MovimientoAlmacenTable";
 import moment from "moment";
+import { PRECIO_MENOR } from "../../Global";
 
 export default function EditarIngreso({ idMovimiento, onActualizacionCompletada }) {
     const [proveedor, setProveedor] = useState(null);
@@ -80,14 +81,29 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
         }
 
         const responseData = await response.json();
-        const detalles = responseData[1].map(x => ({
-            ...x,
-            label: x.NomProducto,
-            IdStock: x.IdStock,
-            PrecioCosto: x.Precio,
-            precioUnidadDolar: 0,
-            precioUnidadDolarSinIgv: 0,
-        }));
+        const items = responseData[1];
+        const detalles = [];
+
+        for (let i = 0; i < items.length; i++) {
+            const x = items[i];
+
+            if (x.PrecioVenta == null) {
+                const precioVenta = await fetchPrecioVenta(x.IdPresentacion);
+                x.PrecioVenta = precioVenta;
+            }
+
+            const d = {
+                ...x,
+                label: x.NomProducto,
+                IdStock: x.IdStock,
+                PrecioCosto: x.Precio,
+                precioUnidadDolar: 0,
+                precioUnidadDolarSinIgv: 0,
+            }
+
+            detalles.push(d);
+        }
+        
         setItems(detalles);
     }
 
@@ -105,6 +121,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
 
     const handleChooseProduct = async (product) => {
         const costos = await fetchCostos(product.IdPresentacion);
+        const precioVenta = await fetchPrecioVenta(product.IdPresentacion);
 
         setItems(prevState => {
             const index = prevState.findIndex(item => item.IdPresentacion === product.IdPresentacion);
@@ -117,7 +134,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
             const newItem = {
                 ...product,
                 Cantidad: 1,
-                PrecioVenta: product.Precio,
+                PrecioVenta: precioVenta,
                 PrecioCosto: product.precioCostoIgv,
                 Costos: costos,
             };
@@ -151,6 +168,19 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
             return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
         }
     };
+
+    const fetchPrecioVenta = async (IdPresentacion) => {
+        const response = await fetch(`/api/presentaciones/precios/${IdPresentacion}`);
+
+        if (!response.ok) {
+            return 0;
+        }
+
+        const data = await response.json();
+        const precios = data.respuesta;
+
+        return precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR).PrecioIGV;
+    }
 
     const deleteItem = async (item, showAlert = true) => {
         try {
@@ -188,6 +218,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
                 IdUnidad: item.IdUnidad,
                 IdStock: null,
                 Precio: item.precioCostoIgv,
+                PrecioVenta: item.PrecioVenta,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
                 Total: item.Cantidad * item.precioCostoIgv,
