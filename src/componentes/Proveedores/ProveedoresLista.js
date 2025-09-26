@@ -314,6 +314,15 @@ class ProveedoresLista extends React.Component{
                                                 }
                                             },
                                             {
+                                                Header: "Productos",
+                                                id:"Productos",
+                                                width:'300',
+                                                accessor: d => d.ProductosAsociados,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["ProductosAsociados"] }),
+                                                filterAll: true,
+                                            },
+                                            {
                                                 Header: "Estado",
                                                 id:"Estado",
                                                 accessor: "Estado",
