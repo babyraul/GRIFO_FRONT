@@ -114,7 +114,7 @@ const DashboardVentasHistoricas = ({ dataVentasPorMeses }) => {
                     </div>
                 </div>
 
-                <div className='chart-row'>
+                {/* <div className='chart-row'>
                     <div className='chart-container'>
                         <h3>Detalle por Mes</h3>
                         <div className="data-table">
@@ -139,6 +139,21 @@ const DashboardVentasHistoricas = ({ dataVentasPorMeses }) => {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div> */}
+                <div className='weekly-breakdown'>
+                    <h3 className='text-center'>Detalle por mes</h3>
+                    <div className='weekly-cards'>
+                        {salesDataHistoricas.map((item, index) => {
+                            return (
+                                <div key={index } className='week-card'>
+                                    <h4>{item.mes}</h4>
+                                    <p><strong>Ventas Totales:</strong> S/ {item.total.toFixed(2)}</p>
+                                    <p><strong>Vales:</strong> S/ {item.vales.toFixed(2)}</p>
+                                    <p><strong>Compras:</strong> S/ {item.compras.toFixed(2)}</p>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </div>
