@@ -164,6 +164,9 @@ import RecetarioLista from './componentes/recetario/RecetarioLista';
 import CierreCajaCentralizado from './componentes/CierreCentralizado/CierreCentralizado';
 import DashboardRecharts from './pages/dashboard/Ventadia';
 import NuevoDashboard from './pages/dashboard/NuevoDashboard';
+import DeliveryLista from './componentes/Delivery/DeliveryLista';
+import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
+import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -389,6 +392,9 @@ function App() {
                         <RouterConLogin exact path="/recetario" component={RecetarioLista} />
                         <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
                         <RouterConLogin path="/not-found" component={NotFound404}/>
+                        <RouterConLogin path="/delivery" component={DeliveryLista}/>
+                        <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
+                        <RouterConLogin path="/tester" component={DeliveryAgregarCliente}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>
