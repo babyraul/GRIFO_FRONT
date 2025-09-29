@@ -38,10 +38,10 @@ const DashboardVentasHistoricas = ({ dataVentasPorMeses }) => {
     }));
 
     // Calcular totales
-    const totalVentas = salesDataHistoricas.reduce((sum, item) => sum + item.total, 0).toFixed(2);
-    const totalVales = salesDataHistoricas.reduce((sum, item) => sum + item.vales, 0).toFixed(2);
-    const totalCompras = salesDataHistoricas.reduce((sum, item) => sum + item.compras, 0).toFixed(2);
-    const Balance = (totalVentas - totalCompras).toFixed(2);
+    const totalVentas = salesDataHistoricas.reduce((sum, item) => sum + item.total, 0);
+    const totalVales = salesDataHistoricas.reduce((sum, item) => sum + item.vales, 0);
+    const totalCompras = salesDataHistoricas.reduce((sum, item) => sum + item.compras, 0);
+    const Balance = (totalVentas + totalVales - totalCompras).toFixed(2);
 
     // Colores para los gráficos
     const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#82CA9D'];
@@ -59,7 +59,7 @@ const DashboardVentasHistoricas = ({ dataVentasPorMeses }) => {
             <div className="dashboard-header">
                 <div className="header-stats">
                     <div className="stat-card primary">
-                        <span className="stat-label">Ventas Totales</span>
+                        <span className="stat-label">Total Ventas</span>
                         <span className="stat-value">S/ {totalVentas}</span>
                     </div>
                     <div className="stat-card secondary">
