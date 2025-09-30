@@ -22,7 +22,7 @@ function ListaProductos() {
 
     return () => channel.close();
   }, [])
-
+ 
   return (
     <div className='main'>
       <section className="section-rigth2">
@@ -41,7 +41,7 @@ function ListaProductos() {
                               <p className="nombre-producto3">{`${det.descripcion} ${det.unidadMedida}`}</p>
                               <p className="cantidad-producto3">{det.Cantidad}</p>
                               <p className="precio-producto3">{`${det.moneda} ${det.PrecioVenta}`}</p>
-                              <p className="stock-producto3">{decimalAdjust('round', det.Total, -2)}</p>
+                              <p className="stock-producto3">{`${det.moneda} ${decimalAdjust('round', det.Total, -2)}`}</p>
                           </div>
                       </div>
                   </div>
