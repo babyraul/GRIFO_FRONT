@@ -20,28 +20,45 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
     }, [idMovimiento]);
 
     useEffect(() => {
-        if (datosMovimiento) {
-            fetchTiposTransaccion();
+        const task = async () => {
+            const tiposTransaccion = await fetchTiposTransaccion();
+
+            if (items.length == 0) {
+                const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
+
+                const promises = presentaciones.filter(p => !!p).map(p => chooseProductoByNomProducto(p.NombreProd));
+                const productos = await Promise.all(promises);
+
+                productos.forEach(p => {
+                    handleChooseProduct({
+                        ...p,
+                        Cantidad: 0,
+                        idTipoTransaccion: tiposTransaccion[0].IdTipoTransaccionAlmacen,
+                    });
+                });
+            }
         }
-    }, [datosMovimiento]);
+
+        if (datosMovimiento) {
+            task()
+        }
+    }, [datosMovimiento])
 
     const cargarDatosMovimiento = async () => {
         try {
             setLoading(true);
-            
+
             const response = await fetch(`/api/movimientosalmacen/item/${idMovimiento}`);
-            
+
             if (!response.ok) {
                 throw new Error('Error al cargar los datos del movimiento');
             }
-            
+
             const responseData = await response.json();
             const data = Array.isArray(responseData) && responseData.length > 1 && Array.isArray(responseData[1]) && responseData[1].length > 0
                 ? responseData[1][0]
                 : {};
-            
-            setDatosMovimiento(data);
-            
+
             if (data.IdProveedor) {
                 const proveedorResponse = await fetch(`/api/proveedores/item/${data.IdProveedor}`);
                 if (proveedorResponse.ok) {
@@ -63,7 +80,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
             }
 
             await loadItems()
-            
+            setDatosMovimiento(data);
         } catch (error) {
             console.error('Error al cargar datos:', error);
             notificarError('Error al cargar los datos del movimiento: ' + error.message);
@@ -71,6 +88,53 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
             setLoading(false);
         }
     };
+
+    const loadProductosAsociados = async (IdProveedor) => {
+        const response = await fetch(`/api/movimientosalmacen/productos-asociados/${IdProveedor}`);
+        const productos = await response.json();
+
+        const promises = productos.map(async (producto) => {
+            const req = await fetch(`/api/presentaciones/${producto.IdProducto}`);
+
+            if (!req.ok) {
+                return null;
+            }
+
+            const res = await req.json();
+
+            if (res.respuesta.length == 0) {
+                return null;
+            }
+
+            const principal = res.respuesta.find(p => p.NombrePres == "PRINCIPAL");
+
+            if (!principal) {
+                return null;
+            }
+
+            return principal;
+        })
+
+        const principals = await Promise.all(promises);
+
+        return principals;
+    }
+
+    const chooseProductoByNomProducto = async (nomProducto) => {
+        const req = await fetch(`/api/ordenescompra/listprod/382?tipoDoc=1&search=${nomProducto}`);
+
+        if (!req.ok) {
+            return null;
+        }
+
+        const data = await req.json();
+
+        if (data.length == 0) {
+            return null;
+        }
+
+        return data[0];
+    }
 
     const loadItems = async () => {
         const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMovimiento}`);
@@ -104,8 +168,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
 
             detalles.push(d);
         }
-        
+
         setItems(detalles);
+
+        return detalles;
     }
 
     const handleValueChange = (item, fieldName, newValue) => {
@@ -134,7 +200,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
 
             const newItem = {
                 ...product,
-                Cantidad: 1,
+                Cantidad: 'Cantidad' in product ? product.Cantidad : 1,
                 PrecioVenta: precioVenta,
                 PrecioCosto: product.precioCostoIgv,
                 Costos: costos,
@@ -152,6 +218,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
         const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${datosMovimiento.IdTipoDocumentoSunat}?idTipoMovAlmacen=1`);
         const data = await response.json();
         setTiposTransaccion(data[1]);
+        return data[1];
     }
 
     const fetchCostos = async (IdPresentacion) => {
@@ -247,11 +314,15 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
             }
 
             if (items.length > 0) {
-                await Promise.all(items.map(item => saveItem(item)));
+                const itemsToSave = items.filter(item => item.Cantidad > 0);
+
+                for (const item of itemsToSave) {
+                    await saveItem(item);
+                }
             }
 
             await loadItems();
-            
+
             notificarMsg('Cambios guardados correctamente');
         } catch (error) {
             console.error('Error al guardar cambios:', error);
@@ -272,7 +343,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
     }
 
     return <div className="container-fluid" style={{ width: '100%' }}>
-        <hr className="border-0" width="1024px"/>
+        <hr className="border-0" width="1024px" />
 
         <nav>
             <div className="nav nav-tabs" id="nav-tab" role="tablist">
