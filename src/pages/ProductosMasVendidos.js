@@ -156,29 +156,25 @@ class ProductosMasVendidos extends Component {
             return value;
         }
         if (typeof value === "string") {
-            return value.trim();
+            return value.trim().replace(/[\x00-\x1F\x7F-\x9F]/g, "");
         }
         return String(value);
     }
 
     getDataProductosExportExcel(dataSet) {
-        // Validar que dataSet sea un array
-        if (!Array.isArray(dataSet)) {
-            dataSet = [];
+        if (!Array.isArray(dataSet) || dataSet.length === 0) {
+            return [{
+                columns: [
+                    { title: "Código", width: { wpx: 90 } },
+                    { title: "Producto", width: { wpx: 250 } },
+                    { title: "Presentación", width: { wpx: 120 } },
+                    { title: "Cantidad", width: { wpx: 80 } },
+                    { title: "Precio Venta", width: { wpx: 100 } },
+                    { title: "Total Vendido", width: { wpx: 100 } },
+                ],
+                data: []
+            }];
         }
-
-        const columns = [
-            { title: "Código", width: { wpx: 90 } },
-            { title: "Producto", width: { wpx: 400 } },
-            { title: "Fecha de venta", width: { wpx: 100 } },
-            { title: "Costo", width: { wpx: 100 } },
-            { title: "Cantidad", width: { wpx: 100 } },
-            { title: "Precio venta", width: { wpx: 100 } },
-            { title: "Descuento", width: { wpx: 100 } },
-            { title: "Afectación IGV", width: { wpx: 100 } },
-            { title: "Utilidad bruta X UND", width: { wpx: 130 } },
-            { title: "Utilidad bruta total", width: { wpx: 130 } },
-        ];
 
         // Sanitizar y validar cada fila de datos
         const data = dataSet.map(row => {
@@ -196,117 +192,21 @@ class ProductosMasVendidos extends Component {
             ];
         });
 
-        return [
-            {
-                columns: [
-                    {
-                        title: "Código",
-                        width: {wpx: 90}
-                    },
-                    {
-                        title: "Producto",
-                        width: {wpx: 400}
-                    },
-                    {
-                        title: "Fecha de venta",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "P. Venta",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Cantidad",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Precio venta",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Descuento",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Afectación IGV",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Utilidad bruta X UND",
-                        width: {wpx: 130}
-                    },
-                    {
-                        title: "Utilidad bruta total",
-                        width: {wpx: 130}
-                    },
-                ],
-
-                data: dataSet.map(row => {
-                    return [
-                        {
-                            value: row.codigo,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.nombreProducto,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.fechaVenta,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.costo,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.cantidad,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.precioVenta,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.descuento || "0",
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.descAfectacion,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.utilidadUnd,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.utilidadTotal,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        }
-                    ];
-                })
-            }
-        ];
+        return [{
+            columns: [
+                { title: "Código", width: { wpx: 90 } },
+                { title: "Producto", width: { wpx: 250 } },
+                { title: "Fecha de venta", width: { wpx: 100 } },
+                { title: "Costo", width: { wpx: 100 } },
+                { title: "Cantidad", width: { wpx: 80 } },
+                { title: "Precio Venta", width: { wpx: 100 } },
+                { title: "Descuento", width: { wpx: 100 } },
+                { title: "Afectación IGV", width: { wpx: 100 } },
+                { title: "Utilidad bruta X UND", width: { wpx: 130 } },
+                { title: "Utilidad bruta total", width: { wpx: 130 } },
+            ],
+            data: data
+        }];
     }
 
     onClickExtraerMasVendidos(e) {
