@@ -82,6 +82,50 @@ const EditableInput = React.memo(({ item, initialValue, onValueChange, fieldName
     );
 });
 
+const EditableSelect = React.memo(({ item, initialValue, onValueChange, fieldName, options }) => {
+    const [localValue, setLocalValue] = useState(initialValue);
+    const [isPending, setIsPending] = useState(false);
+    const timeoutRef = useRef(null);
+
+    useEffect(() => {
+        setLocalValue(initialValue);
+    }, [initialValue]);
+
+    const handleChange = useCallback((e) => {
+        const newValue = e.target.value;
+        setLocalValue(newValue);
+
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+        }
+
+        setIsPending(true);
+
+        timeoutRef.current = setTimeout(() => {
+            onValueChange(item, fieldName, parseFloat(newValue) || 0);
+            setIsPending(false);
+        }, 1000);
+    }, [item, onValueChange, fieldName]);
+
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+        };
+    }, []);
+
+    return (
+        <div style={{ position: 'relative', display: 'inline-block' }}>
+            <select className="form-control w-100" value={localValue} onChange={handleChange}>
+                {options.map(option => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+            </select>
+        </div>
+    );
+});
+
 function MovimientoAlmacenTable(props) {
     const [rows, setRows] = useState([]);
     const [visibleRows, setVisibleRows] = useState(5);
@@ -126,6 +170,25 @@ function MovimientoAlmacenTable(props) {
             Cell: row => (
                 <div style={{ fontWeight: 'bold' }}>
                     {row.value}
+                </div>
+            )
+        },
+        {
+            Header: "Tipo Transacción",
+            accessor: "idTipoTransaccion",
+            maxWidth: 100,
+            Cell: row => (
+                <div style={{ textAlign: "right" }}>
+                    <EditableSelect
+                        item={row.original}
+                        initialValue={row.value}
+                        onValueChange={handleValueChange}
+                        fieldName="idTipoTransaccion"
+                        options={props.tiposTransaccion.map(item => ({
+                            value: item.IdTipoTransaccionAlmacen,
+                            label: item.DescripcionCorta
+                        }))}
+                    />
                 </div>
             )
         },
@@ -190,23 +253,6 @@ function MovimientoAlmacenTable(props) {
                         onValueChange={handleValueChange}
                         fieldName="PrecioVenta"
                         step="0.01"
-                        min="0"
-                    />
-                </div>
-            )
-        },
-        {
-            Header: "Bonificado",
-            accessor: "Bonificado",
-            maxWidth: 100,
-            Cell: row => (
-                <div style={{ textAlign: "right" }}>
-                    <EditableInput
-                        item={row.original}
-                        initialValue={row.value || 0}
-                        onValueChange={handleValueChange}
-                        fieldName="Bonificado"
-                        step="1"
                         min="0"
                     />
                 </div>

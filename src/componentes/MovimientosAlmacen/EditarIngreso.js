@@ -5,7 +5,7 @@ import MovimientoAlmacenTable from "./MovimientoAlmacenTable";
 import moment from "moment";
 import { PRECIO_MENOR } from "../../Global";
 
-export default function EditarIngreso({ idMovimiento, onActualizacionCompletada }) {
+export default function EditarIngreso({ idMovimiento, onActualizacionCompletada, onClose }) {
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
@@ -178,7 +178,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
         console.log(`Cambio en ${fieldName}:`, { item, newValue });
 
         setItems(prevState => prevState.map(row =>
-            row.IdPresentacion === item.IdPresentacion
+            row.IdPresentacion === item.IdPresentacion && row.idTipoTransaccion === item.idTipoTransaccion
                 ? { ...row, [fieldName]: newValue }
                 : row
         ));
@@ -191,10 +191,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
         const precioVenta = await fetchPrecioVenta(product.IdPresentacion);
 
         setItems(prevState => {
-            const index = prevState.findIndex(item => item.IdPresentacion === product.IdPresentacion);
+            const cantidadSeleccionados = prevState.filter(item => item.IdPresentacion === product.IdPresentacion).length;
 
-            if (index !== -1) {
-                notificarError("El producto ya se encuentra seleccionado.");
+            if (cantidadSeleccionados >= 2) {
+                notificarError("El producto solo puede ser seleccionado como máximo dos veces.");
                 return prevState;
             }
 
@@ -285,11 +285,11 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
                 IdPresentacion: item.IdPresentacion,
                 IdUnidad: item.IdUnidad,
                 IdStock: null,
-                Precio: item.precioCostoIgv,
+                Precio: item.PrecioCosto,
                 PrecioVenta: item.PrecioVenta,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
-                Total: item.Cantidad * item.precioCostoIgv,
+                Total: item.Cantidad * item.PrecioCosto,
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
             }),
@@ -330,6 +330,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
         }
 
         onActualizacionCompletada();
+        onClose();
     }
 
     if (loading) {
@@ -421,12 +422,14 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada 
                     <div className="col-12">
                         <MovimientoAlmacenTable
                             data={items}
+                            tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
                         />
                     </div>
                 </div>
 
-                <div className="d-flex justify-content-end mt-3">
+                <div className="d-flex justify-content-between mt-3">
+                    <button type="button" className="btn btn-secondary" onClick={onClose}>Cerrar</button>
                     <button type="button" className="btn btn-info" onClick={handleGuardarCambios}>Guardar cambios</button>
                 </div>
             </div>

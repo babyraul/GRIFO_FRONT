@@ -3,7 +3,7 @@ import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 
-export default function RegistrarMovimientoAlmacen({ onRegistroCompletado, onCancel }) {
+export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
@@ -123,7 +123,7 @@ export default function RegistrarMovimientoAlmacen({ onRegistroCompletado, onCan
                 Numero: "",
                 FechaRegistro: moment(new Date()).format("YYYY-MM-DD HH:mm"),
                 FechaMovimiento: moment(linkedDocument.fechaEmision).format("YYYY-MM-DD HH:mm"),
-                IdAlmacen: 3,
+                IdAlmacen: idAlmacen,
                 IdTipoDocumentoSunat: linkedDocument.tipoDoc,
                 NroDocumentoSunat: `${linkedDocument.serie}-${linkedDocument.correlativo}`,
                 DocInterno: "",

@@ -341,6 +341,14 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ClickProcesarMA = (reg) => {
+        const total = reg.Total;
+        const totalDetalles = reg.sumaTotalDetalles;
+
+        if (total !== totalDetalles) {
+            notificarError("El total registrado en el movimiento de almacén no coincide con la suma de los detalles");
+            return;
+        }
+
         this.setState({selectedMov: reg, showModalProcesar: true})
     }
 
@@ -397,6 +405,8 @@ class MovimientoAlmacenLista extends React.Component {
             modalIsOpen: false,
             showModalProcesar: false
         })
+
+        this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
     }
 
     handleCloseModalPDF = (e) => {
@@ -432,6 +442,8 @@ class MovimientoAlmacenLista extends React.Component {
             accion: '',
             idMovAlmacen: 0,
         })
+
+        this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
     }
 
     acciones(f) {
@@ -521,6 +533,14 @@ class MovimientoAlmacenLista extends React.Component {
                     },
                     {
                         title: "Total",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Suma Detalles",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Diferencia",
                         width: {wpx: 100}
                     },
                     {
@@ -1120,38 +1140,15 @@ class MovimientoAlmacenLista extends React.Component {
                             this.state.modalIsOpen && this.state.accion === 'Editar' ?
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                        title={`MODIFICAR: ${this.state.itemmovimientoalmacen.nroserie}`}>
-                                    {/* <MovimientoAlmacenEditar
-                                        onClose={this.handleCloseModal}
-                                        cambiarAccion={this.cambiarAccion}
-                                        listaMovimientosAlmacenPorAlmacen={this.listaMovimientosAlmacenPorAlmacen}
-                                        accion={this.state.accion}
-                                        itemmovimientoalmacen={this.state.itemmovimientoalmacen}
-                                        IdAlmacen={this.state.IdAlmacen}
-                                        idMovAlmacen={this.state.idMovAlmacen}
-                                        rucUsuario={this.state.rucUsuario}
-                                        turnoCaja={this.state.turnoCaja}
-                                    /> */}
-
                                     {
-                                        this.state.tipoMovimiendo === 'Ingreso' && <EditarIngreso idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
+                                        this.state.tipoMovimiendo === 'Ingreso' && <EditarIngreso onClose={this.handleCloseModal} idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
                                     }
                                 </Modal>
                                 :
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
                                        title="Registrar ingreso">
 
-                                    <RegistrarIngreso onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
-                                    {/* <MovimientoAlmacenEditar
-                                        onClose={this.handleCloseModal}
-                                        cambiarAccion={this.cambiarAccion}
-                                        listaMovimientosAlmacenPorAlmacen={this.listaMovimientosAlmacenPorAlmacen}
-                                        accion={this.state.accion}
-                                        itemmovimientoalmacen={this.state.itemmovimientoalmacen}
-                                        IdAlmacen={this.state.IdAlmacen}
-                                        idMovAlmacen={this.state.idMovAlmacen}
-                                        rucUsuario={this.state.rucUsuario}
-                                        turnoCaja={this.state.turnoCaja}
-                                    /> */}
+                                    <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
                                 </Modal>
 
                         }
