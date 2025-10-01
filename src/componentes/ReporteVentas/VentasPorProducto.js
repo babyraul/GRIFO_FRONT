@@ -242,6 +242,15 @@ class VentasPorProducto extends React.Component {
     }
 
     getDataExportExcel(dataSet) {
+
+        const sanitizedData = dataSet.map( row => {
+            const sanitizedRow = {};
+            Object.keys(row).forEach(key => {
+                sanitizedRow[key] = row[key] === undefined || row[key] === null ? '':  row[key];
+            });
+            return sanitizedRow
+        })
+
         const titulo = this.state.tipoReporte === "ventas" 
         ? `VENTAS DE ${this.state.nombreProducto}` 
         : `VALES PROCESADOS DE ${this.state.nombreProducto}`;
@@ -318,82 +327,88 @@ class VentasPorProducto extends React.Component {
                         width: {wpx: 100}
                     }
                 ],
-                data: dataSet.map(row => {
+                data: sanitizedData.map(row => {
+
+                    const sanitizedValue = (value) => {
+                        if(value === undefined || value === null) return '';
+                        if( typeof value === 'number') return value;
+                        return String(value);
+                    }
                     return [
                         {
-                            value: moment(row.FechaEmision).format("DD/MM/YYYY"),
+                            value: sanitizedValue(moment(row.FechaEmision).format("DD/MM/YYYY")),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.RazonSocial,
+                            value: sanitizedValue(row.RazonSocial),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.NroTipoDocumento,
+                            value: sanitizedValue(row.NroTipoDocumento),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.TipoDocumento,
+                            value: sanitizedValue(row.TipoDocumento),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Estado,
+                            value: sanitizedValue(row.Estado),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Serie,
+                            value: sanitizedValue(row.Serie),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.NumeroComprobante,
+                            value: sanitizedValue(row.NumeroComprobante),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Cantidad,
+                            value: sanitizedValue(row.Cantidad),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Precio,
+                            value: sanitizedValue(row.Precio),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.Total, -2),
+                            value: sanitizedValue(decimalAdjust('round', row.Total, -2)),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.PrecioCostoConIgv,
+                            value: sanitizedValue(row.PrecioCostoConIgv),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.totalUtilidad,
+                            value: sanitizedValue(row.totalUtilidad),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.descItems,
+                            value: sanitizedValue(row.descItems),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
