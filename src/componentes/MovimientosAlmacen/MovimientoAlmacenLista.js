@@ -420,7 +420,7 @@ class MovimientoAlmacenLista extends React.Component {
         const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
         const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
         
-        const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta * 100;
+        const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
         
         await Promise.all([
             actualizarPrecio(precioCosto, detalle.Precio, 0),
