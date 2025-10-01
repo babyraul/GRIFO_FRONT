@@ -84,7 +84,7 @@ export default class PagoMovs extends React.Component {
         let deudas = await resDeudas.json();
         this.setState({deudas: deudas, isLoading: false})
     }
-
+ 
     onRealizarPagoHandler(deuda) {
         this.setState({isOpenPagoModal: true, selectedDeuda: deuda})
     }
@@ -150,7 +150,7 @@ export default class PagoMovs extends React.Component {
                                             {
                                                 Header: "Número",
                                                 id: "Numero",
-                                                width: "80",
+                                                width: 80,
                                                 accessor: d => d.Numero,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["Numero"] }),
                                                 filterable: true
@@ -158,7 +158,7 @@ export default class PagoMovs extends React.Component {
                                             {
                                                 Header: "Razón social",
                                                 id: "RazonSocial",
-                                                width: "180",
+                                                width: 180,
                                                 accessor: d => d.RazonSocial || "Sin proveedor",
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
                                                 filterable: true
@@ -166,15 +166,23 @@ export default class PagoMovs extends React.Component {
                                             {
                                                 Header: "Serie-Correlativo",
                                                 id: "NroDocumentoSunat",
-                                                width: "150",
+                                                width: 150,
                                                 accessor: d => d.NroDocumentoSunat,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["NroDocumentoSunat"] }),
                                                 filterable: true
                                             },
                                             {
+                                                Header: "Tipo Doc.",
+                                                id: "TipoDocumento",
+                                                width: 150,
+                                                accessor: d => d.TipoDocumento,
+                                                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
+                                                filterable: true
+                                            },
+                                            {
                                                 Header: "Importe total",
                                                 id: "total",
-                                                width: "150",
+                                                width: 150,
                                                 filterable: true,
                                                 Cell: (d) => decimalAdjust('floor', d.original.total, -2)
 
@@ -182,7 +190,7 @@ export default class PagoMovs extends React.Component {
                                             {
                                                 Header: "Cant. Cuotas",
                                                 id: "cantPagos",
-                                                width: "100",
+                                                width: 100,
                                                 accessor: d => d.cantPagos,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["cantPagos"] }),
                                                 filterable: true
@@ -190,21 +198,21 @@ export default class PagoMovs extends React.Component {
                                             {
                                                 Header: "Saldo",
                                                 id: "saldo",
-                                                width: "100",
+                                                width: 100,
                                                 filterable: true,
                                                 Cell: d => decimalAdjust('floor', d.original.saldo, -2)
                                             },
                                             {
                                                 Header: "Estado",
                                                 id: "estado",
-                                                width: "100",
+                                                width: 100,
                                                 accessor: d => d.estado,
                                                 filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["estado"] }),
                                                 filterable: true
                                             },
                                             {
                                                 Header: "Acciones",
-                                                width: "300",
+                                                width: 300,
                                                 filterable: false,
                                                 Cell: (d) => {
                                                     if (d.original.estado === "Pagado")
