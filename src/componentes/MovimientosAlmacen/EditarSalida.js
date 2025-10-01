@@ -193,20 +193,6 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     }
 
     const handleChooseProduct = async (product) => {
-        
-        const stocks = await checkStockByIdPresentacion(product.IdPresentacion);
-
-        const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
-    
-        const currentQuantity = stockConComprobante.Stock;
-        const requestedQuantity = parseFloat(1);
-        const remainingStock = currentQuantity - requestedQuantity;
-
-        if (remainingStock < 0) {
-            notificarError(`No hay stock disponible para la cantidad requerida...`)
-            return;
-        }
-
         setItems(prevState => {
             const item = prevState.find(item => item.IdPresentacion === product.IdPresentacion);
 
@@ -282,6 +268,21 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         }
     }
 
+    const validarStock = async (item) => {
+        const stocks = await checkStockByIdPresentacion(item.IdPresentacion);
+        const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
+        const currentQuantity = stockConComprobante.Stock;
+        const requestedQuantity = parseFloat(item.Cantidad);
+        const remainingStock = currentQuantity - requestedQuantity;
+
+        if (remainingStock < 0) {
+            notificarError(`No hay stock disponible para el producto ${item.label}`);
+            return false;
+        }
+
+        return true;
+    }
+
     const saveItem = async (item) => {
         const req = await fetch('/api/movimientosalmacen/detallemovimiento/add/', {
             method: 'POST',
@@ -318,6 +319,13 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
     const handleGuardarCambios = async () => {
         try {
+            const itemsAreValidPromises = items.map(item => validarStock(item));
+            const itemsValidos = await Promise.all(itemsAreValidPromises);
+
+            if (itemsValidos.some(item => !item)) {
+                return;
+            }
+
             const itemsToDelete = items.filter(item => !!item.Correlativo);
             if (itemsToDelete.length > 0) {
                 await Promise.all(itemsToDelete.map(item => deleteItem(item, false)));

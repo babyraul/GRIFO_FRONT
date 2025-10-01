@@ -76,8 +76,6 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
             return;
         }
 
-        debugger;
-
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
             headers: {

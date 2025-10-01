@@ -355,19 +355,75 @@ class MovimientoAlmacenLista extends React.Component {
         }
     }
 
-    ClickProcesarMA = (reg) => {
-        const total = decimalAdjust('floor', reg.Total, -2);
-        const totalDetalles = decimalAdjust('floor', reg.sumaTotalDetalles, -2);
+    FindTipoDocumentoSunat = async (reg) => {
+        const response = await fetch(`/api/movimientosalmacen/tipo-docs/v2/${reg.IdTipoMovimientoAlmacen}/${this.state.IdAlmacen}`);
+        const data = await response.json();
 
-        if (total !== totalDetalles) {
-            notificarError("El total registrado en el movimiento de almacén no coincide con la suma de los detalles");
+        const tipoDocumentoSunat = data.find(d => d.IdTipoDocumentoSunat === reg.IdTipoDocumentoSunat);
+
+        if (!tipoDocumentoSunat) {
+            notificarError("No se puede procesar el movimiento de almacén porque no tiene un tipo de documento sunat asociado");
             return;
+        }
+
+        const infoSerie = tipoDocumentoSunat.datosSerie.split(",");
+
+        return {
+            idCce: infoSerie[0],
+            serie: infoSerie[1],
+            numDoc: +infoSerie[2] + 1
+        }
+    }
+
+    ClickProcesarMA = (reg) => {
+        if (reg.IdTipoMovimientoAlmacen === 1) {
+            const total = decimalAdjust('floor', reg.Total, -2);
+            const totalDetalles = decimalAdjust('floor', reg.sumaTotalDetalles, -2);
+
+            if (total !== totalDetalles) {
+                notificarError("El total registrado en el movimiento de almacén no coincide con la suma de los detalles");
+                return;
+            }
         }
 
         this.setState({selectedMov: reg, showModalProcesar: true})
     }
 
+    ActualizarTipoDocumentoSunat = async (reg) => {
+        if (!!reg.NroDocumentoSunat) {
+            return;
+        }
+
+        const infoSerie = await this.FindTipoDocumentoSunat(reg);
+        
+        const req = await fetch(`/api/movimientosalmacen/update-tipo-doc/${reg.IdMovimientoAlmacen}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                NroDocumentoSunat: `${infoSerie.serie}-${infoSerie.numDoc}`,
+                IdCce: infoSerie.idCce
+            }),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+        });
+
+        const rpta = await req.json();
+
+        let updated = false;
+        if (Array.isArray(rpta) && rpta.length > 0 && Array.isArray(rpta[0]) && rpta[0].length > 0 && Array.isArray(rpta[0][0]) && rpta[0][0].length > 0 && rpta[0][0][0].estado) {
+            updated = rpta[0][0][0].estado === "Actualizado";
+        }
+
+        if (updated) {
+            notificarMsg("Se actualizó correctamente el documento SUNAT");
+        } else {
+            notificarError("Error al actualizar el documento SUNAT");
+        }
+    }
+
     ProcesarMA = async (reg) => {
+
         try {
             const config = {
                 method: 'PUT',
@@ -388,6 +444,7 @@ class MovimientoAlmacenLista extends React.Component {
             if (rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
             {
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+                await this.ActualizarTipoDocumentoSunat(reg);
                 notificarMsg("Se procesó correctamente...")
                 this.setState({showModalProcesar: false})
             } else {
