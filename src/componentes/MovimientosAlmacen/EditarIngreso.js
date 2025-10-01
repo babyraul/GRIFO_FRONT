@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ProductFinder from "./ProductFinder";
-import MovimientoAlmacenTable from "./MovimientoAlmacenTable";
+import IngresoTable from "./IngresoTable";
 import moment from "moment";
 import { PRECIO_MENOR } from "../../Global";
 
@@ -420,7 +420,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
                 <div className="row" style={{ minHeight: '300px' }}>
                     <div className="col-12">
-                        <MovimientoAlmacenTable
+                        <IngresoTable
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}

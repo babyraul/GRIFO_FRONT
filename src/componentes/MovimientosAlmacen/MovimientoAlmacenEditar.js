@@ -15,7 +15,7 @@ import {isNumber} from "../../helpers/utils";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import _ from "lodash";
-import MovimientoAlmacenTable from "./MovimientoAlmacenTable";
+import IngresoTable from "./IngresoTable";
 import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import ProductFinder from "./ProductFinder";
 
@@ -996,7 +996,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     
                     <ProductFinder />
 
-                    <MovimientoAlmacenTable 
+                    <IngresoTable 
                         data={this.state.testDataTable}
                         handleValueChange={this.handleValueChange}
                     />

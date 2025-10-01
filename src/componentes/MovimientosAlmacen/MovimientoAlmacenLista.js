@@ -26,6 +26,7 @@ import RegistrarIngreso from './RegistrarIngreso';
 import RegistrarSalida from './RegistrarSalida';
 import EditarIngreso from './EditarIngreso';
 import { decimalAdjust } from '../../Global';
+import EditarSalida from './EditarSalida';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -225,6 +226,8 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleClickEditar = async (reg) => {
+        const tipoMovimiento = reg.IdTipoMovimientoAlmacen === 1 ? 'Ingreso' : 'Salida';
+
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -233,7 +236,8 @@ class MovimientoAlmacenLista extends React.Component {
                 idmovimientoalmacen: reg.IdMovimientoAlmacen,
                 nroserie: reg.Numero,
             },
-            idMovAlmacen: reg.IdMovimientoAlmacen
+            idMovAlmacen: reg.IdMovimientoAlmacen,
+            tipoMovimiendo: tipoMovimiento
         })
     }
 
@@ -676,6 +680,21 @@ class MovimientoAlmacenLista extends React.Component {
                 modalIsOpen: true,
                 idMovAlmacen: id,
                 tipoMovimiendo: 'Ingreso',
+                accion: 'Editar'
+            })
+        }, 500)
+    }
+
+    handleRegistroSalidaCompletado = (id) => {
+        this.setState({
+            modalIsOpen: false,
+        })
+
+        setTimeout(() => {
+            this.setState({
+                modalIsOpen: true,
+                idMovAlmacen: id,
+                tipoMovimiendo: 'Salida',
                 accion: 'Editar'
             })
         }, 500)
@@ -1161,6 +1180,9 @@ class MovimientoAlmacenLista extends React.Component {
                                     {
                                         this.state.tipoMovimiendo === 'Ingreso' && <EditarIngreso onClose={this.handleCloseModal} idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
                                     }
+                                    {
+                                        this.state.tipoMovimiendo === 'Salida' && <EditarSalida onClose={this.handleCloseModal} idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
+                                    }
                                 </Modal>
                                 :
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
@@ -1169,7 +1191,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
                                     }
                                     {
-                                        this.state.tipoMovimiendo === 'Salida' && <RegistrarSalida idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
+                                            this.state.tipoMovimiendo === 'Salida' && <RegistrarSalida idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroSalidaCompletado} onCancel={this.handleCloseModal} />
                                     }
                                 </Modal>
 
