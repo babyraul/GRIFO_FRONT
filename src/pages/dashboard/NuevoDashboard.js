@@ -20,16 +20,33 @@ class NuevoDashboard extends Component {
             FechaInicio: moment().add(-30, 'days'),
             FechaFin: new Date(),
             MesActual: "",
+            loadingSections: {
+                ventasDia: false,
+                ventasMes: false,
+                ventasHistoricas: false
+            },
+            loadedSections: {
+                ventasDia: false,
+                ventasMes: false,
+                ventasHistoricas:false
+            }
 
         };
+
+        this.timeoutRefs = {
+            ventasDia: null,
+            ventasMes: null,
+            ventasHistoricas: null
+        };
+
         this.handleVerVentasTurnosActivosEmpresa = this.handleVerVentasTurnosActivosEmpresa.bind(this);
         this.handleVerProductosAgotarStock = this.handleVerProductosAgotarStock.bind(this);
         this.handleIrProductosMasVendidos = this.handleIrProductosMasVendidos.bind(this);
         this.handleReportesStock = this.handleReportesStock.bind(this);
-        this.getVentasDelDia = this.getVentasDelDia.bind(this);
-        this.getVentasPorSemana = this.getVentasPorSemana.bind(this);
-        this.getVentasPorMes = this.getVentasPorMes.bind(this);
-        this.getMediosPago = this.getMediosPago.bind(this);
+        // this.getVentasDelDia = this.getVentasDelDia.bind(this);
+        // this.getVentasPorSemana = this.getVentasPorSemana.bind(this);
+        // this.getVentasPorMes = this.getVentasPorMes.bind(this);
+        // this.getMediosPago = this.getMediosPago.bind(this);
     }
 
     componentDidMount() {
@@ -39,13 +56,18 @@ class NuevoDashboard extends Component {
 
         const mesNumero = new Date().getMonth();
         this.mesLetras(mesNumero);
-        this.getVentasDelDia(Fin);
-        this.getVentasPorSemana(Fin);
-        this.getVentasPorMes(Fin);
-        this.getMediosPago(Fin);
+        // this.getVentasDelDia(Fin);
+        // this.getVentasPorSemana(Fin);
+        // this.getVentasPorMes(Fin);
+        // this.getMediosPago(Fin);
     }
 
-    // Función que convierte número de mes a nombre
+    componentWillUnmount() {
+        Object.values(this.timeoutRefs).forEach(timeout => {
+            if (timeout) clearTimeout(timeout);
+        })
+    }
+
     mesLetras = (mesNumero) => {
         const month = [
             "ENERO",
@@ -65,6 +87,67 @@ class NuevoDashboard extends Component {
         this.setState({
             MesActual: month[mesNumero]
         });
+    }
+
+    handleAccordionToggle(section, isExpandig) {
+        if (this.timeoutRefs[section]){
+            clearTimeout(this.timeoutRefs[section]);
+        }
+
+        if (isExpandig && !this.state.loadedSections[section]){
+            this.setState(prevState => ({
+                loadingSections: {
+                    ...prevState.loadingSections,
+                    [section]: true
+                }
+            }));
+
+            this.timeoutRefs[section] = setTimeout(() => {
+                this.loadSectionData(section);
+            }, 800);
+        }
+
+    }
+
+    async loadSectionData(section) {
+        const hoy = moment().format("YYYY-MM-DD");
+        
+        try{
+            switch (section) {
+                case 'ventasDia':
+                    await this.getVentasDelDia(hoy);
+                    await this.getMediosPago(hoy);
+                    break;
+                case 'ventasMes':
+                    await this.getVentasPorSemana(hoy);
+                    break;
+                case 'ventasHistoricas':
+                    await this.getVentasPorMes(hoy);
+                    break;
+                default:
+                    break;
+            }
+
+            this.setState(prevState => ({
+                loadedSections: {
+                    ...prevState.loadedSections,
+                    [section]: true
+                },
+                loadingSections: {
+                    ...prevState.loadingSections,
+                    [section]: false
+                }
+            }));
+
+        }catch (error) {
+            console.error(`Error loading ${section}:`, error);
+            this.setState(prevState => ({
+                loadingSections: {
+                    ...prevState.loadingSections,
+                    [section]: false
+                }
+            }));
+        }
     }
 
     getVentasDelDia = async (Hoy) => {
@@ -158,13 +241,14 @@ class NuevoDashboard extends Component {
 
 
     render() {
-        const { dataVentasDia, dataVentasPorSemana, MesActual, dataVentasPorMeses, dataMediosPago} = this.state;
+        const { dataVentasDia, dataVentasPorSemana, MesActual, dataVentasPorMeses, dataMediosPago, loadedSections, loadingSections} = this.state;
         return (
             <section className="ventas-fpay-section-vh">
                 <div className="container-fluid px-md-5">
                     <div className="mb-2 pt-3">
                         <h4 className="mt-2 text-center">REPORTES GENERALES</h4>
                         <div className="accordion pb-5" id="accordionExample">
+
                             <div className="abed__card-dashboard">
                                 <div className="abed__card-header" id="headingOne">
                                     <h2 className="mb-0 text-center">
@@ -176,6 +260,7 @@ class NuevoDashboard extends Component {
                                         aria-expanded="true"
                                         aria-controls="collapseOne"
                                         style={{ width: '100%' }}
+                                        onClick={() => this.handleAccordionToggle('ventasDia', true)}
                                     >
                                         VENTAS DEL DIA
                                     </button>
@@ -183,7 +268,14 @@ class NuevoDashboard extends Component {
                                 </div>
                                 <div className="collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
                                     <div className="card-body">
-                                        {dataVentasDia ? (
+                                        {loadingSections.ventasDia ? (
+                                            <div className="text-center py-3">
+                                                <div className="spinner-border text-primary" role="status">
+                                                    <span className="sr-only">Cargando...</span>
+                                                </div>
+                                                <p className="mt-2">Cargando ventas del día...</p>
+                                            </div>
+                                        ) : loadedSections.ventasDia && dataVentasDia ? (
                                             <div className="">
                                                 <DashboardRecharts 
                                                     dataVentasDia={dataVentasDia}
@@ -191,7 +283,10 @@ class NuevoDashboard extends Component {
                                                 />
                                             </div>
                                         ): (
-                                            <div>Cargando Ventas del Dia</div>
+                                            <div className="text-center py-3 text-muted">
+                                                <i className="fas fa-chart-line fa-2x mb-2"></i>
+                                                <p>Expande para cargar las ventas del día</p>
+                                            </div>
                                         )} 
                                     </div>
                                 </div>
@@ -207,6 +302,7 @@ class NuevoDashboard extends Component {
                                         aria-expanded="false"
                                         aria-controls="collapseTwo"
                                         style={{ width: '100%' }}
+                                        onClick={() => this.handleAccordionToggle('ventasMes', true)}
                                     >
                                         VENTAS DEL MES {MesActual && `DE ${MesActual}`}
                                     </button>
@@ -214,7 +310,14 @@ class NuevoDashboard extends Component {
                                 </div>
                                 <div className="collapse" id="collapseTwo" aria-labelledby="headingTwo" data-parent="#accordionExample">
                                     <div className="card-body">
-                                        {dataVentasPorSemana ? (
+                                        {loadingSections.ventasMes ? (
+                                            <div className="text-center py-3">
+                                                <div className="spinner-border text-primary" role="status">
+                                                    <span className="sr-only">Cargando...</span>
+                                                </div>
+                                                <p className="mt-2">Cargando ventas del mes...</p>
+                                            </div>
+                                        ) : loadedSections.ventasMes && dataVentasPorSemana ? (
                                             <div className="">
                                                 <DashboardVentasMes 
                                                   dataVentasPorSemana={dataVentasPorSemana} 
@@ -222,7 +325,10 @@ class NuevoDashboard extends Component {
                                                 />
                                             </div>
                                         ): (
-                                            <div>Cargando Ventas del Mes</div>
+                                            <div className="text-center py-3 text-muted">
+                                                <i className="fas fa-chart-bar fa-2x mb-2"></i>
+                                                <p>Expande para cargar las ventas del mes</p>
+                                            </div>
                                         )} 
                                     </div>
                                 </div>
@@ -238,6 +344,7 @@ class NuevoDashboard extends Component {
                                         aria-expanded="false"
                                         aria-controls="collapseThree"
                                         style={{ width: '100%' }}
+                                        onClick={() => this.handleAccordionToggle('ventasHistoricas', true)}
                                     >
                                         VENTAS HISTORICAS
                                     </button>
@@ -245,14 +352,24 @@ class NuevoDashboard extends Component {
                                 </div>
                                 <div className="collapse" id="collapseThree" aria-labelledby="headingThree" data-parent="#accordionExample">
                                     <div className="card-body">
-                                        {dataVentasPorMeses ? (
+                                        {loadingSections.ventasHistoricas ? (
+                                            <div className="text-center py-3">
+                                                <div className="spinner-border text-primary" role="status">
+                                                    <span className="sr-only">Cargando...</span>
+                                                </div>
+                                                <p className="mt-2">Cargando ventas históricas...</p>
+                                            </div>
+                                        ) : loadedSections.ventasHistoricas && dataVentasPorMeses ? (
                                             <div className="">
                                                 <DashboardVentasHistoricas 
                                                   dataVentasPorMeses={dataVentasPorMeses} 
                                                 />
                                             </div>
                                         ): (
-                                            <div>Cargando Ventas del Mes</div>
+                                            <div className="text-center py-3 text-muted">
+                                                <i className="fas fa-chart-area fa-2x mb-2"></i>
+                                                <p>Expande para cargar las ventas históricas</p>
+                                            </div>
                                         )} 
                                     </div>
                                 </div>
