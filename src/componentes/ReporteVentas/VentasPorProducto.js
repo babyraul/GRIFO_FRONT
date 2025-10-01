@@ -31,6 +31,7 @@ class VentasPorProducto extends React.Component {
             IdProducto: null,
             FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             FechaFin: moment(new Date()).format('YYYY-MM-DD'),
+            tipoReporte: "ventas",
             dataVentas: {
                 items: []
             },
@@ -117,46 +118,90 @@ class VentasPorProducto extends React.Component {
         })
 
     };
+    onChangeCheckBoxVales = e => {
+        const {name, checked} = e.target;
 
+        this.setState({
+            [name]: checked,
+            tipoReporte: checked ? "vales" : "ventas",
+        })
+
+    };
+ 
     async GetVentas() {
-        if (this.state.IdProducto == null) {
-            notificationKardexProductoNull()
-        } else {
-            if (this.state.FechaInicio > this.state.FechaFin) {
-                notificationKardexFechas()
-            } else {
-                try {
-                    this.setState({load: true, error: null});
-                    let params = `IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`;
-                    let queryParams = `idSucursal=${this.state.idSucursal}&idsTipoDoc=${this.state.idsTipoDoc}`
-                    const response = await fetch(
-                        `/api/ventas/getVentasPorProductos/${params}?${queryParams}`
-                    )
-                    const items = await response.json();
-                    const data = {
-                        items: items.items.map(i => {
-                            i['PrecioVenta'] = i.Precio
-                            i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * IGV_INCLUIDO;
-                            i['totalUtilidad'] = Boolean(i.esFree) ? 0 : Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
-                            i['Total'] = Number((i.Cantidad * i.PrecioVenta) - i.descItems).toFixed(6)
-                            return i;
-                        })
-                    }
-                    this.updateTotales(data.items)
+        let params = `IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`;
+        let queryParams = `idSucursal=${this.state.idSucursal}&idsTipoDoc=${this.state.idsTipoDoc}`
+        const response = await fetch(
+            `/api/ventas/getVentasPorProductos/${params}?${queryParams}`
+        )
+        const items = await response.json();
+        const data = {
+            items: items.items.map(i => {
+                i['PrecioVenta'] = i.Precio
+                i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * IGV_INCLUIDO;
+                i['totalUtilidad'] = Boolean(i.esFree) ? 0 : Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
+                i['Total'] = Number((i.Cantidad * i.PrecioVenta) - i.descItems).toFixed(6)
+                return i;
+            })
+        }
+        this.updateTotales(data.items)
+        return data;
 
-                    this.setState({
-                        load: false,
-                        dataVentas: data,
-                        displayButton: "inline"
-                    })
-                } catch (error) {
-                    this.setState({
-                        load: false,
-                        error: error,
-                    });
-                    console.log(error)
-                }
+    }
+    async GetValesProcesados() {
+        let params = `IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`;
+        let queryParams = `idSucursal=${this.state.idSucursal}&idsTipoDoc=${this.state.idsTipoDoc}`
+        const response = await fetch(
+            `/api/ventas/getValesPorProductos/${params}?${queryParams}`
+        )
+        const items = await response.json();
+        const data = {
+            items: items.items.map(i => {
+                i['PrecioVenta'] = i.Precio
+                i['PrecioCostoConIgv'] = Boolean(i.afectacionFree) ? i.precioCosto : i.precioCosto * IGV_INCLUIDO;
+                i['totalUtilidad'] = Boolean(i.esFree) ? 0 : Number((i.Cantidad * (i.PrecioVenta - i.PrecioCostoConIgv)) - i.descItems).toFixed(6)
+                i['Total'] = Number((i.Cantidad * i.PrecioVenta) - i.descItems).toFixed(6)
+                return i;
+            })
+        }
+        this.updateTotales(data.items)
+        return data;
+    }
+
+    async obtenerDatos(){
+        if(this.state.IdProducto == null) {
+            notificationKardexProductoNull();
+            return;
+        }
+        if (this.state.FechaInicio > this.state.FechaFin){
+            notificationKardexFechas();
+            return;
+        }
+
+        try {
+            this.setState({load: true, error: null});
+
+            let datos;
+            if(this.state.tipoReporte === "ventas"){
+                datos = await this.GetVentas();
+                this.setState({
+                    dataVentas: datos,
+                    dataActual: datos.items,
+                    displayButton: "inline",
+                    load: false,
+                });
+            } else {
+                datos = await this.GetValesProcesados();
+                this.setState({
+                    dataVales: datos,
+                    dataActual: datos.items,
+                    displayButton: "inline",
+                    load: false,
+                });
             }
+
+        }catch (error) {
+            this.setState({ load: false, error})
         }
     }
 
@@ -165,7 +210,7 @@ class VentasPorProducto extends React.Component {
             orientation: "landscape"
         });
 
-        let items = [...this.state.dataVentas.items]
+        let items = [...this.state.dataActual || []]
 
         doc.setFontSize(14);
         doc.text(`REPORTE DE VENTAS ${this.state.StockConComprobante == true ? "SUNAT" : ""} DE:`, 10, 10);
@@ -178,6 +223,7 @@ class VentasPorProducto extends React.Component {
                 {header: 'CLIENTE', dataKey: 'RazonSocial'},
                 {header: 'NUM DOC', dataKey: 'NroTipoDocumento'},
                 {header: 'DOCUMENTO', dataKey: 'TipoDocumento'},
+                {header: 'ESTADO', dataKey: 'Estado'},
                 {header: 'SERIE', dataKey: 'Serie'},
                 {header: 'NUM. COMPROBANTE', dataKey: 'NumeroComprobante'},
                 {header: 'CANTIDAD', dataKey: 'Cantidad'},
@@ -196,11 +242,23 @@ class VentasPorProducto extends React.Component {
     }
 
     getDataExportExcel(dataSet) {
+
+        const sanitizedData = dataSet.map( row => {
+            const sanitizedRow = {};
+            Object.keys(row).forEach(key => {
+                sanitizedRow[key] = row[key] === undefined || row[key] === null ? '':  row[key];
+            });
+            return sanitizedRow
+        })
+
+        const titulo = this.state.tipoReporte === "ventas" 
+        ? `VENTAS DE ${this.state.nombreProducto}` 
+        : `VALES PROCESADOS DE ${this.state.nombreProducto}`;
         return [
             {
                 columns: [
                     {
-                        title: `VENTAS DE ${this.state.nombreProducto} -`,
+                        title: titulo,
                         width: {wpx: 80}
                     }
                 ],
@@ -231,6 +289,10 @@ class VentasPorProducto extends React.Component {
                     {
                         title: `DOCUMENTO `,
                         width: {wpx: 80}
+                    },
+                    {
+                        title: `Estado`,
+                        width: {wpx: 100}
                     },
                     {
                         title: `SERIE`,
@@ -265,76 +327,88 @@ class VentasPorProducto extends React.Component {
                         width: {wpx: 100}
                     }
                 ],
-                data: dataSet.map(row => {
+                data: sanitizedData.map(row => {
+
+                    const sanitizedValue = (value) => {
+                        if(value === undefined || value === null) return '';
+                        if( typeof value === 'number') return value;
+                        return String(value);
+                    }
                     return [
                         {
-                            value: moment(row.FechaEmision).format("DD/MM/YYYY"),
+                            value: sanitizedValue(moment(row.FechaEmision).format("DD/MM/YYYY")),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.RazonSocial,
+                            value: sanitizedValue(row.RazonSocial),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.NroTipoDocumento,
+                            value: sanitizedValue(row.NroTipoDocumento),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.TipoDocumento,
+                            value: sanitizedValue(row.TipoDocumento),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Serie,
+                            value: sanitizedValue(row.Estado),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.NumeroComprobante,
+                            value: sanitizedValue(row.Serie),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Cantidad,
+                            value: sanitizedValue(row.NumeroComprobante),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Precio,
+                            value: sanitizedValue(row.Cantidad),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: decimalAdjust('round', row.Total, -2),
+                            value: sanitizedValue(row.Precio),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.PrecioCostoConIgv,
+                            value: sanitizedValue(decimalAdjust('round', row.Total, -2)),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.totalUtilidad,
+                            value: sanitizedValue(row.PrecioCostoConIgv),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.descItems,
+                            value: sanitizedValue(row.totalUtilidad),
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: sanitizedValue(row.descItems),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -388,7 +462,7 @@ class VentasPorProducto extends React.Component {
     }
 
     render() {
-        let data = this.state.dataVentas.items;
+        let data = this.state.dataActual || [];
 
         const dataExport = this.getDataExportExcel(data)
         if (this.state.isLoading === true) {
@@ -487,6 +561,22 @@ class VentasPorProducto extends React.Component {
 
                             <div className="container ProcesarBotones mb-2">
                                 <label className="checkbox-togglePreventa">
+                                    <label className="mr-2 mt-1">Vales Procesados</label>
+                                    <div className="togglePreventa mr-1">
+                                        <input
+                                            type="checkbox"
+                                            name="ValesProcesados"
+                                            className="toggle-state"
+                                            onChange={this.onChangeCheckBoxVales}
+                                            checked={this.state.tipoReporte === "vales"}
+                                        />
+                                        <div className="togglePreventa-inner">
+                                            <div className="indicator" />
+                                        </div>
+                                        <div className="active-bg" />
+                                    </div>
+                                </label>
+                                <label className="checkbox-togglePreventa">
                                     <label className="mr-2 mt-1">Stock con Comprobante</label>
                                     <div className="togglePreventa mr-1">
                                         <input
@@ -504,7 +594,8 @@ class VentasPorProducto extends React.Component {
                                 </label>
                             </div>
 
-                            <div className="ProcesarBotones">
+                            <div className="mt-4 mb-4 seccion-btn-generar " style={{ textAlign: "right" }}>
+
 
                                 <BotonPDF
                                     className="ml-2 mr-2"
@@ -533,7 +624,7 @@ class VentasPorProducto extends React.Component {
                                     className="ml-2"
                                     type="button"
                                     disabled={this.state.load}
-                                    onClick={() => this.GetVentas()}
+                                    onClick={() => this.obtenerDatos()}
                                 >
                                     Buscar
                                 </BotonLetras>
@@ -611,6 +702,16 @@ class VentasPorProducto extends React.Component {
                                                 accessor: d => d.TipoDocumento,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
+                                                filterAll: true
+                                            },
+                                                    {
+                                                Header: "Estado",
+                                                id: "Estado",
+                                                headerClassName: "",
+                                                width: 100,
+                                                accessor: d => d.Estado,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Estado"] }),
                                                 filterAll: true
                                             },
                                             {

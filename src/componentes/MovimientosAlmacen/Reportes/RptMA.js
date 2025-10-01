@@ -297,7 +297,9 @@ function divideArray(inputArray) {
 }
 
 function RptMA(props) {
-    const totalesMA = calcularTotales(props.detma);
+    const detalleOrdenado = [...props.detma].sort((a, b) => a.Correlativo - b.Correlativo);
+
+    const totalesMA = calcularTotales(detalleOrdenado);
     console.log({totalesMA})
     const v_SubTotal = totalesMA.Gravadas.toLocaleString("en", {
             minimumFractionDigits: 2,
@@ -324,7 +326,7 @@ function RptMA(props) {
     const urlImage = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabma.RucEmpresa}/Img/logo_${props.cabma.RucEmpresa}.${props.extImg}`;
     const isNota = props.cabma.IdTipoDocumentoSunat == 52 || props.cabma.IdTipoDocumentoSunat == 53;
     return isNota?
-        ReporteNotaIngresoEgreso(props,urlImage) : ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Total)
+        ReporteNotaIngresoEgreso({...props, detma: detalleOrdenado},urlImage) : ReporteMovimientoAlmacen({...props, detma: detalleOrdenado},urlImage,v_SubTotal,v_IGV,v_Flete,v_Total)
 
 }
 
