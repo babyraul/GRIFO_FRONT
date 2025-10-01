@@ -25,7 +25,7 @@ import { printTicket } from './Ticket';
 import RegistrarIngreso from './RegistrarIngreso';
 import RegistrarSalida from './RegistrarSalida';
 import EditarIngreso from './EditarIngreso';
-import { decimalAdjust } from '../../Global';
+import { decimalAdjust, PRECIO_COSTO, PRECIO_MENOR } from '../../Global';
 import EditarSalida from './EditarSalida';
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -389,6 +389,65 @@ class MovimientoAlmacenLista extends React.Component {
         this.setState({selectedMov: reg, showModalProcesar: true})
     }
 
+    GetPrecios = async (IdPresentacion) => {
+        const response = await fetch(`/api/presentaciones/precios/${IdPresentacion}`);
+        const data = await response.json();
+        return data.respuesta;
+    }
+
+    ActualizarPrecio = async (detalle, precios) => {
+        const actualizarPrecio = async (precioObj, nuevoPrecio, porcentaje) => {
+            const response = await fetch(`/api/presentaciones/precios/new`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdPrecio: precioObj.IdPrecio,
+                    IdPresentacion: detalle.IdPresentacion,
+                    IdPrecioPlantilla: precioObj.IdPrecioPlantilla,
+                    IdMoneda: precioObj.IdMoneda,
+                    Precio: nuevoPrecio,
+                    Porcentaje: porcentaje,
+                    Observaciones: null,
+                    Cantidad: 0
+                })
+            });
+            return response.json();
+        }
+
+        const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
+        const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
+        
+        const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta * 100;
+        
+        await Promise.all([
+            actualizarPrecio(precioCosto, detalle.Precio, 0),
+            actualizarPrecio(precioMenor, detalle.PrecioVenta, pct)
+        ]);
+    }
+
+    GetDetalles = async (IdMovimientoAlmacen) => {
+        const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${IdMovimientoAlmacen}`);
+
+        if (!response.ok) {
+            return [];
+        }
+
+        const data = await response.json();
+        return data[1];
+    }
+
+    ActualizarPrecios = async (reg) => {
+        const detalles = await this.GetDetalles(reg.IdMovimientoAlmacen);
+
+        for (const detalle of detalles) {
+            const precios = await this.GetPrecios(detalle.IdPresentacion);
+            await this.ActualizarPrecio(detalle, precios);
+        }
+    }
+
     ActualizarTipoDocumentoSunat = async (reg) => {
         if (!!reg.NroDocumentoSunat) {
             return;
@@ -444,6 +503,11 @@ class MovimientoAlmacenLista extends React.Component {
             if (rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
             {
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+
+                if (reg.IdTipoMovimientoAlmacen === 1) {
+                    await this.ActualizarPrecios(reg);
+                }
+
                 await this.ActualizarTipoDocumentoSunat(reg);
                 notificarMsg("Se procesó correctamente...")
                 this.setState({showModalProcesar: false})
