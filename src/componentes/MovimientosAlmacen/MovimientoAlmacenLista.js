@@ -26,6 +26,7 @@ import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import { printTicket } from './Ticket';
 import RegistrarIngreso from './RegistrarIngreso';
 import EditarIngreso from './EditarIngreso';
+import { decimalAdjust } from '../../Global';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -341,8 +342,8 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ClickProcesarMA = (reg) => {
-        const total = reg.Total;
-        const totalDetalles = reg.sumaTotalDetalles;
+        const total = decimalAdjust('floor', reg.Total, -2);
+        const totalDetalles = decimalAdjust('floor', reg.sumaTotalDetalles, -2);
 
         if (total !== totalDetalles) {
             notificarError("El total registrado en el movimiento de almacén no coincide con la suma de los detalles");

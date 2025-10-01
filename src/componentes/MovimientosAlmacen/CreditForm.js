@@ -1,7 +1,7 @@
 import React from "react";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 import {isNumber} from "../../helpers/utils";
-import {PAGO_CREDITO} from "../../Global";
+import {decimalAdjust, PAGO_CREDITO} from "../../Global";
 import {isNumberValidator} from "../../helpers/validators";
 import moment from "moment";
 
@@ -128,7 +128,7 @@ export default class CreditForm extends React.Component {
             <div style={{width: "600px"}}>
                 <div className="row">
                     <div className="col-sm-auto">
-                        Total: {this.props.selectedMov.Total}
+                        Total: {decimalAdjust('floor', this.props.selectedMov.Total, -2)}
                     </div>
                 </div>
                 <div className="row mt-3">
