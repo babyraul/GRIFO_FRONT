@@ -4,11 +4,9 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import Modal from '../clientes/ClienteModal';
-import MovimientoAlmacenEditar from './MovimientoAlmacenEditar';
 import {
     BotonEditar,
-    BotonDelete,
-    BotonAdd,
+    BotonDelete, 
     BotonProcesarPequeno,
     BotonPDFpequeno,
     BotonTicket
@@ -25,6 +23,7 @@ import CreditForm from "./CreditForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import { printTicket } from './Ticket';
 import RegistrarIngreso from './RegistrarIngreso';
+import RegistrarSalida from './RegistrarSalida';
 import EditarIngreso from './EditarIngreso';
 import { decimalAdjust } from '../../Global';
 
@@ -199,12 +198,23 @@ class MovimientoAlmacenLista extends React.Component {
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
 
-    handleClickNuevo = async (e) => {
+    handleClickNuevoIngreso = async (e) => {
         window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
             accion: 'Nuevo',
+            tipoMovimiendo: 'Ingreso',
+        })
+    }
+
+    handleClickNuevoSalida = async (e) => {
+        window.sessionStorage.removeItem('idMovAlmacen');
+        this.setState({
+            modalIsOpen: true,
+            swPrincipal: 1,
+            accion: 'Nuevo',
+            tipoMovimiendo: 'Salida',
         })
     }
 
@@ -799,11 +809,18 @@ class MovimientoAlmacenLista extends React.Component {
                                         <div className="seccion-btn-verde-mfp">
                                             {
                                                 !this.state.modalApertura && <button
-                                                    // title="Nuevo Movimiento"
+                                                    className="btn btn-outline-primary btn-verde-mfp mr-3"
+                                                    type="button"
+                                                    onClick={this.handleClickNuevoIngreso}>
+                                                    Registrar ingreso
+                                                </button>
+                                            }
+                                            {
+                                                !this.state.modalApertura && <button
                                                     className="btn btn-outline-primary btn-verde-mfp "
                                                     type="button"
-                                                    onClick={this.handleClickNuevo}>
-                                                    Registrar ingreso
+                                                    onClick={this.handleClickNuevoSalida}>
+                                                    Registrar salida
                                                 </button>
                                             }
                                         </div>
@@ -1147,9 +1164,13 @@ class MovimientoAlmacenLista extends React.Component {
                                 </Modal>
                                 :
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
-                                       title="Registrar ingreso">
-
-                                    <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
+                                       title={`Registrar ${this.state.tipoMovimiendo}`}>
+                                    {
+                                        this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
+                                    }
+                                    {
+                                        this.state.tipoMovimiendo === 'Salida' && <RegistrarSalida idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
+                                    }
                                 </Modal>
 
                         }
