@@ -647,7 +647,7 @@ class Pagos extends Component {
 
             const currentQuotation = sessionStorage.getItem(CURRENT_QUOTATION_KEY);
 
-            if (!isNaN(Number(currentQuotation))) {
+            if (!!currentQuotation && !isNaN(Number(currentQuotation))) {
                 try {
                     await fetch(`/api/cotizaciones/update/${currentQuotation}`, {
                         method: 'PUT',
