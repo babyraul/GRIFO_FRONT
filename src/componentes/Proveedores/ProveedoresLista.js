@@ -1,15 +1,12 @@
 import React from 'react';
 import PageLoading from '../PageLoading';
-// import ClientesLista from './ClientesLista';
-import {Link} from 'react-router-dom';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import Modal from '../clientes/ClienteModal';
-// import Modal from '../Modal';
 import ProveedorEditar from './ProveedorEditar';
 import ProveedorNuevo from './ProveedorNuevo';
-import { BotonAdd, BotonEditar } from '../Plantillas/Botones';
+import { BotonEditar } from '../Plantillas/Botones';
 import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -115,6 +112,10 @@ class ProveedoresLista extends React.Component{
                         width: { wpx: 300 },
                     },
                     {
+                        title: "Productos",
+                        width: { wpx: 300 },
+                    },
+                    {
                         title: "Estado",
                         width: { wpx: 100},
                     }
@@ -131,6 +132,10 @@ class ProveedoresLista extends React.Component{
                         },
                         {
                             value: row.Direccion,
+                            style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } }
+                        },
+                        {
+                            value: row.ProductosAsociados,
                             style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } }
                         },
                         {
@@ -221,7 +226,7 @@ class ProveedoresLista extends React.Component{
                             </div>
                             <div className='pt-3'>
                                 <ReactTable
-                                //  width='100%'   
+                                 width='100%'   
                                 data={this.state.data[1]}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
@@ -233,10 +238,9 @@ class ProveedoresLista extends React.Component{
                                             Header: "Acciones",
                                             accessor: "IdProveedor",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width:'90',
+                                            width: 90,
                                             filterable: false,
                                             Cell: (f) => {
-                                                
                                                 return (
                                                     <div align="center">
                                                         {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
@@ -265,7 +269,7 @@ class ProveedoresLista extends React.Component{
                                                 Header: "RUC",
                                                 id:"Ruc",
                                                 // accessor: "NroTipoDocumento",
-                                                width:'150',
+                                                width: 150,
                                                 accessor: d => d.Ruc,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["Ruc"] }),
@@ -282,8 +286,7 @@ class ProveedoresLista extends React.Component{
                                             {
                                                 Header: "Proveedor",
                                                 id:"RazonSocial",
-                                                // accessor: "NombreCliente",
-                                                width:'700',
+                                                width: 400,
                                                 accessor: d => d.RazonSocial,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
@@ -300,7 +303,7 @@ class ProveedoresLista extends React.Component{
                                             {
                                                 Header: "Dirección",
                                                 id:"Direccion",
-                                                width:'500',
+                                                width: 500,
                                                 accessor: d => d.Direccion,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["Direccion"] }),
@@ -316,7 +319,7 @@ class ProveedoresLista extends React.Component{
                                             {
                                                 Header: "Productos",
                                                 id:"Productos",
-                                                width:'300',
+                                                width: 300,
                                                 accessor: d => d.ProductosAsociados,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["ProductosAsociados"] }),
@@ -327,7 +330,7 @@ class ProveedoresLista extends React.Component{
                                                 id:"Estado",
                                                 accessor: "Estado",
                                                 // headerClassName:'card-header bg-dark text-white',
-                                                width:'150',
+                                                width: 150,
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
