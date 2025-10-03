@@ -3,7 +3,7 @@ import PageLoading from '../PageLoading';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
-import Modal from '../clientes/ClienteModal';
+import Modal from '../MovimientosAlmacen/MovimientosModal.js';
 import {
     BotonEditar,
     BotonDelete, 
