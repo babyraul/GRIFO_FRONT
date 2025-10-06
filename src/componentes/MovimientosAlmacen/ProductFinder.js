@@ -1,10 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import { notificarError } from "../Almacenes/AlmacenNotify";
 
 export default function ProductFinder({ onChoose, tiposTransaccion }) {
     const [product, setProduct] = useState(null);
     const [tipoTransaccion, setTipoTransaccion] = useState(null);
+    
+    useEffect(() => {
+        if (tiposTransaccion && tiposTransaccion.length > 0 && !tipoTransaccion) {
+            setTipoTransaccion(tiposTransaccion[0].IdTipoTransaccionAlmacen);
+        }
+    }, [tiposTransaccion, tipoTransaccion]);
 
     const searchProducts = (search) => {
         return new Promise((resolve, reject) => {
@@ -38,7 +44,6 @@ export default function ProductFinder({ onChoose, tiposTransaccion }) {
         <div className="form-group">
             <label>Tipo de transacción</label>
             <select className="form-control" onChange={e => setTipoTransaccion(e.target.value)} value={tipoTransaccion}>
-                <option value="">Seleccionar</option>
                 {tiposTransaccion.map(t => (
                     <option key={t.IdTipoTransaccionAlmacen} value={t.IdTipoTransaccionAlmacen}>{t.Descripcion}</option>
                 ))}

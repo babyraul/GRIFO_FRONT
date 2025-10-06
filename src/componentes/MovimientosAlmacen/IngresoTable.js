@@ -5,22 +5,14 @@ import { EditableInput, EditableSelect } from './Inputs';
 
 function IngresoTable(props) {
     const [rows, setRows] = useState([]);
-    const [visibleRows, setVisibleRows] = useState(5);
 
     useEffect(() => {
         if (props.data) {
             setRows(props.data.sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase())));
-            setVisibleRows(5);
         }
     }, [props.data]);
 
-    const showMoreRows = () => {
-        setVisibleRows(prevVisible => prevVisible + 5);
-    };
-
-    const displayedRows = rows.slice(0, visibleRows);
-    
-    const hasMoreRows = rows.length > visibleRows;
+    const displayedRows = rows;
 
     const handleValueChange = useCallback((item, fieldName, newValue) => {
         if (props.handleValueChange) {
@@ -190,32 +182,6 @@ function IngresoTable(props) {
                 className="-striped -highlight"
                 minRows={0}
             />
-            {hasMoreRows && (
-                <div style={{ 
-                    textAlign: 'center', 
-                    padding: '15px 0',
-                    borderTop: '1px solid #e9ecef'
-                }}>
-                    <button
-                        onClick={showMoreRows}
-                        style={{
-                            padding: '8px 16px',
-                            backgroundColor: '#007bff',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            fontSize: '14px',
-                            fontWeight: 'bold',
-                            transition: 'background-color 0.2s ease'
-                        }}
-                        onMouseOver={(e) => e.target.style.backgroundColor = '#0056b3'}
-                        onMouseOut={(e) => e.target.style.backgroundColor = '#007bff'}
-                    >
-                        Mostrar más ({Math.min(5, rows.length - visibleRows)} más)
-                    </button>
-                </div>
-            )}
         </div>
     );
 }
