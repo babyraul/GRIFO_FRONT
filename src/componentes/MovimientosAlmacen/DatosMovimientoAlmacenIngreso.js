@@ -2,36 +2,17 @@ import React, { useMemo, useState, useEffect } from "react"
 import { BotonAddProveedorDos, BotonSearchProveedorDos } from '../Plantillas/Botones'
 import Select from 'react-select'
 import moment from "moment"
-import { BOLETA, FACTURA, GUIA_REMISION, NOTA_INGRESO } from "../../Global";
+import { NOTA_INGRESO } from "../../Global";
+import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS, UNDEFINED_DOC } from "./constants";
 
-const UNDEFINED_DOC = -1;
 const DISABLE_SERIE_CORRETIVO_FOR = [UNDEFINED_DOC, NOTA_INGRESO]
-
-const TIPOS_DOCUMENTO_ASOCIADO = [
-    {
-        label: "Factura Electronica",
-        value: FACTURA
-    },
-    {
-        label: "Boleta de venta Electronica",
-        value: BOLETA
-    },
-    {
-        label: "Nota de Ingreso",
-        value: NOTA_INGRESO
-    },
-    {
-        label: "Guía de remisión - Remitente",
-        value: GUIA_REMISION
-    }
-]
 
 const DatosMovimientoAlmacenIngreso = (props) => {
     const [fechaMovimiento, setFechaMovimiento] = useState(
         props.form?.FechaMovimiento ? moment(props.form.FechaMovimiento).format("YYYY-MM-DD") : moment().format("YYYY-MM-DD")
     )
     const [proveedores, setProveedores] = useState([])
-    const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO;
+    const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
     const [documentoAsociado, setDocumentoAsociado] = useState(UNDEFINED_DOC)
     const [serie, setSerie] = useState("")
     const [nroDoc, setNroDoc] = useState("")
@@ -55,7 +36,7 @@ const DatosMovimientoAlmacenIngreso = (props) => {
         const correlativo = nroDoc.trim();
         const correlativoValido = correlativo && /^\d+$/.test(correlativo);
         const tipoDocValido = documentoAsociado !== UNDEFINED_DOC;
-        const totalValido = total && /^\d*\.?\d*$/.test(total);
+        const totalValido = tiposDocumentoAsociado.find(t => t.value === documentoAsociado)?.typeTotal ? total && /^\d*\.?\d*$/.test(total) : true;
         const fechaMovimientoValida = fechaMovimiento && moment(fechaMovimiento).isValid();
 
         if (!(serieValida && correlativoValido && tipoDocValido && totalValido && fechaMovimientoValida)) {
@@ -226,17 +207,21 @@ const DatosMovimientoAlmacenIngreso = (props) => {
                                 />
                             </div>
 
-                            <div className="form-group col-12">
-                                <label htmlFor="Total"><strong>Total</strong></label>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    id="Total"
-                                    value={total}
-                                    onChange={handleChangeTotal}
-                                    autoComplete="off"
-                                />
-                            </div>
+                            {
+                                tiposDocumentoAsociado.find(t => t.value === documentoAsociado)?.typeTotal && (
+                                    <div className="form-group col-12">
+                                        <label htmlFor="Total"><strong>Total</strong></label>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            id="Total"
+                                            value={total}
+                                            onChange={handleChangeTotal}
+                                            autoComplete="off"
+                                        />
+                                    </div>
+                                )
+                            }
                         </>
                     )
                 }

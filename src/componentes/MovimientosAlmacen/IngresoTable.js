@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import ReactTable from "react-table";
 import { decimalAdjust } from "../../Global";
 import { EditableInput, EditableSelect } from './Inputs';

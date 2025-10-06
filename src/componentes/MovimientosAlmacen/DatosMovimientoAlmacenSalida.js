@@ -2,23 +2,15 @@ import React, { useMemo, useState, useEffect } from "react"
 import { BotonAddProveedorDos, BotonSearchProveedorDos } from '../Plantillas/Botones'
 import Select from 'react-select'
 import moment from "moment"
-import { NOTA_EGRESO } from "../../Global";
+import { TIPOS_DOCUMENTO_ASOCIADO_SALIDAS, UNDEFINED_DOC } from "./constants";
 
-const TIPOS_DOCUMENTO_ASOCIADO = [
-    {
-        label: "Nota de egreso",
-        value: NOTA_EGRESO
-    },
-]
-
-const UNDEFINED_DOC = -1;
 
 const DatosMovimientoAlmacenSalida = (props) => {
     const [fechaMovimiento, setFechaMovimiento] = useState(
         props.form?.FechaMovimiento ? moment(props.form.FechaMovimiento).format("YYYY-MM-DD") : moment().format("YYYY-MM-DD")
     )
     const [proveedores, setProveedores] = useState([])
-    const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO;
+    const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_SALIDAS;
     const [documentoAsociado, setDocumentoAsociado] = useState(UNDEFINED_DOC)
 
     useEffect(() => {

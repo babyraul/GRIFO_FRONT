@@ -4,6 +4,7 @@ import ProductFinder from "./ProductFinder";
 import IngresoTable from "./IngresoTable";
 import moment from "moment";
 import { PRECIO_MENOR } from "../../Global";
+import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS } from "./constants";
 
 export default function EditarIngreso({ idMovimiento, onActualizacionCompletada, onClose }) {
     const [proveedor, setProveedor] = useState(null);
@@ -12,6 +13,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const [loading, setLoading] = useState(true);
     const [datosMovimiento, setDatosMovimiento] = useState(null);
     const [tiposTransaccion, setTiposTransaccion] = useState([]);
+    const [showTotal, setShowTotal] = useState(false);
+    const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
 
     useEffect(() => {
         if (idMovimiento) {
@@ -41,6 +44,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
         if (datosMovimiento) {
             task()
+
+            setShowTotal(tiposDocumentoAsociado.find(t => t.value === datosMovimiento.tipoDoc)?.typeTotal);
         }
     }, [datosMovimiento])
 
@@ -393,17 +398,21 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                             </div>
                         </div>
 
-                        <div className="form-row">
-                            <div className="form-group col-12">
-                                <label htmlFor="FechaMovimiento"><strong>Total</strong></label>
-                                <input
-                                    type="text"
-                                    value={`S/ ${datosMovimiento.Total}`}
-                                    className="form-control w-100"
-                                    disabled
-                                />
-                            </div>
-                        </div>
+                        {
+                            showTotal && (
+                                <div className="form-row">
+                                    <div className="form-group col-12">
+                                        <label htmlFor="FechaMovimiento"><strong>Total</strong></label>
+                                        <input
+                                            type="text"
+                                            value={`S/ ${datosMovimiento.Total}`}
+                                            className="form-control w-100"
+                                            disabled
+                                        />
+                                    </div>
+                                </div>
+                            )
+                        }
                     </div>
                 </div>
 
