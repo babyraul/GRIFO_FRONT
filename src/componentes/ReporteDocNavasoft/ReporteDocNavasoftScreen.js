@@ -18,7 +18,7 @@ export default class ReporteDocNavasoftScreen extends React.Component {
         }
         this.onfilterPressedHandler = this.onfilterPressedHandler.bind(this);
     } 
-
+ 
     onfilterPressedHandler(payload) {
         if(isValidDate(payload.fechaInicio) && isValidDate(payload.fechaFin)){
             // CORRECTO: verificar el array de sucursales
@@ -89,20 +89,16 @@ export default class ReporteDocNavasoftScreen extends React.Component {
                 { title: "Glosa", width: { wpx: 150} },
             ],
             data: dataReport.map(row => {
-                const numDocAfectado = this.sanitizeValue(row.numDocAfectado);
-                const numDocSinCeros = numDocAfectado ? numDocAfectado.replace(/^0+/, '') : '';
-                const serieNumeroNC =  `${this.sanitizeValue(row.serie) || ''}-${this.sanitizeValue(row.numero)}`.replace(/^-|-$/g, '');
 
-                const serieNumero = `${this.sanitizeValue(row.serieDocAfectado) || ''}-${numDocSinCeros}`.replace(/^-|-$/g, '');
 
                 
                 return [
                     { value: this.sanitizeValue(row.codigo) },
-                    { value: this.sanitizeValue(row.serieNumero || serieNumeroNC) },
+                    { value: this.sanitizeValue(row.serieNumero) },
                     { value: this.sanitizeValue(row.fechaEmision) },
-                    { value: this.sanitizeValue(row.fechaEmision) },
+                    { value: this.sanitizeValue(row.fechaPago || row.fechaEmision) },
                     { value: this.sanitizeValue(row.codDocAfectado) },
-                    { value: serieNumero },
+                    { value: this.sanitizeValue(row.serieNumeroAfectado) },
                     { value: this.sanitizeValue(row.fechaDocAfectado) },
                     { value: this.sanitizeValue(row.numDocCliente) },
                     { value: this.sanitizeValue(row.razonSocial) },
@@ -119,11 +115,11 @@ export default class ReporteDocNavasoftScreen extends React.Component {
                     { value: this.sanitizeValue(row.percep) },
                     { value: this.sanitizeValue(row.cta70) },
                     { value: this.sanitizeValue(row.cta12) },
-                    { value: this.sanitizeValue(row.fechaEmision || row.fechaPago) },
-                    { value: this.sanitizeValue(row.montosPago) },
+                    { value: this.sanitizeValue(row.fechaPago || row.fechaEmision) },
+                    { value: this.sanitizeValue(row.montosPago || row.total) },
                     { value: this.sanitizeValue(row.ctacaja) },
                     { value: this.sanitizeValue(row.codpagsnt) },
-                    { value: this.sanitizeValue(row.mediosPago) },
+                    { value: this.sanitizeValue(row.mediosPago || row.modalidad) },
                     { value: this.sanitizeValue(row.glosa) },
                 ]
             })
