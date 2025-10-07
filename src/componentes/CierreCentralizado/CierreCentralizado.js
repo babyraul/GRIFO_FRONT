@@ -113,10 +113,10 @@ class CierreCajaCentralizado extends React.Component {
                     { title: "Efectivo Usuario", width: { wpx: 150 }},
                     { title: "Yape Sis.", width: { wpx: 150 }},
                     { title: "Yape Usuario", width: { wpx: 150 }},
-                    { title: "Plin Sis.", width: { wpx: 150 }},
-                    { title: "Plin Usuario", width: { wpx: 150 }},
                     { title: "Pos Sis.", width: { wpx: 150 }},
                     { title: "Pos Usuario", width: { wpx: 150 }},
+                    { title: "Plin Sis.", width: { wpx: 150 }},
+                    { title: "Plin Usuario", width: { wpx: 150 }},
                     { title: "O. Tarjeta Sis.", width: { wpx: 150 }},
                     { title: "O. Tarjeta Usuario", width: { wpx: 150 }},
                 ],
@@ -131,12 +131,12 @@ class CierreCajaCentralizado extends React.Component {
                         { value: this.sanitizeValue(row.MontoFinalEfectivoSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalEfectivoSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalEfectivoFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalYapeSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalYape) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: this.sanitizeValue(row.MontoFinalYape) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: this.sanitizeValue(row.MontoFinalPlin) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: this.sanitizeValue(row.MontoFinalPlin) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalTarjetaVisaSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalTarjetaVisaFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalPlinSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalPlin) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalOtraTarjetaSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                         { value: this.sanitizeValue(row.MontoFinalOtraTarjetaFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                     ]
@@ -280,25 +280,13 @@ class CierreCajaCentralizado extends React.Component {
                                         id: 'YAPES',
                                         Header: 'YAPE Sis.',
                                         width: 150,
-                                        accessor: d => this.formatAmount(d.MontoFinalYape)
+                                        accessor: d => this.formatAmount(d.MontoFinalYapeSistema)
                                     },
                                     {
                                         id: 'YAPE',
                                         Header: 'YAPE Usuario',
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalYape)
-                                    },
-                                    {
-                                        id: 'Plin',
-                                        Header: 'Plin Sis.',
-                                        width: 150,
-                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
-                                    },
-                                    {
-                                        id: 'PlinS',
-                                        Header: 'Plin Usuario',
-                                        width: 150,
-                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
                                     },
                                     {
                                         id: 'POSS',
@@ -313,7 +301,19 @@ class CierreCajaCentralizado extends React.Component {
                                         accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaFisico)
                                     },
                                     {
-                                        id: 'OtraTarjeta',
+                                        id: 'Plin',
+                                        Header: 'Plin Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalPlinSistema)
+                                    },
+                                    {
+                                        id: 'PlinS',
+                                        Header: 'Plin Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
+                                    },
+                                    {
+                                        id: 'OtraTarjetaS',
                                         Header: 'Otra Tarjeta Sis.',
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaSistema)

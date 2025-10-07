@@ -47,9 +47,11 @@ export default class TurnoCierre extends React.Component {
       MontoFinalTarjetaAmericanFisico: 0,
       MontoFinalFpay: 0,
       MontoFinalYape: 0,
+      MontoFinalYapeSistema: 0,
       MontoFinalTunki: 0,
       MontoFinalRappi: 0,
       MontoFinalPlin: 0,
+      MontoFinalPlinSistema:0,
       MontoFinalOtraTarjetaFisico: 0,
       redondeoRVAceptados: 0,
       redondeoRVAnulados: 0,
@@ -225,9 +227,11 @@ export default class TurnoCierre extends React.Component {
           MontoFinalTarjetaAmericanFisico:
             this.state.MontoFinalTarjetaAmericanFisico,
           MontoFinalYape: this.state.MontoFinalYape,
+          MontoFinalYapeSistema: this.state.MontoFinalYapeSistema,
           MontoFinalTunki: this.state.MontoFinalTunki,
           MontoFinalRappi: this.state.MontoFinalRappi,
           MontoFinalPlin: this.state.MontoFinalPlin,
+          MontoFinalPlinSistema: this.state.MontoFinalPlinSistema,
           MontoFinalFpay: this.state.MontoFinalFpay,
           MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,
           MontoFinalCreditoSistema: this.state.MontoFinalCreditoSistema,
@@ -730,7 +734,7 @@ export default class TurnoCierre extends React.Component {
                       Yape
                     </td>
                     <td align="center">{"S/." + totales.mtoTotalYape}</td>
-
+ 
                     <td>
                       <input
                         onFocus={(e) => e.target.select()}
