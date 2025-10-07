@@ -45,7 +45,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         if (datosMovimiento) {
             task()
 
-            setShowTotal(tiposDocumentoAsociado.find(t => t.value === datosMovimiento.tipoDoc)?.typeTotal);
+            setShowTotal(tiposDocumentoAsociado.find(t => t.value === +datosMovimiento.tipoDoc)?.typeTotal);
         }
     }, [datosMovimiento])
 
@@ -424,6 +424,31 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 <div className="row mb-3">
                     <div className="col-12">
                         <ProductFinder onChoose={handleChooseProduct} tiposTransaccion={tiposTransaccion} />
+                    </div>
+                </div>
+
+                <div className="row mb-3">
+                    <div className="col-12 d-flex flex-column flex-md-row align-items-md-center">
+                        <div className="mr-4 mb-2 mb-md-0">
+                            <strong>Total del movimiento de almacén:</strong>{" "}
+                            <span>
+                                S/ {Number(datosMovimiento.Total).toFixed(2)}
+                            </span>
+                        </div>
+                        <div className="mr-4 mb-2 mb-md-0">
+                            <strong>Total actual:</strong>{" "}
+                            <span style={{ color: (items.reduce((acc, item) => acc + Number(item.Total || 0), 0)).toFixed(2) !== Number(datosMovimiento.Total).toFixed(2) ? 'red' : 'black' }}>
+                                S/ {items.reduce((acc, item) => acc + Number(item.Total || 0), 0).toFixed(2)}
+                            </span>
+                        </div>
+                        { (items.length > 0 && (items.reduce((acc, item) => acc + Number(item.Total || 0), 0)).toFixed(2) !== Number(datosMovimiento.Total).toFixed(2)) && (
+                            <div>
+                                <strong>Diferencia:</strong>{" "}
+                                <span style={{ color: 'red' }}>
+                                    S/ {(Number(datosMovimiento.Total) - items.reduce((acc, item) => acc + Number(item.Total || 0), 0)).toFixed(2)}
+                                </span>
+                            </div>
+                        )}
                     </div>
                 </div>
 
