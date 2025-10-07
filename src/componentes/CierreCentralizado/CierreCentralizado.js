@@ -98,6 +98,22 @@ class CierreCajaCentralizado extends React.Component {
         });
 
     }
+    sanitizeValue(value, decimals) {
+        if (value === null || value === undefined) {
+            return "";
+        }
+        if (typeof value === "number") {
+            return typeof decimals === "number" ? value.toFixed(decimals) : value;
+        }
+        if (typeof value === "string") {
+            let num = Number(value);
+            if (!isNaN(num) && typeof decimals === "number") {
+                return num.toFixed(decimals);
+            }
+            return value.trim().replace(/[\x00-\x1F\x7F-\x9F]/g, "");
+        }
+        return String(value);
+    }
 
     getDataCierreExportExcel(dataSet) {
         const dataToExport = Array.isArray(dataSet) ? dataSet:[];
@@ -124,23 +140,23 @@ class CierreCajaCentralizado extends React.Component {
                 ],
                 data: dataToExport.map(row => {
                     return [
-                        { value: row.NombreCaja , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.NombreSucursal , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.NombreUsuario , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.FechaInicio , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.FechaFin , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoInicial , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalEfectivoSistema , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalEfectivoSistema , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalEfectivoFisico , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalYape , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalYape , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalPlin , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalPlin , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalTarjetaVisaSistema , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalTarjetaVisaFisico , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalOtraTarjetaSistema , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
-                        { value: row.MontoFinalOtraTarjetaFisico , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.NombreCaja), style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.NombreSucursal) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.NombreUsuario) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.FechaInicio) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.FechaFin || "En Curso") , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoInicial) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalEfectivoSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalEfectivoSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalEfectivoFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalYape) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalYape) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalPlin) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalPlin) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalTarjetaVisaSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalTarjetaVisaFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalOtraTarjetaSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalOtraTarjetaFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
                     ]
                 })
             }
