@@ -353,6 +353,20 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     const handleGuardarCambios = async () => {
+        if (hayDiferencia()) {
+            const totalMovimiento = Number(datosMovimiento?.Total || 0);
+            const totalActual = calcularTotalActual();
+            const diferencia = Math.abs(totalMovimiento - totalActual);
+            
+            notificarError(
+                `No se puede guardar. Los totales no coinciden:\n` +
+                `Total del movimiento: S/ ${totalMovimiento.toFixed(2)}\n` +
+                `Total actual: S/ ${totalActual.toFixed(2)}\n` +
+                `Diferencia: S/ ${diferencia.toFixed(2)}`
+            );
+            return;
+        }
+
         try {
             const itemsToDelete = items.filter(item => !!item.Correlativo);
             if (itemsToDelete.length > 0) {
