@@ -1019,6 +1019,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                             id={f.value}
                                                             value={f.original.RazonSocial}
                                                             disabled={f.original.Estado === 'Procesado' ? true : false}
+                                                            hidden={f.original.Estado === 'Procesado'}
                                                             onClick={
                                                                 () => {
                                                                     this.handleClickEditar(f.original)

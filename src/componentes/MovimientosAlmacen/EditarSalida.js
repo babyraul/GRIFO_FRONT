@@ -366,13 +366,13 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
         <nav>
             <div className="nav nav-tabs" id="nav-tab" role="tablist">
-                <button className="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
-                <button className="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false">Items</button>
+                <button className="nav-link" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
+                <button className="nav-link active" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false">Items</button>
             </div>
         </nav>
 
         <div className="tab-content" id="nav-tabContent">
-            <div className="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
+            <div className="tab-pane fade" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
                 <div className="row">
                     <div className="col-12">
                         <div className="form-row">
@@ -417,7 +417,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                     <button type="button" className="btn btn-secondary">Cerrar</button>
                 </div>
             </div>
-            <div className="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
+            <div className="tab-pane fade show active" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
                 <div className="row mb-3">
                     <div className="col-12">
                         <ProductFinder onChoose={handleChooseProduct} tiposTransaccion={tiposTransaccion} />

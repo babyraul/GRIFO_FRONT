@@ -16,6 +16,22 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const [showTotal, setShowTotal] = useState(false);
     const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
 
+    const calcularTotalActual = () => {
+        return items.reduce((acc, item) => acc + Number(item.Total || 0), 0);
+    };
+
+    const calcularDiferencia = () => {
+        const totalMovimiento = Number(datosMovimiento?.Total || 0);
+        const totalActual = calcularTotalActual();
+        return totalMovimiento - totalActual;
+    };
+
+    const hayDiferencia = () => {
+        const totalMovimiento = Number(datosMovimiento?.Total || 0);
+        const totalActual = calcularTotalActual();
+        return items.length > 0 && totalActual.toFixed(2) !== totalMovimiento.toFixed(2);
+    };
+
     useEffect(() => {
         if (idMovimiento) {
             cargarDatosMovimiento();
@@ -161,14 +177,18 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 x.PrecioVenta = precioVenta;
             }
 
+            const cantidad = x.Cantidad || 0;
+            const precioCosto = x.Precio || 0;
+            
             const d = {
                 ...x,
                 label: x.NomProducto,
                 IdStock: x.IdStock,
-                precioCostoIgv: x.Precio,
-                PrecioCosto: x.Precio,
+                precioCostoIgv: precioCosto,
+                PrecioCosto: precioCosto,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
+                Total: Number((cantidad * precioCosto).toFixed(2)),
             }
 
             detalles.push(d);
@@ -182,11 +202,28 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const handleValueChange = (item, fieldName, newValue) => {
         console.log(`Cambio en ${fieldName}:`, { item, newValue });
 
-        setItems(prevState => prevState.map(row =>
-            row.IdPresentacion === item.IdPresentacion && row.idTipoTransaccion === item.idTipoTransaccion
-                ? { ...row, [fieldName]: newValue }
-                : row
-        ));
+        setItems(prevState => prevState.map(row => {
+            if (row.IdPresentacion === item.IdPresentacion && row.idTipoTransaccion === item.idTipoTransaccion) {
+                const updatedRow = { ...row, [fieldName]: newValue };
+
+                if (fieldName === 'Cantidad' || fieldName === 'PrecioCosto') {
+                    const cantidad = fieldName === 'Cantidad' ? Number(newValue) : Number(updatedRow.Cantidad || 0);
+                    const precioCosto = fieldName === 'PrecioCosto' ? Number(newValue) : Number(updatedRow.PrecioCosto || 0);
+                    updatedRow.Total = Number((cantidad * precioCosto).toFixed(2));
+                }
+                
+                if (fieldName === 'PrecioCosto' || fieldName === 'PrecioVenta') {
+                    const precioCosto = fieldName === 'PrecioCosto' ? Number(newValue) : Number(updatedRow.PrecioCosto || 0);
+                    const precioVenta = fieldName === 'PrecioVenta' ? Number(newValue) : Number(updatedRow.PrecioVenta || 0);
+                    updatedRow.Porcentaje = precioCosto && precioCosto !== 0
+                        ? Number((((precioVenta - precioCosto) / precioCosto) * 100).toFixed(2))
+                        : 0;
+                }
+                
+                return updatedRow;
+            }
+            return row;
+        }));
 
         notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
     }
@@ -203,12 +240,16 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 return prevState;
             }
 
+            const cantidad = 'Cantidad' in product ? product.Cantidad : 1;
+            const precioCosto = product.precioCostoIgv || 0;
+            
             const newItem = {
                 ...product,
-                Cantidad: 'Cantidad' in product ? product.Cantidad : 1,
+                Cantidad: cantidad,
                 PrecioVenta: precioVenta,
-                PrecioCosto: product.precioCostoIgv,
+                PrecioCosto: precioCosto,
                 Costos: costos,
+                Total: Number((cantidad * precioCosto).toFixed(2)),
             };
 
             newItem.Porcentaje = newItem.PrecioCosto && newItem.PrecioCosto !== 0
@@ -353,13 +394,13 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
         <nav>
             <div className="nav nav-tabs" id="nav-tab" role="tablist">
-                <button className="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
-                <button className="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false">Items</button>
+                <button className="nav-link" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
+                <button className="nav-link active" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false">Items</button>
             </div>
         </nav>
 
         <div className="tab-content" id="nav-tabContent">
-            <div className="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
+            <div className="tab-pane fade" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
                 <div className="row">
                     <div className="col-12">
                         <div className="form-row">
@@ -420,7 +461,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                     <button type="button" className="btn btn-secondary">Cerrar</button>
                 </div>
             </div>
-            <div className="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
+            <div className="tab-pane fade show active" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
                 <div className="row mb-3">
                     <div className="col-12">
                         <ProductFinder onChoose={handleChooseProduct} tiposTransaccion={tiposTransaccion} />
@@ -437,15 +478,15 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                         </div>
                         <div className="mr-4 mb-2 mb-md-0">
                             <strong>Total actual:</strong>{" "}
-                            <span style={{ color: (items.reduce((acc, item) => acc + Number(item.Total || 0), 0)).toFixed(2) !== Number(datosMovimiento.Total).toFixed(2) ? 'red' : 'black' }}>
-                                S/ {items.reduce((acc, item) => acc + Number(item.Total || 0), 0).toFixed(2)}
+                            <span style={{ color: hayDiferencia() ? 'red' : 'black' }}>
+                                S/ {calcularTotalActual().toFixed(2)}
                             </span>
                         </div>
-                        { (items.length > 0 && (items.reduce((acc, item) => acc + Number(item.Total || 0), 0)).toFixed(2) !== Number(datosMovimiento.Total).toFixed(2)) && (
+                        {hayDiferencia() && (
                             <div>
                                 <strong>Diferencia:</strong>{" "}
                                 <span style={{ color: 'red' }}>
-                                    S/ {(Number(datosMovimiento.Total) - items.reduce((acc, item) => acc + Number(item.Total || 0), 0)).toFixed(2)}
+                                    S/ {calcularDiferencia().toFixed(2)}
                                 </span>
                             </div>
                         )}
