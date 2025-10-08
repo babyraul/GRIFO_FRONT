@@ -1,65 +1,38 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
+import { GastosSelector } from "./GastosSelector";
 
 export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
-    const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
+    const [gastos, setGastos] = useState([]);
+    const [gastoSeleccionado, setGastoSeleccionado] = useState(null);
+
+    useEffect(() => {
+        fetchGastos();
+    }, []);
+
+    const fetchGastos = async () => {
+        const startDate = moment().subtract(3, 'days').format("YYYY-MM-DD");
+        const endDate = moment(new Date()).format("YYYY-MM-DD");
+    
+        const response = await fetch(`/api/comprasexternas/items?almacen=${idAlmacen}&desde=${startDate}&hasta=${endDate}`);
+
+        if (!response.ok) {
+            notificarError("No se pudo obtener los gastos.");
+            return;
+        }
+
+        const data = await response.json();
+
+        setGastos(data.items);
+    }
 
     const handleChangeProveedor = (proveedor) => {
         setProveedor(proveedor);
     }
-
-    const handleValueChange = (item, fieldName, newValue) => {
-        console.log(`Cambio en ${fieldName}:`, { item, newValue });
-
-        setItems(prevState => prevState.map(row =>
-            row.IdPresentacion === item.IdPresentacion
-                ? { ...row, [fieldName]: newValue }
-                : row
-        ));
-
-        notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
-    }
-
-    const handleChooseProduct = async (product) => {
-        const costos = await fetchCostos(product.IdPresentacion);
-
-        setItems(prevState => {
-            const index = prevState.findIndex(item => item.IdPresentacion === product.IdPresentacion);
-
-            if (index !== -1) {
-                return;
-            }
-
-            const newItem = {
-                ...product,
-                Cantidad: 1,
-                PrecioVenta: product.Precio,
-                PrecioCosto: product.precioCostoIgv,
-                Costos: costos,
-            };
-
-            newItem.Porcentaje = newItem.PrecioCosto && newItem.PrecioCosto !== 0
-                ? Number((((newItem.PrecioVenta - newItem.PrecioCosto) / newItem.PrecioCosto) * 100).toFixed(2))
-                : 0;
-
-            return [...prevState, newItem];
-        });
-    }
-
-    const fetchCostos = async (IdPresentacion) => {
-        const response = await fetch(`/api/movimientosAlmacen/costo-historico/${IdPresentacion}`);
-
-        if (!response.ok) {
-            return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-        }
-
-        const data = await response.json();
-        return data
-    };
 
     const onChangeLinkedDocument = (linkedDocument) => {
         setLinkedDocument(linkedDocument);
@@ -111,7 +84,13 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         }
     }
 
+    const handleSeleccionarGasto = (gasto) => {
+        setGastoSeleccionado(gasto.IdCompraExterna);
+    }
+
     const guardarMovimiento = async () => {
+        debugger;
+        
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
             headers: {
@@ -128,6 +107,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 NroDocumentoSunat: `${linkedDocument.serie}-${linkedDocument.correlativo}`,
                 DocInterno: "",
                 IdOrdenCompra: null,
+                IdCompraExterna: gastoSeleccionado,
                 NroOrdenCompra: "",
                 Estado: "Sin procesar",
                 IdProveedor: proveedor.IdProveedor,
@@ -173,6 +153,12 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                             handleChangeProveedor={handleChangeProveedor}
                             onChangeLinkedDocument={onChangeLinkedDocument}
                         />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Asociar con gasto de flete</label>
+                        <GastosSelector options={gastos} onSeleccionChange={handleSeleccionarGasto} />
                     </div>
                 </div>
             </div>

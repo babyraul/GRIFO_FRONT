@@ -94,6 +94,25 @@ function IngresoTable(props) {
             }
         },
         {
+            Header: "% Flete",
+            accessor: "PorcentajeFlete",
+            maxWidth: 100,
+            show: !!props.compraExterna,
+            Cell: row => {
+                let porcentaje = 0;
+                if (props.compraExterna) {
+                    const totalCantidad = props.data.reduce((acc, item) => acc + (Number(item.Cantidad) || 0), 0);
+                    const cantidadActual = Number(row.original.Cantidad) || 0;
+                    porcentaje = totalCantidad > 0 ? ((cantidadActual / totalCantidad) * 100).toFixed(2) : 0;
+                }
+                return (
+                    <div style={{ textAlign: "right" }}>
+                        {porcentaje} %
+                    </div>
+                )
+            }
+        },
+        {
             Header: "P. Costo",
             accessor: "PrecioCosto",
             maxWidth: 100,

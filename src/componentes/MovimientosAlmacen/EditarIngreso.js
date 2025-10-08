@@ -12,6 +12,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [loading, setLoading] = useState(true);
     const [datosMovimiento, setDatosMovimiento] = useState(null);
+    const [compraExterna, setCompraExterna] = useState(null);
     const [tiposTransaccion, setTiposTransaccion] = useState([]);
     const [showTotal, setShowTotal] = useState(false);
     const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
@@ -56,6 +57,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                     });
                 });
             }
+
+            if (!!datosMovimiento.IdCompraExterna) {
+                await cargarCompraExterna()
+            }
         }
 
         if (datosMovimiento) {
@@ -64,6 +69,12 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             setShowTotal(tiposDocumentoAsociado.find(t => t.value === +datosMovimiento.tipoDoc)?.typeTotal);
         }
     }, [datosMovimiento])
+
+    const cargarCompraExterna = async () => {
+        const response = await fetch(`/api/comprasexternas/items/${datosMovimiento.IdCompraExterna}`);
+        const data = await response.json();
+        setCompraExterna(data[1][0]);
+    }
 
     const cargarDatosMovimiento = async () => {
         try {
@@ -404,7 +415,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     return <div className="container-fluid" style={{ width: '100%' }}>
-        <hr className="border-0" width="1024px" />
 
         <nav>
             <div className="nav nav-tabs" id="nav-tab" role="tablist">
@@ -468,6 +478,23 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                                 </div>
                             )
                         }
+
+                        {
+                            !!compraExterna && (
+                                <div className="form-row">
+                                    <div className="form-group col-12">
+                                        <label htmlFor="FechaMovimiento"><strong>Gastos asociados de flete</strong></label>
+                                        <ul>
+                                            <li>Fecha: {moment(compraExterna.FechaMovimiento).format("YYYY-MM-DD")}</li>
+                                            <li>Proveedor: {compraExterna.NombreEmpresa}</li>
+                                            <li>Nro. Documento: {compraExterna.NroDocumentoSunat}</li>
+                                            <li>Total: S/ {compraExterna.Total}</li>
+                                            <li>Glosa: {compraExterna.Glosa}</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                           )
+                        }
                     </div>
                 </div>
 
@@ -505,6 +532,14 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                             </div>
                         )}
                     </div>
+                    {
+                        !!compraExterna && (
+                            <div className="col-12 mt-2">
+                                <strong>Gastos asociados de flete:</strong>{" "}
+                                <span>S/ {compraExterna.Total}</span>
+                            </div>
+                        )
+                    }
                 </div>
 
                 <div className="row" style={{ minHeight: '300px' }}>
@@ -513,6 +548,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
+                            compraExterna={compraExterna}
                         />
                     </div>
                 </div>
