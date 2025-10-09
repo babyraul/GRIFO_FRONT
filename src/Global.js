@@ -74,6 +74,7 @@ export const TUNKI = 8;
 export const PLIN = 9;
 export const YAPE = 10;
 export const RAPPI = 11;
+export const PAGO_CONTADO = 12;
 export const PEDIDO = 13;
 
 

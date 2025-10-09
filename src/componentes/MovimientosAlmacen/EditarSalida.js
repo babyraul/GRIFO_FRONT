@@ -26,7 +26,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             if (items.length == 0) {
                 const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
 
-                const promises = presentaciones.filter(p => !!p).map(p => chooseProductoByNomProducto(p.NombreProd));
+                const promises = presentaciones.filter(p => !!p).map(p => chooseProductoByIdPresentacionAndNomProducto(p.IdPresentacion, p.NombreProd));
                 const productos = await Promise.all(promises);
 
                 productos.forEach(p => {
@@ -120,7 +120,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         return principals;
     }
 
-    const chooseProductoByNomProducto = async (nomProducto) => {
+    const chooseProductoByIdPresentacionAndNomProducto = async (idPresentacion, nomProducto) => {
         const req = await fetch(`/api/ordenescompra/listprod/382?tipoDoc=1&search=${nomProducto}`);
 
         if (!req.ok) {
@@ -133,7 +133,8 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             return null;
         }
 
-        return data[0];
+        const producto = data.find(p => p.IdPresentacion === idPresentacion);
+        return producto;
     }
 
     const loadItems = async () => {

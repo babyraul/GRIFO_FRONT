@@ -89,8 +89,6 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     }
 
     const guardarMovimiento = async () => {
-        debugger;
-        
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
             headers: {

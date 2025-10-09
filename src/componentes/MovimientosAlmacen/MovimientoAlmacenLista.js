@@ -27,6 +27,7 @@ import RegistrarSalida from './RegistrarSalida';
 import EditarIngreso from './EditarIngreso';
 import { decimalAdjust, PRECIO_COSTO, PRECIO_MENOR } from '../../Global';
 import EditarSalida from './EditarSalida';
+import DetallesAuditoriaMovimiento from './DetallesAuditoriaMovimiento';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -77,7 +78,8 @@ class MovimientoAlmacenLista extends React.Component {
                 canUpdate: false,
                 canProcess: false,
                 canDelete: false,
-            }
+            },
+            showModalAuditoria: false,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -408,7 +410,7 @@ class MovimientoAlmacenLista extends React.Component {
                     IdPresentacion: detalle.IdPresentacion,
                     IdPrecioPlantilla: precioObj.IdPrecioPlantilla,
                     IdMoneda: precioObj.IdMoneda,
-                    Precio: nuevoPrecio,
+                    Precio: nuevoPrecio / 1.18,
                     Porcentaje: porcentaje,
                     Observaciones: null,
                     Cantidad: 0
@@ -475,9 +477,9 @@ class MovimientoAlmacenLista extends React.Component {
         }
 
         if (updated) {
-            notificarMsg("Se actualizó correctamente el documento SUNAT");
+            notificarMsg("Se actualizó correctamente el documento");
         } else {
-            notificarError("Error al actualizar el documento SUNAT");
+            notificarError("Error al actualizar el documento");
         }
     }
 
@@ -510,7 +512,7 @@ class MovimientoAlmacenLista extends React.Component {
 
                 await this.ActualizarTipoDocumentoSunat(reg);
                 notificarMsg("Se procesó correctamente...")
-                this.setState({showModalProcesar: false})
+                this.setState({showModalProcesar: false, idMovAlmacen: reg.IdMovimientoAlmacen, showModalAuditoria: true})
             } else {
                 notificarError("Error al Procesar el Movimiento de Almacèn...")
             }
@@ -539,7 +541,8 @@ class MovimientoAlmacenLista extends React.Component {
         window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: false,
-            showModalProcesar: false
+            showModalProcesar: false,
+            showModalAuditoria: false
         })
 
         this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
@@ -804,6 +807,13 @@ class MovimientoAlmacenLista extends React.Component {
                 accion: 'Editar'
             })
         }, 500)
+    }
+
+    handleOpenModalAuditoria = (reg) => {
+        this.setState({
+            showModalAuditoria: true,
+            idMovAlmacen: reg.IdMovimientoAlmacen
+        })
     }
 
     handleRegistroSalidaCompletado = (id) => {
@@ -1362,6 +1372,12 @@ class MovimientoAlmacenLista extends React.Component {
                             title={`Procesar ${this.state.selectedMov ? this.state.selectedMov.NroDocumentoSunat || "" : ""}`}
                             isOpen={this.state.showModalProcesar} onClose={this.handleCloseModal}>
                             <CreditForm onSubmit={this.ProcesarMA} selectedMov={this.state.selectedMov}/>
+                        </Modal>
+
+                        <Modal
+                            title="Detalles del movimiento"
+                            isOpen={this.state.showModalAuditoria} onClose={this.handleCloseModal}>
+                            <DetallesAuditoriaMovimiento idMovimientoAlmacen={this.state.idMovAlmacen}/>
                         </Modal>
                     </div>
 
