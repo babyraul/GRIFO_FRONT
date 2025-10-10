@@ -12,12 +12,37 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     const [loading, setLoading] = useState(true);
     const [datosMovimiento, setDatosMovimiento] = useState(null);
     const [tiposTransaccion, setTiposTransaccion] = useState([]);
+    const [botonBloqueado, setBotonBloqueado] = useState(false);
+    const [tiempoBloqueo, setTiempoBloqueo] = useState(null);
+
+    const bloquearBotonTemporalmente = () => {
+        setBotonBloqueado(true);
+        
+        if (tiempoBloqueo) {
+            clearTimeout(tiempoBloqueo);
+        }
+        
+        const nuevoTimeout = setTimeout(() => {
+            setBotonBloqueado(false);
+            setTiempoBloqueo(null);
+        }, 2000);
+        
+        setTiempoBloqueo(nuevoTimeout);
+    };
 
     useEffect(() => {
         if (idMovimiento) {
             cargarDatosMovimiento();
         }
     }, [idMovimiento]);
+
+    useEffect(() => {
+        return () => {
+            if (tiempoBloqueo) {
+                clearTimeout(tiempoBloqueo);
+            }
+        };
+    }, [tiempoBloqueo]);
 
     useEffect(() => {
         const task = async () => {
@@ -184,6 +209,8 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 : row
         ));
 
+        bloquearBotonTemporalmente();
+
         notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
     }
 
@@ -209,6 +236,8 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
             return [...prevState, newItem];
         });
+
+        bloquearBotonTemporalmente();
     }
 
     const fetchTiposTransaccion = async () => {
@@ -437,7 +466,14 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
                 <div className="d-flex justify-content-between mt-3">
                     <button type="button" className="btn btn-secondary" onClick={onClose}>Cerrar</button>
-                    <button type="button" className="btn btn-info" onClick={handleGuardarCambios}>Guardar cambios</button>
+                    <button 
+                        type="button" 
+                        className={`btn ${botonBloqueado ? 'btn-secondary' : 'btn-info'}`}
+                        onClick={handleGuardarCambios}
+                        disabled={botonBloqueado}
+                    >
+                        Guardar cambios
+                    </button>
                 </div>
             </div>
         </div>
