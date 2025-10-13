@@ -165,6 +165,9 @@ import CierreCajaCentralizado from './componentes/CierreCentralizado/CierreCentr
 import DashboardRecharts from './pages/dashboard/Ventadia';
 import NuevoDashboard from './pages/dashboard/NuevoDashboard';
 import ReporteDocNavasoftPage from './pages/ReporteDocNavasoftPage';
+import DeliveryLista from './componentes/Delivery/DeliveryLista';
+import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
+import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -391,6 +394,9 @@ function App() {
                         <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                         <RouterConLogin path="/reporte-navasoft" component={ReporteDocNavasoftPage} />
+                        <RouterConLogin path="/delivery" component={DeliveryLista}/>
+                        <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
+                        <RouterConLogin path="/delivery-add-cliente" component={DeliveryAgregarCliente}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

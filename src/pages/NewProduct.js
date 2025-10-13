@@ -150,6 +150,10 @@ class NewProduct extends Component {
                 conf['validateProductCatAndSubcat'] = false;
             };
 
+            if (!('validateMinStock' in conf)) {
+                conf['validateMinStock'] = false;
+            };
+
             this.setState({confEmpresa: conf});
         } catch (e) {
             console.error(e)
@@ -692,6 +696,15 @@ class NewProduct extends Component {
 
         if (this.state.tributoSeleccionado !== String(TRIBUTO.IGV)) {
             this.state.producto.TasaISC = 0
+        }
+
+        if (this.state.confEmpresa.validateMinStock) {
+            const stockMinimo = this.state.producto.StockMinimo;
+
+            if (isNaN(stockMinimo) || Number(stockMinimo) <= 0) {
+                swal("Valide el stock mínimo", "El stock mínimo debe ser un número mayor a 0", "error");
+                return;
+            }
         }
 
         if (this.state.confEmpresa.validateProductCatAndSubcat) {
