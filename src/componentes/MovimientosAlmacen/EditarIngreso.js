@@ -17,6 +17,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const [showTotal, setShowTotal] = useState(false);
     const [botonBloqueado, setBotonBloqueado] = useState(false);
     const [tiempoBloqueo, setTiempoBloqueo] = useState(null);
+    const [sucursal, setSucursal] = useState({ Abastecimiento: false });
     const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
 
     const calcularTotalActual = () => {
@@ -66,6 +67,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
     useEffect(() => {
         const task = async () => {
+            await fetchSucursal();
+
             const tiposTransaccion = await fetchTiposTransaccion();
 
             if (items.length == 0) {
@@ -94,6 +97,21 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             setShowTotal(tiposDocumentoAsociado.find(t => t.value === +datosMovimiento.tipoDoc)?.typeTotal);
         }
     }, [datosMovimiento])
+
+    const fetchSucursal = async () => {
+        const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data = await response.json();
+
+        const sucursal = data.find(s => s.IdSucursal === datosMovimiento.IdAlmacen);
+
+        setSucursal(sucursal);
+        return sucursal;
+    }
 
     const cargarCompraExterna = async () => {
         const response = await fetch(`/api/comprasexternas/items/${datosMovimiento.IdCompraExterna}`);
@@ -575,6 +593,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 <div className="row" style={{ minHeight: '300px' }}>
                     <div className="col-12">
                         <IngresoTable
+                            sucursal={sucursal}
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}

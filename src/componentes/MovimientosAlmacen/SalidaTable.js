@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import ReactTable from "react-table";
 import { decimalAdjust } from "../../Global";
-import { EditableInput, EditableSelect } from './Inputs';
+import { EditableNumericInput, EditableSelect } from './Inputs';
 
 function IngresoTable(props) {
     const [rows, setRows] = useState([]);
@@ -75,7 +75,7 @@ function IngresoTable(props) {
             minWidth: 50,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
-                    <EditableInput
+                    <EditableNumericInput
                         item={row.original}
                         initialValue={row.value}
                         onValueChange={handleValueChange}

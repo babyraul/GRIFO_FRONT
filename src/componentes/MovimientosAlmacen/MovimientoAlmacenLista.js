@@ -924,7 +924,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                 className="w-100 select-search-box__search"
                                                 onChange={this.onChangeSucursal}>
                                             {[...this.state.sucursales].map((s, i) => (
-                                                <option key={i} value={s.IdSucursal}>{s.Nombre}</option>
+                                                <option key={i} value={s.IdSucursal}>{s.Nombre} {s.Abastecimiento ? '(Abastecimiento)' : ''}</option>
                                             ))}
                                         </select>
                                     </div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import ReactTable from "react-table";
 import { decimalAdjust } from "../../Global";
-import { EditableInput, EditableSelect } from './Inputs';
+import { EditableNumericInput, EditableAlphanumericInput, EditableDateInput, EditableSelect } from './Inputs';
 
 function IngresoTable(props) {
     const [rows, setRows] = useState([]);
@@ -67,7 +67,7 @@ function IngresoTable(props) {
             maxWidth: 100,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
-                    <EditableInput
+                    <EditableNumericInput
                         item={row.original}
                         initialValue={row.value}
                         onValueChange={handleValueChange}
@@ -76,6 +76,35 @@ function IngresoTable(props) {
                         min="0"
                     />
                 </div>
+            )
+        },
+        {
+            Header: "CodLote",
+            accessor: "CodLote",
+            maxWidth: 100,
+            Cell: row => (
+                <div style={{ textAlign: "right" }}>
+                    <EditableAlphanumericInput
+                        className="text-uppercase"
+                        item={row.original}
+                        initialValue={row.value}
+                        onValueChange={handleValueChange}
+                        fieldName="CodLote"
+                    />
+                </div>
+            )
+        },
+        {
+            Header: "Fecha de Vencimiento",
+            accessor: "FechaVencimiento",
+            maxWidth: 100,
+            Cell: row => (
+                <EditableDateInput
+                    item={row.original}
+                    initialValue={row.value}
+                    onValueChange={handleValueChange}
+                    fieldName="FechaVencimiento"
+                />
             )
         },
         {
@@ -118,7 +147,7 @@ function IngresoTable(props) {
             maxWidth: 100,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
-                    <EditableInput
+                    <EditableNumericInput
                         item={row.original}
                         initialValue={row.value || 0}
                         onValueChange={handleValueChange}
@@ -135,7 +164,7 @@ function IngresoTable(props) {
             maxWidth: 100,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
-                    <EditableInput
+                    <EditableNumericInput
                         item={row.original}
                         initialValue={row.value || 0}
                         onValueChange={handleValueChange}
