@@ -426,6 +426,45 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             return;
         }
 
+        if (!!sucursal?.Abastecimiento) {
+            const itemsConCantidad = items.filter(item => item.Cantidad > 0);
+            const erroresValidacion = [];
+
+            for (const item of itemsConCantidad) {
+                const erroresItem = [];
+
+                if (!item.CodLote || item.CodLote.trim() === '') {
+                    erroresItem.push('Código de Lote es requerido');
+                }
+
+                if (!item.FechaVencimiento || item.FechaVencimiento.trim() === '') {
+                    erroresItem.push('Fecha de Vencimiento es requerida');
+                } else {
+                    const fechaValida = moment(item.FechaVencimiento, ['YYYY-MM-DD', 'DD/MM/YYYY', moment.ISO_8601], true);
+                    if (!fechaValida.isValid()) {
+                        erroresItem.push('Fecha de Vencimiento no tiene un formato válido');
+                    } else {
+                        const hoy = moment().startOf('day');
+                        if (fechaValida.isBefore(hoy)) {
+                            erroresItem.push('Fecha de Vencimiento no puede ser anterior a la fecha actual');
+                        }
+                    }
+                }
+
+                if (erroresItem.length > 0) {
+                    erroresValidacion.push(`${item.label}: ${erroresItem.join(', ')}`);
+                }
+            }
+
+            if (erroresValidacion.length > 0) {
+                notificarError(
+                    `Los siguientes productos tienen errores:\n\n` +
+                    erroresValidacion.join('\n')
+                );
+                return;
+            }
+        }
+
         try {
             const itemsToDelete = items.filter(item => !!item.Correlativo);
             if (itemsToDelete.length > 0) {

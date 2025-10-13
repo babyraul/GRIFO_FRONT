@@ -79,7 +79,7 @@ function IngresoTable(props) {
             )
         },
         {
-            Header: "CodLote",
+            Header: "Cod. Lote",
             accessor: "CodLote",
             maxWidth: 100,
             Cell: row => (
@@ -95,7 +95,7 @@ function IngresoTable(props) {
             )
         },
         {
-            Header: "Fecha de Vencimiento",
+            Header: "F. Vencimiento",
             accessor: "FechaVencimiento",
             maxWidth: 100,
             Cell: row => (
