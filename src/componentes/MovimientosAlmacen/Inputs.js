@@ -204,9 +204,10 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
     const [localValue, setLocalValue] = useState('');
     const [isPending, setIsPending] = useState(false);
     const [isValid, setIsValid] = useState(true);
-    const [showCalendar, setShowCalendar] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
     const timeoutRef = useRef(null);
 
+    // Formatea un objeto Date a string dd/mm/yyyy
     const formatDate = (date) => {
         if (!date) return '';
         const d = new Date(date);
@@ -216,6 +217,7 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
         return `${day}/${month}/${year}`;
     };
 
+    // Inicializa el valor local desde initialValue
     useEffect(() => {
         if (initialValue) {
             if (initialValue instanceof Date) {
@@ -235,117 +237,162 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
         }
     }, [initialValue]);
 
-    const parseDate = (dateString) => {
-        if (!dateString) return null;
-        const parts = dateString.split('/');
-        if (parts.length !== 3) return null;
+    // Valida que el día sea válido para el mes y año dados
+    const isValidDay = (day, month, year) => {
+        if (day < 1) return false;
         
-        const day = parseInt(parts[0], 10);
-        const month = parseInt(parts[1], 10) - 1;
-        const year = parseInt(parts[2], 10);
+        const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
         
-        if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+        // Año bisiesto
+        if (month === 2) {
+            const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+            return day <= (isLeapYear ? 29 : 28);
+        }
         
-        return new Date(year, month, day);
+        return day <= daysInMonth[month - 1];
     };
 
-    const isValidFutureDate = (dateString) => {
-        const date = parseDate(dateString);
-        if (!date) return false;
-        
+    // Valida la fecha completa
+    const validateDate = (dateString) => {
+        if (!dateString || dateString.length !== 10) {
+            return { valid: false, message: '' };
+        }
+
+        const parts = dateString.split('/');
+        if (parts.length !== 3) {
+            return { valid: false, message: 'Formato inválido' };
+        }
+
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const year = parseInt(parts[2], 10);
+
+        // Validar que sean números válidos
+        if (isNaN(day) || isNaN(month) || isNaN(year)) {
+            return { valid: false, message: 'Fecha inválida' };
+        }
+
+        // Validar mes
+        if (month < 1 || month > 12) {
+            return { valid: false, message: 'Mes inválido (1-12)' };
+        }
+
+        // Validar año
+        if (year < 1900 || year > 2100) {
+            return { valid: false, message: 'Año inválido (1900-2100)' };
+        }
+
+        // Validar día según el mes
+        if (!isValidDay(day, month, year)) {
+            return { valid: false, message: 'Día inválido para este mes' };
+        }
+
+        // Crear la fecha y verificar que sea válida
+        const date = new Date(year, month - 1, day);
+        if (date.getDate() !== day || date.getMonth() !== month - 1 || date.getFullYear() !== year) {
+            return { valid: false, message: 'Fecha inválida' };
+        }
+
+        // Validar que sea fecha futura
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         
-        return date > today;
+        if (date <= today) {
+            return { valid: false, message: 'Debe ser una fecha futura' };
+        }
+
+        return { valid: true, message: '', date };
+    };
+
+    // Aplica la máscara de fecha
+    const applyMask = (value) => {
+        // Eliminar todo excepto números
+        const numbers = value.replace(/\D/g, '');
+        
+        // Aplicar formato dd/mm/yyyy
+        let formatted = '';
+        
+        if (numbers.length > 0) {
+            // Día (máximo 2 dígitos)
+            formatted = numbers.substring(0, 2);
+            
+            if (numbers.length > 2) {
+                // Agregar slash después del día
+                formatted += '/' + numbers.substring(2, 4);
+            }
+            
+            if (numbers.length > 4) {
+                // Agregar slash después del mes
+                formatted += '/' + numbers.substring(4, 8);
+            }
+        }
+        
+        return formatted;
     };
 
     const handleChange = useCallback((e) => {
         const newValue = e.target.value;
         
-        let formattedValue = newValue.replace(/[^0-9/]/g, '');
-        
-        if (formattedValue.length > 10) {
-            formattedValue = formattedValue.substring(0, 10);
-        }
-        
-        if (formattedValue.length === 2 && !formattedValue.includes('/')) {
-            formattedValue = formattedValue + '/';
-        } else if (formattedValue.length === 5 && formattedValue.charAt(4) !== '/') {
-            formattedValue = formattedValue.substring(0, 4) + '/' + formattedValue.substring(4);
-        }
-        
-        setLocalValue(formattedValue);
-        
-        const valid = formattedValue.length === 10 ? isValidFutureDate(formattedValue) : true;
-        setIsValid(valid);
-
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-        }
-
-        setIsPending(true);
-
-        timeoutRef.current = setTimeout(() => {
-            if (valid && formattedValue.length === 10) {
-                const parsedDate = parseDate(formattedValue);
-                onValueChange(item, fieldName, parsedDate);
-            } else if (formattedValue.length === 0) {
-                onValueChange(item, fieldName, null);
+        // Permitir borrar completamente
+        if (newValue === '') {
+            setLocalValue('');
+            setIsValid(true);
+            setErrorMessage('');
+            
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
             }
-            setIsPending(false);
-        }, 800);
+            
+            setIsPending(true);
+            timeoutRef.current = setTimeout(() => {
+                onValueChange(item, fieldName, null);
+                setIsPending(false);
+            }, 800);
+            return;
+        }
+
+        // Aplicar la máscara
+        const maskedValue = applyMask(newValue);
+        setLocalValue(maskedValue);
+
+        // Validar solo si la fecha está completa
+        if (maskedValue.length === 10) {
+            const validation = validateDate(maskedValue);
+            setIsValid(validation.valid);
+            setErrorMessage(validation.message);
+
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+
+            setIsPending(true);
+
+            timeoutRef.current = setTimeout(() => {
+                if (validation.valid) {
+                    onValueChange(item, fieldName, validation.date);
+                }
+                setIsPending(false);
+            }, 800);
+        } else {
+            // Mientras está incompleta, no mostrar error
+            setIsValid(true);
+            setErrorMessage('');
+        }
     }, [item, onValueChange, fieldName]);
 
-    const handleCalendarSelect = useCallback((date) => {
-        const formattedDate = formatDate(date);
-        setLocalValue(formattedDate);
-        setIsValid(true);
-        setShowCalendar(false);
+    const handleKeyDown = useCallback((e) => {
+        // Permitir teclas de control
+        const allowedKeys = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
         
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
+        if (allowedKeys.includes(e.key)) {
+            return;
         }
-        
-        setIsPending(true);
-        timeoutRef.current = setTimeout(() => {
-            onValueChange(item, fieldName, date);
-            setIsPending(false);
-        }, 300);
-    }, [item, onValueChange, fieldName]);
 
-    const generateCalendarDays = () => {
-        const today = new Date();
-        const currentMonth = today.getMonth();
-        const currentYear = today.getFullYear();
-        const firstDay = new Date(currentYear, currentMonth, 1);
-        const lastDay = new Date(currentYear, currentMonth + 1, 0);
-        const daysInMonth = lastDay.getDate();
-        
-        const days = [];
-        
-        for (let day = today.getDate() + 1; day <= daysInMonth; day++) {
-            const date = new Date(currentYear, currentMonth, day);
-            days.push({
-                date,
-                day,
-                isCurrentMonth: true,
-                isFuture: true
-            });
+        // Solo permitir números
+        if (!/^\d$/.test(e.key)) {
+            e.preventDefault();
         }
-        
-        const nextMonth = new Date(currentYear, currentMonth + 1, 1);
-        for (let day = 1; day <= 7; day++) {
-            const date = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), day);
-            days.push({
-                date,
-                day,
-                isCurrentMonth: false,
-                isFuture: true
-            });
-        }
-        
-        return days;
-    };
+    }, []);
 
     useEffect(() => {
         return () => {
@@ -357,54 +404,33 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
 
     return (
         <div style={{ position: 'relative', display: 'inline-block' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <input
-                    type="text"
-                    value={localValue}
-                    onChange={handleChange}
-                    className={className}
-                    style={{
-                        width: '100px',
-                        textAlign: 'center',
-                        border: !isValid ? '1px solid #dc3545' : isPending ? '1px solid #ffa500' : '1px solid #ccc',
-                        borderRadius: '3px',
-                        padding: '2px 4px',
-                        fontSize: '13px',
-                        backgroundColor: !isValid ? '#f8d7da' : isPending ? '#fff8e1' : 'white',
-                        transition: 'border-color 0.2s ease, background-color 0.2s ease'
-                    }}
-                    placeholder="dd/mm/yyyy"
-                    maxLength={10}
-                />
-                <button
-                    type="button"
-                    onClick={() => setShowCalendar(!showCalendar)}
-                    style={{
-                        background: '#007bff',
-                        border: 'none',
-                        borderRadius: '3px',
-                        color: 'white',
-                        padding: '2px 6px',
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '20px',
-                        height: '20px'
-                    }}
-                    title="Seleccionar fecha"
-                >
-                    📅
-                </button>
-            </div>
+            <input
+                type="text"
+                value={localValue}
+                onChange={handleChange}
+                onKeyDown={handleKeyDown}
+                className={className}
+                style={{
+                    width: '100px',
+                    textAlign: 'center',
+                    border: !isValid ? '1px solid #dc3545' : isPending ? '1px solid #ffa500' : '1px solid #ccc',
+                    borderRadius: '3px',
+                    padding: '4px 6px',
+                    fontSize: '13px',
+                    backgroundColor: !isValid ? '#f8d7da' : isPending ? '#fff8e1' : 'white',
+                    transition: 'border-color 0.2s ease, background-color 0.2s ease',
+                    fontFamily: 'monospace'
+                }}
+                placeholder="dd/mm/yyyy"
+                maxLength={10}
+            />
             
             {isPending && (
                 <div
                     style={{
                         position: 'absolute',
                         top: '50%',
-                        right: '-25px',
+                        right: '-20px',
                         transform: 'translateY(-50%)',
                         width: '12px',
                         height: '12px',
@@ -416,7 +442,7 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
                 />
             )}
             
-            {!isValid && localValue.length === 10 && (
+            {!isValid && errorMessage && (
                 <div
                     style={{
                         position: 'absolute',
@@ -425,70 +451,14 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
                         fontSize: '10px',
                         color: '#dc3545',
                         whiteSpace: 'nowrap',
-                        marginTop: '2px'
+                        marginTop: '2px',
+                        backgroundColor: 'white',
+                        padding: '2px 4px',
+                        borderRadius: '2px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                     }}
                 >
-                    Solo fechas futuras
-                </div>
-            )}
-            
-            {showCalendar && (
-                <div
-                    style={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: '0',
-                        background: 'white',
-                        border: '1px solid #ccc',
-                        borderRadius: '5px',
-                        padding: '10px',
-                        boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-                        zIndex: 1000,
-                        minWidth: '200px'
-                    }}
-                >
-                    <div style={{ fontSize: '12px', marginBottom: '8px', fontWeight: 'bold' }}>
-                        Seleccionar fecha futura
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px' }}>
-                        {generateCalendarDays().map((dayInfo, index) => (
-                            <button
-                                key={index}
-                                type="button"
-                                onClick={() => handleCalendarSelect(dayInfo.date)}
-                                style={{
-                                    background: dayInfo.isCurrentMonth ? '#007bff' : '#6c757d',
-                                    color: 'white',
-                                    border: 'none',
-                                    borderRadius: '3px',
-                                    padding: '4px',
-                                    fontSize: '11px',
-                                    cursor: 'pointer',
-                                    minHeight: '25px'
-                                }}
-                                title={formatDate(dayInfo.date)}
-                            >
-                                {dayInfo.day}
-                            </button>
-                        ))}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setShowCalendar(false)}
-                        style={{
-                            background: '#6c757d',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '3px',
-                            padding: '4px 8px',
-                            fontSize: '11px',
-                            cursor: 'pointer',
-                            marginTop: '8px',
-                            width: '100%'
-                        }}
-                    >
-                        Cerrar
-                    </button>
+                    {errorMessage}
                 </div>
             )}
         </div>

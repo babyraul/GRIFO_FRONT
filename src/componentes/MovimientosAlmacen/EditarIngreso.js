@@ -397,6 +397,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 Total: item.Cantidad * item.PrecioCosto,
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
+                FechaVencimiento: item.FechaVencimiento,
+                CodLote: item.CodLote,
             }),
             headers: {
                 'Accept': 'application/json',
@@ -437,19 +439,19 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                     erroresItem.push('Código de Lote es requerido');
                 }
 
-                if (!item.FechaVencimiento || item.FechaVencimiento.trim() === '') {
-                    erroresItem.push('Fecha de Vencimiento es requerida');
+
+                if (!item.FechaVencimiento || !(item.FechaVencimiento instanceof Date) || isNaN(item.FechaVencimiento.getTime())) {
+                    erroresItem.push('Fecha de Vencimiento es requerida o no tiene un formato válido');
                 } else {
-                    const fechaValida = moment(item.FechaVencimiento, ['YYYY-MM-DD', 'DD/MM/YYYY', moment.ISO_8601], true);
-                    if (!fechaValida.isValid()) {
-                        erroresItem.push('Fecha de Vencimiento no tiene un formato válido');
-                    } else {
-                        const hoy = moment().startOf('day');
-                        if (fechaValida.isBefore(hoy)) {
-                            erroresItem.push('Fecha de Vencimiento no puede ser anterior a la fecha actual');
-                        }
+                    const hoy = new Date();
+                    hoy.setHours(0,0,0,0);
+                    const fechaVenc = new Date(item.FechaVencimiento.getTime());
+                    fechaVenc.setHours(0,0,0,0);
+                    if (fechaVenc < hoy) {
+                        erroresItem.push('Fecha de Vencimiento no puede ser anterior a la fecha actual');
                     }
                 }
+
 
                 if (erroresItem.length > 0) {
                     erroresValidacion.push(`${item.label}: ${erroresItem.join(', ')}`);
