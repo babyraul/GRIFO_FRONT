@@ -25,7 +25,7 @@ import { printTicket } from './Ticket';
 import RegistrarIngreso from './RegistrarIngreso';
 import RegistrarSalida from './RegistrarSalida';
 import EditarIngreso from './EditarIngreso';
-import { decimalAdjust, PRECIO_COSTO, PRECIO_MENOR } from '../../Global';
+import { decimalAdjust, GUIA_REMISION, PRECIO_COSTO, PRECIO_MENOR } from '../../Global';
 import EditarSalida from './EditarSalida';
 import DetallesAuditoriaMovimiento from './DetallesAuditoriaMovimiento';
 
@@ -378,7 +378,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ClickProcesarMA = (reg) => {
-        if (reg.IdTipoMovimientoAlmacen === 1) {
+        if (reg.IdTipoMovimientoAlmacen === 1 && +reg.IdTipoDocumentoSunat != GUIA_REMISION) {
             const total = decimalAdjust('floor', reg.Total, -2);
             const totalDetalles = decimalAdjust('floor', reg.sumaTotalDetalles, -2);
 

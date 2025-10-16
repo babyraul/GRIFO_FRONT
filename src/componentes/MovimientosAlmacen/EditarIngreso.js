@@ -3,7 +3,7 @@ import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ProductFinder from "./ProductFinder";
 import IngresoTable from "./IngresoTable";
 import moment from "moment";
-import { PRECIO_MENOR } from "../../Global";
+import { GUIA_REMISION, PRECIO_MENOR } from "../../Global";
 import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS } from "./constants";
 
 export default function EditarIngreso({ idMovimiento, onActualizacionCompletada, onClose }) {
@@ -31,6 +31,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     };
 
     const hayDiferencia = () => {
+        if (+datosMovimiento.IdTipoDocumentoSunat == GUIA_REMISION) {
+            return false;
+        }
+
         const totalMovimiento = Number(datosMovimiento?.Total || 0);
         const totalActual = calcularTotalActual();
         return items.length > 0 && totalActual.toFixed(2) !== totalMovimiento.toFixed(2);
@@ -597,39 +601,42 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                         <ProductFinder onChoose={handleChooseProduct} tiposTransaccion={tiposTransaccion} />
                     </div>
                 </div>
-
-                <div className="row mb-3">
-                    <div className="col-12 d-flex flex-column flex-md-row align-items-md-center">
-                        <div className="mr-4 mb-2 mb-md-0">
-                            <strong>Total del movimiento de almacén:</strong>{" "}
-                            <span>
-                                S/ {Number(datosMovimiento.Total).toFixed(2)}
-                            </span>
-                        </div>
-                        <div className="mr-4 mb-2 mb-md-0">
-                            <strong>Total actual:</strong>{" "}
-                            <span style={{ color: hayDiferencia() ? 'red' : 'black' }}>
-                                S/ {calcularTotalActual().toFixed(2)}
-                            </span>
-                        </div>
-                        {hayDiferencia() && (
-                            <div>
-                                <strong>Diferencia:</strong>{" "}
-                                <span style={{ color: 'red' }}>
-                                    S/ {calcularDiferencia().toFixed(2)}
-                                </span>
+                {
+                    +datosMovimiento.IdTipoDocumentoSunat != GUIA_REMISION && (
+                        <div className="row mb-3">
+                            <div className="col-12 d-flex flex-column flex-md-row align-items-md-center">
+                                <div className="mr-4 mb-2 mb-md-0">
+                                    <strong>Total del movimiento de almacén:</strong>{" "}
+                                    <span>
+                                        S/ {Number(datosMovimiento.Total).toFixed(2)}
+                                    </span>
+                                </div>
+                                <div className="mr-4 mb-2 mb-md-0">
+                                    <strong>Total actual:</strong>{" "}
+                                    <span style={{ color: hayDiferencia() ? 'red' : 'black' }}>
+                                        S/ {calcularTotalActual().toFixed(2)}
+                                    </span>
+                                </div>
+                                {hayDiferencia() && (
+                                    <div>
+                                        <strong>Diferencia:</strong>{" "}
+                                        <span style={{ color: 'red' }}>
+                                            S/ {calcularDiferencia().toFixed(2)}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
-                    {
-                        !!compraExterna && (
-                            <div className="col-12 mt-2">
-                                <strong>Gastos asociados de flete:</strong>{" "}
-                                <span>S/ {compraExterna.Total}</span>
-                            </div>
-                        )
-                    }
-                </div>
+                            {
+                                !!compraExterna && (
+                                    <div className="col-12 mt-2">
+                                        <strong>Gastos asociados de flete:</strong>{" "}
+                                        <span>S/ {compraExterna.Total}</span>
+                                    </div>
+                                )
+                            }
+                        </div>
+                    )
+                }
 
                 <div className="row" style={{ minHeight: '300px' }}>
                     <div className="col-12">
