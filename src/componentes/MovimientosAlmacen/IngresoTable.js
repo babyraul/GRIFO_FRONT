@@ -20,6 +20,12 @@ function IngresoTable(props) {
         }
     }, [props.handleValueChange]);
 
+    const handleDelete = useCallback((item) => {
+        if (props.handleDelete) {
+            props.handleDelete(item);
+        }
+    }, [props.handleDelete]);
+
     const calculateTotal = useCallback((cantidad, precioCosto) => {
         return decimalAdjust('floor', cantidad * precioCosto, -2);
     }, []);
@@ -32,6 +38,33 @@ function IngresoTable(props) {
     }, []);
 
     const columns = useMemo(() => [
+        {
+            Header: "",
+            accessor: "action",
+            maxWidth: 80,
+            Cell: row => (
+                <div style={{ textAlign: "center" }}>
+                    <button
+                        onClick={() => handleDelete(row.original)}
+                        style={{
+                            backgroundColor: '#dc3545',
+                            color: 'white',
+                            border: 'none',
+                            padding: '5px 10px',
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                            fontSize: '12px',
+                            fontWeight: 'bold'
+                        }}
+                        onMouseOver={(e) => e.target.style.backgroundColor = '#c82333'}
+                        onMouseOut={(e) => e.target.style.backgroundColor = '#dc3545'}
+                        title="Eliminar item"
+                    >
+                        ✕
+                    </button>
+                </div>
+            )
+        },
         {
             Header: "Producto",
             accessor: "label",
@@ -87,7 +120,7 @@ function IngresoTable(props) {
                     <EditableAlphanumericInput
                         className="text-uppercase"
                         item={row.original}
-                        initialValue={row.value}
+                        initialValue={row.value || row.original.CodigoLote}
                         onValueChange={handleValueChange}
                         fieldName="CodLote"
                     />
@@ -97,11 +130,11 @@ function IngresoTable(props) {
         {
             Header: "F. Vencimiento",
             accessor: "FechaVencimiento",
-            maxWidth: 100,
+            width: 150,
             Cell: row => (
                 <EditableDateInput
                     item={row.original}
-                    initialValue={row.value}
+                    initialValue={row.value || row.original.FechaVencimientoLote}
                     onValueChange={handleValueChange}
                     fieldName="FechaVencimiento"
                 />
@@ -211,7 +244,7 @@ function IngresoTable(props) {
                 );
             }
         }
-    ], [handleValueChange, calculateTotal, calculateUtilidadBruta]);
+    ], [handleValueChange, calculateTotal, calculateUtilidadBruta, handleDelete]);
 
     return (
         <div>

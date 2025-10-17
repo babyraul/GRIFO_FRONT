@@ -158,7 +158,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 });
             }
 
-            await loadItems()
+            const items = await loadItems()
+            setItems(items);
             setDatosMovimiento(data);
         } catch (error) {
             console.error('Error al cargar datos:', error);
@@ -220,8 +221,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMovimiento}`);
 
         if (!response.ok) {
-            setItems([]);
-            return;
+            return [];
         }
 
         const responseData = await response.json();
@@ -252,8 +252,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
             detalles.push(d);
         }
-
-        setItems(detalles);
 
         return detalles;
     }
@@ -381,6 +379,16 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         }
     }
 
+    const handleDelete = (item) => {
+        const presentacion = item.IdPresentacion;
+        const tipoTransaccion = item.idTipoTransaccion;
+        const toDeleteIndex = items.findIndex(item => item.IdPresentacion == presentacion && item.idTipoTransaccion == tipoTransaccion);
+
+        const newItems = [...items];
+        newItems.splice(toDeleteIndex, 1);
+        setItems(newItems);
+    }
+
     const saveItem = async (item) => {
         const req = await fetch('/api/movimientosalmacen/detallemovimiento/add/', {
             method: 'POST',
@@ -472,9 +480,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         }
 
         try {
-            const itemsToDelete = items.filter(item => !!item.Correlativo);
-            if (itemsToDelete.length > 0) {
-                await Promise.all(itemsToDelete.map(item => deleteItem(item, false)));
+            const originaItems = await loadItems();
+            
+            if (originaItems.length > 0) {
+                await Promise.all(originaItems.map(item => deleteItem(item, false)));
             }
 
             if (items.length > 0) {
@@ -485,7 +494,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 }
             }
 
-            await loadItems();
+            const newItems = await loadItems();
+            setItems(newItems);
 
             notificarMsg('Cambios guardados correctamente');
         } catch (error) {
@@ -646,6 +656,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
                             compraExterna={compraExterna}
+                            handleDelete={handleDelete}
                         />
                     </div>
                 </div>
