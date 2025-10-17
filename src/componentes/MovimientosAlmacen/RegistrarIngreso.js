@@ -3,6 +3,7 @@ import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import { GastosSelector } from "./GastosSelector";
+import { GUIA_REMISION, NOTA_INGRESO } from "../../Global";
 
 export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
@@ -38,18 +39,62 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         setLinkedDocument(linkedDocument);
     }
 
-    const handleValidarComprobante = async () => {
-        if (!proveedor) {
-            notificarError("El campo proveedor es requerido.");
+    const validateNotaIngreso = async () => {
+        guardarMovimiento();
+    }
+
+    const validateGuiaRemision = async () => {
+        const { serie, correlativo, fechaMovimiento } = linkedDocument;
+
+        const serieValida = serie && serie.trim().length > 0;
+        const correlativoValido = correlativo.trim() && /^\d+$/.test(correlativo);
+        const fechaMovimientoValida = fechaMovimiento && moment(fechaMovimiento).isValid();
+
+        if (!serieValida) {
+            notificarError("La serie es requerida.");
             return;
         }
 
-        if (!linkedDocument) {
-            notificarError("Verifique que los datos ingresados son válidos.");
+        if (!correlativoValido) {
+            notificarError("El correlativo es requerido.");
             return;
         }
 
-        const { serie, correlativo, tipoDoc, total: montoImporteVenta, fechaMovimiento: fechaEmision } = linkedDocument;
+        if (!fechaMovimientoValida) {
+            notificarError("La fecha de emisión es requerida.");
+            return;
+        }
+
+        guardarMovimiento();
+    }
+
+    const validateComprobante = async () => {
+        const { serie, correlativo, tipoDoc, total: montoImporteVenta, fechaMovimiento } = linkedDocument;
+
+        const serieValida = serie && serie.trim().length > 0;
+        const correlativoValido = correlativo.trim() && /^\d+$/.test(correlativo);
+        const totalValido = montoImporteVenta && /^\d*\.?\d*$/.test(montoImporteVenta);
+        const fechaMovimientoValida = fechaMovimiento && moment(fechaMovimiento).isValid();
+
+        if (!serieValida) {
+            notificarError("La serie es requerida.");
+            return;
+        }
+
+        if (!correlativoValido) {
+            notificarError("El correlativo es requerido.");
+            return;
+        }
+
+        if (!totalValido) {
+            notificarError("El monto es requerido.");
+            return;
+        }
+
+        if (!fechaMovimientoValida) {
+            notificarError("La fecha de emisión es requerida.");
+            return;
+        }
 
         try {
             const response = await fetch(`/api/movimientosalmacen/validar-comprobante`, {
@@ -65,7 +110,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                         correlativo,
                         tipoDoc,
                         montoImporteVenta,
-                        fechaEmision,
+                        fechaEmision: fechaMovimiento,
                     },
                 }),
             });
@@ -81,6 +126,28 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
             }
         } catch (error) {
             notificarError(error.message);
+        }
+    }
+
+    const handleValidarComprobante = async () => {
+        if (!proveedor) {
+            notificarError("El campo proveedor es requerido.");
+            return;
+        }
+
+        if (!linkedDocument) {
+            notificarError("Se debe asociar un comprobante válido.");
+            return;
+        }
+        
+        const { tipoDoc } = linkedDocument;
+
+        if (+tipoDoc === NOTA_INGRESO) {
+            await validateNotaIngreso();
+        } else if (+tipoDoc === GUIA_REMISION) {
+            await validateGuiaRemision();
+        } else {
+            await validateComprobante();
         }
     }
 

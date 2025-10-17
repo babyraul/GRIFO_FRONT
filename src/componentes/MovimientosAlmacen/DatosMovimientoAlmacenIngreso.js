@@ -32,21 +32,14 @@ const DatosMovimientoAlmacenIngreso = (props) => {
             return;
         }
 
-        const serieValida = serie && serie.trim().length > 0;
-        const correlativo = nroDoc.trim();
-        const correlativoValido = correlativo && /^\d+$/.test(correlativo);
         const tipoDocValido = documentoAsociado !== UNDEFINED_DOC;
-        const totalValido = tiposDocumentoAsociado.find(t => t.value === documentoAsociado)?.typeTotal ? total && /^\d*\.?\d*$/.test(total) : true;
-        const fechaMovimientoValida = fechaMovimiento && moment(fechaMovimiento).isValid();
 
-        if (!(serieValida && correlativoValido && tipoDocValido && totalValido && fechaMovimientoValida)) {
-            console.warn({ serieValida, correlativoValido, tipoDocValido, totalValido, fechaMovimientoValida })
-
+        if (!tipoDocValido) {
             props.onChangeLinkedDocument(null)
             return;
         }
 
-        props.onChangeLinkedDocument({ serie, correlativo, tipoDoc: documentoAsociado, total, fechaMovimiento })
+        props.onChangeLinkedDocument({ serie, correlativo: nroDoc.trim(), tipoDoc: documentoAsociado, total, fechaMovimiento })
     }, [documentoAsociado, serie, nroDoc, total, fechaMovimiento])
 
     useEffect(() => {

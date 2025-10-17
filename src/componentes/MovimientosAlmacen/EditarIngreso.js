@@ -3,7 +3,7 @@ import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ProductFinder from "./ProductFinder";
 import IngresoTable from "./IngresoTable";
 import moment from "moment";
-import { GUIA_REMISION, PRECIO_MENOR } from "../../Global";
+import { GUIA_REMISION, NOTA_INGRESO, PRECIO_MENOR } from "../../Global";
 import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS } from "./constants";
 
 export default function EditarIngreso({ idMovimiento, onActualizacionCompletada, onClose }) {
@@ -31,7 +31,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     };
 
     const hayDiferencia = () => {
-        if (+datosMovimiento.IdTipoDocumentoSunat == GUIA_REMISION) {
+        if ([GUIA_REMISION, NOTA_INGRESO].includes(+datosMovimiento.IdTipoDocumentoSunat)) {
             return false;
         }
 
@@ -612,7 +612,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                     </div>
                 </div>
                 {
-                    +datosMovimiento.IdTipoDocumentoSunat != GUIA_REMISION && (
+                    ![GUIA_REMISION, NOTA_INGRESO].includes(+datosMovimiento.IdTipoDocumentoSunat) && (
                         <div className="row mb-3">
                             <div className="col-12 d-flex flex-column flex-md-row align-items-md-center">
                                 <div className="mr-4 mb-2 mb-md-0">
