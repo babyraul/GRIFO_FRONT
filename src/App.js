@@ -167,6 +167,7 @@ import NuevoDashboard from './pages/dashboard/NuevoDashboard';
 import DeliveryLista from './componentes/Delivery/DeliveryLista';
 import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
 import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
+import ProductosProduccion from './componentes/productosProduccion/ListPProduccion';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -389,12 +390,13 @@ function App() {
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
                         <RouterConLogin path="/lista-productos" component={ListaProductos} />
                         <RouterConLogin path="/recetarioForm" component={ListaRecetarioForm} />
-                        <RouterConLogin exact path="/recetario" component={RecetarioLista} />
+                        <RouterConLogin path="/pedidosProduccion" component={RecetarioLista} />
                         <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                         <RouterConLogin path="/delivery" component={DeliveryLista}/>
                         <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
                         <RouterConLogin path="/tester" component={DeliveryAgregarCliente}/>
+                        <RouterConLogin path="/productosProduccion" component={ProductosProduccion} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>
