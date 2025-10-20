@@ -4,16 +4,14 @@ import ReactTable from "react-table";
 import { RegistrarPP } from "./Form";
 import { notificarMsg } from "../Almacenes/AlmacenNotify";
 import matchSorter from "match-sorter";
-// import GestionarPedido from "./GestionarPedido";
 import Modal from "./PedidoPModal";
 import {
     BotonPDFpequeno,
     BotonTicket
 } from '../Plantillas/Botones';
-import ModalPDF from '../Compras/Reportes/modalPDF';
-import VisorPDF from '../Compras/Reportes/visorPDF';
 import ReportePedidoProduccion from './PdfPedidoP';
 import { printTicketPedidoProduccion } from "./PrintTicket";
+import { pdf } from '@react-pdf/renderer';
 
 const CALENDAR_STYLE = {
   border: "0.5px solid #acacac",
@@ -24,16 +22,13 @@ const CALENDAR_STYLE = {
 };
 
 export default function PedidosProduccion() {
-    const [desde, setDesde] = useState(moment(new Date()).format("YYYY-MM-DD"));
-    const [hasta, setHasta] = useState(moment(new Date()).format("YYYY-MM-DD"));
+    const [desde, setDesde] = useState(moment().utc().format("YYYY-MM-DD"));
+    const [hasta, setHasta] = useState(moment().utc().format("YYYY-MM-DD"));
     const [pedidos, setPedidos] = useState([]);
     const [currentPedidoId, setCurrentPedidoId] = useState(undefined);
     const [showRegistrarModal, setShowRegistrarModal] = useState(false);
-    const [modalIsOpenPDF, setModalIsOpenPDF] = useState(false);
-    const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
-    const [detallesPedido, setDetallesPedido] = useState([]);
-    const [nroPedidoSeleccionado, setNroPedidoSeleccionado] = useState('');
-
+    const [generandoPDF, setGenerandoPDF] = useState(false);
+    
     const [user, setUser] = useState(undefined);
     const [sucursales, setSucursales] = useState([]);
     const [sucursalInfo, setSucursalInfo] = useState({
@@ -48,7 +43,10 @@ export default function PedidosProduccion() {
         
         try {
             const sucursalParam = currentSucursalId || user?.IdSucursal || "";
-            const response = await fetch(`/api/pedidosProduccion?start=${desde}&end=${hasta}&sucursal=${sucursalParam}`);
+            const timestamp = new Date().getTime();
+            const response = await fetch(
+                `/api/pedidosProduccion?start=${desde}&end=${hasta}&sucursal=${sucursalParam}&_=${timestamp}`
+            );
             const data = await response.json();
             setPedidos(data);
         } catch (error) {
@@ -93,29 +91,72 @@ export default function PedidosProduccion() {
         }
     }
 
-    const handleOpenModalPDF = async (pedido) => {
+    const handleDownloadPDF = async (pedido) => {
         try {
-            const responsePedido = await fetch(`/api/pedidosProduccion/item/${pedido.IdPedidoProduccion}`);
-            const pedidoData = await responsePedido.json();
+            setGenerandoPDF(true);
             
-            const responseDetalles = await fetch(`/api/pedidosProduccion/detallepe/${pedido.IdPedidoProduccion}`);
-            const detallesData = await responseDetalles.json();
+            const timeoutPromise = new Promise((_, reject) => 
+                setTimeout(() => reject(new Error('Timeout generando PDF')), 30000)
+            );
+
+            const fetchPromise = (async () => {
+                const [responsePedido, responseDetalles] = await Promise.all([
+                    fetch(`/api/pedidosProduccion/item/${pedido.IdPedidoProduccion}`),
+                    fetch(`/api/pedidosProduccion/detallepe/${pedido.IdPedidoProduccion}`)
+                ]);
+
+                if (!responsePedido.ok || !responseDetalles.ok) {
+                    throw new Error('Error al obtener datos del pedido');
+                }
+
+                const [pedidoData, detallesData] = await Promise.all([
+                    responsePedido.json(),
+                    responseDetalles.json()
+                ]);
+                
+                await generarYDescargarPDF(pedidoData[0], detallesData, pedido.IdPedidoProduccion);
+            })();
+
+            await Promise.race([fetchPromise, timeoutPromise]);
             
-            setPedidoSeleccionado(pedidoData[0]);
-            setDetallesPedido(detallesData);
-            setNroPedidoSeleccionado(pedido.IdPedidoProduccion);
-            setModalIsOpenPDF(true);
         } catch (error) {
-            console.error("Error al cargar datos para PDF:", error);
-            notificarMsg("Error al cargar los datos del pedido", "error");
+            console.error("Error al generar PDF:", error);
+            const mensaje = error.message === 'Timeout generando PDF' 
+                ? "Tiempo de espera agotado al generar el PDF" 
+                : "Error al generar el PDF";
+            notificarMsg(mensaje, "error");
+        } finally {
+            setGenerandoPDF(false);
         }
     }
 
-    const handleCloseModalPDF = () => {
-        setModalIsOpenPDF(false);
-        setPedidoSeleccionado(null);
-        setDetallesPedido([]);
-        setNroPedidoSeleccionado('');
+    const generarYDescargarPDF = async (pedido, detalles, nroPedido) => {
+        try {
+            const blob = await pdf(
+                <ReportePedidoProduccion 
+                    pedido={pedido}
+                    detalles={detalles}
+                    extImg={user?.extImg || 'png'}
+                />
+            ).toBlob();
+            
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Pedido_Produccion_${nroPedido}.pdf`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            window.URL.revokeObjectURL(url);
+            
+            notificarMsg("PDF descargado exitosamente", "success");
+            
+        } catch (error) {
+            console.error("Error en la generación del PDF:", error);
+            throw error;
+        }
     }
 
     const handleDownloadTicketPedido = async (pedido) => {
@@ -244,9 +285,13 @@ export default function PedidosProduccion() {
                                                     <div>
                                                         <BotonPDFpequeno 
                                                             className="mr-2"
-                                                            onClick={() => handleOpenModalPDF(row.original)}
+                                                            onClick={() => handleDownloadPDF(row.original)}
                                                             title="Descargar PDF"
+                                                            disabled={generandoPDF}
                                                         />
+                                                        {generandoPDF && (
+                                                            <span className="ml-2 small text-muted">Generando PDF...</span>
+                                                        )}
                                                         <BotonTicket
                                                             className="mr-2"
                                                             onClick={() => handleDownloadTicketPedido(row.original)}
@@ -342,23 +387,6 @@ export default function PedidosProduccion() {
                             pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                         />
                     </div>
-
-                    {modalIsOpenPDF && pedidoSeleccionado && (
-                        <ModalPDF 
-                            isOpen={modalIsOpenPDF} 
-                            onClose={handleCloseModalPDF}
-                            width='900px'
-                            title={`Pedido de Producción - ${nroPedidoSeleccionado}`}
-                        >
-                            <VisorPDF fileName={`Pedido_${nroPedidoSeleccionado}.pdf`}>
-                                <ReportePedidoProduccion 
-                                    pedido={pedidoSeleccionado}
-                                    detalles={detallesPedido}
-                                    extImg={user?.extImg || 'png'}
-                                />
-                            </VisorPDF>
-                        </ModalPDF>
-                    )}
 
                     {/* Modal para Gestionar Pedido */}
                     {/* {!!currentPedidoId && (

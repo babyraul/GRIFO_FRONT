@@ -121,10 +121,6 @@ export function RegistrarPP(props) {
       return;
     }
 
-    if (!observacion.trim()) {
-      alert("Debe ingresar una observación");
-      return;
-    }
 
     setSaving(true);
 
