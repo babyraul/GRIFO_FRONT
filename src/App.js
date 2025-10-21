@@ -164,6 +164,7 @@ import RecetarioLista from './componentes/recetario/RecetarioLista';
 import CierreCajaCentralizado from './componentes/CierreCentralizado/CierreCentralizado';
 import DashboardRecharts from './pages/dashboard/Ventadia';
 import NuevoDashboard from './pages/dashboard/NuevoDashboard';
+import ReporteDocNavasoftPage from './pages/ReporteDocNavasoftPage';
 import DeliveryLista from './componentes/Delivery/DeliveryLista';
 import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
 import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
@@ -392,9 +393,10 @@ function App() {
                         <RouterConLogin exact path="/recetario" component={RecetarioLista} />
                         <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
                         <RouterConLogin path="/not-found" component={NotFound404}/>
+                        <RouterConLogin path="/reporte-navasoft" component={ReporteDocNavasoftPage} />
                         <RouterConLogin path="/delivery" component={DeliveryLista}/>
                         <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
-                        <RouterConLogin path="/tester" component={DeliveryAgregarCliente}/>
+                        <RouterConLogin path="/delivery-add-cliente" component={DeliveryAgregarCliente}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>
