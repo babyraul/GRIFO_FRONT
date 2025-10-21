@@ -18,7 +18,7 @@ class CierreCajaCentralizado extends React.Component {
             cajas: [],
             columns: [],
             isLoading: false,
-            error: null,
+
             fechaInicio: fechaActual,
             fechaFin: fechaActual,
             fechaMinima: fechaMinima,
@@ -52,6 +52,7 @@ class CierreCajaCentralizado extends React.Component {
     }
 
     fetchTurnos = async () => {
+
         try {
             this.setState({ isLoading: true, error: null });
             const req = await fetch(`/api/cajas/cajas-sucursal?fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}`);
@@ -73,6 +74,7 @@ class CierreCajaCentralizado extends React.Component {
                 cajas: []
             });
         }
+
     }
 
     formatMomentForInput = (momentDate) => {
@@ -189,7 +191,8 @@ class CierreCajaCentralizado extends React.Component {
         if (cajas && cajas.length > 0) {
             dataExcel = this.getDataCierreExportExcel(cajas);
         }
-        return (
+
+        return ( 
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="">
                     {/* <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
@@ -203,7 +206,7 @@ class CierreCajaCentralizado extends React.Component {
                                 onChange={this.onChangeFecha}
                                 value={this.state.fecha}/>
 
-                    </div>*/}
+                    </div> */}
                     <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:
@@ -227,7 +230,6 @@ class CierreCajaCentralizado extends React.Component {
                                 max={this.getMaxFechaFin()}/>
                         </div>
                     </div>
-
                     <div className="container">
                     <div align ="right" className="seccion-btn-verde-mfp pt-3 mb-2">
                         <button style={{border:'none', background:'none'}}>
@@ -250,96 +252,138 @@ class CierreCajaCentralizado extends React.Component {
                             </ExcelFile>
                         </button>
                     </div>
-                        <ReactTable
-                            id="table-productos-to-xls"
-                            data={this.state.cajas}
-                            pages={-1}
-                            loading={this.state.isLoading}
-                            defaultFilterMethod={(filter, row) =>
-                                String(row[filter.id]) === filter.value
-                            }
-                            manual={true}
-                            filterable={true}
-                            sortable={true}
-                            columns={[
-                                {
-                                    columns: [
-                                        {
-                                            Header: "Caja",
-                                            id: "Caja",
-                                            width: 120,
-                                            accessor: d => d.NombreCaja,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {keys: ["Caja"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Usuario",
-                                            id: "Usuario",
-                                            width: 130,
-                                            accessor: d => d.NombreUsuario,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {keys: ["Usuario"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            id: 'FechaInicio',
-                                            Header: 'Fecha Inicio',
-                                            width: 200,
-                                            accessor: d => d.FechaInicio
-                                        },
-                                        {
-                                            id: 'FechaCierre',
-                                            Header: 'Fecha Cierre',
-                                            width: 200,
-                                            accessor: d => d.FechaFin || "En curso"
-                                        },
-                                        {
-                                            id: "MontoInicial",
-                                            Header: "Monto apertura",
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoInicial)
-                                        },
-                                        {
-                                            id: 'total',
-                                            Header: 'Total a entregar',
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema)
-                                        },
-                                        {
-                                            Header: "Efectivo",
-                                            id: "Efectivo",
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema),
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, {keys: ["Efectivo"]}),
-                                            filterAll: true
-                                        },
-                                        {
-                                            id: 'YAPE',
-                                            Header: 'YAPE',
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoFinalYape)
-                                        },
-                                        {
-                                            id: 'Plin',
-                                            Header: 'Plin',
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoFinalPlin)
-                                        },
-                                        {
-                                            id: 'POS',
-                                            Header: 'POS',
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaSistema)
-                                        },
-                                        {
-                                            id: 'OtraTarjeta',
-                                            Header: 'Otra Tarjeta',
-                                            width: 150,
-                                            accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaSistema)
-                                        }
-                                    ]
+                    <ReactTable
+                        id="table-productos-to-xls"
+                        data={this.state.cajas}
+                        pages={-1}
+                        loading={this.state.isLoading}
+                        defaultFilterMethod={(filter, row) =>
+                            String(row[filter.id]) === filter.value
+                        }
+                        manual={true}
+                        filterable={true}
+                        sortable={true}
+                        columns={[
+                            {
+                                columns: [
+                                    {
+                                        Header: "Caja",
+                                        id: "Caja",
+                                        width: 120,
+                                        accessor: d => d.NombreCaja,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Caja"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Sucursal",
+                                        id: "Sucursal",
+                                        width: 120,
+                                        accessor: d => d.NombreSucursal,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Sucursal"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Usuario",
+                                        id: "Usuario",
+                                        width: 130,
+                                        accessor: d => d.NombreUsuario,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Usuario"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        id: 'FechaInicio',
+                                        Header: 'Fecha Inicio',
+                                        width: 200,
+                                        accessor: d => d.FechaInicio
+                                    },
+                                    {
+                                        id: 'FechaCierre',
+                                        Header: 'Fecha Cierre',
+                                        width: 200,
+                                        accessor: d => d.FechaFin || "En curso"
+                                    },
+                                    {
+                                        id: "MontoInicial",
+                                        Header: "Monto apertura",
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoInicial)
+                                    },
+                                    {
+                                        id: 'total',
+                                        Header: 'Total a entregar',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema)
+                                    },
+                                    {
+                                        Header: "Efectivo Sis.",
+                                        id: "EfectivoS",
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["EfectivoS"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Efectivo Usuario",
+                                        id: "Efectivo",
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalEfectivoFisico),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Efectivo"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        id: 'YAPES',
+                                        Header: 'YAPE Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalYapeSistema)
+                                    },
+                                    {
+                                        id: 'YAPE',
+                                        Header: 'YAPE Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalYape)
+                                    },
+                                    {
+                                        id: 'POSS',
+                                        Header: 'POS Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaSistema)
+                                    },
+                                    {
+                                        id: 'POS',
+                                        Header: 'POS Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaFisico)
+                                    },
+                                    {
+                                        id: 'Plin',
+                                        Header: 'Plin Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalPlinSistema)
+                                    },
+                                    {
+                                        id: 'PlinS',
+                                        Header: 'Plin Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
+                                    },
+                                    {
+                                        id: 'OtraTarjetaS',
+                                        Header: 'Otra Tarjeta Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaSistema)
+                                    },
+                                    {
+                                        id: 'OtraTarjeta',
+                                        Header: 'Otra Tarjeta Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaFisico)
+                                    },
+                                ]
                                 }
                             ]}
                             defaultPageSize={10}
@@ -353,6 +397,7 @@ class CierreCajaCentralizado extends React.Component {
                             pageText="Página"
                             pageSizeOptions={[10, 20, 25, 50, 100]}
                         />
+
                     </div>
                 </div>
             </section>
