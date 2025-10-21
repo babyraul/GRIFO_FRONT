@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import ReactTable from "react-table";
 import { decimalAdjust } from "../../Global";
 import { EditableNumericInput, EditableSelect } from './Inputs';
+import moment from 'moment';
 
 function IngresoTable(props) {
     const [rows, setRows] = useState([]);
@@ -64,6 +65,26 @@ function IngresoTable(props) {
                         options={props.tiposTransaccion.map(item => ({
                             value: item.IdTipoTransaccionAlmacen,
                             label: item.DescripcionCorta
+                        }))}
+                    />
+                </div>
+            )
+        },
+        {
+            Header: "Cod. Lote",
+            accessor: "CodLote",
+            minWidth: 200,
+            hidden: !props.sucursal.Abastecimiento,
+            Cell: row => (
+                <div style={{ textAlign: "right" }}>
+                    <EditableSelect
+                        item={row.original}
+                        initialValue={row.value}
+                        onValueChange={handleValueChange}
+                        fieldName="CodLote"
+                        options={(row.original.CodigosLote || []).map(item => ({
+                            value: item.IdLote,
+                            label: `${item.Codigo} - F.V: ${moment(item.FechaVencimiento).format("DD/MM/YYYY")}`
                         }))}
                     />
                 </div>

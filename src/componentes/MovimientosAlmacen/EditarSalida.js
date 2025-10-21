@@ -14,6 +14,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     const [tiposTransaccion, setTiposTransaccion] = useState([]);
     const [botonBloqueado, setBotonBloqueado] = useState(false);
     const [tiempoBloqueo, setTiempoBloqueo] = useState(null);
+    const [sucursal, setSucursal] = useState({ Abastecimiento: false });
 
     const bloquearBotonTemporalmente = () => {
         setBotonBloqueado(true);
@@ -66,8 +67,24 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
         if (datosMovimiento) {
             task()
+            fetchSucursal();
         }
     }, [datosMovimiento])
+
+    const fetchSucursal = async () => {
+        const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data = await response.json();
+
+        const sucursal = data.find(s => s.IdSucursal === datosMovimiento.IdAlmacen);
+
+        setSucursal(sucursal);
+        return sucursal;
+    }
 
     const cargarDatosMovimiento = async () => {
         try {
@@ -182,9 +199,12 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 x.PrecioVenta = precioVenta;
             }
 
+            const codigosLote = await fetchCodigosLote(x.IdProducto);
+
             const d = {
                 ...x,
                 label: x.NomProducto,
+                CodigosLote: codigosLote || [],
                 IdStock: x.IdStock,
                 precioCostoIgv: x.Precio,
                 PrecioCosto: x.Precio,
@@ -220,7 +240,16 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         return data;
     }
 
+    const fetchCodigosLote = async (IdProducto) => {
+        const response = await fetch(`/api/movimientosalmacen/codigos-lote/${IdProducto}`);
+        const data = await response.json();
+        return data;
+    }
+
     const handleChooseProduct = async (product) => {
+
+        const codigosLote = await fetchCodigosLote(product.IdProducto);
+
         setItems(prevState => {
             const item = prevState.find(item => item.IdPresentacion === product.IdPresentacion);
 
@@ -232,6 +261,8 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             const newItem = {
                 ...product,
                 Cantidad: 'Cantidad' in product ? product.Cantidad : 1,
+                CodigosLote: codigosLote || [],
+                CodLote: codigosLote.length > 0 ? codigosLote[0].IdLote : null,
             };
 
             return [...prevState, newItem];
@@ -246,22 +277,6 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         setTiposTransaccion(data[1]);
         return data[1];
     }
-
-    const fetchCostos = async (IdPresentacion) => {
-        try {
-            const response = await fetch(`/api/movimientosAlmacen/costo-historico/${IdPresentacion}`);
-
-            if (!response.ok) {
-                return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-            }
-
-            const data = await response.json();
-            return data;
-        } catch (error) {
-            console.error('Error al obtener costos:', error);
-            return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-        }
-    };
 
     const fetchPrecioVenta = async (IdPresentacion) => {
         const response = await fetch(`/api/presentaciones/precios/${IdPresentacion}`);
@@ -333,6 +348,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 Total: item.Cantidad * item.PrecioCosto,
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
+                CodLote: item.CodLote,
             }),
             headers: {
                 'Accept': 'application/json',
@@ -354,6 +370,34 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
             if (itemsValidos.some(item => !item)) {
                 return;
+            }
+
+            if (sucursal.Abastecimiento) {
+                const itemsSinCodLote = items.filter(item => item.Cantidad > 0 && !item.CodLote);
+
+                if (itemsSinCodLote.length > 0) {
+                    const productosAfectados = itemsSinCodLote.map(item => item.label).join(', ');
+                    notificarError(`El código de lote es requerido para los siguientes productos: ${productosAfectados}`);
+                    return;
+                }
+                
+                const itemsConStockInsuficiente = items.filter(item => {
+                    if (item.Cantidad <= 0) return false;
+                    
+                    const loteSeleccionado = item.CodigosLote?.find(lote => lote.IdLote === item.CodLote);
+                    if (!loteSeleccionado) return false;
+                    
+                    return item.Cantidad > loteSeleccionado.Cantidad;
+                });
+
+                if (itemsConStockInsuficiente.length > 0) {
+                    const mensajesError = itemsConStockInsuficiente.map(item => {
+                        const loteSeleccionado = item.CodigosLote.find(lote => lote.IdLote === item.CodLote);
+                        return `${item.label}: solicitado ${item.Cantidad}, disponible ${loteSeleccionado.Cantidad} en el lote ${loteSeleccionado.Codigo}`;
+                    });
+                    notificarError(`Stock insuficiente en los lotes seleccionados:\n${mensajesError.join('\n')}`);
+                    return;
+                }
             }
 
             const itemsToDelete = items.filter(item => !!item.Correlativo);
@@ -457,6 +501,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 <div className="row" style={{ minHeight: '300px' }}>
                     <div className="col-12">
                         <SalidaTable
+                            sucursal={sucursal}
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
