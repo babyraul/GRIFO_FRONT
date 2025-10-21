@@ -142,7 +142,7 @@ export function RegistrarPP(props) {
       if (!responsePedido.ok) {
         throw new Error('Error al crear el pedido');
       }
-
+ 
       const resultadoPedido = await responsePedido.json();
       const idPedidoProduccion = resultadoPedido.pedidoId;
 

@@ -22,7 +22,7 @@ class ProductosProduccion extends React.Component {
     async listProductos(page=0, pageSize=10) {
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/productosProduccion?page=${page}&pageSize=${pageSize}`);
+            const response = await fetch(`/api/productosProduccion/filter?page=${page}&pageSize=${pageSize}`);
             if (!response.ok) {
                 throw new Error(`Error fetching productos: ${response.statusText}`);
             }
