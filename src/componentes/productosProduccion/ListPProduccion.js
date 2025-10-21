@@ -19,18 +19,23 @@ class ProductosProduccion extends React.Component {
         };
     }
 
-    async listProductos() {
+    async listProductos(page=0, pageSize=10) {
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch('/api/productosProduccion');
+            const response = await fetch(`/api/productosProduccion?page=${page}&pageSize=${pageSize}`);
             if (!response.ok) {
                 throw new Error(`Error fetching productos: ${response.statusText}`);
             }
+
             const data = await response.json();
+
             this.setState({
                 productos: data.productos, 
                 loading: false,
-                pages: data.pages || Math.ceil(data.productos.length / this.state.pageSize)
+                pages: data.pagination.totalPages,
+                pageSize: data.pagination.pageSize,
+                page: data.pagination.currentPage
+                
             });
         } catch (error) {
             this.setState({error: error.message, loading: false});
@@ -40,6 +45,18 @@ class ProductosProduccion extends React.Component {
 
     componentDidMount() {
         this.listProductos();
+    }
+
+    handleFetchData = (state) => {
+        this.setState({
+            page: state.page,
+            pageSize: state.pageSize,
+            sorted: state.sorted,
+            filtered: state.filtered
+        });
+
+
+        this.listProductos(state.page, state.pageSize);
     }
 
     async onFilterProds(state, instance) {
@@ -98,17 +115,15 @@ class ProductosProduccion extends React.Component {
                         <ReactTable 
                             id="table-productos-to-xls"
                             data={productos}
-                            loading={loading}
-                            manual
-                            filterable
-                            sortable
                             pages={pages}
-                            pageSize={pageSize}
-                            onFetchData={this.onFilterProds.bind(this)}
+                            loading={loading}
                             defaultFilterMethod={(filter, row) =>
-                                String(row[filter.id]).toLowerCase().includes(filter.value.toLowerCase())
+                                String(row[filter.id]) === filter.value
                             }
-                            defaultSorted={[{ id: 'Codigo', desc: false }]}
+                            manual={true}
+                            onFetchData={this.handleFetchData}
+                            filterable={true}
+                            sortable={true}
                             columns={[
                                 {
                                     columns: [
@@ -181,26 +196,16 @@ class ProductosProduccion extends React.Component {
                                     ]
                                 }
                             ]}
-                            defaultPageSize={10}
+                            defaultPageSize={5}
                             className="-striped -highlight"
                             previousText="Anterior"
                             nextText="Siguiente"
+                            noDataText="No se encontraron registros"
                             loadingText="Cargando..."
-                            noDataText="No se encontraron productos"
-                            pageText="Página"
                             ofText="de"
                             rowsText="filas"
-                            // getTrProps={(state, rowInfo) => {
-                            //     if (rowInfo && rowInfo.row) {
-                            //         return {
-                            //             style: {
-                            //                 background: rowInfo.row.Estado === 'INACTIVO' ? '#f8f9fa' : 'white',
-                            //                 color: rowInfo.row.Estado === 'INACTIVO' ? '#6c757d' : 'inherit'
-                            //             }
-                            //         };
-                            //     }
-                            //     return {};
-                            // }}
+                            pageText="Página"
+                            pageSizeOptions={[10, 20, 25, 50, 100]}
                         />
                     </div>
                 </section>
