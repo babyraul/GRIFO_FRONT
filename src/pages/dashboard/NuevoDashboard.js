@@ -246,7 +246,7 @@ class NuevoDashboard extends Component {
             <section className="ventas-fpay-section-vh">
                 <div className="container-fluid px-md-5">
                     <div className="mb-2 pt-3">
-                        <h4 className="mt-2 text-center">REPORTES GENERALES</h4>
+                        <h4 className="mt-2 text-center">REPORTES GENERALES BETA</h4>
                         <div className="accordion pb-5" id="accordionExample">
 
                             <div className="abed__card-dashboard">
