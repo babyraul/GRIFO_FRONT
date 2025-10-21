@@ -178,16 +178,24 @@ function IngresoTable(props) {
             Header: "P. Costo",
             accessor: "PrecioCosto",
             maxWidth: 100,
+            show: !props.confEmpresa.movAlmacenJustPrecioVenta,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
-                    <EditableNumericInput
-                        item={row.original}
-                        initialValue={row.value || 0}
-                        onValueChange={handleValueChange}
-                        fieldName="PrecioCosto"
-                        step="0.01"
-                        min="0"
-                    />
+                    {
+                        !props.puedeModificarPrecioCosto ? (
+                            <div style={{ textAlign: "right" }}>
+                                {row.value || 0}
+                            </div>
+                        ) : <EditableNumericInput
+                            item={row.original}
+                            initialValue={row.value || 0}
+                            onValueChange={handleValueChange}
+                            disabled={props.confEmpresa.movAlmacenJustPrecioVenta}
+                            fieldName="PrecioCosto"
+                            step="0.01"
+                            min="0"
+                        />
+                    }
                 </div>
             )
         },
@@ -197,14 +205,20 @@ function IngresoTable(props) {
             maxWidth: 100,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
-                    <EditableNumericInput
-                        item={row.original}
-                        initialValue={row.value || 0}
-                        onValueChange={handleValueChange}
-                        fieldName="PrecioVenta"
-                        step="0.01"
-                        min="0"
-                    />
+                    {
+                        !props.puedeModificarPrecioVenta ? (
+                            <div style={{ textAlign: "right" }}>
+                                {row.value || 0}
+                            </div>
+                        ) : <EditableNumericInput
+                            item={row.original}
+                            initialValue={row.value || 0}
+                            onValueChange={handleValueChange}
+                            fieldName="PrecioVenta"
+                            step="0.01"
+                            min="0"
+                        />
+                    }
                 </div>
             )
         },
