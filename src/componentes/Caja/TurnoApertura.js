@@ -1,5 +1,4 @@
 import React from "react";
-import { BotonAperturarCaja } from "../Plantillas/Botones";
 import Notify from "../Notify";
 import _ from "lodash";
 import { notificarError } from "../Almacenes/AlmacenNotify";
@@ -21,10 +20,12 @@ export default class TurnoApertura extends React.Component {
             islas: [],
             selectedIslas: [],
             grifosApiIsRunning: false,
+            isAperturando: false,
         }
         this.handleChange = this.handleChange.bind(this);
         this.montoAperturaVacio = this.montoAperturaVacio.bind(this);
         this.AperturarTurno = this.AperturarTurno.bind(this);
+        this.handleBotonAperturar = this.handleBotonAperturar.bind(this);
     }
 
     async componentDidMount() {
@@ -116,6 +117,10 @@ export default class TurnoApertura extends React.Component {
     }
 
 
+    handleAperturarClick = _.debounce(async (e) => {
+        await this.AperturarTurno(e);
+    }, 3000);
+
     async AperturarTurno(e) {
         e.preventDefault();
         try {
@@ -143,7 +148,13 @@ export default class TurnoApertura extends React.Component {
         } catch (err) {
             console.log("err ", err)
             notificarError("Ha ocurrido un error al momento de aperturar turno")
+            this.setState({ isAperturando: false });
         }
+    }
+
+    handleBotonAperturar(e) {
+        this.setState({ isAperturando: true });
+        this.handleAperturarClick(e);
     }
 
     render() {
@@ -231,12 +242,67 @@ export default class TurnoApertura extends React.Component {
                             </div>
                         </div>
                         <div align="center" className="mb-2">
-                            <BotonAperturarCaja title="Aperturar Caja"
-                                className="mt-3 mb-3 boton-aperturar"
+                            <button 
                                 type="button"
-                                onClick={_.debounce((e) => {
-                                    this.AperturarTurno(e)
-                                }, 3000)} />
+                                className="mt-3 mb-3 boton-aperturar"
+                                onClick={this.handleBotonAperturar}
+                                disabled={this.state.isAperturando}
+                                style={{
+                                    backgroundColor: this.state.isAperturando ? '#6c757d' : '#01a59c',
+                                    color: 'white',
+                                    border: 'none',
+                                    padding: '10px 20px',
+                                    borderRadius: '5px',
+                                    cursor: this.state.isAperturando ? 'not-allowed' : 'pointer',
+                                    fontSize: '16px',
+                                    fontWeight: 'bold',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '10px',
+                                    minWidth: '180px',
+                                    width: '100%'
+                                }}
+                            >
+                                {this.state.isAperturando ? (
+                                    <span className="p-0 m-0">
+                                        Aperturando caja
+                                        <span className="dots-animation p-0 m-0 ml-2">
+                                            <span className="p-0 m-0">.</span>
+                                            <span className="p-0 m-0">.</span>
+                                            <span className="p-0 m-0">.</span>
+                                        </span>
+                                    </span>
+                                ) : <span className="p-0 m-0">
+                                    Aperturar Caja
+                                </span>}
+                            </button>
+                            <style>{`
+                                .dots-animation span {
+                                    animation: blink 1.4s infinite;
+                                    animation-fill-mode: both;
+                                }
+                                .dots-animation span:nth-child(1) {
+                                    animation-delay: 0s;
+                                }
+                                .dots-animation span:nth-child(2) {
+                                    animation-delay: 0.2s;
+                                }
+                                .dots-animation span:nth-child(3) {
+                                    animation-delay: 0.4s;
+                                }
+                                @keyframes blink {
+                                    0%, 20% {
+                                        opacity: 0;
+                                    }
+                                    40% {
+                                        opacity: 1;
+                                    }
+                                    100% {
+                                        opacity: 0;
+                                    }
+                                }
+                            `}</style>
                         </div>
                     </div>
                 </form>
