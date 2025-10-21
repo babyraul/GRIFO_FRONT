@@ -2,6 +2,10 @@ import React from "react";
 import moment from "moment";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelSheet;
 
 class CierreCajaCentralizado extends React.Component {
     constructor(props) {
@@ -10,7 +14,8 @@ class CierreCajaCentralizado extends React.Component {
             cajas: [],
             columns: [],
             isLoading: false,
-            fecha: this.formatMomentForInput(moment())
+            fecha: this.formatMomentForInput(moment()),
+            error: null
         }
 
 
@@ -40,12 +45,27 @@ class CierreCajaCentralizado extends React.Component {
     }
 
     fetchTurnos = async () => {
-        const req = await fetch(`/api/cajas/cajas-sucursal?fecha=${this.state.fecha}`);
-        const data = await req.json();
-        this.setState({
-            cajas: data,
-            isLoading: false
-        });
+        try {
+            this.setState({ isLoading: true, error: null });
+            const req = await fetch(`/api/cajas/cajas-sucursal?fecha=${this.state.fecha}`);
+            
+            if (!req.ok) {
+                throw new Error(`Error ${req.status}: ${req.statusText}`);
+            }
+            
+            const data = await req.json();
+            this.setState({
+                cajas: data,
+                isLoading: false
+            });
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            this.setState({
+                error: "Error al cargar los datos de cierre de caja",
+                isLoading: false,
+                cajas: []
+            });
+        }
     }
 
     formatMomentForInput = (momentDate) => {
@@ -60,11 +80,86 @@ class CierreCajaCentralizado extends React.Component {
         });
 
     }
+    sanitizeValue(value, decimals) {
+        if (value === null || value === undefined) {
+            return "";
+        }
+        if (typeof value === "number") {
+            return typeof decimals === "number" ? value.toFixed(decimals) : value;
+        }
+        if (typeof value === "string") {
+            let num = Number(value);
+            if (!isNaN(num) && typeof decimals === "number") {
+                return num.toFixed(decimals);
+            }
+            return value.trim().replace(/[\x00-\x1F\x7F-\x9F]/g, "");
+        }
+        return String(value);
+    }
+
+    getDataCierreExportExcel(dataSet) {
+        const dataToExport = Array.isArray(dataSet) ? dataSet:[];
+        return [
+            {
+                columns:[
+                    { title: "Caja", width: { wpx: 100 }}, 
+                    { title: "Sucursal", width: { wpx: 100 }},
+                    { title: "Usuario", width: { wpx: 100 }},
+                    { title: "FechaInicio", width: { wpx: 150 }},
+                    { title: "FechaCierre", width: { wpx: 150 }},
+                    { title: "MontoApertura", width: { wpx: 150 }},
+                    { title: "T. Entregar", width: { wpx: 150 }},
+                    { title: "Efectivo Sis.", width: { wpx: 150 }},
+                    { title: "Efectivo Usuario", width: { wpx: 150 }},
+                    { title: "Yape Sis.", width: { wpx: 150 }},
+                    { title: "Yape Usuario", width: { wpx: 150 }},
+                    { title: "Pos Sis.", width: { wpx: 150 }},
+                    { title: "Pos Usuario", width: { wpx: 150 }},
+                    { title: "Plin Sis.", width: { wpx: 150 }},
+                    { title: "Plin Usuario", width: { wpx: 150 }},
+                    { title: "O. Tarjeta Sis.", width: { wpx: 150 }},
+                    { title: "O. Tarjeta Usuario", width: { wpx: 150 }},
+                ],
+                data: dataToExport.map(row => {
+                    return [
+                        { value: this.sanitizeValue(row.NombreCaja), style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.NombreSucursal) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.NombreUsuario) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.FechaInicio) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.FechaFin || "En Curso") , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoInicial) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalEfectivoSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalEfectivoSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalEfectivoFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalYapeSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalYape) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalTarjetaVisaSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalTarjetaVisaFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalPlinSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalPlin) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalOtraTarjetaSistema) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                        { value: this.sanitizeValue(row.MontoFinalOtraTarjetaFisico) , style: { font: { sz: "12", bold: false }, alignment: { horizontal: "left" } } },
+                    ]
+                })
+            }
+        ]
+    }
 
     render(){
+        const {cajas, isLoading, error, fecha} = this.state;
+
+        let dataExcel = null;
+        if (cajas && cajas.length > 0) {
+            dataExcel = this.getDataCierreExportExcel(cajas);
+        }
         return (
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
+                    {error && (
+                        <div className="alert alert-danger" role="alert">
+                            {error}
+                        </div>
+                    )}
                     <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                         <span className="align-self-center letra-fecha-fpay">
                             Fecha:
@@ -76,6 +171,27 @@ class CierreCajaCentralizado extends React.Component {
                                 onChange={this.onChangeFecha}
                                 value={this.state.fecha}/>
 
+                    </div>
+                    <div align ="right" className="seccion-btn-verde-mfp pt-3 mb-2">
+                        <button style={{border:'none', background:'none'}}>
+
+                            <ExcelFile
+                                element={
+                                     <button 
+                                    className="boton__verdeOscuro"
+                                    disabled={!cajas || cajas.length === 0}
+                                    >
+                                        <i className="fas fa-file-excel"></i>
+                                    </button>
+                                }
+                                filename={`ReporteCierreCentral_${fecha}`}
+                            >
+                                <ExcelSheet
+                                    dataSet={dataExcel}
+                                    name="Cajas"
+                                />
+                            </ExcelFile>
+                        </button>
                     </div>
                     <ReactTable
                         id="table-productos-to-xls"
@@ -98,6 +214,15 @@ class CierreCajaCentralizado extends React.Component {
                                         accessor: d => d.NombreCaja,
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["Caja"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Sucursal",
+                                        id: "Sucursal",
+                                        width: 120,
+                                        accessor: d => d.NombreSucursal,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["Sucursal"]}),
                                         filterAll: true
                                     },
                                     {
@@ -134,38 +259,71 @@ class CierreCajaCentralizado extends React.Component {
                                         accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema)
                                     },
                                     {
-                                        Header: "Efectivo",
-                                        id: "Efectivo",
+                                        Header: "Efectivo Sis.",
+                                        id: "EfectivoS",
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalEfectivoSistema),
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["EfectivoS"]}),
+                                        filterAll: true
+                                    },
+                                    {
+                                        Header: "Efectivo Usuario",
+                                        id: "Efectivo",
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalEfectivoFisico),
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["Efectivo"]}),
                                         filterAll: true
                                     },
                                     {
+                                        id: 'YAPES',
+                                        Header: 'YAPE Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalYapeSistema)
+                                    },
+                                    {
                                         id: 'YAPE',
-                                        Header: 'YAPE',
+                                        Header: 'YAPE Usuario',
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalYape)
                                     },
                                     {
-                                        id: 'Plin',
-                                        Header: 'Plin',
-                                        width: 150,
-                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
-                                    },
-                                    {
-                                        id: 'POS',
-                                        Header: 'POS',
+                                        id: 'POSS',
+                                        Header: 'POS Sis.',
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaSistema)
                                     },
                                     {
-                                        id: 'OtraTarjeta',
-                                        Header: 'Otra Tarjeta',
+                                        id: 'POS',
+                                        Header: 'POS Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalTarjetaVisaFisico)
+                                    },
+                                    {
+                                        id: 'Plin',
+                                        Header: 'Plin Sis.',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalPlinSistema)
+                                    },
+                                    {
+                                        id: 'PlinS',
+                                        Header: 'Plin Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalPlin)
+                                    },
+                                    {
+                                        id: 'OtraTarjetaS',
+                                        Header: 'Otra Tarjeta Sis.',
                                         width: 150,
                                         accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaSistema)
-                                    }
+                                    },
+                                    {
+                                        id: 'OtraTarjeta',
+                                        Header: 'Otra Tarjeta Usuario',
+                                        width: 150,
+                                        accessor: d => this.formatAmount(d.MontoFinalOtraTarjetaFisico)
+                                    },
                                 ]
                             }
                         ]}
