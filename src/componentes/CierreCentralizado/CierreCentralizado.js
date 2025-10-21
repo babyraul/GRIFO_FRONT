@@ -227,6 +227,8 @@ class CierreCajaCentralizado extends React.Component {
                                 max={this.getMaxFechaFin()}/>
                         </div>
                     </div>
+
+                    <div className="container">
                     <div align ="right" className="seccion-btn-verde-mfp pt-3 mb-2">
                         <button style={{border:'none', background:'none'}}>
 
@@ -248,7 +250,6 @@ class CierreCajaCentralizado extends React.Component {
                             </ExcelFile>
                         </button>
                     </div>
-                    <div className="container">
                         <ReactTable
                             id="table-productos-to-xls"
                             data={this.state.cajas}
