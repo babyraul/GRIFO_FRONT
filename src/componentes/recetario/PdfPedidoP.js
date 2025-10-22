@@ -347,11 +347,11 @@ function Footer({ pedido }) {
             </View>
             <View style={Estilos.footer_seccion_2}>
                 <View style={Estilos.footer_seccion_2_seccion}>
-                    <Text>SOLICITADO POR:</Text>
+                    <Text>EMITIDO:</Text>
                     <Text>{'\n'}</Text>
                 </View>
                 <View style={Estilos.footer_seccion_2_seccion}>
-                    <Text>ENTREGADO A PRODUCCIÓN:</Text>
+                    <Text>ENTREGADO:</Text>
                     <Text>{'\n'}</Text>
                 </View>
             </View>

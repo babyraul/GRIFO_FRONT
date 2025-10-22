@@ -156,7 +156,7 @@ export async function printTicketPedidoProduccion(detalles, pedido, extImg = 'pn
 
     const SolicitadoPorStyle = new Style(7, "normal", 1);
     const SolicitadoPorSection = new Section(doc, 4, ObservacionSection.y + 3, SolicitadoPorStyle, 72); // +3 en lugar de +3
-    SolicitadoPorSection.write(`SOLICITADO POR: `);
+    SolicitadoPorSection.write(`EMITIDO: `);
     doc.rect(4, SolicitadoPorSection.y + 1, pageWidth - 8, heightForSignatureSquare);
     
 
@@ -168,7 +168,7 @@ export async function printTicketPedidoProduccion(detalles, pedido, extImg = 'pn
         EntregadoProduccionStyle,
         72
     );
-    EntregadoProduccionSection.write(`ENTREGADO A PRODUCCIÓN: `);
+    EntregadoProduccionSection.write(`ENTREGADO: `);
     doc.rect(4, EntregadoProduccionSection.y + 1, pageWidth - 8, heightForSignatureSquare);
 
     doc.autoPrint();
