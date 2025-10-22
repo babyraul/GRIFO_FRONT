@@ -2,6 +2,7 @@ import React from 'react';
 import {defaultGetHeaders, pfetch} from "../helpers/wrappers";
 import {notificarError} from "./Almacenes/AlmacenNotify";
 import { IGV_INCLUIDO } from '../Global';
+import "./styles/CunsultaPrecio.css";
 
 export default class PriceConsulter extends React.Component {
     constructor(props) {
@@ -85,7 +86,7 @@ export default class PriceConsulter extends React.Component {
         return (
             <div className="mx-4">
 
-                <div className="container mt-3">
+                <div className="abed__container-consulta mt-3">
                     <div className="row height d-flex justify-content-center align-items-center">
                         {
                             (this.state.ruc && this.state.extImg) &&
@@ -102,26 +103,31 @@ export default class PriceConsulter extends React.Component {
                     </div>
                 </div>
 
-                <div className="container mt-3">
+                <div className="abed__container-consulta mt-3">
                     <div className="row height d-flex justify-content-center align-items-center">
-                        <form style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
-                            <div className="col-sm-auto">
-                                <input style={{width: "40rem"}}
-                                       placeholder="Ingrese el nombre o código del producto y luego presione enter"
-                                       type="text"
-                                       className="form-control" value={search} onChange={e => {
-                                    const val = e.target.value
-                                    this.setState({search: val})
-                                }}/>
+                        <form className="w-100" style={{display: "contents"}} onSubmit={this.onSubmitSearch}>
+                            <div className="col-12 col-md-8 col-lg-6 mb-2 mb-md-0">
+                                <input 
+                                    className='abed__input-forml form-control'
+                                    placeholder="Ingrese el nombre o código del producto y luego presione enter"
+                                    type="text"
+                                    value={search} 
+                                    onChange={e => {
+                                        const val = e.target.value
+                                        this.setState({search: val})
+                                    }}
+                                />
                             </div>
-                            <div className="col-sm-auto">
-                                <button type="submit" className="btn btn-outline-primary">Buscar</button>
+                            <div className="col-12 col-md-auto">
+                                <button type="submit" className="btn btn-outline-primary w-100 w-md-auto">
+                                    Buscar
+                                </button>
                             </div>
                         </form>
                     </div>
                 </div>
 
-                <div className="container mt-3">
+                <div className="abed__container-consulta mt-3">
                     <div className="row height d-flex justify-content-center align-items-center">
                         <div className="col-sm-auto">
                             Limpiar texto de búsqueda al momento de buscar
@@ -135,51 +141,83 @@ export default class PriceConsulter extends React.Component {
                     </div>
                 </div>
 
-                <div className="container mt-3">
-                    <div className="row">
-                        {isLoading ? (
-                            <div className="d-flex justify-content-center">
-                                <div className="spinner-border" role="status"/>
-                            </div>
-                        ) : (
-                            <div className="col-sm-12">
-                                {prods.length === 1 ? (
-                                    <div className="row py-lg-5">
-                                        <div className="col-lg-6 col-md-8 mx-auto">
-                                            <h3 className="fw-light" style={{textAlign: "center"}}>{prods[0].descripcion}</h3>
-                                            <h1 className="generar__boton" style={{
-                                                textAlign: "center",
-                                                backgroundColor: "#01a59c",
-                                                color: "white"
-                                            }}>
-                                                {prods[0].precio.toFixed(6)} S./
-                                            </h1>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <table className="table table-hover">
-                                        <thead>
+               <div className="abed__container-consulta mt-3">
+    <div className="row">
+        {isLoading ? (
+            <div className="d-flex justify-content-center py-5">
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+        ) : (
+            <div className="col-12">
+                {prods.length === 1 ? (
+                    <div className="row py-3 py-lg-5">
+                        <div className="abed__mobile-card col-12 col-md-8 col-lg-6 mx-auto">
+                            <h3 className="fw-light text-center text-muted mb-4">{prods[0].descripcion}</h3>
+                            <h1 className="abed__product-price text-center p-4 " 
+                                style={{ fontSize: "2rem"}}>
+                                S./ {Number(prods[0].precio).toFixed(2)} 
+                            </h1>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        {/* Vista desktop - Tabla */}
+                        <div className="d-none d-md-block">
+                            <div className="table-responsive abed__table">
+                                <table className="table table-hover mb-0">
+                                    <thead>
                                         <tr>
-                                            <th>Producto</th>
-                                            <th>Precio S:/</th>
+                                            <th className="col-8">Producto</th>
+                                            <th className="col-4 text-end">Precio S./</th>
                                         </tr>
-                                        </thead>
-                                        <tbody>
-                                        {prods.map((p, i) => <tr key={i}>
-                                            <td style={{fontSize: "1.5rem"}}>{p.descripcion}</td>
-                                            <td style={{fontSize: "1.5rem"}}>{Number(p.precio).toFixed(6)}</td>
-                                        </tr>)}
-                                        {prods.length === 0 ? <tr>
-                                            <td><strong>No se encontraron productos</strong></td>
-                                        </tr> : null}
-                                        </tbody>
-                                    </table>
-                                )}
+                                    </thead>
+                                    <tbody>
+                                        {prods.map((p, i) => (
+                                            <tr key={i}>
+                                                <td className="col-8">
+                                                    <div className="fw-semibold text-dark">{p.descripcion}</div>
+                                                </td>
+                                                <td className="col-4 text-end fw-bold text-primary">
+                                                    {Number(p.precio).toFixed(2)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 
+                        {/* Vista móvil - Cards */}
+                        <div className="d-md-none">
+                            {prods.map((p, i) => (
+                                <div key={i} className="abed__mobile-card">
+                                    <div className="abed__product-name">{p.descripcion}</div>
+                                    <div className="d-flex justify-content-between align-items-center">
+                                        <span className="text-muted">Precio:</span>
+                                        <span className="abed__product-price"> S./ {Number(p.precio).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Estado vacío */}
+                        {prods.length === 0 && (
+                            <div className="abed__no-products">
+                                <div className="mb-3">
+                                    <i className="fas fa-search fa-3x"></i>
+                                </div>
+                                <h5 className="text-muted mb-2">No se encontraron productos</h5>
+                                <p className="text-muted mb-0">Intenta con otros términos de búsqueda</p>
                             </div>
                         )}
-                    </div>
-                </div>
+                    </>
+                )}
+            </div>
+        )}
+    </div>
+</div>
             </div>
         )
     }
