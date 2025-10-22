@@ -174,6 +174,8 @@ export default function PedidosProduccion() {
 
             if (!responseCola.ok) {
                 throw new Error(colaData.message || colaData.mensaje || 'Error al agregar a la cola de impresión');
+            }else{
+                alert("Pedido agregado a la cola de impresión correctamente");
             }
 
             const responsePedido = await fetch(`/api/pedidosProduccion/item/${pedido.IdPedidoProduccion}`);
