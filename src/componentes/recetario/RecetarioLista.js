@@ -161,6 +161,21 @@ export default function PedidosProduccion() {
 
     const handleDownloadTicketPedido = async (pedido) => {
         try {
+
+            const responseCola = await fetch('/api/pedidosProduccion/colaticket', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ IdPedidoProduccion: pedido.IdPedidoProduccion })
+            });
+
+            const colaData = await responseCola.json();
+
+            if (!responseCola.ok) {
+                throw new Error(colaData.message || colaData.mensaje || 'Error al agregar a la cola de impresión');
+            }
+
             const responsePedido = await fetch(`/api/pedidosProduccion/item/${pedido.IdPedidoProduccion}`);
             const pedidoData = await responsePedido.json();
             
@@ -175,7 +190,7 @@ export default function PedidosProduccion() {
             console.error("Error al imprimir ticket:", error);
             notificarMsg("Error al imprimir ticket", "error");
         }
-    }
+    } 
 
     useEffect(() => {
         fetchUserData();

@@ -157,7 +157,7 @@ const Estilos = StyleSheet.create({
         borderWidth: 1,
         fontSize: 7,
         width: "48%",
-        height: 60,
+        height: 55,
         padding: 2
     },
     pageNumber: {
@@ -171,8 +171,8 @@ const Estilos = StyleSheet.create({
     },
 });
 
-const FIRST_PAGE_MAX_ITEMS = 25;
-const OTHER_PAGE_MAX_ITEMS = 35;
+const FIRST_PAGE_MAX_ITEMS = 36;
+const OTHER_PAGE_MAX_ITEMS = 46;
 
 function divideArray(inputArray) {
     let index = 0;
@@ -319,11 +319,14 @@ function DetalleTable({ detalles, showTotals, totalCantidad }) {
                 ))}
                 {showTotals && (
                     <View style={Estilos.tableRow}>
-                        <View style={[Estilos.tableColHeader, {width: "75%", textAlign: "right"}]}>
+                        <View style={[Estilos.tableColHeader, {width: "63%", textAlign: "right"}]}>
                             <Text style={Estilos.tableCellHeader}>TOTAL GENERAL:</Text>
                         </View>
                         <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                             <Text style={Estilos.tableCellHeader}>{totalCantidad.toFixed(2)}</Text>
+                        </View>
+                        <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "center"}]}>
+                            <Text style={Estilos.tableCellHeader}>-</Text>
                         </View>
                         <View style={[Estilos.tableColHeader, {width: "13%", textAlign: "center"}]}>
                             <Text style={Estilos.tableCellHeader}>-</Text>
