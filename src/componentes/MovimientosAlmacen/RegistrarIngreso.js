@@ -244,7 +244,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 </div>
                 <div className="row">
                     <div className="col-12 my-2">
-                        <label className="font-weight-bold mt-0">Asociar con compra externa</label>
+                        <label className="font-weight-bold mt-0">Asociar con orden de compra</label>
                         <OrdenesCompraSelector options={ordenesCompra} onSeleccionChange={handleSeleccionarCompraExterna} />
                     </div>
                 </div>
