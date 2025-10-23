@@ -12,6 +12,10 @@ import {
 import ReportePedidoProduccion from './PdfPedidoP';
 import { printTicketPedidoProduccion } from "./PrintTicket";
 import { pdf } from '@react-pdf/renderer';
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const CALENDAR_STYLE = {
   border: "0.5px solid #acacac",
@@ -37,6 +41,7 @@ export default function PedidosProduccion() {
     const [currentSucursalId, setCurrentSucursalId] = useState(undefined);
     const [canChangeSucursal, setCanChangeSucursal] = useState(false);
     const [userLoaded, setUserLoaded] = useState(false);
+    const [excelSheet, setExcelSheet] = useState([])
 
     const getPedidos = async () => {
         if (!userLoaded) return;
@@ -223,6 +228,32 @@ export default function PedidosProduccion() {
         }
     }, [desde, hasta, currentSucursalId, userLoaded]);
 
+    useEffect(() => {
+        setExcelSheet([
+            {
+                columns: [
+                    { title: "Usuario", width: { wch: 20} },
+                    { title: "Sucursal", width: { wch: 20} },
+                    { title: "Fecha de registro", width: { wch: 20} },
+                    { title: "Fecha de entrega", width: { wch: 20} },   
+                    { title: "Estado", width: { wch: 15} },
+                    { title: "Observación", width: { wch: 30} },
+                ],
+
+                data: pedidos.map( p => {
+                    return [
+                        { value: p.NombreUsuario },
+                        { value: p.NombreSucursal },
+                        { value: moment(p.FechaEmision).format("DD/MM/YYYY") },
+                        { value: moment(p.FechaEntrega).format("DD/MM/YYYY") },
+                        { value: p.Estado },
+                        { value: p.Observacion },
+                    ];
+                })
+            }
+        ])
+    }, [pedidos]);
+
     const handlePedidoRegistered = (pedidoId) => {
         setCurrentPedidoId(pedidoId);
         setShowRegistrarModal(false);
@@ -274,6 +305,22 @@ export default function PedidosProduccion() {
 
                 <div className="container mt-5">
                     <div className="d-flex justify-content-end seccion-btn-generar">
+                        <div className='ml-3'>
+                            <div className='seccion-btn-verde-mfp'>
+                                <span className='p-0'>
+                                <ExcelFile
+                                    element={
+                                        <button className="btn btn-outline-primary btn-excel-mfp">
+                                            <a className="">Descargar Excel</a>
+                                        </button>
+                                    }
+                                    filename="pedidosProduccion"
+                                >
+                                    <ExcelSheet dataSet={excelSheet} name="pedidosProduccion"/>
+                                </ExcelFile>
+                                </span>
+                            </div>
+                        </div>
                         <button 
                             type="button" 
                             className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2"
@@ -281,7 +328,7 @@ export default function PedidosProduccion() {
                         >
                             Registrar Pedido
                         </button>
-                    </div>
+                    </div> 
                     
                     <div className="mt-3">
                         <ReactTable 
