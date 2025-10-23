@@ -76,7 +76,7 @@ export default function PedidosProduccion() {
             setUserLoaded(true);
         }
     }
-
+ 
     const fetchRoleValidation = async () => {
         try {
             const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
