@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ProductFinder from "./ProductFinder";
 import IngresoTable from "./IngresoTable";
@@ -10,6 +10,13 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
+    const [confEmpresa, setConfEmpresa] = useState({
+        movAlmacenJustPrecioVenta: false
+    });
+    const [permisos, setPermisos] = useState({
+        modificarPrecioCosto: false,
+        modificarPrecioVenta: false
+    });
     const [loading, setLoading] = useState(true);
     const [datosMovimiento, setDatosMovimiento] = useState(null);
     const [compraExterna, setCompraExterna] = useState(null);
@@ -19,6 +26,14 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     const [tiempoBloqueo, setTiempoBloqueo] = useState(null);
     const [sucursal, setSucursal] = useState({ Abastecimiento: false });
     const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
+
+    const puedeModificarPrecioCosto = useMemo(() => {
+        return permisos.modificarPrecioCosto;
+    }, [permisos]);
+
+    const puedeModificarPrecioVenta = useMemo(() => {
+        return permisos.modificarPrecioVenta;
+    }, [permisos]);
 
     const calcularTotalActual = () => {
         return items.reduce((acc, item) => acc + Number(item.Total || 0), 0);
@@ -54,6 +69,11 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         
         setTiempoBloqueo(nuevoTimeout);
     };
+
+    useEffect(() => {
+        fetchConfEmpresa();
+        fetchPermisos();
+    }, []);
 
     useEffect(() => {
         if (idMovimiento) {
@@ -101,6 +121,23 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             setShowTotal(tiposDocumentoAsociado.find(t => t.value === +datosMovimiento.tipoDoc)?.typeTotal);
         }
     }, [datosMovimiento])
+
+    const fetchPermisos = async () => {
+        const response = await fetch(`/api/movimientosalmacen/permisos`);
+        const data = await response.json();
+        setPermisos(data);
+    }
+
+    const fetchConfEmpresa = async () => {
+        const req = await fetch(`/api/config/emp`);
+        const conf = await req.json();
+
+        if (!('movAlmacenJustPrecioVenta' in conf)) {
+            conf['movAlmacenJustPrecioVenta'] = false;
+        };
+
+        setConfEmpresa(conf);
+    }
 
     const fetchSucursal = async () => {
         const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
@@ -651,12 +688,15 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 <div className="row" style={{ minHeight: '300px' }}>
                     <div className="col-12">
                         <IngresoTable
+                            confEmpresa={confEmpresa}
                             sucursal={sucursal}
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
                             compraExterna={compraExterna}
                             handleDelete={handleDelete}
+                            puedeModificarPrecioCosto={puedeModificarPrecioCosto}
+                            puedeModificarPrecioVenta={puedeModificarPrecioVenta}
                         />
                     </div>
                 </div>
