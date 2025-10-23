@@ -204,8 +204,9 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
     const [localValue, setLocalValue] = useState('');
     const [isPending, setIsPending] = useState(false);
     const timeoutRef = useRef(null);
+    const isUserInteracting = useRef(false);
+    const lastCommittedValue = useRef('');
 
-    // Convierte una fecha a formato yyyy-MM-dd para el input date nativo
     const formatDateForInput = (date) => {
         if (!date) return '';
         const d = new Date(date);
@@ -217,27 +218,31 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
         return `${year}-${month}-${day}`;
     };
 
-    // Inicializa el valor local desde initialValue
     useEffect(() => {
-        if (initialValue) {
+        if (isUserInteracting.current || isPending) {
+            return;
+        }
+
+        const formattedInitialValue = (() => {
+            if (!initialValue) return '';
             if (initialValue instanceof Date) {
-                setLocalValue(formatDateForInput(initialValue));
+                return formatDateForInput(initialValue);
             } else {
                 const parsedDate = new Date(initialValue);
-                if (!isNaN(parsedDate.getTime())) {
-                    setLocalValue(formatDateForInput(parsedDate));
-                } else {
-                    setLocalValue('');
-                }
+                return isNaN(parsedDate.getTime()) ? '' : formatDateForInput(parsedDate);
             }
-        } else {
-            setLocalValue('');
+        })();
+
+        if (formattedInitialValue !== lastCommittedValue.current) {
+            setLocalValue(formattedInitialValue);
+            lastCommittedValue.current = formattedInitialValue;
         }
-    }, [initialValue]);
+    }, [initialValue, isPending]);
 
     const handleChange = useCallback((e) => {
         const newValue = e.target.value;
         setLocalValue(newValue);
+        isUserInteracting.current = true;
 
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
@@ -246,17 +251,29 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
         setIsPending(true);
 
         timeoutRef.current = setTimeout(() => {
-            // Si el valor está vacío, enviar null
             if (newValue === '') {
                 onValueChange(item, fieldName, null);
             } else {
-                // Convertir la fecha del formato yyyy-MM-dd a un objeto Date
                 const date = new Date(newValue + 'T00:00:00');
                 onValueChange(item, fieldName, date);
             }
+            lastCommittedValue.current = newValue;
             setIsPending(false);
+            isUserInteracting.current = false;
         }, 800);
     }, [item, onValueChange, fieldName]);
+
+    const handleFocus = useCallback(() => {
+        isUserInteracting.current = true;
+    }, []);
+
+    const handleBlur = useCallback(() => {
+        setTimeout(() => {
+            if (!isPending) {
+                isUserInteracting.current = false;
+            }
+        }, 100);
+    }, [isPending]);
 
     useEffect(() => {
         return () => {
@@ -266,7 +283,6 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
         };
     }, []);
 
-    // Calcular la fecha mínima (hoy)
     const today = new Date();
     const minDate = formatDateForInput(today);
 
@@ -276,6 +292,8 @@ const EditableDateInput = React.memo(({ item, initialValue, onValueChange, field
                 type="date"
                 value={localValue}
                 onChange={handleChange}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
                 min={minDate}
                 className={className}
                 style={{
