@@ -4,15 +4,19 @@ import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import { GastosSelector } from "./GastosSelector";
 import { GUIA_REMISION, NOTA_INGRESO } from "../../Global";
+import { OrdenesCompraSelector } from "./ComprasExternasSelector";
 
 export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [gastos, setGastos] = useState([]);
+    const [ordenesCompra, setOrdenesCompra] = useState([]);
     const [gastoSeleccionado, setGastoSeleccionado] = useState(null);
+    const [ordenCompraSeleccionada, setOrdenCompraSeleccionada] = useState(null);
 
     useEffect(() => {
         fetchGastos();
+        fetchComprasExternas();
     }, []);
 
     const fetchGastos = async () => {
@@ -29,6 +33,19 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         const data = await response.json();
 
         setGastos(data.items);
+    }
+
+    const fetchComprasExternas = async () => {
+        const response = await fetch(`/api/ordenescompra/list/suc/poratender`);
+
+        if (!response.ok) {
+            notificarError("No se pudo obtener las compras externas.");
+            return;
+        }
+
+        const data = await response.json();
+
+        setOrdenesCompra(data[1]);
     }
 
     const handleChangeProveedor = (proveedor) => {
@@ -155,6 +172,10 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         setGastoSeleccionado(gasto.IdCompraExterna);
     }
 
+    const handleSeleccionarCompraExterna = (compraExterna) => {
+        setOrdenCompraSeleccionada(compraExterna.IdOrdenCompra);
+    }
+
     const guardarMovimiento = async () => {
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
@@ -171,8 +192,9 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 IdTipoDocumentoSunat: linkedDocument.tipoDoc,
                 NroDocumentoSunat: `${linkedDocument.serie}-${linkedDocument.correlativo}`,
                 DocInterno: "",
-                IdOrdenCompra: null,
+                IdOrdenCompra: ordenCompraSeleccionada,
                 IdCompraExterna: gastoSeleccionado,
+                
                 NroOrdenCompra: "",
                 Estado: "Sin procesar",
                 IdProveedor: proveedor.IdProveedor,
@@ -218,6 +240,12 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                             handleChangeProveedor={handleChangeProveedor}
                             onChangeLinkedDocument={onChangeLinkedDocument}
                         />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Asociar con compra externa</label>
+                        <OrdenesCompraSelector options={ordenesCompra} onSeleccionChange={handleSeleccionarCompraExterna} />
                     </div>
                 </div>
                 <div className="row">
