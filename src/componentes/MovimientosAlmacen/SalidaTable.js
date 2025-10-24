@@ -6,22 +6,14 @@ import moment from 'moment';
 
 function IngresoTable(props) {
     const [rows, setRows] = useState([]);
-    const [visibleRows, setVisibleRows] = useState(5);
 
     useEffect(() => {
         if (props.data) {
             setRows(props.data.sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase())));
-            setVisibleRows(5);
         }
     }, [props.data]);
 
-    const showMoreRows = () => {
-        setVisibleRows(prevVisible => prevVisible + 5);
-    };
-
-    const displayedRows = rows.slice(0, visibleRows);
-    
-    const hasMoreRows = rows.length > visibleRows;
+    const displayedRows = rows;
 
     const handleValueChange = useCallback((item, fieldName, newValue) => {
         if (props.handleValueChange) {
@@ -73,7 +65,7 @@ function IngresoTable(props) {
         {
             Header: "Cod. Lote",
             accessor: "CodLote",
-            minWidth: 200,
+            width: 180,
             hidden: !props.sucursal.Abastecimiento,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
@@ -93,7 +85,7 @@ function IngresoTable(props) {
         {
             Header: "Cantidad",
             accessor: "Cantidad",
-            minWidth: 50,
+            width: 70,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
                     <EditableNumericInput
