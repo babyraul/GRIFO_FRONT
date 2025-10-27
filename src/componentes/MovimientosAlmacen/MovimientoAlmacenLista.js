@@ -166,7 +166,7 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/configFactElectronica/User`);
             const data = await response.json();
-            console.log({data})
+            
             this.setState({
                 idSucursal: data.objuser.IdSucursal,
                 IdAlmacen: data.objuser.IdSucursal,
@@ -399,7 +399,27 @@ class MovimientoAlmacenLista extends React.Component {
         return data.respuesta;
     }
 
-    ActualizarPrecio = async (detalle, precios) => {
+    ActualizarPrecio = async (detalle) => {
+        const getPresentaciones = async () => {
+            const response = await fetch(`/api/presentaciones/${detalle.IdProducto}`);
+
+            if (!response.ok) {
+                return [];
+            }
+
+            const data = await response.json();
+            return data.respuesta;
+        }
+
+        const presentaciones = await getPresentaciones();
+
+        const index = presentaciones.findIndex(p => p.IdPresentacion === detalle.IdPresentacion);
+
+        if (index > 0) {
+            const [item] = presentaciones.splice(index, 1);
+            presentaciones.unshift(item);
+        }
+
         const actualizarPrecio = async (precioObj, nuevoPrecio, porcentaje) => {
             const response = await fetch(`/api/presentaciones/precios/new`, {
                 method: 'POST',
@@ -421,15 +441,36 @@ class MovimientoAlmacenLista extends React.Component {
             return response.json();
         }
 
-        const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
-        const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
-        
-        const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
-        
-        await Promise.all([
-            actualizarPrecio(precioCosto, detalle.Precio, 0),
-            actualizarPrecio(precioMenor, detalle.PrecioVenta, pct)
-        ]);
+        let factorCosto = 1;
+        let factorMenor = 1;
+
+        for (const presentacion of presentaciones) {
+            const precios = await this.GetPrecios(presentacion.IdPresentacion);
+            const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
+            const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
+
+            const costo = precioCosto.Precio;
+            const menor = precioMenor.Precio;
+
+            if (factorCosto == 1 && factorMenor == 1 && costo > 0 && detalle.Precio > 0) {
+                factorCosto = detalle.Precio / costo;
+                factorMenor = detalle.PrecioVenta / menor;
+            }
+
+            const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
+
+            if (factorCosto == 1 && factorMenor == 1) {
+                await Promise.all([
+                    actualizarPrecio(precioCosto, detalle.Precio, 0),
+                    actualizarPrecio(precioMenor, detalle.PrecioVenta, pct)
+                ]);
+            } else {
+                await Promise.all([
+                    actualizarPrecio(precioCosto, detalle.Precio * factorCosto, 0),
+                    actualizarPrecio(precioMenor, detalle.PrecioVenta * factorMenor, pct)
+                ]);
+            }
+        }
     }
 
     GetDetalles = async (IdMovimientoAlmacen) => {
@@ -447,8 +488,7 @@ class MovimientoAlmacenLista extends React.Component {
         const detalles = await this.GetDetalles(reg.IdMovimientoAlmacen);
 
         for (const detalle of detalles) {
-            const precios = await this.GetPrecios(detalle.IdPresentacion);
-            await this.ActualizarPrecio(detalle, precios);
+            await this.ActualizarPrecio(detalle);
         }
     }
 
