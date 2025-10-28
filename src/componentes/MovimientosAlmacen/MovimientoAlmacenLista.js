@@ -420,7 +420,7 @@ class MovimientoAlmacenLista extends React.Component {
             presentaciones.unshift(item);
         }
 
-        const actualizarPrecio = async (precioObj, nuevoPrecio, porcentaje) => {
+        const actualizarPrecio = async (idPresentacion, precioObj, nuevoPrecio, porcentaje) => {
             const response = await fetch(`/api/presentaciones/precios/new`, {
                 method: 'POST',
                 headers: {
@@ -429,7 +429,7 @@ class MovimientoAlmacenLista extends React.Component {
                 },
                 body: JSON.stringify({
                     IdPrecio: precioObj.IdPrecio,
-                    IdPresentacion: detalle.IdPresentacion,
+                    IdPresentacion: idPresentacion,
                     IdPrecioPlantilla: precioObj.IdPrecioPlantilla,
                     IdMoneda: precioObj.IdMoneda,
                     Precio: nuevoPrecio / 1.18,
@@ -441,7 +441,7 @@ class MovimientoAlmacenLista extends React.Component {
             return response.json();
         }
 
-        let factorCosto = 1;
+        
         let factorMenor = 1;
 
         for (const presentacion of presentaciones) {
@@ -449,26 +449,17 @@ class MovimientoAlmacenLista extends React.Component {
             const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
             const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
 
-            const costo = precioCosto.Precio;
             const menor = precioMenor.Precio;
-
-            if (factorCosto == 1 && factorMenor == 1 && costo > 0 && detalle.Precio > 0) {
-                factorCosto = detalle.Precio / costo;
-                factorMenor = detalle.PrecioVenta / menor;
-            }
 
             const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
 
-            if (factorCosto == 1 && factorMenor == 1) {
-                await Promise.all([
-                    actualizarPrecio(precioCosto, detalle.Precio, 0),
-                    actualizarPrecio(precioMenor, detalle.PrecioVenta, pct)
-                ]);
-            } else {
-                await Promise.all([
-                    actualizarPrecio(precioCosto, detalle.Precio * factorCosto, 0),
-                    actualizarPrecio(precioMenor, detalle.PrecioVenta * factorMenor, pct)
-                ]);
+            await Promise.all([
+                actualizarPrecio(presentacion.IdPresentacion, precioCosto, detalle.Precio, 0),
+                actualizarPrecio(presentacion.IdPresentacion, precioMenor, detalle.PrecioVenta * factorMenor, pct)
+            ])
+
+            if (factorMenor == 1) {
+                factorMenor = detalle.PrecioVenta / menor;
             }
         }
     }
