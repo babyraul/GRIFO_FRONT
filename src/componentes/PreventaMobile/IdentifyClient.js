@@ -22,11 +22,7 @@ export function IdentifyClient({ onChangeClient }) {
             return;
         }
 
-        if (clientData.IdTipoDocumento == 1) {
-            setClientName(`${clientData.PrimerNombre} ${clientData.SegundoNombre} ${clientData.ApellidoPaterno} ${clientData.SegundoNombre}`)
-        } else {
-            setClientName(`${clientData.RazonSocial}`)
-        }
+        setClientName(`${clientData.RazonSocial || ''}`)
 
         onChangeClient(clientData)
     }, [clientData]);
