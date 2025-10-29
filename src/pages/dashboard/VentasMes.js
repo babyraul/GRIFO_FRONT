@@ -128,42 +128,6 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
                     </ResponsiveContainer>
                 </div>
 
-                <div className="stats-highlights">
-                    <div className="highlight-card">
-                        <h4 className="text-center">Máximo y Mínimo</h4>
-                        <div className="highlight-content">
-                            <div className="highlight-item">
-                                <span className="highlight-label">{estadisticas.SemanaMayorVenta}</span>
-                                <span className="highlight-label">Mayor Venta</span>
-                                <span className="highlight-value sales">S/ {parseFloat(estadisticas.MayorVenta || 0).toFixed(2)}</span>
-                                <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{estadisticas.MayorCantidadVentas || 0}</span>
-                            </div>
-                            <div className="highlight-item">
-                                <span className="highlight-label">{estadisticas.SemanaMayorCompra}</span>
-                                <span className="highlight-label">Mayor Compra</span>
-                                <span className="highlight-value sales">S/ {parseFloat(estadisticas.MayorCompra || 0).toFixed(2)}</span>
-                                <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{estadisticas.MayorCantidadCompras || 0}</span>
-                            </div>
-                            <div className="highlight-item">
-                                <span className="highlight-label">{estadisticas.SemanaMenorVenta}</span>
-                                <span className="highlight-label">Menor Venta</span>
-                                <span className="highlight-value purchases">S/ {parseFloat(estadisticas.MenorVenta || 0).toFixed(2)}</span>
-                                <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{estadisticas.MenorCantidadVentas || 0}</span>
-                            </div>
-                            <div className="highlight-item">
-                                <span className="highlight-label">{estadisticas.SemanaMenorCompra}</span>
-                                <span className="highlight-label">Menor Compra</span>
-                                <span className="highlight-value purchases">S/ {parseFloat(estadisticas.MenorCompra || 0).toFixed(2)}</span>
-                                <span className="highlight-label">Cantidad</span>
-                                <span className="highlight-value info">{estadisticas.MenorCantidadCompras || 0}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <div className="weekly-breakdown">
                     <h3 className="text-center">Desglose Semanal Completo</h3>
                     <div className="weekly-cards">
@@ -201,6 +165,43 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
                         })}
                     </div>
                 </div>
+
+                <div className="stats-highlights">
+                    <div className="highlight-card">
+                        <h4 className="text-center">Máximo y Mínimo</h4>
+                        <div className="highlight-content">
+                            <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMayorVenta}</span>
+                                <span className="highlight-label">Mayor Venta</span>
+                                <span className="highlight-value sales">S/ {parseFloat(estadisticas.MayorVenta || 0).toFixed(2)}</span>
+                                <span className="highlight-label">Cantidad</span>
+                                <span className="highlight-value info">{estadisticas.MayorCantidadVentas || 0}</span>
+                            </div>
+                            <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMayorCompra}</span>
+                                <span className="highlight-label">Mayor Compra</span>
+                                <span className="highlight-value sales">S/ {parseFloat(estadisticas.MayorCompra || 0).toFixed(2)}</span>
+                                <span className="highlight-label">Cantidad</span>
+                                <span className="highlight-value info">{estadisticas.MayorCantidadCompras || 0}</span>
+                            </div>
+                            <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMenorVenta}</span>
+                                <span className="highlight-label">Menor Venta</span>
+                                <span className="highlight-value purchases">S/ {parseFloat(estadisticas.MenorVenta || 0).toFixed(2)}</span>
+                                <span className="highlight-label">Cantidad</span>
+                                <span className="highlight-value info">{estadisticas.MenorCantidadVentas || 0}</span>
+                            </div>
+                            <div className="highlight-item">
+                                <span className="highlight-label">{estadisticas.SemanaMenorCompra}</span>
+                                <span className="highlight-label">Menor Compra</span>
+                                <span className="highlight-value purchases">S/ {parseFloat(estadisticas.MenorCompra || 0).toFixed(2)}</span>
+                                <span className="highlight-label">Cantidad</span>
+                                <span className="highlight-value info">{estadisticas.MenorCantidadCompras || 0}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
             </div>
         </div>
     );
