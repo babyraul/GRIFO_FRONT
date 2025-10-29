@@ -441,26 +441,32 @@ class MovimientoAlmacenLista extends React.Component {
             return response.json();
         }
 
-        
-        let factorMenor = 1;
+        const [presentacionAfectada, ...presentacionesRestantes] = presentaciones;
 
-        for (const presentacion of presentaciones) {
+        const precios = await this.GetPrecios(presentacionAfectada.IdPresentacion);
+        const precioCostoPresentacionAfectada = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
+        const precioMenorPresentacionAfectada = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
+
+        const menorPresentacionAfectada = precioMenorPresentacionAfectada.Precio;
+
+        const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
+
+        await Promise.all([
+            actualizarPrecio(presentacionAfectada.IdPresentacion, precioCostoPresentacionAfectada, detalle.Precio, 0),
+            actualizarPrecio(presentacionAfectada.IdPresentacion, precioMenorPresentacionAfectada, detalle.PrecioVenta, pct)
+        ])
+
+        const factorMenor = detalle.PrecioVenta / menorPresentacionAfectada;
+
+        for (const presentacion of presentacionesRestantes) {
             const precios = await this.GetPrecios(presentacion.IdPresentacion);
+
             const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
             const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
 
-            const menor = precioMenor.Precio;
+            const pct = (precioMenor.Precio * factorMenor - precioCosto.Precio) / (precioMenor.Precio * factorMenor);
 
-            const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
-
-            await Promise.all([
-                actualizarPrecio(presentacion.IdPresentacion, precioCosto, detalle.Precio, 0),
-                actualizarPrecio(presentacion.IdPresentacion, precioMenor, detalle.PrecioVenta * factorMenor, pct)
-            ])
-
-            if (factorMenor == 1) {
-                factorMenor = detalle.PrecioVenta / menor;
-            }
+            await actualizarPrecio(presentacion.IdPresentacion, precioMenor, precioMenor.Precio * factorMenor, pct)
         }
     }
 
