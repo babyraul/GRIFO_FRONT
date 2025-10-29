@@ -19,10 +19,6 @@ class ClientesNuevo extends React.Component {
                 NroTipoDocumento: "",
                 RazonSocial: "",
                 NombreComercial: "",
-                ApellidoPaterno: "",
-                ApellidoMaterno: "",
-                PrimerNombre: "",
-                SegundoNombre: "",
                 Direccion: "",
                 Telefono: "",
                 Celular: "",
@@ -125,7 +121,7 @@ class ClientesNuevo extends React.Component {
 
     crearCliente = async () => {
         this.setState({loading: true, error: null});
-        if (this.state.form.PrimerNombre.length > 0 || this.state.form.RazonSocial.length > 0) {
+        if (this.state.form.RazonSocial && this.state.form.RazonSocial.length > 0) {
             try {
                 const config = {
                     method: 'POST',
@@ -141,10 +137,6 @@ class ClientesNuevo extends React.Component {
                         NroTipoDocumento: this.state.form.NroTipoDocumento,
                         RazonSocial: this.state.form.RazonSocial,
                         NombreComercial: this.state.form.NombreComercial,
-                        ApellidoPaterno: this.state.form.ApellidoPaterno,
-                        ApellidoMaterno: this.state.form.ApellidoMaterno,
-                        PrimerNombre: this.state.form.PrimerNombre,
-                        SegundoNombre: this.state.form.SegundoNombre,
                         Ubigeo: this.state.form.Ubigeo,
                         Direccion: this.state.form.Direccion,
                         Telefono: this.state.form.Telefono,
@@ -374,15 +366,21 @@ class ClientesNuevo extends React.Component {
                 let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
                 let data = await dniObj.getData(dni, apiDniUrl);
                 console.log({TraerClientePorDNI: data})
+                
+                // Construir RazonSocial consolidada de los nombres
+                const nombreCompleto = [
+                    data.nombres[0] || '',
+                    data.nombres[1] || '',
+                    data.apPaterno || '',
+                    data.apMaterno || ''
+                ].filter(n => n.trim().length > 0).join(' ').trim();
+                
                 this.setState({
                     form: {
                         ...this.state.form,
                         IdTipoPersona: "1",
                         IdTipoDocumento: "1",
-                        ApellidoPaterno: data.apPaterno ? data.apPaterno : '---',
-                        ApellidoMaterno: data.apMaterno ? data.apMaterno : '---',
-                        PrimerNombre: data.nombres[0] ? data.nombres[0] : '',
-                        SegundoNombre: data.nombres[1] ? data.nombres[1] : '',
+                        RazonSocial: nombreCompleto || '---',
                     },
                 });
 
