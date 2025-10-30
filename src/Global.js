@@ -239,23 +239,38 @@ export function getApiDniStrategies() {
             'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
             "version": "V1",
             "getData": async function (dni, url) {
-                let res = await fetch(`${url}/${dni}`);
+                let res = await fetch(`/api/clientes/dni/${dni}`);
                 let data = await res.json();
-                console.log({data})
-                const nombreCompleto = data.name.replace(',',"");
-                const nombreArray = nombreCompleto.split(' ');
-                let nombre ="";
-                let apellidoPaterno = nombreArray[0];
-                let apellidoMaterno = nombreArray[1];
-                if(nombreArray.length == 4){
-                    nombre =  nombreArray[2] + " " + nombreArray[3]
 
+                const nombreCompleto = data.name.trim();
+                
+                const partes = nombreCompleto.split(',');
+                const partesApellidos = partes[0]?.trim() || '';
+                const partesNombres = partes[1]?.trim() || '';
+                
+                const apellidosArray = partesApellidos.split(' ').filter(p => p.length > 0);
+                
+                const prefijosCompuestos = ['DE', 'DEL', 'DE LA', 'DE LOS', 'DE LAS',];
+                
+                let apellidoPaterno = '';
+                let apellidoMaterno = '';
+                
+                if (apellidosArray.length >= 2) {
+                    if (prefijosCompuestos.includes(apellidosArray[0].toUpperCase())) {
+                        apellidoPaterno = apellidosArray.slice(0, 2).join(' ');
+                        apellidoMaterno = apellidosArray.slice(2).join(' ');
+                    } else {
+                        apellidoPaterno = apellidosArray[0];
+                        apellidoMaterno = apellidosArray.slice(1).join(' ');
+                    }
+                } else if (apellidosArray.length === 1) {
+                    apellidoPaterno = apellidosArray[0];
                 }
-                if(nombreArray.length == 3){
-                    nombre =  nombreArray[2]
-                }
+                
+                const nombres = partesNombres.split(' ').filter(n => n.length > 0);
+                
                 return {
-                    "nombres": nombre.split(' '),
+                    "nombres": nombres,
                     "apPaterno": apellidoPaterno,
                     "apMaterno": apellidoMaterno,
                 };

@@ -365,9 +365,7 @@ class ClientesNuevo extends React.Component {
                 let apiDniUrl = this.state.apiDniUrl;
                 let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
                 let data = await dniObj.getData(dni, apiDniUrl);
-                console.log({TraerClientePorDNI: data})
                 
-                // Construir RazonSocial consolidada de los nombres
                 const nombreCompleto = [
                     data.nombres[0] || '',
                     data.nombres[1] || '',
