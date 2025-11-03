@@ -3,6 +3,7 @@ import "../Plantillas/Estilos.css";
 import Modal from "../clientes/ClienteModal";
 import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION, DETALLE_PDF_ACTION } from "./constants";
 import RegistroFleteForm from "./RegistroFleteForm";
+import EnlazarMovientosAlmacen from "./EnlazarMovientosAlmacen";
 import moment from "moment";
 import { BotonDelete, BotonEditar } from '../Plantillas/Botones';
 import matchSorter from 'match-sorter';
@@ -341,6 +342,7 @@ export default function RegistroFleteLista(props) {
                     }
                     return (
                       <div align="rigth"> 
+                        <EnlazarMovientosAlmacen idAlmacen={currentAlmacenId} idRegistroDeFlete={f.original.IdRegistroDeFlete} />
                         <BotonEditar
                           className={`mr-2 ${f.original.canDelete ? '' : 'd-none'}`}
                           id={`${f.value}-edit`}
