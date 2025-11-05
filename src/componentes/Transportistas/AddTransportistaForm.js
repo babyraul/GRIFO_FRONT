@@ -1,6 +1,6 @@
 import React from "react";
 import moment from "moment";
-import {getApiDniStrategies} from "../../Global";
+import {findPersonaNaturalByDni} from "../../Global";
 import {notificarError} from "../Almacenes/AlmacenNotify";
 
 export default class AddTransportistaForm extends React.Component {
@@ -24,19 +24,14 @@ export default class AddTransportistaForm extends React.Component {
 
     async searchPerson() {
         this.setState({isLoading: true})
-        let dniObj = getApiDniStrategies()[1]
-        let data;
-        try {
-            data = await dniObj.getData(this.state.payload.DNI, dniObj.url);
-        } catch (e) {
-            data = {}
-        }
+        
+        const data = await findPersonaNaturalByDni(this.state.payload.DNI);
 
         this.setState({
             isLoading: false,
             payload: {
                 ...this.state.payload,
-                Nombres: data.nombres ? `${data.nombres[0] ? data.nombres[0] : ''} ${data.nombres[1] ? data.nombres[1] : ''}` : "no se encontró",
+                Nombres: data.nombres || "no se encontró",
                 Apellidos: data.apPaterno && data.apMaterno ? `${data.apPaterno ? data.apPaterno : ''} ${data.apMaterno ? data.apMaterno : ''}` : "no se encontró",
             }
         })

@@ -2,7 +2,7 @@ import React from 'react';
 import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import swal from "sweetalert";
-import {getApiDniStrategies} from "../../Global";
+import {findPersonaNaturalByDni} from "../../Global";
 
 class ClientesNuevo extends React.Component {
     constructor(props) {
@@ -55,7 +55,6 @@ class ClientesNuevo extends React.Component {
             datareg: [],
             dataprov: [],
             datadist: [],
-            apiDniUrl: process.env.REACT_APP_API_V1_CONSULTA_DNI,
         };
     }
 
@@ -362,13 +361,10 @@ class ClientesNuevo extends React.Component {
     TraerClientePorDNI = async (dni) => {
         if (dni.length === 8) {
             try {
-                let apiDniUrl = this.state.apiDniUrl;
-                let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
-                let data = await dniObj.getData(dni, apiDniUrl);
+                const data = await findPersonaNaturalByDni(dni);
                 
                 const nombreCompleto = [
-                    data.nombres[0] || '',
-                    data.nombres[1] || '',
+                    data.nombres || '',
                     data.apPaterno || '',
                     data.apMaterno || ''
                 ].filter(n => n.trim().length > 0).join(' ').trim();
@@ -458,7 +454,7 @@ class ClientesNuevo extends React.Component {
     handleSubmitRUC = async (e) => {
         e.preventDefault();
         if (this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento) {
-            swal({
+            swal({                  
                 title: 'Atención',
                 text: `Ingrese nro de documento`,
                 icon: 'info'
@@ -472,15 +468,6 @@ class ClientesNuevo extends React.Component {
 
         }
     };
-
-    onChangeDniApi = (e) => {
-        let apiDniObjs = this.getApiDniObjs();
-        this.setState({apiDniUrl: e.target.checked ? apiDniObjs[0].url : apiDniObjs[1].url});
-    }
-
-    getApiDniObjs = () => {
-        return getApiDniStrategies();
-    }
 
     render() {
         if (this.state.error) {
@@ -513,8 +500,6 @@ class ClientesNuevo extends React.Component {
                 respuestaInsert={this.state.respuestaInsert}
                 accion="Registrar Cliente"
                 msjerror={this.state.msjerror}
-                onChangeDniApi={this.onChangeDniApi}
-                apiDniObjs={this.getApiDniObjs()}
                 editarDescuento={this.state.editarDescuento}
             />
         )
