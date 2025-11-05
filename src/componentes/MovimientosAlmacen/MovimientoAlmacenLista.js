@@ -9,7 +9,8 @@ import {
     BotonDelete, 
     BotonProcesarPequeno,
     BotonPDFpequeno,
-    BotonTicket
+    BotonTicket,
+    BotonAuditarPequeno
 } from '../Plantillas/Botones';
 import swal from "sweetalert";
 import ModalPDF from '../Compras/Reportes/modalPDF';
@@ -1095,6 +1096,17 @@ class MovimientoAlmacenLista extends React.Component {
                                                                 }
                                                             }
                                                             title="Ticket"
+                                                        />
+
+                                                        <BotonAuditarPequeno
+                                                            className="mr-2"
+                                                            title="auditar"
+                                                            hidden={f.original.Estado !== 'Procesado'}
+                                                            onClick={
+                                                                () => {
+                                                                    this.handleOpenModalAuditoria(f.original)
+                                                                }
+                                                            }
                                                         />
 
                                                         {this.state.permisos.canProcess && <BotonProcesarPequeno
