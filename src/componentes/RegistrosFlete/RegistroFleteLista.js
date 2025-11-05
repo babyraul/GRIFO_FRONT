@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 import "../Plantillas/Estilos.css";
 import Modal from "../clientes/ClienteModal";
-import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION, DETALLE_PDF_ACTION } from "./constants";
+import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION, DETALLE_PDF_ACTION, AUDITORIA_ACTION } from "./constants";
 import RegistroFleteForm from "./RegistroFleteForm";
 import EnlazarMovientosAlmacen from "./EnlazarMovientosAlmacen";
 import moment from "moment";
-import { BotonDelete, BotonEditar } from '../Plantillas/Botones';
+import { BotonAuditarPequeno, BotonDelete, BotonEditar } from '../Plantillas/Botones';
 import matchSorter from 'match-sorter';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ReactExport from "react-data-export";
+import HistorialAuditoria from "./HistorialAuditoria";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -251,6 +252,12 @@ export default function RegistroFleteLista(props) {
     fetchRegistrosFlete();
   };
 
+  const onAuditoria = (registroFleteId) => {
+    setCurrentId(registroFleteId);
+    setAction(AUDITORIA_ACTION);
+    setModalTitle(`Auditoría del registro de flete: ${registroFleteId}`);
+  }
+
   return (
     <div className="ventas-fpay-section mb-5">
       <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
@@ -356,6 +363,7 @@ export default function RegistroFleteLista(props) {
                           onClick={() => onDelete(f.original.IdRegistroDeFlete)}
                           title="Anular"
                         />
+                        <HistorialAuditoria idRegistroDeFlete={f.original.IdRegistroDeFlete} />
                       </div>
                     );
                   },
@@ -502,7 +510,7 @@ export default function RegistroFleteLista(props) {
         />
       </div>
 
-      {action !== UNDEFINED_ACTION && action !== DETALLE_PDF_ACTION && (
+      {action !== UNDEFINED_ACTION && action !== AUDITORIA_ACTION && action !== DETALLE_PDF_ACTION && (
         <Modal isOpen={true} title={modalTitle} onClose={onCloseForm}>
           <RegistroFleteForm
             action={action}
@@ -514,6 +522,12 @@ export default function RegistroFleteLista(props) {
           />
         </Modal>
       )}
+
+      {/* {action === AUDITORIA_ACTION && (
+        <Modal isOpen={true} title={modalTitle} onClose={onCloseForm}>
+          <HistorialAuditoria idRegistroDeFlete={currentId} />
+        </Modal>
+      )} */}
     </div>
   );
 }
