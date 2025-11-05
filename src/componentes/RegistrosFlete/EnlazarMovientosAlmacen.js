@@ -31,10 +31,8 @@ const EnlazarMovientosAlmacen = ({ idAlmacen, idRegistroDeFlete, onGuardado }) =
             const response = await fetch(`/api/movimientosalmacen/list/${idAlmacen}/${fechaInicio}/${fechaFin}`);
             const data = await response.json();
 
-            // Filtrar solo los que están sin procesar
-            const movimientosFiltrados = data[1].movs.filter(mov => mov.Estado === 'Sin Procesar');
+            const movimientosFiltrados = data[1].movs.filter(mov => mov.Estado !== 'Anulado');
 
-            // Obtener los movimientos que ya están enlazados con otros registros
             const movimientosYaEnlazados = await fetchMovimientosEnlazados(
                 movimientosFiltrados.map(m => m.IdMovimientoAlmacen)
             );
@@ -96,7 +94,6 @@ const EnlazarMovientosAlmacen = ({ idAlmacen, idRegistroDeFlete, onGuardado }) =
 
     const handleSelectAll = (e) => {
         if (e.target.checked) {
-            // Solo seleccionar los que NO están enlazados
             const disponibles = movimientos
                 .filter(mov => !mov.yaEnlazado)
                 .map(mov => mov.IdMovimientoAlmacen);
@@ -107,7 +104,6 @@ const EnlazarMovientosAlmacen = ({ idAlmacen, idRegistroDeFlete, onGuardado }) =
     };
 
     const handleSelectMovimiento = (id, yaEnlazado) => {
-        // No permitir seleccionar si ya está enlazado
         if (yaEnlazado) return;
         
         if (movimientosSeleccionados.includes(id)) {
@@ -121,6 +117,32 @@ const EnlazarMovientosAlmacen = ({ idAlmacen, idRegistroDeFlete, onGuardado }) =
         if (!idRegistroDeFlete) {
             Swal('Advertencia', 'Debe seleccionar un registro de flete primero.', 'warning');
             return;
+        }
+        
+        if (movimientosSeleccionados.length === 0) {
+            const confirmar = await new Promise((resolve) => {
+                Swal({
+                    title: '¿Desvincular todos los movimientos?',
+                    text: 'Esto eliminará todas las vinculaciones con movimientos de almacén.',
+                    icon: 'warning',
+                    buttons: {
+                        cancel: {
+                            text: 'Cancelar',
+                            value: false,
+                            visible: true,
+                        },
+                        confirm: {
+                            text: 'Sí, desvincular',
+                            value: true,
+                        }
+                    },
+                    dangerMode: true,
+                }).then(resolve);
+            });
+
+            if (!confirmar) {
+                return;
+            }
         }
 
         setGuardando(true);
@@ -141,11 +163,14 @@ const EnlazarMovientosAlmacen = ({ idAlmacen, idRegistroDeFlete, onGuardado }) =
             const data = await response.json();
 
             if (data.ok) {
-                Swal('Éxito', data.message || 'Movimientos enlazados correctamente', 'success');
+                const mensaje = movimientosSeleccionados.length === 0 
+                    ? 'Se han desvinculado todos los movimientos correctamente'
+                    : data.message || 'Movimientos enlazados correctamente';
+                
+                Swal('Éxito', mensaje, 'success');
                 
                 setIsOpen(false);
                 
-                // Notificar al componente padre
                 if (onGuardado) {
                     onGuardado();
                 }
@@ -266,28 +291,36 @@ const EnlazarMovientosAlmacen = ({ idAlmacen, idRegistroDeFlete, onGuardado }) =
                                 </div>
                             )}
 
-                            <div className="mt-4 d-flex justify-content-end">
-                                <button 
-                                    className="btn btn-secondary mr-2"
-                                    onClick={handleCancelar}
-                                    disabled={guardando}
-                                >
-                                    Cancelar
-                                </button>
-                                <button 
-                                    className="btn btn-primary"
-                                    onClick={handleGuardar}
-                                    disabled={movimientosSeleccionados.length === 0 || guardando}
-                                >
-                                    {guardando ? (
-                                        <>
-                                            <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                                            Guardando...
-                                        </>
-                                    ) : (
-                                        'Guardar'
+                            <div className="mt-4 d-flex justify-content-between align-items-center">
+                                <div>
+                                    {movimientosSeleccionados.length === 0 && movimientos.length > 0 && (
+                                        <small className="text-muted">
+                                            <i className="fas fa-info-circle mr-1"></i>
+                                            Guardar sin selecciones desvinculará todos los movimientos
+                                        </small>
                                     )}
-                                </button>
+                                </div>
+                                <div>
+                                    <button 
+                                        className="btn btn-secondary mr-2"
+                                        onClick={handleCancelar}
+                                        disabled={guardando}
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button 
+                                        className="btn btn-primary"
+                                        onClick={handleGuardar}
+                                        disabled={guardando}
+                                    >
+                                        {guardando ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                                Guardando...
+                                            </>
+                                        ) : 'Guardar'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -334,7 +334,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Acciones",
                   accessor: "IdMovimientoAlmacen",
-                  width: "200",
+                  width: 250,
                   filterable: false,
                   Cell: (f) => {
                     if (!f) {
@@ -364,7 +364,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Código",
                   id: "Numero",
-                  width: "150",
+                  width: 150,
                   accessor: (d) => d.Numero,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Numero"] }),
@@ -379,7 +379,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Fecha Movimiento",
                   id: "FechaMovimiento",
-                  width: "90",
+                  width: 90,
                   accessor: (d) => d.FechaMovimiento,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -398,7 +398,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Número doc.",
                   id: "NroDocumentoSunat",
-                  width: "100",
+                  width: 100,
                   accessor: (d) => d.NroDocumentoSunat,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -410,7 +410,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Tipo doc.",
                   id: "DescTipoDocSunat",
-                  width: "100",
+                  width: 100,
                   accessor: (d) => d.DescTipoDocSunat,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -422,7 +422,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Proveedor",
                   id: "RazonSocial",
-                  width: "150",
+                  width: 150,
                   align: "center",
                   accessor: (d) => d.RazonSocial,
                   filterMethod: (filter, rows) =>
@@ -443,7 +443,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Total",
                   id: "Total",
-                  width: "100",
+                  width: 100,
                   align: "center",
                   accessor: (d) => d.Total,
                   filterMethod: (filter, rows) =>
@@ -464,7 +464,7 @@ export default function RegistroFleteLista(props) {
                 {
                   Header: "Descripción",
                   id: "Glosa",
-                  width: "200",
+                  width: 200,
                   accessor: (d) => d.Glosa,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Glosa"] }),
