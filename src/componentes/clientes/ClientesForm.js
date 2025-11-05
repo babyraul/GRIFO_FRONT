@@ -110,7 +110,7 @@ class ClientesForm extends React.Component {
                                 </select>
                             </div>
                             <div className="col-12 mb-2">
-                                <label><strong>Nro2 Documento</strong></label>
+                                <label><strong>Nro. Documento</strong></label>
                                 <div className="input-group mb-3">
                                     <input autoFocus onChange={this.props.onChange}
                                            className="form-control input__linea" type="text" name="NroTipoDocumento"
@@ -135,27 +135,6 @@ class ClientesForm extends React.Component {
                                     </div>
                                 </div>
                             </div>
-                            {/*{*/}
-                            {/*    this.state.showApiUrls && (*/}
-                            {/*        <div className="col-3">*/}
-                            {/*            <label className="checkbox-togglePreventa">*/}
-                            {/*                <label>V1</label>*/}
-                            {/*                <div className="togglePreventa mr-1">*/}
-                            {/*                    <input*/}
-                            {/*                        type="checkbox"*/}
-                            {/*                        className="toggle-state"*/}
-                            {/*                        onChange={this.props.onChangeDniApi}*/}
-                            {/*                    />*/}
-                            {/*                    <div className="togglePreventa-inner">*/}
-                            {/*                        <div className="indicator"/>*/}
-                            {/*                    </div>*/}
-                            {/*                    <div className="active-bg"/>*/}
-                            {/*                </div>*/}
-                            {/*                <label>V2</label>*/}
-                            {/*            </label>*/}
-                            {/*        </div>*/}
-                            {/*    )*/}
-                            {/*}*/}
                         </div>
 
                         <div>

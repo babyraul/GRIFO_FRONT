@@ -206,79 +206,42 @@ export const formatDate = (date, formatstring) => {
     }
 }
 
-export function getApiDniStrategies() {
-    return [
-        {
-            'url': process.env.REACT_APP_API_V2_CONSULTA_DNI,
-            'version': "V2",
-            'getData': async function (dni, url) {
-                let corsUrl = process.env.REACT_APP_CORS_URL;
-                let response = await fetch(`${corsUrl}/${url}`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${process.env.REACT_APP_BEARER_TOKEN_API_DNI_V1}`
-                    }
-                });
-                try {
-                    let data = await response.json();
-                    return {
-                        "nombres": data.Nombre,
-                        "apPaterno": data.Paterno,
-                        "apMaterno": data.Materno,
+export async function findPersonaNaturalByDni(dni) {
+    let res = await fetch(`/api/clientes/dni/${dni}`);
+    let data = await res.json();
 
-                    }
-                } catch (e) {
-                    return {
-                        "nombres": ["No se encontró", "No se encontró"],
-                        "apPaterno": "No se encontró",
-                        "apMaterno": "No se encontró",
-                    }
-                }
-            }
-        },
-        {
-            'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
-            "version": "V1",
-            "getData": async function (dni, url) {
-                let res = await fetch(`/api/clientes/dni/${dni}`);
-                let data = await res.json();
-
-                const nombreCompleto = data.name.trim();
-                
-                const partes = nombreCompleto.split(',');
-                const partesApellidos = partes[0]?.trim() || '';
-                const partesNombres = partes[1]?.trim() || '';
-                
-                const apellidosArray = partesApellidos.split(' ').filter(p => p.length > 0);
-                
-                const prefijosCompuestos = ['DE', 'DEL', 'DE LA', 'DE LOS', 'DE LAS',];
-                
-                let apellidoPaterno = '';
-                let apellidoMaterno = '';
-                
-                if (apellidosArray.length >= 2) {
-                    if (prefijosCompuestos.includes(apellidosArray[0].toUpperCase())) {
-                        apellidoPaterno = apellidosArray.slice(0, 2).join(' ');
-                        apellidoMaterno = apellidosArray.slice(2).join(' ');
-                    } else {
-                        apellidoPaterno = apellidosArray[0];
-                        apellidoMaterno = apellidosArray.slice(1).join(' ');
-                    }
-                } else if (apellidosArray.length === 1) {
-                    apellidoPaterno = apellidosArray[0];
-                }
-                
-                const nombres = partesNombres.split(' ').filter(n => n.length > 0);
-                
-                return {
-                    "nombres": nombres,
-                    "apPaterno": apellidoPaterno,
-                    "apMaterno": apellidoMaterno,
-                };
-            }
-        },
-    ];
+    const nombreCompleto = data.name.trim();
+    
+    const partes = nombreCompleto.split(',');
+    const partesApellidos = partes[0]?.trim() || '';
+    const partesNombres = partes[1]?.trim() || '';
+    
+    const apellidosArray = partesApellidos.split(' ').filter(p => p.length > 0);
+    
+    const prefijosCompuestos = ['DE', 'DEL', 'DE LA', 'DE LOS', 'DE LAS',];
+    
+    let apellidoPaterno = '';
+    let apellidoMaterno = '';
+    
+    if (apellidosArray.length >= 2) {
+        if (prefijosCompuestos.includes(apellidosArray[0].toUpperCase())) {
+            apellidoPaterno = apellidosArray.slice(0, 2).join(' ');
+            apellidoMaterno = apellidosArray.slice(2).join(' ');
+        } else {
+            apellidoPaterno = apellidosArray[0];
+            apellidoMaterno = apellidosArray.slice(1).join(' ');
+        }
+    } else if (apellidosArray.length === 1) {
+        apellidoPaterno = apellidosArray[0];
+    }
+    
+    const nombres = partesNombres.split(' ').filter(n => n.length > 0).join(' ');
+    
+    return {
+        "nombres": nombres,
+        "apPaterno": apellidoPaterno,
+        "apMaterno": apellidoMaterno,
+    };
 }
 
 export function calcularTotales(items) {
