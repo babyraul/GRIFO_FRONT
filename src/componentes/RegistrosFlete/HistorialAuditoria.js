@@ -77,6 +77,12 @@ const HistorialAuditoria = ({ idRegistroDeFlete }) => {
             ? JSON.parse(detalleSeleccionado.Detalles) 
             : {};
 
+        const getNumeroMovimiento = (id, detallesArray) => {
+            if (!detallesArray) return `ID: ${id}`;
+            const mov = detallesArray.find(m => m.id === id);
+            return mov && mov.numero ? mov.numero : `ID: ${id}`;
+        };
+
         return (
             <Modal isOpen={true} title="Detalle de Auditoría" onClose={cerrarDetalle}>
                 <div className="container">
@@ -122,7 +128,7 @@ const HistorialAuditoria = ({ idRegistroDeFlete }) => {
                                                 <ul className="list-group list-group-flush">
                                                     {movimientosAntes.map(id => (
                                                         <li key={id} className="list-group-item py-1">
-                                                            ID: {id}
+                                                            {getNumeroMovimiento(id, detalles.movimientosAntes)}
                                                         </li>
                                                     ))}
                                                 </ul>
@@ -138,7 +144,7 @@ const HistorialAuditoria = ({ idRegistroDeFlete }) => {
                                                 <ul className="list-group list-group-flush">
                                                     {movimientosDespues.map(id => (
                                                         <li key={id} className="list-group-item py-1">
-                                                            ID: {id}
+                                                            {getNumeroMovimiento(id, detalles.movimientosDespues)}
                                                         </li>
                                                     ))}
                                                 </ul>
@@ -151,7 +157,10 @@ const HistorialAuditoria = ({ idRegistroDeFlete }) => {
                                             <div className="alert alert-success">
                                                 <strong>
                                                     <i className="fas fa-plus"></i> Agregados:
-                                                </strong> {detalles.agregados.join(', ')}
+                                                </strong>{' '}
+                                                {detalles.agregados.map(item => 
+                                                    typeof item === 'object' ? item.numero : `ID: ${item}`
+                                                ).join(', ')}
                                             </div>
                                         </div>
                                     )}
@@ -161,7 +170,10 @@ const HistorialAuditoria = ({ idRegistroDeFlete }) => {
                                             <div className="alert alert-danger">
                                                 <strong>
                                                     <i className="fas fa-minus"></i> Eliminados:
-                                                </strong> {detalles.eliminados.join(', ')}
+                                                </strong>{' '}
+                                                {detalles.eliminados.map(item => 
+                                                    typeof item === 'object' ? item.numero : `ID: ${item}`
+                                                ).join(', ')}
                                             </div>
                                         </div>
                                     )}
