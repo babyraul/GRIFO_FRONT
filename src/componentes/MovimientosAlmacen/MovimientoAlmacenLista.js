@@ -433,7 +433,7 @@ class MovimientoAlmacenLista extends React.Component {
                     IdPresentacion: idPresentacion,
                     IdPrecioPlantilla: precioObj.IdPrecioPlantilla,
                     IdMoneda: precioObj.IdMoneda,
-                    Precio: nuevoPrecio,
+                    Precio: nuevoPrecio * 1.18,
                     Porcentaje: porcentaje,
                     Observaciones: null,
                     Cantidad: 0
