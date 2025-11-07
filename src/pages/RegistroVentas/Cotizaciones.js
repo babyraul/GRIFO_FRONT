@@ -87,7 +87,7 @@ export default class Cotizaciones extends React.Component {
                 .then(clientes => {
                     const mappedClientes = clientes.map(c => {
                         return {
-                            label: `${c.PrimerNombre} ${c.SegundoNombre || ""} - ${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`,
+                            label: `${c.RazonSocial || ""} - ${c.NroTipoDocumento || ""}`,
                             value: c.IdCliente
                         }
                     });

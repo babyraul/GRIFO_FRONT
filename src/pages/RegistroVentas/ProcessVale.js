@@ -162,11 +162,7 @@ export default class ProcessVale extends React.Component {
             let clientes = await res.json();
             const mappedClientes = clientes.map(c => {
 
-                let label = `${c.PrimerNombre} ${c.SegundoNombre || ""}`
-
-                if (label === " ") {
-                    label = `${c.RazonSocial || ""} ${c.NroTipoDocumento || ""}`
-                }
+                let label = `${c.RazonSocial || ""} - ${c.NroTipoDocumento || ""}`
 
                 return {
                     ...c,
