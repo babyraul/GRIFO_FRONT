@@ -139,6 +139,7 @@ class ClientesForm extends React.Component {
 
                         <div>
                             <div className="form-group">
+<<<<<<< Updated upstream
                                 <label><strong>Razón Social / Nombre Completo</strong></label>
                                 <input onChange={this.props.onChange} className="form-control input__linea"
                                        type="text" name="RazonSocial"
@@ -148,6 +149,13 @@ class ClientesForm extends React.Component {
                                 <small className="form-text text-muted">
                                     Ingrese la razón social para personas jurídicas o el nombre completo para personas naturales
                                 </small>
+=======
+                                <label>Razon Social / Nombre</label>
+                                <input onChange={this.props.onChange} className="form-control input__linea"
+                                       type="text" name="RazonSocial"
+                                       value={this.props.formValues.RazonSocial}
+                                />
+>>>>>>> Stashed changes
                             </div>
 
                             <div className="form-group">
