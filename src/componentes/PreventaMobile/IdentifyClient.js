@@ -22,11 +22,7 @@ export function IdentifyClient({ onChangeClient }) {
             return;
         }
 
-<<<<<<< Updated upstream
-        setClientName(`${clientData.RazonSocial || ''}`)
-=======
         setClientName(clientData.RazonSocial || "")
->>>>>>> Stashed changes
 
         onChangeClient(clientData)
     }, [clientData]);

@@ -120,11 +120,7 @@ class ClientesNuevo extends React.Component {
 
     crearCliente = async () => {
         this.setState({loading: true, error: null});
-<<<<<<< Updated upstream
         if (this.state.form.RazonSocial && this.state.form.RazonSocial.length > 0) {
-=======
-        if (this.state.form.RazonSocial.length > 0) {
->>>>>>> Stashed changes
             try {
                 const config = {
                     method: 'POST',
@@ -365,7 +361,6 @@ class ClientesNuevo extends React.Component {
     TraerClientePorDNI = async (dni) => {
         if (dni.length === 8) {
             try {
-<<<<<<< Updated upstream
                 const data = await findPersonaNaturalByDni(dni);
                 
                 const nombreCompleto = [
@@ -373,29 +368,13 @@ class ClientesNuevo extends React.Component {
                     data.apPaterno || '',
                     data.apMaterno || ''
                 ].filter(n => n.trim().length > 0).join(' ').trim();
-=======
-                let apiDniUrl = this.state.apiDniUrl;
-                let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
-                let data = await dniObj.getData(dni, apiDniUrl);
-                console.log({TraerClientePorDNI: data})
-                
-                // Construir nombre completo para RazonSocial
-                const nombres = data.nombres ? data.nombres.join(' ') : '';
-                const apPaterno = data.apPaterno || '';
-                const apMaterno = data.apMaterno || '';
-                const razonSocial = `${apPaterno} ${apMaterno} ${nombres}`.trim();
->>>>>>> Stashed changes
                 
                 this.setState({
                     form: {
                         ...this.state.form,
                         IdTipoPersona: "1",
                         IdTipoDocumento: "1",
-<<<<<<< Updated upstream
                         RazonSocial: nombreCompleto || '---',
-=======
-                        RazonSocial: razonSocial,
->>>>>>> Stashed changes
                     },
                 });
 
