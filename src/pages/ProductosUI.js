@@ -15,7 +15,7 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 
-function getDataExportExcel(dataSet) {
+function getDataExportExcel(dataSet, isAbastecimiento) {
     const data = dataSet.filter(x => x);
     return [
         {
@@ -37,7 +37,7 @@ function getDataExportExcel(dataSet) {
                     width: {wpx: 250}
                 },
                 {
-                    title: "Stock Sunat",
+                    title: isAbastecimiento ? "Stock Abastecimiento" : "Stock Sunat",
                     width: {wpx: 80}
                 },
                 {
@@ -252,7 +252,8 @@ class ProductosUI extends React.Component {
         super(props);
         this.state = {
             isLoading: false,
-            dataProds: []
+            dataProds: [],
+            isAbastecimiento: false
         }
         this.prodService = new ProductoService();
         this.generarReporte = this.generarReporte.bind(this);
@@ -288,8 +289,8 @@ class ProductosUI extends React.Component {
             filtered: []
         }, {filterAll: "1"})
         if (prods) {
-            const dataExport = getDataExportExcel(prods.productos);
-            this.setState({dataProds: dataExport})
+            const dataExport = getDataExportExcel(prods.productos, prods.abastecimiento);
+            this.setState({dataProds: dataExport, isAbastecimiento: prods.abastecimiento})
         } else
             notificarError("No se ha podido extraer todos los productos.")
         this.setState({isLoading: false})
@@ -446,7 +447,7 @@ class ProductosUI extends React.Component {
                                             filterAll: true
                                         },
                                         {
-                                            Header: "Stock Sunat",
+                                            Header: this.props.isAbastecimiento ? "Stock Abastecimiento" : "Stock Sunat",
                                             id: "StockDisponibleConComprobante",
                                             accessor: d => d.sdcc,
                                             filterMethod: (filter, rows) =>
