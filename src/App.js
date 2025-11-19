@@ -63,6 +63,7 @@ import Landing from './Landing';
 import Productos from './pages/Productos';
 import ProductosSucursales from './pages/ProductosSucursales';
 import NewProduct from './pages/NewProduct';
+import LotesMovAlmacen from './pages/LotesMovAlmacen';
 import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
@@ -296,6 +297,7 @@ function App() {
                         <RouterConLogin exact path="/registrosventas/fpay" component={ReporteVentasFpay}/>
                         <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos}/>
                         <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
+                        <RouterConLogin exact path="/lotes-mov-almacen" component={LotesMovAlmacen}/>
 
                         <RouterConLogin exact path="/comprasexternas" component={ComprasExternasLista}/>
                         <RouterConLogin exact path="/pedidos" component={PedidosLista}/>
