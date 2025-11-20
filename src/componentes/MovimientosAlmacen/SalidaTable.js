@@ -66,7 +66,7 @@ function IngresoTable(props) {
             Header: "Cod. Lote",
             accessor: "CodLote",
             width: 180,
-            hidden: !props.sucursal.Abastecimiento,
+            show: props.sucursal.Abastecimiento,
             Cell: row => (
                 <div style={{ textAlign: "right" }}>
                     <EditableSelect

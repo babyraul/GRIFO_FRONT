@@ -258,11 +258,13 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 return prevState;
             }
 
+            const defaultCodLote = codigosLote.length > 0 ? codigosLote[0].IdLote : null;
+
             const newItem = {
                 ...product,
                 Cantidad: 'Cantidad' in product ? product.Cantidad : 1,
                 CodigosLote: codigosLote || [],
-                CodLote: codigosLote.length > 0 ? codigosLote[0].IdLote : null,
+                CodLote: sucursal.Abastecimiento ? defaultCodLote : null,
             };
 
             return [...prevState, newItem];
