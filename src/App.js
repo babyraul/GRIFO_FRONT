@@ -165,6 +165,10 @@ import CierreCajaCentralizado from './componentes/CierreCentralizado/CierreCentr
 import DashboardRecharts from './pages/dashboard/Ventadia';
 import NuevoDashboard from './pages/dashboard/NuevoDashboard';
 import ReporteDocNavasoftPage from './pages/ReporteDocNavasoftPage';
+import DeliveryLista from './componentes/Delivery/DeliveryLista';
+import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
+import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
+import ProductosProduccion from './componentes/productosProduccion/ListPProduccion';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -382,15 +386,18 @@ function App() {
                         <RouterConLogin path="/insumos" component={ListaInsumos} />
                         <RouterConLogin path="/guia-remision-transportista/:guiaId" component={FormGuiaRemisionTransportista} />
                         <RouterConLogin path="/guia-remision-transportista" component={ListaGuiaRemisionTransportista} />
-
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
                         <RouterConLogin path="/lista-productos" component={ListaProductos} />
                         <RouterConLogin path="/recetarioForm" component={ListaRecetarioForm} />
-                        <RouterConLogin exact path="/recetario" component={RecetarioLista} />
+                        <RouterConLogin path="/pedidosProduccion" component={RecetarioLista} />
                         <RouterConLogin path="/cierre-centralizado" component={CierreCajaCentralizado}/>
                         <RouterConLogin path="/not-found" component={NotFound404}/>
                         <RouterConLogin path="/reporte-navasoft" component={ReporteDocNavasoftPage} />
+                        <RouterConLogin path="/delivery" component={DeliveryLista}/>
+                        <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
+                        <RouterConLogin path="/productosProduccion" component={ProductosProduccion} />
+                        <RouterConLogin path="/delivery-add-cliente" component={DeliveryAgregarCliente}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>
