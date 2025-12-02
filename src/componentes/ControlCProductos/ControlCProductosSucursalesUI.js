@@ -1,14 +1,11 @@
 import React from "react";
 import "../../pages/styles/Productos.css";
-import "jspdf-autotable";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import moment from "moment";
-import { ticketProductoPDF } from "../Caja/printDataCaja";
 import { BotonExcel } from "../Plantillas/Botones";
-import ProductoService from "../../services/ProductoService";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -17,40 +14,19 @@ class ControlCProductosSucursalesUI extends React.Component {
 
     constructor(props) {
         super(props);
-        const today = new Date();
         
         this.state = {
-            isLoading: false,
-            dataProds: [],
-            sucursales: [],
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
-            canChangeDateForRecords: false,
-        }
-        this.prodService = new ProductoService();
-        this.printProduct = this.printProduct.bind(this);
+        };
+        
         this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
         this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
         this.handleFilterChange = this.handleFilterChange.bind(this);
     }
 
     componentDidMount() {
-        this.fetchSucursales();
-        // Enviar fechas iniciales al padre
-        setTimeout(() => {
-            this.handleFilterChange();
-        }, 100);
-    }
-
-    async fetchSucursales() {
-        const sucursalesReq = await fetch('/api/configFactElectronica/SucursalEmpresa');
-
-        if (!sucursalesReq.ok) {
-            return [];
-        }
-
-        const sucursales = await sucursalesReq.json();
-        this.setState({ sucursales });
+        this.handleFilterChange();
     }
 
     onChangeFechaInicioHandler(e) {
@@ -67,145 +43,93 @@ class ControlCProductosSucursalesUI extends React.Component {
 
     handleFilterChange() {
         const { fechaInicio, fechaFin } = this.state;
-        // Pasar filtros al padre
         if (this.props.onFilterChange) {
             this.props.onFilterChange({ fechaInicio, fechaFin });
         }
     }
 
-    async printProduct(product) {
-        await ticketProductoPDF(product);
-        return;
+    getDataExportExcel(dataSet, sucursales) {
+        if (!dataSet || dataSet.length === 0 || !sucursales) return [];
+        
+        const columns = [
+            { title: `Código`, width: { wpx: 100 } },
+            { title: `Cod. Barras`, width: { wpx: 120 } },
+            { title: `Nombre`, width: { wpx: 200 } }
+        ];
+
+        sucursales.forEach((s) => {
+            columns.push({ title: `${s.Nombre} - Stock`, width: { wpx: 100 } });
+            columns.push({ title: `${s.Nombre} - Ventas`, width: { wpx: 100 } });
+            columns.push({ title: `${s.Nombre} - Compras`, width: { wpx: 100 } });
+            columns.push({ title: `${s.Nombre} - Balance`, width: { wpx: 100 } });
+        });
+
+        columns.push({ title: `Total Stock`, width: { wpx: 100 } });
+        columns.push({ title: `Total Ventas`, width: { wpx: 100 } });
+        columns.push({ title: `Total Compras`, width: { wpx: 100 } });
+        columns.push({ title: `Balance Total`, width: { wpx: 100 } });
+
+        const data = dataSet.map(row => {
+            const rowData = [
+                { value: row.codigo || "", style: { fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" } } } },
+                { value: row.CodigoBarra || "", style: { fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" } } } },
+                { value: row.nombre || "", style: { fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" } } } }
+            ];
+
+            sucursales.forEach((s) => {
+                const stock = row[`Sucursal${s.IdSucursal}`] || 0;
+                const ventas = row[`Sucursal${s.IdSucursal}_Cantidad`] || 0;
+                const compras = row[`Sucursal${s.IdSucursal}_CompraCantidad`] || 0;
+                const balance = row[`Sucursal${s.IdSucursal}_Balance`] || stock + compras - ventas;
+                
+                rowData.push({ value: stock, style: { fill: { patternType: "solid", fgColor: { rgb: "E8F5E9" } } } });
+                rowData.push({ value: ventas, style: { fill: { patternType: "solid", fgColor: { rgb: "FFEBEE" } } } });
+                rowData.push({ value: compras, style: { fill: { patternType: "solid", fgColor: { rgb: "E3F2FD" } } } });
+                rowData.push({ 
+                    value: balance, 
+                    style: { 
+                        fill: { patternType: "solid", fgColor: { rgb: balance >= 0 ? "F3E5F5" : "FFCDD2" } },
+                        font: { bold: true }
+                    } 
+                });
+            });
+
+            const totalStock = sucursales.reduce((sum, s) => sum + (row[`Sucursal${s.IdSucursal}`] || 0), 0);
+            const totalVentas = row.totalCantidad || 0;
+            const totalCompras = row.totalCompraCantidad || 0;
+            const totalBalance = totalStock + totalCompras - totalVentas;
+            
+            rowData.push({ value: totalStock, style: { fill: { patternType: "solid", fgColor: { rgb: "C8E6C9" } }, font: { bold: true } } });
+            rowData.push({ value: totalVentas, style: { fill: { patternType: "solid", fgColor: { rgb: "FFCDD2" } }, font: { bold: true } } });
+            rowData.push({ value: totalCompras, style: { fill: { patternType: "solid", fgColor: { rgb: "BBDEFB" } }, font: { bold: true } } });
+            rowData.push({ 
+                value: totalBalance, 
+                style: { 
+                    fill: { patternType: "solid", fgColor: { rgb: totalBalance >= 0 ? "E1BEE7" : "EF9A9A" } },
+                    font: { bold: true, color: { rgb: totalBalance >= 0 ? "1B5E20" : "B71C1C" } }
+                } 
+            });
+
+            return rowData;
+        });
+
+        return [{ columns, data }];
     }
 
-    getDataExportExcel(dataSet) {
-        const { sucursales } = this.state;
-        
-        // Crear columnas para el Excel
-        const columns = [
-            {
-                title: `Código`,
-                width: { wpx: 150 }
-            },
-            {
-                title: `Cod. de barras`,
-                width: { wpx: 150 }
-            },
-            {
-                title: `Nombre`,
-                width: { wpx: 250 }
-            }
-        ];
-
-        // Agregar columnas de stock y ventas por sucursal
-        sucursales.forEach((s) => {
-            columns.push({
-                title: `${s.Nombre} - Stock`,
-                width: { wpx: 120 }
-            });
-            columns.push({
-                title: `${s.Nombre} - Ventas (Cant.)`,
-                width: { wpx: 120 }
-            });
-            columns.push({
-                title: `${s.Nombre} - Ventas (Total)`,
-                width: { wpx: 120 }
-            });
-        });
-
-        // Agregar totales
-        columns.push({
-            title: `Total Cantidad Vendida`,
-            width: { wpx: 150 }
-        });
-        columns.push({
-            title: `Total Monto Vendido`,
-            width: { wpx: 150 }
-        });
-
-        return [
-            {
-                columns: columns,
-                data: dataSet.map(row => {
-                    const rowData = [
-                        {
-                            value: row.codigo || "",
-                            style: {
-                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                            }
-                        },
-                        {
-                            value: row.CodigoBarra || "",
-                            style: {
-                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                            }
-                        },
-                        {
-                            value: row.nombre || "",
-                            style: {
-                                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                            }
-                        }
-                    ];
-
-                    // Agregar datos de stock y ventas por sucursal
-                    sucursales.forEach((s) => {
-                        // Stock actual
-                        rowData.push({
-                            value: row[`Sucursal${s.IdSucursal}`] || 0,
-                            style: {
-                                fill: { patternType: "solid", fgColor: { rgb: "E8F5E9" } }
-                            }
-                        });
-                        
-                        // Ventas - Cantidad
-                        rowData.push({
-                            value: row[`Sucursal${s.IdSucursal}_Cantidad`] || 
-                                   row[`Sucursal${s.IdSucursal}_cantidadVendida`] || 0,
-                            style: {
-                                fill: { patternType: "solid", fgColor: { rgb: "FFF3E0" } }
-                            }
-                        });
-                        
-                        // Ventas - Total
-                        rowData.push({
-                            value: row[`Sucursal${s.IdSucursal}_Total`] || 
-                                   row[`Sucursal${s.IdSucursal}_totalVendido`] || 0,
-                            style: {
-                                fill: { patternType: "solid", fgColor: { rgb: "E3F2FD" } }
-                            }
-                        });
-                    });
-
-                    // Totales
-                    rowData.push({
-                        value: row.totalCantidad || 
-                               row.totalCantidadVendida || 0,
-                        style: {
-                            fill: { patternType: "solid", fgColor: { rgb: "FFEBEE" } },
-                            font: { bold: true }
-                        }
-                    });
-                    
-                    rowData.push({
-                        value: row.totalMonto || 
-                               row.totalVendido || 0,
-                        style: {
-                            fill: { patternType: "solid", fgColor: { rgb: "FFEBEE" } },
-                            font: { bold: true }
-                        }
-                    });
-
-                    return rowData;
-                })
-            }
-        ];
+    generarNombreArchivo() {
+        const { fechaInicio, fechaFin } = this.state;
+        const fecha = moment().format('YYYYMMDD_HHmm');
+        if (fechaInicio && fechaFin) {
+            return `Reporte_Productos_${fechaInicio}_al_${fechaFin}_${fecha}`;
+        }
+        return `Reporte_Productos_${fecha}`;
     }
 
     render() {
-        const { tableInfo, data } = this.props;
-        const { sucursales, fechaInicio, fechaFin } = this.state;
-        const dataExport = this.getDataExportExcel(data);
+        const { tableInfo, data, sucursales = [], periodo, isLoading } = this.props;
+        const { fechaInicio, fechaFin } = this.state;
+        const dataExport = this.getDataExportExcel(data, sucursales);
+        const tieneFechas = fechaInicio && fechaFin;
 
         const styleCalendar = {
             border: "0.5px solid #acacac",
@@ -215,91 +139,89 @@ class ControlCProductosSucursalesUI extends React.Component {
             alignSelf: "center"
         };
 
-        // Construir las columnas para la tabla
-        const tableColumns = [
+        const columnasBase = [
             {
-                columns: [
-                    {
-                        Header: "Código",
-                        id: "codigo",
-                        width: 90,
-                        accessor: d => d.codigo,
-                        filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, { keys: ["codigo"] }),
-                        filterAll: true
-                    },
-                    {
-                        Header: "CodigoBarra",
-                        id: "CodigoBarra",
-                        width: 110,
-                        accessor: d => d.CodigoBarra,
-                        filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, { keys: ["CodigoBarra"] }),
-                        filterAll: true
-                    },
-                    {
-                        Header: "Nombre",
-                        id: "nombre",
-                        width: 350,
-                        accessor: d => d.nombre,
-                        filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, { keys: ["nombre"] }),
-                        filterAll: true
-                    }
-                ]
+                Header: "Código",
+                id: "codigo",
+                width: 100,
+                accessor: d => d.codigo,
+                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["codigo"] }),
+                filterAll: true
+            },
+            {
+                Header: "Cod. Barras",
+                id: "CodigoBarra",
+                width: 120,
+                accessor: d => d.CodigoBarra || "",
+                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["CodigoBarra"] }),
+                filterAll: true
+            },
+            {
+                Header: "Nombre",
+                id: "nombre",
+                width: 250,
+                accessor: d => d.nombre,
+                filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["nombre"] }),
+                filterAll: true
             }
         ];
 
-        // Agregar columnas de stock y ventas por sucursal
-        sucursales.forEach((s) => {
-            tableColumns[0].columns.push(
-                {
-                    Header: `Stock - ${s.Nombre}`,
-                    id: `stock_${s.IdSucursal}`,
-                    width: 120,
-                    accessor: d => d[`Sucursal${s.IdSucursal}`] || 0,
-                    Cell: props => <span className="text-primary">{props.value}</span>,
-                    filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: [`Sucursal${s.IdSucursal}`] }),
-                    filterAll: true
-                },
-                {
-                    Header: `Ventas - ${s.Nombre}`,
-                    id: `ventas_cantidad_${s.IdSucursal}`,
-                    width: 120,
-                    accessor: d => d[`Sucursal${s.IdSucursal}_Cantidad`] || 
-                                   d[`Sucursal${s.IdSucursal}_cantidadVendida`] || 0,
-                    Cell: props => <span className="text-success">{props.value}</span>,
-                    filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: [`Sucursal${s.IdSucursal}_Cantidad`, `Sucursal${s.IdSucursal}_cantidadVendida`] }),
-                    filterAll: true
-                }
-            );
-        });
+        const columnasSucursales = [];
+        if (sucursales && sucursales.length > 0) {
+            sucursales.forEach((s) => {
+                columnasSucursales.push(
+                    {
+                        Header: `Stock - ${s.Nombre}`,
+                        id: `stock_${s.IdSucursal}`,
+                        width: 100,
+                        accessor: d => d[`Sucursal${s.IdSucursal}`] || 0,
+                        Cell: props => <span className="text-primary font-weight-bold">{props.value}</span>,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: [`Sucursal${s.IdSucursal}`] }),
+                        filterAll: true
+                    },
+                    {
+                        Header: `Ventas - ${s.Nombre}`,
+                        id: `ventas_${s.IdSucursal}`,
+                        width: 100,
+                        accessor: d => d[`Sucursal${s.IdSucursal}_Cantidad`] || 0,
+                        Cell: props => <span className="text-success">{props.value}</span>,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: [`Sucursal${s.IdSucursal}_Cantidad`] }),
+                        filterAll: true
+                    },
+                    {
+                        Header: `Compras - ${s.Nombre}`,
+                        id: `compras_${s.IdSucursal}`,
+                        width: 100,
+                        accessor: d => d[`Sucursal${s.IdSucursal}_CompraCantidad`] || 0,
+                        Cell: props => <span className="text-info">{props.value}</span>,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: [`Sucursal${s.IdSucursal}_CompraCantidad`] }),
+                        filterAll: true
+                    },
+                    {
+                        Header: `Balance - ${s.Nombre}`,
+                        id: `balance_${s.IdSucursal}`,
+                        width: 100,
+                        accessor: d => {
+                            const stock = d[`Sucursal${s.IdSucursal}`] || 0;
+                            const ventas = d[`Sucursal${s.IdSucursal}_Cantidad`] || 0;
+                            const compras = d[`Sucursal${s.IdSucursal}_CompraCantidad`] || 0;
+                            const balanceCalculado = d[`Sucursal${s.IdSucursal}_Balance`] || stock + compras - ventas;
+                            return balanceCalculado;
+                        },
+                        Cell: props => {
+                            const value = props.value || 0;
+                            const className = value >= 0 ? "text-dark font-weight-bold" : "text-danger font-weight-bold";
+                            return <span className={className}>{value}</span>;
+                        },
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: [`Sucursal${s.IdSucursal}_Balance`] }),
+                        filterAll: true
+                    }
+                );
+            });
+        }
 
-        // Agregar columnas de totales
-        // tableColumns[0].columns.push(
-        //     {
-        //         Header: "Total Cantidad Vendida",
-        //         id: "total_cantidad",
-        //         width: 150,
-        //         accessor: d => d.totalCantidad || d.totalCantidadVendida || 0,
-        //         Cell: props => <span className="text-danger font-weight-bold">{props.value}</span>,
-        //         filterMethod: (filter, rows) =>
-        //             matchSorter(rows, filter.value, { keys: ["totalCantidad", "totalCantidadVendida"] }),
-        //         filterAll: true
-        //     },
-        //     {
-        //         Header: "Total Monto Vendido",
-        //         id: "total_monto",
-        //         width: 150,
-        //         accessor: d => d.totalMonto || d.totalVendido || 0,
-        //         Cell: props => <span className="text-danger font-weight-bold">${parseFloat(props.value).toFixed(2)}</span>,
-        //         filterMethod: (filter, rows) =>
-        //             matchSorter(rows, filter.value, { keys: ["totalMonto", "totalVendido"] }),
-        //         filterAll: true
-        //     }
-        // );
+
+        const todasLasColumnas = [...columnasBase, ...columnasSucursales];
 
         return (
             <section className="ventas-fpay-section-vh pt-5">
@@ -324,58 +246,72 @@ class ControlCProductosSucursalesUI extends React.Component {
                             />
                         </div>
                     </div>
+                    
                     <div className="ProcesarBoton mt-1 mb-3">
                         <div className="ProcesarBotones">
-                            {data.length ? (
+                            {data.length > 0 && (
                                 <ExcelFile
                                     element={
                                         <BotonExcel 
                                             type="button" 
-                                            title={`Guardar Excel (${fechaInicio} al ${fechaFin})`}
+                                            title="Exportar a Excel"
+                                            className="ml-2"
                                         />
                                     }
-                                    filename={`ReporteProductosVentas_${fechaInicio}_${fechaFin}`}
+                                    filename={this.generarNombreArchivo()}
                                 >
                                     <ExcelSheet
                                         dataSet={dataExport}
-                                        name="Productos y Ventas"
+                                        name="Reporte Productos"
                                     />
                                 </ExcelFile>
-                            ) : null}
+                            )}
                         </div>
                     </div>
+                    
                     {data.length > 0 && (
-                        <div className="alert alert-info mb-3">
-                            <strong>Período:</strong> {fechaInicio} al {fechaFin}
-                            <br />
-                            <strong>Sucursales:</strong> {sucursales.length} sucursales
-                            <br />
-                            <strong>Productos:</strong> {data.length} productos
+                        <div className={`alert mb-3 ${tieneFechas ? 'alert-info' : 'alert-warning'}`}>
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <strong>Período:</strong> {tieneFechas ? `${fechaInicio} al ${fechaFin}` : 'Sin filtro de fecha (solo stock)'}
+                                </div>
+                                <div className="col-md-3">
+                                    <strong>Sucursales:</strong> {sucursales.length}
+                                </div>
+                                <div className="col-md-3">
+                                    <strong>Productos:</strong> {data.length}
+                                </div>
+                            </div>
                         </div>
                     )}
+                    
                     <ReactTable
-                        id="table-productos-ventas-to-xls"
                         data={data}
-                        pages={tableInfo.pages}
-                        loading={tableInfo.isLoading}
+                        pages={tableInfo.pages || 1}
+                        loading={tableInfo.isLoading || isLoading}
                         defaultFilterMethod={(filter, row) =>
                             String(row[filter.id]) === filter.value
                         }
                         manual={true}
                         filterable={true}
                         sortable={true}
-                        onFetchData={(state, instance) => this.props.onFilterProds(state, instance)}
-                        columns={tableColumns}
+                        onFetchData={this.props.onFilterProds}
+                        columns={[{ columns: todasLasColumnas }]}
                         defaultPageSize={10}
                         className="-striped -highlight"
                         previousText="Anterior"
                         nextText="Siguiente"
-                        noDataText="No se encontraron registros para el período seleccionado"
-                        loadingText="Cargando productos y ventas..."
+                        noDataText={tieneFechas 
+                            ? "No se encontraron registros para el período seleccionado" 
+                            : "No se encontraron productos con stock"
+                        }
+                        loadingText="Cargando..."
                         ofText="de"
                         rowsText="filas"
                         pageText="Página"
                         pageSizeOptions={[10, 20, 25, 50, 100]}
+                        showPagination={data.length > 0}
+                        minRows={0}
                     />
                 </div>
             </section>

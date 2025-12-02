@@ -12,8 +12,8 @@ export default class ProductoService {
             url: `/api/productos/filter?${convertObjToQueryParams(queryParams)}`,
             body: JSON.stringify(bodyParams),
             method: "POST"
-        }
-        return await cfetch(config)
+        };
+        return await cfetch(config);
     }
 
     async obtenerVentasPorSucursalPeriodo(IdSucursal, FechaInicio, FechaFin) {
@@ -29,13 +29,29 @@ export default class ProductoService {
                 FechaFin
             }),
             method: "POST"
-        }
+        };
+        return await cfetch(config);
+    }
+
+    async obtenerComprasPorSucursalPeriodo(IdSucursal, FechaInicio, FechaFin) {
+        const config = {
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+            url: `/api/productos/compras-sucursal-periodo`,
+            body: JSON.stringify({
+                IdSucursal,
+                FechaInicio,
+                FechaFin
+            }),
+            method: "POST"
+        };
         return await cfetch(config);
     }
 
     async filtrarSucursalesProds(bodyParams) {
-        // ... código existente (NO MODIFICAR)
-        const sucursalesReq= await fetch('/api/configFactElectronica/SucursalEmpresa');
+        const sucursalesReq = await fetch('/api/configFactElectronica/SucursalEmpresa');
 
         if (!sucursalesReq.ok) {
             return [];
@@ -43,7 +59,7 @@ export default class ProductoService {
 
         const sucursales = await sucursalesReq.json();
 
-        const tasks = sucursales.map(async sucursal => this.filtrarProds(bodyParams, {idSucursal: sucursal.IdSucursal}))
+        const tasks = sucursales.map(async sucursal => this.filtrarProds(bodyParams, {idSucursal: sucursal.IdSucursal}));
 
         const sucursalesProds = await Promise.all(tasks);
 
@@ -54,7 +70,7 @@ export default class ProductoService {
         sucursalesProds.forEach((x, index) => {
 
             if (x.pages > pages) {
-                pages = x.pages
+                pages = x.pages;
             }
 
             x.productos.forEach(p => {
@@ -63,27 +79,26 @@ export default class ProductoService {
                         nombre: p.nombre,
                         codigo: p.codigo,
                         CodigoBarra: p.CodigoBarra
-                    }
+                    };
 
                     sucursales.forEach(sucursal => {
                         productos[p.nombre][`Sucursal${sucursal.IdSucursal}`] = 0;
-                    })
+                    });
                 }
 
-                productos[p.nombre][`Sucursal${sucursales[index].IdSucursal}`] = p.sdcc
-            })
-        })
+                productos[p.nombre][`Sucursal${sucursales[index].IdSucursal}`] = p.sdcc;
+            });
+        });
 
         return {
             productos: Object.values(productos),
-            pages
-        }
+            pages: pages,
+            sucursales: sucursales
+        };
     }
 
-    // NUEVA FUNCIÓN PARA VENTAS POR SUCURSAL
     async obtenerVentasSucursalesProds(fechaInicio, fechaFin) {
         try {
-            // 1. Obtener lista de sucursales
             const sucursalesReq = await fetch('/api/configFactElectronica/SucursalEmpresa');
             
             if (!sucursalesReq.ok) {
@@ -92,7 +107,6 @@ export default class ProductoService {
 
             const sucursales = await sucursalesReq.json();
 
-            // 2. Obtener ventas para cada sucursal
             const tasksVentas = sucursales.map(async sucursal => {
                 const ventas = await this.obtenerVentasPorSucursalPeriodo(
                     sucursal.IdSucursal,
@@ -108,12 +122,10 @@ export default class ProductoService {
 
             const resultadosVentas = await Promise.all(tasksVentas);
 
-            // 3. Combinar todos los productos con sus ventas por sucursal
             const productosVentas = {};
-            const productosInfo = {}; // Para mantener info adicional de productos
 
             resultadosVentas.forEach(resultado => {
-                const { sucursalId, sucursalNombre, ventas } = resultado;
+                const { sucursalId, ventas } = resultado;
                 
                 ventas.forEach(venta => {
                     const clave = venta.Codigo || venta.IdProducto;
@@ -123,7 +135,6 @@ export default class ProductoService {
                             codigo: venta.Codigo,
                             nombre: venta.Producto,
                             IdProducto: venta.IdProducto,
-                            // Inicializar todas las sucursales
                             ...sucursales.reduce((acc, s) => {
                                 acc[`Sucursal${s.IdSucursal}_Cantidad`] = 0;
                                 acc[`Sucursal${s.IdSucursal}_Total`] = 0;
@@ -133,16 +144,13 @@ export default class ProductoService {
                         };
                     }
                     
-                    // Asignar valores para esta sucursal
                     productosVentas[clave][`Sucursal${sucursalId}_Cantidad`] = parseFloat(venta.CantidadVendida);
                     productosVentas[clave][`Sucursal${sucursalId}_Total`] = parseFloat(venta.TotalVendido);
                     productosVentas[clave][`Sucursal${sucursalId}_Ventas`] = parseInt(venta.NumeroVentas);
                 });
             });
 
-            // 4. Convertir a array y calcular totales
             const productosArray = Object.values(productosVentas).map(producto => {
-                // Calcular totales generales
                 const totalCantidad = sucursales.reduce((sum, s) => 
                     sum + (producto[`Sucursal${s.IdSucursal}_Cantidad`] || 0), 0);
                 
@@ -175,48 +183,266 @@ export default class ProductoService {
         }
     }
 
-    // FUNCIÓN ALTERNATIVA: Combinar stock actual con ventas del período
-    async obtenerStockConVentas(fechaInicio, fechaFin, bodyParams = {}) {
+    async obtenerComprasSucursalesProds(fechaInicio, fechaFin) {
         try {
-            // Obtener stock actual
+            const sucursalesReq = await fetch('/api/configFactElectronica/SucursalEmpresa');
+            
+            if (!sucursalesReq.ok) {
+                throw new Error('Error al obtener sucursales');
+            }
+
+            const sucursales = await sucursalesReq.json();
+
+            const tasksCompras = sucursales.map(async sucursal => {
+                const compras = await this.obtenerComprasPorSucursalPeriodo(
+                    sucursal.IdSucursal,
+                    fechaInicio,
+                    fechaFin
+                );
+                return {
+                    sucursalId: sucursal.IdSucursal,
+                    sucursalNombre: sucursal.Nombre,
+                    compras: Array.isArray(compras) ? compras : []
+                };
+            });
+
+            const resultadosCompras = await Promise.all(tasksCompras);
+
+            const productosCompras = {};
+
+            resultadosCompras.forEach(resultado => {
+                const { sucursalId, compras } = resultado;
+                
+                compras.forEach(compra => {
+                    const clave = compra.Codigo || compra.IdProducto;
+                    
+                    if (!productosCompras[clave]) {
+                        productosCompras[clave] = {
+                            codigo: compra.Codigo,
+                            nombre: compra.Producto,
+                            IdProducto: compra.IdProducto,
+                            ...sucursales.reduce((acc, s) => {
+                                acc[`Sucursal${s.IdSucursal}_CompraCantidad`] = 0;
+                                acc[`Sucursal${s.IdSucursal}_CompraTotal`] = 0;
+                                acc[`Sucursal${s.IdSucursal}_Compras`] = 0;
+                                return acc;
+                            }, {})
+                        };
+                    }
+                    
+                    productosCompras[clave][`Sucursal${sucursalId}_CompraCantidad`] = parseFloat(compra.CantidadComprada);
+                    productosCompras[clave][`Sucursal${sucursalId}_CompraTotal`] = parseFloat(compra.TotalComprado);
+                    productosCompras[clave][`Sucursal${sucursalId}_Compras`] = parseInt(compra.NumeroCompras);
+                });
+            });
+
+            const productosArray = Object.values(productosCompras).map(producto => {
+                const totalCompraCantidad = sucursales.reduce((sum, s) => 
+                    sum + (producto[`Sucursal${s.IdSucursal}_CompraCantidad`] || 0), 0);
+                
+                const totalCompraMonto = sucursales.reduce((sum, s) => 
+                    sum + (producto[`Sucursal${s.IdSucursal}_CompraTotal`] || 0), 0);
+                
+                const totalCompras = sucursales.reduce((sum, s) => 
+                    sum + (producto[`Sucursal${s.IdSucursal}_Compras`] || 0), 0);
+
+                return {
+                    ...producto,
+                    totalCompraCantidad,
+                    totalCompraMonto,
+                    totalCompras
+                };
+            });
+
+            return {
+                productos: productosArray,
+                sucursales: sucursales,
+                periodo: {
+                    fechaInicio,
+                    fechaFin
+                }
+            };
+
+        } catch (error) {
+            console.error('Error en obtenerComprasSucursalesProds:', error);
+            throw error;
+        }
+    }
+
+    async obtenerStockVentasCompras(fechaInicio, fechaFin, bodyParams = {}) {
+        try {
             const stockData = await this.filtrarSucursalesProds(bodyParams);
             
-            // Obtener ventas del período
             const ventasData = await this.obtenerVentasSucursalesProds(fechaInicio, fechaFin);
             
-            // Combinar datos
+            const comprasData = await this.obtenerComprasSucursalesProds(fechaInicio, fechaFin);
+
             const productosCombinados = stockData.productos.map(productoStock => {
-                // Buscar ventas para este producto
+                const resultado = { ...productoStock };
+                
                 const productoVentas = ventasData.productos.find(
                     pv => pv.codigo === productoStock.codigo
                 );
                 
                 if (productoVentas) {
-                    // Combinar stock con ventas
-                    return {
-                        ...productoStock,
-                        ...productoVentas
-                    };
+                    Object.keys(productoVentas).forEach(key => {
+                        if (!resultado[key]) {
+                            resultado[key] = productoVentas[key];
+                        }
+                    });
+                } else {
+                    if (ventasData.sucursales && ventasData.sucursales.forEach) {
+                        ventasData.sucursales.forEach(s => {
+                            resultado[`Sucursal${s.IdSucursal}_Cantidad`] = 0;
+                            resultado[`Sucursal${s.IdSucursal}_Total`] = 0;
+                            resultado[`Sucursal${s.IdSucursal}_Ventas`] = 0;
+                        });
+                    }
+                    resultado.totalCantidad = 0;
+                    resultado.totalMonto = 0;
+                    resultado.totalVentas = 0;
                 }
                 
-                // Si no hay ventas, devolver solo stock
-                return {
-                    ...productoStock,
-                    totalCantidad: 0,
-                    totalMonto: 0,
-                    totalVentas: 0
-                };
+                const productoCompras = comprasData.productos.find(
+                    pc => pc.codigo === productoStock.codigo
+                );
+                
+                if (productoCompras) {
+                    Object.keys(productoCompras).forEach(key => {
+                        if (!resultado[key]) {
+                            resultado[key] = productoCompras[key];
+                        }
+                    });
+                } else {
+                    if (comprasData.sucursales && comprasData.sucursales.forEach) {
+                        comprasData.sucursales.forEach(s => {
+                            resultado[`Sucursal${s.IdSucursal}_CompraCantidad`] = 0;
+                            resultado[`Sucursal${s.IdSucursal}_CompraTotal`] = 0;
+                            resultado[`Sucursal${s.IdSucursal}_Compras`] = 0;
+                        });
+                    }
+                    resultado.totalCompraCantidad = 0;
+                    resultado.totalCompraMonto = 0;
+                    resultado.totalCompras = 0;
+                }
+
+                return resultado;
             });
 
+            const productosSoloCompras = comprasData.productos.filter(
+                pc => !stockData.productos.some(ps => ps.codigo === pc.codigo)
+            );
+
+            const productosSoloVentas = ventasData.productos.filter(
+                pv => !stockData.productos.some(ps => ps.codigo === pv.codigo) &&
+                      !productosSoloCompras.some(pc => pc.codigo === pv.codigo)
+            );
+
+            const todosProductos = [
+                ...productosCombinados,
+                ...productosSoloCompras.map(pc => {
+                    const producto = {
+                        ...pc,
+                        ...(stockData.sucursales && stockData.sucursales.reduce ? stockData.sucursales.reduce((acc, s) => {
+                            acc[`Sucursal${s.IdSucursal}`] = 0;
+                            return acc;
+                        }, {}) : {})
+                    };
+                    
+                    if (!ventasData.productos.some(pv => pv.codigo === pc.codigo)) {
+                        producto.totalCantidad = 0;
+                        producto.totalMonto = 0;
+                        producto.totalVentas = 0;
+                        if (ventasData.sucursales && ventasData.sucursales.forEach) {
+                            ventasData.sucursales.forEach(s => {
+                                producto[`Sucursal${s.IdSucursal}_Cantidad`] = 0;
+                                producto[`Sucursal${s.IdSucursal}_Total`] = 0;
+                                producto[`Sucursal${s.IdSucursal}_Ventas`] = 0;
+                            });
+                        }
+                    }
+                    
+                    return producto;
+                }),
+                ...productosSoloVentas.map(pv => {
+                    const producto = {
+                        ...pv,
+                        ...(stockData.sucursales && stockData.sucursales.reduce ? stockData.sucursales.reduce((acc, s) => {
+                            acc[`Sucursal${s.IdSucursal}`] = 0;
+                            return acc;
+                        }, {}) : {})
+                    };
+                    
+                    if (!comprasData.productos.some(pc => pc.codigo === pv.codigo)) {
+                        producto.totalCompraCantidad = 0;
+                        producto.totalCompraMonto = 0;
+                        producto.totalCompras = 0;
+                        if (comprasData.sucursales && comprasData.sucursales.forEach) {
+                            comprasData.sucursales.forEach(s => {
+                                producto[`Sucursal${s.IdSucursal}_CompraCantidad`] = 0;
+                                producto[`Sucursal${s.IdSucursal}_CompraTotal`] = 0;
+                                producto[`Sucursal${s.IdSucursal}_Compras`] = 0;
+                            });
+                        }
+                    }
+                    
+                    return producto;
+                })
+            ];
+
             return {
-                productos: productosCombinados,
-                sucursales: ventasData.sucursales || [],
-                periodo: ventasData.periodo,
-                pages: stockData.pages
+                productos: todosProductos,
+                sucursales: stockData.sucursales || ventasData.sucursales || comprasData.sucursales || [],
+                periodo: {
+                    fechaInicio,
+                    fechaFin
+                },
+                pages: stockData.pages || 1
             };
 
         } catch (error) {
-            console.error('Error en obtenerStockConVentas:', error);
+            console.error('Error en obtenerStockVentasCompras:', error);
+            throw error;
+        }
+    }
+
+    async obtenerBalanceProductos(fechaInicio, fechaFin, bodyParams = {}) {
+        try {
+            const data = await this.obtenerStockVentasCompras(fechaInicio, fechaFin, bodyParams);
+            
+            const productosConBalance = data.productos.map(producto => {
+                const resultado = { ...producto };
+                
+                if (data.sucursales && data.sucursales.forEach) {
+                    data.sucursales.forEach(s => {
+                        const stockActual = producto[`Sucursal${s.IdSucursal}`] || 0;
+                        const compras = producto[`Sucursal${s.IdSucursal}_CompraCantidad`] || 0;
+                        const ventas = producto[`Sucursal${s.IdSucursal}_Cantidad`] || 0;
+                        
+                        resultado[`Sucursal${s.IdSucursal}_Balance`] = stockActual + compras - ventas;
+                        
+                        resultado[`Sucursal${s.IdSucursal}_Diferencia`] = compras - ventas;
+                    });
+                }
+                
+                const totalStock = data.sucursales ? data.sucursales.reduce((sum, s) => 
+                    sum + (producto[`Sucursal${s.IdSucursal}`] || 0), 0) : 0;
+                const totalCompras = producto.totalCompraCantidad || 0;
+                const totalVentas = producto.totalCantidad || 0;
+                
+                resultado.totalBalance = totalStock + totalCompras - totalVentas;
+                resultado.totalDiferencia = totalCompras - totalVentas;
+                
+                return resultado;
+            });
+
+            return {
+                ...data,
+                productos: productosConBalance
+            };
+
+        } catch (error) {
+            console.error('Error en obtenerBalanceProductos:', error);
             throw error;
         }
     }
