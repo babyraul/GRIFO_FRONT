@@ -57,6 +57,7 @@ export const BOLETA = 4;
 export const VALE = 1;
 export const NOTA_DE_CREDITO = 8;
 export const NOTA_EGRESO = 53;
+export const NOTA_INGRESO = 52;
 export const ORDEN_COMPRA = 55;
 export const GUIA_REMISION = 9;
 export const GUIA_REMISION_TRANSPORTISTA = 31;
@@ -73,6 +74,7 @@ export const TUNKI = 8;
 export const PLIN = 9;
 export const YAPE = 10;
 export const RAPPI = 11;
+export const PAGO_CONTADO = 12;
 export const PEDIDO = 13;
 
 

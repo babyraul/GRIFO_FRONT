@@ -15,6 +15,9 @@ import {isNumber} from "../../helpers/utils";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import _ from "lodash";
+import IngresoTable from "./IngresoTable";
+import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
+import ProductFinder from "./ProductFinder";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -32,6 +35,64 @@ class MovimientoAlmacenEditar extends React.Component {
             dataListaProductos: [],
             dataListaProveedores: [],
             dataDetalleMovimientoAlmacen: [],
+            // Datos de prueba para MovimientoAlmacenTable
+            testDataTable: [
+                {
+                    IdDetalleMovimientosAlmacen: 1,
+                    NombreProductoConPresentacion: "NUTRAMIL ORAL X 100 ML UNIDAD",
+                    Cantidad: 10,
+                    Porcentaje: 25.5,
+                    PrecioCosto: 15.50,
+                    PrecioVenta: 20.00,
+                    Bonificado: 2,
+                    Total: 155.00,
+                    UtilidadBruta: 30.00
+                },
+                {
+                    IdDetalleMovimientosAlmacen: 2,
+                    NombreProductoConPresentacion: "PARACETAMOL 500MG X 20 TABLETAS",
+                    Cantidad: 5,
+                    Porcentaje: 30.0,
+                    PrecioCosto: 8.75,
+                    PrecioVenta: 12.50,
+                    Bonificado: 1,
+                    Total: 43.75,
+                    UtilidadBruta: 18.75
+                },
+                {
+                    IdDetalleMovimientosAlmacen: 3,
+                    NombreProductoConPresentacion: "VITAMINA C X 60 CÁPSULAS",
+                    Cantidad: 8,
+                    Porcentaje: 20.0,
+                    PrecioCosto: 12.00,
+                    PrecioVenta: 15.00,
+                    Bonificado: 0,
+                    Total: 96.00,
+                    UtilidadBruta: 24.00
+                },
+                {
+                    IdDetalleMovimientosAlmacen: 4,
+                    NombreProductoConPresentacion: "OMEPRAZOL 20MG X 14 CÁPSULAS",
+                    Cantidad: 3,
+                    Porcentaje: 35.0,
+                    PrecioCosto: 6.50,
+                    PrecioVenta: 9.75,
+                    Bonificado: 1,
+                    Total: 19.50,
+                    UtilidadBruta: 9.75
+                },
+                {
+                    IdDetalleMovimientosAlmacen: 5,
+                    NombreProductoConPresentacion: "IBUPROFENO 400MG X 20 TABLETAS",
+                    Cantidad: 12,
+                    Porcentaje: 28.5,
+                    PrecioCosto: 4.25,
+                    PrecioVenta: 6.00,
+                    Bonificado: 3,
+                    Total: 51.00,
+                    UtilidadBruta: 15.00
+                }
+            ],
             form: {
                 accion: null,
                 modalProveedorIsOpen: false,
@@ -95,6 +156,7 @@ class MovimientoAlmacenEditar extends React.Component {
         this.buscarProveedorByRuc = this.buscarProveedorByRuc.bind(this);
         this.asignaProveedor = this.asignaProveedor.bind(this);
         this.handleAddQuantityItem = this.handleAddQuantityItem.bind(this);
+        this.handleValueChange = this.handleValueChange.bind(this);
     }
 
     componentDidMount() {
@@ -725,6 +787,23 @@ class MovimientoAlmacenEditar extends React.Component {
         }
     }
 
+    // Método para manejar cambios en los valores de la tabla de prueba
+    handleValueChange = (item, fieldName, newValue) => {
+        console.log(`Cambio en ${fieldName}:`, { item, newValue });
+        
+        // Actualizar el estado con los nuevos valores
+        this.setState(prevState => ({
+            testDataTable: prevState.testDataTable.map(row => 
+                row.IdDetalleMovimientosAlmacen === item.IdDetalleMovimientosAlmacen
+                    ? { ...row, [fieldName]: newValue }
+                    : row
+            )
+        }));
+
+        // Mostrar notificación del cambio
+        notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.NombreProductoConPresentacion}`);
+    }
+
     checkStockByIdPresentacion = async (IdPresentacion) => {
         const req = await fetch(`/api/presentaciones/${IdPresentacion}/stocks`);
         const data = await req.json();
@@ -903,46 +982,25 @@ class MovimientoAlmacenEditar extends React.Component {
 
         return (
             <div>
-                <MovimientoAlmacenForm
-                    accion={this.props.accion}
-                    handleCloseModalMA={this.props.onClose}
-                    dataTipoMovimiento={this.state.dataTipoMovimiento}
-                    dataTipoTransaccion={this.state.dataTipoTransaccion}
-                    dataTipoDocumentoSunat={this.state.dataTipoDocumentoSunat}
-                    dataDetalleMovimientoAlmacen={this.state.dataDetalleMovimientoAlmacen}
-                    dataListaProductos={this.state.dataListaProductos}
-                    dataListaProveedores={this.state.dataListaProveedores}
-                    form={this.state.form}
-                    prod={this.state.prod}
-                    handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
-                    handleClickNuevoProveedor={this.handleClickNuevoProveedor}
-                    handleClickBuscarProveedor={this.handleClickBuscarProveedor}
-                    handleCloseModalProv={this.handleCloseModalProv}
-                    AsignarValorDoc={this.AsignarValorDoc}
-                    handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
-                    handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
-                    handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
-                    handleChangePrecio={this.handleChangePrecio}
-                    handleChangeFlete={this.handleChangeFlete}
-                    handleChangePrecioIgv={this.handleChangePrecioIgv}
-                    handleChangeCantidad={this.handleChangeCantidad}
-                    handleAgregarItem={this.handleAgregarItem}
-                    handleSubmit={this.handleSubmit}
-                    handleChangeForm={this.handleChangeForm}
-                    handleChange_SelectSearch={this.handleChange_SelectSearch}
-                    handleEliminarItem={this.handleEliminarItem}
-                    handleAddQuantityItem={this.handleAddQuantityItem}
-                    handleChangeProveedor={this.handleChangeProveedor}
-                    activeItems={this.state.activeItems}
-                    showPrecioSolIgv={this.state.showPrecioSolIgv}
-                    handleChangePrecioUnidadDolar={this.handleChangePrecioUnidadDolar}
-                    handleChangeTipoCambio={this.handleChangeTipoCambio}
-                    handleChangePrecioDolarIgv={this.handleChangePrecioDolarIgv}
-                    handleChangeTotal={this.handleChangeTotal}
-                    rucUsuario={this.props.rucUsuario}
-                    asignaProveedor={this.asignaProveedor}
-                    listaDetalleMovimientoAlmacen={this.listaDetalleMovimientoAlmacen}
-                />
+                <div style={{ marginTop: '20px', marginBottom: '20px' }}>
+                    <DatosMovimientoAlmacen
+                        form={this.state.form}
+                        dataListaProveedores={this.state.dataListaProveedores}
+                        dataTipoMovimiento={this.state.dataTipoMovimiento}
+                        handleChangeProveedor={this.handleChangeProveedor}
+                        handleClickNuevoProveedor={this.handleClickNuevoProveedor}
+                        handleClickBuscarProveedor={this.handleClickBuscarProveedor}
+                        handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
+                        handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
+                    />
+                    
+                    <ProductFinder />
+
+                    <IngresoTable 
+                        data={this.state.testDataTable}
+                        handleValueChange={this.handleValueChange}
+                    />
+                </div>
             </div>
         )
 

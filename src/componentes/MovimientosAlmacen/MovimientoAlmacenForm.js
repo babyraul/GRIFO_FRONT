@@ -2,7 +2,7 @@ import React from "react"
 import MovimientoAlmacenDetalle from './MovimientoAlmacenDetalle'
 import NumericInput from 'react-numeric-input';
 import ListaOC from '../Compras/OrdenCompraListSearch'
-import Modal from '../clientes/ClienteModal';
+import Modal from '../MovimientosAlmacen/MovimientosModal.js';
 import ModalProveedor from '../clientes/ClienteModal';
 
 import {BotonAddItem, BotonAddProveedorDos, BotonSearchProveedorDos} from '../Plantillas/Botones'

@@ -18,7 +18,6 @@ export default class ReporteDocNavasoftScreen extends React.Component {
         }
         this.onfilterPressedHandler = this.onfilterPressedHandler.bind(this);
     } 
- 
     onfilterPressedHandler(payload) {
         if(isValidDate(payload.fechaInicio) && isValidDate(payload.fechaFin)){
             // CORRECTO: verificar el array de sucursales
@@ -56,6 +55,7 @@ export default class ReporteDocNavasoftScreen extends React.Component {
     }
 
     getConfigReport(dataReport) {
+         
     return [
         {
             columns: [
@@ -126,6 +126,7 @@ export default class ReporteDocNavasoftScreen extends React.Component {
         }
     ]
 }
+
     render() {
         return (
             <section className="ventas-fpay-section-vh">

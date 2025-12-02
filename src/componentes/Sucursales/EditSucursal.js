@@ -5,6 +5,7 @@ import {notificationSuccess, notificationError} from './SucursalNotify'
 import {CambiarEstadoSede} from './SucursalEstado';
 import SucursalForm from "./SucursalForm";
 import PageLoading from '../PageLoading.js';
+import { notificarError } from "../Almacenes/AlmacenNotify";
 
 
 class EditSucursal extends React.Component {
@@ -34,6 +35,7 @@ class EditSucursal extends React.Component {
             data: {
                 ubigeos: []
             },
+            Abastecimiento: false,
             dataEmpleados: [],
             dataEmpresas: [],
             empleadosPorEmpresa: [],
@@ -88,7 +90,8 @@ class EditSucursal extends React.Component {
                         CorreoElectronico: data[0].CorreoElectronico,
                         EsPrincipal: data[0].EsPrincipal,
                         Codigo: data[0].Codigo,
-                        Estado: data[0].Estado
+                        Estado: data[0].Estado,
+                        Abastecimiento: data[0].Abastecimiento
                     });
                 });
         } catch (error) {
@@ -276,51 +279,60 @@ class EditSucursal extends React.Component {
             })
     }
 
-    editSucursal(e) {
+    async editSucursal(e) {
+        e.preventDefault();
+
         let valido = true
         Object.values(this.state.Errores).forEach(val => {
             val.length > 1 && (valido = false)
         })
-        //si esta ok, muestra mensaje y edita
-        if (valido) {
-            try {
-                notificationSuccess()
-                fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
-                    method: "PUT",
-                    body: JSON.stringify({
-                        IdSucursal: this.state.IdSucursal,
-                        IdEmpresa: this.state.IdEmpresa,
-                        IdEmpleado: this.state.IdEmpleado,
-                        Nombre: this.state.Nombre,
-                        IdUbigeo: this.state.IdUbigeo,
-                        Direccion: this.state.Direccion,
-                        Telefono: this.state.Telefono,
-                        Celular: this.state.Celular,
-                        CorreoElectronico: this.state.CorreoElectronico,
-                        EsPrincipal: this.state.EsPrincipal,
-                        Codigo: this.state.Codigo,
-                        Estado: this.state.Estado
-                    }),
-                    headers: {
-                        Accept: "application/json",
-                        "Content-Type": "application/json"
-                    }
-                })
-                    .then(res => res.json())
-                    .then(data => console.log(data))
-                    .catch(err => console.log(err));
-                this.props.history.push("/sucursales");
-            } catch (error) {
-                this.setState({
-                    loading: false,
-                    error: error,
-                });
-                console.log(error)
+
+        if (!valido) {
+            notificationError();
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    IdSucursal: this.state.IdSucursal,
+                    IdEmpresa: this.state.IdEmpresa,
+                    IdEmpleado: this.state.IdEmpleado,
+                    Nombre: this.state.Nombre,
+                    IdUbigeo: this.state.IdUbigeo,
+                    Direccion: this.state.Direccion,
+                    Telefono: this.state.Telefono,
+                    Celular: this.state.Celular,
+                    CorreoElectronico: this.state.CorreoElectronico,
+                    EsPrincipal: this.state.EsPrincipal,
+                    Codigo: this.state.Codigo,
+                    Estado: this.state.Estado,
+                    Abastecimiento: this.state.Abastecimiento
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+
+            if (!response.ok) {
+                const data = await response.json();
+                notificarError(data.error);
+                return;
             }
 
-        } else {
-            //notificacion de error
-            notificationError()
+            notificationSuccess();
+            this.props.history.push("/sucursales");
+        } catch (error) {
+
+            debugger
+
+            this.setState({
+                loading: false,
+                error: error,
+            });
+            console.log(error)
         }
 
         e.preventDefault();
