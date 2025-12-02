@@ -169,6 +169,7 @@ import DeliveryLista from './componentes/Delivery/DeliveryLista';
 import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
 import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
 import ProductosProduccion from './componentes/productosProduccion/ListPProduccion';
+import ControlCProductosSucursales from './componentes/ControlCProductos/ControlCProductosSucursales';
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -399,6 +400,7 @@ function App() {
                         <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
                         <RouterConLogin path="/productosProduccion" component={ProductosProduccion} />
                         <RouterConLogin path="/delivery-add-cliente" component={DeliveryAgregarCliente}/>
+                        <RouterConLogin path="/control-productos" component={ControlCProductosSucursales} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>
