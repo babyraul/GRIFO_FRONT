@@ -348,7 +348,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 Total: item.Cantidad * item.PrecioCosto,
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
-                CodLote: item.CodLote,
+                IdLoteMovAlmacen: item.CodLote,
             }),
             headers: {
                 'Accept': 'application/json',
