@@ -9,7 +9,6 @@ import moment from "moment";
 import { ticketProductoPDF } from "../Caja/printDataCaja";
 import { BotonExcel } from "../Plantillas/Botones";
 import ProductoService from "../../services/ProductoService";
-import "./ControlCProductosDiseno.css";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -25,6 +24,7 @@ class ControlCProductosSucursalesUI extends React.Component {
             sucursales: [],
             fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
+            canChangeDateForRecords: false,
         }
         this.prodService = new ProductoService();
         this.printProduct = this.printProduct.bind(this);
@@ -132,11 +132,12 @@ class ControlCProductosSucursalesUI extends React.Component {
             alignSelf: "center"
         };
 
+
         return (
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
                     <div className="pt-5">
-                        <div className="caja-fecha-mfp d-flex flex-column flex-md-row justify-content-center align-items-center p-4 mb-4 shadow-sm">
+                        <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                             <span className="align-self-center letra-fecha-fpay">Desde: </span>
                             <input
                                 type="date"
