@@ -58,10 +58,10 @@ class ControlCProductosSucursalesUI extends React.Component {
         ];
 
         sucursales.forEach((s) => {
-            columns.push({ title: `${s.Nombre} - Stock`, width: { wpx: 100 } });
-            columns.push({ title: `${s.Nombre} - Ventas`, width: { wpx: 100 } });
-            columns.push({ title: `${s.Nombre} - Compras`, width: { wpx: 100 } });
-            columns.push({ title: `${s.Nombre} - Balance`, width: { wpx: 100 } });
+            columns.push({ title: `Stock - ${s.Nombre}`, width: { wpx: 100 } });
+            columns.push({ title: `Ventas - ${s.Nombre}`, width: { wpx: 100 } });
+            columns.push({ title: `Compras - ${s.Nombre}`, width: { wpx: 100 } });
+            columns.push({ title: `Balance - ${s.Nombre}`, width: { wpx: 100 } });
         });
 
         columns.push({ title: `Total Stock`, width: { wpx: 100 } });
