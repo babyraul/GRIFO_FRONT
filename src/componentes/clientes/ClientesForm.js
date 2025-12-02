@@ -110,7 +110,7 @@ class ClientesForm extends React.Component {
                                 </select>
                             </div>
                             <div className="col-12 mb-2">
-                                <label><strong>Nro2 Documento</strong></label>
+                                <label><strong>Nro. Documento</strong></label>
                                 <div className="input-group mb-3">
                                     <input autoFocus onChange={this.props.onChange}
                                            className="form-control input__linea" type="text" name="NroTipoDocumento"
@@ -135,92 +135,30 @@ class ClientesForm extends React.Component {
                                     </div>
                                 </div>
                             </div>
-                            {/*{*/}
-                            {/*    this.state.showApiUrls && (*/}
-                            {/*        <div className="col-3">*/}
-                            {/*            <label className="checkbox-togglePreventa">*/}
-                            {/*                <label>V1</label>*/}
-                            {/*                <div className="togglePreventa mr-1">*/}
-                            {/*                    <input*/}
-                            {/*                        type="checkbox"*/}
-                            {/*                        className="toggle-state"*/}
-                            {/*                        onChange={this.props.onChangeDniApi}*/}
-                            {/*                    />*/}
-                            {/*                    <div className="togglePreventa-inner">*/}
-                            {/*                        <div className="indicator"/>*/}
-                            {/*                    </div>*/}
-                            {/*                    <div className="active-bg"/>*/}
-                            {/*                </div>*/}
-                            {/*                <label>V2</label>*/}
-                            {/*            </label>*/}
-                            {/*        </div>*/}
-                            {/*    )*/}
-                            {/*}*/}
                         </div>
 
-                        {
-                            this.props.formValues.IdTipoDocumento == "6" ?
-                                <div>
-                                    <div className="form-group">
-                                        <label>Razon Social / Nombre</label>
-                                        <input onChange={this.props.onChange} className="form-control input__linea"
-                                               type="text" name="RazonSocial"
-                                               value={this.props.formValues.RazonSocial}
-                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
-                                        />
-                                    </div>
+                        <div>
+                            <div className="form-group">
+                                <label><strong>Razón Social / Nombre Completo</strong></label>
+                                <input onChange={this.props.onChange} className="form-control input__linea"
+                                       type="text" name="RazonSocial"
+                                       value={this.props.formValues.RazonSocial}
+                                       required
+                                />
+                                <small className="form-text text-muted">
+                                    Ingrese la razón social para personas jurídicas o el nombre completo para personas naturales
+                                </small>
+                            </div>
 
-                                    <div className="form-group">
-                                        <label>Nombre Comercial</label>
-                                        <input onChange={this.props.onChange}
-                                               className="form-control text-uppercase input__linea" type="text"
-                                               name="NombreComercial"
-                                               value={this.props.formValues.NombreComercial}
-                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
-                                        />
-                                    </div>
-                                </div>
-                                :
-                                <div className="row mt-1">
-                                    <div className="form-group col-12">
-                                        <label><strong>Apellido Paterno</strong></label>
-                                        <input onChange={this.props.onChange}
-                                               className="form-control text-uppercase input__linea" type="text"
-                                               name="ApellidoPaterno"
-                                               value={this.props.formValues.ApellidoPaterno}
-                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
-                                        />
-                                    </div>
-                                    <div className="form-group col-12">
-                                        <label><strong>Apellido Materno</strong></label>
-                                        <input onChange={this.props.onChange}
-                                               className="form-control text-uppercase input__linea" type="text"
-                                               name="ApellidoMaterno"
-                                               value={this.props.formValues.ApellidoMaterno}
-                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
-                                        />
-                                    </div>
-                                    <div className="form-group col-12">
-                                        <label><strong>Primer Nombre</strong></label>
-                                        <input onChange={this.props.onChange}
-                                               className="form-control text-uppercase input__linea" type="text"
-                                               name="PrimerNombre"
-                                               value={this.props.formValues.PrimerNombre}
-                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
-                                        />
-                                    </div>
-                                    <div className="form-group col-12">
-                                        <label><strong>Segundo Nombre</strong></label>
-                                        <input onChange={this.props.onChange}
-                                               className="form-control text-uppercase input__linea" type="text"
-                                               name="SegundoNombre"
-                                               value={this.props.formValues.SegundoNombre}
-                                            // disabled={this.props.formValues.IdTipoDocumento == '1' || this.props.formValues.IdTipoDocumento == '6' ? true : false}
-
-                                        />
-                                    </div>
-                                </div>
-                        }
+                            <div className="form-group">
+                                <label>Nombre Comercial</label>
+                                <input onChange={this.props.onChange}
+                                       className="form-control text-uppercase input__linea" type="text"
+                                       name="NombreComercial"
+                                       value={this.props.formValues.NombreComercial}
+                                />
+                            </div>
+                        </div>
 
 
                     </div>
