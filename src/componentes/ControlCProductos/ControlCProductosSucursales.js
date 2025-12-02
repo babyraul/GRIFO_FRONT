@@ -1,3 +1,4 @@
+// ControlCProductosSucursales.js (componente padre actualizado)
 import React from "react";
 import ControlCProductosSucursalesUI from "./ControlCProductosSucursalesUI";
 import { notificarError, notificationSuccess } from "../Almacenes/AlmacenNotify";
@@ -24,13 +25,16 @@ class ControlCProductosSucursales extends React.Component {
             filtros: {
                 fechaInicio: null,
                 fechaFin: null
-            }
+            },
+            modoVista: 'stock', // 'stock', 'balance', 'predicciones', 'abc'
+            diasProyeccion: 30
         };
         this.prodService = new ProductoService();
         this.fetchTimeout = null;
     }
 
     componentDidMount() {
+        // Cargar datos iniciales
         this.cargarDatos();
     }
 
@@ -40,29 +44,62 @@ class ControlCProductosSucursales extends React.Component {
         }
     }
 
-    cargarDatos = async (filtrosAdicionales = {}) => {
+    cargarDatos = async (modo = this.state.modoVista) => {
         try {
-            this.setState({ isLoading: true, table: { ...this.state.table, isLoading: true } });
+            this.setState({ 
+                isLoading: true, 
+                modoVista: modo,
+                table: { ...this.state.table, isLoading: true } 
+            });
             
-            const { table, filtros } = this.state;
+            const { table, filtros, diasProyeccion } = this.state;
             const params = {
                 page: table.page,
                 pageSize: table.pageSize,
                 sorted: table.sorted,
-                filtered: table.filtered,
-                ...filtrosAdicionales
+                filtered: table.filtered
             };
 
             let resultado;
             
-            if (filtros.fechaInicio && filtros.fechaFin) {
-                resultado = await this.prodService.obtenerStockVentasCompras(
-                    filtros.fechaInicio,
-                    filtros.fechaFin,
-                    params
-                );
-            } else {
+            if (!filtros.fechaInicio || !filtros.fechaFin) {
+                // Solo stock si no hay fechas
                 resultado = await this.prodService.filtrarSucursalesProds(params);
+            } else {
+                // Según el modo seleccionado
+                switch(modo) {
+                    case 'stock':
+                        resultado = await this.prodService.filtrarSucursalesProds(params);
+                        break;
+                    case 'balance':
+                        resultado = await this.prodService.obtenerBalanceProductos(
+                            filtros.fechaInicio,
+                            filtros.fechaFin,
+                            params
+                        );
+                        break;
+                    case 'predicciones':
+                        resultado = await this.prodService.obtenerPrediccionesCompra(
+                            filtros.fechaInicio,
+                            filtros.fechaFin,
+                            diasProyeccion,
+                            params
+                        );
+                        break;
+                    case 'abc':
+                        resultado = await this.prodService.analisisABCProductos(
+                            filtros.fechaInicio,
+                            filtros.fechaFin,
+                            params
+                        );
+                        break;
+                    default:
+                        resultado = await this.prodService.obtenerStockVentasCompras(
+                            filtros.fechaInicio,
+                            filtros.fechaFin,
+                            params
+                        );
+                }
             }
 
             this.setState({
@@ -73,16 +110,17 @@ class ControlCProductosSucursales extends React.Component {
                     pages: resultado.pages || 1,
                     isLoading: false
                 },
-                isLoading: false
+                isLoading: false,
+                analisisExtra: resultado.resumenABC || resultado.proyeccion || null
             });
 
-            const cantidadProductos = resultado.productos?.length || 0;
-            if (cantidadProductos > 0) {
-                notificationSuccess(`${cantidadProductos} productos encontrados`);
+            if (resultado.productos?.length > 0) {
+                notificationSuccess(`${resultado.productos.length} productos encontrados`);
             }
+
         } catch (error) {
             console.error('Error cargando datos:', error);
-            notificarError("Error al cargar los datos de productos");
+            notificarError("Error al cargar los datos");
             this.setState({
                 error,
                 isLoading: false,
@@ -115,22 +153,26 @@ class ControlCProductosSucursales extends React.Component {
         );
     };
 
-    manejarCambioPagina = (page) => {
+    cambiarModoVista = (modo) => {
         this.setState(
-            { table: { ...this.state.table, page } },
-            () => this.cargarDatos()
+            { modoVista: modo },
+            () => this.cargarDatos(modo)
         );
     };
 
-    manejarCambioPageSize = (pageSize, page) => {
+    cambiarDiasProyeccion = (dias) => {
         this.setState(
-            { table: { ...this.state.table, pageSize, page } },
-            () => this.cargarDatos()
+            { diasProyeccion: dias },
+            () => {
+                if (this.state.modoVista === 'predicciones') {
+                    this.cargarDatos('predicciones');
+                }
+            }
         );
     };
 
     render() {
-        const { isLoading, error, data, table, sucursales, filtros } = this.state;
+        const { isLoading, error, data, table, sucursales, filtros, modoVista, diasProyeccion, analisisExtra } = this.state;
         
         if (error) {
             return <PageError error={error} />;
@@ -142,13 +184,24 @@ class ControlCProductosSucursales extends React.Component {
                 <ControlCProductosSucursalesUI
                     onFilterProds={this.manejarFiltroTabla}
                     onFilterChange={this.manejarCambioFechas}
-                    onChangePage={this.manejarCambioPagina}
-                    onChangePageSize={this.manejarCambioPageSize}
+                    onChangePage={(page) => this.setState(
+                        { table: { ...table, page } },
+                        () => this.cargarDatos()
+                    )}
+                    onChangePageSize={(pageSize, page) => this.setState(
+                        { table: { ...table, pageSize, page } },
+                        () => this.cargarDatos()
+                    )}
                     tableInfo={table}
                     data={data}
                     sucursales={sucursales}
                     periodo={filtros}
                     isLoading={isLoading}
+                    modoVista={modoVista}
+                    diasProyeccion={diasProyeccion}
+                    analisisExtra={analisisExtra}
+                    onCambiarModoVista={this.cambiarModoVista}
+                    onCambiarDiasProyeccion={this.cambiarDiasProyeccion}
                     history={this.props.history}
                 />
             </div>
