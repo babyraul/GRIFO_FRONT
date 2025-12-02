@@ -264,12 +264,17 @@ const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
             <XAxis dataKey="metodo" />
             <YAxis tickFormatter={(value) => `S/ ${value}`}/>
             <Tooltip 
-              formatter={(value, name, props) => {
-                if (name === 'ventas') {
-                  return [`S/ ${value.toFixed(2)}`, 'Monto'];
-                } else {
-                  return [value, 'Cantidad'];
-                }
+              formatter={(value, name) => {
+                const labelMap = {
+                  'ventas': `S/ ${value.toFixed(2)}`,
+                  'cantidad': value
+                };
+                const nameMap = {
+                  'ventas': 'Monto',
+                  'cantidad': 'Cantidad'
+                };
+                
+                return [labelMap[name] || value, nameMap[name] || name];
               }}
             />
             <Legend />
