@@ -1,7 +1,6 @@
-// ControlCProductosSucursales.js (componente padre)
 import React from "react";
 import ControlCProductosSucursalesUI from "./ControlCProductosSucursalesUI";
-import { notificarError } from "../Almacenes/AlmacenNotify";
+import { notificarError, notificationSuccess } from "../Almacenes/AlmacenNotify";
 import PageError from "../PageError";
 import PageLoading from "../PageLoading";
 import ProductoService from "../../services/ProductoService";
@@ -13,103 +12,143 @@ class ControlCProductosSucursales extends React.Component {
             data: [],
             isLoading: false,
             error: null,
+            sucursales: [],
             table: {
-                pageSize: 50,
-                sorted: false,
-                filtered: false,
-                isLoading: true,
+                pageSize: 10,
+                page: 0,
+                sorted: [],
+                filtered: [],
+                isLoading: false,
                 pages: -1,
             },
-            filterParams: {},
-            fechaInicio: null,
-            fechaFin: null
+            filtros: {
+                fechaInicio: null,
+                fechaFin: null
+            }
         };
         this.prodService = new ProductoService();
-        this.onFilterProds = this.onFilterProds.bind(this);
-        this.onFilterChange = this.onFilterChange.bind(this);
-        this.setTableState = this.setTableState.bind(this);
+        this.fetchTimeout = null;
     }
 
-    async onFilterProds(state, instance) {
-        this.setTableState({isLoading: true});
-        const params = {
-            page: state.page,
-            pageSize: state.pageSize,
-            sorted: state.sorted,
-            filtered: state.filtered
+    componentDidMount() {
+        this.cargarDatos();
+    }
+
+    componentWillUnmount() {
+        if (this.fetchTimeout) {
+            clearTimeout(this.fetchTimeout);
         }
-        
-        this.setState({filterParams: params});
-        
+    }
+
+    cargarDatos = async (filtrosAdicionales = {}) => {
         try {
-            const { fechaInicio, fechaFin } = this.state;
+            this.setState({ isLoading: true, table: { ...this.state.table, isLoading: true } });
             
-            let prods;
+            const { table, filtros } = this.state;
+            const params = {
+                page: table.page,
+                pageSize: table.pageSize,
+                sorted: table.sorted,
+                filtered: table.filtered,
+                ...filtrosAdicionales
+            };
+
+            let resultado;
             
-            if (fechaInicio && fechaFin) {
-                // Usar la nueva función que combina stock y ventas
-                prods = await this.prodService.obtenerStockConVentas(
-                    fechaInicio,
-                    fechaFin,
+            if (filtros.fechaInicio && filtros.fechaFin) {
+                resultado = await this.prodService.obtenerStockVentasCompras(
+                    filtros.fechaInicio,
+                    filtros.fechaFin,
                     params
                 );
             } else {
-                // Usar función original (solo stock)
-                prods = await this.prodService.filtrarSucursalesProds(params);
+                resultado = await this.prodService.filtrarSucursalesProds(params);
             }
-            
-            const prodsClean = prods.productos.filter(x => x);
-            
-            if (prodsClean) {
-                this.setState({data: prodsClean});
-                this.setTableState({pages: prods.pages || 1});
-            } else {
-                notificarError("No se ha podido filtrar los productos");
+
+            this.setState({
+                data: resultado.productos || [],
+                sucursales: resultado.sucursales || [],
+                table: {
+                    ...table,
+                    pages: resultado.pages || 1,
+                    isLoading: false
+                },
+                isLoading: false
+            });
+
+            const cantidadProductos = resultado.productos?.length || 0;
+            if (cantidadProductos > 0) {
+                notificationSuccess(`${cantidadProductos} productos encontrados`);
             }
         } catch (error) {
-            console.error('Error al filtrar productos:', error);
-            notificarError("Error al obtener datos de productos y ventas");
-        } finally {
-            this.setTableState({isLoading: false});
+            console.error('Error cargando datos:', error);
+            notificarError("Error al cargar los datos de productos");
+            this.setState({
+                error,
+                isLoading: false,
+                table: { ...this.state.table, isLoading: false }
+            });
         }
-    }
+    };
 
-    onFilterChange({ fechaInicio, fechaFin }) {
+    manejarFiltroTabla = (state, instance) => {
         this.setState(
-            { fechaInicio, fechaFin },
+            { table: { ...this.state.table, ...state } },
             () => {
-                // Refrescar datos cuando cambian las fechas
-                if (this.state.filterParams.page !== undefined) {
-                    this.onFilterProds(this.state.filterParams);
-                }
+                if (this.fetchTimeout) clearTimeout(this.fetchTimeout);
+                this.fetchTimeout = setTimeout(() => {
+                    this.cargarDatos();
+                }, 300);
             }
         );
-    }
+    };
 
-    setTableState(newTableState) {
-        this.setState((localState) => ({
-            table: {
-                ...localState.table,
-                ...newTableState,
+    manejarCambioFechas = ({ fechaInicio, fechaFin }) => {
+        this.setState(
+            { 
+                filtros: { fechaInicio, fechaFin },
+                table: { ...this.state.table, page: 0 }
+            },
+            () => {
+                this.cargarDatos();
             }
-        }));
-    }
+        );
+    };
+
+    manejarCambioPagina = (page) => {
+        this.setState(
+            { table: { ...this.state.table, page } },
+            () => this.cargarDatos()
+        );
+    };
+
+    manejarCambioPageSize = (pageSize, page) => {
+        this.setState(
+            { table: { ...this.state.table, pageSize, page } },
+            () => this.cargarDatos()
+        );
+    };
 
     render() {
-        const {isLoading, error} = this.state;
-        if (isLoading) {
-            return <PageLoading/>;
-        }
+        const { isLoading, error, data, table, sucursales, filtros } = this.state;
+        
         if (error) {
-            return <PageError error={this.state.error}/>;
+            return <PageError error={error} />;
         }
+
         return (
             <div id="productosContainer">
+                {isLoading && <PageLoading />}
                 <ControlCProductosSucursalesUI
-                    onFilterProds={this.onFilterProds}
-                    onFilterChange={this.onFilterChange}
-                    tableInfo={this.state.table}
-                    data={this.state.data}
+                    onFilterProds={this.manejarFiltroTabla}
+                    onFilterChange={this.manejarCambioFechas}
+                    onChangePage={this.manejarCambioPagina}
+                    onChangePageSize={this.manejarCambioPageSize}
+                    tableInfo={table}
+                    data={data}
+                    sucursales={sucursales}
+                    periodo={filtros}
+                    isLoading={isLoading}
                     history={this.props.history}
                 />
             </div>
