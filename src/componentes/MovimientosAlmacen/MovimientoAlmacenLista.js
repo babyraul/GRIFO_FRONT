@@ -96,10 +96,22 @@ class MovimientoAlmacenLista extends React.Component {
         this.inicio();
     }
 
+
+    async fetchConfEmpresa() {
+        const req = await fetch(`/api/config/emp`);
+        const conf = await req.json();
+
+        if (!('movAlmacenJustPrecioVenta' in conf)) {
+            conf['movAlmacenJustPrecioVenta'] = false;
+        };
+
+        this.setState({ confEmpresa: conf });
+    }
+
     inicio = async () => {
         this.DatosUser();
         this.fetchTurnoCaja();
-        // await this.getSucursales();
+        this.fetchConfEmpresa();
     }
 
     async fetchPermissions() {
@@ -1385,7 +1397,7 @@ class MovimientoAlmacenLista extends React.Component {
                                       width='900px'
                                       title="Visor PDF">
                                 <VisorPDF fileName={`${this.state.nroMA_Seleccionado}.pdf`}>
-                                    <ReporteMA extImg={this.state.extImg} itemma={this.state.itemmovimientoalmacen}
+                                    <ReporteMA extImg={this.state.extImg} confEmpresa={this.state.confEmpresa} itemma={this.state.itemmovimientoalmacen}
                                                cabma={this.state.cabma}
                                                detma={this.state.detma}/>
                                 </VisorPDF>
