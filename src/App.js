@@ -112,6 +112,7 @@ import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
 import ComprasExternasLista from './componentes/ComprasExternas/CompraExternaLista';
+import RegistrosFleteLista from './componentes/RegistrosFlete/RegistroFleteLista';
 import StockInicial from './componentes/Kardex/StockInicial';
 import StockInicialSC from './componentes/Kardex/StockInicialSC';
 import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
@@ -305,6 +306,7 @@ function App() {
                         <RouterConLogin exact path="/lotes-mov-almacen" component={LotesMovAlmacen}/>
 
                         <RouterConLogin exact path="/comprasexternas" component={ComprasExternasLista}/>
+                        <RouterConLogin exact path="/registrosflete" component={RegistrosFleteLista}/>
                         <RouterConLogin exact path="/pedidos" component={PedidosLista}/>
                         <RouterConLogin exact path="/nota-pedidos" component={NotaPedidoLista}/>
 
