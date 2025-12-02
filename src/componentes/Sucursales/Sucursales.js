@@ -239,10 +239,16 @@ class Sucursales extends React.Component {
 
   //para mostrar si es principal 1 = Si , 0 = No
   showPrincipal(principal) {
-    if (principal === 1) {
-      return "Principal";
+    let suffix = "";
+
+    if (principal.Abastecimiento == 1) {
+      suffix = " (Abastecimiento)";
+    }
+
+    if (principal.EsPrincipal === 1) {
+      return "Principal" + suffix;
     } else {
-      return "Secundario";
+      return "Secundario" + suffix;
     }
 
   }
@@ -572,12 +578,8 @@ class Sucursales extends React.Component {
                         id: "EsPrincipal",
                         //accessor: "EsPrincipal",
                         headerClassName: "",
-                        Cell: original => {
-                          return this.showPrincipal(
-                            original.original.EsPrincipal
-                          );
-                        },
-                        accessor: d => this.showPrincipal(d.EsPrincipal),
+                        width: 200,
+                        accessor: d => this.showPrincipal(d),
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
                             keys: ["EsPrincipal"]

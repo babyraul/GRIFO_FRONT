@@ -196,6 +196,22 @@ export default class PagoMovs extends React.Component {
                                                 filterable: true
                                             },
                                             {
+                                                Header: "Fecha de vencimiento",
+                                                id: "fechaVencimiento",
+                                                width: "120",
+                                                filterable: true,
+                                                Cell: (d) => {
+                                                    const pagos = d.original.pagos || [];
+                                                    if (!pagos.length) return "";
+                                                    // Encontrar la fechaPago mayor
+                                                    const maxFecha = pagos.reduce((max, pago) => {
+                                                        return (!max || pago.fechaPago > max) ? pago.fechaPago : max;
+                                                    }, null);
+                                                    // Mostrar en formato YYYY-MM-DD
+                                                    return maxFecha ? moment(maxFecha).format("YYYY-MM-DD") : "";
+                                                }
+                                            },
+                                            {
                                                 Header: "Saldo",
                                                 id: "saldo",
                                                 width: 100,

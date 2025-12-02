@@ -3,6 +3,13 @@ import '../styles/Sucursal.css';
 import { BotonCancelar, BotonGuardarLetras } from "../Plantillas/Botones";
 
 class SucursalForm extends React.Component {
+
+  onCheckAbastecimiento = (e) => {
+    const { name, checked } = e.target;
+
+    this.props.onChange({ target: { name, value: checked ? 1 : 0 } });
+  }
+
   render() {
     return (
       <section className="ventas-fpay-section">
@@ -230,6 +237,24 @@ class SucursalForm extends React.Component {
                   placeholder="Codigo..."
                   required
                 />
+              </div>
+            </div>
+
+            <div className="sucursalDiv">
+              <div className="caja-fondo-blanco-m-2">
+                <div className="form-check">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    name="Abastecimiento"
+                    id="Abastecimiento"
+                    checked={this.props.state.Abastecimiento == 1}
+                    onChange={this.onCheckAbastecimiento}
+                  />
+                  <label className="form-check-label" htmlFor="Abastecimiento">
+                    <b>Abastecimiento</b>
+                  </label>
+                </div>
               </div>
             </div>
 

@@ -668,8 +668,8 @@ class VentasPorProducto extends React.Component {
                                                 Header: "Fecha Emisión",
                                                 id: "FechaEmision",
                                                 headerClassName: "",
-                                                width: 100,
-                                                accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
+                                                width: 200,
+                                                accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY hh:mm A'),
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                                                 filterAll: true

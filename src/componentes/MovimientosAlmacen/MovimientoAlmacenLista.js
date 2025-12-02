@@ -3,12 +3,10 @@ import PageLoading from '../PageLoading';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
-import Modal from '../clientes/ClienteModal';
-import MovimientoAlmacenEditar from './MovimientoAlmacenEditar';
+import Modal from '../MovimientosAlmacen/MovimientosModal.js';
 import {
     BotonEditar,
-    BotonDelete,
-    BotonAdd,
+    BotonDelete, 
     BotonProcesarPequeno,
     BotonPDFpequeno,
     BotonTicket
@@ -24,6 +22,12 @@ import ReactExport from "react-data-export";
 import CreditForm from "./CreditForm";
 import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import { printTicket } from './Ticket';
+import RegistrarIngreso from './RegistrarIngreso';
+import RegistrarSalida from './RegistrarSalida';
+import EditarIngreso from './EditarIngreso';
+import { decimalAdjust, GUIA_REMISION, NOTA_EGRESO, NOTA_INGRESO, PRECIO_COSTO, PRECIO_MENOR } from '../../Global';
+import EditarSalida from './EditarSalida';
+import DetallesAuditoriaMovimiento from './DetallesAuditoriaMovimiento';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -61,6 +65,7 @@ class MovimientoAlmacenLista extends React.Component {
             idSucursal: 0,
             IdAlmacen: 0,
             idMovAlmacen: 0,
+            tipoMovimiendo: 'Ingreso',
             FiltrarSucursal: false,
             user: {},
             rucUsuario:"",
@@ -73,7 +78,8 @@ class MovimientoAlmacenLista extends React.Component {
                 canUpdate: false,
                 canProcess: false,
                 canDelete: false,
-            }
+            },
+            showModalAuditoria: false,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -160,7 +166,7 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/configFactElectronica/User`);
             const data = await response.json();
-            console.log({data})
+            
             this.setState({
                 idSucursal: data.objuser.IdSucursal,
                 IdAlmacen: data.objuser.IdSucursal,
@@ -195,12 +201,23 @@ class MovimientoAlmacenLista extends React.Component {
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
 
-    handleClickNuevo = async (e) => {
+    handleClickNuevoIngreso = async (e) => {
         window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
             accion: 'Nuevo',
+            tipoMovimiendo: 'Ingreso',
+        })
+    }
+
+    handleClickNuevoSalida = async (e) => {
+        window.sessionStorage.removeItem('idMovAlmacen');
+        this.setState({
+            modalIsOpen: true,
+            swPrincipal: 1,
+            accion: 'Nuevo',
+            tipoMovimiendo: 'Salida',
         })
     }
 
@@ -211,6 +228,8 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleClickEditar = async (reg) => {
+        const tipoMovimiento = reg.IdTipoMovimientoAlmacen === 1 ? 'Ingreso' : 'Salida';
+
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -219,7 +238,8 @@ class MovimientoAlmacenLista extends React.Component {
                 idmovimientoalmacen: reg.IdMovimientoAlmacen,
                 nroserie: reg.Numero,
             },
-            idMovAlmacen: reg.IdMovimientoAlmacen
+            idMovAlmacen: reg.IdMovimientoAlmacen,
+            tipoMovimiendo: tipoMovimiento
         })
     }
 
@@ -337,11 +357,173 @@ class MovimientoAlmacenLista extends React.Component {
         }
     }
 
+    FindTipoDocumentoSunat = async (reg) => {
+        const response = await fetch(`/api/movimientosalmacen/tipo-docs/v2/${reg.IdTipoMovimientoAlmacen}/${this.state.IdAlmacen}`);
+        const data = await response.json();
+
+        const tipoDocumentoSunat = data.find(d => d.IdTipoDocumentoSunat === reg.IdTipoDocumentoSunat);
+
+        if (!tipoDocumentoSunat) {
+            notificarError("No se puede procesar el movimiento de almacén porque no tiene un tipo de documento sunat asociado");
+            return;
+        }
+
+        const infoSerie = tipoDocumentoSunat.datosSerie.split(",");
+
+        return {
+            idCce: infoSerie[0],
+            serie: infoSerie[1],
+            numDoc: +infoSerie[2] + 1
+        }
+    }
+
     ClickProcesarMA = (reg) => {
+        const doNotValidate = [GUIA_REMISION, NOTA_INGRESO].includes(+reg.IdTipoDocumentoSunat);
+
+        if (reg.IdTipoMovimientoAlmacen === 1 && !doNotValidate) {
+            const total = decimalAdjust('floor', reg.Total, -2);
+            const totalDetalles = decimalAdjust('floor', reg.sumaTotalDetalles, -2);
+
+            if (total !== totalDetalles) {
+                notificarError("El total registrado en el movimiento de almacén no coincide con la suma de los detalles");
+                return;
+            }
+        }
+
         this.setState({selectedMov: reg, showModalProcesar: true})
     }
 
+    GetPrecios = async (IdPresentacion) => {
+        const response = await fetch(`/api/presentaciones/precios/${IdPresentacion}`);
+        const data = await response.json();
+        return data.respuesta;
+    }
+
+    ActualizarPrecio = async (detalle) => {
+        const getPresentaciones = async () => {
+            const response = await fetch(`/api/presentaciones/${detalle.IdProducto}`);
+
+            if (!response.ok) {
+                return [];
+            }
+
+            const data = await response.json();
+            return data.respuesta;
+        }
+
+        const presentaciones = await getPresentaciones();
+
+        const index = presentaciones.findIndex(p => p.IdPresentacion === detalle.IdPresentacion);
+
+        if (index > 0) {
+            const [item] = presentaciones.splice(index, 1);
+            presentaciones.unshift(item);
+        }
+
+        const actualizarPrecio = async (idPresentacion, precioObj, nuevoPrecio, porcentaje) => {
+            const response = await fetch(`/api/presentaciones/precios/new`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdPrecio: precioObj.IdPrecio,
+                    IdPresentacion: idPresentacion,
+                    IdPrecioPlantilla: precioObj.IdPrecioPlantilla,
+                    IdMoneda: precioObj.IdMoneda,
+                    Precio: nuevoPrecio / 1.18,
+                    Porcentaje: porcentaje,
+                    Observaciones: null,
+                    Cantidad: 0
+                })
+            });
+            return response.json();
+        }
+
+        const [presentacionAfectada, ...presentacionesRestantes] = presentaciones;
+
+        const precios = await this.GetPrecios(presentacionAfectada.IdPresentacion);
+        const precioCostoPresentacionAfectada = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
+        const precioMenorPresentacionAfectada = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
+
+        const menorPresentacionAfectada = precioMenorPresentacionAfectada.Precio;
+
+        const pct = (detalle.PrecioVenta - detalle.Precio) / detalle.PrecioVenta;
+
+        await Promise.all([
+            actualizarPrecio(presentacionAfectada.IdPresentacion, precioCostoPresentacionAfectada, detalle.Precio, 0),
+            actualizarPrecio(presentacionAfectada.IdPresentacion, precioMenorPresentacionAfectada, detalle.PrecioVenta, pct)
+        ])
+
+        const factorMenor = detalle.PrecioVenta / menorPresentacionAfectada;
+
+        for (const presentacion of presentacionesRestantes) {
+            const precios = await this.GetPrecios(presentacion.IdPresentacion);
+
+            const precioCosto = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_COSTO);
+            const precioMenor = precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR);
+
+            const pct = (precioMenor.Precio * factorMenor - precioCosto.Precio) / (precioMenor.Precio * factorMenor);
+
+            await actualizarPrecio(presentacion.IdPresentacion, precioMenor, precioMenor.Precio * factorMenor, pct)
+        }
+    }
+
+    GetDetalles = async (IdMovimientoAlmacen) => {
+        const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${IdMovimientoAlmacen}`);
+
+        if (!response.ok) {
+            return [];
+        }
+
+        const data = await response.json();
+        return data[1];
+    }
+
+    ActualizarPrecios = async (reg) => {
+        const detalles = await this.GetDetalles(reg.IdMovimientoAlmacen);
+
+        for (const detalle of detalles) {
+            await this.ActualizarPrecio(detalle);
+        }
+    }
+
+    ActualizarTipoDocumentoSunat = async (reg) => {
+        if (![NOTA_EGRESO, NOTA_INGRESO].includes(+reg.IdTipoDocumentoSunat)) {
+            return;
+        }
+
+        const infoSerie = await this.FindTipoDocumentoSunat(reg);
+        
+        const req = await fetch(`/api/movimientosalmacen/update-tipo-doc/${reg.IdMovimientoAlmacen}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                NroDocumentoSunat: `${infoSerie.serie}-${infoSerie.numDoc}`,
+                IdCce: infoSerie.idCce
+            }),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+        });
+
+        const rpta = await req.json();
+
+        let updated = false;
+        if (Array.isArray(rpta) && rpta.length > 0 && Array.isArray(rpta[0]) && rpta[0].length > 0 && Array.isArray(rpta[0][0]) && rpta[0][0].length > 0 && rpta[0][0][0].estado) {
+            updated = rpta[0][0][0].estado === "Actualizado";
+        }
+
+        if (updated) {
+            notificarMsg("Se actualizó correctamente el documento");
+        } else {
+            notificarError("Error al actualizar el documento");
+        }
+    }
+
     ProcesarMA = async (reg) => {
+
         try {
             const config = {
                 method: 'PUT',
@@ -362,8 +544,14 @@ class MovimientoAlmacenLista extends React.Component {
             if (rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
             {
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+
+                if (reg.IdTipoMovimientoAlmacen === 1) {
+                    await this.ActualizarPrecios(reg);
+                }
+
+                await this.ActualizarTipoDocumentoSunat(reg);
                 notificarMsg("Se procesó correctamente...")
-                this.setState({showModalProcesar: false})
+                this.setState({showModalProcesar: false, idMovAlmacen: reg.IdMovimientoAlmacen, showModalAuditoria: true})
             } else {
                 notificarError("Error al Procesar el Movimiento de Almacèn...")
             }
@@ -392,8 +580,11 @@ class MovimientoAlmacenLista extends React.Component {
         window.sessionStorage.removeItem('idMovAlmacen');
         this.setState({
             modalIsOpen: false,
-            showModalProcesar: false
+            showModalProcesar: false,
+            showModalAuditoria: false
         })
+
+        this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
     }
 
     handleCloseModalPDF = (e) => {
@@ -421,6 +612,16 @@ class MovimientoAlmacenLista extends React.Component {
         await this.detalleMA(reg.IdMovimientoAlmacen);
 
         printTicket(this.state.detma, this.state.cabma, this.state.extImg);
+    }
+
+    handleActualizacionCompletada = () => {
+        this.setState({
+            modalIsOpen: false,
+            accion: '',
+            idMovAlmacen: 0,
+        })
+
+        this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
     }
 
     acciones(f) {
@@ -510,6 +711,14 @@ class MovimientoAlmacenLista extends React.Component {
                     },
                     {
                         title: "Total",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Suma Detalles",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Diferencia",
                         width: {wpx: 100}
                     },
                     {
@@ -622,6 +831,45 @@ class MovimientoAlmacenLista extends React.Component {
             this.listaMovimientosAlmacenPorAlmacen(idAlmacen);
     }
 
+    handleRegistroIngresoCompletado = (id) => {
+
+        this.setState({
+            modalIsOpen: false,
+        })
+
+
+        setTimeout(() => {
+            this.setState({
+                modalIsOpen: true,
+                idMovAlmacen: id,
+                tipoMovimiendo: 'Ingreso',
+                accion: 'Editar'
+            })
+        }, 500)
+    }
+
+    handleOpenModalAuditoria = (reg) => {
+        this.setState({
+            showModalAuditoria: true,
+            idMovAlmacen: reg.IdMovimientoAlmacen
+        })
+    }
+
+    handleRegistroSalidaCompletado = (id) => {
+        this.setState({
+            modalIsOpen: false,
+        })
+
+        setTimeout(() => {
+            this.setState({
+                modalIsOpen: true,
+                idMovAlmacen: id,
+                tipoMovimiendo: 'Salida',
+                accion: 'Editar'
+            })
+        }, 500)
+    }
+
     async getSucursales() {
         const response = await fetch("/api/configFactElectronica/SucursalEmpresa");
         const data = await response.json();
@@ -715,7 +963,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                 className="w-100 select-search-box__search"
                                                 onChange={this.onChangeSucursal}>
                                             {[...this.state.sucursales].map((s, i) => (
-                                                <option key={i} value={s.IdSucursal}>{s.Nombre}</option>
+                                                <option key={i} value={s.IdSucursal}>{s.Nombre} {s.Abastecimiento ? '(Abastecimiento)' : ''}</option>
                                             ))}
                                         </select>
                                     </div>
@@ -750,11 +998,18 @@ class MovimientoAlmacenLista extends React.Component {
                                         <div className="seccion-btn-verde-mfp">
                                             {
                                                 !this.state.modalApertura && <button
-                                                    // title="Nuevo Movimiento"
+                                                    className="btn btn-outline-primary btn-verde-mfp mr-3"
+                                                    type="button"
+                                                    onClick={this.handleClickNuevoIngreso}>
+                                                    Registrar ingreso
+                                                </button>
+                                            }
+                                            {
+                                                !this.state.modalApertura && <button
                                                     className="btn btn-outline-primary btn-verde-mfp "
                                                     type="button"
-                                                    onClick={this.handleClickNuevo}>
-                                                    Agregar movimiento
+                                                    onClick={this.handleClickNuevoSalida}>
+                                                    Registrar salida
                                                 </button>
                                             }
                                         </div>
@@ -813,6 +1068,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                             id={f.value}
                                                             value={f.original.RazonSocial}
                                                             disabled={f.original.Estado === 'Procesado' ? true : false}
+                                                            hidden={f.original.Estado === 'Procesado'}
                                                             onClick={
                                                                 () => {
                                                                     this.handleClickEditar(f.original)
@@ -1092,32 +1348,22 @@ class MovimientoAlmacenLista extends React.Component {
                             this.state.modalIsOpen && this.state.accion === 'Editar' ?
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                        title={`MODIFICAR: ${this.state.itemmovimientoalmacen.nroserie}`}>
-                                    <MovimientoAlmacenEditar
-                                        onClose={this.handleCloseModal}
-                                        cambiarAccion={this.cambiarAccion}
-                                        listaMovimientosAlmacenPorAlmacen={this.listaMovimientosAlmacenPorAlmacen}
-                                        accion={this.state.accion}
-                                        itemmovimientoalmacen={this.state.itemmovimientoalmacen}
-                                        IdAlmacen={this.state.IdAlmacen}
-                                        idMovAlmacen={this.state.idMovAlmacen}
-                                        rucUsuario={this.state.rucUsuario}
-                                        turnoCaja={this.state.turnoCaja}
-                                    />
+                                    {
+                                        this.state.tipoMovimiendo === 'Ingreso' && <EditarIngreso onClose={this.handleCloseModal} idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
+                                    }
+                                    {
+                                        this.state.tipoMovimiendo === 'Salida' && <EditarSalida onClose={this.handleCloseModal} idMovimiento={this.state.idMovAlmacen} onActualizacionCompletada={this.handleActualizacionCompletada} />
+                                    }
                                 </Modal>
                                 :
-                                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                                       title="Nuevo Movimiento de Almacen">
-                                    <MovimientoAlmacenEditar
-                                        onClose={this.handleCloseModal}
-                                        cambiarAccion={this.cambiarAccion}
-                                        listaMovimientosAlmacenPorAlmacen={this.listaMovimientosAlmacenPorAlmacen}
-                                        accion={this.state.accion}
-                                        itemmovimientoalmacen={this.state.itemmovimientoalmacen}
-                                        IdAlmacen={this.state.IdAlmacen}
-                                        idMovAlmacen={this.state.idMovAlmacen}
-                                        rucUsuario={this.state.rucUsuario}
-                                        turnoCaja={this.state.turnoCaja}
-                                    />
+                                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
+                                       title={`Registrar ${this.state.tipoMovimiendo}`}>
+                                    {
+                                        this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
+                                    }
+                                    {
+                                            this.state.tipoMovimiendo === 'Salida' && <RegistrarSalida idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroSalidaCompletado} onCancel={this.handleCloseModal} />
+                                    }
                                 </Modal>
 
                         }
@@ -1165,6 +1411,12 @@ class MovimientoAlmacenLista extends React.Component {
                             title={`Procesar ${this.state.selectedMov ? this.state.selectedMov.NroDocumentoSunat || "" : ""}`}
                             isOpen={this.state.showModalProcesar} onClose={this.handleCloseModal}>
                             <CreditForm onSubmit={this.ProcesarMA} selectedMov={this.state.selectedMov}/>
+                        </Modal>
+
+                        <Modal
+                            title="Detalles del movimiento"
+                            isOpen={this.state.showModalAuditoria} onClose={this.handleCloseModal}>
+                            <DetallesAuditoriaMovimiento idMovimientoAlmacen={this.state.idMovAlmacen}/>
                         </Modal>
                     </div>
 

@@ -11,6 +11,7 @@ import {
 import {
     calcularVentaDetalleMovPDF
 } from "../../../helpers/calcularVenta.js";
+import moment from 'moment';
 
 const Estilos = StyleSheet.create({
     page: {
@@ -621,8 +622,14 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                     <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
                                         <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                     </View>
-                                    <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
+                                    <View style={[Estilos.tableColHeader, {width: "42%", textAlign: "left"}]}>
                                         <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "11%", textAlign: "left"}]}>
+                                        <Text style={Estilos.tableCellHeader}>Lote</Text>
+                                    </View>
+                                    <View style={[Estilos.tableColHeader, {width: "11%", textAlign: "left"}]}>
+                                        <Text style={Estilos.tableCellHeader}>F. Vencimiento</Text>
                                     </View>
                                     <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
                                         <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
@@ -643,9 +650,17 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                                     <Text
                                                         style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
                                                 </View>
-                                                <View style={[Estilos.tableCol, {width: "62%"}]}>
+                                                <View style={[Estilos.tableCol, {width: "42%"}]}>
                                                     <Text
                                                         style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "11%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "left"}]}>{item.CodigoLote}</Text>
+                                                </View>
+                                                <View style={[Estilos.tableCol, {width: "11%"}]}>
+                                                    <Text
+                                                        style={[Estilos.tableCell, {textAlign: "left"}]}>{moment(item.FechaVencimientoLote).format('DD/MM/YYYY')}</Text>
                                                 </View>
                                                 <View style={[Estilos.tableCol, {width: "10%"}]}>
                                                     <Text
@@ -680,8 +695,14 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                             <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
                                                 <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                             </View>
-                                            <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
+                                            <View style={[Estilos.tableColHeader, {width: "42%", textAlign: "left"}]}>
                                                 <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "11%", textAlign: "left"}]}>
+                                                <Text style={Estilos.tableCellHeader}>Lote</Text>
+                                            </View>
+                                            <View style={[Estilos.tableColHeader, {width: "11%", textAlign: "left"}]}>
+                                                <Text style={Estilos.tableCellHeader}>F. Vencimiento</Text>
                                             </View>
                                             <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
                                                 <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
@@ -702,9 +723,17 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                                             <Text
                                                                 style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
                                                         </View>
-                                                        <View style={[Estilos.tableCol, {width: "62%"}]}>
+                                                        <View style={[Estilos.tableCol, {width: "42%"}]}>
                                                             <Text
                                                                 style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                                        </View>
+                                                        <View style={[Estilos.tableCol, {width: "11%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "left"}]}>{item.CodigoLote}</Text>
+                                                        </View>
+                                                        <View style={[Estilos.tableCol, {width: "11%"}]}>
+                                                            <Text
+                                                                style={[Estilos.tableCell, {textAlign: "left"}]}>{moment(item.FechaVencimientoLote).format('DD/MM/YYYY')}</Text>
                                                         </View>
                                                         <View style={[Estilos.tableCol, {width: "10%"}]}>
                                                             <Text
@@ -841,8 +870,14 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                 <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "center"}]}>
                                     <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                 </View>
-                                <View style={[Estilos.tableColHeader, {width: "62%", textAlign: "left"}]}>
+                                <View style={[Estilos.tableColHeader, {width: "42%", textAlign: "left"}]}>
                                     <Text style={Estilos.tableCellHeader}>Descripción</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "11%", textAlign: "left"}]}>
+                                    <Text style={Estilos.tableCellHeader}>Lote</Text>
+                                </View>
+                                <View style={[Estilos.tableColHeader, {width: "11%", textAlign: "left"}]}>
+                                    <Text style={Estilos.tableCellHeader}>F. Vencimiento</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
                                     <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
@@ -863,9 +898,17 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Cantidad}</Text>
                                             </View>
-                                            <View style={[Estilos.tableCol, {width: "62%"}]}>
+                                            <View style={[Estilos.tableCol, {width: "42%"}]}>
                                                 <Text
                                                     style={[Estilos.tableCell, {textAlign: "left"}]}>{item.NomProducto}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableCol, {width: "11%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "left"}]}>{item.CodigoLote}</Text>
+                                            </View>
+                                            <View style={[Estilos.tableCol, {width: "11%"}]}>
+                                                <Text
+                                                    style={[Estilos.tableCell, {textAlign: "left"}]}>{moment(item.FechaVencimientoLote).format('DD/MM/YYYY')}</Text>
                                             </View>
                                              <View style={[Estilos.tableCol, {width: "10%"}]}>
                                                 <Text
