@@ -2,7 +2,7 @@ import React from 'react';
 import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import swal from "sweetalert";
-import {getApiDniStrategies} from "../../Global";
+import {findPersonaNaturalByDni} from "../../Global";
 
 class ClientesNuevo extends React.Component {
     constructor(props) {
@@ -19,10 +19,6 @@ class ClientesNuevo extends React.Component {
                 NroTipoDocumento: "",
                 RazonSocial: "",
                 NombreComercial: "",
-                ApellidoPaterno: "",
-                ApellidoMaterno: "",
-                PrimerNombre: "",
-                SegundoNombre: "",
                 Direccion: "",
                 Telefono: "",
                 Celular: "",
@@ -59,7 +55,6 @@ class ClientesNuevo extends React.Component {
             datareg: [],
             dataprov: [],
             datadist: [],
-            apiDniUrl: process.env.REACT_APP_API_V1_CONSULTA_DNI,
         };
     }
 
@@ -125,7 +120,7 @@ class ClientesNuevo extends React.Component {
 
     crearCliente = async () => {
         this.setState({loading: true, error: null});
-        if (this.state.form.PrimerNombre.length > 0 || this.state.form.RazonSocial.length > 0) {
+        if (this.state.form.RazonSocial && this.state.form.RazonSocial.length > 0) {
             try {
                 const config = {
                     method: 'POST',
@@ -141,10 +136,6 @@ class ClientesNuevo extends React.Component {
                         NroTipoDocumento: this.state.form.NroTipoDocumento,
                         RazonSocial: this.state.form.RazonSocial,
                         NombreComercial: this.state.form.NombreComercial,
-                        ApellidoPaterno: this.state.form.ApellidoPaterno,
-                        ApellidoMaterno: this.state.form.ApellidoMaterno,
-                        PrimerNombre: this.state.form.PrimerNombre,
-                        SegundoNombre: this.state.form.SegundoNombre,
                         Ubigeo: this.state.form.Ubigeo,
                         Direccion: this.state.form.Direccion,
                         Telefono: this.state.form.Telefono,
@@ -370,19 +361,20 @@ class ClientesNuevo extends React.Component {
     TraerClientePorDNI = async (dni) => {
         if (dni.length === 8) {
             try {
-                let apiDniUrl = this.state.apiDniUrl;
-                let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
-                let data = await dniObj.getData(dni, apiDniUrl);
-                console.log({TraerClientePorDNI: data})
+                const data = await findPersonaNaturalByDni(dni);
+                
+                const nombreCompleto = [
+                    data.nombres || '',
+                    data.apPaterno || '',
+                    data.apMaterno || ''
+                ].filter(n => n.trim().length > 0).join(' ').trim();
+                
                 this.setState({
                     form: {
                         ...this.state.form,
                         IdTipoPersona: "1",
                         IdTipoDocumento: "1",
-                        ApellidoPaterno: data.apPaterno ? data.apPaterno : '---',
-                        ApellidoMaterno: data.apMaterno ? data.apMaterno : '---',
-                        PrimerNombre: data.nombres[0] ? data.nombres[0] : '',
-                        SegundoNombre: data.nombres[1] ? data.nombres[1] : '',
+                        RazonSocial: nombreCompleto || '---',
                     },
                 });
 
@@ -462,7 +454,7 @@ class ClientesNuevo extends React.Component {
     handleSubmitRUC = async (e) => {
         e.preventDefault();
         if (this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento) {
-            swal({
+            swal({                  
                 title: 'Atención',
                 text: `Ingrese nro de documento`,
                 icon: 'info'
@@ -476,15 +468,6 @@ class ClientesNuevo extends React.Component {
 
         }
     };
-
-    onChangeDniApi = (e) => {
-        let apiDniObjs = this.getApiDniObjs();
-        this.setState({apiDniUrl: e.target.checked ? apiDniObjs[0].url : apiDniObjs[1].url});
-    }
-
-    getApiDniObjs = () => {
-        return getApiDniStrategies();
-    }
 
     render() {
         if (this.state.error) {
@@ -517,8 +500,6 @@ class ClientesNuevo extends React.Component {
                 respuestaInsert={this.state.respuestaInsert}
                 accion="Registrar Cliente"
                 msjerror={this.state.msjerror}
-                onChangeDniApi={this.onChangeDniApi}
-                apiDniObjs={this.getApiDniObjs()}
                 editarDescuento={this.state.editarDescuento}
             />
         )

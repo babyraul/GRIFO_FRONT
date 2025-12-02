@@ -1,284 +1,238 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import './recetario.css'
 
-export default function ListaRecetarioForm() {
-  // Productos que son grupos (con variantes relacionadas)
-  const [fechaActual] = useState(new Date().toISOString().split('T')[0])
+export function RegistrarPP(props) {
+  const [fechaActual] = useState(new Date().toISOString().split('T')[0]);
+  const [fechaEntrega, setFechaEntrega] = useState(new Date().toISOString().split('T')[0]);
+  const [observacion, setObservacion] = useState("");
   const [formData, setFormData] = useState({});
+  const [productos, setProductos] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
 
-  const [gruposState, setGruposState] = useState( {
-    pasteles: {
-      id: 2,
-      nombre: "PASTELES",
-      tipo: "grupo",
-      principal: { key: "kilospaste", label: "KILOS" },
-      secundario: {key:"pastel", label:"PASTEL"},
-      calcularTotal: (variantes) => variantes.reduce((total, variante) => total + (variante.cantidad || 0),0),
-      variantes: [
-        {id: 1, cantidad:0, key: "pastelJamonQueso", label: "PASTEL DE JAMÓN Y QUESO" },
-        {id: 2, cantidad:0, key: "pastelCarne", label: "P. DE CARNE" },
-        {id: 3, cantidad:0, key: "pastelPollo", label: "P. DE POLLO" },
-        {id: 4, cantidad:0, key: "milhojas", label: "MILHOJAS" },
-        {id: 5, cantidad:0, key: "cachitos", label: "CACHITOS" },
-        {id: 6, cantidad:0, key: "pastelCarneBocadito", label: "P. DE CARNE BOCADITO" },
-        {id: 7, cantidad:0, key: "pastelPolloBocadito", label: "P. DE POLLO BOCADITO" },
-        {id: 8, cantidad:0, key: "milhojasBocadito", label: "MILHOJAS BOCADITO" },
-        {id: 9, cantidad:0, key: "cachitosBocadito", label: "CACHITOS BOCADITO" }
-      ]
-    },
-    biscochuelos: {
-      id: 3,
-      nombre: "BISCOCHUELOS",
-      tipo: "grupo",
-      principal: { key: "tanda", label: "TANDA" },
-      secundario:{key:"biscochuelos", label:"BISCOCHUELO"},
-      variantes: [
-        { id: 1, cantidad:0, key: "rectangular", label: "B. RECTANGULAR" },
-        { id: 2, cantidad:0, key: "redondagrande", label: "B. REDONDA GRANDE" },
-        { id: 3, cantidad:0, key: "redondamediana", label: "B. REDONDA MEDIANA" },
-        { id: 4, cantidad:0, key: "redondachica", label: "B. REDONDA PEQUEÑO" },
-        { id: 5, cantidad:0, key: "corazongrande", label: "B. CORAZON GRANDE" },
-        { id: 6, cantidad:0, key: "corazonmediano", label: "B. CORAZON MEDIANO" },
-        { id: 7, cantidad:0, key: "corazonpequeño", label: "B. CORAZON PEQUEÑO" },
-        { id: 8, cantidad:0, key: "minibicochuelo", label: "MINI - BOSCOCHUELO" },
-      ],calcularTotal: (variantes) => {
-        let total = 0;
-        variantes.forEach(v => {
-          switch(v.id) {
-            case 3: case 6: total += v.cantidad / 2; break; // 2 unidades = 1 biscochuelo && 6 biscochuelo = 1 tanda
-            case 4: case 7: total += v.cantidad / 4; break; // 4 unidades = 1 biscochuelo && 6 biscochuelo = 1 tanda
-            case 8: total += v.cantidad / 8; break;         // 8 unidades = 1 biscochuelo && 6 biscochuelo = 1 tanda
-            default: total += v.cantidad; break;            // 1 unidad = 1 total
-          }
-        });
-        return total;
+  const traerProductos = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/productosProduccion');
+      if (!response.ok) {
+        throw new Error(`Error fetching productos: ${response.statusText}`);
       }
-    },
-    queque: {
-      id: 4,
-      nombre: "QUEQUE",
-      tipo: "grupo",
-      principal: { key: "tandaqueque", label: "TANDA" },
-      secundario:{key:"queque", label:"QUEQUE"},
-      observaciones:"",
-      calcularTotal:(variante) => variante.reduce((total, variante) => total + (variante.cantidad || 0),0),
-      variantes: [
-        {id: 1, cantidad:0, key: "chispas", label: "QUEQUES CHISPAS" },
-        {id: 2, cantidad:0, key: "pasas", label: "QUEQUES PASAS" },
-        {id: 3, cantidad:0, key: "cupcake", label: "CUPCAKE CHISPAS" },
-      ]
-    },
-  });
-
-  // Productos individuales (cada uno es independiente)
-  const productosIndividuales = {
-    hojarascasLata: {
-      id: 1,
-      nombre: "HOJARASCAS (LATA)",
-      key: "latasHojarascas",
-      label: "LATAS DE HOJARASCAS"
-    },
-    hojarascasBocadito: {
-      id: 2,
-      nombre: "HOJARASCAS BOCADITO (LATA)",
-      key: "latasHojarascasBocadito",
-      label: "LATAS DE HOJARASCAS DE BOCADITO"
-    },
-    cremaMantequilla: {
-      id: 3,
-      nombre: "CREMA DE MANTEQUILLA",
-      key: "tandaCremaManteq",
-      label: "TANDA DE CREMA DE MANTEQUILLA"
-    },
-    librasPan: {
-      id: 4,
-      nombre: "LIBRAS DE PAN",
-      key: "libradepan",
-      label: "LIBRAS DE PAN"
-    },
-    Bocadito: {
-      id: 5,
-      nombre: "BOCADITO",
-      key: "bocadito",
-      label: "BOCADITO"
-    },
-    empanadaCarne: {
-      id: 6,
-      nombre: "EMPANADA DE CARNE",
-      key: "empanadaCarne",
-      label: "EMPANADA DE CARNE"
-    },
-    empanadaCarneBocadito: {
-      id: 7,
-      nombre: "EMPANADA DE CARNE BOCADITO",
-      key: "empanadaCarneBocadito",
-      label: "EMPANADA DE CARNE BOCADITO"
-    },
-    empanadaPollo: {
-      id: 8,
-      nombre: "EMPANADA DE POLLO",
-      key: "empanadaPollo",
-      label: "EMPANADA DE POLLO"
-    },
-    empanadaPolloBocadito: {
-      id: 9,
-      nombre: "EMPANADA DE POLLO BOCADITO",
-      key: "empanadaPolloBocadito",
-      label: "EMPANADA DE POLLO BOCADITO"
-    },
-    canastillas: {
-      id: 10,
-      nombre: "CANASTILLAS",
-      key: "canastillas",
-      label: "CANASTILLAS"
-    },
-    pionono: {
-      id: 11,
-      nombre: "PIONONO",
-      key: "pionono",
-      label: "PIONONO"
-    },
-    quintalesRoscas: {
-      id: 12,
-      nombre: "QUINTALES DE ROSCAS",
-      key: "quintalesRoscas",
-      label: "QUINTALES DE ROSCAS"
-    },
-    degustacionRoscas: {
-      id: 13,
-      nombre: "LATA DE DEGUSTACION DE ROSCAS",
-      key: "degustacionRoscas",
-      label: "LATA DE DEGUSTACION DE ROSCAS"
-    },
-    galletasLeche: {
-      id: 14,
-      nombre: "QUINTALES GALLETAS DE LECHE",
-      key: "degustacionRoscas",
-      label: "QUINTALES GALLETAS DE LECHE"
-    },
-    degustacionLeche: {
-      id: 15,
-      nombre: "LATA DE DEGUSTACION GALLETA",
-      key: "degustacionGalleta",
-      label: "LATA DE DEGUSTACION GALLETA"
-    },
-    panMaiz: {
-      id: 16,
-      nombre: "QUINTALES DE PAN DE MAIZ",
-      key: "panMaiz",
-      label: "QUINTALES DE PAN DE MAIZ"
-    },
-    degustacionPanMaiz: {
-      id: 17,
-      nombre: "LATA DE DEGUSTACIONA PAN DE MAIZ",
-      key: "degustacionMaiz",
-      label: "LATA DE DEGUSTACIONA PAN DE MAIZ"
-    },
+      const data = await response.json();
+      setProductos(data.productos || []);
+      setLoading(false);
+    } catch (error) {
+      setError(error.message);
+      setLoading(false);
+      console.error(`Error loading productos: ${error.message}`);
+    }
   };
 
-  const handleChange = (e, grupoKey, varianteKey) => {
-    const { value } = e.target;
-    const numValue = parseInt(value) || 0;
+  useEffect(() => {
+    traerProductos();
+  }, []);
 
-    setGruposState(prev => {
-      // 1. Actualizar la variante específica
-      const grupoActualizado = {
-        ...prev[grupoKey],
-        variantes: prev[grupoKey].variantes.map(v => 
-          v.key === varianteKey ? {...v, cantidad: numValue} : v
-        )
-      };
-
-      // 2. Calcular el nuevo total usando la función específica del grupo
-      const nuevoTotal = grupoActualizado.calcularTotal(grupoActualizado.variantes);
-
-      let totalTanda;
-      if (grupoKey === 'biscochuelos') {
-        totalTanda = Math.floor(nuevoTotal / 6);
-      } else if (grupoKey === 'queque') {
-        totalTanda = Math.floor(nuevoTotal / 94);
-      } else if (grupoKey === 'pasteles'){
-        totalTanda = Math.floor(nuevoTotal / 60);
-      }else {
-        totalTanda = nuevoTotal;
+  const productosPorCategoria = useMemo(() => {
+    return productos.reduce((acc, producto) => {
+      const categoria = producto.Categoria || 'OTROS';
+      
+      if (categoria === 'OTROS') {
+        return acc;
       }
+      
+      if (!acc[categoria]) {
+        acc[categoria] = [];
+      }
+      acc[categoria].push(producto);
+      return acc;
+    }, {});
+  }, [productos]);
 
-      // 3. Actualizar formData con los nuevos valores
-      setFormData(prevFormData => ({
-        ...prevFormData,
-        [varianteKey]: numValue,
-        [grupoActualizado.secundario.key]: nuevoTotal ,
-        [grupoActualizado.principal.key]: totalTanda,
-        ...(grupoKey === 'queque' && {
-          observaciones_queque: prev[grupoKey].observaciones
-        })
-      }));
+  const productosOtros = useMemo(() => {
+    return productos.filter(producto => 
+      (producto.Categoria || 'OTROS') === 'OTROS'
+    );
+  }, [productos]);
 
-      // 4. Retornar el estado actualizado de los grupos
-      return {
-        ...prev,
-        [grupoKey]: grupoActualizado
-      };
+  const totalesCategoria = useMemo(() => {
+    const totales = {};
+    
+    Object.keys(productosPorCategoria).forEach(categoria => {
+      totales[categoria] = productosPorCategoria[categoria].reduce((total, producto) => {
+        const cantidad = parseFloat(formData[`producto_${producto.IdProductoProduccion}`]) || 0;
+        return total + cantidad;
+      }, 0);
+    });
+    
+    return totales;
+  }, [formData, productosPorCategoria]);
+
+  const totalOtros = useMemo(() => {
+    return productosOtros.reduce((total, producto) => {
+      const cantidad = parseFloat(formData[`producto_${producto.IdProductoProduccion}`]) || 0;
+      return total + cantidad;
+    }, 0);
+  }, [formData, productosOtros]);
+
+  const obtenerProductosConCantidad = () => {
+    const todosProductos = [...Object.values(productosPorCategoria).flat(), ...productosOtros];
+    return todosProductos.filter(producto => {
+      const cantidad = parseFloat(formData[`producto_${producto.IdProductoProduccion}`]) || 0;
+      return cantidad > 0;
     });
   };
-  const handleObservacionesChange = (e,grupoKey) => {
-    const {value} = e.target;
 
-    setGruposState(prev => ({
+  const handleChangeIndividual = (e, productoId, categoria = null) => {
+    const { value } = e.target;
+    const numValue = parseFloat(value) || 0;
+
+    setFormData(prev => ({
       ...prev,
-      [grupoKey] : {
-        ...prev[grupoKey],
-        observaciones: value
-      }
+      [`producto_${productoId}`]: numValue
     }));
+  };
 
+  const handleObservacionesChange = (e, grupoKey) => {
+    const { value } = e.target;
     setFormData(prev => ({
       ...prev,
       [`observaciones_${grupoKey}`]: value
-    }))
-  }
-  const handleChangeIndividual = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: parseInt(value) || 0
     }));
   };
 
+  const limpiarFormulario = () => {
+    setFormData({});
+    setObservacion("");
+    setFechaEntrega(new Date().toISOString().split('T')[0]);
+  };
+
+  const cerrarModal = () => {
+    if (props.onClose) {
+      props.onClose();
+    }
+  };
+
+  const guardarPedido = async () => {
+    const productosConCantidad = obtenerProductosConCantidad();
+    
+    if (productosConCantidad.length === 0) {
+      alert("Debe ingresar al menos un producto con cantidad mayor a 0");
+      return;
+    }
+
+
+    setSaving(true);
+
+    try {
+      const pedidoPayload = {
+        FechaEmision: fechaActual,
+        FechaEntrega: fechaEntrega,
+        Observacion: observacion
+      };
+
+      const responsePedido = await fetch('/api/pedidosProduccion', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(pedidoPayload)
+      });
+
+      if (!responsePedido.ok) {
+        throw new Error('Error al crear el pedido');
+      }
+ 
+      const resultadoPedido = await responsePedido.json();
+      const idPedidoProduccion = resultadoPedido.pedidoId;
+
+      const detallesPayload = productosConCantidad.map(producto => ({
+        IdPedidoProduccion: idPedidoProduccion,
+        IdProductoProduccion: producto.IdProductoProduccion,
+        Cantidad: parseFloat(formData[`producto_${producto.IdProductoProduccion}`]) || 0,
+        Observacion: observacion
+      }));
+
+      const responseDetalles = await fetch('/api/pedidosProduccion/detalleProduccion', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(detallesPayload)
+      });
+
+      if (!responseDetalles.ok) {
+        throw new Error('Error al guardar los detalles del pedido');
+      }
+
+      alert('Pedido guardado exitosamente');
+      
+      limpiarFormulario();
+      
+      if (props.onPedidoGuardado) {
+        props.onPedidoGuardado(idPedidoProduccion);
+      }
+
+      cerrarModal();
+
+    } catch (error) {
+      console.error('Error al guardar el pedido:', error);
+      alert('Error al guardar el pedido: ' + error.message);
+      
+      limpiarFormulario();
+      cerrarModal();
+      
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const cancelarPedido = () => {
+    if (window.confirm("¿Está seguro de cancelar el pedido? Se perderán todos los datos ingresados.")) {
+      limpiarFormulario();
+      
+      if (props.onCancel) {
+        props.onCancel();
+      }
+      
+      cerrarModal();
+    }
+  };
+
+  if (error) {
+    return <div className="error">Error: {error}</div>;
+  }
 
   return (
     <div className="order-form-container">
-      <div>
-        <div className="form-actions">
-          <button type="button" className="btn-verde-mfp">Emitir Pedido</button>
-          <button type="button" className="btn-anular ml-1">Cancelar</button>
-        </div>
-      </div>
+
       
       <div className="bakery-order-form">
         <div className="abed_content-fecha">
-          <label>Registro:</label> <input type="date" className="abed__input-fecha" value={fechaActual} readOnly />
+          <label>Registro:</label> 
+          <input type="date" className="abed__input-fecha" value={fechaActual} readOnly />
+          
+          <label className="ml-3">Entrega:</label>
+          <input 
+            type="date" 
+            className="abed__input-fecha-entrega"
+            style={{ backgroundColor: '#fffff' }} 
+            value={fechaEntrega}
+            onChange={(e) => setFechaEntrega(e.target.value)}
+            min={fechaActual}
+          />
         </div>
-        {/* Renderizar grupos */}
-        {Object.entries(gruposState).map(([grupoKey, grupo]) => (
-          <div key={grupo.id} className="order-section grupo-section">
+
+        {Object.entries(productosPorCategoria).map(([categoria, productosCategoria]) => (
+          <div key={categoria} className="order-section grupo-section">
             <div className="grupo-container">
               <div className="grupo-principal">
                 <div className="input-group principal-input">
-                  <label>{grupo.secundario.label}</label>
+                  <label>TOTAL {categoria}</label>
                   <input 
                     type="number" 
-                    name={grupo.secundario.key}
-                    value={formData[grupo.secundario.key] || ''}
-                    className="abed__input-numero"
-                    placeholder="Total"
-                    readOnly
-                  />
-                  <label>{grupo.principal.label}</label>
-                  <input 
-                    type="number" 
-                    name={grupo.principal.key}
-                    value={formData[grupo.principal.key] || ''}
+                    name={`total_${categoria}`}
+                    value={totalesCategoria[categoria] || 0}
                     className="abed__input-numero"
                     placeholder="Total"
                     readOnly
@@ -286,57 +240,106 @@ export default function ListaRecetarioForm() {
                 </div>
               </div>
 
-              {/* Variantes del grupo */}
               <div className="grupo-variantes">
-                {grupo.variantes.map((variante) => (
-                  <div key={`${grupoKey}-${variante.key}`} className="abed__input-group variante-item">
+                {productosCategoria.map((producto) => (
+                  <div key={producto.IdProductoProduccion} className="abed__input-group variante-item">
                     <input
                       type="number"
-                      name={variante.key}
-                      value={formData[variante.key] || 0}
-                      onChange={(e) => handleChange(e, grupoKey, variante.key)}
+                      name={`producto_${producto.IdProductoProduccion}`}
+                      value={formData[`producto_${producto.IdProductoProduccion}`] || ''}
+                      onChange={(e) => handleChangeIndividual(e, producto.IdProductoProduccion, categoria)}
                       className="abed__input-numero"
+                      placeholder="0"
+                      min="0"
+                      step="0.001"
                     />
-                    <label className="abed__label-numero">{variante.label}</label>
+                    <label className="abed__label-numero">
+                      {producto.Nombre}
+                      {/* <span className="unidad-label">({producto.Unidad})</span> */}
+                    </label>
                   </div>
                 ))}
               </div>
-              {grupoKey === 'queque' && (
-                <div className="observaciones-container">
-                  <label>Observaciones:</label>
-                  <input
-                    type="text"
-                    value={grupo.observaciones || ''}
-                    onChange={(e) => handleObservacionesChange(e, grupoKey)}
-                    className="abed__input-text"
-                    placeholder="Notas adicionales para los queques"
-                  />
-                </div>
-              )}
             </div>
           </div>
         ))}
 
-        {/* Renderizar productos individuales */}
-        <div className="order-section productos-individuales-section">
-          <h3 className="individuales-title">OTROS PRODUCTOS</h3>
-          
-          <div className="productos-individuales-container">
-            {Object.values(productosIndividuales).map((producto) => (
-              <div key={producto.id} className="abed__input-group producto-individual">
-                <label>{producto?.label || ''}</label>
-                <input
-                  type="number"
-                  name={producto.key}
-                  value={formData[producto.key] || ''}
-                  onChange={handleChangeIndividual}
+        <div className="order-section grupo-section">
+          <div className="grupo-container">
+            <div className="grupo-principal">
+              <div className="input-group principal-input">
+                <label>TOTAL OTROS</label>
+                <input 
+                  type="number" 
+                  name="total_otros"
+                  value={totalOtros}
                   className="abed__input-numero"
+                  placeholder="Total"
+                  readOnly
                 />
               </div>
-            ))}
+            </div>
+
+            <div className="grupo-variantes">
+              {productosOtros.map((producto) => (
+                <div key={producto.IdProductoProduccion} className="abed__input-group variante-item">
+                  <input
+                    type="number"
+                    name={`producto_${producto.IdProductoProduccion}`}
+                    value={formData[`producto_${producto.IdProductoProduccion}`] || ''}
+                    onChange={(e) => handleChangeIndividual(e, producto.IdProductoProduccion)}
+                    className="abed__input-numero"
+                    placeholder="0"
+                    min="0"
+                    step="0.001"
+                  />
+                  <label className="abed__label-numero">
+                    {producto.Nombre}
+                    {/* <span className="unidad-label">({producto.Unidad})</span> */}
+                  </label>
+                </div>
+              ))}
+              
+              {productosOtros.length === 0 && !loading && (
+                <div className="no-productos variante-item">No hay productos en esta categoría</div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="order-section">
+          <div className="form-group">
+            <label>Observación:</label>
+            <textarea
+              className="form-control"
+              rows="3"
+              value={observacion}
+              onChange={(e) => setObservacion(e.target.value)}
+              placeholder="Ingrese observaciones del pedido..."
+            />
+          </div>
+        </div>
+        <div>
+          <div className="form-actions">
+            <button 
+              type="button" 
+              className="btn-verde-mfp"
+              onClick={guardarPedido}
+              disabled={saving}
+            >
+              {saving ? 'Guardando...' : 'Emitir Pedido'}
+            </button>
+            <button 
+              type="button" 
+              className="btn-anular ml-1"
+              onClick={cancelarPedido}
+            >
+              Cancelar
+            </button>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
+export default RegistrarPP;

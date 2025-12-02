@@ -56,60 +56,78 @@ export default class ReporteDocNavasoftScreen extends React.Component {
     }
 
     getConfigReport(dataReport) {
-        return [
-            {
-                columns: [
-                    { title: "Cdocu", width: { wpx: 60} },
-                    { title: "Ndocu", width: { wpx: 120} },
-                    { title: "Fecha", width: { wpx: 100} },
-                    { title: "Fven", width: { wpx: 100} },
-                    { title: "ruccli", width: { wpx: 120} },
-                    { title: "nomcli", width: { wpx: 180} },
-                    { title: "totalfe", width: { wpx: 120} },
-                    { title: "TotIna", width: { wpx: 150} },
-                    { title: "TotExo", width: { wpx: 150} },
-                    { title: "TotIgv", width: { wpx: 150} },
-                    { title: "TotNet", width: { wpx: 150} },
-                    { title: "mone", width: { wpx: 150} },
-                    { title: "flag", width: { wpx: 150} },
-                    { title: "codscc", width: { wpx: 150} },
-                    { title: "codpos", width: { wpx: 150} },
-                    { title: "Percep", width: { wpx: 150} },
-                    { title: "cta70", width: { wpx: 150} },
-                    { title: "cta12", width: { wpx: 150} },
-                    { title: "feccob", width: { wpx: 150} },
-                    { title: "abono", width: { wpx: 150} },
-                    { title: "docpago", width: { wpx: 150} },
-                ],
-                data: dataReport.map(row => {
-                    return [
-                        { value: this.sanitizeValue(row.codigo)  },
-                        { value: this.sanitizeValue(row.serieNumero) },
-                        { value: this.sanitizeValue(row.fechaEmision) },
-                        { value: this.sanitizeValue(row.fechaEmision) },
-                        { value: this.sanitizeValue(row.numDocCliente) },
-                        { value: this.sanitizeValue(row.razonSocial) },
-                        { value: this.sanitizeValue(row.gravadas,2) },
-                        { value: this.sanitizeValue(row.inafectas,2) },
-                        { value: this.sanitizeValue(row.exoneradas,2) },
-                        { value: this.sanitizeValue(row.igv,2) },
-                        { value: this.sanitizeValue(row.total,2) },
-                        { value: this.sanitizeValue(row.moneda) },
-                        { value: this.sanitizeValue(row.estadoCe) },
-                        { value: this.sanitizeValue(row.codscc) },
-                        { value: this.sanitizeValue(row.codpos) },
-                        { value: this.sanitizeValue(row.percep) },
-                        { value: this.sanitizeValue(row.cta70) },
-                        { value: this.sanitizeValue(row.cta12) },
-                        { value: this.sanitizeValue(row.fechaPago) },
-                        { value: this.sanitizeValue(row.montosPago) },
-                        { value: this.sanitizeValue(row.mediosPago) },
 
-                    ]
-                })
-            }
-        ]
-    }
+       
+    return [
+        {
+            columns: [
+                { title: "Cdocu", width: { wpx: 60} },
+                { title: "Ndocu", width: { wpx: 120} },
+                { title: "Fecha", width: { wpx: 100} },
+                { title: "Fven", width: { wpx: 100} },
+                { title: "crefe", width: { wpx: 100} },
+                { title: "nrefe", width: { wpx: 100} },
+                { title: "frefe", width: { wpx: 100} },
+                { title: "ruccli", width: { wpx: 100} },
+                { title: "nomcli", width: { wpx: 200} },
+                { title: "totalfe", width: { wpx: 120} },
+                { title: "TotIna", width: { wpx: 150} },
+                { title: "TotExo", width: { wpx: 150} },
+                { title: "TotIgv", width: { wpx: 150} },
+                { title: "TotNet", width: { wpx: 150} },
+                { title: "tcam", width: {wpx: 100}},
+                { title: "mone", width: { wpx: 150} },
+                { title: "flag", width: { wpx: 150} },
+                { title: "codscc", width: { wpx: 150} },
+                { title: "codpos", width: { wpx: 150} },
+                { title: "Percep", width: { wpx: 80} },
+                { title: "cta70", width: { wpx: 80} },
+                { title: "cta12", width: { wpx: 80} },
+                { title: "feccob", width: { wpx: 120} },
+                { title: "abono", width: { wpx: 120} },
+                { title: "ctacaja", width: { wpx: 90} },
+                { title: "codpagsnt", width: { wpx: 90} },
+                { title: "docpago", width: { wpx: 120} },
+                { title: "Glosa", width: { wpx: 150} },
+            ],
+            data: dataReport.map(row => {
+
+
+                
+                return [
+                    { value: this.sanitizeValue(row.codigo) },
+                    { value: this.sanitizeValue(row.serieNumero) },
+                    { value: this.sanitizeValue(row.fechaEmision) },
+                    { value: this.sanitizeValue(row.fechaPago || row.fechaEmision) },
+                    { value: this.sanitizeValue(row.codDocAfectado) },
+                    { value: this.sanitizeValue(row.serieNumeroAfectado) },
+                    { value: this.sanitizeValue(row.fechaDocAfectado) },
+                    { value: this.sanitizeValue(row.numDocCliente) },
+                    { value: this.sanitizeValue(row.razonSocial) },
+                    { value: this.sanitizeValue(row.gravadas,3) },
+                    { value: this.sanitizeValue(row.inafectas,3) },
+                    { value: this.sanitizeValue(row.exoneradas,3) },
+                    { value: this.sanitizeValue(row.igv,3) },
+                    { value: this.sanitizeValue(row.total,3) },
+                    { value: this.sanitizeValue(row.tcam)},
+                    { value: this.sanitizeValue(row.moneda) },
+                    { value: this.sanitizeValue(row.estadoCe) },
+                    { value: this.sanitizeValue(row.codscc) },
+                    { value: this.sanitizeValue(row.codpos) },
+                    { value: this.sanitizeValue(row.percep) },
+                    { value: this.sanitizeValue(row.cta70) },
+                    { value: this.sanitizeValue(row.cta12) },
+                    { value: this.sanitizeValue(row.fechaPago || row.fechaEmision) },
+                    { value: this.sanitizeValue(row.montosPago || row.total) },
+                    { value: this.sanitizeValue(row.ctacaja) },
+                    { value: this.sanitizeValue(row.codpagsnt) },
+                    { value: this.sanitizeValue(row.mediosPago || row.modalidad) },
+                    { value: this.sanitizeValue(row.glosa) },
+                ]
+            })
+        }
+    ]
+}
 
     render() {
         return (

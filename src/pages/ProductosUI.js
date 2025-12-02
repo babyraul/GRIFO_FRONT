@@ -467,7 +467,7 @@ class ProductosUI extends React.Component {
                                             filterAll: true
                                         },
                                         {
-                                            Header: "P. Costo con IGV",
+                                            Header: "P. Costo",
                                             id: "PrecioCostoConIgv",
                                             width: 90,
                                             accessor: d => d.PrecioCostoConIgv.toLocaleString("en", {
@@ -498,7 +498,7 @@ class ProductosUI extends React.Component {
                                             filterAll: true
                                         },
                                         {
-                                            Header: "P. Menor con IGV", //Con IGV
+                                            Header: "P. Menor", //Con IGV
                                             id: "PrecioConIgv",
                                             width: 150,
                                             accessor: d => d.Simbolo + " " + d.PrecioConIgv.toLocaleString("en", {
@@ -519,7 +519,7 @@ class ProductosUI extends React.Component {
                                             }
                                         },
                                         {
-                                            Header: "P. Mayor con IGV", //Con IGV
+                                            Header: "P. Mayor", //Con IGV
                                             id: "PrecioMayorConIgv",
                                             width: 150,
                                             accessor: d => d.Simbolo + " " + d.PrecioMayorConIgv.toLocaleString("en", {
@@ -551,7 +551,7 @@ class ProductosUI extends React.Component {
                                             filterAll: true
                                         },
                                         {
-                                            Header: "Unidad de Medida",
+                                            Header: "Unidad",
                                             id: "unidad_de_medida",
                                             accessor: d => d.unidad_de_medida,
                                             filterMethod: (filter, rows) =>

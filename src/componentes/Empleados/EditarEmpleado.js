@@ -6,9 +6,7 @@ import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 import EmpleadoForm from './EmpleadoForm'
 import PageLoading from '../PageLoading.js';
-import cheerio from "cheerio";
-import { BotonCancelar } from "../Plantillas/Botones";
-import {getApiDniStrategies} from "../../Global";
+import {findPersonaNaturalByDni} from "../../Global";
 
 class EditarEmpleado extends React.Component {
   constructor() {
@@ -154,13 +152,11 @@ class EditarEmpleado extends React.Component {
 
   TraerPersonaPorDNI = async (dni) => {
     try {
-
-      let dniObj = getApiDniStrategies()[1];
-      let data = await dniObj.getData(dni, dniObj.url);
+      const data = await findPersonaNaturalByDni(dni);
 
       this.setState({
         Apellidos: data.apPaterno + " " + data.apMaterno,
-        Nombres: data.nombres.join(" ")
+        Nombres: data.nombres
       });
 
     } catch (error) {
