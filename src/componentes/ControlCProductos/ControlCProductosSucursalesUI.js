@@ -1,4 +1,3 @@
-// ControlCProductosSucursalesUI.js (componente hijo actualizado)
 import React from "react";
 import "../../pages/styles/Productos.css";
 import ReactTable from "react-table";
@@ -7,6 +6,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import moment from "moment";
 import { BotonExcel } from "../Plantillas/Botones";
+import HistorialComprasPopover from "./HistorialComprasPopover";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -21,7 +21,10 @@ class ControlCProductosSucursalesUI extends React.Component {
         this.state = {
             fechaInicio: moment(oneWeekAgo).format("YYYY-MM-DD"),
             fechaFin: moment(new Date()).format("YYYY-MM-DD"),
-            diasProyeccion: props.diasProyeccion || 30
+            diasProyeccion: props.diasProyeccion || 30,
+            historialeCargando: {},
+            historialesData: {},
+            popoverAbiertoId: null
         };
         
         this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
@@ -68,14 +71,12 @@ class ControlCProductosSucursalesUI extends React.Component {
 
     getDataExportExcel(dataSet, sucursales, modoVista) {
         if (!dataSet || dataSet.length === 0 || !sucursales) return [];
-        
-        // Columnas base
+
         const columns = [
             { title: `Código`, width: { wpx: 100 } },
             { title: `Nombre`, width: { wpx: 200 } }
         ];
 
-        // Agregar columnas según el modo de vista
         switch(modoVista) {
             case 'predicciones':
                 columns.push(
@@ -110,7 +111,6 @@ class ControlCProductosSucursalesUI extends React.Component {
                 });
         }
 
-        // Crear datos para Excel
         const data = dataSet.map(row => {
             const rowData = [
                 { value: row.codigo || "", style: { fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" } } } },
@@ -298,6 +298,37 @@ class ControlCProductosSucursalesUI extends React.Component {
     renderColumnas(modoVista, sucursales) {
         const columnasBase = [
             {
+                Header: "Historial",
+                id: "historial",
+                width: 100,
+                sortable: false,
+                filterable: false,
+                Cell: props => {
+
+                    const producto = props.original;
+                    const productoId = producto.IdProducto || producto.id || producto.codigo;
+                    const productoNombre = producto.nombre || producto.Nombre || '';
+                    const productoCodigo = producto.codigo || producto.Codigo || '';
+
+                    if (!productoId) return null;
+                    
+                    return (
+                        <HistorialComprasPopover
+                            productoId={productoId}
+                            productoNombre={productoNombre}
+                            productoCodigo={productoCodigo}
+                            servicioHistorial={this.props.historialService}
+                            className="btn-sm"
+                            onToggle={(productoId, abierto) => {
+                                if (abierto) {
+                                    console.log(`Abriendo historial de producto ${productoId}`);
+                                }
+                            }}
+                        />
+                    );
+                }
+            },
+            {
                 Header: "Código",
                 id: "codigo",
                 width: 100,
@@ -479,7 +510,6 @@ class ControlCProductosSucursalesUI extends React.Component {
                 ];
                 
             default:
-                // Columnas para vista normal (stock/balance)
                 const columnasNormales = [...columnasBase];
                 
                 if (modoVista !== 'predicciones' && modoVista !== 'abc') {
@@ -560,13 +590,13 @@ class ControlCProductosSucursalesUI extends React.Component {
     { 
         id: 'stock', 
         label: 'Stock', 
-        icon: <span className="mr-1">📋</span>, // Emoji o clase
+        icon: <span className="mr-1">📋</span>,
         color: 'secondary' 
     },
     { 
         id: 'balance', 
         label: 'Balance', 
-        icon: <i className="fas fa-balance-scale mr-1"></i>, // Font Awesome si lo tienes
+        icon: <i className="fas fa-balance-scale mr-1"></i>,
         color: 'info' 
     },
     { 
@@ -586,7 +616,6 @@ class ControlCProductosSucursalesUI extends React.Component {
         return (
             <section className="ventas-fpay-section-vh pt-5">
                 <div className="container">
-                    {/* Filtros de fecha */}
                     <div className="pt-5">
                         <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                             <span className="align-self-center letra-fecha-fpay">Desde: </span>
@@ -607,8 +636,7 @@ class ControlCProductosSucursalesUI extends React.Component {
                             />
                         </div>
                     </div>
-                    
-                    {/* Selector de modo de vista */}
+
                     <div className="row mb-3">
                         <div className="col-md-8">
                             <div className="btn-group btn-group-toggle" data-toggle="buttons">
@@ -675,11 +703,9 @@ class ControlCProductosSucursalesUI extends React.Component {
                             </span>
                         </div>
                     </div>
-                    
-                    {/* Panel informativo */}
+
                     {data.length > 0 && this.renderPanelInformacion(modoVista, analisisExtra, data)}
                     
-                    {/* Tabla */}
                     <ReactTable
                         data={data}
                         pages={tableInfo.pages || 1}
