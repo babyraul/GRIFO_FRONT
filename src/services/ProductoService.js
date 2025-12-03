@@ -80,19 +80,26 @@ export default class ProductoService {
         const sucursalesProds = await Promise.all(tasks);
 
         const productos = {};
-
         let pages = 0;
 
         sucursalesProds.forEach((x, index) => {
+            if (!x || !x.productos) return; // Validación añadida
 
             if (x.pages > pages) {
                 pages = x.pages;
             }
 
-            x.productos.forEach(p => {
+            // SOLUCIÓN: Filtrar productos null/undefined
+            x.productos.filter(p => p !== null && p !== undefined).forEach(p => {
+                // Validación adicional
+                if (!p || !p.nombre) {
+                    console.warn('Producto inválido encontrado:', p);
+                    return;
+                }
+
                 if (!(p.nombre in productos)) {
                     productos[p.nombre] = {
-                        id : p.id,
+                        id: p.id,
                         nombre: p.nombre,
                         codigo: p.codigo,
                         CodigoBarra: p.CodigoBarra

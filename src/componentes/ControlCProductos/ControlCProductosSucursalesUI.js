@@ -321,7 +321,7 @@ class ControlCProductosSucursalesUI extends React.Component {
                             className="btn-sm"
                             onToggle={(productoId, abierto) => {
                                 if (abierto) {
-                                    console.log(`Abriendo historial de producto ${productoId}`);
+                                    
                                 }
                             }}
                         />
