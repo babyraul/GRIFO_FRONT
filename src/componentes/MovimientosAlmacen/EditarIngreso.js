@@ -123,6 +123,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }, [datosMovimiento])
 
     const cargarItemsNotaEgreso = async (movimientoAlmacen) => {
+        if (!movimientoAlmacen.IdNotaEgreso) {
+            return [];
+        }
+
         const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${movimientoAlmacen.IdNotaEgreso}`);
         const data = await response.json();
         return data[1];
