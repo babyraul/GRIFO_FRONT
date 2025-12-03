@@ -1,4 +1,3 @@
-// ControlCProductosSucursales.js (componente padre actualizado)
 import React from "react";
 import ControlCProductosSucursalesUI from "./ControlCProductosSucursalesUI";
 import { notificarError, notificationSuccess } from "../Almacenes/AlmacenNotify";
@@ -26,7 +25,7 @@ class ControlCProductosSucursales extends React.Component {
                 fechaInicio: null,
                 fechaFin: null
             },
-            modoVista: 'stock', // 'stock', 'balance', 'predicciones', 'abc'
+            modoVista: 'stock',
             diasProyeccion: 30
         };
         this.prodService = new ProductoService();
@@ -34,7 +33,6 @@ class ControlCProductosSucursales extends React.Component {
     }
 
     componentDidMount() {
-        // Cargar datos iniciales
         this.cargarDatos();
     }
 
@@ -63,10 +61,8 @@ class ControlCProductosSucursales extends React.Component {
             let resultado;
             
             if (!filtros.fechaInicio || !filtros.fechaFin) {
-                // Solo stock si no hay fechas
                 resultado = await this.prodService.filtrarSucursalesProds(params);
             } else {
-                // Según el modo seleccionado
                 switch(modo) {
                     case 'stock':
                         resultado = await this.prodService.filtrarSucursalesProds(params);
@@ -202,6 +198,7 @@ class ControlCProductosSucursales extends React.Component {
                     analisisExtra={analisisExtra}
                     onCambiarModoVista={this.cambiarModoVista}
                     onCambiarDiasProyeccion={this.cambiarDiasProyeccion}
+                    historialService={this.prodService}
                     history={this.props.history}
                 />
             </div>
