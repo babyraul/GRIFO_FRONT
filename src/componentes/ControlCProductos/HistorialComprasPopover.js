@@ -257,26 +257,6 @@ class HistorialComprasPopover extends React.Component {
                                 </tr>
                             ))}
                         </tbody>
-                        {historial.length > 1 && (
-                            <tfoot className="bg-light">
-                                <tr>
-                                    <td colSpan="2" className="text-right">
-                                        <small className="text-muted">Promedio:</small>
-                                    </td>
-                                    <td className="text-center">
-                                        <span className="badge badge-pill">
-                                            {promedios.cantidad.toFixed(2)}
-                                        </span>
-                                    </td>
-                                    <td className="text-right font-weight-bold">
-                                         {promedios.precio.toFixed(2)}
-                                    </td>
-                                    <td className="text-right font-weight-bold">
-                                        {promedios.total.toFixed(2)}
-                                    </td>
-                                </tr>
-                            </tfoot>
-                        )}
                     </table>
                 </div>
             </div>

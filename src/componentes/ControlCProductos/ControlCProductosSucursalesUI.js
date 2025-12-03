@@ -529,28 +529,31 @@ class ControlCProductosSucursalesUI extends React.Component {
                             {
                                 Header: `Stock - ${s.Nombre}`,
                                 id: `stock_${s.IdSucursal}`,
-                                width: 100,
+                                width: 170,
                                 accessor: d => d[`Sucursal${s.IdSucursal}`] || 0,
-                                Cell: props => <span className="text-primary font-weight-bold">{props.value}</span>
+                                Cell: props => <span className="text-primary font-weight-bold">{props.value}</span>,
+                                className: "text-center"
                             },
                             {
                                 Header: `Ventas - ${s.Nombre}`,
                                 id: `ventas_${s.IdSucursal}`,
-                                width: 100,
+                                width: 170,
                                 accessor: d => d[`Sucursal${s.IdSucursal}_Cantidad`] || 0,
-                                Cell: props => <span className="text-success">{props.value}</span>
+                                Cell: props => <span className="text-success">{props.value}</span>,
+                                className: "text-center"
                             },
                             {
                                 Header: `Compras - ${s.Nombre}`,
                                 id: `compras_${s.IdSucursal}`,
-                                width: 100,
+                                width: 170,
                                 accessor: d => d[`Sucursal${s.IdSucursal}_CompraCantidad`] || 0,
-                                Cell: props => <span className="text-info">{props.value}</span>
+                                Cell: props => <span className="text-info">{props.value}</span>,
+                                className: "text-center"
                             },
                             {
                                 Header: `Balance - ${s.Nombre}`,
                                 id: `balance_${s.IdSucursal}`,
-                                width: 100,
+                                width: 170,
                                 accessor: d => {
                                     const stock = d[`Sucursal${s.IdSucursal}`] || 0;
                                     const ventas = d[`Sucursal${s.IdSucursal}_Cantidad`] || 0;
@@ -562,7 +565,8 @@ class ControlCProductosSucursalesUI extends React.Component {
                                     const value = props.value || 0;
                                     const className = value >= 0 ? "text-dark font-weight-bold" : "text-danger font-weight-bold";
                                     return <span className={className}>{value}</span>;
-                                }
+                                },
+                                className: "text-center"
                             }
                         );
                     });
@@ -603,7 +607,7 @@ class ControlCProductosSucursalesUI extends React.Component {
         id: 'predicciones', 
         label: 'Predicciones', 
         icon: <i className="fas fa-chart-line mr-1"></i>,
-        color: 'warning' 
+        color: 'primary' 
     },
     { 
         id: 'abc', 
