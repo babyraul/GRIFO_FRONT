@@ -99,7 +99,7 @@ export default class ProductoService {
 
                 if (!(p.nombre in productos)) {
                     productos[p.nombre] = {
-                        id: p.id,
+                        id : p.id,
                         nombre: p.nombre,
                         codigo: p.codigo,
                         CodigoBarra: p.CodigoBarra
