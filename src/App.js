@@ -63,6 +63,7 @@ import Landing from './Landing';
 import Productos from './pages/Productos';
 import ProductosSucursales from './pages/ProductosSucursales';
 import NewProduct from './pages/NewProduct';
+import LotesMovAlmacen from './pages/LotesMovAlmacen';
 import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
@@ -170,6 +171,7 @@ import DeliveryLista from './componentes/Delivery/DeliveryLista';
 import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
 import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
 import ProductosProduccion from './componentes/productosProduccion/ListPProduccion';
+
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -301,6 +303,7 @@ function App() {
                         <RouterConLogin exact path="/registrosventas/fpay" component={ReporteVentasFpay}/>
                         <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos}/>
                         <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen}/>
+                        <RouterConLogin exact path="/lotes-mov-almacen" component={LotesMovAlmacen}/>
 
                         <RouterConLogin exact path="/comprasexternas" component={ComprasExternasLista}/>
                         <RouterConLogin exact path="/registrosflete" component={RegistrosFleteLista}/>
@@ -400,6 +403,7 @@ function App() {
                         <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
                         <RouterConLogin path="/productosProduccion" component={ProductosProduccion} />
                         <RouterConLogin path="/delivery-add-cliente" component={DeliveryAgregarCliente}/>
+
                     </Switch>
                 </Sesion>
             </BrowserRouter>

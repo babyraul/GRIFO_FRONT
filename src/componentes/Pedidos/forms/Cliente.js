@@ -64,7 +64,7 @@ export default function (props) {
       setClientData(clientData);
       
       setClient({
-        name: clientData.RazonSocial !== "" ? clientData.RazonSocial : clientData.PrimerNombre + " " + clientData.ApellidoPaterno,
+        name: clientData.RazonSocial || "",
         address: clientData.Direccion
       })
     }

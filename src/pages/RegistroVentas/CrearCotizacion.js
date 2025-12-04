@@ -1108,12 +1108,7 @@ export default class CrearCotizacion extends React.Component {
                                 }}>
                                 {
                                     (this.state.dataCliente.IdTipoDocumento) ?
-                                        (
-                                            (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                this.state.dataCliente.ApellidoPaterno
-                                                    .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                : this.state.dataCliente.RazonSocial
-                                        )
+                                        this.state.dataCliente.RazonSocial || ""
                                         : "CLIENTE NO REGISTRADO"
                                 }
                             </div>
