@@ -73,7 +73,7 @@ export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png
             ...item,
             NombreProducto: item.NomProducto,
             Cantidad: item.Cantidad,
-            Precio: movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio,
+            Precio: decimalAdjust('floor', movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio, -2),
         };
     });
 
@@ -267,8 +267,8 @@ export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png
             ...item,
             NombreProducto: item.NomProducto,
             Cantidad: item.Cantidad,
-            Precio: movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio,
-            Total: decimalAdjust('floor', item.Importe, -2),
+            Precio: decimalAdjust('floor', movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio, -2),
+            Total: decimalAdjust('floor', item.Total, -2),
         };
     });
 
@@ -419,8 +419,7 @@ export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png
     totalesTittleSection.y = finalTable + 1;
     totalesTittleSection.write(TotalesTitle);
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 23);
-
-    const totalesMA = calcularTotales(detalles);
+    const totalesMA = calcularTotales(DetalleVentaFormateado);
     const v_SubTotal = totalesMA.Gravadas.toLocaleString("en", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
