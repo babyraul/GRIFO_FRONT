@@ -124,6 +124,16 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         }
     }, [datosMovimiento])
 
+    const cargarItemsNotaEgreso = async (movimientoAlmacen) => {
+        if (!movimientoAlmacen.IdNotaEgreso) {
+            return [];
+        }
+
+        const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${movimientoAlmacen.IdNotaEgreso}`);
+        const data = await response.json();
+        return data[1];
+    }
+
     const fetchPermisos = async () => {
         const response = await fetch(`/api/movimientosalmacen/permisos`);
         const data = await response.json();
@@ -197,7 +207,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 });
             }
 
-            const items = await loadItems()
+            const items = await loadItems(data)
             setItems(items);
             setDatosMovimiento(data);
         } catch (error) {
@@ -256,7 +266,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         return producto;
     }
 
-    const loadItems = async () => {
+    const loadItems = async (datosMovimiento = null) => {
         const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMovimiento}`);
 
         if (!response.ok) {
@@ -264,7 +274,17 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         }
 
         const responseData = await response.json();
-        const items = responseData[1];
+
+        const initialItems = responseData[1];
+
+        let items = [];
+
+        if (initialItems.length == 0 && datosMovimiento) {
+            items = await cargarItemsNotaEgreso(datosMovimiento);
+        } else {
+            items = initialItems;
+        }
+
         const detalles = [];
 
         for (let i = 0; i < items.length; i++) {

@@ -1,5 +1,4 @@
 import React from 'react'
-
 import {
     Page,
     Text,
@@ -299,6 +298,7 @@ function divideArray(inputArray) {
 
 function RptMA(props) {
     const detalleOrdenado = [...props.detma].sort((a, b) => a.Correlativo - b.Correlativo);
+    const { confEmpresa } = props;
 
     const totalesMA = calcularTotales(detalleOrdenado);
     console.log({totalesMA})
@@ -326,14 +326,15 @@ function RptMA(props) {
     );
     const urlImage = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${props.cabma.RucEmpresa}/Img/logo_${props.cabma.RucEmpresa}.${props.extImg}`;
     const isNota = props.cabma.IdTipoDocumentoSunat == 52 || props.cabma.IdTipoDocumentoSunat == 53;
+
     return isNota?
-        ReporteNotaIngresoEgreso({...props, detma: detalleOrdenado},urlImage) : ReporteMovimientoAlmacen({...props, detma: detalleOrdenado},urlImage,v_SubTotal,v_IGV,v_Flete,v_Total)
+        ReporteNotaIngresoEgreso({...props, detma: detalleOrdenado, confEmpresa},urlImage) : ReporteMovimientoAlmacen({...props, detma: detalleOrdenado, confEmpresa},urlImage,v_SubTotal,v_IGV,v_Flete,v_Total)
 
 }
 
-function  ReporteNotaIngresoEgreso(props, urlImage){
+function  ReporteNotaIngresoEgreso({props, confEmpresa}, urlImage){
     const detalles = props.detma;
-
+    const { movAlmacenJustPrecioVenta } = confEmpresa;
     if (detalles.length > FIRST_PAGE_MAX_ITEMS) {
         const details = divideArray(detalles);
 
@@ -565,6 +566,10 @@ function  ReporteNotaIngresoEgreso(props, urlImage){
 }
 
 function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Total){
+
+    const { movAlmacenJustPrecioVenta } = props.confEmpresa;
+
+
     const detalles = props.detma;
 
     if (detalles.length > FIRST_PAGE_MAX_ITEMS) {    
@@ -632,7 +637,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                         <Text style={Estilos.tableCellHeader}>F. Vencimiento</Text>
                                     </View>
                                     <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
-                                        <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
+                                        <Text style={Estilos.tableCellHeader}>{ movAlmacenJustPrecioVenta ? `Precio Vta S/` : `Precio S/`}</Text>
                                     </View>
                                     <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                         <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
@@ -664,7 +669,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                                 </View>
                                                 <View style={[Estilos.tableCol, {width: "10%"}]}>
                                                     <Text
-                                                        style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
+                                                        style={[Estilos.tableCell, {textAlign: "right"}]}> {movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio}</Text>
                                                 </View>
                                                 <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                     <Text
@@ -705,7 +710,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                                 <Text style={Estilos.tableCellHeader}>F. Vencimiento</Text>
                                             </View>
                                             <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
-                                                <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
+                                                <Text style={Estilos.tableCellHeader}>{ movAlmacenJustPrecioVenta ? `Precio Vta S/` : `Precio S/`}</Text>
                                             </View>
                                             <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                                 <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
@@ -737,7 +742,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                                         </View>
                                                         <View style={[Estilos.tableCol, {width: "10%"}]}>
                                                             <Text
-                                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
+                                                                style={[Estilos.tableCell, {textAlign: "right"}]}>{movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio}</Text>
                                                         </View>
                                                         <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                             <Text
@@ -880,7 +885,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                     <Text style={Estilos.tableCellHeader}>F. Vencimiento</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader, {width: "10%", textAlign: "right"}]}>
-                                    <Text style={Estilos.tableCellHeader}>{`Precio S/`}</Text>
+                                    <Text style={Estilos.tableCellHeader}>{ movAlmacenJustPrecioVenta ? `Precio Vta S/` : `Precio S/`}</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader, {width: "12%", textAlign: "right"}]}>
                                     <Text style={Estilos.tableCellHeader}>{`Total S/`}</Text>
@@ -912,7 +917,7 @@ function  ReporteMovimientoAlmacen(props,urlImage,v_SubTotal,v_IGV,v_Flete,v_Tot
                                             </View>
                                              <View style={[Estilos.tableCol, {width: "10%"}]}>
                                                 <Text
-                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{item.Precio}</Text>
+                                                    style={[Estilos.tableCell, {textAlign: "right"}]}>{movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio}</Text>
                                             </View>
                                             <View style={[Estilos.tableCol, {width: "12%"}]}>
                                                 <Text

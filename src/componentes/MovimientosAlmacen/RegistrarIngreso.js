@@ -5,18 +5,22 @@ import moment from "moment";
 import { GastosSelector } from "./GastosSelector";
 import { GUIA_REMISION, NOTA_INGRESO } from "../../Global";
 import { OrdenesCompraSelector } from "./ComprasExternasSelector";
+import { NotasEgresoSelector } from "./NotasEgresoSelector";
 
 export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [gastos, setGastos] = useState([]);
     const [ordenesCompra, setOrdenesCompra] = useState([]);
+    const [notasEgreso, setNotasEgreso] = useState([]);
     const [gastoSeleccionado, setGastoSeleccionado] = useState(null);
     const [ordenCompraSeleccionada, setOrdenCompraSeleccionada] = useState(null);
+    const [notaEgresoSeleccionada, setNotaEgresoSeleccionada] = useState(null);
 
     useEffect(() => {
         fetchGastos();
         fetchComprasExternas();
+        fetchNotasEgreso();
     }, []);
 
     const fetchGastos = async () => {
@@ -36,7 +40,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     }
 
     const fetchComprasExternas = async () => {
-        const response = await fetch(`/api/ordenescompra/list/suc/poratender`);
+        const response = await fetch(`/api/ordenescompra/list/allsuc/poratender`);
 
         if (!response.ok) {
             notificarError("No se pudo obtener las compras externas.");
@@ -46,6 +50,19 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         const data = await response.json();
 
         setOrdenesCompra(data[1]);
+    }
+
+    const fetchNotasEgreso = async () => {
+        const response = await fetch(`/api/movimientosalmacen/notas-egreso/list/allsuc/poratender`);
+
+        if (!response.ok) {
+            notificarError("No se pudo obtener las notas de egreso.");
+            return;
+        }
+
+        const data = await response.json();
+
+        setNotasEgreso(data);
     }
 
     const handleChangeProveedor = (proveedor) => {
@@ -176,6 +193,10 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         setOrdenCompraSeleccionada(compraExterna.IdOrdenCompra);
     }
 
+    const handleSeleccionarNotaEgreso = (notaEgreso) => {
+        setNotaEgresoSeleccionada(notaEgreso.IdMovimientoAlmacen);
+    }
+
     const guardarMovimiento = async () => {
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
@@ -194,7 +215,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 DocInterno: "",
                 IdOrdenCompra: ordenCompraSeleccionada,
                 IdCompraExterna: gastoSeleccionado,
-                
+                IdNotaEgreso: notaEgresoSeleccionada,
                 NroOrdenCompra: "",
                 Estado: "Sin procesar",
                 IdProveedor: proveedor.IdProveedor,
@@ -246,6 +267,12 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                     <div className="col-12 my-2">
                         <label className="font-weight-bold mt-0">Asociar con orden de compra</label>
                         <OrdenesCompraSelector options={ordenesCompra} onSeleccionChange={handleSeleccionarCompraExterna} />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Asociar con nota de egreso</label>
+                        <NotasEgresoSelector options={notasEgreso} onSeleccionChange={handleSeleccionarNotaEgreso} />
                     </div>
                 </div>
                 <div className="row">
