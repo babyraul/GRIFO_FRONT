@@ -5,6 +5,8 @@ import IngresoTable from "./IngresoTable";
 import moment from "moment";
 import { GUIA_REMISION, NOTA_INGRESO, PRECIO_MENOR } from "../../Global";
 import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS } from "./constants";
+import Modal from '../MovimientosAlmacen/MovimientosModal.js';
+import ListaOC from '../Compras/OrdenCompraListSearch';
 
 export default function EditarIngreso({ idMovimiento, onActualizacionCompletada, onClose }) {
     const [proveedor, setProveedor] = useState(null);

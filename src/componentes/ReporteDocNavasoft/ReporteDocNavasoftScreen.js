@@ -57,7 +57,6 @@ export default class ReporteDocNavasoftScreen extends React.Component {
 
     getConfigReport(dataReport) {
 
-       
     return [
         {
             columns: [

@@ -391,7 +391,6 @@ function App() {
                         <RouterConLogin path="/insumos" component={ListaInsumos} />
                         <RouterConLogin path="/guia-remision-transportista/:guiaId" component={FormGuiaRemisionTransportista} />
                         <RouterConLogin path="/guia-remision-transportista" component={ListaGuiaRemisionTransportista} />
-
                         <RouterConLogin path="/reporte-ventas-vales" component={ReporteVentasVales} />
                         <RouterConLogin path="/preventa-mobile" component={PreventaMobile} />
                         <RouterConLogin path="/lista-productos" component={ListaProductos} />
