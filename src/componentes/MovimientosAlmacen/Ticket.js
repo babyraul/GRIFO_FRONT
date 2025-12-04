@@ -73,7 +73,7 @@ export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png
             ...item,
             NombreProducto: item.NomProducto,
             Cantidad: item.Cantidad,
-            Precio: movAlmacenJustPrecioVenta ? item.Precio : item.PrecioVenta,
+            Precio: movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio,
         };
     });
 
@@ -267,7 +267,7 @@ export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png
             ...item,
             NombreProducto: item.NomProducto,
             Cantidad: item.Cantidad,
-            Precio: movAlmacenJustPrecioVenta ? item.Precio : item.PrecioVenta,
+            Precio: movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio,
             Total: decimalAdjust('floor', item.Importe, -2),
         };
     });
