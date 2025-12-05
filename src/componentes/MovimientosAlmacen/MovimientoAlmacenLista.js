@@ -552,7 +552,13 @@ class MovimientoAlmacenLista extends React.Component {
                 })
             };
             const res = await fetch(`/api/movimientosalmacen/actualizarstocks/`, config);
+
             const rpta = await res.json();
+
+            if (res.status === 400) {
+                notificarError(rpta.respuesta);
+                return;
+            }
 
             if (rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
             {
