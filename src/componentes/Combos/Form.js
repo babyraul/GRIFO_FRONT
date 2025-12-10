@@ -249,7 +249,6 @@ export default function(props) {
 
   const onChooseProduct = (p) => {
     setCantidad(1);
-    setDescuento(0);
     setPrecioVenta(p.precio)
     setProduct(p);
 
@@ -294,7 +293,6 @@ export default function(props) {
     }])
 
     setCantidad(1);
-    setDescuento(0);
     setPrecioVenta(0);
     setProduct(null);
   }
