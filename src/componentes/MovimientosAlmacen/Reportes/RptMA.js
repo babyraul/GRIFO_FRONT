@@ -332,9 +332,9 @@ function RptMA(props) {
 
 }
 
-function  ReporteNotaIngresoEgreso({props, confEmpresa}, urlImage){
+function  ReporteNotaIngresoEgreso({confEmpresa, ...props}, urlImage){
     const detalles = props.detma;
-    const { movAlmacenJustPrecioVenta } = confEmpresa;
+    
     if (detalles.length > FIRST_PAGE_MAX_ITEMS) {
         const details = divideArray(detalles);
 

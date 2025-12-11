@@ -297,6 +297,9 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
             const cantidad = x.Cantidad || 0;
             const precioCosto = x.Precio || 0;
+            const precioVenta = x.PrecioVenta || 0;
+            
+            const precio = confEmpresa.movAlmacenJustPrecioVenta ? precioVenta : precioCosto;
             
             const d = {
                 ...x,
@@ -306,7 +309,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 PrecioCosto: precioCosto,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
-                Total: Number((cantidad * precioCosto).toFixed(2)),
+                Total: Number((cantidad * precio).toFixed(2)),
             }
 
             detalles.push(d);
@@ -322,10 +325,12 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             if (row.IdPresentacion === item.IdPresentacion && row.idTipoTransaccion === item.idTipoTransaccion) {
                 const updatedRow = { ...row, [fieldName]: newValue };
 
-                if (fieldName === 'Cantidad' || fieldName === 'PrecioCosto') {
+                if (fieldName === 'Cantidad' || fieldName === 'PrecioCosto' || fieldName === 'PrecioVenta') {
                     const cantidad = fieldName === 'Cantidad' ? Number(newValue) : Number(updatedRow.Cantidad || 0);
                     const precioCosto = fieldName === 'PrecioCosto' ? Number(newValue) : Number(updatedRow.PrecioCosto || 0);
-                    updatedRow.Total = Number((cantidad * precioCosto).toFixed(2));
+                    const precioVenta = fieldName === 'PrecioVenta' ? Number(newValue) : Number(updatedRow.PrecioVenta || 0);
+                    const precio = confEmpresa.movAlmacenJustPrecioVenta ? precioVenta : precioCosto;
+                    updatedRow.Total = Number((cantidad * precio).toFixed(2));
                 }
                 
                 if (fieldName === 'PrecioCosto' || fieldName === 'PrecioVenta') {
@@ -361,13 +366,15 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             const cantidad = 'Cantidad' in product ? product.Cantidad : 1;
             const precioCosto = product.precioCostoIgv || 0;
             
+            const precio = confEmpresa.movAlmacenJustPrecioVenta ? precioVenta : precioCosto;
+            
             const newItem = {
                 ...product,
                 Cantidad: cantidad,
                 PrecioVenta: precioVenta,
                 PrecioCosto: precioCosto,
                 Costos: costos,
-                Total: Number((cantidad * precioCosto).toFixed(2)),
+                Total: Number((cantidad * precio).toFixed(2)),
             };
 
             newItem.Porcentaje = newItem.PrecioCosto && newItem.PrecioCosto !== 0
@@ -465,7 +472,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 PrecioVenta: item.PrecioVenta,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
-                Total: item.Cantidad * item.PrecioCosto,
+                Total: item.Cantidad * (confEmpresa.movAlmacenJustPrecioVenta ? item.PrecioVenta : item.PrecioCosto),
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
                 FechaVencimiento: item.FechaVencimiento,
