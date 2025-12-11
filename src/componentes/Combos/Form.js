@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import AsyncSelect from "react-select/async/dist/react-select.esm";
 import { decimalAdjust } from '../../Global';
-import NumericInput from 'react-numeric-input';
 import { BotonAddItem, BotonRemovePequeño } from '../Plantillas/Botones';
 import ReactTable from "react-table";
 import { notificarError, notificarMsg } from '../Almacenes/AlmacenNotify';
@@ -55,34 +54,63 @@ function ListaDetalles(props) {
           Cell: row => <div style={{textAlign: "right"}}>{row.value}</div>
         },
         {
-          Header: "Descuento",
+          Header: "Margen/Descuento",
           accessor: "Descuento",
-          maxWidth: 110,
-          Cell: row => (
-            <div style={{ textAlign: "right" }}>
-              <input
-                type="number"
-                min={0}
-                className="form-control form-control-sm"
-                style={{ width: "80px", display: "inline-block", textAlign: "right" }}
-                value={row.value}
-                onChange={e => {
-                  const nuevoDescuento = parseFloat(e.target.value) || 0;
-                  if (typeof row.original.onDescuentoChange === "function") {
-                    row.original.onDescuentoChange(nuevoDescuento, row.original);
-                  } else if (typeof props.onDescuentoChange === "function") {
-                    props.onDescuentoChange(nuevoDescuento, row.original);
-                  }
-                }}
-              />
-            </div>
-          )
+          maxWidth: 180,
+          Cell: row => {
+            const usarMargen = row.original.UsarMargenGanancia !== false; // Por defecto true para nuevos items
+            const tipo = usarMargen ? "Margen ganancia (%)" : "Descuento (S/)";
+            return (
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: "10px", color: "#666", marginBottom: "2px" }}>
+                  {tipo}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "4px" }}>
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.01}
+                    className="form-control form-control-sm"
+                    style={{ width: "80px", display: "inline-block", textAlign: "right" }}
+                    value={row.value}
+                    onChange={e => {
+                      const nuevoValor = parseFloat(e.target.value) || 0;
+                      if (typeof row.original.onDescuentoChange === "function") {
+                        row.original.onDescuentoChange(nuevoValor, row.original);
+                      } else if (typeof props.onDescuentoChange === "function") {
+                        props.onDescuentoChange(nuevoValor, row.original);
+                      }
+                    }}
+                  />
+                  <span style={{ fontSize: "12px", color: "#666", minWidth: "20px" }}>
+                    {usarMargen ? "%" : "S/"}
+                  </span>
+                </div>
+              </div>
+            )
+          }
         },
         {
-          Header: "Precio c/ dscto.",
+          Header: "Precio final",
           accessor: "PrecioConDscto",
           maxWidth: 110,
-          Cell: row => <div style={{textAlign: "right"}}>{decimalAdjust('floor', row.original.PrecioVenta - row.original.Descuento, -3)}</div>
+          Cell: row => {
+            const usarMargen = row.original.UsarMargenGanancia !== false;
+            const precioCosto = row.original.PrecioCosto || 0;
+            const precioVenta = row.original.PrecioVenta || 0;
+            const valor = row.original.Descuento || 0;
+            
+            let precioFinal;
+            if (usarMargen) {
+              // Modo margen de ganancia: Precio Final = PrecioCosto + (PrecioCosto * margenGanancia / 100)
+              precioFinal = precioCosto + (precioCosto * valor / 100);
+            } else {
+              // Modo descuento manual: Precio Final = PrecioVenta - Descuento
+              precioFinal = precioVenta - valor;
+            }
+            
+            return <div style={{textAlign: "right"}}>{decimalAdjust('floor', precioFinal, -3)}</div>
+          }
         },
         {
           Header: "Acciones",
@@ -125,6 +153,7 @@ export default function(props) {
   const [cantidad, setCantidad] = useState(0.000000);
   const [codigoBarras, setCodigoBarraas] = useState("");
   const [detalles, setDetalles] = useState([]);
+  const [usarMargenGanancia, setUsarMargenGanancia] = useState(true);
 
   useEffect(() => {
     if (!props.currentId) {
@@ -163,13 +192,20 @@ export default function(props) {
             continue;
           }
 
+          const precioCosto = costo.Precio || 0;
+          const descuentoValor = det.Descuento || 0;
+          const usarMargen = descuentoValor < 0;
+          
+          const valorMostrar = usarMargen ? Math.abs(descuentoValor) : descuentoValor;
+
           items.push({
             IdPresentacion: p.IdPresentacion,
             Producto: p.label,
-            Descuento: det.Descuento,
+            Descuento: valorMostrar,
             Cantidad: det.Cantidad,
             PrecioVenta: p.precio,
-            PrecioCosto: costo.Precio,
+            PrecioCosto: precioCosto,
+            UsarMargenGanancia: usarMargen,
           })
         }
 
@@ -217,7 +253,18 @@ export default function(props) {
     setPrecioVenta(p.precio)
     setProduct(p);
 
-    document.querySelector("#combo-form").querySelector("[name=descuento]").focus()
+    if (p.precios) {
+      const costo = p.precios.find(x => x.IdPrecioPlantilla == 1);
+      if (costo) {
+        p.PrecioCosto = costo.Precio;
+      }
+    }
+
+    const fieldName = usarMargenGanancia ? "margen-ganancia" : "descuento";
+    setTimeout(() => {
+      const field = document.querySelector("#combo-form")?.querySelector(`[name=${fieldName}]`);
+      if (field) field.focus();
+    }, 100);
   }
 
   const onAgregarItem = () => {
@@ -228,12 +275,22 @@ export default function(props) {
       return;
     }
 
+    let precioCosto = 0;
+    if (product.precios) {
+      const costo = product.precios.find(x => x.IdPrecioPlantilla == 1);
+      if (costo) {
+        precioCosto = costo.Precio;
+      }
+    }
+
     setDetalles([...detalles, {
       IdPresentacion: product.IdPresentacion,
       Producto: product.label,
       Descuento: descuento,
       Cantidad: cantidad,
       PrecioVenta: product.precio,
+      PrecioCosto: precioCosto,
+      UsarMargenGanancia: usarMargenGanancia,
     }])
 
     setCantidad(1);
@@ -260,11 +317,17 @@ export default function(props) {
         body: JSON.stringify({
           Nombre: nombre,
           CodigoBarras: codigoBarras,
-          Detalles: detalles.map((d) => ({
-            IdPresentacion: d.IdPresentacion,
-            Descuento: d.Descuento,
-            Cantidad: d.Cantidad,
-          }))
+          Detalles: detalles.map((d) => {
+            // Convención: guardar como negativo si es margen de ganancia
+            const usarMargen = d.UsarMargenGanancia !== false;
+            const descuentoAGuardar = usarMargen ? -Math.abs(d.Descuento) : Math.abs(d.Descuento);
+            
+            return {
+              IdPresentacion: d.IdPresentacion,
+              Descuento: descuentoAGuardar,
+              Cantidad: d.Cantidad,
+            };
+          })
         }),
         headers: {
           'Content-Type': 'application/json',
@@ -402,54 +465,114 @@ export default function(props) {
           </div>
         </div>
 
-        <div className="col-4">
+        <div className="col-12 mt-2">
           <div className="form-group">
-            <label htmlFor="descuento">Descuento: </label>
-
-            <input
-              className='form-control'
-              type='number'
-              name='descuento'
-              min={0}
-              max={10000}
-              step={1}
-              onChange={(e) => setDescuento(Number(e.target.value))}
-              value={decimalAdjust('floor', descuento, -6)}
-            />
-            {/* <NumericInput
-              className="form-control"
-              name="descuento"
-              min={0}
-              max={10000}
-              step={1}
-              type="number"
-              onChange={val => setDescuento(val)}
-              value={decimalAdjust('floor', descuento, -6)}
-            /> */}
+            <div className="form-check">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="usar-margen-ganancia"
+                checked={usarMargenGanancia}
+                onChange={(e) => {
+                  setUsarMargenGanancia(e.target.checked);
+                  setDescuento(0);
+                }}
+              />
+              <label className="form-check-label" htmlFor="usar-margen-ganancia">
+                Usar margen de ganancia (en lugar de descuento manual)
+              </label>
+            </div>
           </div>
         </div>
 
         <div className="col-4">
           <div className="form-group">
-            <label htmlFor="precio-venta-descuento">Subtotal: </label>
+            <label htmlFor="precio-costo">Precio de costo: </label>
 
             <input
               className='form-control'
-              name='precio-venta-descuento'
+              name='precio-costo'
               type='number'
-              value={decimalAdjust('floor', precioVenta - descuento, -3)}
+              min={0}
+              max={10000}
+              step={0.01}
+              value={decimalAdjust('floor', product?.PrecioCosto || 0, -6)}
               disabled
             />
-            
-            {/* <NumericInput
-              className="form-control"
-              name="precio-venta-descuento"
-              type="number"
-              value={decimalAdjust('floor', precioVenta - descuento, -3)}
-              disabled
-            /> */}
           </div>
         </div>
+
+        {usarMargenGanancia ? (
+          <>
+            <div className="col-4">
+              <div className="form-group">
+                <label htmlFor="margen-ganancia">Margen de ganancia (%): </label>
+
+                <input
+                  className='form-control'
+                  type='number'
+                  name='margen-ganancia'
+                  min={0}
+                  max={10000}
+                  step={0.01}
+                  onChange={(e) => setDescuento(Number(e.target.value))}
+                  value={decimalAdjust('floor', descuento, -6)}
+                />
+              </div>
+            </div>
+
+            <div className="col-4">
+              <div className="form-group">
+                <label htmlFor="precio-final">Precio final: </label>
+
+                <input
+                  className='form-control'
+                  name='precio-final'
+                  type='number'
+                  value={(() => {
+                    const precioCosto = product?.PrecioCosto || 0;
+                    const margenGanancia = descuento || 0;
+                    return decimalAdjust('floor', precioCosto + (precioCosto * margenGanancia / 100), -3);
+                  })()}
+                  disabled
+                />
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="col-4">
+              <div className="form-group">
+                <label htmlFor="descuento">Descuento (S/): </label>
+
+                <input
+                  className='form-control'
+                  type='number'
+                  name='descuento'
+                  min={0}
+                  max={10000}
+                  step={0.01}
+                  onChange={(e) => setDescuento(Number(e.target.value))}
+                  value={decimalAdjust('floor', descuento, -6)}
+                />
+              </div>
+            </div>
+
+            <div className="col-4">
+              <div className="form-group">
+                <label htmlFor="precio-final">Precio final: </label>
+
+                <input
+                  className='form-control'
+                  name='precio-final'
+                  type='number'
+                  value={decimalAdjust('floor', precioVenta - descuento, -3)}
+                  disabled
+                />
+              </div>
+            </div>
+          </>
+        )}
 
         <div className="col-12 d-flex justify-content-end">
           <BotonAddItem
@@ -466,8 +589,21 @@ export default function(props) {
 
           <div className="w-100 d-flex justify-content-between">
             <span className="font-weight-bold">Cantidad de items: {detalles.length}</span>
-            <span className="font-weight-bold">Total descuento: S/ {decimalAdjust('floor', detalles.reduce((acc, curr) => curr.Descuento * curr.Cantidad + acc, 0), -2)}</span>
-            <span className="font-weight-bold">Total: S/ {decimalAdjust('floor', detalles.reduce((acc, curr) => (curr.PrecioVenta - curr.Descuento) * curr.Cantidad + acc, 0), -2)}</span>
+            <span className="font-weight-bold">Total: S/ {decimalAdjust('floor', detalles.reduce((acc, curr) => {
+              const usarMargen = curr.UsarMargenGanancia !== false;
+              const precioCosto = curr.PrecioCosto || 0;
+              const precioVenta = curr.PrecioVenta || 0;
+              const valor = curr.Descuento || 0;
+              
+              let precioFinal;
+              if (usarMargen) {
+                precioFinal = precioCosto + (precioCosto * valor / 100);
+              } else {
+                precioFinal = precioVenta - valor;
+              }
+              
+              return precioFinal * curr.Cantidad + acc;
+            }, 0), -2)}</span>
           </div>
           
         </div>

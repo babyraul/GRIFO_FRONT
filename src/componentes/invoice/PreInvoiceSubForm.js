@@ -6,7 +6,7 @@ import ProductPicker from "./ProductPicker";
 import DetallesProductoPreventa from "../Preventas/DetallesProductoPreventa";
 import Modal from "../Modal";
 import PreventaModalDescuentos from "../Preventas/PreventaModalDescuentos";
-import {BOLETA, calcTotal, VALE, FACTURA, NUMBER_KEYS, PRECIO_COSTO} from "../../Global";
+import {BOLETA, calcTotal, VALE, FACTURA, NUMBER_KEYS, PRECIO_COSTO, decimalAdjust} from "../../Global";
 import {
     FindPrecioEspecial,
     FindPrecioFamiliar,
@@ -352,26 +352,34 @@ export default class PreInvoiceSubForm extends React.Component {
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
         } else {
             FindPrecioPorMayor([], item)
+            
+            const precioCosto = GetPrecioCosto([], item);
+            
+            let precioVentaCalculado = item.PrecioVenta;
+            if (descuentoPredefinido !== null && descuentoPredefinido < 0) {
+                const porcentajePositivo = Math.abs(descuentoPredefinido);
+                precioVentaCalculado = decimalAdjust('floor', precioCosto + (precioCosto * porcentajePositivo / 100), -2);
+            }
+            
             try {
-                const descuento = item.Descuento + (item.PrecioVenta * this.state.descuentoCliente/100)
-                item.Descuento = item.PrecioVenta < descuento? 0 : descuento;
+                const descuento = item.Descuento + (precioVentaCalculado * this.state.descuentoCliente/100)
+                item.Descuento = precioVentaCalculado < descuento? 0 : descuento;
             }catch (e){
-                // item.Descuento = item.Descuento + (item.PrecioVenta * descuentoPersonal/100)
                 console.log({e})
             }
 
             const detail = {
                 ...item,
                 Cantidad: cantidad,
-                Descuento: !!descuentoPredefinido ? descuentoPredefinido * cantidad : item.Descuento,
-                PrecioVenta: item.PrecioVenta,
+                Descuento: !!descuentoPredefinido && descuentoPredefinido >= 0 ? descuentoPredefinido * cantidad : item.Descuento,
+                PrecioVenta: precioVentaCalculado,
                 PrecioEspecial: FindPrecioEspecial([], item),
                 PrecioFamiliar: FindPrecioFamiliar([], item),
-                PrecioCosto: GetPrecioCosto([], item),
+                PrecioCosto: precioCosto,
                 PrecioMenor: FindPrecioMenor([], item),
                 precioMayor: getPrecioPorMayor([], item),
                 checked: _.isNumber(item.checked) ? item.checked : 0,
-                oldPrecios: [item.PrecioVenta],
+                oldPrecios: [precioVentaCalculado],
                 initialAfectGrat: item.IdAfectacionIgv,
                 oldCants: [1],
                 NombreProducto: item.descripcion
