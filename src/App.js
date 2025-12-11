@@ -171,6 +171,8 @@ import DeliveryLista from './componentes/Delivery/DeliveryLista';
 import DeliveryAgregar from './componentes/Delivery/DeliveryAgregar';
 import DeliveryAgregarCliente from './componentes/Delivery/DeliveryAgregarCliente';
 import ProductosProduccion from './componentes/productosProduccion/ListPProduccion';
+import DashboardSire from './componentes/ReportesSire/DashboardSire';
+import MovimientosConAI from './componentes/MovimientosCAI/MovimientosConAI';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -403,7 +405,8 @@ function App() {
                         <RouterConLogin path="/add-comanda" component={DeliveryAgregar}/>
                         <RouterConLogin path="/productosProduccion" component={ProductosProduccion} />
                         <RouterConLogin path="/delivery-add-cliente" component={DeliveryAgregarCliente}/>
-
+                        <RouterConLogin path="/dashboard-sire" component={DashboardSire} />
+                        <RouterConLogin path="/movimientosai" component={MovimientosConAI} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>
