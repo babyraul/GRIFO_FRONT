@@ -81,6 +81,7 @@ class MovimientoAlmacenLista extends React.Component {
                 canDelete: false,
             },
             showModalAuditoria: false,
+            isProcessingMA: false,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -536,6 +537,11 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ProcesarMA = async (reg) => {
+        if (this.state.isProcessingMA) {
+            return;
+        }
+
+        this.setState({ isProcessingMA: true });
 
         try {
             const config = {
@@ -560,8 +566,7 @@ class MovimientoAlmacenLista extends React.Component {
                 return;
             }
 
-            if (rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
-            {
+            if (rpta[0][0][0].estado === 'Actualizado') { // actualizó correctamente
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
 
                 if (reg.IdTipoMovimientoAlmacen === 1) {
@@ -569,6 +574,13 @@ class MovimientoAlmacenLista extends React.Component {
                 }
 
                 await this.ActualizarTipoDocumentoSunat(reg);
+                
+                try {
+                    await fetch(`/api/movimientosalmacen/auditoria-commit/${reg.IdMovimientoAlmacen}`);
+                } catch (e) {
+                    console.error('Error al registrar auditoría de commit', e);
+                }
+
                 notificarMsg("Se procesó correctamente...")
                 this.setState({showModalProcesar: false, idMovAlmacen: reg.IdMovimientoAlmacen, showModalAuditoria: true})
             } else {
@@ -580,6 +592,8 @@ class MovimientoAlmacenLista extends React.Component {
                 loading: false,
                 error: error,
             });
+        } finally {
+            this.setState({ isProcessingMA: false });
         }
     }
 
@@ -1127,7 +1141,7 @@ class MovimientoAlmacenLista extends React.Component {
                                                             }
                                                         />
 
-                                                        {this.state.permisos.canProcess && <BotonProcesarPequeno
+                                                        {this.state.permisos.canProcess && !this.state.isProcessingMA && <BotonProcesarPequeno
                                                             className="mr-2"
                                                             title="procesar"
                                                             hidden={f.original.Estado === 'Procesado' || f.original.cantMovs <= 0}
