@@ -994,21 +994,30 @@ class PreVentaEdit extends React.Component {
             }))
             FindPrecioPorMayor([], item)
 
+            const precioCosto = GetPrecioCosto([], item);
+            
+            let precioVentaCalculado = item.PrecioVenta;
+            
+            if (descuentoPredefinido !== null && descuentoPredefinido < 0) {
+                const porcentajePositivo = Math.abs(descuentoPredefinido);
+                precioVentaCalculado = decimalAdjust('floor', precioCosto + (precioCosto * porcentajePositivo / 100), -2);
+            }
+
             const detail = {
                 ...item,
                 Cantidad: cantidad,
-                Descuento: !!descuentoPredefinido ? descuentoPredefinido * cantidad : item.Descuento,
-                PrecioVenta: item.PrecioVenta,
-                Total: item.PrecioVenta,
+                Descuento: !!descuentoPredefinido && descuentoPredefinido >= 0 ? descuentoPredefinido * cantidad : item.Descuento,
+                PrecioVenta: precioVentaCalculado,
+                Total: precioVentaCalculado,
                 IdDetallePreventa: "",
                 Tributos: item.Tributos,
                 PrecioEspecial: FindPrecioEspecial([], item),
                 PrecioFamiliar: FindPrecioFamiliar([], item),
-                PrecioCosto: GetPrecioCosto([], item),
+                PrecioCosto: precioCosto,
                 PrecioMenor: FindPrecioMenor([], item),
                 precioMayor: getPrecioPorMayor([], item),
                 checked: _.isNumber(item.checked) ? item.checked : 0,
-                oldPrecios: [item.PrecioVenta],
+                oldPrecios: [precioVentaCalculado],
                 initialAfectGrat: item.IdAfectacionIgv,
                 oldCants: [1]
             }

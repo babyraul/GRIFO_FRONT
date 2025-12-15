@@ -55,23 +55,25 @@ export async function printTicket(detalles, movimiento, extImg = 'png') {
     const config = await fetchConfig();
 
     const canSetPrices = 'setPrices' in config && config['setPrices'];
+    const movAlmacenJustPrecioVenta = 'movAlmacenJustPrecioVenta' in config && config['movAlmacenJustPrecioVenta'];
 
     const isNota = movimiento.IdTipoDocumentoSunat == 52 || movimiento.IdTipoDocumentoSunat == 53;
 
     if (!canSetPrices && isNota) {
-        printNotaIngresoEgreso(detalles, movimiento, extImg);
+        printNotaIngresoEgreso(detalles, movimiento, extImg, movAlmacenJustPrecioVenta);
     } else {
-        printMovimientoAlmacen(detalles, movimiento, extImg)
+        printMovimientoAlmacen(detalles, movimiento, extImg, movAlmacenJustPrecioVenta);
     }
 }
 
 
-export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png') {
+export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png', movAlmacenJustPrecioVenta = false) {
     const DetalleVentaFormateado = detalles.map(item => {
         return {
             ...item,
             NombreProducto: item.NomProducto,
             Cantidad: item.Cantidad,
+            Precio: decimalAdjust('floor', movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio, -2),
         };
     });
 
@@ -155,7 +157,9 @@ export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png
     }
     clienteSection.write(`TIPO DE MOVIMIENTO: ${movimiento.NomTipoMovimiento}`);
     clienteSection.write(`DOC. ASOCIADO: ${movimiento.NomTipoDocumentoSunat.toUpperCase()}`);
-    clienteSection.write(`NRO. DOCUMENTO: ${movimiento.NroDocumentoSunat.toUpperCase()}`);
+
+    const nroDocumentoSunat = !!movimiento.NroDocumentoSunat ? movimiento.NroDocumentoSunat.toUpperCase() : "";
+    clienteSection.write(`NRO. DOCUMENTO: ${nroDocumentoSunat}`);
 
     doc.setDrawColor(0, 0, 0);
     doc.line(4, clienteSection.y - 1, 76, clienteSection.y - 1);
@@ -257,14 +261,14 @@ export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png
 }
 
 
-export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png') {
+export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png', movAlmacenJustPrecioVenta = false) {
     const DetalleVentaFormateado = detalles.map(item => {
         return {
             ...item,
             NombreProducto: item.NomProducto,
             Cantidad: item.Cantidad,
-            Precio: item.Precio,
-            Total: decimalAdjust('floor', item.Importe, -2),
+            Precio: decimalAdjust('floor', movAlmacenJustPrecioVenta ? item.PrecioVenta : item.Precio, -2),
+            Total: decimalAdjust('floor', item.Total, -2),
         };
     });
 
@@ -348,7 +352,9 @@ export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png
     }    
     clienteSection.write(`TIPO DE MOVIMIENTO: ${movimiento.NomTipoMovimiento}`);
     clienteSection.write(`DOC. ASOCIADO: ${movimiento.NomTipoDocumentoSunat.toUpperCase()}`);
-    clienteSection.write(`NRO. DOCUMENTO: ${movimiento.NroDocumentoSunat.toUpperCase()}`);
+    
+    const nroDocumentoSunat = !!movimiento.NroDocumentoSunat ? movimiento.NroDocumentoSunat.toUpperCase() : "";
+    clienteSection.write(`NRO. DOCUMENTO: ${nroDocumentoSunat}`);
 
     doc.setDrawColor(0, 0, 0);
     doc.line(4, clienteSection.y - 1, 76, clienteSection.y - 1);
@@ -413,8 +419,7 @@ export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png
     totalesTittleSection.y = finalTable + 1;
     totalesTittleSection.write(TotalesTitle);
     const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 23);
-
-    const totalesMA = calcularTotales(detalles);
+    const totalesMA = calcularTotales(DetalleVentaFormateado);
     const v_SubTotal = totalesMA.Gravadas.toLocaleString("en", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2

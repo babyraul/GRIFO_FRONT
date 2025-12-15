@@ -228,8 +228,16 @@ function IngresoTable(props) {
             maxWidth: 100,
             Cell: row => {
                 const cantidad = row.original.Cantidad || 0;
-                const precioCosto = row.original.PrecioCosto || 0;
-                const total = calculateTotal(cantidad, precioCosto);
+
+                let precio = row.original.PrecioCosto || 0;
+
+
+                if (props.confEmpresa.movAlmacenJustPrecioVenta) {
+                    precio = row.original.PrecioVenta || 0;
+                }
+
+                const total = calculateTotal(cantidad, precio);
+
                 return (
                     <div style={{ textAlign: "right", fontWeight: 'bold' }}>
                         {total}

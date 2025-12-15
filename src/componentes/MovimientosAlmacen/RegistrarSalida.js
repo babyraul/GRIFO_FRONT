@@ -1,53 +1,75 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenSalida";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
+import ModalProveedor from "../clientes/ClienteModal";
+import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 
 export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
+    const [modalProveedorIsOpen, setModalProveedorIsOpen] = useState(false);
+    const [accionProveedor, setAccionProveedor] = useState(null);
+    const [rucProveedor, setRucProveedor] = useState("");
+    const formProveedorRef = useRef({
+        IdProveedor: null,
+        Ruc: "",
+        NomProveedor: "",
+        NomContacto: ""
+    });
 
     const handleChangeProveedor = (proveedor) => {
         setProveedor(proveedor);
     }
 
-    const handleValueChange = (item, fieldName, newValue) => {
-        console.log(`Cambio en ${fieldName}:`, { item, newValue });
-
-        setItems(prevState => prevState.map(row =>
-            row.IdPresentacion === item.IdPresentacion
-                ? { ...row, [fieldName]: newValue }
-                : row
-        ));
-
-        notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
+    const handleClickNuevoProveedor = () => {
+        setModalProveedorIsOpen(true);
+        setAccionProveedor('NuevoProveedor');
     }
 
-    const handleChooseProduct = async (product) => {
-        const costos = await fetchCostos(product.IdPresentacion);
+    const handleClickBuscarProveedor = () => {
+        formProveedorRef.current = {
+            IdProveedor: proveedor?.IdProveedor || null,
+            Ruc: proveedor?.Ruc || "",
+            NomProveedor: proveedor?.NombreComercial || "",
+            NomContacto: ""
+        };
+        setModalProveedorIsOpen(true);
+        setAccionProveedor('BuscarProveedor');
+    }
 
-        setItems(prevState => {
-            const index = prevState.findIndex(item => item.IdPresentacion === product.IdPresentacion);
-
-            if (index !== -1) {
-                return;
-            }
-
-            const newItem = {
-                ...product,
-                Cantidad: 1,
-                PrecioVenta: product.Precio,
-                PrecioCosto: product.precioCostoIgv,
-                Costos: costos,
+    const handleCloseModalProv = () => {
+        if (formProveedorRef.current.IdProveedor && formProveedorRef.current.Ruc) {
+            const proveedorActualizado = {
+                IdProveedor: formProveedorRef.current.IdProveedor,
+                Ruc: formProveedorRef.current.Ruc,
+                NombreComercial: formProveedorRef.current.NomProveedor,
+                value: `${formProveedorRef.current.IdProveedor}-${formProveedorRef.current.Ruc}`,
+                label: formProveedorRef.current.NomProveedor
             };
+            setProveedor(proveedorActualizado);
+        }
+        setModalProveedorIsOpen(false);
+    }
 
-            newItem.Porcentaje = newItem.PrecioCosto && newItem.PrecioCosto !== 0
-                ? Number((((newItem.PrecioVenta - newItem.PrecioCosto) / newItem.PrecioCosto) * 100).toFixed(2))
-                : 0;
-
-            return [...prevState, newItem];
-        });
+    const AsignarValorDoc = (dataProveedor) => {
+        const nuevoProveedor = {
+            IdProveedor: dataProveedor.IdProveedor,
+            Ruc: dataProveedor.Ruc,
+            NombreComercial: dataProveedor.RazonSocial,
+            value: `${dataProveedor.IdProveedor}-${dataProveedor.Ruc}`,
+            label: dataProveedor.RazonSocial
+        };
+        setProveedor(nuevoProveedor);
+        setRucProveedor(dataProveedor.Ruc);
+        formProveedorRef.current = {
+            IdProveedor: dataProveedor.IdProveedor,
+            Ruc: dataProveedor.Ruc,
+            NomProveedor: dataProveedor.RazonSocial,
+            NomContacto: dataProveedor.Contacto || ""
+        };
     }
 
     const fetchCostos = async (IdPresentacion) => {
@@ -136,6 +158,8 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
                             proveedor={proveedor}
                             handleChangeProveedor={handleChangeProveedor}
                             onChangeLinkedDocument={onChangeLinkedDocument}
+                            handleClickNuevoProveedor={handleClickNuevoProveedor}
+                            handleClickBuscarProveedor={handleClickBuscarProveedor}
                         />
                     </div>
                 </div>
@@ -147,6 +171,32 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
         <div className="d-flex justify-content-between">
             <button type="button" className="btn btn-danger" onClick={onCancel}>Cancelar</button>
             <button type="button" className="btn btn-info" onClick={handleGuardar}>Guardar</button>
-        </div>    
+        </div>
+
+        {
+            accionProveedor === 'NuevoProveedor' ?
+                <ModalProveedor 
+                    isOpen={modalProveedorIsOpen}
+                    onClose={handleCloseModalProv}
+                    title="NUEVO PROVEEDOR"
+                >
+                    <ProveedorNuevo
+                        onClose={handleCloseModalProv}
+                        NumeroDocumento={rucProveedor}
+                        AsignarValorDoc={AsignarValorDoc}
+                        sw='oc_nuevo'
+                    />
+                </ModalProveedor> :
+                <ModalProveedor 
+                    isOpen={modalProveedorIsOpen}
+                    onClose={handleCloseModalProv}
+                    title="BUSCAR PROVEEDOR"
+                >
+                    <ProveedorSearch
+                        onClose={handleCloseModalProv}
+                        form={formProveedorRef.current}
+                    />
+                </ModalProveedor>
+        }
     </div>
 }

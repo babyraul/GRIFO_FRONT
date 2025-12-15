@@ -69,10 +69,37 @@ const DatosMovimientoAlmacenSalida = (props) => {
         }
     }
 
+    useEffect(() => {
+        if (props.proveedor?.IdProveedor && !proveedores.find(p => p.IdProveedor === props.proveedor.IdProveedor)) {
+            fetchProveedores()
+        }
+    }, [props.proveedor])
+
     const currentProveedor = useMemo(() => {
-        if (!props.form?.IdProveedor || !props.form?.rucProveedor) return null
-        return proveedores.find(x => x.value === props.form.IdProveedor + "-" + props.form.rucProveedor)
-    }, [proveedores, props.form?.IdProveedor, props.form?.rucProveedor])
+        if (!props.proveedor) return null
+        
+        if (props.proveedor.value && props.proveedor.label) {
+            const encontrado = proveedores.find(x => x.value === props.proveedor.value)
+            if (encontrado) {
+                return encontrado
+            }
+            return props.proveedor
+        }
+        
+        if (props.proveedor.IdProveedor && props.proveedor.Ruc) {
+            const valorBuscado = `${props.proveedor.IdProveedor}-${props.proveedor.Ruc}`
+            const encontrado = proveedores.find(x => x.value === valorBuscado)
+            if (encontrado) {
+                return encontrado
+            }
+            return {
+                ...props.proveedor,
+                value: valorBuscado,
+                label: props.proveedor.NombreComercial || props.proveedor.NomProveedor || ''
+            }
+        }
+        return null
+    }, [proveedores, props.proveedor])
 
     return (
         <div className="">
@@ -80,7 +107,7 @@ const DatosMovimientoAlmacenSalida = (props) => {
                 <div className="form-group col-12 col-sm-8">
                     <label htmlFor="IdTipoTransaccionAlmacen"><strong>Proveedor</strong></label>
                     <Select
-                        defaultValue={currentProveedor}
+                        value={currentProveedor}
                         options={proveedores}
                         onChange={e => props.handleChangeProveedor(e)}
                     />

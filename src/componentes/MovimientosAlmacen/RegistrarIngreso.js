@@ -1,22 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import { GastosSelector } from "./GastosSelector";
 import { GUIA_REMISION, NOTA_INGRESO } from "../../Global";
 import { OrdenesCompraSelector } from "./ComprasExternasSelector";
+import { NotasEgresoSelector } from "./NotasEgresoSelector";
+import ModalProveedor from "../clientes/ClienteModal";
+import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 
 export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
     const [proveedor, setProveedor] = useState(null);
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [gastos, setGastos] = useState([]);
     const [ordenesCompra, setOrdenesCompra] = useState([]);
+    const [notasEgreso, setNotasEgreso] = useState([]);
     const [gastoSeleccionado, setGastoSeleccionado] = useState(null);
     const [ordenCompraSeleccionada, setOrdenCompraSeleccionada] = useState(null);
+    const [notaEgresoSeleccionada, setNotaEgresoSeleccionada] = useState(null);
+    const [modalProveedorIsOpen, setModalProveedorIsOpen] = useState(false);
+    const [accionProveedor, setAccionProveedor] = useState(null);
+    const [rucProveedor, setRucProveedor] = useState("");
+    const formProveedorRef = useRef({
+        IdProveedor: null,
+        Ruc: "",
+        NomProveedor: "",
+        NomContacto: ""
+    });
 
     useEffect(() => {
         fetchGastos();
         fetchComprasExternas();
+        fetchNotasEgreso();
     }, []);
 
     const fetchGastos = async () => {
@@ -36,7 +52,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     }
 
     const fetchComprasExternas = async () => {
-        const response = await fetch(`/api/ordenescompra/list/suc/poratender`);
+        const response = await fetch(`/api/ordenescompra/list/allsuc/poratender`);
 
         if (!response.ok) {
             notificarError("No se pudo obtener las compras externas.");
@@ -48,8 +64,69 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         setOrdenesCompra(data[1]);
     }
 
+    const fetchNotasEgreso = async () => {
+        const response = await fetch(`/api/movimientosalmacen/notas-egreso/list/allsuc/poratender`);
+
+        if (!response.ok) {
+            notificarError("No se pudo obtener las notas de egreso.");
+            return;
+        }
+
+        const data = await response.json();
+
+        setNotasEgreso(data);
+    }
+
     const handleChangeProveedor = (proveedor) => {
         setProveedor(proveedor);
+    }
+
+    const handleClickNuevoProveedor = () => {
+        setModalProveedorIsOpen(true);
+        setAccionProveedor('NuevoProveedor');
+    }
+
+    const handleClickBuscarProveedor = () => {
+        formProveedorRef.current = {
+            IdProveedor: proveedor?.IdProveedor || null,
+            Ruc: proveedor?.Ruc || "",
+            NomProveedor: proveedor?.NombreComercial || "",
+            NomContacto: ""
+        };
+        setModalProveedorIsOpen(true);
+        setAccionProveedor('BuscarProveedor');
+    }
+
+    const handleCloseModalProv = () => {
+        if (formProveedorRef.current.IdProveedor && formProveedorRef.current.Ruc) {
+            const proveedorActualizado = {
+                IdProveedor: formProveedorRef.current.IdProveedor,
+                Ruc: formProveedorRef.current.Ruc,
+                NombreComercial: formProveedorRef.current.NomProveedor,
+                value: `${formProveedorRef.current.IdProveedor}-${formProveedorRef.current.Ruc}`,
+                label: formProveedorRef.current.NomProveedor
+            };
+            setProveedor(proveedorActualizado);
+        }
+        setModalProveedorIsOpen(false);
+    }
+
+    const AsignarValorDoc = (dataProveedor) => {
+        const nuevoProveedor = {
+            IdProveedor: dataProveedor.IdProveedor,
+            Ruc: dataProveedor.Ruc,
+            NombreComercial: dataProveedor.RazonSocial,
+            value: `${dataProveedor.IdProveedor}-${dataProveedor.Ruc}`,
+            label: dataProveedor.RazonSocial
+        };
+        setProveedor(nuevoProveedor);
+        setRucProveedor(dataProveedor.Ruc);
+        formProveedorRef.current = {
+            IdProveedor: dataProveedor.IdProveedor,
+            Ruc: dataProveedor.Ruc,
+            NomProveedor: dataProveedor.RazonSocial,
+            NomContacto: dataProveedor.Contacto || ""
+        };
     }
 
     const onChangeLinkedDocument = (linkedDocument) => {
@@ -176,6 +253,10 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         setOrdenCompraSeleccionada(compraExterna.IdOrdenCompra);
     }
 
+    const handleSeleccionarNotaEgreso = (notaEgreso) => {
+        setNotaEgresoSeleccionada(notaEgreso.IdMovimientoAlmacen);
+    }
+
     const guardarMovimiento = async () => {
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
@@ -194,7 +275,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 DocInterno: "",
                 IdOrdenCompra: ordenCompraSeleccionada,
                 IdCompraExterna: gastoSeleccionado,
-                
+                IdNotaEgreso: notaEgresoSeleccionada,
                 NroOrdenCompra: "",
                 Estado: "Sin procesar",
                 IdProveedor: proveedor.IdProveedor,
@@ -239,6 +320,8 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                             proveedor={proveedor}
                             handleChangeProveedor={handleChangeProveedor}
                             onChangeLinkedDocument={onChangeLinkedDocument}
+                            handleClickNuevoProveedor={handleClickNuevoProveedor}
+                            handleClickBuscarProveedor={handleClickBuscarProveedor}
                         />
                     </div>
                 </div>
@@ -246,6 +329,12 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                     <div className="col-12 my-2">
                         <label className="font-weight-bold mt-0">Asociar con orden de compra</label>
                         <OrdenesCompraSelector options={ordenesCompra} onSeleccionChange={handleSeleccionarCompraExterna} />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Asociar con nota de egreso</label>
+                        <NotasEgresoSelector options={notasEgreso} onSeleccionChange={handleSeleccionarNotaEgreso} />
                     </div>
                 </div>
                 <div className="row">
@@ -262,6 +351,32 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         <div className="d-flex justify-content-between">
             <button type="button" className="btn btn-danger" onClick={onCancel}>Cancelar</button>
             <button type="button" className="btn btn-info" onClick={handleValidarComprobante}>Validar movimiento</button>
-        </div>    
+        </div>
+
+        {
+            accionProveedor === 'NuevoProveedor' ?
+                <ModalProveedor 
+                    isOpen={modalProveedorIsOpen}
+                    onClose={handleCloseModalProv}
+                    title="NUEVO PROVEEDOR"
+                >
+                    <ProveedorNuevo
+                        onClose={handleCloseModalProv}
+                        NumeroDocumento={rucProveedor}
+                        AsignarValorDoc={AsignarValorDoc}
+                        sw='oc_nuevo'
+                    />
+                </ModalProveedor> :
+                <ModalProveedor 
+                    isOpen={modalProveedorIsOpen}
+                    onClose={handleCloseModalProv}
+                    title="BUSCAR PROVEEDOR"
+                >
+                    <ProveedorSearch
+                        onClose={handleCloseModalProv}
+                        form={formProveedorRef.current}
+                    />
+                </ModalProveedor>
+        }
     </div>
 }
