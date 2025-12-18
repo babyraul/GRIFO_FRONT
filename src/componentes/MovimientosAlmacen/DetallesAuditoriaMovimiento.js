@@ -115,6 +115,10 @@ const DetallesAuditoriaMovimiento = ({ idMovimientoAlmacen }) => {
                                                     <i className="fas fa-warehouse mr-2"></i>
                                                     Cantidad Actual
                                                 </th>
+                                                <th scope="col" className="text-center border-0">
+                                                    <i className="fas fa-clock mr-2"></i>
+                                                    Cantidad Grabada
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -153,6 +157,11 @@ const DetallesAuditoriaMovimiento = ({ idMovimientoAlmacen }) => {
                                                         <td className="text-center">
                                                             <span className="badge badge-primary badge-pill px-3 py-2">
                                                                 {formatearCantidad(item.CantidadActual)}
+                                                            </span>
+                                                        </td>
+                                                        <td className="text-center">
+                                                            <span className="badge badge-success badge-pill px-3 py-2">
+                                                                {item.CantidadGrabada ? formatearCantidad(item.CantidadGrabada) : '-'}
                                                             </span>
                                                         </td>
                                                     </tr>

@@ -17,10 +17,18 @@ export default class CreditForm extends React.Component {
         this.savePagos = this.savePagos.bind(this);
         this.addPayments = this.addPayments.bind(this);
         this.getPagosCreditos = this.getPagosCreditos.bind(this);
+        this.debounceTimer = null;
+        this.isProcessing = false;
     }
 
     async componentDidMount() {
         await this.fetchTiposPagos();
+    }
+
+    componentWillUnmount() {
+        if (this.debounceTimer) {
+            clearTimeout(this.debounceTimer);
+        }
     }
 
     async fetchTiposPagos() {
@@ -34,13 +42,35 @@ export default class CreditForm extends React.Component {
     }
 
     async savePagos() {
-        const [isValid, msg] = this.validatePayload(this.state.payload);
-        if (isValid) {
-            this.setState({isLoading: true})
-            await this.addPayments(this.props.selectedMov.IdMovimientoAlmacen)
-            await this.props.onSubmit(this.props.selectedMov)
-        } else
-            notificarError(msg)
+        if (this.isProcessing || this.state.isLoading) {
+            return;
+        }
+
+        this.isProcessing = true;
+        this.setState({isLoading: true});
+
+        try {
+            const [isValid, msg] = this.validatePayload(this.state.payload);
+            if (isValid) {
+                await this.addPayments(this.props.selectedMov.IdMovimientoAlmacen)
+                await this.props.onSubmit(this.props.selectedMov)
+            } else {
+                notificarError(msg)
+            }
+        } finally {
+            this.isProcessing = false;
+            this.setState({isLoading: false});
+        }
+    }
+
+    handleSavePagosClick = () => {
+        if (this.debounceTimer) {
+            clearTimeout(this.debounceTimer);
+        }
+
+        this.debounceTimer = setTimeout(() => {
+            this.savePagos();
+        }, 500);
     }
 
     async addPayments(idMov) {
@@ -183,7 +213,7 @@ export default class CreditForm extends React.Component {
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm">
-                        <button disabled={this.state.isLoading} onClick={this.savePagos}
+                        <button disabled={this.state.isLoading || this.isProcessing} onClick={this.handleSavePagosClick}
                                 className="btn btn-outline-primary">
                             {this.state.isLoading ? 'Cargando' : 'Procesar'}
                         </button>
