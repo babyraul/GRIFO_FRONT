@@ -255,6 +255,104 @@ class PreVentaEdit extends React.Component {
         }
     }
 
+    detectarYApplicarCombos(detalles) {
+        if (!detalles || detalles.length === 0 || !this.state.combos || this.state.combos.length === 0) {
+            return detalles;
+        }
+
+        const detallesActualizados = [...detalles];
+        let comboAplicado = false;
+        
+        for (const combo of this.state.combos) {
+            if (combo.Estado !== "Activo" || !combo.Detalles || combo.Detalles.length === 0) {
+                continue;
+            }
+
+            const productosComboEncontrados = [];
+            let comboCoincide = true;
+
+            for (const detalleCombo of combo.Detalles) {
+                const detalleEncontrado = detallesActualizados.find(
+                    d => d.IdPresentacion === detalleCombo.IdPresentacion
+                );
+
+                if (!detalleEncontrado) {
+                    comboCoincide = false;
+                    break;
+                }
+
+                if (detalleEncontrado.Cantidad < detalleCombo.Cantidad) {
+                    comboCoincide = false;
+                    break;
+                }
+
+                productosComboEncontrados.push({
+                    detalleCombo,
+                    detalleEncontrado
+                });
+            }
+
+            if (comboCoincide && productosComboEncontrados.length > 0) {
+                for (const { detalleCombo, detalleEncontrado } of productosComboEncontrados) {
+                    const index = detallesActualizados.indexOf(detalleEncontrado);
+                    if (index === -1) continue;
+                    const tieneDescuentoManual = detalleEncontrado.Descuento !== 0 && 
+                        !detalleEncontrado.descuentoDeCombo;
+
+                    if (!tieneDescuentoManual) {
+                        const descuentoCombo = detalleCombo.Descuento || 0;
+                        if (!detalleEncontrado.precioVentaOriginalCombo && descuentoCombo < 0) {
+                            detallesActualizados[index].precioVentaOriginalCombo = detalleEncontrado.PrecioVenta;
+                        }
+                        
+                        if (descuentoCombo < 0) {
+                            const margenPorcentaje = Math.abs(descuentoCombo);
+                            const nuevoPrecioVenta = decimalAdjust(
+                                'floor',
+                                detalleEncontrado.PrecioCosto + (detalleEncontrado.PrecioCosto * margenPorcentaje / 100),
+                                -2
+                            );
+                            
+                            detallesActualizados[index].PrecioVenta = nuevoPrecioVenta;
+                            detallesActualizados[index].Descuento = 0;
+                            detallesActualizados[index].descuentoDeCombo = true;
+                            detallesActualizados[index].comboAplicado = combo.Nombre;
+                        } else if (descuentoCombo > 0) {
+                            const descuentoPorCantidad = descuentoCombo * detalleCombo.Cantidad;
+                            detallesActualizados[index].Descuento = descuentoPorCantidad;
+                            detallesActualizados[index].descuentoDeCombo = true;
+                            detallesActualizados[index].comboAplicado = combo.Nombre;
+                        }
+                        
+                        detallesActualizados[index].Total = calcTotal(detallesActualizados[index]) - detallesActualizados[index].Descuento;
+                    }
+                }
+
+                comboAplicado = true;
+                break;
+            }
+        }
+
+        if (!comboAplicado) {
+            detallesActualizados.forEach((det, index) => {
+                if (det.descuentoDeCombo) {
+                    if (det.precioVentaOriginalCombo !== undefined) {
+                        detallesActualizados[index].PrecioVenta = det.precioVentaOriginalCombo;
+                        delete detallesActualizados[index].precioVentaOriginalCombo;
+                    }
+                    if (det.Descuento > 0 && det.comboAplicado) {
+                        detallesActualizados[index].Descuento = 0;
+                    }
+                    delete detallesActualizados[index].descuentoDeCombo;
+                    delete detallesActualizados[index].comboAplicado;
+                    detallesActualizados[index].Total = calcTotal(detallesActualizados[index]) - detallesActualizados[index].Descuento;
+                }
+            });
+        }
+
+        return detallesActualizados;
+    }
+
     async checkConfSearchProds() {
         this.setState({load: true})
         const res = await fetch(`/api/preVentas/getConfEmpresa/${52}`);
@@ -1069,7 +1167,17 @@ class PreVentaEdit extends React.Component {
         await this.ActualizarDetallePreventa(targetItem)
         await this.montoTotalDetalle(dets)
 
-        this.setState({detalles: dets, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,})
+        const detsConCombos = this.detectarYApplicarCombos(dets);
+        if (detsConCombos !== dets) {
+            await this.montoTotalDetalle(detsConCombos);
+            await this.ActualizarPreventaMontoInDB();
+            const itemActualizado = detsConCombos.find(d => d.IdPresentacion === targetItem.IdPresentacion);
+            if (itemActualizado) {
+                await this.ActualizarDetallePreventa(itemActualizado);
+            }
+        }
+
+        this.setState({detalles: detsConCombos, load: false, buscar: this.state.cleanSearch ? '' : this.state.buscar, searchDisabled: false,})
         
         $("#InputBuscarProd").focus();
 
@@ -1102,9 +1210,11 @@ class PreVentaEdit extends React.Component {
     async removeDetVenta(item) {
         let detsVenta = [...this.state.detalles];
         detsVenta.splice(detsVenta.indexOf(item), 1)
-        this.setState({detalles: detsVenta})
+        
+        const detsVentaConCombos = this.detectarYApplicarCombos(detsVenta);
+        this.setState({detalles: detsVentaConCombos})
 
-        this.montoTotalDetalle(detsVenta)
+        this.montoTotalDetalle(detsVentaConCombos)
         await this.ActualizarPreventaMontoInDB();
         await this.RemoveDetallePreVenta(item)
         await this.ActualizarStockComprometidoPreventa(item, 0 - item.Cantidad)
@@ -1131,14 +1241,25 @@ class PreVentaEdit extends React.Component {
         items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i]) - items[i].Descuento
-        this.setState({detalles: items})
-        this.montoTotalDetalle(items)
-        await this.ActualizarPreventaMontoInDB();
-        await this.ActualizarDetallePreventa(item)
+        
+        const itemsConCombos = this.detectarYApplicarCombos(items);
+        if (itemsConCombos !== items) {
+            await this.montoTotalDetalle(itemsConCombos);
+            await this.ActualizarPreventaMontoInDB();
+            const itemActualizado = itemsConCombos.find(d => d.IdPresentacion === item.IdPresentacion);
+            if (itemActualizado) {
+                await this.ActualizarDetallePreventa(itemActualizado);
+            }
+        } else {
+            this.montoTotalDetalle(items);
+            await this.ActualizarPreventaMontoInDB();
+            await this.ActualizarDetallePreventa(item);
+        }
+        
         await this.ActualizarStockComprometidoPreventa(item, 1)
         this.getProductos(tipoStock, this.state.buscar);
 
-        this.setState({load: false});
+        this.setState({detalles: itemsConCombos, load: false});
     }
 
     async RestarCantidadDet(item) {
@@ -1159,14 +1280,26 @@ class PreVentaEdit extends React.Component {
             FindPrecioPorMayor([], items[i])
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
 
-            this.setState({detalles: items})
-            await this.montoTotalDetalle(items)
-            await this.ActualizarPreventaMontoInDB();
-            await this.ActualizarDetallePreventa(item)
+            const itemsConCombos = this.detectarYApplicarCombos(items);
+            if (itemsConCombos !== items) {
+                await this.montoTotalDetalle(itemsConCombos);
+                await this.ActualizarPreventaMontoInDB();
+                const itemActualizado = itemsConCombos.find(d => d.IdPresentacion === item.IdPresentacion);
+                if (itemActualizado) {
+                    await this.ActualizarDetallePreventa(itemActualizado);
+                }
+            } else {
+                await this.montoTotalDetalle(items);
+                await this.ActualizarPreventaMontoInDB();
+                await this.ActualizarDetallePreventa(item);
+            }
+            
             await this.ActualizarStockComprometidoPreventa(item, -1)
             this.getProductos(tipoStock, this.state.buscar);
+            this.setState({detalles: itemsConCombos, load: false});
+        } else {
+            this.setState({load: false});
         }
-        this.setState({load: false});
     }
 
     ActualizarStockComprometidoPreventa = async (item, variacionStock, setAll = false) => {
@@ -1248,9 +1381,21 @@ class PreVentaEdit extends React.Component {
             items[i].Cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? Math.floor(value) : value;
             FindPrecioPorMayor([], items[i])
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
-            this.setState({detalles: items});
-            this.montoTotalDetalle(items);
-            await this.ActualizarDetallePreventa(items[i])
+            
+            // Detectar y aplicar combos
+            const itemsConCombos = this.detectarYApplicarCombos(items);
+            if (itemsConCombos !== items) {
+                await this.montoTotalDetalle(itemsConCombos);
+                const itemActualizado = itemsConCombos.find(d => d.IdPresentacion === item.IdPresentacion);
+                if (itemActualizado) {
+                    await this.ActualizarDetallePreventa(itemActualizado);
+                }
+                this.setState({detalles: itemsConCombos});
+            } else {
+                this.setState({detalles: items});
+                this.montoTotalDetalle(items);
+                await this.ActualizarDetallePreventa(items[i]);
+            }
         } else
             notificationCantidadNegativa()
     };
