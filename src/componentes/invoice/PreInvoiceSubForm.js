@@ -19,6 +19,7 @@ import $ from "jquery";
 import _ from "lodash";
 import {defaultGetHeaders, pfetch} from "../../helpers/wrappers";
 import {notificarError} from "../Almacenes/AlmacenNotify";
+import CombosService from "../../services/CombosService";
 
 
 export default class PreInvoiceSubForm extends React.Component {
@@ -31,8 +32,10 @@ export default class PreInvoiceSubForm extends React.Component {
             isLoadingPreventa: false,
             isLoadingDetails: false,
             descuentoCliente:0,
+            combos: [],
         }
         this.queryParams = new URLSearchParams(window.location.search)
+        this.combosService = new CombosService();
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this)
         this.onSelectItem = this.onSelectItem.bind(this)
         this.onDeleteItem = this.onDeleteItem.bind(this)
@@ -47,6 +50,8 @@ export default class PreInvoiceSubForm extends React.Component {
         this.onSelectPrice = this.onSelectPrice.bind(this)
         this.getDataCotizacion = this.getDataCotizacion.bind(this)
         this.verifyPredefinedDiscount = this.verifyPredefinedDiscount.bind(this);
+        this.fetchCombos = this.fetchCombos.bind(this);
+        this.detectarYApplicarCombos = this.detectarYApplicarCombos.bind(this);
       
         this.showDecrementPriceError = _.debounce(() => {
             const items = [...this.state.payload.detalles];
@@ -74,6 +79,8 @@ export default class PreInvoiceSubForm extends React.Component {
 
             this.setState({ payload: { ...this.state.payload, _docType: _docs[defaultSellDocument], IdTipoDocumentoSunat: defaultSellDocument }})
         }
+
+        this.fetchCombos();
 
         if (!this.props.preventaId) {
             return
@@ -171,18 +178,131 @@ export default class PreInvoiceSubForm extends React.Component {
             before: () => this.setState({isLoadingDetails: true}),
             then: (data) => {
                 const detalle = type == "c" ? this.getDataCotizacion(data) : data.respuesta
-                this.updateState(detalle.map(d => {
+                const detalles = detalle.map(d => {
                     return {
                         ...d,
                         oldPrecios: [],
                         oldCants: [],
                         PrecioCosto: d.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO).Precio
                     }
-                }))
+                })
+                const detallesConCombos = this.detectarYApplicarCombos(detalles);
+                this.updateState(detallesConCombos)
             },
             finally: () => this.setState({isLoadingDetails: false})
         })
 
+    }
+
+    async fetchCombos() {
+        try {
+            const combos = await this.combosService.fetchAll();
+            this.setState({ combos });
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    detectarYApplicarCombos(detalles) {
+        if (!detalles || detalles.length === 0 || !this.state.combos || this.state.combos.length === 0) {
+            return detalles;
+        }
+
+        const detallesActualizados = [...detalles];
+        let comboAplicado = false;
+
+        for (const combo of this.state.combos) {
+            if (combo.Estado !== "Activo" || !combo.Detalles || combo.Detalles.length === 0) {
+                continue;
+            }
+
+            debugger
+
+            const productosComboEncontrados = [];
+            let comboCoincide = true;
+
+            for (const detalleCombo of combo.Detalles) {
+                const detalleEncontrado = detallesActualizados.find(
+                    d => d.IdPresentacion === detalleCombo.IdPresentacion
+                );
+
+                if (!detalleEncontrado) {
+                    comboCoincide = false;
+                    break;
+                }
+
+                if (detalleEncontrado.Cantidad < detalleCombo.Cantidad) {
+                    comboCoincide = false;
+                    break;
+                }
+
+                productosComboEncontrados.push({
+                    detalleCombo,
+                    detalleEncontrado
+                });
+            }
+
+            if (comboCoincide && productosComboEncontrados.length > 0) {
+                for (const { detalleCombo, detalleEncontrado } of productosComboEncontrados) {
+                    const index = detallesActualizados.indexOf(detalleEncontrado);
+                    if (index === -1) continue;
+
+                    const tieneDescuentoManual = detalleEncontrado.Descuento !== 0 && 
+                        !detalleEncontrado.descuentoDeCombo;
+
+                    if (!tieneDescuentoManual) {
+                        const descuentoCombo = detalleCombo.Descuento || 0;
+                        
+                        if (!detalleEncontrado.precioVentaOriginalCombo && descuentoCombo < 0) {
+                            detallesActualizados[index].precioVentaOriginalCombo = detalleEncontrado.PrecioVenta;
+                        }
+                        
+                        if (descuentoCombo < 0) {
+                            const margenPorcentaje = Math.abs(descuentoCombo);
+                            const nuevoPrecioVenta = decimalAdjust(
+                                'floor',
+                                detalleEncontrado.PrecioCosto + (detalleEncontrado.PrecioCosto * margenPorcentaje / 100),
+                                -2
+                            );
+                            
+                            detallesActualizados[index].PrecioVenta = nuevoPrecioVenta;
+                            detallesActualizados[index].Descuento = 0;
+                            detallesActualizados[index].descuentoDeCombo = true;
+                            detallesActualizados[index].comboAplicado = combo.Nombre;
+                        } else if (descuentoCombo > 0) {
+                            const descuentoPorCantidad = descuentoCombo * detalleCombo.Cantidad;
+                            detallesActualizados[index].Descuento = descuentoPorCantidad;
+                            detallesActualizados[index].descuentoDeCombo = true;
+                            detallesActualizados[index].comboAplicado = combo.Nombre;
+                        }
+
+                        detallesActualizados[index].Total = calcTotal(detallesActualizados[index]) - detallesActualizados[index].Descuento;
+                    }
+                }
+
+                comboAplicado = true;
+                break;
+            }
+        }
+
+        if (!comboAplicado) {
+            detallesActualizados.forEach((det, index) => {
+                if (det.descuentoDeCombo) {
+                    if (det.precioVentaOriginalCombo !== undefined) {
+                        detallesActualizados[index].PrecioVenta = det.precioVentaOriginalCombo;
+                        delete detallesActualizados[index].precioVentaOriginalCombo;
+                    }
+                    if (det.Descuento > 0 && det.comboAplicado) {
+                        detallesActualizados[index].Descuento = 0;
+                    }
+                    delete detallesActualizados[index].descuentoDeCombo;
+                    delete detallesActualizados[index].comboAplicado;
+                    detallesActualizados[index].Total = calcTotal(detallesActualizados[index]) - detallesActualizados[index].Descuento;
+                }
+            });
+        }
+
+        return detallesActualizados;
     }
 
     onSecretKeyPress(e, item) {
@@ -201,7 +321,9 @@ export default class PreInvoiceSubForm extends React.Component {
         items[i].Cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? parseInt(val) : val;
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i]) - items[i].Descuento
-        this.updateState(items)
+        
+        const itemsConCombos = this.detectarYApplicarCombos(items);
+        this.updateState(itemsConCombos)
     }
 
     onPriceChange(e, item) {
@@ -267,7 +389,9 @@ export default class PreInvoiceSubForm extends React.Component {
         items[i].oldCants.push(items[i].Cantidad)
         FindPrecioPorMayor([], items[i])
         items[i].Total = calcTotal(items[i]) - items[i].Descuento
-        this.updateState(items)
+        
+        const itemsConCombos = this.detectarYApplicarCombos(items);
+        this.updateState(itemsConCombos)
     }
 
     onSubstractQuantity(item) {
@@ -288,13 +412,16 @@ export default class PreInvoiceSubForm extends React.Component {
             items[i].Total = calcTotal(items[i]) - items[i].Descuento
         }
 
-        this.updateState(items)
+        const itemsConCombos = this.detectarYApplicarCombos(items);
+        this.updateState(itemsConCombos)
     }
 
     onDeleteItem(item) {
         let items = [...this.state.payload.detalles];
         items.splice(items.indexOfObject(item, 'IdPresentacion'), 1)
-        this.updateState(items)
+        
+        const itemsConCombos = this.detectarYApplicarCombos(items);
+        this.updateState(itemsConCombos)
     }
 
     onChangeDiscount(e, item, save = false) {
@@ -418,7 +545,8 @@ export default class PreInvoiceSubForm extends React.Component {
             items.push(detailProxy)
         }
         
-        this.updateState(items);
+        const itemsConCombos = this.detectarYApplicarCombos(items);
+        this.updateState(itemsConCombos);
 
         if (i < 0) {
             if (descuentoPredefinido == null){
