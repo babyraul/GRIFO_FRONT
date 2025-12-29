@@ -22,6 +22,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     const [modalProveedorIsOpen, setModalProveedorIsOpen] = useState(false);
     const [accionProveedor, setAccionProveedor] = useState(null);
     const [rucProveedor, setRucProveedor] = useState("");
+    const [glosa, setGlosa] = useState("");
     const formProveedorRef = useRef({
         IdProveedor: null,
         Ruc: "",
@@ -283,6 +284,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 idCce: null,
                 idTipoMov: 1,
                 total: +linkedDocument.total,
+                Glosa: glosa,
             })
         });
 
@@ -341,6 +343,18 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                     <div className="col-12 my-2">
                         <label className="font-weight-bold mt-0">Asociar con gasto de flete</label>
                         <GastosSelector options={gastos} onSeleccionChange={handleSeleccionarGasto} />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Glosa</label>
+                        <textarea
+                            className="form-control"
+                            rows="3"
+                            value={glosa}
+                            onChange={(e) => setGlosa(e.target.value)}
+                            placeholder="Ingrese observaciones"
+                        />
                     </div>
                 </div>
             </div>

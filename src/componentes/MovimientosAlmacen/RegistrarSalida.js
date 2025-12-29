@@ -13,6 +13,7 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
     const [modalProveedorIsOpen, setModalProveedorIsOpen] = useState(false);
     const [accionProveedor, setAccionProveedor] = useState(null);
     const [rucProveedor, setRucProveedor] = useState("");
+    const [glosa, setGlosa] = useState("");
     const formProveedorRef = useRef({
         IdProveedor: null,
         Ruc: "",
@@ -121,6 +122,7 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
                 idCce: null,
                 idTipoMov: 2,
                 total: 0,
+                Glosa: glosa,
             })
         });
 
@@ -160,6 +162,18 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
                             onChangeLinkedDocument={onChangeLinkedDocument}
                             handleClickNuevoProveedor={handleClickNuevoProveedor}
                             handleClickBuscarProveedor={handleClickBuscarProveedor}
+                        />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Glosa</label>
+                        <textarea
+                            className="form-control"
+                            rows="3"
+                            value={glosa}
+                            onChange={(e) => setGlosa(e.target.value)}
+                            placeholder="Ingrese observaciones"
                         />
                     </div>
                 </div>

@@ -648,6 +648,22 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                         }
 
                         {
+                            datosMovimiento.Glosa && (
+                                <div className="form-row">
+                                    <div className="form-group col-12">
+                                        <label htmlFor="Glosa"><strong>Glosa</strong></label>
+                                        <textarea
+                                            className="form-control w-100"
+                                            rows="3"
+                                            value={datosMovimiento.Glosa || ''}
+                                            disabled
+                                        />
+                                    </div>
+                                </div>
+                            )
+                        }
+
+                        {
                             !!compraExterna && (
                                 <div className="form-row">
                                     <div className="form-group col-12">
