@@ -760,9 +760,6 @@ class CierreCajaCentralizado extends React.Component {
                                                                 <strong>Usuario:</strong> {estadisticasCajaSeleccionada.usuario}
                                                             </p>
                                                             <p className="mb-2">
-                                                                <strong>Supervisor:</strong> {estadisticasCajaSeleccionada.supervisor}
-                                                            </p>
-                                                            <p className="mb-2">
                                                                 <strong>Estado:</strong> 
                                                                 <span className={`ml-2 badge ${estadisticasCajaSeleccionada.estado === 'Cerrada' ? 'badge-success' : 'badge-warning'}`}>
                                                                     {estadisticasCajaSeleccionada.estado}
