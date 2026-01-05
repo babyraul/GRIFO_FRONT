@@ -70,6 +70,8 @@ export default class TurnoCierre extends React.Component {
       fechaActual: moment(new Date()).format("YYYY-MM-DD"),
       fechaDB: "",
       configuration: {},
+      validandoCE: false,
+      pendingCE: 0,
     };
     this.handleChange = this.handleChange.bind(this);
     this.CerrarTurno = this.CerrarTurno.bind(this);
@@ -102,6 +104,7 @@ export default class TurnoCierre extends React.Component {
     await this.DatosUser();
     await this.traerFechaBase();
     await this.getVentas();
+    await this.validarEstadoCE();
     this.setState({ isLoading: false });
   }
 
@@ -178,8 +181,27 @@ export default class TurnoCierre extends React.Component {
     } catch (error) {}
   }
 
+  async validarEstadoCE() {
+    this.setState({ validandoCE: true });
+    try {
+      const req = await fetch(`/api/cajas/validar-estado-ce`);
+      const data = await req.json();
+      this.setState({ pendingCE: data.total, validandoCE: false });
+      return data.total;
+    } catch (error) {
+      this.setState({ validandoCE: false });
+      return -1;
+    }
+  }
+
   async CerrarTurno(e) {
     e.preventDefault();
+
+    const pendingCE = await this.validarEstadoCE();
+    
+    if (pendingCE > 0) {
+      return;
+    }
 
     let total =
       Number(this.props.montoInicial) +
@@ -1027,10 +1049,25 @@ export default class TurnoCierre extends React.Component {
                 </>
               )}
 
+              {this.state.validandoCE && (
+                <div className="alert alert-info mt-3 my-2 d-flex align-items-center justify-content-center">
+                  <div className="spinner-border spinner-border-sm text-primary mr-2" role="status">
+                    <span className="sr-only">Validando...</span>
+                  </div>
+                  <strong>Validando estado de comprobantes electrónicos...</strong>
+                </div>
+              )}
+
+              {!this.state.validandoCE && this.state.pendingCE > 0 && (
+                <div className="alert alert-danger mt-3 my-2">
+                  <strong>No se puede cerrar la caja:</strong> Hay {this.state.pendingCE} comprobante(s) que falta enviar a SUNAT. Verifique en: <a href="/facturacionelectronica"><i className="fas fa-external-link-alt"></i> Ir a facturación electrónica</a>
+                </div>
+              )}
+
               <div align="center" className="mb-4">
                 <BotonCerrarCajaLetras
                   type="submit"
-                  disabled={this.state.comprobantesEmitidos}
+                  disabled={this.state.comprobantesEmitidos || this.state.validandoCE || this.state.pendingCE > 0}
                 />
               </div>
             </div>
