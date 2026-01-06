@@ -2,6 +2,7 @@ import React from "react";
 import moment from "moment";
 import Select from 'react-select';
 import Notify from '../Notify.js';
+import TablaReporteMovimientos from './TablaReporteMovimientos';
 
 class ReporteMPComprobantes extends React.Component {
     constructor(props) {
@@ -24,15 +25,17 @@ class ReporteMPComprobantes extends React.Component {
             loadingUsuarios: false,
             loadingSucursales: false,
             loadingTurnos: false,
+            loadingReporte: false,
             error: null,
             selectedCajaOption: null,
             selectedUserOption: null,
             selectedSucursalOption: null,
-            dataTur: { turnos: [] }, // Inicializar dataTur
+            dataTur: { turnos: [] },
             IdTurno: 0,
             selectedTurnoOption: null,
             mostrarTurno: false,
-            mostrarReporte: false
+            mostrarReporte: false,
+            reporteData: null
         }
 
         this.obtenerSucursales = this.obtenerSucursales.bind(this);
@@ -46,6 +49,7 @@ class ReporteMPComprobantes extends React.Component {
         this.ToDay = this.ToDay.bind(this);
         this.obtenerTurnos = this.obtenerTurnos.bind(this);
         this.onCambioTurnoChange = this.onCambioTurnoChange.bind(this);
+        this.generarReporteMovimientos = this.generarReporteMovimientos.bind(this);
     }
 
     componentDidMount() {
@@ -66,7 +70,6 @@ class ReporteMPComprobantes extends React.Component {
                 error: null
             });
         } catch (error) {
-            console.error('Error al obtener sucursales:', error);
             this.setState({
                 loadingSucursales: false,
                 error: error.message,
@@ -97,7 +100,6 @@ class ReporteMPComprobantes extends React.Component {
                 error: null
             });
         } catch (error) {
-            console.error('Error al obtener cajas:', error);
             this.setState({
                 loadingCajas: false,
                 error: error.message,
@@ -126,7 +128,6 @@ class ReporteMPComprobantes extends React.Component {
                 error: null
             });
         } catch (error) {
-            console.error('Error al obtener usuarios:', error);
             this.setState({
                 loadingUsuarios: false,
                 error: error.message,
@@ -140,11 +141,12 @@ class ReporteMPComprobantes extends React.Component {
             this.setState({
                 IdCaja: selectedOption.IdCaja || selectedOption.value,
                 selectedCajaOption: selectedOption,
-                mostrarTurno: false, // Resetear mostrarTurno cuando cambia la caja
-                mostrarReporte: false, // Resetear reporte
-                dataTur: { turnos: [] }, // Limpiar turnos
+                mostrarTurno: false,
+                mostrarReporte: false,
+                dataTur: { turnos: [] },
                 IdTurno: 0,
-                selectedTurnoOption: null
+                selectedTurnoOption: null,
+                reporteData: null
             }, () => {
                 if (this.state.IdCaja === 0) {
                     this.setState({ IdTurno: 0 });
@@ -159,7 +161,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                selectedTurnoOption: null
+                selectedTurnoOption: null,
+                reporteData: null
             });
             this.limpiarData();
         }
@@ -174,7 +177,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
                 IdTurno: 0,
-                selectedTurnoOption: null
+                selectedTurnoOption: null,
+                reporteData: null
             });
         } else {
             this.setState({
@@ -184,7 +188,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
                 IdTurno: 0,
-                selectedTurnoOption: null
+                selectedTurnoOption: null,
+                reporteData: null
             });
         }
         this.limpiarData();
@@ -203,7 +208,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
                 IdTurno: 0,
-                selectedTurnoOption: null
+                selectedTurnoOption: null,
+                reporteData: null
             }, () => {
                 this.obtenerCajas(selectedOption.value);
                 this.obtenerUsuarios(selectedOption.value);
@@ -223,7 +229,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
                 IdTurno: 0,
-                selectedTurnoOption: null
+                selectedTurnoOption: null,
+                reporteData: null
             });
             this.limpiarData();
         }
@@ -239,7 +246,8 @@ class ReporteMPComprobantes extends React.Component {
             mostrarTurno: false,
             mostrarReporte: false,
             dataTur: { turnos: [] },
-            selectedTurnoOption: null
+            selectedTurnoOption: null,
+            reporteData: null
         };
         
         if (name === 'fechaBusquedaInicio' && moment(value).isAfter(moment(this.state.fechaBusquedaFin))) {
@@ -259,14 +267,14 @@ class ReporteMPComprobantes extends React.Component {
         this.setState({ 
             IdTurno: 0,
             datosReporte: {},
-            mostrarReporte: false
+            mostrarReporte: false,
+            reporteData: null
         });
     }
 
     obtenerTurnos = async (mostrarNotify = true) => {
         const { IdCaja, IdUsuario, fechaBusquedaInicio, fechaBusquedaFin } = this.state;
 
-        // Validaciones
         if (!fechaBusquedaInicio && mostrarNotify) {
             return Notify("Debes ingresar una fecha de inicio", "warning", 1500);
         }
@@ -286,7 +294,9 @@ class ReporteMPComprobantes extends React.Component {
             mostrarTurno: false,
             dataTur: { turnos: [] },
             IdTurno: 0,
-            selectedTurnoOption: null
+            selectedTurnoOption: null,
+            mostrarReporte: false,
+            reporteData: null
         });
 
         try {
@@ -322,7 +332,6 @@ class ReporteMPComprobantes extends React.Component {
                 }
             }
         } catch (error) {
-            console.error('Error al obtener turnos:', error);
             this.setState({ 
                 loadingTurnos: false, 
                 error: error.message,
@@ -340,7 +349,6 @@ class ReporteMPComprobantes extends React.Component {
         const { name, value } = e.target;
         const turnoId = parseInt(value, 10);
         
-        // Encontrar el turno seleccionado
         const selectedTurno = this.state.dataTur.turnos.find(t => t.IdTurnoCaja === turnoId);
         
         this.setState({
@@ -350,17 +358,67 @@ class ReporteMPComprobantes extends React.Component {
                 label: selectedTurno.FechaFin 
                     ? `Apertura: ${moment(selectedTurno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: ${moment(selectedTurno.FechaFin).format('DD/MM/YYYY HH:mm')}`
                     : `Apertura: ${moment(selectedTurno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: Turno en curso`
-            } : null
+            } : null,
+            mostrarReporte: false,
+            reporteData: null
         }, () => {
             if (turnoId > 0) {
-                console.log('cargando reporde del ID:' + turnoId);
+                console.log('Turno seleccionado ID');
             } else {
-                this.setState({ mostrarReporte: false });
+                this.setState({ 
+                    mostrarReporte: false,
+                    reporteData: null 
+                });
             }
         });
     }
 
+    generarReporteMovimientos = async () => {
+        const { IdTurno } = this.state;
+        
+        if (!IdTurno || IdTurno === 0) {
+            return Notify("Debes seleccionar un turno", "warning", 1500);
+        }
 
+        this.setState({ 
+            loadingReporte: true, 
+            error: null,
+            mostrarReporte: false,
+            reporteData: null
+        });
+
+        try {
+            const response = await fetch(`/api/turnos/movimientosTurno/comprobante/${IdTurno}`);
+            
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                this.setState({
+                    loadingReporte: false,
+                    reporteData: data.data,
+                    mostrarReporte: true
+                });
+                
+                Notify("Reporte generado exitosamente", "success", 2000);
+            } else {
+                throw new Error(data.message || "Error en la respuesta del servidor");
+            }
+            
+        } catch (error) {
+            this.setState({ 
+                loadingReporte: false, 
+                error: error.message,
+                mostrarReporte: false,
+                reporteData: null
+            });
+            
+            Notify("Error al generar el reporte", "error", 2500);
+        }
+    }
 
     handleRetry = (resource) => {
         const { IdSucursal } = this.state;
@@ -388,6 +446,7 @@ class ReporteMPComprobantes extends React.Component {
             loadingUsuarios, 
             loadingSucursales,
             loadingTurnos,
+            loadingReporte,
             isLoading,
             error, 
             dataCaj, 
@@ -404,7 +463,7 @@ class ReporteMPComprobantes extends React.Component {
             IdTurno,
             mostrarTurno,
             mostrarReporte,
-            datosReporte
+            reporteData
         } = this.state;
 
         const cajaOptions = dataCaj?.cajasSucursal?.map(caja => ({
@@ -428,7 +487,6 @@ class ReporteMPComprobantes extends React.Component {
             Nombre: sucursal.Nombre
         })) || [];
 
-        // Opciones para el select de turnos
         const turnoOptions = dataTur?.turnos?.map(turno => ({
             value: turno.IdTurnoCaja,
             label: turno.FechaFin 
@@ -452,13 +510,14 @@ class ReporteMPComprobantes extends React.Component {
         
         return (
             <div className="container">
-                {(loadingCajas || loadingUsuarios || loadingSucursales || loadingTurnos || isLoading) && (
+                {(loadingCajas || loadingUsuarios || loadingSucursales || loadingTurnos || isLoading || loadingReporte) && (
                     <div className="alert alert-info">
                         Cargando datos...
                         {loadingCajas && " Cajas..."}
                         {loadingUsuarios && " Usuarios..."}
                         {loadingSucursales && " Sucursales..."}
                         {loadingTurnos && " Turnos..."}
+                        {loadingReporte && " Reporte..."}
                         {isLoading && " Generando reporte..."}
                     </div>
                 )}
@@ -475,13 +534,6 @@ class ReporteMPComprobantes extends React.Component {
                     </div>
                 )}
 
-                <div className="row mt-5">
-                    <div className="col-sm">
-                        {/* Botón de cancelar si es necesario */}
-                    </div>
-                </div>
-
-                {/* Sección de fechas */}
                 <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                     <span className="align-self-center letra-fecha-fpay">Desde: </span>
                     <input
@@ -506,7 +558,6 @@ class ReporteMPComprobantes extends React.Component {
                     />
                 </div>
                 
-                {/* Sección de sucursal */}
                 <div className="caja-fondo-blanco-m-2 p-3 mb-3">
                     <h4 className="sucursal-text-color mb-3">Selecciona la Sucursal</h4>
                     <div className="form-group">
@@ -539,7 +590,6 @@ class ReporteMPComprobantes extends React.Component {
                     </div>
                 </div>
 
-                {/* Sección de caja y usuario */}
                 <div className="caja-fondo-blanco-m-2 p-3">
                     <div className="row">
                         <div className="col-12 col-md-6 mb-3">
@@ -604,8 +654,7 @@ class ReporteMPComprobantes extends React.Component {
                     </div>
                 </div>
 
-
-                <div className="mt-3 d-flex justify-content-end"> 
+                <div className="m-3 d-flex justify-content-end"> 
                     <button 
                         className="btn btn-verde-mfp btn-block"
                         onClick={() => this.obtenerTurnos(true)}
@@ -620,8 +669,6 @@ class ReporteMPComprobantes extends React.Component {
                     </button>
                 </div>
 
-
-                {/* Sección de turnos (solo se muestra si hay turnos) */}
                 {mostrarTurno && turnoOptions.length > 0 && (
                     <div className="caja-fondo-blanco-m-2 p-3 mb-3">
                         <div className="row">
@@ -668,11 +715,31 @@ class ReporteMPComprobantes extends React.Component {
                                 </small>
                             </div>
                         </div>
+                        
+                        {IdTurno > 0 && (
+                            <div className="row mt-3">
+                                <div className="col-12">
+                                    <button 
+                                        className="btn btn-verde-mfp btn-block"
+                                        onClick={this.generarReporteMovimientos}
+                                        disabled={loadingReporte}
+                                    >
+                                        {loadingReporte ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm mr-2"></span>
+                                                Generando Reporte...
+                                            </>
+                                        ) : 'Generar Reporte de Movimientos'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 
-                {/* Mostrar reporte si está disponible */}
-                {mostrarReporte && datosReporte && this.renderReporte()}
+                {mostrarReporte && reporteData && (
+                    <TablaReporteMovimientos reporteData={reporteData} />
+                )}
             </div>
         );
     }
