@@ -1,6 +1,7 @@
 import React from "react";
 import moment from "moment";
 import Select from 'react-select';
+import Notify from '../Notify.js';
 
 class ReporteMPComprobantes extends React.Component {
     constructor(props) {
@@ -10,135 +11,465 @@ class ReporteMPComprobantes extends React.Component {
             dataCaj: {
                 cajasSucursal: []
             },
+            IdUsuario: 0,
+            dataUser: {
+                usuariosSucursal: []
+            },
+            IdSucursal: "",
+            listaSucursales: [],
             fechaBusquedaInicio: moment().format('YYYY-MM-DD'),
             fechaBusquedaFin: moment().format('YYYY-MM-DD'),
             isLoading: false,
+            loadingCajas: false,
+            loadingUsuarios: false,
+            loadingSucursales: false,
+            loadingTurnos: false,
             error: null,
-            selectedCajaOption: null // Nuevo estado para react-select
+            selectedCajaOption: null,
+            selectedUserOption: null,
+            selectedSucursalOption: null,
+            dataTur: { turnos: [] }, // Inicializar dataTur
+            IdTurno: 0,
+            selectedTurnoOption: null,
+            mostrarTurno: false,
+            mostrarReporte: false
         }
 
+        this.obtenerSucursales = this.obtenerSucursales.bind(this);
+        this.obtenerCajas = this.obtenerCajas.bind(this);
+        this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
+        this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
         this.limpiarData = this.limpiarData.bind(this);
         this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
         this.handleChangeCajaSelect = this.handleChangeCajaSelect.bind(this);
+        this.handleSelectSucursal = this.handleSelectSucursal.bind(this);
+        this.ToDay = this.ToDay.bind(this);
+        this.obtenerTurnos = this.obtenerTurnos.bind(this);
+        this.onCambioTurnoChange = this.onCambioTurnoChange.bind(this);
     }
 
-    // CORRECCIÓN 1: Llamar obtenerCajas cuando el componente se monta
     componentDidMount() {
-        this.obtenerCajas();
+        this.obtenerSucursales();
     }
 
-    obtenerCajas = async () => {
-        this.setState({ isLoading: true });
+    obtenerSucursales = async () => {
+        this.setState({ loadingSucursales: true, error: null });
         try {
-            const response = await fetch(`/api/turnos/cajas/comprobante`);
+            const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
             if (!response.ok) {
                 throw new Error(`Error HTTP: ${response.status}`);
             }
             const data = await response.json();
-            console.log('Datos recibidos:', data); // Para depuración
+            this.setState({
+                loadingSucursales: false,
+                listaSucursales: data,
+                error: null
+            });
+        } catch (error) {
+            console.error('Error al obtener sucursales:', error);
+            this.setState({
+                loadingSucursales: false,
+                error: error.message,
+                listaSucursales: []
+            });
+        }
+    }
+
+    obtenerCajas = async (IdSucursal) => {
+        this.setState({ loadingCajas: true, error: null });
+        try {
+            let url = '/api/turnos/cajas/comprobante';
+            
+            if (IdSucursal) {
+                url = `/api/turnos/cajas/comprobante/${IdSucursal}`;
+            }
+            
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+            const data = await response.json();
             
             this.setState({
-                isLoading: false,
-                dataCaj: data,
+                loadingCajas: false,
+                dataCaj: data || { cajasSucursal: [] },
                 extImg: data.extImg,
                 error: null
             });
         } catch (error) {
             console.error('Error al obtener cajas:', error);
             this.setState({
-                isLoading: false, 
+                loadingCajas: false,
                 error: error.message,
-                dataCaj: { cajasSucursal: [] } // Asegurar array vacío en error
+                dataCaj: { cajasSucursal: [] }
             });
         }
     }
 
-    // CORRECCIÓN 2: Manejo correcto para react-select
+    obtenerUsuarios = async (IdSucursal) => {
+        this.setState({ loadingUsuarios: true, error: null });
+        try {
+            let url = '/api/turnos/usuarios/comprobante';
+            
+            if (IdSucursal) {
+                url = `/api/turnos/usuarios/comprobante/${IdSucursal}`;
+            }
+            
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+            const data = await response.json();
+            this.setState({
+                loadingUsuarios: false,
+                dataUser: data || { usuariosSucursal: [] },
+                error: null
+            });
+        } catch (error) {
+            console.error('Error al obtener usuarios:', error);
+            this.setState({
+                loadingUsuarios: false,
+                error: error.message,
+                dataUser: { usuariosSucursal: [] }
+            });
+        }
+    }
+
     handleChangeCajaSelect = (selectedOption) => {
-        console.log('Caja seleccionada:', selectedOption); // Para depuración
-        
         if (selectedOption) {
             this.setState({
                 IdCaja: selectedOption.IdCaja || selectedOption.value,
-                selectedCajaOption: selectedOption
+                selectedCajaOption: selectedOption,
+                mostrarTurno: false, // Resetear mostrarTurno cuando cambia la caja
+                mostrarReporte: false, // Resetear reporte
+                dataTur: { turnos: [] }, // Limpiar turnos
+                IdTurno: 0,
+                selectedTurnoOption: null
             }, () => {
-                // Callback después de actualizar estado
-                console.log('IdCaja actual:', this.state.IdCaja);
                 if (this.state.IdCaja === 0) {
                     this.setState({ IdTurno: 0 });
                 }
-                this.setState({ mostrarTurno: true });
                 this.limpiarData();
             });
         } else {
-            // Si se limpia el select
             this.setState({
                 IdCaja: 0,
                 selectedCajaOption: null,
                 IdTurno: 0,
-                mostrarTurno: false
+                mostrarTurno: false,
+                mostrarReporte: false,
+                dataTur: { turnos: [] },
+                selectedTurnoOption: null
             });
             this.limpiarData();
         }
     }
 
-    handleChangeFechaBusqueda = async (e) => {
-        const {name, value} = e.target;
-        this.setState({
-            [name]: value,
-            PDF: true,
-            IdTurno: 0,
-        });
+    handleChangeUsuario = (selectedOption) => {
+        if (selectedOption) {
+            this.setState({
+                IdUsuario: selectedOption.IdUsuario || selectedOption.value,
+                selectedUserOption: selectedOption,
+                mostrarTurno: false,
+                mostrarReporte: false,
+                dataTur: { turnos: [] },
+                IdTurno: 0,
+                selectedTurnoOption: null
+            });
+        } else {
+            this.setState({
+                IdUsuario: 0,
+                selectedUserOption: null,
+                mostrarTurno: false,
+                mostrarReporte: false,
+                dataTur: { turnos: [] },
+                IdTurno: 0,
+                selectedTurnoOption: null
+            });
+        }
         this.limpiarData();
+    }
+
+    handleSelectSucursal = (selectedOption) => {
+        if (selectedOption) {
+            this.setState({
+                IdSucursal: selectedOption.value,
+                selectedSucursalOption: selectedOption,
+                selectedCajaOption: null,
+                selectedUserOption: null,
+                IdCaja: 0,
+                IdUsuario: 0,
+                mostrarTurno: false,
+                mostrarReporte: false,
+                dataTur: { turnos: [] },
+                IdTurno: 0,
+                selectedTurnoOption: null
+            }, () => {
+                this.obtenerCajas(selectedOption.value);
+                this.obtenerUsuarios(selectedOption.value);
+                this.limpiarData();
+            });
+        } else {
+            this.setState({
+                IdSucursal: "",
+                selectedSucursalOption: null,
+                selectedCajaOption: null,
+                selectedUserOption: null,
+                IdCaja: 0,
+                IdUsuario: 0,
+                dataCaj: { cajasSucursal: [] },
+                dataUser: { usuariosSucursal: [] },
+                mostrarTurno: false,
+                mostrarReporte: false,
+                dataTur: { turnos: [] },
+                IdTurno: 0,
+                selectedTurnoOption: null
+            });
+            this.limpiarData();
+        }
+    }
+
+    handleChangeFechaBusqueda = (e) => {
+        const { name, value } = e.target;
+        
+        let updates = { 
+            [name]: value, 
+            PDF: true, 
+            IdTurno: 0,
+            mostrarTurno: false,
+            mostrarReporte: false,
+            dataTur: { turnos: [] },
+            selectedTurnoOption: null
+        };
+        
+        if (name === 'fechaBusquedaInicio' && moment(value).isAfter(moment(this.state.fechaBusquedaFin))) {
+            updates.fechaBusquedaFin = value;
+        }
+        
+        this.setState(updates, () => {
+            this.limpiarData();
+        });
     }
 
     ToDay = () => {
         return moment().format('YYYY-MM-DD');
     }
 
-    // Método original para select nativo (opcional)
-    handleChangeCaja = (e) => {
-        const value = parseInt(e.target.value);
-        this.setState({
-            IdCaja: value
-        });
-        if (value === 0) {
-            this.setState({ IdTurno: 0 });
-        }
-        this.setState({ mostrarTurno: true });
-        this.limpiarData();
-    }
-
-    limpiarData = async () => {
+    limpiarData = () => {
         this.setState({ 
             IdTurno: 0,
-            datosReporte: {} 
+            datosReporte: {},
+            mostrarReporte: false
         });
-        // await this.obtenerTurnos(0, false); // Comenta si no existe este método
+    }
+
+    obtenerTurnos = async (mostrarNotify = true) => {
+        const { IdCaja, IdUsuario, fechaBusquedaInicio, fechaBusquedaFin } = this.state;
+
+        // Validaciones
+        if (!fechaBusquedaInicio && mostrarNotify) {
+            return Notify("Debes ingresar una fecha de inicio", "warning", 1500);
+        }
+        if (!fechaBusquedaFin && mostrarNotify) {
+            return Notify("Debes ingresar una fecha de fin", "warning", 1500);
+        }
+        if (!IdCaja && mostrarNotify) {
+            return Notify("Debes seleccionar una caja", "warning", 1500);
+        }
+        if (!IdUsuario && mostrarNotify) {
+            return Notify("Debes seleccionar un usuario", "warning", 1500);
+        }
+
+        this.setState({ 
+            loadingTurnos: true, 
+            error: null,
+            mostrarTurno: false,
+            dataTur: { turnos: [] },
+            IdTurno: 0,
+            selectedTurnoOption: null
+        });
+
+        try {
+            const response = await fetch(
+                `/api/turnos/turnosCaj/${IdCaja}/${fechaBusquedaInicio}/${fechaBusquedaFin}/${IdUsuario}`
+            );
+            
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.turnos && data.turnos.length > 0) {
+                this.setState({
+                    loadingTurnos: false,
+                    dataTur: data,
+                    mostrarTurno: true
+                });
+                
+                if (mostrarNotify) {
+                    Notify(`Se encontraron ${data.turnos.length} turnos`, "success", 2000);
+                }
+            } else {
+                this.setState({
+                    loadingTurnos: false,
+                    dataTur: { turnos: [] },
+                    mostrarTurno: false
+                });
+                
+                if (mostrarNotify) {
+                    Notify("No se han encontrado turnos, por favor revise los parámetros de búsqueda", "warning", 3500);
+                }
+            }
+        } catch (error) {
+            console.error('Error al obtener turnos:', error);
+            this.setState({ 
+                loadingTurnos: false, 
+                error: error.message,
+                dataTur: { turnos: [] },
+                mostrarTurno: false
+            });
+            
+            if (mostrarNotify) {
+                Notify("Error al cargar los turnos", "error", 2500);
+            }
+        }
+    }
+
+    onCambioTurnoChange = (e) => {
+        const { name, value } = e.target;
+        const turnoId = parseInt(value, 10);
+        
+        // Encontrar el turno seleccionado
+        const selectedTurno = this.state.dataTur.turnos.find(t => t.IdTurnoCaja === turnoId);
+        
+        this.setState({
+            [name]: turnoId,
+            selectedTurnoOption: selectedTurno ? {
+                value: selectedTurno.IdTurnoCaja,
+                label: selectedTurno.FechaFin 
+                    ? `Apertura: ${moment(selectedTurno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: ${moment(selectedTurno.FechaFin).format('DD/MM/YYYY HH:mm')}`
+                    : `Apertura: ${moment(selectedTurno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: Turno en curso`
+            } : null
+        }, () => {
+            if (turnoId > 0) {
+                console.log('cargando reporde del ID:' + turnoId);
+            } else {
+                this.setState({ mostrarReporte: false });
+            }
+        });
+    }
+
+
+
+    handleRetry = (resource) => {
+        const { IdSucursal } = this.state;
+        
+        switch(resource) {
+            case 'cajas':
+                this.obtenerCajas(IdSucursal);
+                break;
+            case 'usuarios':
+                this.obtenerUsuarios(IdSucursal);
+                break;
+            case 'sucursales':
+                this.obtenerSucursales();
+                break;
+            default:
+                this.obtenerCajas(IdSucursal);
+                this.obtenerUsuarios(IdSucursal);
+                this.obtenerSucursales();
+        }
     }
 
     render() {
-        const { isLoading, error, dataCaj, selectedCajaOption } = this.state;
-        
-        // Preparar opciones para react-select
-        const cajaOptions = dataCaj.cajasSucursal.map(caja => ({
+        const { 
+            loadingCajas, 
+            loadingUsuarios, 
+            loadingSucursales,
+            loadingTurnos,
+            isLoading,
+            error, 
+            dataCaj, 
+            dataUser,
+            dataTur,
+            selectedCajaOption, 
+            selectedUserOption,
+            selectedSucursalOption,
+            selectedTurnoOption,
+            fechaBusquedaInicio,
+            fechaBusquedaFin,
+            listaSucursales,
+            IdSucursal,
+            IdTurno,
+            mostrarTurno,
+            mostrarReporte,
+            datosReporte
+        } = this.state;
+
+        const cajaOptions = dataCaj?.cajasSucursal?.map(caja => ({
             value: caja.IdCaja,
             label: caja.Nombre,
             IdCaja: caja.IdCaja,
             Nombre: caja.Nombre
-        }));
+        })) || [];
 
+        const usuarioOptions = dataUser?.usuariosSucursal?.map(usuario => ({
+            value: usuario.IdUsuario,
+            label: usuario.Usuario,
+            IdUsuario: usuario.IdUsuario,
+            Usuario: usuario.Usuario
+        })) || [];
+
+        const sucursalOptions = listaSucursales?.map(sucursal => ({
+            value: sucursal.IdSucursal?.toString() || "",
+            label: sucursal.Nombre || `Sucursal ${sucursal.IdSucursal}`,
+            IdSucursal: sucursal.IdSucursal,
+            Nombre: sucursal.Nombre
+        })) || [];
+
+        // Opciones para el select de turnos
+        const turnoOptions = dataTur?.turnos?.map(turno => ({
+            value: turno.IdTurnoCaja,
+            label: turno.FechaFin 
+                ? `Apertura: ${moment(turno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: ${moment(turno.FechaFin).format('DD/MM/YYYY HH:mm')}`
+                : `Apertura: ${moment(turno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: Turno en curso`,
+            IdTurnoCaja: turno.IdTurnoCaja,
+            FechaInicio: turno.FechaInicio,
+            FechaFin: turno.FechaFin,
+            Observacion: turno.Observacion,
+            Ruc: turno.Ruc,
+            MontoInicial: turno.MontoInicial
+        })) || [];
+        
+        const styleCalendar = {
+            border: "0.5px solid #acacac", 
+            borderRadius: "25px", 
+            outline: "none", 
+            flexBasis: "50%", 
+            alignSelf: "center"
+        };
+        
         return (
             <div className="container">
-                {/* Indicador de carga y error */}
-                {isLoading && (
-                    <div className="alert alert-info">Cargando cajas...</div>
+                {(loadingCajas || loadingUsuarios || loadingSucursales || loadingTurnos || isLoading) && (
+                    <div className="alert alert-info">
+                        Cargando datos...
+                        {loadingCajas && " Cajas..."}
+                        {loadingUsuarios && " Usuarios..."}
+                        {loadingSucursales && " Sucursales..."}
+                        {loadingTurnos && " Turnos..."}
+                        {isLoading && " Generando reporte..."}
+                    </div>
                 )}
                 
                 {error && (
                     <div className="alert alert-danger">
-                        Error al cargar cajas: {error}
-                        <button onClick={this.obtenerCajas} className="btn btn-sm btn-secondary ml-2">
+                        Error: {error}
+                        <button 
+                            onClick={() => this.handleRetry('all')} 
+                            className="btn btn-sm btn-secondary ml-2"
+                        >
                             Reintentar
                         </button>
                     </div>
@@ -146,99 +477,204 @@ class ReporteMPComprobantes extends React.Component {
 
                 <div className="row mt-5">
                     <div className="col-sm">
-                        {/* <BotonCancelar2
-                            onClick={() => this.props.history.goBack()}
-                            className="ml-4 mb-2 mt-2"
-                        /> */}
+                        {/* Botón de cancelar si es necesario */}
                     </div>
                 </div>
 
+                {/* Sección de fechas */}
                 <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
-                    <div className='col-12 col-md-6'>
-                        <div className="col-sm-auto">
-                            <b style={{ color: "red" }}>* </b> Inicio:
-                        </div>
-                        <div className="col-sm">
-                            <input 
-                                required
-                                name="fechaBusquedaInicio"
-                                className="input__lineaTurnos"
-                                onChange={this.handleChangeFechaBusqueda}
-                                defaultValue={this.state.fechaBusquedaInicio}
-                                type="date"
-                                max={this.ToDay()} 
-                            />
-                        </div>
+                    <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                    <input
+                        type="date"
+                        name="fechaBusquedaInicio"
+                        onChange={this.handleChangeFechaBusqueda}
+                        value={fechaBusquedaInicio}
+                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay align-self-center"
+                        style={styleCalendar}
+                        max={this.ToDay()}
+                    />
+                    <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                    <input
+                        type="date"
+                        name="fechaBusquedaFin"
+                        onChange={this.handleChangeFechaBusqueda}
+                        value={fechaBusquedaFin}
+                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                        style={styleCalendar}
+                        min={fechaBusquedaInicio}
+                        max={this.ToDay()}
+                    />
+                </div>
+                
+                {/* Sección de sucursal */}
+                <div className="caja-fondo-blanco-m-2 p-3 mb-3">
+                    <h4 className="sucursal-text-color mb-3">Selecciona la Sucursal</h4>
+                    <div className="form-group">
+                        {loadingSucursales ? (
+                            <div className="alert alert-info">Cargando sucursales...</div>
+                        ) : (
+                            <>
+                                <Select
+                                    value={selectedSucursalOption}
+                                    onChange={this.handleSelectSucursal}
+                                    options={sucursalOptions}
+                                    placeholder="Seleccionar Sucursal"
+                                    isClearable
+                                    isLoading={loadingSucursales}
+                                    noOptionsMessage={() => "No hay sucursales disponibles"}
+                                    styles={{
+                                        control: (base) => ({
+                                            ...base,
+                                            border: "1px solid #ccc",
+                                            borderRadius: "4px",
+                                            minHeight: "38px"
+                                        })
+                                    }}
+                                />
+                                <small className="text-muted">
+                                    {sucursalOptions.length} sucursales disponibles
+                                </small>
+                            </>
+                        )}
                     </div>
-                    <div className='col-12 col-md-6'>
-                        <div className="col-sm-auto">
-                            <b style={{ color: "red" }}>* </b> Cierre:
+                </div>
+
+                {/* Sección de caja y usuario */}
+                <div className="caja-fondo-blanco-m-2 p-3">
+                    <div className="row">
+                        <div className="col-12 col-md-6 mb-3">
+                            <div className="form-group">
+                                <label className="form-label">
+                                    <b style={{ color: "red" }}>* </b> Cajas:
+                                </label>
+                                <Select
+                                    value={selectedCajaOption}
+                                    onChange={this.handleChangeCajaSelect}
+                                    options={cajaOptions}
+                                    placeholder={IdSucursal ? "Seleccionar Caja" : "Primero selecciona una sucursal"}
+                                    isClearable
+                                    isLoading={loadingCajas}
+                                    isDisabled={!IdSucursal}
+                                    noOptionsMessage={() => IdSucursal ? "No hay cajas disponibles para esta sucursal" : "Primero selecciona una sucursal"}
+                                    styles={{
+                                        control: (base) => ({
+                                            ...base,
+                                            border: "1px solid #ccc",
+                                            borderRadius: "4px",
+                                            minHeight: "38px",
+                                            backgroundColor: !IdSucursal ? "#f5f5f5" : "white"
+                                        })
+                                    }}
+                                />
+                                <small className="text-muted">
+                                    {IdSucursal ? `${cajaOptions.length} cajas disponibles` : "Selecciona una sucursal para ver las cajas"}
+                                </small>
+                            </div>
                         </div>
-                        <div className="col-sm">
-                            <input 
-                                required
-                                name="fechaBusquedaFin"
-                                className="input__lineaTurnos ml-2"
-                                onChange={this.handleChangeFechaBusqueda}
-                                defaultValue={this.state.fechaBusquedaFin}
-                                type="date"
-                                min={this.state.fechaBusquedaInicio}
-                                max={this.ToDay()}
-                            />
+
+                        <div className="col-12 col-md-6 mb-3">
+                            <div className="form-group">
+                                <label className="form-label">
+                                    <b style={{ color: "red" }}>* </b> Usuario:
+                                </label>
+                                <Select
+                                    value={selectedUserOption}
+                                    onChange={this.handleChangeUsuario}
+                                    options={usuarioOptions}
+                                    placeholder={IdSucursal ? "Seleccionar Usuario" : "Primero selecciona una sucursal"}
+                                    isClearable
+                                    isLoading={loadingUsuarios}
+                                    isDisabled={!IdSucursal}
+                                    noOptionsMessage={() => IdSucursal ? "No hay usuarios disponibles para esta sucursal" : "Primero selecciona una sucursal"}
+                                    styles={{
+                                        control: (base) => ({
+                                            ...base,
+                                            border: "1px solid #ccc",
+                                            borderRadius: "4px",
+                                            minHeight: "38px",
+                                            backgroundColor: !IdSucursal ? "#f5f5f5" : "white"
+                                        })
+                                    }}
+                                />
+                                <small className="text-muted">
+                                    {IdSucursal ? `${usuarioOptions.length} usuarios disponibles` : "Selecciona una sucursal para ver los usuarios"}
+                                </small>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="caja-fondo-blanco-m-2 row mt-3 ml-auto mr-auto">
-                    <div className="col-sm-auto">
-                        <b style={{color: "red"}}>* </b> Cajas:
-                    </div>
-                    <div className="col-sm">
-                        {/* Opción 1: Select nativo (más simple) */}
-                        {/*
-                        <select 
-                            required 
-                            className="input__lineaTurnos" 
-                            name="IdCaja"
-                            onChange={this.handleChangeCaja} 
-                            value={this.state.IdCaja}
-                        >
-                            <option value={0}>Seleccionar Caja</option>
-                            {dataCaj.cajasSucursal.map((obj) => (
-                                <option key={obj.IdCaja} value={obj.IdCaja}>
-                                    {obj.Nombre}
-                                </option>
-                            ))}
-                        </select>
-                        */}
 
-                        {/* Opción 2: react-select (corregido) */}
-                        <Select
-                            name="IdCaja"
-                            value={selectedCajaOption}
-                            onChange={this.handleChangeCajaSelect}
-                            options={cajaOptions}
-                            placeholder="Seleccionar Caja"
-                            isClearable
-                            isLoading={isLoading}
-                            noOptionsMessage={() => "No hay cajas disponibles"}
-                            styles={{
-                                control: (base) => ({
-                                    ...base,
-                                    border: "1px solid #ccc",
-                                    borderRadius: "4px"
-                                })
-                            }}
-                        />
-                        
-                        {/* Debug: Mostrar cantidad de cajas */}
-                        <small className="text-muted">
-                            {dataCaj.cajasSucursal.length} cajas disponibles
-                        </small>
-                    </div>
+                <div className="mt-3 d-flex justify-content-end"> 
+                    <button 
+                        className="btn btn-verde-mfp btn-block"
+                        onClick={() => this.obtenerTurnos(true)}
+                        disabled={loadingTurnos || !this.state.IdCaja || !this.state.IdUsuario}
+                    >
+                        {loadingTurnos ? (
+                            <>
+                                <span className="spinner-border spinner-border-sm mr-2"></span>
+                                Cargando Turnos...
+                            </>
+                        ) : 'Cargar Turnos'}
+                    </button>
                 </div>
+
+
+                {/* Sección de turnos (solo se muestra si hay turnos) */}
+                {mostrarTurno && turnoOptions.length > 0 && (
+                    <div className="caja-fondo-blanco-m-2 p-3 mb-3">
+                        <div className="row">
+                            <div className="col-sm-auto d-flex align-items-center">
+                                <b style={{ color: "red" }}>* </b> Turnos:
+                            </div>
+                            <div className="col-sm">
+                                <Select
+                                    name="IdTurno"
+                                    value={selectedTurnoOption}
+                                    onChange={(selectedOption) => {
+                                        if (selectedOption) {
+                                            this.onCambioTurnoChange({
+                                                target: {
+                                                    name: "IdTurno",
+                                                    value: selectedOption.value
+                                                }
+                                            });
+                                        } else {
+                                            this.onCambioTurnoChange({
+                                                target: {
+                                                    name: "IdTurno",
+                                                    value: 0
+                                                }
+                                            });
+                                        }
+                                    }}
+                                    options={turnoOptions}
+                                    placeholder="Seleccionar Turno"
+                                    isClearable
+                                    isLoading={loadingTurnos}
+                                    noOptionsMessage={() => "No hay turnos disponibles"}
+                                    styles={{
+                                        control: (base) => ({
+                                            ...base,
+                                            border: "1px solid #ccc",
+                                            borderRadius: "4px",
+                                            minHeight: "38px"
+                                        })
+                                    }}
+                                />
+                                <small className="text-muted">
+                                    {turnoOptions.length} turnos disponibles
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Mostrar reporte si está disponible */}
+                {mostrarReporte && datosReporte && this.renderReporte()}
             </div>
-        )
+        );
     }
 }
 
