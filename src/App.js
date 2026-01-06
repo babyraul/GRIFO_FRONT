@@ -174,6 +174,7 @@ import ProductosProduccion from './componentes/productosProduccion/ListPProducci
 import ControlCProductosSucursales from './componentes/ControlCProductos/ControlCProductosSucursales';
 import DashboardSire from './componentes/ReportesSire/DashboardSire';
 import MovimientosConAI from './componentes/MovimientosCAI/MovimientosConAI';
+import ReporteMPComprobantes from './componentes/ReporteMPagoComprobante/ReporteMPComprobantes';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -409,6 +410,7 @@ function App() {
                         <RouterConLogin path="/control-productos" component={ControlCProductosSucursales} />
                         <RouterConLogin path="/dashboard-sire" component={DashboardSire} />
                         <RouterConLogin path="/movimientosai" component={MovimientosConAI} />
+                        <RouterConLogin path="/reporte/mediopago/comprobante" component={ReporteMPComprobantes} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>
