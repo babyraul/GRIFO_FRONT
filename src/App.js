@@ -410,7 +410,7 @@ function App() {
                         <RouterConLogin path="/control-productos" component={ControlCProductosSucursales} />
                         <RouterConLogin path="/dashboard-sire" component={DashboardSire} />
                         <RouterConLogin path="/movimientosai" component={MovimientosConAI} />
-                        <RouterConLogin path="/reporte/mediopago/comprobante" component={ReporteMPComprobantes} />
+                        <RouterConLogin path="/reporte/mediospago/comprobantes" component={ReporteMPComprobantes} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>
