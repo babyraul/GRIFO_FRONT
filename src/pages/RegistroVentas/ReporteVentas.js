@@ -67,7 +67,8 @@ class ReporteVentas extends Component {
         this.ValidarRol = this.ValidarRol.bind(this);
         this.DatosUser = this.DatosUser.bind(this);
         this.onSearchVentas = this.onSearchVentas.bind(this);
-        this.extracNombreTipoPagos = this.extracNombreTipoPagos.bind(this);
+        this.extraerTiposPago = this.extraerTiposPago.bind(this);
+        this.extraerMontosPago = this.extraerMontosPago.bind(this);
         this.checkPermissions = this.checkPermissions.bind(this);
     }
 
@@ -185,20 +186,32 @@ class ReporteVentas extends Component {
         return tipos
     }
 
-    extracNombreTipoPagos(tipoPagos) {
+    extraerTiposPago(tiposPago) {
         if (!this.state.canShowPaymentInfo) {
-          return "";
+            return "";
         }
 
-        return tipoPagos.map((t, index) => {
-            let prefix = ""
+        if (!tiposPago) {
+            return "";
+        }
 
-            if (index) {
-                prefix = " - "
-            }
+        const tipos = tiposPago.split(',').map(t => t.trim());
+        return tipos.join(' - ');
+    }
 
-            return prefix + t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2)
-        }).join("");
+    extraerMontosPago(montosPago) {
+        if (!this.state.canShowPaymentInfo) {
+            return "";
+        }
+
+        if (!montosPago) {
+            return "";
+        }
+
+        const montos = montosPago.split(',').map(m => parseFloat(m.trim()));
+        return montos.map(monto => {
+            return "S./" + decimalAdjust('floor', monto, -2);
+        }).join(' - ');
     }
 
     handleSelectSucursal(e) {
@@ -583,7 +596,9 @@ class ReporteVentas extends Component {
             }, {
                 title: "Estado", width: {wpx: 300}
             }, {
-                title: "Modalidad", width: {wpx: 300}
+                title: "Modalidad de Pago", width: {wpx: 300}
+            }, {
+                title: "Monto de Pago", width: {wpx: 300}
             }, {
                 title: "Tipo de pago", width: {wpx: 300}
             }, {
@@ -645,8 +660,15 @@ class ReporteVentas extends Component {
                     value: row.EstadoCE || "", style: {
                         fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                     }
-                }, {
-                    value: this.extracNombreTipoPagos(row._tipoPagos) || "", style: {
+                },{
+                    value: this.extraerTiposPago(row.TiposPago) || "", 
+                    style: {
+                        fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                    }
+                },
+                {
+                    value: this.extraerMontosPago(row.MontosPago) || "", 
+                    style: {
                         fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                     }
                 }, {
@@ -1244,22 +1266,56 @@ class ReporteVentas extends Component {
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
+                                                textAlign: "center",
                                                 background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                             }
                                         };
                                     }
-                                }, {
-                                    Header: "Tipos de pago", show: this.state.canShowPaymentInfo, id: "tipoPagos", width: 300, accessor: d => {
-                                        return d._tipoPagos.map(t => {
-                                            return (t.tipo + ": S/ " + decimalAdjust('floor', t.monto, -2) + "\n")
-                                        });
-                                    }, filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                        keys: ["tipoPagos"]
-                                    }), filterAll: true, getProps: (state, rowInfo, column) => {
+                                },{
+                                    Header: "Tipos de pago",
+                                    id: "tiposPago", 
+                                    width: 150, 
+                                    accessor: d => {
 
+                                        const tipos = d.TiposPago.split(',').map(t => t.trim());
+                                        return tipos.join('\n');
+                                    }, 
+                                    filterMethod: (filter, rows) => {
+                                        return matchSorter(rows, filter.value, { 
+                                            keys: ["tiposPago"]
+                                        });
+                                    },                                     
+                                    filterAll: true, 
+                                    getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
-                                                textAlign: "left",
+                                                textAlign: "center",
+                                                whiteSpace: "pre-line",
+                                                background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Montos de pago",
+                                    id: "montosPago", 
+                                    width: 150, 
+                                    accessor: d => {
+                                        const montos = d.MontosPago.split(',').map(m => parseFloat(m.trim()));
+                                        return montos.map(monto => {
+                                            return "S/." + decimalAdjust('floor', monto, -2);
+                                        }).join('\n');
+                                    }, 
+                                    filterMethod: (filter, rows) => {
+                                        return matchSorter(rows, filter.value, { 
+                                            keys: ["montosPago"]
+                                        });
+                                    },                                     filterAll: true, 
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: "center",
+                                                whiteSpace: "pre-line",
                                                 background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
                                             }
                                         };
