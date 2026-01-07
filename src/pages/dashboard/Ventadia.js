@@ -16,7 +16,15 @@ import './NuevoDashboard.css';
 
 const COLORS = ['#28a745', '#3a2c91', '#6c757d', '#00D8FE', '#ffc107'];
 
-const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
+const DashboardRecharts = ({ 
+  dataVentasDia, 
+  dataMediosPago, 
+  dataSucursales,
+  idSucursal,
+  fechaBusqueda,
+  handleSucursalChange,
+  handleFechaBusquedaChange 
+}) => {
   const ventasData = dataVentasDia && dataVentasDia.length > 0 ? dataVentasDia[0] : null;
   const mediosPagoData = dataMediosPago && dataMediosPago.length > 0 ? dataMediosPago : [];
   
@@ -64,8 +72,54 @@ const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
   return (
     <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
       
+      {/* Filtros de Fecha y Sucursal */}
+      <div style={{ 
+        border: '1px solid #01a59c',
+        backgroundColor: '#dbedec',
+        padding: '15px', 
+        borderRadius: '1.25rem', 
+        marginBottom: '20px',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+      }}>
+        <div className="row">
+          <div className="col-md-6 mb-2">
+            <label className="form-label"><strong>Fecha:</strong></label>
+            <input
+              name="fechaBusqueda"
+              className="form-control"
+              onChange={handleFechaBusquedaChange}
+              value={fechaBusqueda}
+              type="date"
+              max={new Date().toISOString().split('T')[0]}
+            />
+          </div>
+          <div className="col-md-6 mb-2">
+            <label className="form-label"><strong>Sucursal:</strong></label>
+            <select
+              className="form-control"
+              name="sucursal"
+              value={idSucursal || ""}
+              onChange={handleSucursalChange}
+            >
+              <option value="">Sucursal actual</option>
+              {dataSucursales && dataSucursales.map(sucursal => (
+                <option
+                  key={sucursal.IdSucursal}
+                  value={sucursal.IdSucursal}
+                  title={sucursal.Nombre}
+                >
+                  {sucursal.Nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Resumen de Medios de Pago */}
       <div style={{ backgroundColor: '#f8f9fa', padding: '15px', borderRadius: '5px', marginBottom: '20px' }}>
         <h4 className='text-center'>Resumen de Medios de Pago</h4>
+  
         {methodSales.length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '15px' }}>
             {methodSales.map((item, index) => (
@@ -119,6 +173,7 @@ const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
         )}
       </div>
 
+      {/* Gráficos */}
       <div style={{ display: 'flex', width: "100%", marginBottom: '30px', gap: '20px', flexWrap: 'wrap' }}>
         
         <div style={{ flex: '1 1 48%', minWidth: '300px', marginBottom: '30px' }}>
@@ -207,6 +262,7 @@ const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
         </div>
       </div>
 
+      {/* Resumen de Ventas por Documento */}
       <div style={{ 
         backgroundColor: '#f8f9fa', 
         padding: '15px', 
@@ -250,6 +306,7 @@ const DashboardRecharts = ({ dataVentasDia, dataMediosPago }) => {
         </div>
       </div>
 
+      {/* Gráfico de Ventas por Tipo de Documento */}
       <div style={{ 
         flex: '1 1 100%', 
         marginBottom: '30px' 

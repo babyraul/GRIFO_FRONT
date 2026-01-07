@@ -33,6 +33,8 @@ export default class MovimientosCaja extends React.Component {
             codigoValidacionOk: false,
             validarMovEntrada: false,
             validarMovSalida: false,
+            pendingCE: 1,
+            validandoCE: true,
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -56,6 +58,21 @@ export default class MovimientosCaja extends React.Component {
         await this.comprobarEstadoComprobantes();
         await this.fetchConfigValidar()
         await this.fetchCodigoValidacion();
+        await this.validarEstadoCE();
+    }
+
+    async validarEstadoCE() {
+        this.setState({ validandoCE: true });
+        try {
+            const req = await fetch(`/api/cajas/validar-estado-ce`);
+            const data = await req.json();
+            this.setState({ pendingCE: data.total, validandoCE: false });
+            return data.total;
+        } catch (error) {
+            notificarError("No se pudo validar el estado de los comprobantes electrónicos.");
+            this.setState({ validandoCE: false });
+            return -1; // Retornar -1 en caso de error
+        }
     }
 
     async comprobarEstadoComprobantes() {
@@ -186,10 +203,14 @@ export default class MovimientosCaja extends React.Component {
         );
     }
 
-    handleClickNuevoCierre(e) {
-        this.setState({
-            modalIsOpenCierre: true
-        })
+    async handleClickNuevoCierre(e) {
+        const pendingCE = await this.validarEstadoCE();
+         
+        if (pendingCE === 0) {
+            this.setState({
+                modalIsOpenCierre: true
+            });
+        }
     }
 
     handleClickTipoMovimiento = () => {
@@ -308,9 +329,30 @@ export default class MovimientosCaja extends React.Component {
                                 <strong>Importante:</strong> Hay comprobantes pendientes por enviar a SUNAT. <a href="/facturacionelectronica"><i class="fas fa-external-link-alt"></i> Ir a facturación electrónica</a>
                             </div>}
 
-                            <BotonCerrarCajaLetras
-                                    className="mt-1 w-100 borde-cerrar-caja" onClick={this.handleClickNuevoCierre}
-                                    title="Cerrar Caja"/>
+                            { this.state.validandoCE && (
+                                <div className="alert alert-info mt-3 my-2 d-flex align-items-center">
+                                    <div className="spinner-border spinner-border-sm text-primary mr-2" role="status">
+                                        <span className="sr-only">Validando...</span>
+                                    </div>
+                                    <strong>Validando estado de comprobantes electrónicos...</strong>
+                                </div>
+                            )}
+
+                            { !this.state.validandoCE && this.state.pendingCE > 0 && (
+                                <div className="alert alert-danger mt-3 my-2">
+                                    <strong>No se puede cerrar la caja:</strong> Hay {this.state.pendingCE} comprobante(s) que falta enviar a SUNAT. Verifique en: <a href="/facturacionelectronica"><i class="fas fa-external-link-alt"></i> Ir a facturación electrónica</a>
+                                </div>
+                            )}
+
+                            {(this.state.validandoCE || this.state.pendingCE === 0) && (
+                                <div className="mt-1 w-100 borde-cerrar-caja" style={this.state.validandoCE ? {opacity: 0.6, pointerEvents: 'none'} : {}}>
+                                    <BotonCerrarCajaLetras
+                                        className="w-100" 
+                                        onClick={this.handleClickNuevoCierre}
+                                        title={this.state.validandoCE ? "Validando comprobantes..." : "Cerrar Caja"}
+                                        disabled={this.state.validandoCE}/>
+                                </div>
+                            )}
 
                             <div>
                                 {!this.state.mostrarTipoMovimiento && (

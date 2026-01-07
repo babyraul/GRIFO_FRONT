@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import './NuevoDashboard.css';
 
-const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
+const DashboardVentasMes = ({ dataVentasPorSemana, MesActual, dataSucursales, handleSucursalChangeMes, idSucursal }) => {
     const tieneDatos = dataVentasPorSemana && 
                       dataVentasPorSemana.respuesta && 
                       Array.isArray(dataVentasPorSemana.respuesta) && 
@@ -46,6 +46,39 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual }) => {
     return (
         <div className="dashboard-container">
             <div className="dashboard-header">
+
+                {/* Filtros de Fecha y Sucursal */}
+                <div style={{ 
+                    border: '1px solid #01a59c',
+                    backgroundColor: '#dbedec',
+                    padding: '15px', 
+                    borderRadius: '1.25rem', 
+                    marginBottom: '20px',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                }}>
+                    <div className="row">
+                        <div className="col-md-6 mb-2">
+                            <label className="form-label"><strong>Sucursal:</strong></label>
+                            <select
+                            className="form-control"
+                            name="sucursal"
+                            value={idSucursal || ""}
+                            onChange={handleSucursalChangeMes}
+                            >
+                            <option value="">Sucursal actual</option>
+                            {dataSucursales && dataSucursales.map(sucursal => (
+                                <option
+                                key={sucursal.IdSucursal}
+                                value={sucursal.IdSucursal}
+                                title={sucursal.Nombre}
+                                >
+                                {sucursal.Nombre}
+                                </option>
+                            ))}
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 <h2 className="text-center">Dashboard de Ventas - {MesActual}</h2>
                 <div className="header-stats">
                     <div className="stat-card primary">

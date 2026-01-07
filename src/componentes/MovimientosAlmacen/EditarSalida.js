@@ -4,6 +4,7 @@ import ProductFinder from "./ProductFinder";
 import SalidaTable from "./SalidaTable";
 import moment from "moment";
 import { PRECIO_MENOR, TIPO_STOCK } from "../../Global";
+import { fetchConfig as fetchConfigMovAlmacen } from "./Ticket";
 
 export default function EditarSalida({ idMovimiento, onActualizacionCompletada, onClose }) {
     const [proveedor, setProveedor] = useState(null);
@@ -15,6 +16,15 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     const [botonBloqueado, setBotonBloqueado] = useState(false);
     const [tiempoBloqueo, setTiempoBloqueo] = useState(null);
     const [sucursal, setSucursal] = useState({ Abastecimiento: false });
+    const [confEmpresa, setConfEmpresa] = useState({
+        movAlmacenJustPrecioVenta: false
+    });
+    const [configMovAlmacen, setConfigMovAlmacen] = useState({
+        movAlmacenJustPrecioVenta: false,
+        showSalePriceOnNotaEgreso: false
+    })
+
+    
 
     const bloquearBotonTemporalmente = () => {
         setBotonBloqueado(true);
@@ -30,6 +40,11 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         
         setTiempoBloqueo(nuevoTimeout);
     };
+
+    useEffect(() => {
+        fetchConfEmpresa();
+        fetchConfigMovAlmacen().then(setConfigMovAlmacen);
+    }, [])
 
     useEffect(() => {
         if (idMovimiento) {
@@ -48,6 +63,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     useEffect(() => {
         const task = async () => {
             const tiposTransaccion = await fetchTiposTransaccion();
+            const sucursalData = await fetchSucursal();
 
             if (items.length == 0) {
                 const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
@@ -60,16 +76,30 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                         ...p,
                         Cantidad: 0,
                         idTipoTransaccion: tiposTransaccion[0].IdTipoTransaccionAlmacen,
-                    });
+                    }, sucursalData);
                 });
             }
         }
 
         if (datosMovimiento) {
-            task()
-            fetchSucursal();
+            task();
         }
     }, [datosMovimiento])
+
+    const fetchConfEmpresa = async () => {
+        const req = await fetch(`/api/config/emp`);
+        const conf = await req.json();
+
+        if (!('movAlmacenJustPrecioVenta' in conf)) {
+            conf['movAlmacenJustPrecioVenta'] = false;
+        };
+
+        if (!('showSalePriceOnNotaEgreso' in conf)) {
+            conf['showSalePriceOnNotaEgreso'] = false;
+        };
+
+        setConfEmpresa(conf);
+    }
 
     const fetchSucursal = async () => {
         const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
@@ -201,10 +231,28 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
             const codigosLote = await fetchCodigosLote(x.IdProducto);
 
+            const codLote = (x.IdLoteMovAlmacen && x.IdLoteMovAlmacen !== 0 && x.IdLoteMovAlmacen !== '0') 
+                ? x.IdLoteMovAlmacen 
+                : (x.CodLote && x.CodLote !== 0 && x.CodLote !== '0') 
+                    ? x.CodLote 
+                    : null;
+            
+            if (x.Cantidad > 0 && !codLote) {
+                console.log('Item sin CodLote detectado al cargar:', {
+                    label: x.NomProducto,
+                    Cantidad: x.Cantidad,
+                    IdLoteMovAlmacen: x.IdLoteMovAlmacen,
+                    CodLoteOriginal: x.CodLote,
+                    IdDetalleMovimientosAlmacen: x.IdDetalleMovimientosAlmacen,
+                    Correlativo: x.Correlativo
+                });
+            }
+
             const d = {
                 ...x,
                 label: x.NomProducto,
                 CodigosLote: codigosLote || [],
+                CodLote: codLote,
                 IdStock: x.IdStock,
                 precioCostoIgv: x.Precio,
                 PrecioCosto: x.Precio,
@@ -234,6 +282,16 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
     }
 
+    const handleDelete = (item) => {
+        const presentacion = item.IdPresentacion;
+        const tipoTransaccion = item.idTipoTransaccion;
+        const toDeleteIndex = items.findIndex(item => item.IdPresentacion == presentacion && item.idTipoTransaccion == tipoTransaccion);
+
+        const newItems = [...items];
+        newItems.splice(toDeleteIndex, 1);
+        setItems(newItems);
+    }
+
     const checkStockByIdPresentacion = async (IdPresentacion) => {
         const req = await fetch(`/api/presentaciones/${IdPresentacion}/stocks`);
         const data = await req.json();
@@ -246,9 +304,10 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         return data;
     }
 
-    const handleChooseProduct = async (product) => {
+    const handleChooseProduct = async (product, sucursalOverride = null) => {
 
         const codigosLote = await fetchCodigosLote(product.IdProducto);
+        const sucursalData = sucursalOverride || sucursal;
 
         setItems(prevState => {
             const item = prevState.find(item => item.IdPresentacion === product.IdPresentacion);
@@ -264,7 +323,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 ...product,
                 Cantidad: 'Cantidad' in product ? product.Cantidad : 1,
                 CodigosLote: codigosLote || [],
-                CodLote: sucursal.Abastecimiento ? defaultCodLote : null,
+                CodLote: sucursalData?.Abastecimiento ? defaultCodLote : null,
             };
 
             return [...prevState, newItem];
@@ -316,6 +375,10 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     }
 
     const validarStock = async (item) => {
+        if (sucursal.Abastecimiento) {
+            return true;
+        }
+
         const stocks = await checkStockByIdPresentacion(item.IdPresentacion);
         const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
         const currentQuantity = stockConComprobante.Stock;
@@ -331,6 +394,8 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     }
 
     const saveItem = async (item) => {
+        const precio = configMovAlmacen.showSalePriceOnNotaEgreso ? item.PrecioMenor : item.PrecioCosto;
+        
         const req = await fetch('/api/movimientosalmacen/detallemovimiento/add/', {
             method: 'POST',
             body: JSON.stringify({
@@ -343,11 +408,11 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 IdPresentacion: item.IdPresentacion,
                 IdUnidad: item.IdUnidad,
                 IdStock: null,
-                Precio: item.PrecioCosto,
-                PrecioVenta: item.PrecioVenta,
+                Precio: precio,
+                PrecioVenta: item.PrecioMenor,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
-                Total: item.Cantidad * item.PrecioCosto,
+                Total: item.Cantidad * precio,
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
                 IdLoteMovAlmacen: item.CodLote,
@@ -375,7 +440,17 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             }
 
             if (sucursal.Abastecimiento) {
-                const itemsSinCodLote = items.filter(item => item.Cantidad > 0 && !item.CodLote);
+                const itemsSinCodLote = items.filter(item => {
+                    if (item.Cantidad <= 0) return false;
+                    // Verificar que CodLote sea un valor válido (número mayor que 0)
+                    const codLoteValido = item.CodLote && 
+                                         item.CodLote !== 0 && 
+                                         item.CodLote !== '0' && 
+                                         item.CodLote !== null && 
+                                         item.CodLote !== undefined &&
+                                         item.CodLote !== '';
+                    return !codLoteValido;
+                });
 
                 if (itemsSinCodLote.length > 0) {
                     const productosAfectados = itemsSinCodLote.map(item => item.label).join(', ');
@@ -486,6 +561,22 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                                 />
                             </div>
                         </div>
+
+                        {
+                            datosMovimiento.Glosa && (
+                                <div className="form-row">
+                                    <div className="form-group col-12">
+                                        <label htmlFor="Glosa"><strong>Glosa</strong></label>
+                                        <textarea
+                                            className="form-control w-100"
+                                            rows="3"
+                                            value={datosMovimiento.Glosa || ''}
+                                            disabled
+                                        />
+                                    </div>
+                                </div>
+                            )
+                        }
                     </div>
                 </div>
 
@@ -507,6 +598,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
+                            handleDelete={handleDelete}
                         />
                     </div>
                 </div>

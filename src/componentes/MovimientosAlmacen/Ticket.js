@@ -56,18 +56,19 @@ export async function printTicket(detalles, movimiento, extImg = 'png') {
 
     const canSetPrices = 'setPrices' in config && config['setPrices'];
     const movAlmacenJustPrecioVenta = 'movAlmacenJustPrecioVenta' in config && config['movAlmacenJustPrecioVenta'];
+    const showSalePriceOnNotaEgreso = 'showSalePriceOnNotaEgreso' in config && config['showSalePriceOnNotaEgreso'];
 
     const isNota = movimiento.IdTipoDocumentoSunat == 52 || movimiento.IdTipoDocumentoSunat == 53;
 
     if (!canSetPrices && isNota) {
-        printNotaIngresoEgreso(detalles, movimiento, extImg, movAlmacenJustPrecioVenta);
+        printNotaIngresoEgreso(detalles, movimiento, extImg, movAlmacenJustPrecioVenta, showSalePriceOnNotaEgreso);
     } else {
-        printMovimientoAlmacen(detalles, movimiento, extImg, movAlmacenJustPrecioVenta);
+        printMovimientoAlmacen(detalles, movimiento, extImg, movAlmacenJustPrecioVenta, showSalePriceOnNotaEgreso);
     }
 }
 
 
-export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png', movAlmacenJustPrecioVenta = false) {
+export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png', movAlmacenJustPrecioVenta = false, showSalePriceOnNotaEgreso = false) {
     const DetalleVentaFormateado = detalles.map(item => {
         return {
             ...item,
@@ -261,7 +262,7 @@ export async function printNotaIngresoEgreso(detalles, movimiento, extImg = 'png
 }
 
 
-export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png', movAlmacenJustPrecioVenta = false) {
+export async function printMovimientoAlmacen(detalles, movimiento, extImg = 'png', movAlmacenJustPrecioVenta = false, showSalePriceOnNotaEgreso = false) {
     const DetalleVentaFormateado = detalles.map(item => {
         return {
             ...item,
