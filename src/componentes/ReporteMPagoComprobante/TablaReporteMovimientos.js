@@ -1,10 +1,16 @@
-import React from "react";
+import React, { useRef } from "react";
 import moment from "moment";
 import ReactTable from 'react-table';
 import 'react-table/react-table.css';
 import matchSorter from 'match-sorter';
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const TablaReporteMovimientos = ({ reporteData }) => {
+    const tableRef = useRef();
+    
     if (!reporteData) {
         return (
             <div className="alert alert-warning mt-3 shadow-sm border-0">
@@ -27,6 +33,91 @@ const TablaReporteMovimientos = ({ reporteData }) => {
         TotalComprobante: parseFloat(venta.Total || 0).toFixed(2),
     }));
 
+    // Función para obtener datos filtrados de la tabla
+    const getFilteredData = () => {
+        if (!tableRef.current) {
+            return detalleVentasFormatted;
+        }
+        
+        // Acceder a los métodos internos de ReactTable para obtener datos filtrados
+        const tableInstance = tableRef.current;
+        const resolvedState = tableInstance.getResolvedState();
+        
+        // Obtener datos filtrados si existen, sino usar todos los datos
+        if (resolvedState.filtered && resolvedState.filtered.length > 0) {
+            // Aplicar filtros manualmente ya que ReactTable no expone directamente los datos filtrados
+            return tableInstance.getData();
+        }
+        
+        return detalleVentasFormatted;
+    };
+
+    // Función para preparar datos para exportación
+    const prepareExportData = () => {
+        const filteredData = getFilteredData();
+        
+        // Convertir datos al formato adecuado para Excel
+        return filteredData.map((row, index) => {
+            // Procesar medios de pago y montos
+            const tiposPago = row.TiposPago ? row.TiposPago.split(' | ') : [];
+            const montosPago = row.MontosPago ? row.MontosPago.split(' | ') : [];
+            
+            // Si hay múltiples medios de pago, combinarlos en una cadena legible
+            let mediosPagoTexto = '';
+            let montosTexto = '';
+            
+            if (tiposPago.length === montosPago.length) {
+                mediosPagoTexto = tiposPago.join(' | ');
+                montosTexto = montosPago.map(monto => `S/ ${parseFloat(monto).toFixed(2)}`).join(' | ');
+            } else {
+                // Si no coinciden, usar los valores originales
+                mediosPagoTexto = row.TiposPago || '';
+                montosTexto = row.MontosPago ? `S/ ${parseFloat(row.MontosPago).toFixed(2)}` : '';
+            }
+            
+            return {
+                "N°": index + 1,
+                "RUC": row.ruc || "",
+                "CLIENTE": row.Cliente || "",
+                "FECHA MOVIMIENTO": row.FechaFormateada || "",
+                "SERIE": row.Serie || "",
+                "NUMERO COMPROBANTE": row.NumeroComprobante || "",
+                "MEDIO DE PAGO": mediosPagoTexto,
+                "MONTO": montosTexto,
+                "TOTAL COMPROBANTE": row.TotalComprobante || "0.00"
+            };
+        });
+    };
+
+    // Datos para exportación
+    const dataExport = [
+        {
+            columns: [
+                { title: "N°", width: { wpx: 50 } },
+                { title: "RUC", width: { wpx: 100 } },
+                { title: "CLIENTE", width: { wpx: 200 } },
+                { title: "FECHA MOVIMIENTO", width: { wpx: 120 } },
+                { title: "SERIE", width: { wpx: 60 } },
+                { title: "NÚMERO COMPROBANTE", width: { wpx: 120 } },
+                { title: "MEDIO DE PAGO", width: { wpx: 150 } },
+                { title: "MONTO(S)", width: { wpx: 150 } },
+                { title: "TOTAL COMPROBANTE", width: { wpx: 120 } }
+            ],
+            data: prepareExportData().map(item => [
+                item["N°"],
+                item["RUC"],
+                item["CLIENTE"],
+                item["FECHA MOVIMIENTO"],
+                item["SERIE"],
+                item["NUMERO COMPROBANTE"],
+                item["MEDIO DE PAGO"],
+                item["MONTO"],
+                `S/ ${item["TOTAL COMPROBANTE"]}`
+            ])
+        }
+    ];
+
+    // Configurar columnas para la tabla ReactTable
     const columnsDetalleVentas = [
         {
             Header: "RUC",
@@ -280,7 +371,6 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                             </h6>
                         </div>
                         <div className="card-body">
-                            
                             <div className="">
                                 {resumenPagos.map((pago, index) => (
                                     <div key={index} className="mb-2">
@@ -303,12 +393,32 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                 </div>
             </div>
 
-            {/* 3. TABLA DE DETALLES */}
+            <div className="mt-4 mb-4 seccion-btn-pdf-excel" style={{ textAlign: 'right' }}>
+                <ExcelFile
+                    element={
+                        <button
+                            className="btn-excel-mfp ml-2"
+                            title="Descarga reporte de Ventas en EXCEL"
+                        >
+                            <i className="fas fa-file-excel mr-2"></i>
+                            Excel
+                        </button>
+                    }
+                    filename={`ReporteVentas_${moment().format('YYYY-MM-DD_HHmmss')}`}
+                >
+                    <ExcelSheet
+                        dataSet={dataExport}
+                        name="Ventas"
+                    />
+                </ExcelFile>
+            </div>
+            
             <div className="row">
                 <div className="col-12">
                     <div className="shadow-sm mb-4 border-0">
                         <div className="card-body p-0">
                             <ReactTable
+                                ref={tableRef}
                                 data={detalleVentasFormatted}
                                 columns={columnsDetalleVentas}
                                 filterable={true}
@@ -320,6 +430,16 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                                 ofText='de'
                                 rowsText='filas'
                                 noDataText='No se encontraron comprobantes'
+                                // Configuración adicional para manejo de filtros
+                                defaultFilterMethod={(filter, row) => {
+                                    const id = filter.pivotId || filter.id;
+                                    if (row[id] !== null) {
+                                        return String(row[id])
+                                            .toLowerCase()
+                                            .includes(filter.value.toLowerCase());
+                                    }
+                                    return true;
+                                }}
                             />
                         </div>
                     </div>
