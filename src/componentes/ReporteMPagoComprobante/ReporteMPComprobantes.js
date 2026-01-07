@@ -534,7 +534,7 @@ class ReporteMPComprobantes extends React.Component {
                     </div>
                 )}
 
-                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-5">
                     <span className="align-self-center letra-fecha-fpay">Desde: </span>
                     <input
                         type="date"

@@ -23,17 +23,25 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     const detalleVentasFormatted = detalleVentas.map((venta, index) => ({
         ...venta,
         id: index,
-        FechaFormateada: moment(venta.FechaEmision).format('DD/MM/YYYY HH:mm'),
+        FechaFormateada: moment(venta.FechaEmision).format('DD/MM/YYYY hh:mm'),
         TotalComprobante: parseFloat(venta.Total || 0).toFixed(2),
     }));
 
     const columnsDetalleVentas = [
         {
-            Header: "Comprobante",
-            accessor: "NumeroComprobante",
-            width: 160,
+            Header: "RUC",
+            accessor: "ruc",
+            width: 130,
             style: { textAlign: 'center' },
-            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["ruc"] }),
+            filterAll: true
+        },
+        {
+            Header: "Cliente",
+            accessor: "Cliente",
+            width: 250,
+            style: { textAlign: 'center' },
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["Cliente"] }),
             filterAll: true
         },
         {
@@ -45,11 +53,19 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             filterAll: true
         },
         {
-            Header: "Cliente",
-            accessor: "Cliente",
-            width: 250,
+            Header: "Serie",
+            accessor: "Serie",
+            width: 80,
             style: { textAlign: 'center' },
-            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["Cliente"] }),
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["Serie"] }),
+            filterAll: true
+        },
+        {
+            Header: "Numero Comprobante",
+            accessor: "NumeroComprobante",
+            width: 100,
+            style: { textAlign: 'center' },
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
             filterAll: true
         },
         {
@@ -103,60 +119,6 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             Cell: ({ value }) => (
                 <div >{value}</div>
             )
-        },
-        {
-            Header: "Estado",
-            accessor: "Estado",
-            width: 120,
-            style: { textAlign: 'center' },
-            Cell: ({ value }) => {
-                const getStatusStyle = () => {
-                    switch(value) {
-                        case 'PROCESADA':
-                            return {
-                                backgroundColor: '#d4edda',
-                                color: '#155724',
-                                borderColor: '#c3e6cb'
-                            };
-                        case 'ANULADA':
-                            return {
-                                backgroundColor: '#f8d7da',
-                                color: '#721c24',
-                                borderColor: '#f5c6cb'
-                            };
-                        default:
-                            return {
-                                backgroundColor: '#fff3cd',
-                                color: '#856404',
-                                borderColor: '#ffeaa7'
-                            };
-                    }
-                };
-                
-                const style = getStatusStyle();
-                return (
-                    <div className="text-center">
-                        <span className="badge shadow-sm px-3 py-1" style={style}>
-                            {value}
-                        </span>
-                    </div>
-                );
-            },
-            Filter: ({ filter, onChange }) => (
-                <select 
-                    onChange={e => onChange(e.target.value)} 
-                    className="form-control form-control-sm" 
-                    value={filter ? filter.value : "all"}
-                    style={{ 
-                        borderColor: secondaryColor,
-                        color: primaryColor
-                    }}
-                >
-                    <option value="all">Todos</option>
-                    <option value="PROCESADA">PROCESADA</option>
-                    <option value="ANULADA">ANULADA</option>
-                </select>
-            )
         }
     ];
 
@@ -179,7 +141,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                             <div className="h4 mb-0 font-weight-bold" style={{ color: primaryColor }}>
                                 S/ {parseFloat(totalesGenerales?.MontoInicial).toFixed(2)}
                             </div>
-                            <small className="text-muted">Fondo inicial de caja</small>
+                            <small className="text-muted">Monto de apertura</small>
                         </div>
                     </div>
                 </div>
@@ -324,14 +286,14 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                                     <div key={index} className="mb-2">
                                         <div className="d-flex justify-content-between align-items-center mb-1" style={{ backgroundColor: lightColor }}>
                                             <div className="d-flex align-items-center">
-                                                <span className="font-weight-bold " style={{ color: primaryColor }}>
+                                                <span className="font-weight-bold " style={{ color: primaryColor, width:'100px' }}>
                                                     {pago.MedioPago}
                                                 </span>
                                             </div>
-                                            <span className="font-weight-bold" style={{ color: secondaryColor }}>
+                                            <span className="font-weight-bold" style={{ color: secondaryColor, textAlign: 'right' }}>
                                                 S/ {parseFloat(pago.TotalMonto).toFixed(2)}
                                             </span>
-                                            <span>{pago.CantidadVentas} comprobantes</span>
+                                            <span style={{textAlign: 'right' }}>{pago.CantidadVentas} comprobantes</span>
                                         </div>
                                     </div>
                                 ))}
