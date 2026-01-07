@@ -16,7 +16,7 @@ import {
 } from 'recharts';
 import './NuevoDashboard.css';
 
-const DashboardVentasHistoricas = ({ dataVentasPorMeses }) => {
+const DashboardVentasHistoricas = ({ dataVentasPorMeses, dataSucursales, idSucursal, handleSucursalChangeHistoricas }) => {
     const tieneDatos = dataVentasPorMeses && Array.isArray(dataVentasPorMeses) && dataVentasPorMeses.length > 0;
 
     if (!tieneDatos) {
@@ -55,6 +55,37 @@ const DashboardVentasHistoricas = ({ dataVentasPorMeses }) => {
 
     return (
         <div className="dashboard-container">
+            <div style={{ 
+                border: '1px solid #01a59c',
+                backgroundColor: '#dbedec',
+                padding: '15px', 
+                borderRadius: '1.25rem', 
+                marginBottom: '20px',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+            }}>
+                <div className="row">
+                    <div className="col-md-6 mb-2">
+                        <label className="form-label"><strong>Sucursal:</strong></label>
+                        <select
+                        className="form-control"
+                        name="sucursal"
+                        value={idSucursal || ""}
+                        onChange={handleSucursalChangeHistoricas}
+                        >
+                        <option value="">Sucursal actual</option>
+                        {dataSucursales && dataSucursales.map(sucursal => (
+                            <option
+                            key={sucursal.IdSucursal}
+                            value={sucursal.IdSucursal}
+                            title={sucursal.Nombre}
+                            >
+                            {sucursal.Nombre}
+                            </option>
+                        ))}
+                        </select>
+                    </div>
+                </div>
+            </div>
             <h2 className="text-center">Dashboard de Ventas Históricas</h2>
             <div className="dashboard-header">
                 <div className="header-stats">
