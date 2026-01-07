@@ -4,6 +4,7 @@ import ProductFinder from "./ProductFinder";
 import SalidaTable from "./SalidaTable";
 import moment from "moment";
 import { PRECIO_MENOR, TIPO_STOCK } from "../../Global";
+import { fetchConfig as fetchConfigMovAlmacen } from "./Ticket";
 
 export default function EditarSalida({ idMovimiento, onActualizacionCompletada, onClose }) {
     const [proveedor, setProveedor] = useState(null);
@@ -15,6 +16,15 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     const [botonBloqueado, setBotonBloqueado] = useState(false);
     const [tiempoBloqueo, setTiempoBloqueo] = useState(null);
     const [sucursal, setSucursal] = useState({ Abastecimiento: false });
+    const [confEmpresa, setConfEmpresa] = useState({
+        movAlmacenJustPrecioVenta: false
+    });
+    const [configMovAlmacen, setConfigMovAlmacen] = useState({
+        movAlmacenJustPrecioVenta: false,
+        showSalePriceOnNotaEgreso: false
+    })
+
+    
 
     const bloquearBotonTemporalmente = () => {
         setBotonBloqueado(true);
@@ -30,6 +40,11 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         
         setTiempoBloqueo(nuevoTimeout);
     };
+
+    useEffect(() => {
+        fetchConfEmpresa();
+        fetchConfigMovAlmacen().then(setConfigMovAlmacen);
+    }, [])
 
     useEffect(() => {
         if (idMovimiento) {
@@ -70,6 +85,21 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             task();
         }
     }, [datosMovimiento])
+
+    const fetchConfEmpresa = async () => {
+        const req = await fetch(`/api/config/emp`);
+        const conf = await req.json();
+
+        if (!('movAlmacenJustPrecioVenta' in conf)) {
+            conf['movAlmacenJustPrecioVenta'] = false;
+        };
+
+        if (!('showSalePriceOnNotaEgreso' in conf)) {
+            conf['showSalePriceOnNotaEgreso'] = false;
+        };
+
+        setConfEmpresa(conf);
+    }
 
     const fetchSucursal = async () => {
         const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
@@ -364,6 +394,8 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     }
 
     const saveItem = async (item) => {
+        const precio = configMovAlmacen.showSalePriceOnNotaEgreso ? item.PrecioMenor : item.PrecioCosto;
+        
         const req = await fetch('/api/movimientosalmacen/detallemovimiento/add/', {
             method: 'POST',
             body: JSON.stringify({
@@ -376,11 +408,11 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 IdPresentacion: item.IdPresentacion,
                 IdUnidad: item.IdUnidad,
                 IdStock: null,
-                Precio: item.PrecioCosto,
-                PrecioVenta: item.PrecioVenta,
+                Precio: precio,
+                PrecioVenta: item.PrecioMenor,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
-                Total: item.Cantidad * item.PrecioCosto,
+                Total: item.Cantidad * precio,
                 idTipoTransaccion: item.idTipoTransaccion,
                 Flete: 0,
                 IdLoteMovAlmacen: item.CodLote,
