@@ -43,7 +43,9 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
     useEffect(() => {
         fetchConfEmpresa();
-        fetchConfigMovAlmacen().then(setConfigMovAlmacen);
+        fetchConfigMovAlmacen().then(conf => {
+            setConfigMovAlmacen(conf);
+        });
     }, [])
 
     useEffect(() => {
@@ -394,7 +396,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     }
 
     const saveItem = async (item) => {
-        const precio = configMovAlmacen.showSalePriceOnNotaEgreso ? item.PrecioMenor : item.PrecioCosto;
+        const precio = configMovAlmacen.showSalePriceOnNotaEgreso ? +item.PrecioMenorIGV : +item.precioCostoIgv;
         
         const req = await fetch('/api/movimientosalmacen/detallemovimiento/add/', {
             method: 'POST',
@@ -409,7 +411,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 IdUnidad: item.IdUnidad,
                 IdStock: null,
                 Precio: precio,
-                PrecioVenta: item.PrecioMenor,
+                PrecioVenta: precio,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
                 Total: item.Cantidad * precio,
