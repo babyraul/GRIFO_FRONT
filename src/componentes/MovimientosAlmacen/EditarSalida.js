@@ -252,6 +252,16 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         notificarMsg(`${fieldName} actualizado a ${newValue} para ${item.label}`);
     }
 
+    const handleDelete = (item) => {
+        const presentacion = item.IdPresentacion;
+        const tipoTransaccion = item.idTipoTransaccion;
+        const toDeleteIndex = items.findIndex(item => item.IdPresentacion == presentacion && item.idTipoTransaccion == tipoTransaccion);
+
+        const newItems = [...items];
+        newItems.splice(toDeleteIndex, 1);
+        setItems(newItems);
+    }
+
     const checkStockByIdPresentacion = async (IdPresentacion) => {
         const req = await fetch(`/api/presentaciones/${IdPresentacion}/stocks`);
         const data = await req.json();
@@ -556,6 +566,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                             data={items}
                             tiposTransaccion={tiposTransaccion}
                             handleValueChange={handleValueChange}
+                            handleDelete={handleDelete}
                         />
                     </div>
                 </div>
