@@ -96,11 +96,6 @@
     }
 }
 
-.ReactTable {
-    position: relative;
-    z-index: 1;
-}
-
 .popover-custom {
     z-index: 9999 !important;
 }
