@@ -1276,7 +1276,7 @@ class ReporteVentas extends Component {
                                     id: "tiposPago", 
                                     width: 150, 
                                     accessor: d => {
-
+                                        if (!d.TiposPagos) return '';
                                         const tipos = d.TiposPago.split(',').map(t => t.trim());
                                         return tipos.join('\n');
                                     }, 
@@ -1301,6 +1301,7 @@ class ReporteVentas extends Component {
                                     id: "montosPago", 
                                     width: 150, 
                                     accessor: d => {
+                                        if (!d.MontosPagos) return '';
                                         const montos = d.MontosPago.split(',').map(m => parseFloat(m.trim()));
                                         return montos.map(monto => {
                                             return "S/." + decimalAdjust('floor', monto, -2);
