@@ -680,21 +680,39 @@ const ValesUI = props => {
                                     }
                                 },
                                 {
-                                    Header: "Tipos de pago",
-                                    id: "tiposPagosStr",
+                                    Header: "Tipos de Pago",
+                                    id: "TiposPago",
                                     show: canShowPaymentInfo,
-                                    width: 300,
-                                    accessor: d => d.tiposPagosStr,
-                                    // accessor: d => {
-                                    //     return d._tipoPagos.map(t => {
-                                    //         return (t.tipo + ": S./" + decimalAdjust('floor', t.monto, -2) + "\n")
-                                    //     });
+                                    width: 150,
+                                    accessor: d => d.TiposPago || "",
                                     filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
-                                        keys: ["tiposPagosStr"]
+                                        keys: ["TiposPago"]
                                     }),
                                     filterAll: true,
                                     getProps: (state, rowInfo, column) => {
-
+                                        return {
+                                            style: {
+                                                textAlign: "left",
+                                                background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Montos de Pago",
+                                    id: "MontosPago",
+                                    show: canShowPaymentInfo,
+                                    width: 150,
+                                    accessor: d => {
+                                        if (!d.MontosPago) return "";
+                                        const montos = d.MontosPago.split(', ');
+                                        return montos.map(monto => `S./ ${decimalAdjust('floor', parseFloat(monto), -2)}`).join(', ');
+                                    },
+                                    filterMethod: (filter, rows) => matchSorter(rows, filter.value, {
+                                        keys: ["MontosPago"]
+                                    }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
                                                 textAlign: "left",
