@@ -58,6 +58,7 @@ import ComboList from './componentes/clientes/ComboList';
 import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
+import UsuariosEmpresa from './pages/UsuariosEmpresa';
 import Roles from './componentes/Roles';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -215,6 +216,7 @@ function App() {
                         <Route exact path="/login" component={Login}/>
                         <RouterConLogin exact path="/" component={Landing}/>
                         <RouterConLogin exact path="/usuarios" component={Usuarios}/>
+                        <RouterConLogin exact path="/empresas/usuarios" component={UsuariosEmpresa}/>
                         <RouterConLogin exact path="/roles" component={Roles}/>
                         <RouterConLogin exact path="/empleados" component={Empleados}/>
                         <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster}/>
