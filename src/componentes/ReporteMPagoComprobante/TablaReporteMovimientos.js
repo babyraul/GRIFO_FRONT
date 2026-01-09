@@ -152,44 +152,50 @@ const TablaReporteMovimientos = ({ reporteData }) => {
         },
         {
             Header: "Medio Pago",
-            accessor: "TiposPago",
+            id: "TiposPago",
             width: 200,
-            filterable: true,
             style: { textAlign: 'center' },
+            accessor: d => d.TiposPago || '',
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { 
+                keys: ["TiposPago"],
+                threshold: matchSorter.rankings.CONTAINS
+            }),
             filterAll: true,
-            filterMethod: (filter, rows) => {
-                return rows.filter(row => {
-                    const tipos = row._original.TiposPago.split(' | ');
-                    return tipos.some(tipo => 
-                        tipo.toLowerCase().includes(filter.value.toLowerCase())
-                    );
-                });
+            Cell: ({ value }) => {
+                if (!value) return '';
+                
+                const tipos = value.split(' | ');
+                return tipos.map((tipo, idx) => (
+                    <div key={idx} >
+                        {tipo.trim()}
+                    </div>
+                ));
             }
         },
         {
             Header: "Montos",
-            accessor: "MontosPago",
+            id: "MontosPago",
             width: 140,
-            filterable: true,
             style: { textAlign: 'center' },
+            accessor: d => d.MontosPago || '',
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { 
+                keys: ["MontosPago"],
+                threshold: matchSorter.rankings.CONTAINS
+            }),
             filterAll: true,
-            filterMethod: (filter, rows) => {
-                return rows.filter(row => {
-                    const montos = row._original.MontosPago.split(' | ');
-                    return montos.some(monto => 
-                        parseFloat(monto).toFixed(2).includes(filter.value)
+            Cell: ({ value }) => {
+                if (!value) return '';
+                
+                const montos = value.split(' | ');
+                return montos.map((monto, idx) => {
+                    const montoNum = parseFloat(monto);
+                    return (
+                        <div key={idx} >
+                            S/ {!isNaN(montoNum) ? montoNum.toFixed(2) : '0.00'}
+                        </div>
                     );
                 });
-            },
-            Cell: ({ value }) => (
-                <div className="text-center">
-                    {value.split(' | ').map((monto, idx) => (
-                        <div key={idx} >
-                            S/ {parseFloat(monto).toFixed(2)}
-                        </div>
-                    ))}
-                </div>
-            )
+            }
         },
         {
             Header: "Total",
