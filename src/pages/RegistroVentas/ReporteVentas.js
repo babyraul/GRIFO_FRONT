@@ -1271,18 +1271,22 @@ class ReporteVentas extends Component {
                                             }
                                         };
                                     }
-                                },{
+                                },
+                                {
                                     Header: "Tipos de pago",
                                     id: "tiposPago", 
                                     width: 150, 
-                                    accessor: d => {
-                                        if (!d.TiposPagos) return '';
-                                        const tipos = d.TiposPago.split(',').map(t => t.trim());
+                                    accessor: d => d.TiposPago || '',
+                                    Cell: props => {
+                                        const tiposPago = props.value;
+                                        if (!tiposPago) return '';
+                                        const tipos = tiposPago.split(',').map(t => t.trim());
                                         return tipos.join('\n');
-                                    }, 
+                                    },
                                     filterMethod: (filter, rows) => {
                                         return matchSorter(rows, filter.value, { 
-                                            keys: ["tiposPago"]
+                                            keys: ["tiposPago"],
+                                            threshold: matchSorter.rankings.CONTAINS
                                         });
                                     },                                     
                                     filterAll: true, 
@@ -1300,18 +1304,22 @@ class ReporteVentas extends Component {
                                     Header: "Montos de pago",
                                     id: "montosPago", 
                                     width: 150, 
-                                    accessor: d => {
-                                        if (!d.MontosPagos) return '';
-                                        const montos = d.MontosPago.split(',').map(m => parseFloat(m.trim()));
+                                    accessor: d => d.MontosPago || '',
+                                    Cell: props => {
+                                        const montosPago = props.value;
+                                        if (!montosPago) return '';
+                                        const montos = montosPago.split(',').map(m => parseFloat(m.trim()));
                                         return montos.map(monto => {
                                             return "S/." + decimalAdjust('floor', monto, -2);
                                         }).join('\n');
-                                    }, 
+                                    },
                                     filterMethod: (filter, rows) => {
                                         return matchSorter(rows, filter.value, { 
-                                            keys: ["montosPago"]
+                                            keys: ["montosPago"],
+                                            threshold: matchSorter.rankings.CONTAINS
                                         });
-                                    },                                     filterAll: true, 
+                                    },                                     
+                                    filterAll: true, 
                                     getProps: (state, rowInfo, column) => {
                                         return {
                                             style: {
