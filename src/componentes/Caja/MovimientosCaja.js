@@ -79,7 +79,7 @@ export default class MovimientosCaja extends React.Component {
         this.setState({ pendingInvoices: [] });
 
         const idSucursal = await (async () => {
-            const req = await fetch(`/api/usuarios/codigoConfirmacion/sucursal`);
+            const req = await fetch(`/api/auth/sesion`);
 
             if (!req.ok) {
                 return 0;
@@ -87,7 +87,7 @@ export default class MovimientosCaja extends React.Component {
 
             const data = await req.json();
 
-            return data[0].IdSucursal;
+            return data.IdSucursal;
         })();
 
         if (!idSucursal) {
