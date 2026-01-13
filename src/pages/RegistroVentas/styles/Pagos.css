@@ -352,3 +352,22 @@
 .no-visible{
   visibility: hidden;
 }
+
+
+#carousel-menu-method-pagos {
+  display: none !important;
+}
+
+#carousel-menu-method-pagos-2 {
+  display: block !important;
+}
+
+@media (min-width: 720px) {
+  #carousel-menu-method-pagos {
+    display: block !important;
+  }
+
+  #carousel-menu-method-pagos-2 {
+    display: none !important;
+  }
+}

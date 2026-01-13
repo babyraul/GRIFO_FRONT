@@ -102,7 +102,10 @@ export function SelectedProduct({
                         <button
                             className="btn-toggle-menu"
                             type="button"
-                            onClick={onToggleMenu}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleMenu();
+                            }}
                             title="Opciones"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" width="20" height="20" strokeWidth="2">
@@ -113,7 +116,7 @@ export function SelectedProduct({
                         </button>
 
                         {menuIsActivated && (
-                            <div className="menu-desplegable">
+                            <div className="menu-desplegable" onClick={(e) => e.stopPropagation()}>
                                 {product.precios && product.precios.length > 1 && (
                                     <select 
                                         className="price-selector"
