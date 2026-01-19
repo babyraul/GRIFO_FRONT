@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from "react";
+import React, {useState, useEffect, useCallback, useMemo} from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import downprintA4 from "../../helpers/DA4";
@@ -42,247 +42,422 @@ import { notificarMsg } from "../../componentes/Almacenes/AlmacenNotify";
 
 const DEFAULT_VALIDATION_CODE = 'XXXXXXXX'
 
+// Constantes centralizadas
+const PAYMENT_METHODS_TEXT = {
+    [YAPE]: "Yape",
+    [POS]: "POS", 
+    [OTROS]: "Otros",
+    [PAGO_CREDITO]: "Crédito",
+    [PLIN]: "Plin",
+    [TUNKI]: "Tunki",
+    [RAPPI]: "Rappi",
+    [MASTER]: "Mastercard",
+    [AMERICAN]: "American Express"
+};
+
+const EXCEED_BALANCE_ALLOWED_TYPES = [EFECTIVO];
 
 const PagosUI = props => {
-
+    // Estados
     const [showNuevaPreventa, setShowNuevaPreventa] = useState(false);
     const [showModalValidacion, setShowModalValidacion] = useState(false);
     const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
     const [codigosValidacionUsuario, setCodigosValidacionUsuario] = useState([]);
-    const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("")
-    const [disableCredit, setDisableCredit] = useState(false);
-    const [disableAll, setDisableAll] = useState(false);
-    const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
-    const [confEmpresa, setConfEmpresa] = useState(false);
+    const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("");
+    const [confEmpresa, setConfEmpresa] = useState({ showExactChange: false });
 
-    useEffect(() => {
-        const task = async () => {
-            const codigos = await fetchCodigosValidacion()
-            setCodigosValidacionUsuario(codigos);
+    // Cálculos memoizados
+    const saldoRestante = useMemo(() => {
+        return round(props.Total - props.TotalPagado, 2);
+    }, [props.Total, props.TotalPagado]);
 
-            const confEmpresa = await fetchConfEmpresa()
-            setConfEmpresa(confEmpresa)
+    const vueltoCalculado = useMemo(() => {
+        if (!props.Vuelto) return "0.00";
+        
+        if (!confEmpresa.showExactChange) {
+            const vuelto = props.TotalPagado - props.TotalRedondeado;
+            return vuelto ? vuelto.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) : "0.00";
+        }
+        
+        return decimalAdjust("floor", props.Vuelto, -2);
+    }, [props.Vuelto, props.TotalPagado, props.TotalRedondeado, confEmpresa]);
+
+    const clienteVarios = useMemo(() => {
+        return props.preventa.NroTipoDocumento === "99999999";
+    }, [props.preventa.NroTipoDocumento]);
+
+    const hasCreditPayment = useMemo(() => {
+        return props.Pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
+    }, [props.Pagos]);
+
+    const lastPaymentIsContado = useMemo(() => {
+        return props.Pagos.length > 0 && props.Pagos[props.Pagos.length - 1].IdTipoPago === CONTADO;
+    }, [props.Pagos]);
+
+    const disableCredit = useMemo(() => {
+        return clienteVarios || hasCreditPayment;
+    }, [clienteVarios, hasCreditPayment]);
+
+    const disableAll = useMemo(() => {
+        if (props.Pagos.length === 0) return false;
+        if (lastPaymentIsContado) return true;
+        
+        const isCompleted = saldoRestante <= 0;
+        const hasExceedablePayment = props.Pagos.some(p => 
+            EXCEED_BALANCE_ALLOWED_TYPES.includes(p.IdTipoPago)
+        );
+        
+        return isCompleted && !hasExceedablePayment;
+    }, [props.Pagos.length, lastPaymentIsContado, saldoRestante, props.Pagos]);
+
+    const shouldRemovePayments = useMemo(() => {
+        if (!Array.isArray(props.Pagos) || props.Pagos.length === 0) {
+            return false;
         }
 
-        const clienteVarios = props.preventa.NroTipoDocumento == "99999999";
-        setDisableCredit(clienteVarios)
-
-        task();
-    }, [])
-
-    useEffect(() => {
-        const clienteVarios = props.preventa.NroTipoDocumento == "99999999";
-        const hasCreditPayment = props.Pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
-
-        setDisableCredit(clienteVarios || hasCreditPayment);
-
-        if (props.Pagos.length == 0) {
-            setDisableAll(false);
-            return;
-        }
-
-        const lastPaymentIsContado = props.Pagos[props.Pagos.length - 1].IdTipoPago === CONTADO;
-        setDisableAll(lastPaymentIsContado);
-    }, [props.Pagos.length])
-
-    useEffect(() => {
-        const lastPaymentIsContado = props.Pagos.length > 0 && props.Pagos[props.Pagos.length - 1].IdTipoPago === CONTADO;
-        if (lastPaymentIsContado) {
-            setDisableAll(true);
-            return;
-        }
-
-        const isCompleted = round(props.Total - props.TotalPagado, 2) <= 0;
-        setDisableAll(isCompleted)
-    }, [props.TotalPagado])
-
-    useEffect(() => {
-        if (!Array.isArray(props.Pagos) || props.Pagos.length == 0) {
-            setShouldRemovePayments(false);
-            return;
-        }
-
-        let fromLeft = false;
-        let fromRight = false;
-
-        let restante = props.Total;
-
+        const total = props.Total;
+        let accumulated = 0;
+        let hasNegativeBalance = false;
+        
+        // Verificar desde el inicio
         for (let i = 0; i < props.Pagos.length; i++) {
             const pago = props.Pagos[i];
-            restante = restante - pago.Monto;
-
-            if (restante < 0 && props.Pagos.length - 1 != i) {
-                fromLeft = true
-                break;
+            accumulated += pago.Monto;
+            
+            // Si en algún punto (excepto el último pago) se excede y no es un tipo permitido
+            if (accumulated > total && i < props.Pagos.length - 1) {
+                if (!EXCEED_BALANCE_ALLOWED_TYPES.includes(pago.IdTipoPago)) {
+                    hasNegativeBalance = true;
+                    break;
+                }
             }
         }
+        
+        return hasNegativeBalance;
+    }, [props.Pagos, props.Total]);
 
-        restante = props.Total;
-
-        for (let i = props.Pagos.length - 1; i >= 0; i--) {
-            const pago = props.Pagos[i];
-            restante = restante - pago.Monto;
-
-            if (restante < 0 && i > 0) {
-                fromRight = true
-                break;
-            }
-        }
-
-        setShouldRemovePayments(fromLeft || fromRight)
-    }, [props.TotalPagado])
-
-    const fetchConfEmpresa = async () => {
+    // Callbacks optimizados
+    const fetchConfEmpresa = useCallback(async () => {
         try {
             const req = await fetch(`/api/config/emp`);
             const conf = await req.json();
 
             if (!('showExactChange' in conf)) {
                 conf['showExactChange'] = false;
-            };
+            }
 
             return conf;
         } catch (e) {
-            console.error(e)
+            console.error("Error fetching empresa config:", e);
+            return { showExactChange: false };
         }
-    }
+    }, []);
 
-    const canPaymentTypeExceedBalance = (tipoPago) => {
-        return tipoPago === EFECTIVO;
-    }
+    const fetchCodigosValidacion = useCallback(async () => {
+        try {
+            const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
+            
+            if (!req.ok) {
+                throw new Error("Failed to fetch validation codes");
+            }
 
-    const getSaldoRestante = () => {
-        return round(props.Total - props.TotalPagado, 2);
-    }
+            const res = await req.json();
+            return res.map(c => c.Codigo);
+        } catch (e) {
+            console.error("Error fetching validation codes:", e);
+            return [DEFAULT_VALIDATION_CODE];
+        }
+    }, []);
 
-    const validatePaymentAmount = (tipoPago) => {
-        const saldoRestante = getSaldoRestante();
-        
+    const canPaymentTypeExceedBalance = useCallback((tipoPago) => {
+        return EXCEED_BALANCE_ALLOWED_TYPES.includes(tipoPago);
+    }, []);
+
+    const validatePaymentAmount = useCallback((tipoPago) => {
         if (saldoRestante <= 0 && !canPaymentTypeExceedBalance(tipoPago)) {
-            const tiposPagoTexto = {
-                [YAPE]: "Yape",
-                [POS]: "POS", 
-                [OTROS]: "Otros",
-                [PAGO_CREDITO]: "Crédito",
-                [PLIN]: "Plin",
-                [TUNKI]: "Tunki",
-                [RAPPI]: "Rappi",
-                [MASTER]: "Mastercard",
-                [AMERICAN]: "American Express"
-            };
-
+            const tipoTexto = PAYMENT_METHODS_TEXT[tipoPago] || 'este tipo';
             notificarMsg(
-                `No se puede agregar un pago de ${tiposPagoTexto[tipoPago] || 'este tipo'} porque el monto ya está cubierto y este método no permite vuelto.`,
+                `No se puede agregar un pago de ${tipoTexto} porque el monto ya está cubierto y este método no permite vuelto.`,
                 'warning'
             );
             return false;
         }
-
         return true;
-    }
+    }, [saldoRestante, canPaymentTypeExceedBalance]);
 
-    const checkPerm = async (perm, tipoPago) => {
-        if (!validatePaymentAmount(tipoPago)) {
-            return;
-        }
-
-        try {
-            const req = await fetch(`/api/usuarios/${perm}/validar`);
-
-            if (!req.ok) {
-                throw new Error();
+    // Efectos
+    useEffect(() => {
+        const initializeData = async () => {
+            try {
+                const [codigos, empresaConf] = await Promise.all([
+                    fetchCodigosValidacion(),
+                    fetchConfEmpresa()
+                ]);
+                
+                setCodigosValidacionUsuario(codigos);
+                setConfEmpresa(empresaConf);
+            } catch (error) {
+                console.error("Error initializing data:", error);
             }
+        };
 
-            const data = await req.json()
+        initializeData();
+    }, [fetchCodigosValidacion, fetchConfEmpresa]);
 
-            setModalValidacionTipoPago(tipoPago)
-            setShowModalValidacion(data.codigoConfirmacion);
-        } catch (e) {
-            props.handleTipoPago(tipoPago)();
-            setShowModalValidacion(false);
-        }
-    }
-
-    const fetchCodigosValidacion = async () => {
-        try {
-            const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
-
-            if (!req.ok) {
-                throw new Error();
-            }
-
-            const res = await req.json();
-
-            return res.map(c => c.Codigo);
-        } catch (e) {
-            return DEFAULT_VALIDATION_CODE
-        }
-    }
-
-    const validarCodigoUsuario = () => {
-        const validCode = codigosValidacionUsuario.some(c => c == typedCodigoUsuario)
-        
-        if (validCode) {
-            props.handleTipoPago(modalValidacionTipoPago)();
-            setShowModalValidacion(false);
-            notificarMsg("Validacion completada exitosamente.");
-        } else {
-            notificarMsg('El codigo ingresado no es correcto.', 'warning')
-        }
-        setTypedCodigoUsuario("")
-    }
-
-    const handleTipoPagoWithValidation = (tipoPago) => {
+    // Handlers
+    const handleTipoPagoWithValidation = useCallback((tipoPago) => {
         return () => {
             if (!validatePaymentAmount(tipoPago)) {
                 return;
             }
             props.handleTipoPago(tipoPago)();
         };
-    }
+    }, [validatePaymentAmount, props.handleTipoPago]);
 
-    const validateMontoUpdate = async (index, nuevoMonto, tipoPago) => {
+    const checkPerm = useCallback(async (perm, tipoPago) => {
+        if (!validatePaymentAmount(tipoPago)) {
+            return;
+        }
+
+        try {
+            const req = await fetch(`/api/usuarios/${perm}/validar`);
+            
+            if (!req.ok) {
+                throw new Error("Permission validation failed");
+            }
+
+            const data = await req.json();
+            setModalValidacionTipoPago(tipoPago);
+            setShowModalValidacion(data.codigoConfirmacion);
+        } catch (e) {
+            console.error("Permission check error:", e);
+            props.handleTipoPago(tipoPago)();
+            setShowModalValidacion(false);
+        }
+    }, [validatePaymentAmount, props.handleTipoPago]);
+
+    const validarCodigoUsuario = useCallback(() => {
+        const validCode = codigosValidacionUsuario.some(c => c === typedCodigoUsuario);
+        
+        if (validCode) {
+            props.handleTipoPago(modalValidacionTipoPago)();
+            setShowModalValidacion(false);
+            notificarMsg("Validación completada exitosamente.");
+        } else {
+            notificarMsg('El código ingresado no es correcto.', 'warning');
+        }
+        setTypedCodigoUsuario("");
+    }, [codigosValidacionUsuario, typedCodigoUsuario, modalValidacionTipoPago, props.handleTipoPago]);
+
+    const validateMontoUpdate = useCallback(async (index, nuevoMonto, tipoPago) => {
         const montoNumerico = parseFloat(nuevoMonto) || 0;
         
         if (!canPaymentTypeExceedBalance(tipoPago)) {
-            const saldoRestante = getSaldoRestante();
-            
             const montoActual = props.Pagos[index]?.Monto || 0;
-            const saldoAjustado = +saldoRestante + +montoActual;
+            const saldoAjustado = saldoRestante + montoActual;
             
             if (montoNumerico > saldoAjustado) {
-                const tiposPagoTexto = {
-                    [YAPE]: "Yape",
-                    [POS]: "POS", 
-                    [OTROS]: "Otros",
-                    [PAGO_CREDITO]: "Crédito",
-                    [PLIN]: "Plin",
-                    [TUNKI]: "Tunki",
-                    [RAPPI]: "Rappi",
-                    [MASTER]: "Mastercard",
-                    [AMERICAN]: "American Express"
-                };
-
+                const tipoTexto = PAYMENT_METHODS_TEXT[tipoPago] || 'este tipo de pago';
                 notificarMsg(
-                    `El monto de ${tiposPagoTexto[tipoPago] || 'este tipo de pago'} no puede ser mayor a S/. ${saldoAjustado.toFixed(2)} porque este método no permite vuelto.`,
+                    `El monto de ${tipoTexto} no puede ser mayor a S/. ${saldoAjustado.toFixed(2)} porque este método no permite vuelto.`,
                     'warning'
                 );
                 
-                await props.updateMontoPago(index, saldoAjustado.toString());
+                await props.updateMontoPago(index, Math.max(0, saldoAjustado).toFixed(2));
                 return;
             }
         }
         
         await props.updateMontoPago(index, nuevoMonto);
-    }
+    }, [canPaymentTypeExceedBalance, saldoRestante, props.Pagos, props.updateMontoPago]);
 
-    const handleFirstButtonClick = () => {
+    const handleFirstButtonClick = useCallback(() => {
         if (shouldRemovePayments) {
-            alert("El orden de los medios de pago seleccionados no son válidos. Verique si todos son necesarios e inténtelo otra vez.")
+            alert("El orden de los medios de pago seleccionados no es válido. Verifique si todos son necesarios e inténtelo otra vez.");
             return;
         }
         setShowNuevaPreventa(true);
         props.handlePagar();
+    }, [shouldRemovePayments, props.handlePagar]);
+
+    // Render helpers
+    const renderPaymentMethodsCarousel = () => {
+        const paymentButtons = [
+            {
+                src: Pos,
+                className: "btn btn-outline-secondary",
+                onClick: handleTipoPagoWithValidation(POS),
+                title: "POS",
+                disabled: disableAll || props.creditoSelected
+            },
+            {
+                src: EfectivoImg,
+                className: "btn btn-outline-success",
+                onClick: handleTipoPagoWithValidation(EFECTIVO),
+                title: "Efectivo",
+                disabled: disableAll || props.PagoEfectivoUnico || props.creditoSelected,
+                autoFocus: true
+            },
+            {
+                src: Yape,
+                className: "btn btn-yape",
+                onClick: handleTipoPagoWithValidation(YAPE),
+                title: "Yape",
+                disabled: disableAll || props.creditoSelected
+            },
+            {
+                src: Mastercard,
+                className: "btn btn-outline-danger",
+                onClick: handleTipoPagoWithValidation(MASTER),
+                title: "Mastercard",
+                disabled: disableAll || props.creditoSelected
+            },
+            {
+                src: American,
+                className: "btn btn-outline-info",
+                onClick: handleTipoPagoWithValidation(AMERICAN),
+                title: "American Express",
+                disabled: disableAll || props.creditoSelected
+            },
+            {
+                src: OtrosPagos,
+                className: "btn btn-outline-warning",
+                onClick: () => checkPerm('pago-otros', OTROS),
+                title: "Otros métodos de pago",
+                disabled: disableAll || props.creditoSelected
+            },
+            {
+                src: Credito,
+                className: "btn btn-outline-danger",
+                onClick: () => checkPerm('vender-a-credito', PAGO_CREDITO),
+                title: "Crédito",
+                disabled: disableAll || disableCredit
+            }
+        ];
+
+        return (
+            <>
+                {/* Versión Desktop */}
+                <div id="carousel-menu-method-pagos" className="carousel carousel-dark slide w-100 botones-desk" data-interval="false">
+                    <div className="carousel-inner">
+                        <div className="carousel-item active">
+                            <div className="pagos__methods--container">
+                                {paymentButtons.slice(0, 3).map((btn, idx) => (
+                                    <div key={idx} className="pagos__methods ml-2">
+                                        <input
+                                            type="image"
+                                            src={btn.src}
+                                            className={btn.className}
+                                            onClick={btn.onClick}
+                                            data-toggle="tooltip"
+                                            data-placement="bottom"
+                                            title={btn.title}
+                                            disabled={btn.disabled}
+                                            tabIndex="1"
+                                            {...(btn.autoFocus && { autoFocus: true })}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="carousel-item">
+                            <div className="pagos__methods--container">
+                                {paymentButtons.slice(3, 6).map((btn, idx) => (
+                                    <div key={idx + 3} className="pagos__methods ml-2">
+                                        <input
+                                            type="image"
+                                            src={btn.src}
+                                            className={btn.className}
+                                            onClick={btn.onClick}
+                                            data-toggle="tooltip"
+                                            data-placement="bottom"
+                                            title={btn.title}
+                                            disabled={btn.disabled}
+                                            tabIndex="1"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                    <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos" role="button" data-slide="prev">
+                        <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span className="sr-only">Previous</span>
+                    </a>
+                    <a className="carousel-control-next" href="#carousel-menu-method-pagos" role="button" data-slide="next">
+                        <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span className="sr-only">Next</span>
+                    </a>
+                </div>
+
+                {/* Versión Mobile */}
+                <div id="carousel-menu-method-pagos-2" className="carousel carousel-dark slide w-100 botones-resp" data-interval="false">
+                    <div className="carousel-inner">
+                        {paymentButtons.map((btn, idx) => (
+                            <div key={idx} className={`carousel-item ${idx === 0 ? 'active' : ''}`}>
+                                <div className="pagos__methods--container">
+                                    <div className="pagos__methods">
+                                        <input
+                                            type="image"
+                                            src={btn.src}
+                                            className={btn.className}
+                                            onClick={btn.onClick}
+                                            data-toggle="tooltip"
+                                            data-placement="bottom"
+                                            title={btn.title}
+                                            disabled={btn.disabled}
+                                            tabIndex="1"
+                                            {...(btn.autoFocus && { autoFocus: true })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos-2" role="button" data-slide="prev">
+                        <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span className="sr-only">Previous</span>
+                    </a>
+                    <a className="carousel-control-next" href="#carousel-menu-method-pagos-2" role="button" data-slide="next">
+                        <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span className="sr-only">Next</span>
+                    </a>
+                </div>
+            </>
+        );
+    };
+
+    const renderTotalItems = () => {
+        const items = [
+            { key: 'gravado', value: props.TotalGravadas, label: 'Gravado' },
+            { key: 'inafecto', value: props.TotalInafectas, label: 'Inafecto' },
+            { key: 'exonerado', value: props.TotalExoneradas, label: 'Exonerado' },
+            { key: 'gratuito', value: props.Gratuitas, label: 'Gratuito' },
+            { key: 'icbper', value: props.TotalICBPER, label: 'ICBPER' },
+            { key: 'igv', value: props.TotalIGV, label: 'IGV' },
+            { key: 'redondeo', value: props.redondeo, label: 'Redondeo' }
+        ];
+
+        return items.map(item => {
+            if (item.value > 0) {
+                return (
+                    <p key={item.key} value={item.value}>
+                        <strong>
+                            <span>
+                                <span>{item.label}</span><br/>
+                                <span style={{whiteSpace: 'nowrap'}}>
+                                    S/. {decimalAdjust('floor', item.value, -2)}
+                                </span>
+                            </span>
+                        </strong>
+                    </p>
+                );
+            }
+            return null;
+        });
     };
 
     return (
@@ -290,7 +465,7 @@ const PagosUI = props => {
             <div className="pagos__container" tabIndex="-1">
                 <div className="row pagos">
                     <div className="preventa__container_data col-12 col-sm-6">
-                        <div className="row ">
+                        <div className="row">
                             <div className="col-12 col-sm-6 mt-3">
                                 {showNuevaPreventa && (
                                     <BotonGestionPreventas
@@ -299,19 +474,16 @@ const PagosUI = props => {
                                         tabIndex="0"
                                     />
                                 )}
-                                {props.isLoading ? null :
-                                    props.hasPayed ? null :
-                                        props.permisosEditar ? <button
-                                            type="button"
-                                            className="boton__naranja ml-1"
-                                            title="Editar Preventa"
-                                            onClick={() =>
-                                                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
-                                            }
-                                        >
-                                            <i className="fa fa-edit" />
-                                        </button> : null
-                                }
+                                {!props.isLoading && !props.hasPayed && props.permisosEditar && (
+                                    <button
+                                        type="button"
+                                        className="boton__naranja ml-1"
+                                        title="Editar Preventa"
+                                        onClick={() => props.setRedirect("/preVentas/edit/" + props.IdPreventa)}
+                                    >
+                                        <i className="fa fa-edit" />
+                                    </button>
+                                )}
                             </div>
                             <div className="col-12 col-sm-6 d-flex justify-content-end preventa__cliente mt-3">
                                 <input
@@ -325,9 +497,7 @@ const PagosUI = props => {
                                 />
                                 <div className="preventa__cliente--contenido">
                                     <p>{props.preventa.Alias}</p>
-                                    <p>
-                                        <strong>{props.preventa.NroTipoDocumento}</strong>
-                                    </p>
+                                    <p><strong>{props.preventa.NroTipoDocumento}</strong></p>
                                     <p>{props.preventa.RazonSocial}</p>
                                 </div>
                             </div>
@@ -338,9 +508,7 @@ const PagosUI = props => {
                                 id="table-productos-to-xls"
                                 data={props.detallePreventa}
                                 filterable
-                                defaultFilterMethod={(filter, row) =>
-                                    String(row[filter.id]) === filter.value
-                                }
+                                defaultFilterMethod={(filter, row) => String(row[filter.id]) === filter.value}
                                 columns={[
                                     {
                                         columns: [
@@ -349,17 +517,14 @@ const PagosUI = props => {
                                                 id: "NombreProductoConPresentacion",
                                                 accessor: d => {
                                                     let nombreProducto = d.NombreProductoConPresentacion;
-
                                                     if (nombreProducto.includes(d.unidadMedida)) {
                                                         nombreProducto = nombreProducto.replace(d.unidadMedida, '') + ' ' + d.unidadMedida;
                                                     } else {
                                                         nombreProducto = nombreProducto + ' ' + d.unidadMedida;
                                                     }
-
                                                     if (nombreProducto.includes(d.NombrePresentacion)) {
                                                         nombreProducto = nombreProducto.replace(d.NombrePresentacion, '');
                                                     }
-
                                                     return nombreProducto;
                                                 },
                                                 filterMethod: (filter, rows) =>
@@ -373,54 +538,34 @@ const PagosUI = props => {
                                                 id: "Cantidad",
                                                 accessor: d => d.Cantidad,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {
-                                                        keys: ["Cantidad"]
-                                                    }),
+                                                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
                                                 filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            textAlign: "right"
-                                                        }
-                                                    };
-                                                }
+                                                style: { textAlign: "right" }
                                             },
                                             {
                                                 Header: "Precio",
                                                 id: "PrecioVenta",
-                                                accessor: d => `S./ ${decimalAdjust('floor', d.PrecioVenta, -2)}`,
+                                                accessor: d => `S/. ${decimalAdjust('floor', d.PrecioVenta, -2)}`,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {
-                                                        keys: ["PrecioVenta"]
-                                                    }),
+                                                    matchSorter(rows, filter.value, { keys: ["PrecioVenta"] }),
                                                 filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            textAlign: "right"
-                                                        }
-                                                    };
-                                                }
+                                                style: { textAlign: "right" }
                                             },
                                             {
                                                 Header: "Descuento",
                                                 id: "Descuento",
-                                                accessor: d => `S./ ${decimalAdjust('floor', d.Descuento, -2)}`,
+                                                accessor: d => `S/. ${decimalAdjust('floor', d.Descuento, -2)}`,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {
-                                                        keys: ["Descuento"]
-                                                    }),
-                                                filterAll: true,
+                                                    matchSorter(rows, filter.value, { keys: ["Descuento"] }),
+                                                filterAll: true
                                             },
                                             {
                                                 Header: "Total",
                                                 id: "Total",
-                                                accessor: d => `S./ ${decimalAdjust('floor', d.Total, -2)}`,
+                                                accessor: d => `S/. ${decimalAdjust('floor', d.Total, -2)}`,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {
-                                                        keys: ["Total"]
-                                                    }),
-                                                filterAll: true,
+                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                filterAll: true
                                             }
                                         ]
                                     }
@@ -442,356 +587,54 @@ const PagosUI = props => {
                     <div className="encabezado col-12 col-sm-6 encabezado-resp">
                         <div className="mt-1">PAGOS - {props.TipoModalidadPago}</div>
                         <div className="pagos__tipo--comprobante">
-                            <button
-                                type="button"
-                                tabIndex="0"
-                                className={
-                                    props.TipoComprobante === FACTURA
-                                        ? "pagos__tipo--comprobante--item--active"
-                                        : "pagos__tipo--comprobante--item"
-                                }
-                                value={props.TipoComprobante}
-                                onClick={function () {
-                                    props.handleTipoComprobante(2);
-                                }}
-                                hidden={props.TipoComprobante !== FACTURA}
-                            >
-                                Factura
-                            </button>
-                            <button
-                                type="button"
-                                tabIndex="0"
-                                className={
-                                    props.TipoComprobante === BOLETA
-                                        ? "pagos__tipo--comprobante--item--active"
-                                        : "pagos__tipo--comprobante--item"
-                                }
-                                value={props.TipoComprobante}
-                                onClick={function () {
-                                    props.handleTipoComprobante(4);
-                                }}
-                                hidden={props.TipoComprobante !== BOLETA}
-                            >
-                                Boleta
-                            </button>
-                            <button
-                                type="button"
-                                tabIndex="0"
-                                className={
-                                    props.TipoComprobante === VALE
-                                        ? "pagos__tipo--comprobante--item--active"
-                                        : "pagos__tipo--comprobante--item"
-                                }
-                                value={props.TipoComprobante}
-                                onClick={function () {
-                                    props.handleTipoComprobante(1);
-                                }}
-                                hidden={props.TipoComprobante !== VALE}
-                            >
-                                Vale
-                            </button>
+                            {[FACTURA, BOLETA, VALE].map((tipo, idx) => (
+                                <button
+                                    key={tipo}
+                                    type="button"
+                                    tabIndex="0"
+                                    className={
+                                        props.TipoComprobante === tipo
+                                            ? "pagos__tipo--comprobante--item--active"
+                                            : "pagos__tipo--comprobante--item"
+                                    }
+                                    hidden={props.TipoComprobante !== tipo}
+                                    onClick={() => props.handleTipoComprobante(
+                                        tipo === FACTURA ? 2 : tipo === BOLETA ? 4 : 1
+                                    )}
+                                >
+                                    {tipo === FACTURA ? "Factura" : tipo === BOLETA ? "Boleta" : "Vale"}
+                                </button>
+                            ))}
                         </div>
                         <div className="detalles__pago">
                             <div className="detalles__pago__item">
-
-                                {props.Pagos.map((pago, index) => {
-                                    return (
-                                        <DetallePago
-                                            key={`pay_${index}`}
-                                            IdTipoPago={pago.IdTipoPago}
-                                            Monto={pago.Monto}
-                                            Referencia={pago.Referencia}
-                                            handleFocus={props.handleFocus}
-                                            handleMontoPago={async function (event) {
-                                                await validateMontoUpdate(index, event.target.value, pago.IdTipoPago);
-                                            }}
-                                            handleReferenciaPago={function (event) {
-                                                props.updateReferenciaPago(index, event.target.value);
-                                            }}
-                                            handleSelectPlazosCredito={async function (event) {
-                                                await props.updateFechaPago(index, event.target.value);
-                                            }}
-                                            PlazoCredito={pago.PlazoCredito}
-                                            handlePagoEnterKeyUp={props.handlePagoEnterKeyUp}
-                                            handleRemovePago={function () {
-                                                props.removePago(index);
-                                            }}
-                                            fechaPago={pago.FechaPago}
-                                        />
-                                    );
-                                })}
+                                {props.Pagos.map((pago, index) => (
+                                    <DetallePago
+                                        key={`pay_${index}`}
+                                        IdTipoPago={pago.IdTipoPago}
+                                        Monto={pago.Monto}
+                                        Referencia={pago.Referencia}
+                                        handleFocus={props.handleFocus}
+                                        handleMontoPago={async (event) => {
+                                            await validateMontoUpdate(index, event.target.value, pago.IdTipoPago);
+                                        }}
+                                        handleReferenciaPago={(event) => {
+                                            props.updateReferenciaPago(index, event.target.value);
+                                        }}
+                                        handleSelectPlazosCredito={async (event) => {
+                                            await props.updateFechaPago(index, event.target.value);
+                                        }}
+                                        PlazoCredito={pago.PlazoCredito}
+                                        handlePagoEnterKeyUp={props.handlePagoEnterKeyUp}
+                                        handleRemovePago={() => props.removePago(index)}
+                                        fechaPago={pago.FechaPago}
+                                    />
+                                ))}
                             </div>
                         </div>
+                        
                         <div className="pagos__methods--container w-100">
-                            <div id="carousel-menu-method-pagos"
-                                 className="carousel carousel-dark slide w-100 botones-desk" data-interval="false">
-                                <div className="carousel-inner ">
-                                    <div className="carousel-item active ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Pos}
-                                                    className="btn btn-outline-secondary"
-                                                    onClick={handleTipoPagoWithValidation(POS)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    title="POS"
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                            <div className="pagos__methods ml-2">
-                                                <input
-                                                    type="image"
-                                                    src={EfectivoImg}
-                                                    className="btn btn-outline-success"
-                                                    onClick={handleTipoPagoWithValidation(EFECTIVO)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Efectivo"
-                                                    tabIndex="1"
-                                                    disabled={disableAll || props.PagoEfectivoUnico || props.creditoSelected}
-                                                    autoFocus
-                                                />
-                                            </div>
-                                            <div className="pagos__methods ml-2">
-                                                <input
-                                                    type="image"
-                                                    src={Yape}
-                                                    className="btn btn-yape"
-                                                    onClick={handleTipoPagoWithValidation(YAPE)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Yape"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={OtrosPagos}
-                                                    className="btn btn-outline-warning"
-                                                    onClick={() => checkPerm('pago-otros', OTROS)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Otros métodos de pago"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                            <div className="pagos__methods ml-2">
-                                                <input
-                                                    type="image"
-                                                    src={Credito}
-                                                    className="btn btn-outline-danger"
-                                                    onClick={() => checkPerm('vender-a-credito', PAGO_CREDITO)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Crédito"
-                                                    disabled={disableAll || disableCredit}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                            <div className="pagos__methods ml-2">
-                                                <input
-                                                    type="image"
-                                                    src={Plin}
-                                                    className="btn btn-yape"
-                                                    onClick={handleTipoPagoWithValidation(PLIN)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Yape"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Tunki}
-                                                    className="btn btn-yape"
-                                                    onClick={handleTipoPagoWithValidation(TUNKI)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Yape"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                            <div className="pagos__methods ml-2">
-                                                <input
-                                                    type="image"
-                                                    src={Rappi}
-                                                    className="btn btn-fpay"
-                                                    onClick={handleTipoPagoWithValidation(RAPPI)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Rappi"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos"
-                                   role="button"
-                                   data-slide="prev">
-                                    <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-                                    <span className="sr-only">Previous</span>
-                                </a>
-                                <a className="carousel-control-next" href="#carousel-menu-method-pagos" role="button"
-                                   data-slide="next">
-                                    <span className="carousel-control-next-icon" aria-hidden="true"></span>
-                                    <span className="sr-only">Next</span>
-                                </a>
-                            </div>
-                            <div id="carousel-menu-method-pagos-2"
-                                 className="carousel carousel-dark slide w-100 botones-resp" data-interval="false">
-                                <div className="carousel-inner ">
-                                    <div className="carousel-item active ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Pos}
-                                                    className="btn btn-outline-secondary"
-                                                    onClick={handleTipoPagoWithValidation(POS)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    title="POS"
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={EfectivoImg}
-                                                    className="btn btn-outline-success"
-                                                    onClick={handleTipoPagoWithValidation(EFECTIVO)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Efectivo"
-                                                    tabIndex="1"
-                                                    disabled={disableAll || props.PagoEfectivoUnico || props.creditoSelected}
-                                                    autoFocus
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Yape}
-                                                    className="btn btn-yape"
-                                                    onClick={handleTipoPagoWithValidation(YAPE)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Yape"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Mastercard}
-                                                    className="btn btn-outline-danger"
-                                                    onClick={handleTipoPagoWithValidation(MASTER)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Mastercard"
-                                                    disabled={props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={American}
-                                                    className="btn btn-outline-info"
-                                                    onClick={handleTipoPagoWithValidation(AMERICAN)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="American Express"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={OtrosPagos}
-                                                    className="btn btn-outline-warning"
-                                                    onClick={handleTipoPagoWithValidation(OTROS)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Otros métodos de pago"
-                                                    disabled={disableAll || props.creditoSelected}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="carousel-item ">
-                                        <div className="pagos__methods--container">
-                                            <div className="pagos__methods">
-                                                <input
-                                                    type="image"
-                                                    src={Credito}
-                                                    className="btn btn-outline-danger"
-                                                    onClick={handleTipoPagoWithValidation(PAGO_CREDITO)}
-                                                    data-toggle="tooltip"
-                                                    data-placement="bottom"
-                                                    title="Crédito"
-                                                    disabled={disableAll || disableCredit}
-                                                    tabIndex="1"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <a className="carousel-control-prev btn-atras" href="#carousel-menu-method-pagos-2"
-                                   role="button"
-                                   data-slide="prev">
-                                    <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-                                    <span className="sr-only">Previous</span>
-                                </a>
-                                <a className="carousel-control-next" href="#carousel-menu-method-pagos-2" role="button"
-                                   data-slide="next">
-                                    <span className="carousel-control-next-icon" aria-hidden="true"></span>
-                                    <span className="sr-only">Next</span>
-                                </a>
-                            </div>
+                            {renderPaymentMethodsCarousel()}
                         </div>
 
                         <div className="info__input__container">
@@ -804,22 +647,7 @@ const PagosUI = props => {
                                     aria-label="Soles"
                                     placeholder="0.00"
                                     readOnly
-                                    value={
-                                        (() => {
-                                            if (!props.Vuelto) {
-                                                return 0.00
-                                            }
-
-                                            if (!confEmpresa.showExactChange) {
-                                                return (props.TotalPagado - props.TotalRedondeado) && (props.TotalPagado - props.TotalRedondeado).toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })
-                                            } else {
-                                                return decimalAdjust("floor", props.Vuelto, -2)
-                                            }
-                                        })()
-                                    }
+                                    value={vueltoCalculado}
                                 />
                             </div>
                             <div className="input__container">
@@ -846,77 +674,16 @@ const PagosUI = props => {
                                     onChange={props.handleOrdenCompra}
                                 />
                             </div>
-
-                            <GuiaRemisionSelect onChange={props.handleGuiaRemision}/>
+                            <GuiaRemisionSelect onChange={props.handleGuiaRemision} />
                         </div>
                     </div>
                 </div>
 
                 <div className="totals__container row">
                     <div className="totals__container--item col-12 col-sm-6">
-                        <p value={props.TotalGravadas}>
-                            <strong>
-                                {props.TotalGravadas > 0 &&
-                                    <span>
-                                        <span>Gravado</span><br/>
-                                        <span
-                                            style={{whiteSpace: 'nowrap'}}>S/. {Number(props.TotalGravadas).toFixed(2)}</span>
-                                    </span>
-                                }
-                            </strong>
-                        </p>
-                        <p value={props.TotalInafectas}>
-                            <strong>
-                                {props.TotalInafectas > 0 &&
-                                    "Inafecto" + "S/. " +
-                                    props.TotalInafectas}
-                            </strong>
-                        </p>
-                        <p value={props.TotalExoneradas}>
-                            <strong>
-                                {props.TotalExoneradas > 0 &&
-                                    "Exonerado" + "S/. " +
-                                    props.TotalExoneradas}
-                            </strong>
-                        </p>
-                        <p value={props.Gratuitas}>
-                            <strong>
-                                {props.Gratuitas > 0 &&
-                                    "Gratuito" + "S/. " +
-                                    props.Gratuitas}
-                            </strong>
-                        </p>
-
-                        <p value={props.TotalICBPER}>
-                            <strong>
-                                {props.TotalICBPER > 0 &&
-                                    "ICBPER" + "S/. " +
-                                    props.TotalICBPER}
-                            </strong>
-                        </p>
-                        <p value={props.TotalIGV}>
-                            <strong>
-                                {props.TotalIGV > 0 &&
-                                    <span>
-                                        <span>IGV</span><br/>
-                                        <span
-                                            style={{whiteSpace: 'nowrap'}}>S/. {Number(props.TotalIGV).toFixed(2)}</span>
-                                    </span>
-                                }
-                            </strong>
-                        </p>
-                        <p>
-                            <strong>
-                                {props.redondeo > 0 &&
-                                    <span>
-                                        <span>Redondeo</span><br/>
-                                        <span
-                                            style={{whiteSpace: 'nowrap'}}>S/. {decimalAdjust('floor', props.redondeo, -2)}</span>
-                                    </span>
-                                }
-                            </strong>
-                        </p>
+                        {renderTotalItems()}
                     </div>
+                    
                     <div className="totals__container--item-total col-12 col-sm-2 total-resp">
                         <span style={{display: "block", margin: "auto"}}>
                             {"S/" + props.Total.toLocaleString("en", {
@@ -929,54 +696,49 @@ const PagosUI = props => {
                     <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-between">
                         <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
-                                {round(props.Total - props.TotalPagado, 2) > 0 &&
-                                    "Pendiente S/" +
-                                    round(props.Total - props.TotalPagado, 2).toLocaleString(
-                                        "en",
-                                        {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }
-                                    )}
+                                {saldoRestante > 0 && 
+                                    `Pendiente S/${saldoRestante.toLocaleString("en", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}`
+                                }
                             </strong>
                         </p>
 
                         {props.isLoading ? "Cargando" : props.error ? "Ha ocurrido un error" : (
-                            props.hasPayed ? <BotonNuevaPreventa
-                                to="/pre-invoice/add"
-                                title="Lista de Preventas Pendientes"
-                                tabIndex="0"
-                                style={{height: "100%"}}
-                            /> : <button
-                                className="pagos__boton"
-                                onClick={handleFirstButtonClick}
-                                tabIndex="3"
-                                hidden={
-                                    !props.detallePreventa.length
-                                }
-                                disabled={
-                                    !(props.TotalPagado >= props.Total && props.ClickPagar)
-                                }
-                            >
-                                PAGAR
-                            </button>
+                            props.hasPayed ? (
+                                <BotonNuevaPreventa
+                                    to="/pre-invoice/add"
+                                    title="Lista de Preventas Pendientes"
+                                    tabIndex="0"
+                                    style={{height: "100%"}}
+                                />
+                            ) : (
+                                <button
+                                    className="pagos__boton"
+                                    onClick={handleFirstButtonClick}
+                                    tabIndex="3"
+                                    hidden={!props.detallePreventa.length}
+                                    disabled={!(props.TotalPagado >= props.Total && props.ClickPagar)}
+                                >
+                                    PAGAR
+                                </button>
+                            )
                         )}
 
-                        {props.Venta && props.hasPayed ? (
+                        {props.Venta && props.hasPayed && (
                             <>
                                 <div className="botones-desk">
                                     <button
                                         className="boton__verdeClaro--letras ml-1 ml-5"
-                                        onClick={() =>
-                                            props.printTicketVenta(props.Venta, props.DetallesVenta)
-                                        }
+                                        onClick={() => props.printTicketVenta(props.Venta, props.DetallesVenta)}
                                         tabIndex="4"
                                         style={{height: "100%", borderRadius: "15px"}}
                                     >
                                         Ticket <i className="fas fa-print"/>
                                     </button>
                                     <button
-                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg,props.cuentasBancarias)}
+                                        onClick={() => printA4(props.DetallesVenta, props.Venta, props.extImg, props.cuentasBancarias)}
                                         className="boton__verdeOscuro--letras ml-1"
                                         tabIndex="5"
                                         style={{height: "100%", borderRadius: "15px"}}
@@ -994,29 +756,36 @@ const PagosUI = props => {
                                     </button>
                                 </div>
                             </>
-                        ) : null}
+                        )}
                     </div>
                 </div>
             </div>
 
-            <Modal isOpen={showModalValidacion} onClose={() => setShowModalValidacion(false)} width='900px'
-                   title="Validar venta crédito">
+            <Modal 
+                isOpen={showModalValidacion} 
+                onClose={() => setShowModalValidacion(false)} 
+                width='900px'
+                title="Validar venta crédito"
+            >
                 <label className="font-weight-bold" htmlFor="inputValidacion">
                     Código
                 </label>
-                <input type="password"
-                       name="inputValidacion"
-                       className="form-control mb-2"
-                       defaultValue={""}
-                       value={typedCodigoUsuario}
-                       onChange={e => setTypedCodigoUsuario(e.target.value)}/>
+                <input 
+                    type="password"
+                    name="inputValidacion"
+                    className="form-control mb-2"
+                    value={typedCodigoUsuario}
+                    onChange={e => setTypedCodigoUsuario(e.target.value)}
+                />
 
                 <div className="d-flex justify-content-end">
-                <button
-                    className="btn btn-verde-mfp-letra-normal"
-                    title="Validar"
-                    onClick={validarCodigoUsuario}
-                >Validar</button>
+                    <button
+                        className="btn btn-verde-mfp-letra-normal"
+                        title="Validar"
+                        onClick={validarCodigoUsuario}
+                    >
+                        Validar
+                    </button>
                 </div>
             </Modal>
         </>
