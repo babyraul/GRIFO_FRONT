@@ -24,8 +24,6 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         showSalePriceOnNotaEgreso: false
     })
 
-    
-
     const bloquearBotonTemporalmente = () => {
         setBotonBloqueado(true);
         
@@ -46,13 +44,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         fetchConfigMovAlmacen().then(conf => {
             setConfigMovAlmacen(conf);
         });
-    }, [])
-
-    useEffect(() => {
-        if (idMovimiento) {
-            cargarDatosMovimiento();
-        }
-    }, [idMovimiento]);
+    }, []);
 
     useEffect(() => {
         return () => {
@@ -62,31 +54,25 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         };
     }, [tiempoBloqueo]);
 
+
     useEffect(() => {
-        const task = async () => {
-            const tiposTransaccion = await fetchTiposTransaccion();
-            const sucursalData = await fetchSucursal();
-
-            if (items.length == 0) {
-                const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
-
-                const promises = presentaciones.filter(p => !!p).map(p => chooseProductoByIdPresentacionAndNomProducto(p.IdPresentacion, p.NombreProd));
-                const productos = await Promise.all(promises);
-
-                productos.forEach(p => {
-                    handleChooseProduct({
-                        ...p,
-                        Cantidad: 0,
-                        idTipoTransaccion: tiposTransaccion[0].IdTipoTransaccionAlmacen,
-                    }, sucursalData);
-                });
-            }
+        if (idMovimiento) {
+            cargarDatosMovimiento();
         }
+    }, [idMovimiento]);
 
-        if (datosMovimiento) {
-            task();
+
+    useEffect(() => {
+        if (datosMovimiento?.IdTipoDocumentoSunat) {
+            cargarTiposTransaccion();
         }
-    }, [datosMovimiento])
+    }, [datosMovimiento]);
+
+    useEffect(() => {
+        if (datosMovimiento && tiposTransaccion.length > 0) {
+            procesarDatosCompletos();
+        }
+    }, [datosMovimiento, tiposTransaccion]);
 
     const fetchConfEmpresa = async () => {
         const req = await fetch(`/api/config/emp`);
@@ -101,21 +87,6 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         };
 
         setConfEmpresa(conf);
-    }
-
-    const fetchSucursal = async () => {
-        const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
-
-        if (!response.ok) {
-            return;
-        }
-
-        const data = await response.json();
-
-        const sucursal = data.find(s => s.IdSucursal === datosMovimiento.IdAlmacen);
-
-        setSucursal(sucursal);
-        return sucursal;
     }
 
     const cargarDatosMovimiento = async () => {
@@ -153,15 +124,72 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 });
             }
 
-            await loadItems()
             setDatosMovimiento(data);
         } catch (error) {
             console.error('Error al cargar datos:', error);
             notificarError('Error al cargar los datos del movimiento: ' + error.message);
-        } finally {
             setLoading(false);
         }
     };
+
+    const cargarTiposTransaccion = async () => {
+        try {
+            const tiposTransaccionData = await fetchTiposTransaccion();
+            setTiposTransaccion(tiposTransaccionData);
+        } catch (error) {
+            console.error('Error al cargar tipos de transacción:', error);
+            notificarError('Error al cargar los tipos de transacción: ' + error.message);
+            setLoading(false);
+        }
+    };
+
+    const procesarDatosCompletos = async () => {
+        try {
+            const sucursalData = await fetchSucursal();
+
+            const itemsCargados = await loadItems(tiposTransaccion);
+
+            if (itemsCargados.length === 0 && datosMovimiento.IdProveedor) {
+                const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
+
+                const promises = presentaciones.filter(p => !!p).map(p => 
+                    chooseProductoByIdPresentacionAndNomProducto(p.IdPresentacion, p.NombreProd)
+                );
+                const productos = await Promise.all(promises);
+
+                productos.forEach(p => {
+                    if (p && tiposTransaccion.length > 0) {
+                        handleChooseProduct({
+                            ...p,
+                            Cantidad: 0,
+                            idTipoTransaccion: tiposTransaccion[0].IdTipoTransaccionAlmacen,
+                        }, sucursalData);
+                    }
+                });
+            }
+
+            setLoading(false);
+        } catch (error) {
+            console.error('Error al procesar datos completos:', error);
+            notificarError('Error al procesar los datos: ' + error.message);
+            setLoading(false);
+        }
+    };
+
+    const fetchSucursal = async () => {
+        const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
+
+        if (!response.ok) {
+            return null;
+        }
+
+        const data = await response.json();
+
+        const sucursalData = data.find(s => s.IdSucursal === datosMovimiento.IdAlmacen);
+
+        setSucursal(sucursalData || { Abastecimiento: false });
+        return sucursalData || { Abastecimiento: false };
+    }
 
     const loadProductosAsociados = async (IdProveedor) => {
         const response = await fetch(`/api/movimientosalmacen/productos-asociados/${IdProveedor}`);
@@ -211,17 +239,24 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         return producto;
     }
 
-    const loadItems = async () => {
+    const loadItems = async (tiposTransaccionParam = null) => {
         const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMovimiento}`);
 
         if (!response.ok) {
             setItems([]);
-            return;
+            return [];
         }
 
         const responseData = await response.json();
         const items = responseData[1];
         const detalles = [];
+
+        const tiposTransaccionToUse = tiposTransaccionParam || tiposTransaccion;
+
+        if (!tiposTransaccionToUse || tiposTransaccionToUse.length === 0) {
+            console.warn('Tipos de transacción no disponibles al cargar items');
+            return [];
+        }
 
         for (let i = 0; i < items.length; i++) {
             const x = items[i];
@@ -260,6 +295,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 PrecioCosto: x.Precio,
                 precioUnidadDolar: 0,
                 precioUnidadDolarSinIgv: 0,
+                idTipoTransaccion: tiposTransaccionToUse[0]?.IdTipoTransaccionAlmacen,
             }
 
             detalles.push(d);
@@ -335,9 +371,17 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
     }
 
     const fetchTiposTransaccion = async () => {
+        if (!datosMovimiento?.IdTipoDocumentoSunat) {
+            throw new Error('IdTipoDocumentoSunat no disponible');
+        }
+
         const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${datosMovimiento.IdTipoDocumentoSunat}?idTipoMovAlmacen=2`);
+        
+        if (!response.ok) {
+            throw new Error('Error al cargar tipos de transacción');
+        }
+
         const data = await response.json();
-        setTiposTransaccion(data[1]);
         return data[1];
     }
 
@@ -492,7 +536,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
                 }
             }
 
-            await loadItems();
+            await loadItems(tiposTransaccion);
 
             notificarMsg('Cambios guardados correctamente');
         } catch (error) {
