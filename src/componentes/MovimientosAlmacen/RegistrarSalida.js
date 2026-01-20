@@ -1,7 +1,8 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenSalida";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
+import { OrdenesCompraSelector } from "./ComprasExternasSelector";
 import ModalProveedor from "../clientes/ClienteModal";
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
@@ -10,6 +11,8 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
     const [linkedDocument, setLinkedDocument] = useState(null);
+    const [ordenesCompra, setOrdenesCompra] = useState([]);
+    const [ordenCompraSeleccionada, setOrdenCompraSeleccionada] = useState(null);
     const [modalProveedorIsOpen, setModalProveedorIsOpen] = useState(false);
     const [accionProveedor, setAccionProveedor] = useState(null);
     const [rucProveedor, setRucProveedor] = useState("");
@@ -20,6 +23,10 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
         NomProveedor: "",
         NomContacto: ""
     });
+
+    useEffect(() => {
+        fetchComprasExternas();
+    }, []);
 
     const handleChangeProveedor = (proveedor) => {
         setProveedor(proveedor);
@@ -84,6 +91,23 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
         return data
     };
 
+    const fetchComprasExternas = async () => {
+        const response = await fetch(`/api/ordenescompra/list/allsuc/poratender`);
+
+        if (!response.ok) {
+            notificarError("No se pudo obtener las compras externas.");
+            return;
+        }
+
+        const data = await response.json();
+
+        setOrdenesCompra(data[1]);
+    }
+
+    const handleSeleccionarCompraExterna = (compraExterna) => {
+        setOrdenCompraSeleccionada(compraExterna.IdOrdenCompra);
+    }
+
     const onChangeLinkedDocument = (linkedDocument) => {
         setLinkedDocument(linkedDocument);
     }
@@ -114,7 +138,7 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
                 IdTipoDocumentoSunat: linkedDocument.tipoDoc,
                 NroDocumentoSunat: null,
                 DocInterno: "",
-                IdOrdenCompra: null,
+                IdOrdenCompra: ordenCompraSeleccionada,
                 NroOrdenCompra: "",
                 Estado: "Sin procesar",
                 IdProveedor: proveedor.IdProveedor,
@@ -163,6 +187,12 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
                             handleClickNuevoProveedor={handleClickNuevoProveedor}
                             handleClickBuscarProveedor={handleClickBuscarProveedor}
                         />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12 my-2">
+                        <label className="font-weight-bold mt-0">Asociar con orden de compra</label>
+                        <OrdenesCompraSelector options={ordenesCompra} onSeleccionChange={handleSeleccionarCompraExterna} />
                     </div>
                 </div>
                 <div className="row">
