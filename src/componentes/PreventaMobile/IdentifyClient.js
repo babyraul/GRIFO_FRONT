@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import ClientPicker from "../invoice/ClientPicker";
+import { BOLETA, FACTURA, VALE } from "../../Global";
 
 export function IdentifyClient({ onChangeClient }) {
     const [docType, setDocType] = useState("1"); // Por defecto: VALE
@@ -7,6 +8,7 @@ export function IdentifyClient({ onChangeClient }) {
     const [clientData, setClientData] = useState(null);
     const [clientName, setClientName] = useState("");
     const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const [nroTipoDocumento, setNroTipoDocumento] = useState("");
     const prevDocNumberRef = useRef("99999999");
 
     // Efecto para el cliente por defecto (solo al montar)
@@ -17,7 +19,9 @@ export function IdentifyClient({ onChangeClient }) {
                 if (req.ok) {
                     const data = await req.json();
                     if (Array.isArray(data) && data.length > 0) {
-                        setClientData(data[0]);
+                        const defaultClient = data[0];
+                        setClientData(defaultClient);
+                        setNroTipoDocumento(defaultClient.NroTipoDocumento || "");
                     }
                 }
             } catch (e) {
@@ -31,13 +35,21 @@ export function IdentifyClient({ onChangeClient }) {
     useEffect(() => {
         if (!clientData) {
             setClientName("");
+            setNroTipoDocumento("");
             onChangeClient(null);
             return;
         }
 
         setClientName(clientData.RazonSocial || clientData.Nombre || "");
-        onChangeClient(clientData);
-    }, [clientData, onChangeClient]);
+        setNroTipoDocumento(clientData.NroTipoDocumento || "");
+        
+        // Enviar datos completos al padre
+        onChangeClient({
+            ...clientData,
+            tipoComprobante: docType,
+            nroTipoDocumento: clientData.NroTipoDocumento || ""
+        });
+    }, [clientData, onChangeClient, docType]);
 
     // Función para buscar cliente
     const fetchClient = async (numero) => {
@@ -61,24 +73,6 @@ export function IdentifyClient({ onChangeClient }) {
         }
     };
 
-    // Función para determinar el tipo de documento sugerido basado en el número
-    const getSuggestedDocType = useCallback((docNum) => {
-        if (typeof docNum !== 'string') return "1";
-        
-        // Si es DNI (8 dígitos)
-        if (docNum.length === 8 && /^\d{8}$/.test(docNum)) {
-            return "4"; // BOLETA
-        }
-        
-        // Si es RUC (11 dígitos, empieza con 10 o 20)
-        if (docNum.length === 11 && /^(10|20)\d{9}$/.test(docNum)) {
-            return "2"; // FACTURA
-        }
-        
-        // Para otros casos (incluyendo "99999999"), mantener el tipo actual o usar VALE
-        return "1"; // VALE
-    }, []);
-
     // Efecto para manejar cambios en el número de documento
     useEffect(() => {
         // Evitar procesar en la carga inicial o si no ha cambiado
@@ -86,80 +80,83 @@ export function IdentifyClient({ onChangeClient }) {
         
         prevDocNumberRef.current = docNumber;
         
-        // Solo sugerir cambio automático si no es VALE
-        if (docType !== "1") {
-            const suggestedDocType = getSuggestedDocType(docNumber);
-            
-            // Si el usuario tiene seleccionado FACTURA o BOLETA, 
-            // y escribe un número que corresponde a otro tipo, sugerir cambio
-            if (docType === "2" && suggestedDocType === "4") {
-                // El usuario tenía FACTURA pero escribió un DNI -> cambiar a BOLETA
-                setDocType("4");
-            } else if (docType === "4" && suggestedDocType === "2") {
-                // El usuario tenía BOLETA pero escribió un RUC -> cambiar a FACTURA
+        // LÓGICA SIMPLIFICADA COMO EL PADRE:
+        // Cuando el número cambia a 11 dígitos, cambiar automáticamente a FACTURA
+        if (docNumber.length === 11) {
+            // Cambiar a FACTURA si no lo está ya
+            if (docType !== "2") {
                 setDocType("2");
-            } else if (docType !== "1" && suggestedDocType === "1") {
-                // El usuario tenía FACTURA/BOLETA pero escribió algo inválido
-                // Mantener el tipo actual
             }
+            
+            // Buscar cliente por RUC
+            const searchClient = async () => {
+                const client = await fetchClient(docNumber);
+                setClientData(client);
+            };
+            searchClient();
+        } 
+        // Para DNI (8 dígitos) - NO cambiar automáticamente a BOLETA
+        // Solo buscar cliente si ya tenemos BOLETA seleccionada
+        else if (docNumber.length === 8 && /^\d{8}$/.test(docNumber) && docType === "4") {
+            // Buscar cliente por DNI
+            const searchClient = async () => {
+                const client = await fetchClient(docNumber);
+                setClientData(client);
+            };
+            searchClient();
         }
-        
-        // Buscar cliente solo para FACTURA o BOLETA válidos
-        if (docType === "4" && docNumber.length === 8 && /^\d{8}$/.test(docNumber)) {
-            // Buscar DNI
-            const searchClient = async () => {
-                const client = await fetchClient(docNumber);
+        // Si es el número por defecto y tenemos VALE
+        else if (docNumber === "99999999" && docType === "1") {
+            // Cargar cliente por defecto
+            const fetchDefaultClient = async () => {
+                const client = await fetchClient("99999999");
                 setClientData(client);
             };
-            searchClient();
-        } else if (docType === "2" && docNumber.length === 11 && /^(10|20)\d{9}$/.test(docNumber)) {
-            // Buscar RUC
-            const searchClient = async () => {
-                const client = await fetchClient(docNumber);
-                setClientData(client);
-            };
-            searchClient();
-        } else if (docType === "1") {
-            // Para VALE, buscar si es el número por defecto
-            if (docNumber === "99999999") {
-                const fetchDefaultClient = async () => {
-                    const client = await fetchClient("99999999");
-                    setClientData(client);
-                };
-                fetchDefaultClient();
-            } else {
-                // Para otros números en VALE, limpiar cliente
+            fetchDefaultClient();
+        }
+        // Para otros casos en VALE
+        else if (docType === "1") {
+            // Para VALE con números diferentes al por defecto, limpiar cliente
+            if (docNumber !== "99999999") {
                 setClientData(null);
             }
         }
+        // Si el número no es válido para el tipo actual, limpiar cliente
+        else if ((docType === "4" && (docNumber.length !== 8 || !/^\d{8}$/.test(docNumber))) ||
+                 (docType === "2" && docNumber.length !== 11)) {
+            setClientData(null);
+        }
         
         setIsInitialLoad(false);
-    }, [docNumber, docType, getSuggestedDocType, isInitialLoad]);
+    }, [docNumber, docType, isInitialLoad]);
 
     // Manejar cambio MANUAL del tipo de documento
     const handleDocTypeChange = (e) => {
         const newDocType = e.target.value;
-        
-        // Guardar el tipo anterior para comparar
         const oldDocType = docType;
         
         // Actualizar el tipo de documento
         setDocType(newDocType);
         
-        // Si cambiamos de VALE a FACTURA/BOLETA, verificar si el número actual es válido
-        if (oldDocType === "1" && newDocType !== "1") {
-            const suggestedDocType = getSuggestedDocType(docNumber);
-            
-            // Si el número actual no coincide con el nuevo tipo, limpiar cliente
-            if ((newDocType === "4" && suggestedDocType !== "4") || 
-                (newDocType === "2" && suggestedDocType !== "2")) {
-                setClientData(null);
-                setClientName("");
-            }
+        // LÓGICA COPIADA DEL PADRE:
+        // Si cambiamos a FACTURA y el número tiene 11 dígitos, buscar cliente
+        if (newDocType === "2" && docNumber.length === 11) {
+            const searchClient = async () => {
+                const client = await fetchClient(docNumber);
+                setClientData(client);
+            };
+            searchClient();
         }
-        
-        // Si cambiamos a VALE, buscar el cliente por defecto
-        if (newDocType === "1") {
+        // Si cambiamos a BOLETA y el número tiene 8 dígitos, buscar cliente
+        else if (newDocType === "4" && docNumber.length === 8 && /^\d{8}$/.test(docNumber)) {
+            const searchClient = async () => {
+                const client = await fetchClient(docNumber);
+                setClientData(client);
+            };
+            searchClient();
+        }
+        // Si cambiamos a VALE
+        else if (newDocType === "1") {
             if (docNumber === "99999999") {
                 const fetchDefaultClient = async () => {
                     const client = await fetchClient("99999999");
@@ -168,6 +165,15 @@ export function IdentifyClient({ onChangeClient }) {
                 fetchDefaultClient();
             } else {
                 setClientData(null);
+            }
+        }
+        // Si cambiamos de un tipo a otro y el número no es compatible, limpiar cliente
+        else if (oldDocType !== newDocType) {
+            // Si cambiamos de FACTURA/BOLETA a otro tipo y el número no es compatible
+            if ((oldDocType === "2" && newDocType === "4" && docNumber.length !== 8) ||
+                (oldDocType === "4" && newDocType === "2" && docNumber.length !== 11)) {
+                setClientData(null);
+                setClientName("");
             }
         }
     };
@@ -177,25 +183,47 @@ export function IdentifyClient({ onChangeClient }) {
         if (!client) {
             setClientData(null);
             setClientName("");
+            setNroTipoDocumento("");
+            setDocNumber("");
+            setDocType("1"); // Volver a VALE
             return;
         }
         
-        const clientDocNumber = client.NumeroDocumento || "99999999";
+        const clientDocNumber = client.NumeroDocumento || "";
         
         // Actualizar número de documento
         setDocNumber(clientDocNumber);
         
-        // Determinar automáticamente el tipo de documento basado en el número del cliente
-        if (clientDocNumber.length === 8 && /^\d{8}$/.test(clientDocNumber)) {
-            setDocType("4"); // BOLETA para DNI
-        } else if (clientDocNumber.length === 11 && /^(10|20)\d{9}$/.test(clientDocNumber)) {
-            setDocType("2"); // FACTURA para RUC
+        // LÓGICA DEL PADRE: Si tiene 11 dígitos -> FACTURA, sino mantener VALE o actual
+        // El padre en línea 636-639 tiene esta lógica:
+        // IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
+        if (clientDocNumber.length === 11) {
+            setDocType("2"); // FACTURA para RUC de 11 dígitos
         } else {
-            setDocType("1"); // VALE para otros casos
+            // Para DNI (8 dígitos) o otros, NO cambiar automáticamente
+            // Mantener el tipo actual o usar VALE si no hay cliente
+            if (!clientData) {
+                setDocType("1"); // VALE por defecto
+            }
         }
         
         // Actualizar datos del cliente
         setClientData(client);
+        setNroTipoDocumento(client.NroTipoDocumento || "");
+    };
+
+    // Función personalizada para ClientPicker que intercepta la selección
+    const customHandleSelectClient = (client) => {
+        handleSelectClient(client);
+        
+        // También llamar a onChangeClient directamente con los datos
+        if (client && onChangeClient) {
+            onChangeClient({
+                ...client,
+                tipoComprobante: client.NumeroDocumento?.length === 11 ? "2" : docType,
+                nroTipoDocumento: client.NroTipoDocumento || ""
+            });
+        }
     };
 
     return (
@@ -212,7 +240,7 @@ export function IdentifyClient({ onChangeClient }) {
             </select>
 
             <ClientPicker
-                onSelectClient={handleSelectClient}
+                onSelectClient={customHandleSelectClient}
                 defaultClient={docNumber}
                 className="custom-client-picker"
             />
@@ -223,6 +251,11 @@ export function IdentifyClient({ onChangeClient }) {
                     {clientData?.NumeroDocumento && (
                         <small className="ms-2 text-muted">
                             ({docType === "2" ? "RUC" : docType === "4" ? "DNI" : "VALE"}: {clientData.NumeroDocumento})
+                            {nroTipoDocumento && (
+                                <span className="ms-2">
+                                    (Tipo: {nroTipoDocumento})
+                                </span>
+                            )}
                         </small>
                     )}
                 </div>
