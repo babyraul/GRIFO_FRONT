@@ -7,7 +7,12 @@ import {
     AMERICAN,
     OTROS,
     PAGO_CREDITO,
-    FPAY, decimalAdjust, PLIN, RAPPI, TUNKI, YAPE
+    FPAY, 
+    decimalAdjust, 
+    PLIN, 
+    RAPPI, 
+    TUNKI, 
+    YAPE
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -22,23 +27,23 @@ import Rappi from "./images/rappi logo.png";
 import Tunki from "./images/tunki logo.png";
 import moment from "moment";
 
-// Mapeo de imágenes para evitar duplicación
-const paymentImages = {
-    [EFECTIVO]: { src: EfectivoImg, className: "btn-outline-success" },
-    [MASTER]: { src: Mastercard, className: "btn-outline-danger" },
-    [POS]: { src: Pos, className: "btn-outline-secondary" },
-    [AMERICAN]: { src: American, className: "btn-outline-info" },
-    [OTROS]: { src: OtrosPagos, className: "btn-outline-warning" },
-    [PAGO_CREDITO]: { src: Credito, className: "btn-outline-danger" },
-    [FPAY]: { src: Fpay, className: "btn-outline-danger" },
-    [PLIN]: { src: Plin, className: "btn-outline-info" },
-    [RAPPI]: { src: Rappi, className: "btn-outline-warning" },
-    [TUNKI]: { src: Tunki, className: "btn-outline-danger" },
-    [YAPE]: { src: Yape, className: "btn-outline-danger" },
+// Mapeo de imágenes y nombres para evitar duplicación
+const paymentData = {
+    [EFECTIVO]: { src: EfectivoImg, className: "btn-outline-success", name: "Efectivo" },
+    [MASTER]: { src: Mastercard, className: "btn-outline-danger", name: "Mastercard" },
+    [POS]: { src: Pos, className: "btn-outline-secondary", name: "POS" },
+    [AMERICAN]: { src: American, className: "btn-outline-info", name: "American Express" },
+    [OTROS]: { src: OtrosPagos, className: "btn-outline-warning", name: "Otros" },
+    [PAGO_CREDITO]: { src: Credito, className: "btn-outline-danger", name: "Crédito" },
+    [FPAY]: { src: Fpay, className: "btn-outline-danger", name: "Fpay" },
+    [PLIN]: { src: Plin, className: "btn-outline-info", name: "Plin" },
+    [RAPPI]: { src: Rappi, className: "btn-outline-warning", name: "Rappi" },
+    [TUNKI]: { src: Tunki, className: "btn-outline-danger", name: "Tunki" },
+    [YAPE]: { src: Yape, className: "btn-outline-danger", name: "Yape" },
 };
 
 const DetallePagoUI = props => {
-    const paymentImage = paymentImages[props.IdTipoPago];
+    const paymentInfo = paymentData[props.IdTipoPago];
     
     // Renderizar botón de eliminar
     const renderDeleteButton = () => (
@@ -63,15 +68,36 @@ const DetallePagoUI = props => {
         )
     );
 
+    // Función para obtener estilos de la insignia con colores hexadecimales
+    const getBadgeStyle = () => {
+        const colorMap = {
+            [EFECTIVO]: { backgroundColor: "#28a745", color: "#ffffff" },          // Verde
+            [MASTER]: { backgroundColor: "#dc3545", color: "#ffffff" },            // Rojo
+            [POS]: { backgroundColor: "#6c757d", color: "#ffffff" },               // Gris
+            [AMERICAN]: { backgroundColor: "#17a2b8", color: "#ffffff" },          // Azul claro
+            [OTROS]: { backgroundColor: "#ffc107", color: "#212529" },             // Amarillo (texto oscuro)
+            [PAGO_CREDITO]: { backgroundColor: "#dc3545", color: "#ffffff" },      // Rojo
+            [FPAY]: { backgroundColor: "#dc3545", color: "#ffffff" },              // Rojo
+            [PLIN]: { backgroundColor: "#17a2b8", color: "#ffffff" },              // Azul claro
+            [RAPPI]: { backgroundColor: "#ffc107", color: "#212529" },             // Amarillo
+            [TUNKI]: { backgroundColor: "#dc3545", color: "#ffffff" },             // Rojo
+            [YAPE]: { backgroundColor: "#800080", color: "#ffffff" },              // Morado
+        };
+        return colorMap[props.IdTipoPago] || { backgroundColor: "#6c757d", color: "#ffffff" };
+    };
+
+    // Obtener los estilos para el badge
+    const badgeStyle = getBadgeStyle();
+
     return (
         <div className="detalle__pago">
             {/* Versión Desktop */}
             <div className="items__detalle__pago botones-desk">
-                {paymentImage && (
+                {paymentInfo && (
                     <input
                         type="image"
-                        src={paymentImage.src}
-                        className={`btn ${paymentImage.className} item__detalle__pago--img`}
+                        src={paymentInfo.src}
+                        className={`btn ${paymentInfo.className} item__detalle__pago--img`}
                         alt={`Tipo pago ${props.IdTipoPago}`}
                     />
                 )}
@@ -113,22 +139,44 @@ const DetallePagoUI = props => {
 
             {/* Versión Mobile */}
             <div className="items__detalle__pago botones-resp">
-                {paymentImage && (
-                    <input
-                        type="image"
-                        src={paymentImage.src}
-                        className={`btn ${paymentImage.className} item__detalle__pago--img`}
-                        alt={`Tipo pago ${props.IdTipoPago}`}
-                        style={{margin: "1.5rem 0 0 0"}}
-                    />
-                )}
-                
-                <div className="card" style={{padding: "15px", width: "100%"}}>
-                    <div className="row">
+                <div className="card w-100" style={{padding: "15px"}}>
+                    {/* Fila 1: Nombre del medio de pago y botón eliminar */}
+                    <div className="row align-items-center mb-2">
                         <div className="col-8">
+                            {paymentInfo && (
+                                <span 
+                                    className="badge p-2"
+                                    style={{
+                                        fontSize: "0.9rem",
+                                        backgroundColor: badgeStyle.backgroundColor,
+                                        color: badgeStyle.color,
+                                        borderRadius: "20px",
+                                        padding: "5px 12px"
+                                    }}
+                                >
+                                    {paymentInfo.name}
+                                </span>
+                            )}
+                        </div>
+                        <div className="col-4 text-right">
+                            {props.IdTipoPago !== FPAY && (
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-danger"
+                                    onClick={props.handleRemovePago}
+                                    style={{padding: "2px 8px"}}
+                                >
+                                    <i className="fas fa-trash-alt"/>
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                    
+                    {/* Fila 2: Campo de monto */}
+                    <div className="row mb-3">
+                        <div className="col-12">
                             <input
-                                className="item__detalle__pago w-100"
-                                style={{margin: "0"}}
+                                className="form-control"
                                 type="number"
                                 autoFocus
                                 onFocus={props.handleFocus}
@@ -139,46 +187,23 @@ const DetallePagoUI = props => {
                                 onKeyDown={props.handlePagoEnterKeyUp}
                             />
                         </div>
-                        <div className="col-4 pt-1">
-                            {props.IdTipoPago === FPAY ? (
-                                <div className="invisible">
-                                    <button
-                                        type="button"
-                                        className="boton__outline-pequeno--r"
-                                        onClick={props.handleRemovePago}
-                                    >
-                                        <i className="fas fa-trash-alt"/>
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="d-flex justify-content-end">
-                                    <button
-                                        type="button"
-                                        className="boton__outline-pequeno--r"
-                                        onClick={props.handleRemovePago}
-                                    >
-                                        <i className="fas fa-trash-alt"/>
-                                    </button>
-                                </div>
-                            )}
-                        </div>
                     </div>
                     
-                    {/* Campo de referencia/fecha para móvil */}
-                    <div className="row mt-3">
+                    {/* Fila 3: Campo de referencia/fecha */}
+                    <div className="row">
                         <div className="col-12">
                             {props.IdTipoPago !== PAGO_CREDITO ? (
                                 <input
                                     type="text"
-                                    className="item__detalle__pago w-100"
-                                    placeholder="Ref."
+                                    className="form-control"
+                                    placeholder="Referencia"
                                     value={props.Referencia}
                                     onChange={props.handleReferenciaPago}
                                 />
                             ) : (
                                 <input
                                     type="date"
-                                    className="item__detalle__pago w-100"
+                                    className="form-control"
                                     value={moment(props.fechaPago).format("YYYY-MM-DD")}
                                     onChange={props.handleSelectPlazosCredito}
                                 />

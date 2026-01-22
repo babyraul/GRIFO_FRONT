@@ -39,12 +39,12 @@ export function ProductPicker({ query, onChooseProduct }) {
 
     useEffect(() => {
         fetchProductos('');
-        fetchCombos("");
+        // fetchCombos("");
     }, [])
 
     useEffect(() => {
         fetchProductos(query);
-        fetchCombos(query);
+        // fetchCombos(query);
     }, [query])
 
     const fetchCombos = async (q) => {

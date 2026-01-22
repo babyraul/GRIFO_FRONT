@@ -117,7 +117,7 @@ export function SelectedProduct({
 
                         {menuIsActivated && (
                             <div className="menu-desplegable" onClick={(e) => e.stopPropagation()}>
-                                {product.precios && product.precios.length > 1 && (
+                                {/* {product.precios && product.precios.length > 1 && (
                                     <select 
                                         className="price-selector"
                                         onChange={(e) => {
@@ -136,7 +136,7 @@ export function SelectedProduct({
                                             </option>
                                         ))}
                                     </select>
-                                )}
+                                )} */}
                                 <BotonMenosPequeño 
                                     type="button" 
                                     title="Disminuir en 1" 

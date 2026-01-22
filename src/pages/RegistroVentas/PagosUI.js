@@ -726,9 +726,9 @@ const PagosUI = props => {
                             )
                         )}
 
-                        {props.Venta && props.hasPayed && (
+                       {props.Venta && props.hasPayed && (
                             <>
-                                <div className="botones-desk">
+                                <div className="d-none d-lg-flex align-items-center botones-desk">
                                     <button
                                         className="boton__verdeClaro--letras ml-1 ml-5"
                                         onClick={() => props.printTicketVenta(props.Venta, props.DetallesVenta)}
@@ -746,7 +746,7 @@ const PagosUI = props => {
                                         A4 <i className="fas fa-print"/>
                                     </button>
                                 </div>
-                                <div className="botones-resp">
+                                <div className="d-flex d-lg-none justify-content-center mt-2 botones-resp">
                                     <button
                                         onClick={() => downprintA4(props.DetallesVenta, props.Venta, props.extImg)}
                                         className="boton__verdeOscuro--letras ml-1"

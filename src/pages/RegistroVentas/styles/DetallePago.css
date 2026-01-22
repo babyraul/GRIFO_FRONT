@@ -77,7 +77,7 @@
 /* Media Query para móviles */
 @media (max-width: 768px) {
     .detalle__pago .botones-desk {
-        display: none;
+        display: none !important;
     }
     
     .detalle__pago .botones-resp {
