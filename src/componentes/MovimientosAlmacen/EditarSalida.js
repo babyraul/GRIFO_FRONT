@@ -194,6 +194,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         }
 
         const productos = await response.json();
+
         return productos;
     }
 
@@ -302,7 +303,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
     const handleChooseProduct = async (product, sucursalOverride = null) => {
 
-        const codigosLote = await fetchCodigosLote(product.IdProducto);
+        const codigosLote = Array.isArray(product.Lotes) ? product.Lotes : [];
         const sucursalData = sucursalOverride || sucursal;
 
         setItems(prevState => {

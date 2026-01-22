@@ -315,7 +315,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     const handleChooseProduct = async (product) => {
-        const costos = await fetchCostos(product.IdPresentacion);
         let precioVenta = product.PrecioVenta ?? product.PrecioVentaIGV;
 
         if (precioVenta == null) {
@@ -340,7 +339,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 Cantidad: cantidad,
                 PrecioVenta: precioVenta,
                 PrecioCosto: precioCosto,
-                Costos: costos,
                 Total: Number((cantidad * precio).toFixed(2)),
             };
 
@@ -360,22 +358,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         setTiposTransaccion(data[1]);
         return data[1];
     }
-
-    const fetchCostos = async (IdPresentacion) => {
-        try {
-            const response = await fetch(`/api/movimientosAlmacen/costo-historico/${IdPresentacion}`);
-
-            if (!response.ok) {
-                return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-            }
-
-            const data = await response.json();
-            return data;
-        } catch (error) {
-            console.error('Error al obtener costos:', error);
-            return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-        }
-    };
 
     const fetchPrecioVenta = async (IdPresentacion) => {
         const response = await fetch(`/api/presentaciones/precios/${IdPresentacion}`);

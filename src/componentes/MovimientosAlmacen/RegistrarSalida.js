@@ -80,17 +80,6 @@ export default function RegistrarSalida({ idAlmacen, onRegistroCompletado, onCan
         };
     }
 
-    const fetchCostos = async (IdPresentacion) => {
-        const response = await fetch(`/api/movimientosAlmacen/costo-historico/${IdPresentacion}`);
-
-        if (!response.ok) {
-            return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-        }
-
-        const data = await response.json();
-        return data
-    };
-
     const fetchComprasExternas = async () => {
         const response = await fetch(`/api/ordenescompra/list/allsuc/poratender`);
 
