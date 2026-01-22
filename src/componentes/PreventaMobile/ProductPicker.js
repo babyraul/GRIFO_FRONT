@@ -26,7 +26,7 @@ export function Product({ product, onChooseProduct }) {
             <div className="nombre-prunitario4">
                 <p className="nombre-producto4">{truncateText(`${product.descripcion} ${product.unidadMedida}`, 50)}</p>
                 <p className="precio-producto4">{product.moneda} {decimalAdjust("floor", product.precio, -2)}</p>
-                <p className='stock-producto4'>{product.stock}</p>
+                <p className='stock-producto4'>{decimalAdjust("floor", product.stock, -2)}</p>
             </div>
         </div>
     </>

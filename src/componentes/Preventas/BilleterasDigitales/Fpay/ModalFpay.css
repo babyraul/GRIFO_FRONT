@@ -1167,7 +1167,7 @@
             margin-bottom: 3rem;
         }
         .pagos__container .totals__container{
-            display: block;
+            /* display: block; */
         }
         .totals__container--item-total{
             width: 20% !important;

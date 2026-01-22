@@ -216,6 +216,7 @@ export default class PreInvoiceSubForm extends React.Component {
                 continue;
             }
 
+
             const productosComboEncontrados = [];
             let comboCoincide = true;
 

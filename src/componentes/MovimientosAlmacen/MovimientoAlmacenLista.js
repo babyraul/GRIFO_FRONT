@@ -106,6 +106,10 @@ class MovimientoAlmacenLista extends React.Component {
             conf['movAlmacenJustPrecioVenta'] = false;
         };
 
+        if (!('updatePricesOnMovAlmacen' in conf)) {
+            conf['updatePricesOnMovAlmacen'] = false;
+        };
+
         this.setState({ confEmpresa: conf });
     }
 
@@ -569,7 +573,7 @@ class MovimientoAlmacenLista extends React.Component {
             if (rpta[0][0][0].estado === 'Actualizado') { // actualizó correctamente
                 await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
 
-                if (reg.IdTipoMovimientoAlmacen === 1) {
+                if (this.state.confEmpresa.updatePricesOnMovAlmacen && reg.IdTipoMovimientoAlmacen === 1) {
                     await this.ActualizarPrecios(reg);
                 }
 

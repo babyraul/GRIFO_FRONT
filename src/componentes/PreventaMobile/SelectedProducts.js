@@ -128,6 +128,7 @@ export function SelectedProduct({
                                             }
                                         }}
                                         value={currentPriceId}
+                                        onClick={(e) => e.stopPropagation()}
                                     >
                                         {product.precios.map(price => (
                                             <option key={price.IdPrecioPlantilla} value={price.IdPrecioPlantilla}>
@@ -136,9 +137,30 @@ export function SelectedProduct({
                                         ))}
                                     </select>
                                 )}
-                                <BotonMenosPequeño type="button" title="Disminuir en 1" onClick={onSubtract} />
-                                <BotonAddPequeño type="button" title="Aumentar en 1" onClick={onAdd} />
-                                <BotonRemovePequeño type="button" title="Quitar item" onClick={onRemove} />
+                                <BotonMenosPequeño 
+                                    type="button" 
+                                    title="Disminuir en 1" 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onSubtract();
+                                    }} 
+                                />
+                                <BotonAddPequeño 
+                                    type="button" 
+                                    title="Aumentar en 1" 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onAdd();
+                                    }} 
+                                />
+                                <BotonRemovePequeño 
+                                    type="button" 
+                                    title="Quitar item" 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onRemove();
+                                    }} 
+                                />
                             </div>
                         )}
                     </div>
@@ -163,7 +185,6 @@ export function SelectedProducts({
         setActiveMenu(activeMenu === index ? null : index);
     };
 
-    // Close menu when clicking outside (optional enhancement)
     const handleClickOutside = () => {
         setActiveMenu(null);
     };
@@ -200,4 +221,4 @@ export function SelectedProducts({
             </div>
         </>
     );
-}    
+}
