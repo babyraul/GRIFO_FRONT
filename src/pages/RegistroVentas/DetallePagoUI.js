@@ -150,7 +150,7 @@ const DetallePagoUI = props => {
                                         fontSize: "0.9rem",
                                         backgroundColor: badgeStyle.backgroundColor,
                                         color: badgeStyle.color,
-                                        borderRadius: "20px",
+                                        borderRadius: "10px",
                                         padding: "5px 12px"
                                     }}
                                 >
@@ -189,7 +189,7 @@ const DetallePagoUI = props => {
                         </div>
                     </div>
                     
-                    {/* Fila 3: Campo de referencia/fecha */}
+                    {/* Fila 3: Campo de referencia/fecha
                     <div className="row">
                         <div className="col-12">
                             {props.IdTipoPago !== PAGO_CREDITO ? (
@@ -209,7 +209,7 @@ const DetallePagoUI = props => {
                                 />
                             )}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </div>

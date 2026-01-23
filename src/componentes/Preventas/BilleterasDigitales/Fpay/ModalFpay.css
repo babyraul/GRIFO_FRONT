@@ -1170,7 +1170,7 @@
             /* display: block; */
         }
         .totals__container--item-total{
-            width: 20% !important;
+            /* width: 20% !important; */
             border-radius: 15px;
         }
         .letra-total{
@@ -1188,7 +1188,7 @@
             padding-right: 10px;
         }
         .total-resp{
-            width: 100% !important;
+            /* width: 100% !important; */
             justify-content: center;
         }
         .centrar-total{
@@ -1453,7 +1453,7 @@
             margin-bottom: 0rem;
         }
         .totals__container--item-total{
-            width: initial !important;
+            width: auto !important;
             border-radius: 15px;
         }
         .boton-generar-resp{

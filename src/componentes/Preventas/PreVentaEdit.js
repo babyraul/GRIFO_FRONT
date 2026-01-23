@@ -2092,7 +2092,7 @@ class PreVentaEdit extends React.Component {
                         </Modal>}
                     </div>
 
-                    <div className="row totals__container ml-auto mr-auto p-0 mt-0" style={{ height: '100px'}}>
+                    <div className="row totals__container ml-auto mr-auto p-0 mt-0" >
                         <div className="totals__container--item">
                             {parseFloat(this.state.Gravado) > 0 ?
                                 <p>

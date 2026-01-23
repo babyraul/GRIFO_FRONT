@@ -225,8 +225,7 @@ export default class PreInvoiceForm extends React.Component {
                         onChangePedidoParaLlevar={this.onChangePedidoParaLlevar}
                     />
                 </div>
-
-                <div className="totals__container mt-5 botones-desk foot" style={{zIndex: 1}}>
+                <div className="totals__container mt-5 botones-desk d-lg-flex d-none foot" style={{zIndex: 1}}>
                     <div className="totals__container--item">
                         {parseFloat(totales.Gravado) > 0 ?
                             <p>
@@ -320,7 +319,7 @@ export default class PreInvoiceForm extends React.Component {
                     </div>
                 </div>
 
-                <div className="totals__container mt-5 botones-resp no-pad">
+                <div className="totals__container botones-resp d-lg-none d-flex no-pad mt-auto">
                     <div className="container-fluid no-pad">
                         <div className="row" style={{margin: "0"}}>
                             <div className="totals__container--item col-12">
@@ -415,6 +414,7 @@ export default class PreInvoiceForm extends React.Component {
                     </div>
                 </div>
             </div>
+            
         );
     }
 

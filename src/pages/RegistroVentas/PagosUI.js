@@ -662,7 +662,7 @@ const PagosUI = props => {
                                     tabIndex="0"
                                 />
                             </div>
-                            <div className="input__container">
+                            <div className="input__container d-none d-lg-block">
                                 <label>Orden Compra</label>
                                 <input
                                     style={{overflow: "hidden"}}
@@ -674,17 +674,19 @@ const PagosUI = props => {
                                     onChange={props.handleOrdenCompra}
                                 />
                             </div>
-                            <GuiaRemisionSelect onChange={props.handleGuiaRemision} />
+                            <div className="d-none d-lg-block">
+                                <GuiaRemisionSelect onChange={props.handleGuiaRemision} />
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="totals__container row">
+                <div className="totals__container row justify-content-center">
                     <div className="totals__container--item col-12 col-sm-6">
                         {renderTotalItems()}
                     </div>
                     
-                    <div className="totals__container--item-total col-12 col-sm-2 total-resp">
+                    <div className="totals__container--item-total total-resp">
                         <span style={{display: "block", margin: "auto"}}>
                             {"S/" + props.Total.toLocaleString("en", {
                                 minimumFractionDigits: 2,
@@ -693,7 +695,7 @@ const PagosUI = props => {
                         </span>
                     </div>
 
-                    <div className="totals__container--item col-12 col-sm-4 no-pad d-flex justify-content-between">
+                    <div className="totals__container--item col-12 px-2 d-flex justify-content-between my-5 my-lg-2">
                         <p style={{margin: "0 0 0 1rem"}}>
                             <strong>
                                 {saldoRestante > 0 && 
