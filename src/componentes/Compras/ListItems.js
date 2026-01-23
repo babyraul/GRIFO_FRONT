@@ -67,7 +67,7 @@ function ListItems(props) {
                 {
                     id: "Nombre",
                     Header: "Producto",
-                    accessor: d => `${d.Nombre} ${d.Unidad}`,
+                    accessor: d => `${d.NomProducto} ${d.Unidad}`,
                     width: 350,
                 },
                 {
