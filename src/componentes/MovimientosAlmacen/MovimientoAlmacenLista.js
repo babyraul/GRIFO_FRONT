@@ -26,7 +26,7 @@ import { printTicket } from './Ticket';
 import RegistrarIngreso from './RegistrarIngreso';
 import RegistrarSalida from './RegistrarSalida';
 import EditarIngreso from './EditarIngreso';
-import { decimalAdjust, GUIA_REMISION, NOTA_EGRESO, NOTA_INGRESO, PRECIO_COSTO, PRECIO_MENOR } from '../../Global';
+import { decimalAdjust, GUIA_REMISION, NOTA_EGRESO, NOTA_INGRESO, PRECIO_COSTO, PRECIO_MENOR, TIPO_STOCK } from '../../Global';
 import EditarSalida from './EditarSalida';
 import DetallesAuditoriaMovimiento from './DetallesAuditoriaMovimiento';
 
@@ -108,6 +108,10 @@ class MovimientoAlmacenLista extends React.Component {
 
         if (!('updatePricesOnMovAlmacen' in conf)) {
             conf['updatePricesOnMovAlmacen'] = false;
+        };
+        
+        if (!('deactivateValidationOnAmountOnMovAlmacen' in conf)) {
+            conf['deactivateValidationOnAmountOnMovAlmacen'] = false;
         };
 
         this.setState({ confEmpresa: conf });
@@ -540,6 +544,63 @@ class MovimientoAlmacenLista extends React.Component {
         }
     }
 
+    checkStockByIdPresentacion = async (IdPresentacion) => {
+        const req = await fetch(`/api/presentaciones/${IdPresentacion}/stocks`);
+        const data = await req.json();
+        return data;
+    }
+
+    validarStockMovimiento = async (reg) => {
+        if (reg.IdTipoMovimientoAlmacen !== 2) {
+            return true;
+        }
+
+        const sucursalResponse = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
+        if (!sucursalResponse.ok) {
+            return true;
+        }
+
+        const sucursales = await sucursalResponse.json();
+        const sucursal = sucursales.find(s => s.IdSucursal === reg.IdAlmacen);
+
+        if (sucursal && sucursal.Abastecimiento) {
+            return true;
+        }
+
+        const itemsResponse = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${reg.IdMovimientoAlmacen}`);
+        if (!itemsResponse.ok) {
+            return true;
+        }
+
+        const itemsData = await itemsResponse.json();
+        const items = itemsData[1] || [];
+
+        for (const item of items) {
+            if (!item.IdPresentacion || item.Cantidad <= 0) {
+                continue;
+            }
+
+            const stocks = await this.checkStockByIdPresentacion(item.IdPresentacion);
+            const stockConComprobante = stocks.find(stock => stock.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE);
+            
+            if (!stockConComprobante) {
+                notificarError(`No se encontró stock con comprobante para el producto ${item.NomProducto || 'desconocido'}`);
+                return false;
+            }
+
+            const currentQuantity = stockConComprobante.Stock;
+            const requestedQuantity = parseFloat(item.Cantidad);
+            const remainingStock = currentQuantity - requestedQuantity;
+
+            if (remainingStock < 0) {
+                notificarError(`No hay stock disponible para el producto ${item.NomProducto || 'desconocido'}. Stock disponible: ${currentQuantity}, solicitado: ${requestedQuantity}`);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     ProcesarMA = async (reg) => {
         if (this.state.isProcessingMA) {
             return;
@@ -548,6 +609,13 @@ class MovimientoAlmacenLista extends React.Component {
         this.setState({ isProcessingMA: true });
 
         try {
+            const stockValido = await this.validarStockMovimiento(reg);
+
+            if (!stockValido) {
+                this.setState({ isProcessingMA: false });
+                return;
+            }
+
             const config = {
                 method: 'PUT',
                 headers: {

@@ -23,6 +23,9 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     const [accionProveedor, setAccionProveedor] = useState(null);
     const [rucProveedor, setRucProveedor] = useState("");
     const [glosa, setGlosa] = useState("");
+    const [confEmpresa, setConfEmpresa] = useState({
+        deactivateValidationOnAmountOnMovAlmacen: false
+    });
     const formProveedorRef = useRef({
         IdProveedor: null,
         Ruc: "",
@@ -34,7 +37,19 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         fetchGastos();
         fetchComprasExternas();
         fetchNotasEgreso();
+        fetchConfEmpresa();
     }, []);
+
+    const fetchConfEmpresa = async () => {
+        const req = await fetch(`/api/config/emp`);
+        const conf = await req.json();
+
+        if (!('deactivateValidationOnAmountOnMovAlmacen' in conf)) {
+            conf['deactivateValidationOnAmountOnMovAlmacen'] = false;
+        };
+
+        setConfEmpresa(conf);
+    }
 
     const fetchGastos = async () => {
         const startDate = moment().subtract(3, 'days').format("YYYY-MM-DD");
@@ -259,6 +274,10 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     }
 
     const guardarMovimiento = async () => {
+        const totalMovimiento = confEmpresa.deactivateValidationOnAmountOnMovAlmacen 
+            ? 0 
+            : +linkedDocument.total;
+        
         const req = await fetch("/api/movimientosalmacen/add/", {
             method: "POST",
             headers: {
@@ -283,7 +302,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 tipoCambio: 0,
                 idCce: null,
                 idTipoMov: 1,
-                total: +linkedDocument.total,
+                total: totalMovimiento,
                 Glosa: glosa,
             })
         });

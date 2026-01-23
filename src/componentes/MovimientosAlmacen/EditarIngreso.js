@@ -5,8 +5,8 @@ import IngresoTable from "./IngresoTable";
 import moment from "moment";
 import { GUIA_REMISION, NOTA_INGRESO, PRECIO_MENOR } from "../../Global";
 import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS } from "./constants";
-import Modal from '../MovimientosAlmacen/MovimientosModal.js';
-import ListaOC from '../Compras/OrdenCompraListSearch';
+
+
 export default function EditarIngreso({ idMovimiento, onActualizacionCompletada, onClose }) {
     const [proveedor, setProveedor] = useState(null);
     const [items, setItems] = useState([]);
@@ -100,7 +100,8 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
 
                 const promises = presentaciones.filter(p => !!p).map(p => chooseProductoByIdPresentacionAndNomProducto(p.IdPresentacion, p.NombreProd));
-                const productos = await Promise.all(promises);
+
+                const productos = (await Promise.all(promises)).filter(p => !!p);
 
                 productos.forEach(p => {
                     handleChooseProduct({
@@ -145,6 +146,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
         if (!('movAlmacenJustPrecioVenta' in conf)) {
             conf['movAlmacenJustPrecioVenta'] = false;
+        };
+
+        if (!('deactivateValidationOnAmountOnMovAlmacen' in conf)) {
+            conf['deactivateValidationOnAmountOnMovAlmacen'] = false;
         };
 
         setConfEmpresa(conf);
@@ -491,7 +496,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     const handleGuardarCambios = async () => {
-        if (hayDiferencia()) {
+        if (!confEmpresa.deactivateValidationOnAmountOnMovAlmacen && hayDiferencia()) {
             const totalMovimiento = Number(datosMovimiento?.Total || 0);
             const totalActual = calcularTotalActual();
             const diferencia = Math.abs(totalMovimiento - totalActual);
@@ -693,6 +698,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                     </div>
                 </div>
                 {
+                    !confEmpresa.deactivateValidationOnAmountOnMovAlmacen &&
                     ![GUIA_REMISION, NOTA_INGRESO].includes(+datosMovimiento.IdTipoDocumentoSunat) && (
                         <div className="row mb-3">
                             <div className="col-12 d-flex flex-column flex-md-row align-items-md-center">
