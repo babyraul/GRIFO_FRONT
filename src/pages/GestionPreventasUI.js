@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import ReactExport from "react-data-export";
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 import "react-moment";
 import moment from "moment";
 import LinkButton from "../componentes/LinkButton";
@@ -10,9 +11,6 @@ import {BotonEditar} from "../componentes/Plantillas/Botones";
 import {ACTION, ENTITY} from "contatrib-utils";
 import { notificarMsg } from "../componentes/Almacenes/AlmacenNotify";
 import Modal from "../componentes/clientes/ClienteModal";
-
-const ExcelFile = ReactExport.ExcelFile;
-const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const styleCalendar = {
     border: "0.5px solid #01A59C",
@@ -30,100 +28,6 @@ const blinkingKeyframes = `
     50% { background-color: #01A59C; color: white; }
     100% { background-color: transparent; }
 }`;
-
-function getDataExportExcel(dataSet) {
-    return [
-        {
-            columns: [
-                {
-                    title: "Fecha",
-                    width: {wpx: 80}
-                },
-                {
-                    title: "Código",
-                    width: {wpx: 80}
-                },
-                {
-                    title: "Alias",
-                    width: {wpx: 120}
-                },
-                {
-                    title: "Número Documento",
-                    width: {wpx: 150}
-                },
-                {
-                    title: "Razón Social",
-                    width: {wpx: 380}
-                },
-                {
-                    title: "Moneda",
-                    width: {wpx: 80}
-                },
-                {
-                    title: "Total",
-                    width: {wpx: 80}
-                },
-                {
-                    title: "Tipo Comprobante",
-                    width: {wpx: 140}
-                }
-            ],
-
-            data: dataSet.map(row => {
-                return [
-                    {
-                        value: row.FechaEmision,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.Codigo,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.Alias,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.NroTipoDocumento,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.RazonSocial,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.Abreviatura,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.Total,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    },
-                    {
-                        value: row.TipoComprobante,
-                        style: {
-                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                        }
-                    }
-                ];
-            })
-        }
-    ];
-}
 
 const BarCodeScannerListener = (props) => {
     const [scannedText, setScannedText] = useState('');
@@ -275,8 +179,60 @@ const GestionPreventasUI = props => {
         }
     }
 
-    const dataExport = getDataExportExcel(props.preventas);
+    const handleExcelDownload = () => {
+        if (!props.preventas || props.preventas.length === 0) {
+            notificarMsg("No hay datos para exportar", "warning");
+            return;
+        }
 
+        try {
+            // Preparar datos
+            const dataToExport = props.preventas.map(row => ({
+                Fecha: moment(row.FechaEmision).format("DD-MM-YYYY HH:mm:ss"),
+                Código: `PV-${row.IdPreventa}`,
+                Alias: row.Alias || "",
+                "Número Documento": row.NroTipoDocumento || "",
+                "Razón Social": row.RazonSocial || "",
+                Moneda: row.Abreviatura || "",
+                Total: row.Total ? parseFloat(row.Total).toFixed(2) : "0.00",
+                "Tipo Comprobante": row.TipoComprobante || ""
+            }));
+
+            // Crear worksheet
+            const ws = XLSX.utils.json_to_sheet(dataToExport);
+            
+            // Ajustar anchos de columna
+            const wscols = [
+                { wch: 20 }, // Fecha
+                { wch: 15 }, // Código
+                { wch: 25 }, // Alias
+                { wch: 25 }, // Número Documento
+                { wch: 50 }, // Razón Social
+                { wch: 12 }, // Moneda
+                { wch: 18 }, // Total
+                { wch: 30 }  // Tipo Comprobante
+            ];
+            ws['!cols'] = wscols;
+
+            // Crear workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Preventas");
+
+            // Generar archivo
+            const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const data = new Blob([excelBuffer], { 
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' 
+            });
+            
+            const fileName = `ReportePreventasPendientes_${moment().format('YYYYMMDD_HHmmss')}.xlsx`;
+            saveAs(data, fileName);
+            
+            notificarMsg("Excel generado exitosamente", "success");
+        } catch (error) {
+            console.error("Error generando Excel:", error);
+            notificarMsg("Error al generar el archivo Excel", "error");
+        }
+    };
 
     return (
         <>
@@ -290,20 +246,17 @@ const GestionPreventasUI = props => {
                                 className="btn-verde-mfp mb-3 mr-2"
                                 to="/pre-invoice/add"
                             >
-                                {/* <i className="fas fa-plus" /> */}
                                 Nueva Preventa
                             </LinkButton>
                             <button
                                 className="btn-verde-mfp mb-3"
                                 onClick={props.actualizar}
                             >
-                                {/* <i className="fas fa-plus" /> */}
                                 Actualizar  
                             </button>
                         </div>
                         <div className="d-flex justify-content-end" align="right">
                             <div className="row mr-2 ml-0">
-                                {/* <span className="align-self-center letra-fecha-fpay">Desde: </span> */}
                                 <input
                                     type="date"
                                     onChange={props.handleCalendar}
@@ -312,27 +265,22 @@ const GestionPreventasUI = props => {
                                     style={styleCalendar}
                                 />
                             </div>
-                            <div className="row mr-0 ml-0">
-                                {/* <div className=""> */}
-                                    <button className="btn btn-pdf-mfp ml-0 mr-2 mt-0" style={{height:"fit-content"}} onClick={props.pdfViewer}>
-                                        {<a className="">Descargar PDF</a>}
-                                    </button>
-                                {/* </div> */}
-                                {/* <div className=""> */}
-                                    <ExcelFile
-                                        element={
-                                            <button className="btn btn-excel-mfp mt-0">
-                                                <a className="">Descargar Excel</a>
-                                            </button>
-                                        }
-                                        filename="ReportePreventasPendientes"
-                                    >
-                                        <ExcelSheet dataSet={dataExport} name="Preventas"></ExcelSheet>
-                                    </ExcelFile>
-                                {/* </div> */}
+                            <div className="mt-4 mb-4 seccion-btn-generar seccion-btn-pdf-excel">
+                                <button className="btn btn-pdf-mfp ml-0 mr-2 mt-0" style={{height:"fit-content"}} onClick={props.pdfViewer}>
+                                    Descargar PDF
+                                </button>
+                                
+                                <button 
+                                    className="btn btn-excel-mfp mt-0"
+                                    onClick={handleExcelDownload}
+                                >
+                                    Descargar Excel
+                                </button>
                             </div>
                         </div>
                     </div>
+                    
+                    {/* ReactTable permanece igual */}
                     <ReactTable
                         id="carrito"
                         data={props.preventas}
