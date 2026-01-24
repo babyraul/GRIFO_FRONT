@@ -144,7 +144,7 @@ function ListItems(props) {
                 setPage(pageIndex);
             }}
             style={{
-                height: "250px",
+                height: "500px",
                 width: "100%",
                 fontSize: "14px"
             }}

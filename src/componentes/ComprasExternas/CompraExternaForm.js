@@ -200,9 +200,9 @@ function ListaItemsForm(props) {
           defaultPageSize={20}
           showPagination={true}
           style={{
-            height: "200px",
+            height: "500px",
             width: "100%",
-            fontSize: "13px",
+            fontSize: "16px",
           }}
           className="-striped -highlight"
         />

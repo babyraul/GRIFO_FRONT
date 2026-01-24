@@ -4,7 +4,7 @@ import Modal from "../clientes/ClienteModal";
 import { REGISTRAR_ACTION, EDITAR_ACTION, UNDEFINED_ACTION, DETALLE_PDF_ACTION } from "./constants";
 import CompraExternaForm from "./CompraExternaForm";
 import moment from "moment";
-import { BotonDelete, BotonEditar, BotonPDFList } from '../Plantillas/Botones';
+import { BotonDelete, BotonEditar, BotonPDFList,BotonPDFpequeno } from '../Plantillas/Botones';
 import matchSorter from 'match-sorter';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
@@ -364,7 +364,7 @@ export default function ComprasExternasLista(props) {
                   Header: "Acciones",
                   accessor: "IdMovimientoAlmacen",
                   // headerClassName:'card-header bg-dark text-white',
-                  width: "200",
+                  width: 280,
                   filterable: false,
                   Cell: (f) => {
                     if (!f) {
@@ -385,11 +385,18 @@ export default function ComprasExternasLista(props) {
                           onClick={() => onDelete(f.original.IdCompraExterna)}
                           title="Anular"
                         />
-                        <BotonPDFList
+                        {/* <BotonPDFList
                           id={`${f.value}-pdf`}
                           className="mr-2"
                           onClick={() => onShowPDF(f.original.IdCompraExterna)}
                           title="PDF"
+                        /> */}
+
+                        <BotonPDFpequeno
+                          id={`${f.value}-pdf`}
+                          className="mr-2"
+                          onClick={() => onShowPDF(f.original.IdCompraExterna)}
+                          title="Descargar PDF"
                         />
                       </div>
                     );
@@ -399,7 +406,7 @@ export default function ComprasExternasLista(props) {
                 {
                   Header: "Código",
                   id: "Numero",
-                  width: "150",
+                  width: 150,
                   accessor: (d) => d.Numero,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Numero"] }),
@@ -415,7 +422,7 @@ export default function ComprasExternasLista(props) {
                   Header: "Fecha Movimiento",
                   id: "FechaMovimiento",
                   // accessor: "NombreCliente",
-                  width: "90",
+                  width: 90,
                   accessor: (d) => d.FechaMovimiento,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -434,7 +441,7 @@ export default function ComprasExternasLista(props) {
                 {
                   Header: "Número doc.",
                   id: "NroDocumentoSunat",
-                  width: "100",
+                  width: 100,
                   accessor: (d) => d.NroDocumentoSunat,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -446,7 +453,7 @@ export default function ComprasExternasLista(props) {
                 {
                   Header: "Tipo doc.",
                   id: "DescTipoDocSunat",
-                  width: "100",
+                  width: 100,
                   accessor: (d) => d.DescTipoDocSunat,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -458,7 +465,7 @@ export default function ComprasExternasLista(props) {
                 {
                   Header: "Proveedor",
                   id: "RazonSocial",
-                  width: "150",
+                  width: 150,
                   align: "center",
                   accessor: (d) => d.RazonSocial,
                   filterMethod: (filter, rows) =>
@@ -480,7 +487,7 @@ export default function ComprasExternasLista(props) {
                   Header: "Total",
                   id: "Total",
                   // accessor: "NombreCliente",
-                  width: "100",
+                  width: 100,
                   align: "center",
                   accessor: (d) => d.Total,
                   filterMethod: (filter, rows) =>
@@ -502,7 +509,7 @@ export default function ComprasExternasLista(props) {
                   Header: "Descripción",
                   id: "Glosa",
                   // accessor: "NombreCliente",
-                  width: "200",
+                  width: 200,
                   accessor: (d) => d.Glosa,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Glosa"] }),

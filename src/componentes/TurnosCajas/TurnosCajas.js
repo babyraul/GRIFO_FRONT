@@ -121,7 +121,7 @@ const TurnosCajas = (props) => {
         <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-5">
             <div className='col-12 col-md-6'>
                 <div className="col-sm-auto">
-                    <b style={{ color: "red" }}>* </b> Inicio:
+                     Inicio:
                 </div>
                 <div className="col-sm">
                     <input required
@@ -135,7 +135,7 @@ const TurnosCajas = (props) => {
             </div>
             <div className='col-12 col-md-6'>
                 <div className="col-sm-auto">
-                    <b style={{ color: "red" }}>* </b> Cierre:
+                     Cierre:
                 </div>
                 <div className="col-sm">
                     <input required
