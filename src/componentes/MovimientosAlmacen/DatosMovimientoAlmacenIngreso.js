@@ -243,7 +243,6 @@ const DatosMovimientoAlmacenIngreso = (props) => {
                             </div>
 
                             {
-                                !confEmpresa.deactivateValidationOnAmountOnMovAlmacen &&
                                 tiposDocumentoAsociado.find(t => t.value === +documentoAsociado)?.typeTotal && (
                                     <div className="form-group col-12">
                                         <label htmlFor="Total"><strong>Total</strong></label>
