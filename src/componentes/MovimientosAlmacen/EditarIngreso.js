@@ -97,13 +97,9 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             const tiposTransaccion = await fetchTiposTransaccion();
 
             if (items.length == 0) {
-                const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
+                const productos = await loadProductosAsociados(datosMovimiento.IdProveedor);
 
-                const promises = presentaciones.filter(p => !!p).map(p => chooseProductoByIdPresentacionAndNomProducto(p.IdPresentacion, p.NombreProd));
-
-                const productos = (await Promise.all(promises)).filter(p => !!p);
-
-                productos.forEach(p => {
+                productos.filter(p => !!p).forEach(p => {
                     handleChooseProduct({
                         ...p,
                         Cantidad: 0,
@@ -224,50 +220,13 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
     const loadProductosAsociados = async (IdProveedor) => {
         const response = await fetch(`/api/movimientosalmacen/productos-asociados/${IdProveedor}`);
+
+        if (!response.ok) {
+            return [];
+        }
+
         const productos = await response.json();
-
-        const promises = productos.map(async (producto) => {
-            const req = await fetch(`/api/presentaciones/${producto.IdProducto}`);
-
-            if (!req.ok) {
-                return null;
-            }
-
-            const res = await req.json();
-
-            if (res.respuesta.length == 0) {
-                return null;
-            }
-
-            const principal = res.respuesta.find(p => p.NombrePres == "PRINCIPAL");
-
-            if (!principal) {
-                return null;
-            }
-
-            return principal;
-        })
-
-        const principals = await Promise.all(promises);
-
-        return principals;
-    }
-
-    const chooseProductoByIdPresentacionAndNomProducto = async (idPresentacion, nomProducto) => {
-        const req = await fetch(`/api/ordenescompra/listprod/382?tipoDoc=1&search=${nomProducto}`);
-
-        if (!req.ok) {
-            return null;
-        }
-
-        const data = await req.json();
-
-        if (data.length == 0) {
-            return null;
-        }
-
-        const producto = data.find(p => p.IdPresentacion === idPresentacion);
-        return producto;
+        return productos;
     }
 
     const loadItems = async (datosMovimiento = null) => {
@@ -356,8 +315,11 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     const handleChooseProduct = async (product) => {
-        const costos = await fetchCostos(product.IdPresentacion);
-        const precioVenta = await fetchPrecioVenta(product.IdPresentacion);
+        let precioVenta = product.PrecioVenta ?? product.PrecioVentaIGV;
+
+        if (precioVenta == null) {
+            precioVenta = await fetchPrecioVenta(product.IdPresentacion);
+        }
 
         setItems(prevState => {
             const cantidadSeleccionados = prevState.filter(item => item.IdPresentacion === product.IdPresentacion).length;
@@ -377,7 +339,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                 Cantidad: cantidad,
                 PrecioVenta: precioVenta,
                 PrecioCosto: precioCosto,
-                Costos: costos,
                 Total: Number((cantidad * precio).toFixed(2)),
             };
 
@@ -397,22 +358,6 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         setTiposTransaccion(data[1]);
         return data[1];
     }
-
-    const fetchCostos = async (IdPresentacion) => {
-        try {
-            const response = await fetch(`/api/movimientosAlmacen/costo-historico/${IdPresentacion}`);
-
-            if (!response.ok) {
-                return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-            }
-
-            const data = await response.json();
-            return data;
-        } catch (error) {
-            console.error('Error al obtener costos:', error);
-            return [{ Precio: 0 }, { Precio: 0 }, { Precio: 0 }];
-        }
-    };
 
     const fetchPrecioVenta = async (IdPresentacion) => {
         const response = await fetch(`/api/presentaciones/precios/${IdPresentacion}`);

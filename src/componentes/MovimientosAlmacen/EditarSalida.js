@@ -150,15 +150,10 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             const itemsCargados = await loadItems(tiposTransaccion);
 
             if (itemsCargados.length === 0 && datosMovimiento.IdProveedor) {
-                const presentaciones = await loadProductosAsociados(datosMovimiento.IdProveedor);
+                const productos = await loadProductosAsociados(datosMovimiento.IdProveedor);
 
-                const promises = presentaciones.filter(p => !!p).map(p => 
-                    chooseProductoByIdPresentacionAndNomProducto(p.IdPresentacion, p.NombreProd)
-                );
-                const productos = await Promise.all(promises);
-
-                productos.forEach(p => {
-                    if (p && tiposTransaccion.length > 0) {
+                productos.filter(p => !!p).forEach(p => {
+                    if (tiposTransaccion.length > 0) {
                         handleChooseProduct({
                             ...p,
                             Cantidad: 0,
@@ -193,50 +188,14 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
     const loadProductosAsociados = async (IdProveedor) => {
         const response = await fetch(`/api/movimientosalmacen/productos-asociados/${IdProveedor}`);
+
+        if (!response.ok) {
+            return [];
+        }
+
         const productos = await response.json();
 
-        const promises = productos.map(async (producto) => {
-            const req = await fetch(`/api/presentaciones/${producto.IdProducto}`);
-
-            if (!req.ok) {
-                return null;
-            }
-
-            const res = await req.json();
-
-            if (res.respuesta.length == 0) {
-                return null;
-            }
-
-            const principal = res.respuesta.find(p => p.NombrePres == "PRINCIPAL");
-
-            if (!principal) {
-                return null;
-            }
-
-            return principal;
-        })
-
-        const principals = await Promise.all(promises);
-
-        return principals;
-    }
-
-    const chooseProductoByIdPresentacionAndNomProducto = async (idPresentacion, nomProducto) => {
-        const req = await fetch(`/api/ordenescompra/listprod/382?tipoDoc=1&search=${nomProducto}`);
-
-        if (!req.ok) {
-            return null;
-        }
-
-        const data = await req.json();
-
-        if (data.length == 0) {
-            return null;
-        }
-
-        const producto = data.find(p => p.IdPresentacion === idPresentacion);
-        return producto;
+        return productos;
     }
 
     const loadItems = async (tiposTransaccionParam = null) => {
@@ -344,7 +303,7 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
 
     const handleChooseProduct = async (product, sucursalOverride = null) => {
 
-        const codigosLote = await fetchCodigosLote(product.IdProducto);
+        const codigosLote = Array.isArray(product.Lotes) ? product.Lotes : [];
         const sucursalData = sucursalOverride || sucursal;
 
         setItems(prevState => {
