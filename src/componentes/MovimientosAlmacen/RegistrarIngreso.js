@@ -196,7 +196,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
             return;
         }
 
-        if (!totalValido) {
+        if (!confEmpresa.deactivateValidationOnAmountOnMovAlmacen && !totalValido) {
             notificarError("El monto es requerido.");
             return;
         }
