@@ -67,7 +67,7 @@ function ListItems(props) {
                 {
                     id: "Nombre",
                     Header: "Producto",
-                    accessor: d => `${d.Nombre} ${d.Unidad}`,
+                    accessor: d => `${d.NomProducto} ${d.Unidad}`,
                     width: 350,
                 },
                 {
@@ -144,7 +144,7 @@ function ListItems(props) {
                 setPage(pageIndex);
             }}
             style={{
-                height: "250px",
+                height: "500px",
                 width: "100%",
                 fontSize: "14px"
             }}

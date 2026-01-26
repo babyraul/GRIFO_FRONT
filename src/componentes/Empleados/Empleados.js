@@ -229,32 +229,33 @@ class Empleados extends React.Component{
                 <React.Fragment>
                     <div className="container mt-5">
                       {/*CAMBIOS POR ABED */}
-                      <div className="seccion-btn-verde-mfp pt-3">
-                        <span className='m-0  letra16 text-left'>
-                          <BotonAddEmpleado
-                            className = "btn btn-outline-primary btn-verde-mfp letra14" 
-                            to="/empleados/add/" 
-                            title="Nuevo Empleado"
-                          />
-                          <BotonPDF
-                            className = "ml-2 mr-2"  
-                            title="Guardar PDF"
-                            onClick={(e)=>this.handleSavePDF(e)}
-                          />
-                          <ExcelFile
-                              element={
-                                  <BotonExcel type="button" title="Guardar Excel"/>
-                              }
-                              filename={`relación_Empleados`}
-                              >
-                              <ExcelSheet
-                                  dataSet={dataExport}
-                                  name="EmpleadosFile"
-                              >
-                              </ExcelSheet>
-                          </ExcelFile>    
-
-                        </span>
+                      <div className="mt-3 container">
+                        <div className='col-sm-auto seccion-btn-verde-mfp no-pad'>
+                          <div className='btn'>
+                            <BotonPDF
+                              className = "ml-2 mr-2"  
+                              title="Guardar PDF"
+                              onClick={(e)=>this.handleSavePDF(e)}
+                            />
+                            <ExcelFile
+                                element={
+                                    <BotonExcel type="button" title="Guardar Excel"/>
+                                }
+                                filename={`relación_Empleados`}
+                                >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="EmpleadosFile"
+                                >
+                                </ExcelSheet>
+                            </ExcelFile>
+                            <BotonAddEmpleado
+                              className = "btn btn-outline-primary btn-verde-mfp letra14" 
+                              to="/empleados/add/" 
+                              title="Nuevo Empleado"
+                            />
+                          </div>
+                        </div>
                       </div>
                       {/*<div className="ProcesarBoton mt-1">
                          <BotonCancelar
@@ -368,32 +369,33 @@ class Empleados extends React.Component{
                     <React.Fragment>
                         <div className="container mt-5">
                            {/*CAMBIOS POR ABED */}
-                          <div className="seccion-btn-verde-mfp pt-3">
-                            <span className='m-0  letra16 text-left'>
-                              <BotonAddEmpleado
-                                className = "btn btn-outline-primary btn-verde-mfp letra14" 
-                                to="/empleados/add/" 
-                                title="Nuevo Empleado"
-                              />
-                              <BotonPDF
-                                className = "ml-2 mr-2"  
-                                title="Guardar PDF"
-                                onClick={(e)=>this.handleSavePDF(e)}
-                              />
-                              <ExcelFile
-                                  element={
-                                      <BotonExcel type="button" title="Guardar Excel"/>
-                                  }
-                                  filename={`relación_Empleados`}
-                                  >
-                                  <ExcelSheet
-                                      dataSet={dataExport}
-                                      name="EmpleadosFile"
-                                  >
-                                  </ExcelSheet>
-                              </ExcelFile>
-
-                            </span>
+                          <div className="mt-3 container">
+                            <div className='col-sm-auto seccion-btn-verde-mfp no-pad'>
+                              <div className='btn'>
+                                <BotonPDF
+                                  className = "ml-2 mr-2"  
+                                  title="Guardar PDF"
+                                  onClick={(e)=>this.handleSavePDF(e)}
+                                />
+                                <ExcelFile
+                                    element={
+                                        <BotonExcel type="button" title="Guardar Excel"/>
+                                    }
+                                    filename={`relación_Empleados`}
+                                    >
+                                    <ExcelSheet
+                                        dataSet={dataExport}
+                                        name="EmpleadosFile"
+                                    >
+                                    </ExcelSheet>
+                                </ExcelFile>
+                                <BotonAddEmpleado
+                                  className = "btn btn-outline-primary btn-verde-mfp letra14" 
+                                  to="/empleados/add/" 
+                                  title="Nuevo Empleado"
+                                />
+                              </div>
+                            </div>
                           </div>
                           {/*<div className="ProcesarBoton mt-1">
                              <BotonCancelar
@@ -498,32 +500,33 @@ class Empleados extends React.Component{
                 <div className="container mt-5">
 
                   {/*CAMBIOS POR ABED */}
-                  <div className="seccion-btn-verde-mfp pt-3">
-                    <span className='m-0  letra16 text-left'>
-                      <BotonAddEmpleado
-                        className = "btn btn-outline-primary btn-verde-mfp letra14" 
-                        to="/empleados/add/" 
-                        title="Nuevo Empleado"
-                      />
-                      <BotonPDF
-                        className = "ml-2 mr-2"  
-                        title="Guardar PDF"
-                        onClick={(e)=>this.handleSavePDF(e)}
-                      />
-                      <ExcelFile
-                          element={
-                              <BotonExcel type="button" title="Guardar Excel"/>
-                          }
-                          filename={`relación_Empleados`}
-                          >
-                          <ExcelSheet
-                              dataSet={dataExport}
-                              name="EmpleadosFile"
-                          >
-                          </ExcelSheet>
-                      </ExcelFile>
-
-                    </span>
+                  <div className="mt-3 container">
+                    <div className='col-sm-auto seccion-btn-verde-mfp no-pad'>
+                      <div className='btn'>
+                        <BotonPDF
+                          className = "ml-2 mr-2"  
+                          title="Guardar PDF"
+                          onClick={(e)=>this.handleSavePDF(e)}
+                        />
+                        <ExcelFile
+                            element={
+                                <BotonExcel type="button" title="Guardar Excel"/>
+                            }
+                            filename={`relación_Empleados`}
+                            >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="EmpleadosFile"
+                            >
+                            </ExcelSheet>
+                        </ExcelFile>
+                        <BotonAddEmpleado
+                          className = "btn btn-outline-primary btn-verde-mfp letra14" 
+                          to="/empleados/add/" 
+                          title="Nuevo Empleado"
+                        />
+                      </div>
+                    </div>
                   </div>
                   {/* <div className="ProcesarBoton mt-1">
                     <BotonCancelar

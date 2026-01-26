@@ -249,7 +249,7 @@ const NewProductUI = (props) => {
                                             required
                                         />
                                     </div>
-                                    <div className="caja-fondo-blanco-m-2 form-group">
+                                    <div className="caja-fondo-blanco-m-2 form-group d-none">
                                         <label className="">Tiempo preparacion (Minutos)</label>
                                         <input
                                             type="number"
@@ -285,7 +285,7 @@ const NewProductUI = (props) => {
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="caja-fondo-blanco-m-2">
+                                    <div className="caja-fondo-blanco-m-2 d-none">
                                         <div className="">
                                             <label>Area de proceso</label>
                                         </div>
@@ -349,7 +349,7 @@ const NewProductUI = (props) => {
                                         <div className="">
                                             <SelectSearch
                                                 name="IdUnidad"
-                                                value={props.producto.IdUnidad}
+                                                value={props.unidades && props.unidades.length > 0 ? (props.producto.IdUnidad || 58) : null}
                                                 onChange={props.seleccionarunidad}
                                                 options={listUnidades(props.unidades)}
                                                 className="select-search-box"
@@ -400,7 +400,7 @@ const NewProductUI = (props) => {
                                                 <div className="col-12">
                                                     <SelectSearch
                                                         name="IdTipoExistencia"
-                                                        value={props.producto.IdTipoExistencia}
+                                                        value={props.tipoexistencia && props.tipoexistencia.length > 0 ? (props.producto.IdTipoExistencia || 1) : null}
                                                         onChange={props.seleccionartipoexistencia}
                                                         options={listTipoExistencias(props.tipoexistencia)}
                                                         className="select-search-box"
@@ -422,8 +422,7 @@ const NewProductUI = (props) => {
                                                             id={"tributo" + TRIBUTO.IGV}
                                                             name="groupOfDefaultRadios"
                                                             checked={
-                                                                props.tributoSeleccionado ===
-                                                                String(TRIBUTO.IGV)
+                                                                !props.tributoSeleccionado || props.tributoSeleccionado === String(TRIBUTO.IGV)
                                                             }
                                                             onClick={props.handleOptionTributoChange}
                                                         />
@@ -498,7 +497,7 @@ const NewProductUI = (props) => {
                                                 </div>
                                             </div>
                                             {props.tributoSeleccionado === String(TRIBUTO.IGV) && (
-                                                <div className="row col-12 mt-3">
+                                                <div className="row col-12 mt-3 d-none">
                                                     <div className="col-6">
                                                         <label>Otros Tributos</label>
                                                     </div>
@@ -552,9 +551,8 @@ const NewProductUI = (props) => {
                                             )}
                                             <div className="row mt-3">
                                                 <div className="col-12">
-                                                    {props.tributoSeleccionado === String(TRIBUTO.IGV) &&
+                                                    {(!props.tributoSeleccionado || props.tributoSeleccionado === String(TRIBUTO.IGV)) &&
                                                     props.ISC === false &&
-                                                    props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                                                     props.ICBPER === false && (
                                                         <>
                                                             <div className="col-12">
@@ -562,7 +560,7 @@ const NewProductUI = (props) => {
                                                             </div>
                                                             <SelectSearch
                                                                 name="IdAfectacionIgv"
-                                                                value={props.producto.IdAfectacionIgv}
+                                                                value={props.tipoafectacion && props.tipoafectacion.length > 0 ? (props.producto.IdAfectacionIgv || 1) : null}
                                                                 onChange={props.seleccionarafectacion}
                                                                 options={listTipoAfectaciones(
                                                                     filtroAfectacionesIGV(props.tipoafectacion)
@@ -672,7 +670,7 @@ const NewProductUI = (props) => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="">
+                                <div className="d-none">
                                     <div className="form-group">
                                         <div className="caja-fondo-blanco-m-2">
                                             <div className="row ">

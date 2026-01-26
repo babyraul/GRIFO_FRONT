@@ -619,28 +619,27 @@ class ControlCProductosSucursalesUI extends React.Component {
 
         return (
             <section className="ventas-fpay-section-vh pt-5">
-                <div className="container">
-                    <div className="pt-5">
-                        <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
-                            <span className="align-self-center letra-fecha-fpay">Desde: </span>
-                            <input
-                                type="date"
-                                onChange={this.onChangeFechaInicioHandler}
-                                value={fechaInicio}
-                                className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-                                style={styleCalendar}
-                            />
-                            <span className="align-self-center letra-fecha-fpay">Hasta: </span>
-                            <input
-                                type="date"
-                                onChange={this.onChangeFechaFinHandler}
-                                value={fechaFin}
-                                className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-                                style={styleCalendar}
-                            />
-                        </div>
+                <div className="pt-5">
+                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
+                        <span className="align-self-center letra-fecha-fpay">Desde: </span>
+                        <input
+                            type="date"
+                            onChange={this.onChangeFechaInicioHandler}
+                            value={fechaInicio}
+                            className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                            style={styleCalendar}
+                        />
+                        <span className="align-self-center letra-fecha-fpay">Hasta: </span>
+                        <input
+                            type="date"
+                            onChange={this.onChangeFechaFinHandler}
+                            value={fechaFin}
+                            className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                            style={styleCalendar}
+                        />
                     </div>
-
+                </div>
+                <div className="container">
                     <div className="row mb-3">
                         <div className="col-md-8">
                             <div className="btn-group btn-group-toggle" data-toggle="buttons">

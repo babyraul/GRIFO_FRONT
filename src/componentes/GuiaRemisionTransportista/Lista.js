@@ -482,8 +482,8 @@ function Lista() {
     return <section className='ventas-fpay-section-vh' style={{height: '100vh'}}>
         <div className="container pt-5">
             <div className="row mb-3">
-                <div className="col-12">
-                    <button title="Nueva Guía de Remisión" className="ml-3 btn btn-outline-primary btn-verde-mfp mb-2" onClick={handleNewGuia}>
+                <div className="col-12 text-start" align="left">
+                    <button title="Nueva Guía de Remisión" className="ml-3 btn btn-verde-mfp mb-2" onClick={handleNewGuia}>
                         Nueva guía
                     </button>
                 </div>

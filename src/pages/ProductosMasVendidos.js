@@ -275,13 +275,8 @@ class ProductosMasVendidos extends Component {
             <>
                 {this.state.ProductosMasVendidos ? (
                     <section className="ventas-fpay-section">
-                        <div className="container ">
-                            <div className="pt-5">
-                                
-                            </div>
-                            <div
-                                className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3"
-                            >
+                        <div className="pt-5">
+                            <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
                                 <span className="align-self-center letra-fecha-fpay">Desde: </span>
                                 <input
                                     type="date"
@@ -297,6 +292,8 @@ class ProductosMasVendidos extends Component {
                                     className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 />
                             </div>
+                        </div>
+                        <div className="container ">
                             <div className="d-flex align-items-center justify-content-between row mb-3">
                                 <div className="col-12 col-sm-6">
                                 <h3 className="">Productos más vendidos</h3>

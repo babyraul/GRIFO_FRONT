@@ -198,8 +198,8 @@ class ProveedoresLista extends React.Component{
 
                                     <ExcelFile
                                         element={
-                                            <button className="boton__verdeOscuro">
-                                                <i className="fas fa-file-excel"></i>
+                                            <button className="btn-excel-mfp p-2">
+                                                Descargar Excel
                                             </button>
                                         }
                                         filename="ReporteProveedores"
@@ -214,7 +214,7 @@ class ProveedoresLista extends React.Component{
                                     title="Nuevo Proveedor"
                                     type="button"
                                     onClick={this.handleClickNuevo}
-                                    className="btn btn-outline-primary btn-verde-mfp">
+                                    className="btn btn-verde-mfp">
                                     Crear Proveedor
                                 </button>
                                 {/* <button 

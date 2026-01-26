@@ -145,7 +145,7 @@ export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className=
 export const BotonAddCliente2 = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-cliente-text"/>));
 export const BotonAddDireccionDelivery = botonGenerator("btn-verde-mfp-letra-normal", (<a className="">Agregar Direccion</a>))
 export const BotonAddDeliveryComprobante = botonGenerator("btn-verde-mfp-letra-normal", (<a className="">Agregar</a>))
-export const BotonAddEmpleado = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-empleado-text"></a>));
+export const BotonAddEmpleado = botonGenerator("btn-verde-mfp-letra-normal",(<a className="agregar-empleado-text">Agregar Empleado</a>));
 
 export const BotonDelete = botonGenerator("btn-anular-letra-normal",(<a className="eliminar-text"/>));
 

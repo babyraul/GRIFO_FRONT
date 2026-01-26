@@ -145,26 +145,29 @@ const ReporteVentasVales = () => {
 
             <div className="mt-3 container">
                 <div className="col-sm-auto seccion-btn-verde-mfp no-pad">
-                    <ExcelFile
-                        element={
-                            <BotonExcel
-                                className="mr-2"
-                                type="button"
-                                title="Guardar Excel"
-                                />
-                        }
-                        filename={`ReporteVentasVales`}
-                    >
-                        <ExcelSheet
-                            dataSet={exportData}
-                            name="EmpresasFile"
-                        >
-                    </ExcelSheet>
-                </ExcelFile>
-                    <button onClick={onFilter}
-                        className="btn btn-outline-primary btn-verde-mfp">
-                        Filtrar
-                    </button>
+                    <div className="btn">
+                        <ExcelFile
+                                element={
+                                    <BotonExcel
+                                        className="mr-2"
+                                        type="button"
+                                        title="Guardar Excel"
+                                        />
+                                }
+                                filename={`ReporteVentasVales`}
+                            >
+                                <ExcelSheet
+                                    dataSet={exportData}
+                                    name="EmpresasFile"
+                                >
+                            </ExcelSheet>
+                        </ExcelFile>
+                        <button onClick={onFilter}
+                            className="btn btn-outline-primary btn-verde-mfp">
+                            Filtrar
+                        </button>
+                    </div>
+
                 </div>
             </div>
 

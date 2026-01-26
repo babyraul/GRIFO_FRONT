@@ -175,21 +175,18 @@ export default function() {
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Estado"] }),
                   filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "Activo"
-                            ? "#33A744"
-                            : null,
-                        color:
-                            rowInfo && rowInfo.row.Estado === "Activo"
-                              ? "white"
-                              : "#DE6449",
-                        textAlign: "center",
-                      },
-                    };
-                  },
+                  Cell: (f) => (
+                      <span
+                          style={{
+                              color: f.value === "Activo" ? "#388E3C" : "#D32F2F",
+                              fontSize: "0.9rem",
+                              fontWeight: "500",
+                              position: "relative"
+                          }}
+                      >
+                          ● {f.value}
+                      </span>
+                  ),
                 },
                 {
                   Header: "Nombre",

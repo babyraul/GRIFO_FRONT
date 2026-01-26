@@ -62,7 +62,7 @@ export default class FiltroReporteMovAlmacen extends React.Component {
                                                     this.setProduct(payload, e)
                                                 }
                                 />
-                                )
+                                
                             </div>
                         ) : null}
 

@@ -218,41 +218,11 @@ class Vehiculos extends React.Component {
         return (
             <section className='ventas-fpay-section-vh cienvh'>
                 <form className="d-flex justify-content-center">
-                    <div className="container pt-5">
+                    <div className="container pt-4">
                         <div className="almacenDiv">
-                            <div className="input__Almacen">
-                                {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                onChange={this.handleChange}/> */}
-                                <div align="right" className="mr-4">
-                                    {/* <label>AQUI FALTA REVISAR DONDE PONER EL ACCESO A ESTA VENTANA (QUE ES LA LISTA POR EMPRESA DEL USUARIO REGISTRADO)</label> */}
-
-                                    {/* <LinkButton title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" to= "/vehiculos/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
-                                    {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
-                                </div>
-                            </div>
-                            <div className="almacenDiv">
-                                <div className='container' align="right">
-                                    <b>Activos</b>
-                                    <label className="checkbox-toggle">
-                                        <div className="toggle">
-                                            <input
-                                                type="checkbox"
-                                                name="Estado"
-                                                className="toggle-state"
-                                                onChange={this.EstadoChange}
-                                                defaultChecked={this.state.Estado}
-                                            />
-                                            <div className="toggle-inner">
-                                                <div className="indicator" />
-                                            </div>
-                                            <div className="active-bg" />
-                                        </div>
-                                    </label>
-                                </div>
-                                <div className='seccion-btn-verde-mfp pt-3'>
-                                <BotonAdd
-                                    title="Nuevo Vehiculo" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state} to={`/vehiculos/add`}
-                                >Crear Vehículo</BotonAdd>
+                            <div className="mt-3 container">
+                                <div className='col-sm-auto seccion-btn-verde-mfp no-pad'>
+                                    <div className='btn'>
                                     <BotonPDF
                                         hidden={this.state.mostrarButtonAdd}
                                         title="Guardar PDF"
@@ -277,10 +247,31 @@ class Vehiculos extends React.Component {
                                         >
                                         </ExcelSheet>
                                     </ExcelFile>
-                                    {/* <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
-                                                <option value="activo">Activos</option>
-                                                <option value="inactivo">Inactivos</option>
-                                            </select> */}
+                                    <BotonAdd
+                                        title="Nuevo Vehiculo" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state} to={`/vehiculos/add`}
+                                    >
+                                        Registrar Vehículo
+                                    </BotonAdd>
+                                    </div>
+                                    
+                                </div>
+                                <div className='container' align="left  ">
+                                    <b>Activos</b>
+                                    <label className="checkbox-toggle">
+                                        <div className="toggle">
+                                            <input
+                                                type="checkbox"
+                                                name="Estado"
+                                                className="toggle-state"
+                                                onChange={this.EstadoChange}
+                                                defaultChecked={this.state.Estado}
+                                            />
+                                            <div className="toggle-inner">
+                                                <div className="indicator" />
+                                            </div>
+                                            <div className="active-bg" />
+                                        </div>
+                                    </label>
                                 </div>
                             </div>
                         </div>

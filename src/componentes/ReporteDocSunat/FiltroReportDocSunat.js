@@ -9,7 +9,10 @@ export default class FiltroReportDocSunat extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            payload: {},
+            payload: {
+                fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+                fechaFin: moment(new Date()).format('YYYY-MM-DD'),
+            },
             isLoading: false,
         }
         this.searchDocs = this.searchDocs.bind(this);

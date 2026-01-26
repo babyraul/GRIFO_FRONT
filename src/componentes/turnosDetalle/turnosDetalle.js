@@ -651,53 +651,32 @@ class turnosDetalle extends React.Component {
         return (
             <React.Fragment>
 
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
+                    <span className="align-self-center letra-fecha-fpay">
+                        Desde:
+                    </span>
+                    <input required
+                        name="fechaBusquedaInicio"
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        onChange={this.handleChangeFechaBusqueda}
+                        defaultValue={this.state.fechaBusquedaInicio}
+                        type="date"
+                        max={this.ToDay()} />
+                    <span className="align-self-center letra-fecha-fpay">
+                        Hasta:
+                    </span>
+                    <input required name="fechaBusquedaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" onChange={this.handleChangeFechaBusqueda}
+                        defaultValue={this.state.fechaBusquedaFin}
+                        type="date"
+                        min={this.state.fechaBusquedaInicio === '' ? this.ToDay(new Date()) : this.state.fechaBusquedaInicio}
+                        max={this.ToDay()}
+                    />
+                </div>
                 <div className="container">
-
-                    <div className="row mt-5">
-                        <div className="col-sm ">
-                            {/* <BotonCancelar2
-                                onClick={() => this.props.history.goBack()}
-                                className="ml-4 mb-2 mt-2"
-                            /> */}
-                        </div>
-                    </div>
-
-                    <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
-                        <div className='col-12 col-md-6'>
-                            <div className="col-sm-auto">
-                                <b style={{ color: "red" }}>* </b> Inicio:
-                            </div>
-                            <div className="col-sm">
-                                <input required
-                                    name="fechaBusquedaInicio"
-                                    className="input__lineaTurnos"
-                                    onChange={this.handleChangeFechaBusqueda}
-                                    defaultValue={this.state.fechaBusquedaInicio}
-                                    type="date"
-                                    max={this.ToDay()} />
-                            </div>
-                        </div>
-                        <div className='col-12 col-md-6'>
-                            <div className="col-sm-auto">
-                                <b style={{ color: "red" }}>* </b> Cierre:
-                            </div>
-                            <div className="col-sm">
-                                <input required
-                                    name="fechaBusquedaFin"
-                                    className="input__lineaTurnos ml-2"
-                                    onChange={this.handleChangeFechaBusqueda}
-                                    defaultValue={this.state.fechaBusquedaFin}
-                                    type="date"
-                                    min={this.state.fechaBusquedaInicio === '' ? this.ToDay(new Date()) : this.state.fechaBusquedaInicio}
-                                    max={this.ToDay()}
-                                />
-                            </div>
-                        </div>
-                    </div>
                     {/*CAMBIOS ABED */}
                     <div className="caja-fondo-blanco-m-2 row mt-3 ml-auto mr-auto">
                         <div className="col-sm-auto">
-                            <b style={{color: "red"}}>* </b> Cajas:
+                            Cajas:
                         </div>
                         <div className="col-sm">
 
@@ -728,7 +707,7 @@ class turnosDetalle extends React.Component {
                             
                         </div>
                         <div className="col-sm-auto mt-3">
-                            <b style={{color: "red"}}>* </b> Usuario:
+                            Usuario:
                         </div>
                         <div className="col-sm">
                             {/* <select required className="input__lineaTurnos" name="IdUsuario"
@@ -774,7 +753,7 @@ class turnosDetalle extends React.Component {
                     <div hidden={this.state.mostrarTurno}>
                         <div className="row mt-3 caja-fondo-blanco-m-2 ml-auto mr-auto">
                             <div className="col-sm-auto">
-                                <b style={{color: "red"}}>* </b> Turnos:
+                                Turnos:
                             </div>
                             <div className="col-sm">
                                 {/* <select required className="input__lineaTurnos" name="IdTurno"

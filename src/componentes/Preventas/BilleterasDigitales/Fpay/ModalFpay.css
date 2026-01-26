@@ -632,7 +632,6 @@
 }
 
 .agregar-empleado-text::before{
-    content: "Agregar Empleado";
     width: 50px;
     color: white;
 }
