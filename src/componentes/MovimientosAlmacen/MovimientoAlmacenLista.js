@@ -400,7 +400,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     ClickProcesarMA = (reg) => {
-        const doNotValidate = [GUIA_REMISION, NOTA_INGRESO].includes(+reg.IdTipoDocumentoSunat);
+        const doNotValidate = [GUIA_REMISION, NOTA_INGRESO].includes(+reg.IdTipoDocumentoSunat) || this.state.confEmpresa.deactivateValidationOnAmountOnMovAlmacen;
 
         if (reg.IdTipoMovimientoAlmacen === 1 && !doNotValidate) {
             const total = decimalAdjust('floor', reg.Total, -2);
