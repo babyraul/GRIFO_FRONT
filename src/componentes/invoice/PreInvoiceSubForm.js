@@ -669,10 +669,10 @@ export default class PreInvoiceSubForm extends React.Component {
                                     }, this.onChange)
                                 }}/>
                             </div>
-                            <div className="preventa__cliente2 botones-desk muestra-clientes">
+                            <div className="preventa__cliente2 d-none d-lg-flex botones-desk muestra-clientes">
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                             </div>
-                            <div className="preventa__cliente2 botones-resp">
+                            <div className="preventa__cliente2 d-flex d-lg-none botones-resp">
                                 {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                             </div>
                             <div className="col-12 col-md-3" style={{zIndex: "99"}}>

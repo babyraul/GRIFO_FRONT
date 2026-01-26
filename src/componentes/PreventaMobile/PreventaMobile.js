@@ -198,68 +198,71 @@ function PreventaMobile(props) {
         <div className='abed-ingresar_cliente'> 
             <input className='abed-DocCliente' type="text" placeholder='ALIAS' value={alias} onChange={e => setAlias(e.target.value)}/>
         </div>
-        <div className='abed-ingresar_cliente'> 
-            <input className='abed-DocCliente' type="text" placeholder='Buscar Producto' value={buscarProducto} onChange={e => setBuscarProducto(e.target.value)} />
-        </div>
       </div>
-      <section className="abed-section-left">
-        <ProductPicker query={buscarProducto} onChooseProduct={onChooseProduct}/>
+
+      <section className="section-rigth">
+        <SelectedProducts
+          products={selectedProducts}
+          onSubtractQuantity={index => onChangeProductQuantity(index, 'subtract')}
+          onAddQuantity={index => onChangeProductQuantity(index, 'add')}
+          onRemoveProduct={index => onRemoveProduct(index)}
+          onPriceChange={onPriceChange}
+          onSelectPrice={onSelectPrice}
+          onSecretKeyPress={onSecretKeyPress}
+          />
       </section>
 
-        <section className="section-rigth">
-          <SelectedProducts
-            products={selectedProducts}
-            onSubtractQuantity={index => onChangeProductQuantity(index, 'subtract')}
-            onAddQuantity={index => onChangeProductQuantity(index, 'add')}
-            onRemoveProduct={index => onRemoveProduct(index)}
-            onPriceChange={onPriceChange}
-            onSelectPrice={onSelectPrice}
-            onSecretKeyPress={onSecretKeyPress}
-            />
-        </section>
-     <footer>
-  <div className='d-flex flex-column align-items-center gap-2 w-100'>
-    <div className='total__container'>
-      {isGreaterThanZero(totales.Gravado) && (
-        <p>Gravado <strong> S/ {decimalAdjust("floor", totales.Gravado, -2)}</strong></p>
-      )}
-      
-      {isGreaterThanZero(totales.Inafecto) && (
-        <p>Inafecto <strong> S/ {decimalAdjust("floor", totales.Inafecto, -2)}</strong></p>
-      )}
-      
-      {isGreaterThanZero(totales.Exonerado) && (
-        <p>Exonerado <strong> S/ {decimalAdjust("floor", totales.Exonerado, -2)}</strong></p>
-      )}
-      
-      {isGreaterThanZero(totales.IGVPreventa) && (
-        <p>IGV <strong> S/ {decimalAdjust("floor", totales.IGVPreventa, -2)}</strong></p>
-      )}
-      
-      {isGreaterThanZero(totales.redondeo) && (
-        <p>Redondeo <strong> S/ {decimalAdjust("floor", totales.redondeo, -2)}</strong></p>
-      )}
-      
-      {isGreaterThanZero(totales.Gratuitas) && (
-        <p>Gratuitas <strong> S/ {decimalAdjust("floor", totales.Gratuitas, -2)}</strong></p>
-      )}
-      
-      {isGreaterThanZero(totales.ICBPERPreventa) && (
-        <p>ICBPER <strong> S/ {decimalAdjust("floor", totales.ICBPERPreventa, -2)}</strong></p>
-      )}
-    </div>
-    <div className='seccion2-footer d-flex flex-column flex-md-row align-items-center justify-content-between w-100'>
-      <div className='sub__total mb-2 mb-md-0'>
-        <label className=''>S/ {decimalAdjust('round', totales.totalMonto, -1)}</label>
-      </div>
-      <div>
-        { (client != null && 'IdCliente' in client && selectedProducts.length ) && 
-          <span className='generar__button btn btn-primary' onClick={onGenerate}>Generar</span> 
-        }
-      </div>
-    </div>
-  </div>
-</footer>
+      <section className="abed-section-left">
+
+        <ProductPicker query={buscarProducto} onChooseProduct={onChooseProduct}/>
+        <div className='abed-ingresar_cliente mt-2 mb-2'> 
+            <input className='abed-DocCliente' type="text" placeholder='Buscar Producto' value={buscarProducto} onChange={e => setBuscarProducto(e.target.value)} />
+        </div>
+      </section>
+
+      <footer>
+        <div className='d-flex flex-column align-items-center gap-2 w-100'>
+          <div className='total__container'>
+            {isGreaterThanZero(totales.Gravado) && (
+              <p>Gravado <strong> S/ {decimalAdjust("floor", totales.Gravado, -2)}</strong></p>
+            )}
+            
+            {isGreaterThanZero(totales.Inafecto) && (
+              <p>Inafecto <strong> S/ {decimalAdjust("floor", totales.Inafecto, -2)}</strong></p>
+            )}
+            
+            {isGreaterThanZero(totales.Exonerado) && (
+              <p>Exonerado <strong> S/ {decimalAdjust("floor", totales.Exonerado, -2)}</strong></p>
+            )}
+            
+            {isGreaterThanZero(totales.IGVPreventa) && (
+              <p>IGV <strong> S/ {decimalAdjust("floor", totales.IGVPreventa, -2)}</strong></p>
+            )}
+            
+            {isGreaterThanZero(totales.redondeo) && (
+              <p>Redondeo <strong> S/ {decimalAdjust("floor", totales.redondeo, -2)}</strong></p>
+            )}
+            
+            {isGreaterThanZero(totales.Gratuitas) && (
+              <p>Gratuitas <strong> S/ {decimalAdjust("floor", totales.Gratuitas, -2)}</strong></p>
+            )}
+            
+            {isGreaterThanZero(totales.ICBPERPreventa) && (
+              <p>ICBPER <strong> S/ {decimalAdjust("floor", totales.ICBPERPreventa, -2)}</strong></p>
+            )}
+          </div>
+          <div className='seccion2-footer d-flex flex-column flex-md-row align-items-center justify-content-between w-100'>
+            <div className='sub__total mb-2 mb-md-0'>
+              <label className=''>S/ {decimalAdjust('round', totales.totalMonto, -1)}</label>
+            </div>
+            <div>
+              { (client != null && 'IdCliente' in client && selectedProducts.length ) && 
+                <span className='generar__button btn btn-primary' onClick={onGenerate}>Generar</span> 
+              }
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
