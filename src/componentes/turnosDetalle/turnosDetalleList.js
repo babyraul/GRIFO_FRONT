@@ -656,7 +656,7 @@ class turnosDetalleList extends React.Component {
             <React.Fragment>
                 <div id="productosContainer">
                     <div className="container">
-                        <div className="row mb-3">
+                        <div className="row mb-3 mt-5">
                             <ReactTable
                                 data={this.state.dataturnosSucursal.turnosSucursal}
                                 filterable
@@ -668,7 +668,7 @@ class turnosDetalleList extends React.Component {
                                             {
                                                 Header: "Acciones",
                                                 accessor: "Editar",
-                                                width: 100,
+                                                width: 150,
                                                 filterable: false,
                                                 Cell: (f) => {
                                                     return (

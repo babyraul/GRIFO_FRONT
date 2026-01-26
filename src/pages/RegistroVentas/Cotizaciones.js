@@ -279,25 +279,21 @@ export default class Cotizaciones extends React.Component {
 
     render() {
         return (
-            <section className="ventas-fpay-section pt-5 pb-5">
+            <section className="ventas-fpay-section pt-4 pb-5">
 
                 <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
                     <span className="align-self-center letra-fecha-fpay">
                         Desde:
                     </span>
-                    <div className="col-sm">
-                        <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                            name="fechaInicio" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-                            value={this.state.fechaInicio} />
-                    </div>
+                    <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
+                        name="fechaInicio" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                        value={this.state.fechaInicio} />
                     <span className="align-self-center letra-fecha-fpay">
                         Hasta:
                     </span>
-                    <div className="col-sm">
-                        <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
-                            name="fechaFin" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-                            value={this.state.fechaFin} />
-                    </div>
+                    <input onChange={this.onChangeFecha} type="date" disabled={this.state.isLoading}
+                        name="fechaFin" className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
+                        value={this.state.fechaFin} />
                 </div>
 
                 <div className="container">

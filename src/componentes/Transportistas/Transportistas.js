@@ -225,38 +225,39 @@ class Transportistas extends React.Component {
 
 
                                 {/*CAMBIOS REALIZADOS POR ABED */}
-                                <div className="seccion-btn-verde-mfp pt-3">
-                                    <span className='m-0  letra16 text-left'>
-                                        <BotonAdd
-                                            title="Nuevo Transportista" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state}
-                                            to={`/transportistas/add`}>Agregar Conductor
-                                        </BotonAdd>
-                                        <BotonPDF
-                                            hidden={this.state.mostrarButtonAdd}
-                                            title="Guardar PDF"
-                                            onClick={this.handleSavePDF}
-                                            className="ml-3"
-                                        />
-                                        <ExcelFile
-                                            element={
-                                                <BotonExcel
-                                                    hidden={this.state.mostrarButtonAdd}
-                                                    className="ml-3"
-                                                    type="button"
-                                                    title="Guardar Excel"
-                                                    style={{ display: `${this.state.displayButton}` }} />
-                                            }
-                                            filename={`Relacion_Conductores`}
-                                        >
-                                            <ExcelSheet
-
-                                                dataSet={dataExport}
-                                                name="ConductoresFile"
+                                <div className="mt-3 container">
+                                    <div className="col-sm-auto seccion-btn-verde-mfp no-pad">
+                                        <div className='btn'>
+                                            <BotonPDF
+                                                hidden={this.state.mostrarButtonAdd}
+                                                title="Guardar PDF"
+                                                onClick={this.handleSavePDF}
+                                                className="ml-3"
+                                            />
+                                            <ExcelFile
+                                                element={
+                                                    <BotonExcel
+                                                        hidden={this.state.mostrarButtonAdd}
+                                                        className="ml-3"
+                                                        type="button"
+                                                        title="Guardar Excel"
+                                                        style={{ display: `${this.state.displayButton}` }} />
+                                                }
+                                                filename={`Relacion_Conductores`}
                                             >
-                                            </ExcelSheet>
-                                        </ExcelFile>
+                                                <ExcelSheet
 
-                                    </span>
+                                                    dataSet={dataExport}
+                                                    name="ConductoresFile"
+                                                >
+                                                </ExcelSheet>
+                                            </ExcelFile>
+                                            <BotonAdd
+                                                title="Nuevo Transportista" className="btn btn-outline-primary btn-verde-mfp letra14" state={this.state}
+                                                to={`/transportistas/add`}>Agregar Conductor
+                                            </BotonAdd>
+                                        </div>    
+                                    </div>
                                 </div>
 
                                 <div className='p-12px' align="left"><b>Activos</b>

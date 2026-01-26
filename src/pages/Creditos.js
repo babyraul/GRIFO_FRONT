@@ -146,7 +146,7 @@ export default class Creditos extends Component {
                     <div className="seccion-btn-verde-mfp">
                         <button disabled={this.state.isLoading} onClick={this.buscarDeudas}
                                 className="btn btn-outline-primary btn-verde-mfp">
-                            Buscar
+                            Filtrar
                         </button>
                     </div>
                 </div>

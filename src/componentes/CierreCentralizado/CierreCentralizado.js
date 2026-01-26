@@ -2,6 +2,7 @@ import React from "react";
 import moment from "moment";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
+import { BotonExcel } from "../Plantillas/Botones";
 import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -959,12 +960,11 @@ class CierreCajaCentralizado extends React.Component {
 
                                 <ExcelFile
                                     element={
-                                        <button 
-                                        className="boton__verdeOscuro"
-                                        disabled={!cajas || cajas.length === 0}
-                                        >
-                                            <i className="fas fa-file-excel"></i>
-                                        </button>
+                                        <BotonExcel
+                                            className="mr-2"
+                                            type="button"
+                                            title="Guardar Excel"
+                                            />
                                     }
                                     filename={`ReporteCierreCentral_${fecha}`}
                                 >

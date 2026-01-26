@@ -263,17 +263,24 @@ class NotasCDList extends React.Component {
             return `Error: ${this.props.error.message}`;
 
         return (
-            <section className="ventas-fpay-section pt-5 pb-5">
-                <div className="container d-flex justify-content-end">
-                    <div className="row mr-1 ml-1">
-                        <div className="">
-                            <button
-                                className="btn btn-success btn-verde-mfp mr-2"
-                                title="nuevo"
-                                onClick={this.handleOpenModal}
-                            >Crear Nota</button>
-                        </div>
-                        <div className="d-flex justify-content-end mb-4">
+            <section className="ventas-fpay-section pt-3 pb-5">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
+                    <span className="align-self-center letra-fecha-fpay">
+                        Desde:
+                    </span>
+                    <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
+                        name="fechaInicio"
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" value={this.props.fechaInicio}/>
+                    <span className="align-self-center letra-fecha-fpay">
+                        Hasta:
+                    </span>
+                    <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
+                        name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        value={this.props.fechaFin}/>
+                </div>
+                <div className="mt-3 container">
+                    <div className="col-sm-auto seccion-btn-verde-mfp no-pad">
+                        <div className="btn">
                             <ExcelFile
                                 element={
                                     <button className="btn btn-primary btn-excel-mfp">
@@ -287,29 +294,14 @@ class NotasCDList extends React.Component {
                                     name="Productos"
                                 />
                             </ExcelFile>
+                            <button
+                                className="btn btn-outline-primary btn-verde-mfp"
+                                title="nuevo"
+                                onClick={this.handleOpenModal}
+                            >Crear Nota</button>
                         </div>
                     </div>
                 </div>
-
-                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2">
-                    <span className="align-self-center letra-fecha-fpay">
-                        Desde:
-                    </span>
-                    <div className="col-sm">
-                        <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
-                               name="fechaInicio"
-                               className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" value={this.props.fechaInicio}/>
-                    </div>
-                    <span className="align-self-center letra-fecha-fpay">
-                        Hasta:
-                    </span>
-                    <div className="col-sm">
-                        <input disabled={this.props.loading} type="date" onChange={this.props.onChangeFecha}
-                               name="fechaFin" className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                               value={this.props.fechaFin}/>
-                    </div>
-                </div>
-
                 <div className="container mt-5">
                     <div className="col-sm-12 no-pad">
                         {this.props.loading ? (

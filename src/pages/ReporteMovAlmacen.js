@@ -59,7 +59,7 @@ export default class ReporteMovAlmacen extends React.Component {
     render() {
         return (
             <div className="ventas-fpay-section">
-                <div className="ml-3 mr-3 pt-5">
+                <div className="ml-3 mr-3 pt-4">
                     <FiltroReporteMovAlmacen isLoading={this.state.isLoading}
                         onFiltrarPressed={this.onFiltrarPressedHandler} />
                     <div className="container">

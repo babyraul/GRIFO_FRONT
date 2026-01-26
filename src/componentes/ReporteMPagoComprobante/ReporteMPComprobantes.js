@@ -509,7 +509,36 @@ class ReporteMPComprobantes extends React.Component {
         };
         
         return (
-            <div className="container">
+            <div className="">
+                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
+                    <span className="align-self-center letra-fecha-fpay">
+                        Desde: 
+                    </span>
+                    <input
+                        type="date"
+                        name="fechaBusquedaInicio"
+                        onChange={this.handleChangeFechaBusqueda}
+                        value={fechaBusquedaInicio}
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        style={styleCalendar}
+                        max={this.ToDay()}
+                    />
+                    <span className="align-self-center letra-fecha-fpay">
+                        Hasta: 
+                    </span>
+                    <input 
+                        type="date"
+                        name="fechaBusquedaFin"
+                        onChange={this.handleChangeFechaBusqueda}
+                        value={fechaBusquedaFin}
+                        className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                        style={styleCalendar}
+                        min={fechaBusquedaInicio}
+                        max={this.ToDay()}
+                    />
+                </div>
+                
+                <div className="container">
                 {(loadingCajas || loadingUsuarios || loadingSucursales || loadingTurnos || isLoading || loadingReporte) && (
                     <div className="alert alert-info">
                         Cargando datos...
@@ -533,31 +562,6 @@ class ReporteMPComprobantes extends React.Component {
                         </button>
                     </div>
                 )}
-
-                <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-5">
-                    <span className="align-self-center letra-fecha-fpay">Desde: </span>
-                    <input
-                        type="date"
-                        name="fechaBusquedaInicio"
-                        onChange={this.handleChangeFechaBusqueda}
-                        value={fechaBusquedaInicio}
-                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay align-self-center"
-                        style={styleCalendar}
-                        max={this.ToDay()}
-                    />
-                    <span className="align-self-center letra-fecha-fpay">Hasta: </span>
-                    <input
-                        type="date"
-                        name="fechaBusquedaFin"
-                        onChange={this.handleChangeFechaBusqueda}
-                        value={fechaBusquedaFin}
-                        className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
-                        style={styleCalendar}
-                        min={fechaBusquedaInicio}
-                        max={this.ToDay()}
-                    />
-                </div>
-                
                 <div className="caja-fondo-blanco-m-2 p-3 mb-3">
                     <h4 className="sucursal-text-color mb-3">Selecciona la Sucursal</h4>
                     <div className="form-group">
@@ -740,6 +744,7 @@ class ReporteMPComprobantes extends React.Component {
                 {mostrarReporte && reporteData && (
                     <TablaReporteMovimientos reporteData={reporteData} />
                 )}
+                </div>
             </div>
         );
     }
