@@ -217,12 +217,20 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
             return [];
         }
 
+        const idsPrecioVentaNull = Array.from(new Set(
+            items
+                .filter(item => item.PrecioVenta == null)
+                .map(item => item.IdPresentacion)
+                .filter(id => id != null)
+        ));
+
+        const preciosVentaMap = await fetchPreciosVentaBulk(idsPrecioVentaNull);
+
         for (let i = 0; i < items.length; i++) {
             const x = items[i];
 
             if (x.PrecioVenta == null) {
-                const precioVenta = await fetchPrecioVenta(x.IdPresentacion);
-                x.PrecioVenta = precioVenta;
+                x.PrecioVenta = preciosVentaMap.get(x.IdPresentacion) ?? 0;
             }
 
             const codigosLote = await fetchCodigosLote(x.IdProducto);
@@ -355,6 +363,37 @@ export default function EditarSalida({ idMovimiento, onActualizacionCompletada, 
         const precios = data.respuesta;
 
         return precios.find(precio => precio.IdPrecioPlantilla === PRECIO_MENOR).PrecioIGV;
+    }
+
+    const fetchPreciosVentaBulk = async (ids) => {
+        if (!ids || ids.length === 0) {
+            return new Map();
+        }
+
+        const response = await fetch(`/api/presentaciones/precios/bulk`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ ids }),
+        });
+
+        if (!response.ok) {
+            return new Map();
+        }
+
+        const data = await response.json();
+        const precios = data.respuesta || [];
+        const preciosMap = new Map();
+
+        for (let i = 0; i < precios.length; i++) {
+            const precio = precios[i];
+            if (precio.IdPrecioPlantilla === PRECIO_MENOR && !preciosMap.has(precio.IdPresentacion)) {
+                preciosMap.set(precio.IdPresentacion, precio.PrecioIGV);
+            }
+        }
+
+        return preciosMap;
     }
 
     const deleteItem = async (item, showAlert = true) => {
