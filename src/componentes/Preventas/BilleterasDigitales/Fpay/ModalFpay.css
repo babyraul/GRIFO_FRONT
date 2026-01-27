@@ -1128,9 +1128,9 @@
         /* .botones-desk{
             display: none !important;
         } */
-        .botones-resp{
+        /* .botones-resp{
             display: flex !important;
-        }
+        } */
 
         .oculto{
             display: none;
@@ -1169,7 +1169,7 @@
             /* display: block; */
         }
         .totals__container--item-total{
-            width: 20% !important;
+            /* width: 20% !important; */
             border-radius: 15px;
         }
         .letra-total{
@@ -1187,7 +1187,7 @@
             padding-right: 10px;
         }
         .total-resp{
-            width: 100% !important;
+            /* width: 100% !important; */
             justify-content: center;
         }
         .centrar-total{
@@ -1251,13 +1251,13 @@
     }
     @media (min-width:900px) {
         /* tablet, landscape iPad, lo-res laptops ands desktops */
-            .botones-desk {
+            /* .botones-desk {
                 display: flex !important;
             }
-    
-            .botones-resp {
+     */
+            /* .botones-resp {
                 display: none !important;
-            }
+            } */
             .pagos__methods .btn {
                 height: 56px;
                 width: 65px;
@@ -1415,12 +1415,12 @@
             border-radius: 15px;
         }
 
-        .botones-desk{
+        /* .botones-desk{
             display: flex !important;
-        }
-        .botones-resp{
+        } */
+        /* .botones-resp{
             display: none !important;
-        }
+        } */
         .obtener-reporte-resp{
             display: flex;
             width: 100%;
@@ -1452,7 +1452,7 @@
             margin-bottom: 0rem;
         }
         .totals__container--item-total{
-            width: initial !important;
+            width: auto !important;
             border-radius: 15px;
         }
         .boton-generar-resp{

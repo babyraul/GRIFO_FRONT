@@ -17,6 +17,9 @@ const DatosMovimientoAlmacenIngreso = (props) => {
     const [serie, setSerie] = useState("")
     const [nroDoc, setNroDoc] = useState("")
     const [total, setTotal] = useState("")
+    const [confEmpresa, setConfEmpresa] = useState({
+        deactivateValidationOnAmountOnMovAlmacen: false
+    })
 
     const isDisableSerieCorretivo = useMemo(() => {
         return DISABLE_SERIE_CORRETIVO_FOR.includes(+documentoAsociado);
@@ -44,7 +47,19 @@ const DatosMovimientoAlmacenIngreso = (props) => {
 
     useEffect(() => {
         fetchProveedores()
+        fetchConfEmpresa()
     }, [])
+
+    const fetchConfEmpresa = async () => {
+        const req = await fetch(`/api/config/emp`);
+        const conf = await req.json();
+
+        if (!('deactivateValidationOnAmountOnMovAlmacen' in conf)) {
+            conf['deactivateValidationOnAmountOnMovAlmacen'] = false;
+        };
+
+        setConfEmpresa(conf);
+    }
 
     useEffect(() => {
         if (props.proveedor?.IdProveedor && !proveedores.find(p => p.IdProveedor === props.proveedor.IdProveedor)) {

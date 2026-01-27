@@ -187,7 +187,7 @@ export default class ProductPicker extends React.Component {
         return (
             <>
                 <div className="PreVBuscarProducto row input-producto">
-                    <div className="w-100 col-12 mt-1 mb-1 botones-desk pad-15 d-flex justify-content-end switch-comprobante">
+                    <div className="w-100 col-12 mt-1 mb-1 botones-desk pad-15 d-none d-md-flex justify-content-end switch-comprobante">
                         {
                             !this.state.restaurantsMode && this.props.showSwitchStock && (
                                 <>
@@ -244,7 +244,7 @@ export default class ProductPicker extends React.Component {
                             />
                         </form>
                     </div>
-                    <div className="w-100 d-flex col-12 col-md-3 mt-3 botones-resp">
+                    <div className="w-100 d-block d-md-none col-12 col-md-3 mt-3 botones-resp">
                         {
                             !this.state.restaurantsMode && this.props.showSwitchStock && (
                                 <>
