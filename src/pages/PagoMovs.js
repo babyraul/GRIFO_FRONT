@@ -198,7 +198,7 @@ export default class PagoMovs extends React.Component {
                                             {
                                                 Header: "Fecha de vencimiento",
                                                 id: "fechaVencimiento",
-                                                width: "120",
+                                                width: 120,
                                                 filterable: true,
                                                 Cell: (d) => {
                                                     const pagos = d.original.pagos || [];

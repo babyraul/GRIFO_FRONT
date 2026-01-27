@@ -174,7 +174,7 @@ const TurnosCajas = (props) => {
                               {
                                   Header: "Fecha y hora",
                                   id: "FechaHora",
-                                  width: 150,
+                                  width: 200,
                                   accessor: d => d.FechaHora,
                               },
                               {
@@ -186,31 +186,31 @@ const TurnosCajas = (props) => {
                               {
                                   Header: "Usuario",
                                   id: "Usuario",
-                                  width: 120,
+                                  width: 150,
                                   accessor: d => d.Usuario,
                               },
                               {
                                   Header: "Entrada",
                                   id: "Entrada",
-                                  width: 115,
+                                  width: 120,
                                   accessor: d => d.Entrada,
                               },
                               {
                                   Header: "Salida",
                                   id: "Salida",
-                                  width: 115,
+                                  width: 120,
                                   accessor: d => d.Salida,
                               },
                               {
                                   Header: "Mensaje",
                                   id: "Mensaje",
-                                  width: 150,
+                                  width: 220,
                                   accessor: d => d.Observacion,
                               },
                               {
-                                  Header: "",
+                                  Header: "Acciones",
                                   id: "Acciones",
-                                  width: 100,
+                                  width: 130,
                                   accessor: d => d.Acciones,
                                   Cell: props =>  <button type={"button"} onClick={() =>{imprimirPDF(props.original).then()}} className={"btn btn-info"}><i className="far fa-file-pdf"></i></button>
                               }
