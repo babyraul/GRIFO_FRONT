@@ -460,33 +460,29 @@ class CierreCajaCentralizado extends React.Component {
                         <span className="align-self-center letra-fecha-fpay">
                             Desde:
                         </span>
-                        <div className="col-sm">
-                            <input 
-                                disabled={isLoading} 
-                                type="date" 
-                                onChange={this.onChangeFecha}
-                                name="fechaInicio"
-                                className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" 
-                                value={this.state.fechaInicio}
-                                min={this.getMinFechaInicio()}
-                                max={this.getMaxFechaInicio()}
-                            />
-                        </div>
+                        <input 
+                            disabled={isLoading} 
+                            type="date" 
+                            onChange={this.onChangeFecha}
+                            name="fechaInicio"
+                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay" 
+                            value={this.state.fechaInicio}
+                            min={this.getMinFechaInicio()}
+                            max={this.getMaxFechaInicio()}
+                        />
                         <span className="align-self-center letra-fecha-fpay">
                             Hasta:
                         </span>
-                        <div className="col-sm">
-                            <input 
-                                disabled={isLoading} 
-                                type="date" 
-                                onChange={this.onChangeFecha}
-                                name="fechaFin" 
-                                className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
-                                value={this.state.fechaFin}
-                                min={this.getMinFechaFin()}
-                                max={this.getMaxFechaFin()}
-                            />
-                        </div>
+                        <input 
+                            disabled={isLoading} 
+                            type="date" 
+                            onChange={this.onChangeFecha}
+                            name="fechaFin" 
+                            className="input__linea mr-1 mt-3 mb-3 linea-fecha-fpay"
+                            value={this.state.fechaFin}
+                            min={this.getMinFechaFin()}
+                            max={this.getMaxFechaFin()}
+                        />
                     </div>
                     
                     <div className="pt-3 container">
