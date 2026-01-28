@@ -180,6 +180,7 @@ function IngresoTable(props) {
             maxWidth: 100,
             show: !props.confEmpresa.movAlmacenJustPrecioVenta,
             Cell: row => (
+                row.original.idTipoTransaccion !== 7 && (
                 <div style={{ textAlign: "right" }}>
                     {
                         !props.puedeModificarPrecioCosto ? (
@@ -197,7 +198,7 @@ function IngresoTable(props) {
                         />
                     }
                 </div>
-            )
+            ))
         },
         {
             Header: "P. Venta",
