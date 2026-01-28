@@ -323,6 +323,11 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     const handleChooseProduct = async (product) => {
+        if (items.find(x => x.IdPresentacion == product.IdPresentacion && x.idTipoTransaccion == product.idTipoTransaccion)) {
+            notificarError("El producto ya ha sido seleccionado.");
+            return;
+        }
+
         let precioVenta = product.PrecioVenta ?? product.PrecioVentaIGV;
 
         if (precioVenta == null) {
