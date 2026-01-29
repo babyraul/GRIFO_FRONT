@@ -1,8 +1,9 @@
 import './PreventaMobile.css'; 
-import React, { useEffect, useState } from "react";
-import { Product, ProductPicker } from './ProductPicker';
-import { SelectedProducts } from './SelectedProducts';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useParams } from 'react-router-dom';
 import { IdentifyClient } from './IdentifyClient';
+import { ProductPicker } from './ProductPicker';
+import { SelectedProducts } from './SelectedProducts';
 import { FindPrecioEspecial, FindPrecioFamiliar, FindPrecioMenor, FindPrecioPorMayor, GetPrecioCosto, getPrecioPorMayor } from '../Preventas/PreciosPreventa';
 import { calcTotal, calcularTotales, decimalAdjust } from '../../Global';
 import { isNumber } from 'lodash';
@@ -15,6 +16,11 @@ function PreventaMobile(props) {
   const [totales, setTotales] = useState({});
   const [client, setClient] = useState(null);
   const [alias, setAlias] = useState("");
+  const { IdPreventa: IdPreventaParam } = useParams();
+  const IdPreventa = props.match?.params?.IdPreventa || IdPreventaParam;
+  const isEdit = !!IdPreventa;
+  const ignoreClientUpdatesRef = useRef(isEdit);
+  const lastClientIdRef = useRef(null);
 
   useEffect(() => {
     const _calculated = calcularTotales(selectedProducts);
@@ -31,7 +37,207 @@ function PreventaMobile(props) {
     });
 }, [selectedProducts]);
 
-  const onChooseProduct = (...products) => {
+  useEffect(() => {
+    if (!isEdit) return;
+    let isActive = true;
+
+    const fetchPreventa = async () => {
+      try {
+        const preventaReq = await fetch(`/api/gestionPreventas/preventa/${IdPreventa}`);
+        if (!preventaReq.ok) {
+          throw new Error("No se pudo cargar la preventa");
+        }
+        const preventa = await preventaReq.json();
+        const preventaInfo = preventa?.respuesta?.[0];
+        if (preventaInfo && isActive) {
+          setAlias(preventaInfo.Alias || "");
+          if (preventaInfo.NroTipoDocumento) {
+            const clientReq = await fetch(`/api/preVentas/traerCliente/${preventaInfo.NroTipoDocumento}`);
+            if (clientReq.ok) {
+              const clientData = await clientReq.json();
+              if (Array.isArray(clientData) && clientData[0]) {
+                setClient(clientData[0]);
+              }
+            }
+          }
+        }
+
+        const detalleReq = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
+        if (!detalleReq.ok) {
+          throw new Error("No se pudo cargar el detalle de la preventa");
+        }
+        const detalle = await detalleReq.json();
+        const detalleItems = Array.isArray(detalle?.respuesta) ? detalle.respuesta : [];
+        const mappedDetails = detalleItems.map((dp) => {
+          const detail = {
+            ...dp,
+            Cantidad: dp.Cantidad,
+            Descuento: dp.Descuento,
+            PrecioVenta: dp.PrecioVenta,
+            PrecioReferencial: dp.PrecioReferencial ?? dp.Precio ?? dp.PrecioVenta,
+            Precio: dp.Precio ?? dp.PrecioVenta,
+            PrecioEspecial: FindPrecioEspecial([], dp),
+            PrecioFamiliar: FindPrecioFamiliar([], dp),
+            PrecioCosto: GetPrecioCosto([], dp),
+            PrecioMenor: FindPrecioMenor([], dp),
+            precioMayor: getPrecioPorMayor([], dp),
+            checked: isNumber(dp.checked) ? dp.checked : (dp.Gratuito === 1 ? 1 : 0),
+            oldPrecios: [dp.PrecioVenta],
+            initialAfectGrat: dp.IdAfectacionIgv,
+            oldCants: [dp.Cantidad],
+            NombreProducto: dp.NombreProducto || dp.descripcion || dp.Nombre
+          };
+          detail.Total = calcTotal(detail) - detail.Descuento;
+          return detail;
+        });
+        if (isActive) {
+          setSelectedProducts(mappedDetails);
+          ignoreClientUpdatesRef.current = false;
+        }
+      } catch (error) {
+        console.error(error);
+        alert("Ocurrió un error al cargar la preventa");
+      }
+    };
+
+    fetchPreventa();
+
+    return () => {
+      isActive = false;
+    };
+  }, [IdPreventa, isEdit]);
+
+  const updatePreventaMontoInDB = async (totalMonto) => {
+    if (!isEdit) return;
+    try {
+      await fetch(`/api/preVentas/PreventaUpdateMonto/${IdPreventa}`, {
+        method: "PUT",
+        body: JSON.stringify({ Total: totalMonto }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const updatePreventaClienteInDB = useCallback(async (idCliente) => {
+    if (!isEdit) return;
+    try {
+      await fetch(`/api/preVentas/PreventaUpdateCliente/${IdPreventa}`, {
+        method: "PUT",
+        body: JSON.stringify({ IdCliente: idCliente }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }, [IdPreventa, isEdit]);
+
+  const handleChangeClient = useCallback((nextClient) => {
+    if (ignoreClientUpdatesRef.current) return;
+
+    setClient((prevClient) => {
+      if (prevClient?.IdCliente === nextClient?.IdCliente) {
+        return prevClient;
+      }
+      return nextClient;
+    });
+
+    if (nextClient?.IdCliente && lastClientIdRef.current !== nextClient.IdCliente) {
+      lastClientIdRef.current = nextClient.IdCliente;
+      updatePreventaClienteInDB(nextClient.IdCliente);
+    }
+  }, [updatePreventaClienteInDB]);
+
+  const updateDetallePreventaInDB = async (item) => {
+    if (!isEdit || !item?.IdDetallePreventa) return;
+    try {
+      await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          IdPreventa: IdPreventa,
+          IdStock: item.IdStock,
+          IdPresentacion: item.IdPresentacion,
+          Cantidad: item.Cantidad,
+          Total: item.Total,
+          PrecioVenta: item.PrecioVenta,
+          Precio: item.PrecioReferencial,
+          ValorUnitario: item.ValorUnitario,
+          Descuento: item.Descuento,
+          Gratuito: item.Gratuito,
+          IdAfectacionIgv: item.IdAfectacionIgv
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const addDetallePreventaInDB = async (item) => {
+    if (!isEdit) return null;
+    try {
+      const res = await fetch("/api/preVentas/addDetalle", {
+        method: "POST",
+        body: JSON.stringify({
+          IdPreventa: IdPreventa,
+          Cantidad: item.Cantidad,
+          Total: item.Total,
+          IdStock: item.IdStock,
+          IdPresentacion: item.IdPresentacion,
+          IdAfectacionIgv: item.IdAfectacionIgv,
+          Descuento: 0,
+          PrecioReferencial: item.Precio,
+          PrecioVenta: item.PrecioVenta,
+          TipoCambio: item.TipoCambio,
+          IdAlmacen: item.IdAlmacen,
+          ValorUnitario: item.ValorUnitario
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json?.respuesta ?? null;
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
+  };
+
+  const removeDetallePreventaInDB = async (item) => {
+    if (!isEdit || !item?.IdDetallePreventa) return;
+    try {
+      await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}?idPreventa=${IdPreventa}`, {
+        method: "DELETE",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const updateTotalFromItems = async (items) => {
+    if (!isEdit) return;
+    const calculated = calcularTotales(items);
+    await updatePreventaMontoInDB(calculated.total);
+  };
+
+  const onChooseProduct = async (...products) => {
     let currentItems = [...selectedProducts];
 
     for (const product of products) {
@@ -46,6 +252,7 @@ function PreventaMobile(props) {
             currentItems[i].Descuento = perUnitDescuento * currentItems[i].Cantidad;
             FindPrecioPorMayor([], currentItems[i])
             currentItems[i].Total = calcTotal(currentItems[i]) - currentItems[i].Descuento
+            await updateDetallePreventaInDB(currentItems[i]);
         } else {
             FindPrecioPorMayor([], product);
             
@@ -69,14 +276,21 @@ function PreventaMobile(props) {
             detail.Total = calcTotal(detail) - detail.Descuento
 
             currentItems.push(detail);
+            if (isEdit) {
+              const newId = await addDetallePreventaInDB(detail);
+              if (newId) {
+                detail.IdDetallePreventa = newId;
+              }
+            }
         }
 
     }
 
     setSelectedProducts([...currentItems]);
+    await updateTotalFromItems(currentItems);
   };
 
-  const onChangeProductQuantity = (index, action) => {
+  const onChangeProductQuantity = async (index, action) => {
     let currentItems = [...selectedProducts];
 
     const oldQuantity = currentItems[index].Cantidad;
@@ -101,14 +315,24 @@ function PreventaMobile(props) {
     currentItems[index].Total = calcTotal(currentItems[index]) - currentItems[index].Descuento
 
     setSelectedProducts([...currentItems]);
+    await updateDetallePreventaInDB(currentItems[index]);
+    await updateTotalFromItems(currentItems);
   }
 
-  const onRemoveProduct = (index) => {
+  const onRemoveProduct = async (index) => {
+    const itemToRemove = selectedProducts[index];
     let currentItems = [...selectedProducts].filter((_, idx) => idx != index);
     setSelectedProducts([...currentItems]);
+    await removeDetallePreventaInDB(itemToRemove);
+    await updateTotalFromItems(currentItems);
   }
 
   const onGenerate = async () => {
+    if (isEdit) {
+      await updateTotalFromItems(selectedProducts);
+      props.history.push(`/pagos/${IdPreventa}`)
+      return;
+    }
     const payload = {
       detalles: selectedProducts.map((item) => ({
           IdPresentacion: item.IdPresentacion,
@@ -154,35 +378,41 @@ function PreventaMobile(props) {
     props.history.push(`/pagos/${data.IdPreventa}`)
   }
 
-  const onPriceChange = (index, newPrice) => {
+  const onPriceChange = async (index, newPrice) => {
     let currentItems = [ ...selectedProducts];
     currentItems[index].PrecioVenta = newPrice;
-    currentItems[index].total = calcTotal(currentItems[index]) - currentItems[index].Descuento;
+    currentItems[index].Total = calcTotal(currentItems[index]) - currentItems[index].Descuento;
     setSelectedProducts([...currentItems]);
+    await updateDetallePreventaInDB(currentItems[index]);
+    await updateTotalFromItems(currentItems);
   }
 
-  const onSelectPrice = (index, priceValue, priceName) => {
+  const onSelectPrice = async (index, priceValue, priceName) => {
     let currentItems = [...selectedProducts];
-    const product = currentItems(index);
+    const product = currentItems[index];
 
     const precio = product.precio.find(p => p.NombrePrecio.includes(priceName));
     if(precio){
       product.PrecioVenta = precio.Precio;
       product.ValorUnitario = precio.ValorUnitario;
-      product.total = calcTotal({Cantidad: product.Cantidad, PrecioVenta: product.PrecioVenta});
+      product.Total = calcTotal({Cantidad: product.Cantidad, PrecioVenta: product.PrecioVenta});
       product.PrecioReferencial = parseFloat(product.PrecioVenta);
 
       setSelectedProducts([...currentItems]);
+      await updateDetallePreventaInDB(product);
+      await updateTotalFromItems(currentItems);
     }
   };
 
-  const onSecretKeyPress =(index) => {
+  const onSecretKeyPress = async (index) => {
     let currentItems = [...selectedProducts];
     const product = currentItems[index];
     if (product.precioMayor) {
       product.PrecioVenta = product.precioMayor.Precio;
       product.Total = calcTotal(product) - product.Descuento;
       setSelectedProducts([...currentItems]);
+      await updateDetallePreventaInDB(product);
+      await updateTotalFromItems(currentItems);
     }
   };
 
@@ -194,7 +424,7 @@ function PreventaMobile(props) {
   return (
     <div>
       <div className='abed-preventa__container'>
-        <IdentifyClient onChangeClient={client => setClient(client)}/>
+        <IdentifyClient onChangeClient={handleChangeClient} initialClient={client} isEdit={isEdit}/>
         <div className='abed-ingresar_cliente'> 
             <input className='abed-DocCliente' type="text" placeholder='ALIAS' value={alias} onChange={e => setAlias(e.target.value)}/>
         </div>
@@ -257,7 +487,9 @@ function PreventaMobile(props) {
             </div>
             <div>
               { (client != null && 'IdCliente' in client && selectedProducts.length ) && 
-                <span className='generar__button btn btn-primary' onClick={onGenerate}>Generar</span> 
+                <span className='generar__button btn btn-primary' onClick={onGenerate}>
+                  {isEdit ? "Actualizar" : "Generar"}
+                </span> 
               }
             </div>
           </div>

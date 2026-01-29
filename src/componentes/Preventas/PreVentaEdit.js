@@ -188,11 +188,22 @@ class PreVentaEdit extends React.Component {
         this.handleChangeCodigoAnular = this.handleChangeCodigoAnular.bind(this);
         this.fetchCombos = this.fetchCombos.bind(this);
         this.queryParams = new URLSearchParams(window.location.search)
+        this.checkIsMobileDevice = this.checkIsMobileDevice.bind(this);
+    }
+
+    checkIsMobileDevice() {
+        const userAgent = window.navigator.userAgent;
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
     }
 
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         localStorage.setItem('lastIdPreventa', IdPreventa);
+
+        const isMobile = this.checkIsMobileDevice();
+        if (isMobile) {
+            this.props.history.push(`/preventa-mobile/${IdPreventa}`);
+        }
 
         this.getRUSS()
         const accessCode = await safe(() => this.props.location.search.replace("?code=", ""), "")

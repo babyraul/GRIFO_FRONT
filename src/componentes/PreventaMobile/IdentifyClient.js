@@ -2,37 +2,55 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import ClientPicker from "../invoice/ClientPicker";
 import { BOLETA, FACTURA, VALE } from "../../Global";
 
-export function IdentifyClient({ onChangeClient }) {
+export function IdentifyClient({ onChangeClient, initialClient, isEdit = false }) {
     const [docType, setDocType] = useState("1"); // Por defecto: VALE
     const [docNumber, setDocNumber] = useState("99999999");
     const [clientData, setClientData] = useState(null);
     const [clientName, setClientName] = useState("");
     const [isInitialLoad, setIsInitialLoad] = useState(true);
     const [nroTipoDocumento, setNroTipoDocumento] = useState("");
+    const [isClientPickerReady, setIsClientPickerReady] = useState(false);
     const prevDocNumberRef = useRef("99999999");
+    const initialClientAppliedRef = useRef(false);
+    const clientDataRef = useRef(null);
 
-    // Efecto para el cliente por defecto (solo al montar)
     useEffect(() => {
-        const fetchDefaultClient = async () => {
-            try {
-                const req = await fetch(`/api/preVentas/traerCliente/99999999`);
-                if (req.ok) {
-                    const data = await req.json();
-                    if (Array.isArray(data) && data.length > 0) {
-                        const defaultClient = data[0];
-                        setClientData(defaultClient);
-                        setNroTipoDocumento(defaultClient.NroTipoDocumento || "");
-                    }
+        if (initialClient && initialClient.IdCliente && !initialClientAppliedRef.current) {
+            initialClientAppliedRef.current = true;
+            clientDataRef.current = initialClient;
+            setClientData(initialClient);
+            setClientName(initialClient.RazonSocial || initialClient.Nombre || "");
+            setNroTipoDocumento(initialClient.NroTipoDocumento || "");
+            
+            const clientDocNumber = initialClient.NumeroDocumento || initialClient.NroTipoDocumento || "";
+            if (clientDocNumber) {
+                setDocNumber(clientDocNumber);
+                prevDocNumberRef.current = clientDocNumber;
+                
+                if (clientDocNumber.length === 11) {
+                    setDocType("2");
+                } else if (clientDocNumber.length === 8 && /^\d{8}$/.test(clientDocNumber)) {
+                    setDocType("4");
+                } else {
+                    setDocType("1");
                 }
-            } catch (e) {
-                console.error("Error al cargar cliente por defecto:", e);
             }
-        };
-        fetchDefaultClient();
-    }, []);
+            setIsInitialLoad(false);
+            setIsClientPickerReady(true);
+        }
+    }, [initialClient]);
 
-    // Efecto para actualizar cliente y nombre cuando cambia clientData
     useEffect(() => {
+        if (isEdit) return;
+        
+        if (initialClient && initialClient.IdCliente) return;
+        
+        setIsClientPickerReady(true);
+    }, [initialClient, isEdit]);
+
+    useEffect(() => {
+        clientDataRef.current = clientData;
+        
         if (!clientData) {
             setClientName("");
             setNroTipoDocumento("");
@@ -43,7 +61,6 @@ export function IdentifyClient({ onChangeClient }) {
         setClientName(clientData.RazonSocial || clientData.Nombre || "");
         setNroTipoDocumento(clientData.NroTipoDocumento || "");
         
-        // Enviar datos completos al padre
         onChangeClient({
             ...clientData,
             tipoComprobante: docType,
@@ -51,7 +68,6 @@ export function IdentifyClient({ onChangeClient }) {
         });
     }, [clientData, onChangeClient, docType]);
 
-    // Función para buscar cliente
     const fetchClient = async (numero) => {
         try {
             const req = await fetch(`/api/preVentas/traerCliente/${numero}`);
@@ -181,6 +197,7 @@ export function IdentifyClient({ onChangeClient }) {
     // Manejar selección de cliente desde el ClientPicker
     const handleSelectClient = (client) => {
         if (!client) {
+            clientDataRef.current = null;
             setClientData(null);
             setClientName("");
             setNroTipoDocumento("");
@@ -193,30 +210,39 @@ export function IdentifyClient({ onChangeClient }) {
         
         // Actualizar número de documento
         setDocNumber(clientDocNumber);
+        prevDocNumberRef.current = clientDocNumber;
         
         // LÓGICA DEL PADRE: Si tiene 11 dígitos -> FACTURA, sino mantener VALE o actual
-        // El padre en línea 636-639 tiene esta lógica:
-        // IdTipoDocumentoSunat: c.NroTipoDocumento.length === 11 ? FACTURA : state.payload.IdTipoDocumentoSunat,
         if (clientDocNumber.length === 11) {
             setDocType("2"); // FACTURA para RUC de 11 dígitos
         } else {
             // Para DNI (8 dígitos) o otros, NO cambiar automáticamente
             // Mantener el tipo actual o usar VALE si no hay cliente
-            if (!clientData) {
+            if (!clientDataRef.current) {
                 setDocType("1"); // VALE por defecto
             }
         }
         
         // Actualizar datos del cliente
+        clientDataRef.current = client;
         setClientData(client);
         setNroTipoDocumento(client.NroTipoDocumento || "");
     };
 
-    // Función personalizada para ClientPicker que intercepta la selección
     const customHandleSelectClient = (client) => {
+        const currentClientData = clientDataRef.current;
+        
+        if (initialClientAppliedRef.current) {
+            if (client?.NumeroDocumento === "99999999" && currentClientData?.NumeroDocumento !== "99999999") {
+                return;
+            }
+            if (client?.IdCliente && currentClientData?.IdCliente && client.IdCliente === currentClientData.IdCliente) {
+                return;
+            }
+        }
+        
         handleSelectClient(client);
         
-        // También llamar a onChangeClient directamente con los datos
         if (client && onChangeClient) {
             onChangeClient({
                 ...client,
@@ -239,11 +265,13 @@ export function IdentifyClient({ onChangeClient }) {
                 <option className='preventa__tipo--comprobante--option' value="4">BOLETA</option>
             </select>
 
-            <ClientPicker
-                onSelectClient={customHandleSelectClient}
-                defaultClient={docNumber}
-                className="custom-client-picker"
-            />
+            {isClientPickerReady && (
+                <ClientPicker
+                    onSelectClient={customHandleSelectClient}
+                    defaultClient={docNumber}
+                    className="custom-client-picker"
+                />
+            )}
 
             {clientName && (
                 <div className='abed-ingresar_cliente'>
