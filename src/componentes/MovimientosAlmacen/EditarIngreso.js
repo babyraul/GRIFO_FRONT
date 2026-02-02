@@ -3,7 +3,7 @@ import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import ProductFinder from "./ProductFinder";
 import IngresoTable from "./IngresoTable";
 import moment from "moment";
-import { GUIA_REMISION, NOTA_INGRESO, PRECIO_MENOR } from "../../Global";
+import { EXONERADA, GUIA_REMISION, INAFECTA, NOTA_INGRESO, PRECIO_MENOR } from "../../Global";
 import { TIPOS_DOCUMENTO_ASOCIADO_INGRESOS } from "./constants";
 
 
@@ -343,7 +343,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
             }
 
             const cantidad = 'Cantidad' in product ? product.Cantidad : 1;
-            const precioCosto = product.precioCostoIgv || 0;
+
+            const hasIgv = !([EXONERADA, INAFECTA].includes(product.IdGrupoAfectacionIGV))
+
+            const precioCosto = hasIgv ? product.precioCostoIgv || 0 : product.PrecioCosto || 0;
             
             const precio = confEmpresa.movAlmacenJustPrecioVenta ? precioVenta : precioCosto;
             

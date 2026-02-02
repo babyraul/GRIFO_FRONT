@@ -403,8 +403,8 @@ class MovimientoAlmacenLista extends React.Component {
         const doNotValidate = [GUIA_REMISION, NOTA_INGRESO].includes(+reg.IdTipoDocumentoSunat) || this.state.confEmpresa.deactivateValidationOnAmountOnMovAlmacen;
 
         if (reg.IdTipoMovimientoAlmacen === 1 && !doNotValidate) {
-            const total = decimalAdjust('floor', reg.Total, -2);
-            const totalDetalles = decimalAdjust('floor', reg.sumaTotalDetalles, -2);
+            const total = Math.trunc(reg.Total);
+            const totalDetalles = Math.trunc(reg.sumaTotalDetalles);
 
             if (total !== totalDetalles) {
                 notificarError("El total registrado en el movimiento de almacén no coincide con la suma de los detalles");
