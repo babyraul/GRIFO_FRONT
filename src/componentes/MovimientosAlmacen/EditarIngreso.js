@@ -37,7 +37,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }, [permisos]);
 
     const calcularTotalActual = () => {
-        return items.filter(item => item.idTipoTransaccion !== 7).reduce((acc, item) => acc + Number(item.Total || 0), 0);
+        return items.filter(item => +item.idTipoTransaccion !== 7).reduce((acc, item) => acc + Number(item.Total || 0), 0);
     };
 
     const calcularDiferencia = () => {
