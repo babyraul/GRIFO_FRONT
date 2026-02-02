@@ -323,6 +323,11 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
     }
 
     const handleChooseProduct = async (product) => {
+        if (items.find(x => x.IdPresentacion == product.IdPresentacion && x.idTipoTransaccion == product.idTipoTransaccion)) {
+            notificarError("El producto ya ha sido seleccionado.");
+            return;
+        }
+
         let precioVenta = product.PrecioVenta ?? product.PrecioVentaIGV;
 
         if (precioVenta == null) {
@@ -682,23 +687,22 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
                     </div>
                 </div>
                 {
-                    !confEmpresa.deactivateValidationOnAmountOnMovAlmacen &&
                     ![GUIA_REMISION, NOTA_INGRESO].includes(+datosMovimiento.IdTipoDocumentoSunat) && (
                         <div className="row mb-3">
                             <div className="col-12 d-flex flex-column flex-md-row align-items-md-center">
-                                <div className="mr-4 mb-2 mb-md-0">
+                                {Number(datosMovimiento.Total).toFixed(2) > 0 && <div className="mr-4 mb-2 mb-md-0">
                                     <strong>Total del movimiento de almacén:</strong>{" "}
                                     <span>
                                         S/ {Number(datosMovimiento.Total).toFixed(2)}
                                     </span>
-                                </div>
+                                </div>}
                                 <div className="mr-4 mb-2 mb-md-0">
                                     <strong>Total actual:</strong>{" "}
                                     <span style={{ color: hayDiferencia() ? 'red' : 'black' }}>
                                         S/ {calcularTotalActual().toFixed(2)}
                                     </span>
                                 </div>
-                                {hayDiferencia() && (
+                                {Number(datosMovimiento.Total).toFixed(2) > 0 && hayDiferencia() && (
                                     <div>
                                         <strong>Diferencia:</strong>{" "}
                                         <span style={{ color: 'red' }}>

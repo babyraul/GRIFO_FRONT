@@ -78,19 +78,10 @@ function IngresoTable(props) {
         {
             Header: "Tipo Transacción",
             accessor: "idTipoTransaccion",
-            maxWidth: 100,
+            width: 150,
             Cell: row => (
-                <div style={{ textAlign: "right" }}>
-                    <EditableSelect
-                        item={row.original}
-                        initialValue={row.value}
-                        onValueChange={handleValueChange}
-                        fieldName="idTipoTransaccion"
-                        options={props.tiposTransaccion.map(item => ({
-                            value: item.IdTipoTransaccionAlmacen,
-                            label: item.DescripcionCorta
-                        }))}
-                    />
+                <div style={{ fontWeight: 'bold'}}>
+                    {props.tiposTransaccion.find(x => x.IdTipoTransaccionAlmacen == row.value)?.DescripcionCorta}
                 </div>
             )
         },
@@ -145,6 +136,13 @@ function IngresoTable(props) {
             accessor: "Porcentaje",
             maxWidth: 100,
             Cell: row => {
+                if (row.original.idTipoTransaccion === 7) {
+                    return (
+                        <div style={{ textAlign: "right", fontWeight: 'bold' }}>
+                        </div>
+                    );
+                }
+
                 const porcentaje = row.original.PrecioCosto && row.original.PrecioCosto !== 0
                     ? Number((((row.original.PrecioVenta - row.original.PrecioCosto) / row.original.PrecioCosto) * 100).toFixed(2))
                     : 0;
@@ -180,6 +178,7 @@ function IngresoTable(props) {
             maxWidth: 100,
             show: !props.confEmpresa.movAlmacenJustPrecioVenta,
             Cell: row => (
+                row.original.idTipoTransaccion !== 7 && (
                 <div style={{ textAlign: "right" }}>
                     {
                         !props.puedeModificarPrecioCosto ? (
@@ -197,13 +196,14 @@ function IngresoTable(props) {
                         />
                     }
                 </div>
-            )
+            ))
         },
         {
             Header: "P. Venta",
             accessor: "PrecioVenta",
             maxWidth: 100,
             Cell: row => (
+                row.original.idTipoTransaccion !== 7 && (
                 <div style={{ textAlign: "right" }}>
                     {
                         !props.puedeModificarPrecioVenta ? (
@@ -220,13 +220,22 @@ function IngresoTable(props) {
                         />
                     }
                 </div>
-            )
+            ))
         },
         {
             Header: "Total",
             accessor: "Total",
             maxWidth: 100,
             Cell: row => {
+
+                if (row.original.idTipoTransaccion === 7) {
+                    return (
+                        <div style={{ textAlign: "right", fontWeight: 'bold' }}>
+                        </div>
+                    );
+                }
+
+                
                 const cantidad = row.original.Cantidad || 0;
 
                 let precio = row.original.PrecioCosto || 0;
@@ -250,6 +259,13 @@ function IngresoTable(props) {
             accessor: "UtilidadBruta",
             maxWidth: 100,
             Cell: row => {
+                if (row.original.idTipoTransaccion === 7) {
+                    return (
+                        <div style={{ textAlign: "right", fontWeight: 'bold' }}>
+                        </div>
+                    );
+                }
+
                 const cantidad = row.original.Cantidad || 0;
                 const precioVenta = row.original.PrecioVenta || 0;
                 const precioCosto = row.original.PrecioCosto || 0;
