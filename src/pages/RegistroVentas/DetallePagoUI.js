@@ -7,12 +7,7 @@ import {
     AMERICAN,
     OTROS,
     PAGO_CREDITO,
-    FPAY, 
-    decimalAdjust, 
-    PLIN, 
-    RAPPI, 
-    TUNKI, 
-    YAPE
+    FPAY, decimalAdjust, PLIN, RAPPI, TUNKI, YAPE
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -91,17 +86,131 @@ const DetallePagoUI = props => {
 
     return (
         <div className="detalle__pago">
-            {/* Versión Desktop */}
+            {/* Versión Desktop - MANTENIENDO TODOS LOS MÉTODOS */}
             <div className="items__detalle__pago botones-desk">
-                {paymentInfo && (
+                {/* EFECTIVO */}
+                {props.IdTipoPago === EFECTIVO && (
                     <input
                         type="image"
-                        src={paymentInfo.src}
-                        className={`btn ${paymentInfo.className} item__detalle__pago--img`}
-                        alt={`Tipo pago ${props.IdTipoPago}`}
+                        src={EfectivoImg}
+                        className="btn btn-outline-success item__detalle__pago--img"
+                        alt="Tipo pago Efectivo"
                     />
                 )}
                 
+                {/* MASTER */}
+                {props.IdTipoPago === MASTER && (
+                    <input
+                        type="image"
+                        src={Mastercard}
+                        className="btn btn-outline-danger item__detalle__pago--img"
+                        alt="Tipo pago Master Card"
+                    />
+                )}
+                
+                {/* POS */}
+                {props.IdTipoPago === POS && (
+                    <input
+                        type="image"
+                        src={Pos}
+                        className="btn btn-outline-secondary item__detalle__pago--img"
+                        alt="Tipo pago POS"
+                    />
+                )}
+                
+                {/* AMERICAN */}
+                {props.IdTipoPago === AMERICAN && (
+                    <input
+                        type="image"
+                        src={American}
+                        className="btn btn-outline-info item__detalle__pago--img"
+                        alt="Tipo pago American"
+                    />
+                )}
+                
+                {/* OTROS */}
+                {props.IdTipoPago === OTROS && (
+                    <input
+                        type="image"
+                        src={OtrosPagos}
+                        className="btn btn-outline-warning item__detalle__pago--img"
+                        alt="Tipo pago Otros"
+                    />
+                )}
+                
+                {/* CRÉDITO */}
+                {props.IdTipoPago === PAGO_CREDITO && (
+                    <div>
+                        <input
+                            type="image"
+                            src={Credito}
+                            className="btn btn-outline-danger item__detalle__pago--img"
+                            alt="Tipo pago Crédito"
+                        />
+                    </div>
+                )}
+                
+                {/* FPAY */}
+                {props.IdTipoPago === FPAY && (
+                    <div>
+                        <input
+                            type="image"
+                            src={Fpay}
+                            className="btn btn-outline-danger item__detalle__pago--img"
+                            alt="Tipo pago Fpay"
+                        />
+                    </div>
+                )}
+                
+                {/* PLIN */}
+                {props.IdTipoPago === PLIN && (
+                    <div>
+                        <input
+                            type="image"
+                            src={Plin}
+                            className="btn btn-outline-info item__detalle__pago--img"
+                            alt="Tipo pago Plin"
+                        />
+                    </div>
+                )}
+                
+                {/* RAPPI */}
+                {props.IdTipoPago === RAPPI && (
+                    <div>
+                        <input
+                            type="image"
+                            src={Rappi}
+                            className="btn btn-outline-warning item__detalle__pago--img"
+                            alt="Tipo pago Rappi"
+                        />
+                    </div>
+                )}
+                
+                {/* TUNKI */}
+                {props.IdTipoPago === TUNKI && (
+                    <div>
+                        <input
+                            type="image"
+                            src={Tunki}
+                            className="btn btn-outline-danger item__detalle__pago--img"
+                            alt="Tipo pago Tunki"
+                        />
+                    </div>
+                )}
+                
+                {/* YAPE */}
+                {props.IdTipoPago === YAPE && (
+                    <div>
+                        <input
+                            type="image"
+                            src={Yape}
+                            className="btn btn-outline-danger item__detalle__pago--img"
+                            alt="Tipo pago Yape"
+                        />
+                    </div>
+                )}
+                
+                {/* Campos comunes */}
                 <input
                     className="item__detalle__pago"
                     type="number"
@@ -137,7 +246,7 @@ const DetallePagoUI = props => {
                 {renderDeleteButton()}
             </div>
 
-            {/* Versión Mobile */}
+            {/* Versión Mobile - CON BADGES COLORIDOS */}
             <div className="items__detalle__pago botones-resp">
                 <div className="card w-100" style={{padding: "15px"}}>
                     {/* Fila 1: Nombre del medio de pago y botón eliminar */}
@@ -189,7 +298,7 @@ const DetallePagoUI = props => {
                         </div>
                     </div>
                     
-                    {/* Fila 3: Campo de referencia/fecha
+                    {/* Fila 3: Campo de referencia/fecha */}
                     <div className="row">
                         <div className="col-12">
                             {props.IdTipoPago !== PAGO_CREDITO ? (
@@ -209,7 +318,7 @@ const DetallePagoUI = props => {
                                 />
                             )}
                         </div>
-                    </div> */}
+                    </div>
                 </div>
             </div>
         </div>
