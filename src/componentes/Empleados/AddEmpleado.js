@@ -107,16 +107,20 @@ class AddEmpleados extends React.Component {
         return (
             <React.Fragment>
                 {/*formulario de empleado*/}
-                <div className="ml-4 mt-4">
-                    <BotonCancelar to="/empleados"/>
+                <div className="container">
+                    <div className="row mt-4 mb-4">
+                        <div className="col-12 d-flex justify-content-between">
+                            <BotonCancelar to="/empleados"/>
+                        </div>
+                    </div>
+                    <EmpleadoForm
+                        onChange={this.handleChange}
+                        onSubmit={this.newEmpleado}
+                        onSubmitDNI={this.handleSubmitDNI}
+                        state={this.state}
+                        volver="/empleados"
+                    />
                 </div>
-                <EmpleadoForm
-                    onChange={this.handleChange}
-                    onSubmit={this.newEmpleado}
-                    onSubmitDNI={this.handleSubmitDNI}
-                    state={this.state}
-                    volver="/empleados"
-                />
             </React.Fragment>
         );
     }

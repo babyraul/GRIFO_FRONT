@@ -7,6 +7,7 @@ import {notificarError, notificarMsg} from "../Almacenes/AlmacenNotify";
 import swal from "sweetalert";
 import CuotaUpdater from "./CuotaUpdater";
 import moment from "moment";
+import { BotonCancelar3, BotonGuardarLetras } from "../Plantillas/Botones";
 
 let _isMounted = false
 
@@ -140,16 +141,17 @@ export default class CreateNote extends React.Component {
         return (
             <>
                 <div className="container">
-                    <div className="row">
-                        <div className="col-sm-auto">
-                            <a href="#" onClick={e => {
+                    <div className="row mt-3">
+                        <div className="col-12 col-sm-6">
+                            <BotonCancelar3 type="button" onClick={e => {
                                 e.preventDefault();
                                 this.props.history.goBack()
-                            }}>Regresar</a>
+                            }}
+                            className="col-3 pl-2 pr-2" style={{height:"2.5rem"}}></BotonCancelar3>
                         </div>
-                        <div className="col-sm">
-                            <h3>{this.readOnly ? "Detalle de nota" : (this.isUpdate ? "Editar nota" : "Crear nota")}</h3>
-                        </div>
+                    </div>
+                    <div className="col-sm">
+                        <h3>{this.readOnly ? "Detalle de nota" : (this.isUpdate ? "Editar nota" : "Crear nota")}</h3>
                     </div>
                     <div className="row">
                         <div className="col-sm">
@@ -230,14 +232,18 @@ export default class CreateNote extends React.Component {
 
                         <div className="col-sm">
                             <div className="form-group mt-4">
-                                <label>{payload._venta ? "" : "->"}</label>
-                                <button disabled={this.readOnly} className="btn btn-link" onClick={() => {
-                                    this.setState({
-                                        showInvoiceModal: true
-                                    })
-                                }}>
-                                    {payload._venta ? "Seleccionar otro documento" : "Seleccionar documento a afectar"}
-                                </button>
+                                <label>Documento a afectar</label>
+                                <div 
+                                    disabled={this.readOnly} 
+                                    className="form-control" 
+                                    style={{cursor: this.readOnly ? 'not-allowed' : 'pointer', backgroundColor: this.readOnly ? '#e9ecef' : 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}
+                                    onClick={() => !this.readOnly && this.setState({showInvoiceModal: true})}
+                                >
+                                    <span>
+                                        {payload._venta ? `${payload._venta.Serie}-${payload._venta.NumeroComprobante}` : "Seleccionar documento"}
+                                    </span>
+                                    <i className="fas fa-search" style={{color: '#6c757d'}}></i>
+                                </div>
                             </div>
                         </div>
 
@@ -275,22 +281,37 @@ export default class CreateNote extends React.Component {
                     {this.readOnly || this.isUpdate ? null : (
                         <div className="row">
                             <div className="col-sm">
-                                <div className="form-check">
-                                    <input className="form-check-input" onChange={e => {
-                                        const checked = e.target.checked;
+                                <button 
+                                    type="button"
+                                    onClick={() => {
                                         this.setState((state, props) => {
                                             return {
                                                 payload: {
                                                     ...state.payload,
-                                                    sendOp: Boolean(checked)
+                                                    sendOp: !state.payload.sendOp
                                                 }
                                             }
                                         })
-                                    }} type="checkbox" checked={Boolean(payload.sendOp)} id="flexCheckDefault"/>
-                                    <label className="form-check-label" htmlFor="flexCheckDefault">
-                                        ¿Enviar a operador?
-                                    </label>
-                                </div>
+                                    }}
+                                    className={`btn ${payload.sendOp ? '' : 'btn-outline-secondary'}`}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px',
+                                        fontSize: '16px',
+                                        fontWeight: '600',
+                                        transition: 'all 0.3s ease',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '10px',
+                                        backgroundColor: payload.sendOp ? '#01A59C' : 'transparent',
+                                        borderColor: payload.sendOp ? '#01A59C' : '#6c757d',
+                                        color: payload.sendOp ? '#ffffff' : '#6c757d'
+                                    }}
+                                >
+                                    <i className={`fas fa-${payload.sendOp ? 'check-circle' : 'paper-plane'}`}></i>
+                                    {payload.sendOp ? 'Envío a operador: ACTIVADO' : 'Enviar a operador'}
+                                </button>
                             </div>
                         </div>
                     )}
@@ -298,12 +319,51 @@ export default class CreateNote extends React.Component {
                     <div className="row mt-3">
                         <div className="col-sm">
                             {this.readOnly ?
-                                <button disabled={this.state.isLoading} className="btn btn-outline-primary"
-                                        onClick={this.sendSunat}>
+                                <button 
+                                    disabled={this.state.isLoading} 
+                                    onClick={this.sendSunat}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px',
+                                        fontSize: '16px',
+                                        fontWeight: '600',
+                                        transition: 'all 0.3s ease',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '10px',
+                                        backgroundColor: '#01A59C',
+                                        border: '1px solid #01A59C',
+                                        color: '#ffffff',
+                                        borderRadius: '4px',
+                                        cursor: this.state.isLoading ? 'not-allowed' : 'pointer',
+                                        opacity: this.state.isLoading ? 0.6 : 1
+                                    }}
+                                >
+                                    <i className="fas fa-paper-plane"></i>
                                     Enviar a operador
                                 </button>
-                                : <button disabled={this.state.isLoading} onClick={this.saveNote}
-                                          className="btn btn-outline-primary">
+                                : <button 
+                                    disabled={this.state.isLoading} 
+                                    onClick={this.saveNote}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px',
+                                        fontSize: '16px',
+                                        fontWeight: '600',
+                                        transition: 'all 0.3s ease',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '10px',
+                                        backgroundColor: '#01A59C',
+                                        border: '1px solid #01A59C',
+                                        color: '#ffffff',
+                                        borderRadius: '4px',
+                                        cursor: this.state.isLoading ? 'not-allowed' : 'pointer',
+                                        opacity: this.state.isLoading ? 0.6 : 1
+                                    }}
+                                >
                                     {this.isUpdate ? "Actualizar" : "Guardar"}
                                 </button>}
                         </div>

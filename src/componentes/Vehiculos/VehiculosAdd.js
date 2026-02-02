@@ -64,15 +64,14 @@ class VehiculosAdd extends React.Component {
     render() {
         return (
             <React.Fragment>
-                <div className="ml-4 mt-4">
-                    <BotonCancelar to="/vehiculos"/>
-                </div>
                 <form onSubmit={this.newVehiculo} className="d-flex justify-content-center">
-                    <div className="almacenForm">
-                        <div className="AlmacenBoton">
-                            <BotonGuardarLetras type="submit"/>
+                    <div className="container">
+                        <div className="row mt-4 mb-4">
+                            <div className="col-12 d-flex justify-content-between">
+                                <BotonCancelar to="/vehiculos"/>
+                                <BotonGuardarLetras type="submit"/>
+                            </div>
                         </div>
-
                         <VehiculosForm
                             state={this.state}
                             handleChangeUnicos={this.handleChangeUnicos}

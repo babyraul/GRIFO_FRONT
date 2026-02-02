@@ -1,5 +1,6 @@
 import React from "react"
 import "./botonesaccion.css"
+import { BotonDelete, BotonEditar, BotonInformacion } from '../Plantillas/Botones';
 import {convertStrToJson, doDownload} from "../../Global";
 
 const BotonesAccion = (props) => {
@@ -35,10 +36,16 @@ const BotonesAccion = (props) => {
                 disabled={props.rowsel.Estado !== 'PENDIENTE'}
 
             />
-            <a href="#"  hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
+            <BotonEditar
+                className="mr-2"
+                hidden={props.rowsel.Estado !== 'PENDIENTE'}
+                onClick={e => { e.preventDefault(); props.history.push(`/note/${props.rowsel.idNc}`) }}
+                title="Editar"
+            />
+            {/* <a href="#"  hidden={props.rowsel.Estado !== 'PENDIENTE'} onClick={e => {
                 e.preventDefault();
                 props.history.push(`/note/${props.rowsel.idNc}`)
-            }}>Editar</a>
+            }}>Editar</a> */}
             <a
                 className="btn btn-outline-success fas fa-download mr-2 ml-1"
                 title="descarga xml"

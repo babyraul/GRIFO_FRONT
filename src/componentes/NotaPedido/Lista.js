@@ -237,7 +237,7 @@ export default function () {
                       Header: "Fecha de registro",
                       id: "FechaRegistro",
                       headerClassName: "",
-                      width: 160,
+                      width: 200,
                       filterAll: true,
                       accessor: (d) => moment(d.FechaRegistro).format("DD/MM/YYYY HH:mm"),
                     },
@@ -279,7 +279,7 @@ export default function () {
                       Header: "Ult. actualización",
                       id: "FechaActualizacion",
                       headerClassName: "",
-                      width: 160,
+                      width: 200,
                       filterAll: true,
                       accessor: (d) => moment(d.FechaActualizacion).format("DD/MM/YYYY HH:mm"),
                     },
@@ -294,7 +294,7 @@ export default function () {
                     {
                       Header: "Acciones",
                       headerClassName: "",
-                      width: 100,
+                      width: 150,
                       filterAll: true,
                       Cell: (row) => (
                         <div>

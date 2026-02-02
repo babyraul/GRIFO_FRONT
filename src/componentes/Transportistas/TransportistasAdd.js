@@ -79,13 +79,14 @@ class TransportistasAdd extends React.Component{
     render(){
         return(
             <React.Fragment>
-                <div className="ml-4 mt-4">
-                    <BotonCancelar to="/transportistas"/>
-                </div>
-                    <form onSubmit={this.newTransportista} className="d-flex justify-content-center">
-                        <div className="almacenForm">
-                            <div className="AlmacenBoton">
-                                <BotonGuardarLetras type="submit"/>
+
+                    <form onSubmit={this.newTransportista}>
+                        <div className="container">
+                            <div className="row mt-4 mb-4">
+                                <div className="col-12 d-flex justify-content-between">
+                                    <BotonCancelar to="/transportistas"/>
+                                    <BotonGuardarLetras type="submit"/>
+                                </div>
                             </div>
                             <TransportistasForm
                                 state={this.state}
@@ -93,9 +94,6 @@ class TransportistasAdd extends React.Component{
                                 ListaEmpleados={this.ListaEmpleados}
                                 handleEmpleadoChange={this.handleEmpleadoChange}
                             />
-                            {/* <div align="center">
-                                <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                            </div> */}
                         </div>
                     </form>
             </React.Fragment>

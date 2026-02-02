@@ -23,7 +23,7 @@ class VehiculosDeEmpresaList extends React.Component {
                             Header: "Editar",
                             filterable: false,
                             // headerClassName: "",
-                            width:90,
+                            width:120,
                             Cell: original => {
                               return (
                                 //   <div align="center">
@@ -40,7 +40,7 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "Placa",
                     id:"Placa",
                     // accessor: "Placa",
-                    width:120,
+                    width:180,
                     // headerClassName:'',
                     accessor: d => d.Placa,
                     filterMethod: (filter, rows) =>
@@ -51,7 +51,7 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "Modelo",
                     id:"Modelo",
                     // accessor: "Modelo",
-                    width:120,
+                    width:150,
                     // headerClassName:'',
                     accessor: d => d.Modelo,
                     filterMethod: (filter, rows) =>
@@ -62,7 +62,7 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "FechaRevisionTecnica",
                     id:"FechaRevisionTecnica",
                     // accessor: "FechaRevisionTecnica",
-                    width:120,
+                    width:180,
                     // headerClassName:'',
                     accessor: d => d.FechaRevisionTecnica,
                     filterMethod: (filter, rows) =>
@@ -73,7 +73,7 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "FechaSOAT",
                     id:"FechaSOAT",
                     // accessor: "FechaSOAT",
-                    width:120,
+                    width:150,
                     // headerClassName:'',
                     accessor: d => d.FechaSOAT,
                     filterMethod: (filter, rows) =>
@@ -84,7 +84,7 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "EmpresaSOAT",
                     id:"EmpresaSOAT",
                     // accessor: "EmpresaSOAT",
-                    width:120,
+                    width:150,
                     // headerClassName:'',
                     accessor: d => d.EmpresaSOAT,
                     filterMethod: (filter, rows) =>
@@ -95,7 +95,7 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "NumeroSOAT",
                     id:"NumeroSOAT",
                     // accessor: "NumeroSOAT",
-                    width:120,
+                    width:150,
                     // headerClassName:'',
                     accessor: d => d.NumeroSOAT,
                     filterMethod: (filter, rows) =>
