@@ -177,42 +177,42 @@ export default class Creditos extends Component {
                                         {
                                             Header: "Código",
                                             id: "IdRegistroVenta",
-                                            width: "80",
+                                            width: 80,
                                             accessor: d => d.IdRegistroVenta,
                                             filterable: true
                                         },
                                         {
                                             Header: "Razón social",
                                             id: "datos",
-                                            width: "180",
+                                            width: 180,
                                             accessor: d => d.datos,
                                             filterable: true
                                         },
                                         {
                                             Header: "Serie-Correlativo",
                                             id: "numSerie",
-                                            width: "130",
+                                            width: 130,
                                             accessor: d => d.numSerie,
                                             filterable: true
                                         },
                                         {
                                             Header: "Importe total",
                                             id: "Total",
-                                            width: "100",
+                                            width: 100,
                                             filterable: true,
                                             Cell: (d) => decimalAdjust('floor', d.original.Total, -2)
                                         },
                                         {
                                             Header: "Cant. Cuotas",
                                             id: "cantPagos",
-                                            width: "100",
+                                            width: 100,
                                             accessor: d => d.cantPagos,
                                             filterable: true
                                         },
                                         {
                                             Header: "Saldo",
                                             id: "saldo",
-                                            width: "100",
+                                            width: 100,
                                             filterable: true,
                                             accessor: d => d.saldo,
                                             Cell: d => decimalAdjust('floor', d.original.saldo, -2)
@@ -220,28 +220,28 @@ export default class Creditos extends Component {
                                         {
                                             Header: "Estado",
                                             id: "estado",
-                                            width: "100",
+                                            width: 100,
                                             accessor: d => d.estado,
                                             filterable: true
                                         },
                                         {
                                             Header: "Ultima fecha de pago",
                                             id: "ultimaFecha",
-                                            width: "100",
+                                            width: 100,
                                             accessor: d => d.ultimaFecha,
                                             filterable: true
                                         },
                                         {
                                             Header: "Dias de retraso",
                                             id: "dias_retraso",
-                                            width: "50",
+                                            width: 100,
                                             accessor: d => d.dias_retraso > 0 ? d.dias_retraso : 0,
                                             filterable: true
                                         },
                                         {
                                             Header: "Acciones",
-                                            minwidth: "200",
-                                            width: "200",
+                                            minwidth: 200,
+                                            width: 200,
                                             filterable: false,
                                             Cell: (d) => {
                                                 if (d.original.estado === "Anulado" || d.original.estado === "Pagado")

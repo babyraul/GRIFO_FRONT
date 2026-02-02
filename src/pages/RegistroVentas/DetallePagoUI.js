@@ -86,9 +86,7 @@ const DetallePagoUI = props => {
 
     return (
         <div className="detalle__pago">
-            {/* Versión Desktop - MANTENIENDO TODOS LOS MÉTODOS */}
             <div className="items__detalle__pago botones-desk">
-                {/* EFECTIVO */}
                 {props.IdTipoPago === EFECTIVO && (
                     <input
                         type="image"
@@ -97,8 +95,6 @@ const DetallePagoUI = props => {
                         alt="Tipo pago Efectivo"
                     />
                 )}
-                
-                {/* MASTER */}
                 {props.IdTipoPago === MASTER && (
                     <input
                         type="image"
@@ -107,8 +103,6 @@ const DetallePagoUI = props => {
                         alt="Tipo pago Master Card"
                     />
                 )}
-                
-                {/* POS */}
                 {props.IdTipoPago === POS && (
                     <input
                         type="image"
@@ -117,8 +111,6 @@ const DetallePagoUI = props => {
                         alt="Tipo pago POS"
                     />
                 )}
-                
-                {/* AMERICAN */}
                 {props.IdTipoPago === AMERICAN && (
                     <input
                         type="image"
@@ -127,8 +119,6 @@ const DetallePagoUI = props => {
                         alt="Tipo pago American"
                     />
                 )}
-                
-                {/* OTROS */}
                 {props.IdTipoPago === OTROS && (
                     <input
                         type="image"
@@ -137,8 +127,6 @@ const DetallePagoUI = props => {
                         alt="Tipo pago Otros"
                     />
                 )}
-                
-                {/* CRÉDITO */}
                 {props.IdTipoPago === PAGO_CREDITO && (
                     <div>
                         <input
@@ -149,8 +137,6 @@ const DetallePagoUI = props => {
                         />
                     </div>
                 )}
-                
-                {/* FPAY */}
                 {props.IdTipoPago === FPAY && (
                     <div>
                         <input
@@ -161,8 +147,6 @@ const DetallePagoUI = props => {
                         />
                     </div>
                 )}
-                
-                {/* PLIN */}
                 {props.IdTipoPago === PLIN && (
                     <div>
                         <input
@@ -173,9 +157,7 @@ const DetallePagoUI = props => {
                         />
                     </div>
                 )}
-                
-                {/* RAPPI */}
-                {props.IdTipoPago === RAPPI && (
+                {props.IdTipoPago === RAPPI&& (
                     <div>
                         <input
                             type="image"
@@ -185,8 +167,6 @@ const DetallePagoUI = props => {
                         />
                     </div>
                 )}
-                
-                {/* TUNKI */}
                 {props.IdTipoPago === TUNKI && (
                     <div>
                         <input
@@ -197,8 +177,6 @@ const DetallePagoUI = props => {
                         />
                     </div>
                 )}
-                
-                {/* YAPE */}
                 {props.IdTipoPago === YAPE && (
                     <div>
                         <input
@@ -209,8 +187,6 @@ const DetallePagoUI = props => {
                         />
                     </div>
                 )}
-                
-                {/* Campos comunes */}
                 <input
                     className="item__detalle__pago"
                     type="number"
@@ -219,6 +195,7 @@ const DetallePagoUI = props => {
                     placeholder="Monto"
                     value={decimalAdjust('round', props.Monto, -2)}
                     onChange={props.handleMontoPago}
+                    // disabled={props.IdTipoPago === FPAY}
                     tabIndex="2"
                     onKeyDown={props.handlePagoEnterKeyUp}
                     style={{width: "25%"}}
