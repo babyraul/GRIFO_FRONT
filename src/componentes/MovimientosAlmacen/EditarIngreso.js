@@ -120,6 +120,7 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         }
     }, [datosMovimiento])
 
+    
     const cargarItemsNotaEgreso = async (movimientoAlmacen) => {
         if (!movimientoAlmacen.IdNotaEgreso) {
             return [];
@@ -127,7 +128,31 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
 
         const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${movimientoAlmacen.IdNotaEgreso}`);
         const data = await response.json();
-        return data[1];
+        const items = data[1];
+
+        const tiposTransaccion = await fetchTiposTransaccion(movimientoAlmacen);
+
+        const defaultTipoTransaccion = tiposTransaccion[0].IdTipoTransaccionAlmacen;
+
+        return items.map(item => {
+            if (!item.idTipoTransaccion) {
+                return {
+                    ...item,
+                    idTipoTransaccion: defaultTipoTransaccion
+                }
+            }
+
+            const hasAllowedTipoTransaccion = tiposTransaccion.some(t => t.IdTipoTransaccionAlmacen == item.idTipoTransaccion);
+
+            if (!hasAllowedTipoTransaccion) {
+                return {
+                    ...item,
+                    idTipoTransaccion: defaultTipoTransaccion
+                };
+            }
+
+            return item;
+        })
     }
 
     const fetchPermisos = async () => {
@@ -368,8 +393,10 @@ export default function EditarIngreso({ idMovimiento, onActualizacionCompletada,
         bloquearBotonTemporalmente();
     }
 
-    const fetchTiposTransaccion = async () => {
-        const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${datosMovimiento.IdTipoDocumentoSunat}?idTipoMovAlmacen=1`);
+    const fetchTiposTransaccion = async (movimientoAlmacenParam = null) => {
+        const movimientoAlmacen = movimientoAlmacenParam || datosMovimiento;
+        
+        const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${movimientoAlmacen.IdTipoDocumentoSunat}?idTipoMovAlmacen=1`);
         const data = await response.json();
         setTiposTransaccion(data[1]);
         return data[1];
