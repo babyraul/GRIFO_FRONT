@@ -380,7 +380,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     FindTipoDocumentoSunat = async (reg) => {
-        const response = await fetch(`/api/movimientosalmacen/tipo-docs/v2/${reg.IdTipoMovimientoAlmacen}/${this.state.IdAlmacen}`);
+        const response = await fetch(`/api/movimientosalmacen/tipo-docs/${reg.IdTipoMovimientoAlmacen}/${this.state.IdAlmacen}`);
         const data = await response.json();
 
         const tipoDocumentoSunat = data.find(d => d.IdTipoDocumentoSunat === reg.IdTipoDocumentoSunat);
