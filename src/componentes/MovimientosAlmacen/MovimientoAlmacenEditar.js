@@ -198,7 +198,7 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     async fetchDocs(idTipoMov) {
-        let res = await fetch(`/api/movimientosalmacen/tipo-docs/v2/${idTipoMov}/${this.props.turnoCaja.IdCaja}`)
+        let res = await fetch(`/api/movimientosalmacen/tipo-docs/${idTipoMov}/${this.props.turnoCaja.IdCaja}`)
         if (res.ok) {
             const data = await res.json()
             this.setState({

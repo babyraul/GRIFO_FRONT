@@ -79,19 +79,10 @@ function IngresoTable(props) {
         {
             Header: "Tipo Transacción",
             accessor: "idTipoTransaccion",
-            minWidth: 150,
+            width: 150,
             Cell: row => (
-                <div style={{ textAlign: "right" }}>
-                    <EditableSelect
-                        item={row.original}
-                        initialValue={row.value}
-                        onValueChange={handleValueChange}
-                        fieldName="idTipoTransaccion"
-                        options={props.tiposTransaccion.map(item => ({
-                            value: item.IdTipoTransaccionAlmacen,
-                            label: item.DescripcionCorta
-                        }))}
-                    />
+                <div style={{ fontWeight: 'bold'}}>
+                    {props.tiposTransaccion.find(x => x.IdTipoTransaccionAlmacen == row.value)?.DescripcionCorta}
                 </div>
             )
         },
