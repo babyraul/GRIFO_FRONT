@@ -136,7 +136,7 @@ function IngresoTable(props) {
             accessor: "Porcentaje",
             maxWidth: 100,
             Cell: row => {
-                if (row.original.idTipoTransaccion === 7) {
+                if (+row.original.idTipoTransaccion === 7) {
                     return (
                         <div style={{ textAlign: "right", fontWeight: 'bold' }}>
                         </div>
@@ -178,7 +178,7 @@ function IngresoTable(props) {
             maxWidth: 100,
             show: !props.confEmpresa.movAlmacenJustPrecioVenta,
             Cell: row => (
-                row.original.idTipoTransaccion !== 7 && (
+                +row.original.idTipoTransaccion !== 7 && (
                 <div style={{ textAlign: "right" }}>
                     {
                         !props.puedeModificarPrecioCosto ? (
@@ -203,7 +203,7 @@ function IngresoTable(props) {
             accessor: "PrecioVenta",
             maxWidth: 100,
             Cell: row => (
-                row.original.idTipoTransaccion !== 7 && (
+                +row.original.idTipoTransaccion !== 7 && (
                 <div style={{ textAlign: "right" }}>
                     {
                         !props.puedeModificarPrecioVenta ? (
@@ -227,8 +227,7 @@ function IngresoTable(props) {
             accessor: "Total",
             maxWidth: 100,
             Cell: row => {
-
-                if (row.original.idTipoTransaccion === 7) {
+                if (+row.original.idTipoTransaccion == 7) {
                     return (
                         <div style={{ textAlign: "right", fontWeight: 'bold' }}>
                         </div>
