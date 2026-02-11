@@ -217,8 +217,7 @@ function listPrecios(
     handleCantidad,
     handlePorcentaje,
     handleObservacionesPrecio,
-    actualizarPrecio2
-    // listMonedas
+    actualizarPrecio
 ) {
     return data.map(precio => {
         return (
@@ -320,7 +319,7 @@ function listPrecios(
                         <div className="d-flex justify-content-start">
                             <button
                                 className="boton__outline-pequenoPreciosList pr-2"
-                                onClick={e => actualizarPrecio2(e, precio)}>
+                                onClick={e => actualizarPrecio(e, precio)}>
                                 Actualizar
                             </button>
                             {/* <button
@@ -577,7 +576,7 @@ function VerDetallesPresentacionUI(props) {
                                     props.handleCantidad,
                                     props.handlePorcentaje,
                                     props.handleObservacionesPrecio,
-                                    props.actualizarPrecio2
+                                    props.actualizarPrecio
                                     // props.listMonedas
                                 )}
                                 </tbody>
