@@ -134,11 +134,14 @@ class ProductosMasVendidos extends Component {
                 }
             },
             columns: [
+                {header: "SUCURSAL", dataKey: "sucursal"},
+                {header: "FECHA DE VENTA", dataKey: "fechaVenta"},
                 {header: "CÓDIGO", dataKey: "codigo"},
                 {header: "NOMBRE PRODUCTO", dataKey: "nombreProducto"},
-                {header: "FECHA DE VENTA", dataKey: "fechaVenta"},
+                {header: "PRESENTACIÓN", dataKey: "presentacion"},
                 {header: "CANTIDAD", dataKey: "cantidad"},
                 {header: "PRECIO VENTA", dataKey: "precioVenta"},
+                {header: "TOTAL VENDIDO", dataKey: "totalVendidoConIgv"},
             ]
         });
         doc.setFontSize(10);
@@ -179,31 +182,31 @@ class ProductosMasVendidos extends Component {
         // Sanitizar y validar cada fila de datos
         const data = dataSet.map(row => {
             return [
+                { value: this.sanitizeValue(row.sucursal)},
+                { value: this.sanitizeValue(row.fechaVenta) },
                 { value: this.sanitizeValue(row.codigo) },
                 { value: this.sanitizeValue(row.nombreProducto) },
-                { value: this.sanitizeValue(row.fechaVenta) },
-                { value: this.sanitizeValue(row.costo) },
+                { value: this.sanitizeValue(row.presentacion) },
                 { value: this.sanitizeValue(row.cantidad) },
                 { value: this.sanitizeValue(row.precioVenta) },
+                { value: this.sanitizeValue(row.totalVendidoConIgv) },
                 { value: this.sanitizeValue(row.descuento || "0") },
                 { value: this.sanitizeValue(row.descAfectacion) },
-                { value: this.sanitizeValue(row.utilidadUnd) },
-                { value: this.sanitizeValue(row.utilidadTotal) }
             ];
         });
 
         return [{
             columns: [
+                { title: "Sucursal", width: { wpx: 120 } },
+                { title: "Fecha de venta", width: { wpx: 150 } },
                 { title: "Código", width: { wpx: 90 } },
                 { title: "Producto", width: { wpx: 250 } },
-                { title: "Fecha de venta", width: { wpx: 100 } },
-                { title: "Costo", width: { wpx: 100 } },
+                { title: "Presentación", width: { wpx: 250 } },
                 { title: "Cantidad", width: { wpx: 80 } },
                 { title: "Precio Venta", width: { wpx: 100 } },
+                { title: "Total Vendido", width: { wpx: 100 } },
                 { title: "Descuento", width: { wpx: 100 } },
-                { title: "Afectación IGV", width: { wpx: 100 } },
-                { title: "Utilidad bruta X UND", width: { wpx: 130 } },
-                { title: "Utilidad bruta total", width: { wpx: 130 } },
+                { title: "Afectación IGV", width: { wpx: 100 } }
             ],
             data: data
         }];
@@ -247,11 +250,14 @@ class ProductosMasVendidos extends Component {
                 newProds.push({
                     costo: prods[i].Costo,
                     codigo: prods[i].Codigo,
+                    sucursal: prods[i].NombreSucursal,
                     nombreProducto: prods[i].Nombre,
+                    presentacion: prods[i].NombrePresentacion,
                     descripcion: prods[i].Descripcion,
                     fechaVenta: moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss'),
                     cantidad: ventas[j].Cantidad,
                     precioVenta: ventas[j].precioVenta,
+                    totalVendidoConIgv: ventas[j].Cantidad * ventas[j].precioVenta,
                     descAfectacion: ventas[j].descAfectacion,
                     descuento: ventas[j].descuento,
                     utilidadUnd: (ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo),
