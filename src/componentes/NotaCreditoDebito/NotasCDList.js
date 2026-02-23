@@ -8,7 +8,7 @@ import Modal from '../clientes/ClienteModal';
 import NotasCDFormController from "./NotasCDFormController"
 import swal from "sweetalert"
 import {pdf} from "@react-pdf/renderer"
-
+import { NOTA_DEBITO, NOTA_DE_CREDITO } from "../../Global";
 
 // para generar reporte en pdf
 import ModalPDF from '../Compras/Reportes/modalPDF'
@@ -30,10 +30,43 @@ class NotasCDList extends React.Component {
             cabnc: [],
             detnc: [],
             modalIsOpenPDF: false,
+            docsunat: [],
         }
     }
 
+    componentDidMount() {
+        this.getDocsunat();
+    }
+
+    getDocsunat = async () => {
+        const response = await fetch(`/api/cajas/docsunat`);
+        const docsunat = await response.json();
+        this.setState({
+            docsunat: Array.isArray(docsunat) ? docsunat : []
+        })
+    }
+
+    /** Verifica que nota de crédito y nota de débito tengan serie y UltimoCorrelativo válidos (no null). */
+    tieneSeriesYCorrelativoValidos = () => {
+        const { docsunat } = this.state;
+        if (!Array.isArray(docsunat) || docsunat.length === 0) return false;
+        const tiposRequeridos = [NOTA_DE_CREDITO, NOTA_DEBITO]; // CodigoDoc 8 y 7
+        for (const codigoDoc of tiposRequeridos) {
+            const doc = docsunat.find(d => d.CodigoDoc === codigoDoc);
+            if (!doc || !doc.Serie || doc.UltimoCorrelativo == null) return false;
+        }
+        return true;
+    }
+
     handleOpenModal = (e) => {
+        if (!this.tieneSeriesYCorrelativoValidos()) {
+            swal({
+                title: 'Configuración requerida',
+                text: 'No hay serie y correlativo asignado para notas de crédito/débito. Consulte con su administrador.',
+                icon: 'warning'
+            });
+            return;
+        }
         this.props.history.push("/note")
     }
 
@@ -296,7 +329,7 @@ class NotasCDList extends React.Component {
                             </ExcelFile>
                             <button
                                 className="btn btn-outline-primary btn-verde-mfp"
-                                title="nuevo"
+                                title="nuevo" 
                                 onClick={this.handleOpenModal}
                             >Crear Nota</button>
                         </div>
