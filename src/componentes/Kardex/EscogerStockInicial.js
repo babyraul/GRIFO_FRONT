@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { BotonLetras, BotonCancelar } from "../Plantillas/Botones.js";
 import '../styles/Kardex.css';
 import sunat from "../images/sunat.png"
@@ -6,16 +6,83 @@ import sinComprobantes from "../images/sinComprobantes.jpg"
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify.js";
 import swal from "sweetalert";
 import Modal from "../clientes/ClienteModal";
+import "../../componentes/styles/Kardex.css"
+
+const CARACTERES_CAPTCHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const LONGITUD_CAPTCHA = 5;
+
+const generarTextoCaptcha = () => {
+    let texto = "";
+    for (let i = 0; i < LONGITUD_CAPTCHA; i++) {
+        texto += CARACTERES_CAPTCHA.charAt(Math.floor(Math.random() * CARACTERES_CAPTCHA.length));
+    }
+    return texto;
+};
 
 const EscogerStockInicial = (props) => {
 
     const [codigoUsuarios, setCodigoUsuarios] = useState([]);
     const [codigoUsuarioInput, setCodigoUsuarioInput] = useState("");
     const [showModalValidacion, setShowModalValidacion] = useState(false);
+    const [showModalCaptcha, setShowModalCaptcha] = useState(false);
+    const [captchaValor, setCaptchaValor] = useState("");
+    const [captchaInput, setCaptchaInput] = useState("");
+    const canvasCaptchaRef = useRef(null);
 
     useEffect(() => {
         fetchCodigoValidacion();
     }, []);
+
+    const dibujarCaptcha = useCallback((canvas, texto) => {
+        if (!canvas || !texto) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+ 
+        ctx.fillStyle = "#f0f0f0";
+
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 4; i++) {
+            ctx.strokeStyle = `rgba(120,120,120,${0.2 + Math.random() * 0.3})`;
+            ctx.beginPath();
+            ctx.moveTo(Math.random() * w, Math.random() * h);
+            ctx.lineTo(Math.random() * w, Math.random() * h);
+            ctx.stroke();
+        }
+
+        for (let i = 0; i < 12; i++) {
+            ctx.fillStyle = `rgba(100,100,100,${0.1 + Math.random() * 0.2})`;
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+
+        const anchoChar = w / (texto.length + 1);
+        ctx.font = "bold 26px Arial";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < texto.length; i++) {
+            ctx.save();
+            const x = anchoChar * (i + 0.6) + (Math.random() * 6 - 3);
+            const y = h / 2 + (Math.random() * 8 - 4);
+            ctx.translate(x, y);
+            ctx.rotate((Math.random() * 0.4 - 0.2));
+            ctx.fillStyle = "#333";
+            ctx.fillText(texto[i], 0, 0);
+            ctx.restore();
+        }
+    }, []);
+
+    const iniciarCaptcha = useCallback(() => {
+        const texto = generarTextoCaptcha();
+        setCaptchaValor(texto);
+        setCaptchaInput("");
+    }, []);
+
+    useEffect(() => {
+        if (showModalCaptcha && captchaValor) {
+            const canvas = canvasCaptchaRef.current;
+            if (canvas) dibujarCaptcha(canvas, captchaValor);
+        }
+    }, [showModalCaptcha, captchaValor, dibujarCaptcha]);
 
     const fetchCodigoValidacion = async () => {
         try {
@@ -34,27 +101,17 @@ const EscogerStockInicial = (props) => {
         setShowModalValidacion(true);
     }
 
-    const validarCodigoUsuario = async () => {
-        const codigoInput = codigoUsuarioInput;
-        setCodigoUsuarioInput("");
-
-        const validCode = codigoUsuarios.some(c => c == codigoInput);
-
-        if (!validCode) {
-            notificarMsg('El codigo ingresado no es correcto.', 'warning');
-            return;
-        }
-
-        notificarMsg("Validacion completada exitosamente.");
-        setShowModalValidacion(false);
-
+    const ejecutarReinicio = async () => {
+        document.body.classList.add("swal-reiniciar-stock");
         const restart = await swal({
             title: "¿Está seguro?",
             text: "¿Desea reiniciar el stock de todos los productos?",
             icon: "warning",
-            buttons: true,
+            buttons: ["Cancelar", "OK"],
             dangerMode: true,
             closeOnClickOutside: false
+        }).finally(() => {
+            document.body.classList.remove("swal-reiniciar-stock");
         });
 
         if (!restart) {
@@ -71,12 +128,56 @@ const EscogerStockInicial = (props) => {
         } catch (error) {
             notificarError('Intente nuevamente! Ocurrió un error al reiniciar el stock.');
         }
+    };
+
+    const validarCodigoUsuario = () => {
+        const codigoInput = codigoUsuarioInput;
+        setCodigoUsuarioInput("");
+
+        const validCode = codigoUsuarios.some(c => c == codigoInput);
+
+        if (!validCode) {
+            notificarMsg('El codigo ingresado no es correcto.', 'warning');
+            return;
+        }
+
+        notificarMsg("Código correcto. Complete la verificación.");
+        setShowModalValidacion(false);
+        iniciarCaptcha();
+        setShowModalCaptcha(true);
+    }
+
+    const validarCaptcha = () => {
+        const ingresado = (captchaInput || "").trim().toUpperCase();
+        const esperado = (captchaValor || "").toUpperCase();
+
+        if (ingresado !== esperado) {
+            notificarMsg('El texto no coincide. Intente de nuevo.', 'warning');
+            iniciarCaptcha();
+            return;
+        }
+
+        notificarMsg("Validación completada exitosamente.");
+        setShowModalCaptcha(false);
+        ejecutarReinicio();
     }
 
     const onValidarCodigoKeyDown = (event) => {
         if (event.key === "Enter") {
             validarCodigoUsuario();
         }
+    }
+
+    const onValidarCaptchaKeyDown = (event) => {
+        if (event.key === "Enter") {
+            validarCaptcha();
+        }
+    }
+
+    const cerrarModalCaptcha = () => {
+        setShowModalCaptcha(false);
+        setCaptchaInput("");
+        setCaptchaValor("");
     }
 
     return (
@@ -148,6 +249,49 @@ const EscogerStockInicial = (props) => {
                         className="btn btn-verde-mfp-letra-normal"
                         title="Validar"
                         onClick={validarCodigoUsuario}
+                    >Validar</button>
+                </div>
+            </Modal>
+
+            <Modal isOpen={showModalCaptcha} onClose={cerrarModalCaptcha} width='400px'
+                   title="Verificación adicional">
+                <p className="mb-2 small text-muted">Ingrese el texto que ve en la imagen:</p>
+                <div className="mb-2 d-flex align-items-center">
+                    <canvas
+                        ref={canvasCaptchaRef}
+                        width={200}
+                        height={56}
+                        style={{ border: '1px solid #ccc', borderRadius: '4px', backgroundColor: '#f0f0f0' }}
+                        title="Texto de verificación"
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-link btn-sm ml-2"
+                        onClick={iniciarCaptcha}
+                        title="Generar otro código"
+                    >
+                        Regenerar
+                    </button>
+                </div>
+                <label className="font-weight-bold" htmlFor="inputCaptcha">
+                    Texto
+                </label>
+                <input
+                    type="text"
+                    id="inputCaptcha"
+                    name="inputCaptcha"
+                    value={captchaInput}
+                    className="form-control mb-2"
+                    onChange={e => setCaptchaInput(e.target.value)}
+                    onKeyDown={onValidarCaptchaKeyDown}
+                    autoComplete="off"
+                    placeholder="Ej: MFP123"
+                />
+                <div className="d-flex justify-content-end">
+                    <button
+                        className="btn btn-verde-mfp-letra-normal"
+                        title="Validar"
+                        onClick={validarCaptcha}
                     >Validar</button>
                 </div>
             </Modal>

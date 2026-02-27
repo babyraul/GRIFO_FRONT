@@ -17,7 +17,7 @@ export function notificationKardexFechas() {
       type: "warning",
       theme: "bootstrap-v4",
       layout: "topCenter",
-      text: "LA FECHA DE INICIO NO PUEDE SER MAYOR A LA FECHA DE FIN",
+      text: "LA FECHA Y HORA DE FIN DEBE SER MAYOR O IGUAL A LA FECHA Y HORA DE INICIO",
       timeout: 3000
     }).show();
 }
