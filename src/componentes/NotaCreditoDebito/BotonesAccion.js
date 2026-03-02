@@ -22,6 +22,8 @@ const BotonesAccion = (props) => {
         cdrZip = cdrZip.replace("http://", "https://")
     }
 
+    const isAnulado = props.rowsel.Estado === 'ANULADA';
+
     return (
         <div align="left">
             <button
@@ -33,12 +35,12 @@ const BotonesAccion = (props) => {
                         props.onclickSendSUNAT(props.rowsel)
                     }
                 }
-                disabled={props.rowsel.Estado !== 'PENDIENTE'}
+                disabled={props.rowsel.Estado !== 'PENDIENTE' || isAnulado}
 
             />
             <BotonEditar
                 className="mr-2"
-                hidden={props.rowsel.Estado !== 'PENDIENTE'}
+                hidden={props.rowsel.Estado !== 'PENDIENTE' || isAnulado}
                 onClick={e => { e.preventDefault(); props.history.push(`/note/${props.rowsel.idNc}`) }}
                 title="Editar"
             />
@@ -47,20 +49,29 @@ const BotonesAccion = (props) => {
                 props.history.push(`/note/${props.rowsel.idNc}`)
             }}>Editar</a> */}
             <a
-                className="btn btn-outline-success fas fa-download mr-2 ml-1"
+                className={`btn btn-outline-success fas fa-download mr-2 ml-1 ${isAnulado ? 'disabled' : ''}`}
                 title="descarga xml"
                 target="_blank"
                 href={xml}
                 onClick={e => {
+                    if (isAnulado) {
+                        e.preventDefault()
+                        return
+                    }
                     e.preventDefault()
                     doDownload(xml, `${data.Ruc}-${tipoDoc}-${data.SerieCD}-${data.NumeroCE.replace(/^0+/g, '')}.xml`)
                 }}
             />
             <a
-                className="btn btn-outline-success fas fa-file-archive mr-2"
+                className={`btn btn-outline-success fas fa-file-archive mr-2 ${isAnulado ? 'disabled' : ''}`}
                 title="descarga cdr"
                 target="_blank"
                 href={cdrZip}
+                onClick={e => {
+                    if (isAnulado) {
+                        e.preventDefault()
+                    }
+                }}
             />
             <button
                 className="btn btn-outline-danger fas fa-file-pdf mr-2"
@@ -70,6 +81,7 @@ const BotonesAccion = (props) => {
                         props.downloadPDF(props.rowsel)
                     }
                 }
+                disabled={isAnulado}
             />
             <button
                 className="btn btn-outline-info fas fa-envelope-open-text mr-2"
@@ -79,7 +91,28 @@ const BotonesAccion = (props) => {
                         props.enviarCorreo(props.rowsel)
                     }
                 }
-                disabled={props.rowsel.Estado !== 'ACEPTADA'}
+                disabled={props.rowsel.Estado !== 'ACEPTADA' || isAnulado}
+            />
+
+            <button
+                className="btn btn-outline-danger fas fa-times mr-2"
+                title="anular nota"
+                onClick={
+                    () => {
+                        props.anularNota(props.rowsel)
+                    }
+                }
+                disabled={isAnulado}
+            />
+
+            <button
+                className="btn btn-outline-warning fas fa-ticket-alt mr-2"
+                title="consultar ticket"
+                onClick={
+                    () => {
+                        props.consultaTicket(props.rowsel)
+                    }
+                }
             />
 
         </div>

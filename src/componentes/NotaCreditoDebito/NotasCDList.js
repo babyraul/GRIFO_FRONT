@@ -290,6 +290,27 @@ class NotasCDList extends React.Component {
         ];
     }
 
+    handleAnularNota = async (rowsel) => {
+        const response = await fetch(`/api/notascd/anular/${rowsel.idNc}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        const result = await response.json();
+        console.log({result})
+    }
+
+    handleConsultaTicket = async (rowsel) => {
+        const response = await fetch(`/api/notascd/consulta-ticket/${rowsel.idNc}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        const result = await response.json();
+    }
+
     render() {
 
         if (this.props.error)
@@ -369,6 +390,8 @@ class NotasCDList extends React.Component {
                                                     rowsel={f.original}
                                                     downloadPDF={this.handleOpenModalPDF}
                                                     enviarCorreo={this.handleEnviarCorreo}
+                                                    anularNota={this.handleAnularNota}
+                                                    consultaTicket={this.handleConsultaTicket}
                                                 />
                                             )
                                         }
