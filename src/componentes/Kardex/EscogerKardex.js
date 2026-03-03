@@ -27,7 +27,7 @@ class EscogerKardex extends React.Component{
                                     <BotonLetras
                                         type="button"
                                         to="/kardex" 
-                                    >Con Comprobante
+                                    >Kardex detallado
                                     </BotonLetras>
                                 </div>
                             </div>
@@ -40,7 +40,20 @@ class EscogerKardex extends React.Component{
                                     <BotonLetras
                                         type="button"
                                         to="/kardexsc" 
-                                    >Sin Comprobante
+                                    >Kardex detallado
+                                    </BotonLetras>
+                                </div>
+                            </div>
+
+                            <div className="KardexDocumento mb-4" >
+                                <div className="imgcomprobante">
+                                   <img src={sunat} alt="sunat"/> 
+                                </div>
+                                <div className="input__KardexDivSmall imgcomprobante mt-4">
+                                    <BotonLetras
+                                        type="button"
+                                        to="/stock-global"
+                                    >Stock global
                                     </BotonLetras>
                                 </div>
                             </div>

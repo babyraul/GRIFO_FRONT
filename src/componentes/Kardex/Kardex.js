@@ -32,6 +32,8 @@ class Kardex extends React.Component {
             nombreProducto: "",
             FechaInicio: now,
             FechaFin: now,
+            HoraFin: "23:59",
+            FechaHoraInicio: null,
             dataVentas: {
                 items: []
             },
@@ -63,7 +65,18 @@ class Kardex extends React.Component {
 
     componentDidMount() {
         this.setState({isLoading: true});
-        this.getDataEmpresa()
+        this.getDataEmpresa();
+        this.getUltimoReinicio();
+    }
+
+    async getUltimoReinicio() {
+        try {
+            const res = await fetch("/api/kardex/ultimo-reinicio-stock");
+            const data = await res.json();
+            this.setState({ FechaHoraInicio: data.FechaHora || null });
+        } catch (err) {
+            this.setState({ FechaHoraInicio: null });
+        }
     }
 
     searchProductos(query) {
@@ -154,36 +167,38 @@ class Kardex extends React.Component {
 
     async GetKardex() {
         if (this.state.IdProducto == null) {
-            notificationKardexProductoNull()
-        } else {
-            if (this.state.FechaInicio > this.state.FechaFin) {
-                notificationKardexFechas()
-            } else {
-                try {
-                    this.setState({isLoading: true, error: null});
-                    const response = await fetch(
-                        `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&useFechaInicio=0`
-                    )
-                    let items = await response.json();
-                    const data = calculateKardex(items.items)
-                    this.setState({
-                        isLoading: false,
-                        dataVentas: items,
-                        dataKardex: data
-                    }, () => console.log(this.state.dataKardex))
-
-                    this.setState({displayButton: "inline",})
-
-                } catch (error) {
-                    this.setState({
-                        isLoading: false,
-                        error: error,
-                    });
-                    console.log(error)
-                }
-            }
+            notificationKardexProductoNull();
+            return;
         }
-
+        const fechaFinDatetime = moment(`${this.state.FechaFin} ${this.state.HoraFin}`);
+        if (this.state.FechaHoraInicio && fechaFinDatetime.isBefore(moment(this.state.FechaHoraInicio))) {
+            notificationKardexFechas();
+            return;
+        }
+        if (this.state.FechaFin && this.state.HoraFin && moment(`${this.state.FechaFin} ${this.state.HoraFin}`).isValid() === false) {
+            notificationKardexFechas();
+            return;
+        }
+        try {
+            this.setState({isLoading: true, error: null});
+            const path = `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=1970-01-01&FechaFin=${this.state.FechaFin}&useFechaInicio=0`;
+            const url = `${path}?HoraFin=${encodeURIComponent(this.state.HoraFin)}`;
+            const response = await fetch(url);
+            let items = await response.json();
+            const data = calculateKardex(items.items);
+            this.setState({
+                isLoading: false,
+                dataVentas: items,
+                dataKardex: data,
+                displayButton: "inline"
+            }, () => console.log(this.state.dataKardex));
+        } catch (error) {
+            this.setState({
+                isLoading: false,
+                error: error,
+            });
+            console.log(error);
+        }
     }
 
     async handleSavePDF() {
@@ -192,7 +207,9 @@ class Kardex extends React.Component {
         })
         doc.setFontSize(10);
         doc.text('FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"', 10, 10)
-        doc.text(`PERIODO: ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`, 10, 20)
+        const textoInicio = this.state.FechaHoraInicio ? moment(this.state.FechaHoraInicio).format("DD/MM/YYYY HH:mm") : "-";
+        const textoFin = moment(`${this.state.FechaFin} ${this.state.HoraFin}`).format("DD/MM/YYYY HH:mm");
+        doc.text(`PERIODO: ${textoInicio} - ${textoFin}`, 10, 20)
         doc.text(`RUC: ${this.state.RUC}`, 10, 25)
         doc.text(`APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: ${this.state.RazonSocial}`, 10, 30)
         doc.text(`ESTABLECIMIENTO: ${this.state.Establecimiento}`, 10, 35)
@@ -216,7 +233,9 @@ class Kardex extends React.Component {
             theme: "plain"
         })
         doc.text(`(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.`, 10, doc.autoTable.previous.finalY + 10)
-        doc.save(`${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}.pdf`)
+        const nombreInicio = this.state.FechaHoraInicio ? moment(this.state.FechaHoraInicio).format("DD-MM-YYYY_HH-mm") : "inicio";
+        const nombreFin = moment(`${this.state.FechaFin} ${this.state.HoraFin}`).format("DD-MM-YYYY_HH-mm");
+        doc.save(`kardex_${nombreInicio}_${nombreFin}.pdf`)
     }
 
     render() {
@@ -255,7 +274,7 @@ class Kardex extends React.Component {
                                         title="Guardar Excel"
                                         style={{display: `${this.state.displayButton}`}}/>
                                 }
-                                filename={`${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
+                                filename={`${this.state.nombreProducto} - ${this.state.FechaHoraInicio ? moment(this.state.FechaHoraInicio).format("DD-MM-YYYY HH-mm") : "inicio"} - ${moment(`${this.state.FechaFin} ${this.state.HoraFin}`).format("DD-MM-YYYY HH-mm")}`}
                             >
                                 <ExcelSheet
                                     dataSet={dataExport}
@@ -283,6 +302,17 @@ class Kardex extends React.Component {
                         <div className="kardex">
 
                             <div className="reporteVentasProd">
+                                <div className="KardexDocumento mb-2">
+                                    <b className="ml-4">Fecha y hora de inicio</b>
+                                    <div className="input__KardexDivSmall">
+                                        <input
+                                            className="input__linea"
+                                            type="text"
+                                            readOnly
+                                            value={this.state.FechaHoraInicio ? moment(this.state.FechaHoraInicio).format("DD/MM/YYYY HH:mm") : "Sin reinicio de stock"}
+                                        />
+                                    </div>
+                                </div>
                                 <div className="KardexDocumento mb-4">
                                     <b className="ml-4">*Fecha Fin</b>
                                     <div className="input__KardexDivSmall">
@@ -293,6 +323,16 @@ class Kardex extends React.Component {
                                             type="date"
                                             value={this.state.FechaFin}
                                             required
+                                        />
+                                    </div>
+                                    <b className="ml-4">*Hora Fin</b>
+                                    <div className="input__KardexDivSmall">
+                                        <input
+                                            className="input__linea"
+                                            name="HoraFin"
+                                            onChange={this.FechaChange}
+                                            type="time"
+                                            value={this.state.HoraFin}
                                         />
                                     </div>
                                 </div>

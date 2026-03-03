@@ -19,7 +19,7 @@ export function getDataExportExcel(data, titulo) {
                         value: "PERIODO:",
                         style: {font: {bold: true}}
                     },
-                    `${moment(data.FechaInicio).format("DD/MM/YYYY")} - ${moment(data.FechaFin).format("DD/MM/YYYY")}`
+                    `${data.FechaHoraInicio ? moment(data.FechaHoraInicio).format("DD/MM/YYYY HH:mm") : "-"} - ${moment(`${data.FechaFin} ${data.HoraFin || "23:59"}`).format("DD/MM/YYYY HH:mm")}`
                 ],
                 [
                     {

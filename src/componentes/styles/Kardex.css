@@ -50,3 +50,9 @@
     flex-flow: column;
     align-items: center;
 }
+
+body.swal-reiniciar-stock .swal-footer {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+}
