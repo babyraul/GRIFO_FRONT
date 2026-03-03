@@ -1,285 +1,387 @@
-import React, {Component} from "react";
-import ReactTable from "react-table";
-import "react-table/react-table.css";
-import matchSorter from "match-sorter";
-import jsPDF from "jspdf";
-import ReactExport from "react-data-export";
-import "react-moment";
-import moment from "moment";
-import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
-import { IGV } from "../Global";
-import Header from "../componentes/Header";
+    import React, {Component} from "react";
+    import ReactTable from "react-table";
+    import "react-table/react-table.css";
+    import matchSorter from "match-sorter";
+    import jsPDF from "jspdf";
+    import "jspdf-autotable";
+    import ReactExport from "react-data-export";
+    import "react-moment";
+    import moment from "moment";
+    import {notificarError} from "../componentes/Almacenes/AlmacenNotify";
+    import { IGV } from "../Global";
+    import Header from "../componentes/Header";
 
-const ExcelFile = ReactExport.ExcelFile;
-const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+    const ExcelFile = ReactExport.ExcelFile;
+    const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
-class ProductosMasVendidos extends Component {
+    class ProductosMasVendidos extends Component {
 
-    constructor(props) {
-        super(props);
-        this.state = {
-            ProductosMasVendidos: [],
-            FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
-            FechaFin: moment(new Date()).format('YYYY-MM-DD'),
-            idSucursal: 0,
-            sucursales: [],
-            dataExcelReport: this.getDataProductosExportExcel([]),
-            cc: true,
-            excelDataReady: false
-        };
-        this.getProductosMasVendidos = this.getProductosMasVendidos.bind(this);
-        this.handleSavePDF = this.handleSavePDF.bind(this);
-
-        this.handleFechaInicio = this.handleFechaInicio.bind(this);
-        this.handleFechaFin = this.handleFechaFin.bind(this);
-        this.onClickExtraerMasVendidos = this.onClickExtraerMasVendidos.bind(this);
-    }
-
-    componentDidMount() {
-        this.fetchSucursales();
-
-    }
-
-    fetchSucursales() {
-        fetch('/api/sucursales/SucursalEmpresa')
-            .then(res => res.json())
-            .then(data => this.setState({sucursales: data}))
-            .then(() => {
-                if (this.state.sucursales.length)
-                    this.setState({idSucursal: this.state.sucursales[0].IdSucursal})
-            })
-    }
-
-    async getProductosMasVendidos(Inicio, Fin) {
-        try {
-            const response = await fetch(
-                `/api/dashboard/get/productos-mas-vendidos-sucursal/${Inicio}/${Fin}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`
-            );
-            const ProductosMasVendidos = await response.json();
-
-            const datosProcesados = ProductosMasVendidos.respuesta.map(item => ({
-                ...item,
-                TotalVendidoConIgv: (item.Cantidad * item.Venta ).toFixed(2),
-            }));
-
-            this.setState({
-                ProductosMasVendidos: datosProcesados,
-            });
-        } catch (error) {
-            this.setState({error});
+        constructor(props) {
+            super(props);
+            this.state = {
+                ProductosMasVendidos: [],
+                FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+                FechaFin: moment(new Date()).format('YYYY-MM-DD'),
+                idSucursal: 0,
+                sucursales: [],
+                dataExcelReport: this.getDataProductosExportExcel([]),
+                cc: true,
+                excelDataReady: false,
+                loading: false,
+                error: null
+            };
+            this.getProductosMasVendidos = this.getProductosMasVendidos.bind(this);
+            this.handleSavePDF = this.handleSavePDF.bind(this);
+            this.handleFechaInicio = this.handleFechaInicio.bind(this);
+            this.handleFechaFin = this.handleFechaFin.bind(this);
+            this.onClickExtraerMasVendidos = this.onClickExtraerMasVendidos.bind(this);
         }
-    }
 
-    handleFechaInicio(e) {
-        let fechaInicio = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD')
-        let fechaFin = this.state.FechaFin.length ? this.state.FechaFin : moment(new Date()).format('YYYY-MM-DD')
-        this.setState({
-            FechaInicio: fechaInicio,
-            FechaFin: fechaFin
-        })
-    }
+        componentDidMount() {
+            this.fetchSucursales();
+        }
 
-    handleFechaFin(e) {
-        let fechaInicio = this.state.FechaInicio.length ? this.state.FechaInicio : moment(new Date()).format('YYYY-MM-DD')
-        let fechaFin = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD')
-        this.setState({
-            FechaInicio: fechaInicio,
-            FechaFin: fechaFin
-        })
-    }
+        fetchSucursales() {
+            fetch('/api/sucursales/SucursalEmpresa')
+                .then(res => res.json())
+                .then(data => this.setState({sucursales: data}))
+                .then(() => {
+                    if (this.state.sucursales.length)
+                        this.setState({idSucursal: this.state.sucursales[0].IdSucursal})
+                })
+                .catch(error => {
+                    console.error('Error fetching sucursales:', error);
+                    notificarError("Error al cargar sucursales");
+                });
+        }
 
-    async handleSavePDF() {
-        let doc = new jsPDF({
-            format: "a4"
-        });
-
-        var pageHeight =
-            doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-        var pageWidth =
-            doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        doc.setFontSize(14);
-        doc.text("REPORTE DE PRODUCTOS MÁS VENDIDOS", 55, 10);
-
-        let prods = await this.getProdsForReporte();
-
-        doc.autoTable({
-            body: prods,
-            theme: "grid",
-            columnStyles: {
-                text: {
-                    columnWidth: "wrap",
-                    overflow: "linebreak",
-                    halign: "right",
-                    valign: "middle"
-                },
-                codigo: {
-                    columnWidth: 25,
-                    halign: "right",
-                    valign: "middle",
-                    overflow: "linebreak"
-                },
-                nombreProducto: {
-                    columnWidth: 30,
-                    halign: "left",
-                    valign: "middle",
-                    overflow: "linebreak"
-                },
-                fechaVenta: {
-                    columnWidth: 30,
-                    overflow: "linebreak"
-                },
-                cantidad: {
-                    columnWidth: 20,
-                    halign: "right"
+        async getProductosMasVendidos(Inicio, Fin) {
+            this.setState({ loading: true, error: null });
+            
+            try {
+                const response = await fetch(
+                    `/api/dashboard/get/productos-mas-vendidos-sucursal/${Inicio}/${Fin}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
                 }
-            },
-            columns: [
-                {header: "SUCURSAL", dataKey: "sucursal"},
-                {header: "FECHA DE VENTA", dataKey: "fechaVenta"},
-                {header: "CÓDIGO", dataKey: "codigo"},
-                {header: "NOMBRE PRODUCTO", dataKey: "nombreProducto"},
-                {header: "PRESENTACIÓN", dataKey: "presentacion"},
-                {header: "CANTIDAD", dataKey: "cantidad"},
-                {header: "PRECIO VENTA", dataKey: "precioVenta"},
-                {header: "TOTAL VENDIDO", dataKey: "totalVendidoConIgv"},
-            ]
-        });
-        doc.setFontSize(10);
-        doc.setFontType("italic");
-        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+                
+                const ProductosMasVendidos = await response.json();
 
-        doc.save("ProductosMasVendidos.pdf");
-    }
+                const datosProcesados = ProductosMasVendidos.respuesta.map(item => ({
+                    ...item,
+                    TotalVendidoConIgv: (item.Cantidad * (item.Venta || 0)).toFixed(2),
+                    PrecioVenta: item.Venta ? item.Venta.toFixed(2) : "0.00",
+                    VentaOriginal: item.Venta || 0,
+                    Cantidad: item.Cantidad || 0
+                }));
 
-    sanitizeValue(value) {
-        if (value === null || value === undefined) {
-            return "";
+                this.setState({
+                    ProductosMasVendidos: datosProcesados,
+                    loading: false
+                });
+                
+                return datosProcesados;
+            } catch (error) {
+                console.error('Error en getProductosMasVendidos:', error);
+                this.setState({
+                    error: error.message,
+                    loading: false,
+                    ProductosMasVendidos: []
+                });
+                notificarError("Error al cargar productos más vendidos");
+            }
         }
-        if (typeof value === "number") {
-            return value;
-        }
-        if (typeof value === "string") {
-            return value.trim().replace(/[\x00-\x1F\x7F-\x9F]/g, "");
-        }
-        return String(value);
-    }
 
-    getDataProductosExportExcel(dataSet) {
-        if (!Array.isArray(dataSet) || dataSet.length === 0) {
+        handleFechaInicio(e) {
+            let fechaInicio = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD');
+            let fechaFin = this.state.FechaFin.length ? this.state.FechaFin : moment(new Date()).format('YYYY-MM-DD');
+            this.setState({
+                FechaInicio: fechaInicio,
+                FechaFin: fechaFin
+            });
+        }
+
+        handleFechaFin(e) {
+            let fechaInicio = this.state.FechaInicio.length ? this.state.FechaInicio : moment(new Date()).format('YYYY-MM-DD');
+            let fechaFin = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD');
+            this.setState({
+                FechaInicio: fechaInicio,
+                FechaFin: fechaFin
+            });
+        }
+
+        async handleSavePDF() {
+            try {
+                let prods = await this.getProdsForReporte();
+
+                if (!prods || prods.length === 0) {
+                    notificarError("No hay datos para exportar a PDF");
+                    return;
+                }
+
+                let doc = new jsPDF({
+                    format: "a4",
+                    orientation: "landscape"
+                });
+
+                var pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+                var pageWidth = doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+                
+                // Título
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.text("REPORTE DE PRODUCTOS MÁS VENDIDOS", pageWidth / 2, 15, { align: "center" });
+                
+                // Subtítulo con fechas
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Período: ${moment(this.state.FechaInicio).format('DD/MM/YYYY')} - ${moment(this.state.FechaFin).format('DD/MM/YYYY')}`, 14, 25);
+                doc.text(`Sucursal: ${this.getNombreSucursal()}`, 14, 32);
+
+                // Formatear los datos para el PDF
+                const prodsFormateados = prods.map(p => ({
+                    sucursal: p.sucursal || '',
+                    fechaVenta: p.fechaVenta || '',
+                    codigo: p.codigo || '',
+                    nombreProducto: p.nombreProducto || '',
+                    presentacion: p.presentacion || '',
+                    cantidad: p.cantidad || 0,
+                    precioVenta: p.precioVenta ? Number(p.precioVenta).toFixed(2) : "0.00",
+                    totalVendidoConIgv: p.totalVendidoConIgv ? Number(p.totalVendidoConIgv).toFixed(2) : "0.00"
+                }));
+
+                doc.autoTable({
+                    body: prodsFormateados,
+                    theme: "grid",
+                    startY: 40,
+                    styles: {
+                        fontSize: 8,
+                        cellPadding: 2,
+                        lineColor: [0, 0, 0],
+                        lineWidth: 0.1
+                    },
+                    columnStyles: {
+                        sucursal: { cellWidth: 35 },
+                        fechaVenta: { cellWidth: 40 },
+                        codigo: { cellWidth: 25 },
+                        nombreProducto: { cellWidth: 55 },
+                        presentacion: { cellWidth: 35 },
+                        cantidad: { cellWidth: 20, halign: 'right' },
+                        precioVenta: { cellWidth: 25, halign: 'right' },
+                        totalVendidoConIgv: { cellWidth: 30, halign: 'right' }
+                    },
+                    columns: [
+                        { header: "SUCURSAL", dataKey: "sucursal" },
+                        { header: "FECHA VENTA", dataKey: "fechaVenta" },
+                        { header: "CÓDIGO", dataKey: "codigo" },
+                        { header: "PRODUCTO", dataKey: "nombreProducto" },
+                        { header: "PRESENTACIÓN", dataKey: "presentacion" },
+                        { header: "CANTIDAD", dataKey: "cantidad" },
+                        { header: "PRECIO VENTA", dataKey: "precioVenta" },
+                        { header: "TOTAL VENDIDO", dataKey: "totalVendidoConIgv" }
+                    ],
+                    headStyles: {
+                        fillColor: [41, 128, 185],
+                        textColor: 255,
+                        fontStyle: 'bold',
+                        fontSize: 9,
+                        halign: 'center'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [245, 245, 245]
+                    }
+                });
+                
+                // Pie de página
+                doc.setFontSize(8);
+                doc.setFont("helvetica", "italic");
+                doc.text(`Generado: ${moment().format('DD/MM/YYYY HH:mm:ss')}`, 14, pageHeight - 10);
+                doc.text("Contatrib ERP", pageWidth - 14, pageHeight - 10, { align: "right" });
+
+                doc.save("ProductosMasVendidos.pdf");
+                
+            } catch (error) {
+                console.error('Error generando PDF:', error);
+                notificarError("Error al generar el PDF");
+            }
+        }
+
+        getNombreSucursal() {
+            const sucursal = this.state.sucursales.find(s => s.IdSucursal == this.state.idSucursal);
+            return sucursal ? sucursal.Nombre : 'No especificada';
+        }
+
+        sanitizeValue(value) {
+            if (value === null || value === undefined) {
+                return "";
+            }
+            if (typeof value === "number") {
+                return value;
+            }
+            if (typeof value === "string") {
+                return value.trim().replace(/[\x00-\x1F\x7F-\x9F]/g, "");
+            }
+            return String(value);
+        }
+
+        getDataProductosExportExcel(dataSet) {
+            if (!Array.isArray(dataSet) || dataSet.length === 0) {
+                return [{
+                    columns: [
+                        { title: "Sucursal", width: { wpx: 120 } },
+                        { title: "Fecha Venta", width: { wpx: 150 } },
+                        { title: "Código", width: { wpx: 90 } },
+                        { title: "Producto", width: { wpx: 250 } },
+                        { title: "Presentación", width: { wpx: 120 } },
+                        { title: "Cantidad", width: { wpx: 80 } },
+                        { title: "Precio Venta", width: { wpx: 100 } },
+                        { title: "Total Vendido", width: { wpx: 100 } }
+                    ],
+                    data: []
+                }];
+            }
+
+            // Sanitizar y validar cada fila de datos
+            const data = dataSet.map(row => {
+                return [
+                    { value: this.sanitizeValue(row.sucursal) },
+                    { value: this.sanitizeValue(row.fechaVenta) },
+                    { value: this.sanitizeValue(row.codigo) },
+                    { value: this.sanitizeValue(row.nombreProducto) },
+                    { value: this.sanitizeValue(row.presentacion) },
+                    { value: this.sanitizeValue(row.cantidad), style: { alignment: { horizontal: "center" } } },
+                    { value: this.sanitizeValue(row.precioVenta ? Number(row.precioVenta).toFixed(2) : "0.00"), style: { alignment: { horizontal: "center" } } },
+                    { value: this.sanitizeValue(row.totalVendidoConIgv ? Number(row.totalVendidoConIgv).toFixed(2) : "0.00"), style: { alignment: { horizontal: "center" } } }
+                ];
+            });
+
             return [{
                 columns: [
+                    { title: "Sucursal", width: { wpx: 120 } },
+                    { title: "Fecha Venta", width: { wpx: 150 } },
                     { title: "Código", width: { wpx: 90 } },
                     { title: "Producto", width: { wpx: 250 } },
                     { title: "Presentación", width: { wpx: 120 } },
                     { title: "Cantidad", width: { wpx: 80 } },
                     { title: "Precio Venta", width: { wpx: 100 } },
-                    { title: "Total Vendido", width: { wpx: 100 } },
+                    { title: "Total Vendido", width: { wpx: 100 } }
                 ],
-                data: []
+                data: data
             }];
         }
 
-        // Sanitizar y validar cada fila de datos
-        const data = dataSet.map(row => {
-            return [
-                { value: this.sanitizeValue(row.sucursal)},
-                { value: this.sanitizeValue(row.fechaVenta) },
-                { value: this.sanitizeValue(row.codigo) },
-                { value: this.sanitizeValue(row.nombreProducto) },
-                { value: this.sanitizeValue(row.presentacion) },
-                { value: this.sanitizeValue(row.cantidad) },
-                { value: this.sanitizeValue(row.precioVenta) },
-                { value: this.sanitizeValue(row.totalVendidoConIgv) },
-                { value: this.sanitizeValue(row.descuento || "0") },
-                { value: this.sanitizeValue(row.descAfectacion) },
-            ];
-        });
-
-        return [{
-            columns: [
-                { title: "Sucursal", width: { wpx: 120 } },
-                { title: "Fecha de venta", width: { wpx: 150 } },
-                { title: "Código", width: { wpx: 90 } },
-                { title: "Producto", width: { wpx: 250 } },
-                { title: "Presentación", width: { wpx: 250 } },
-                { title: "Cantidad", width: { wpx: 80 } },
-                { title: "Precio Venta", width: { wpx: 100 } },
-                { title: "Total Vendido", width: { wpx: 100 } },
-                { title: "Descuento", width: { wpx: 100 } },
-                { title: "Afectación IGV", width: { wpx: 100 } }
-            ],
-            data: data
-        }];
-    }
-
-    onClickExtraerMasVendidos(e) {
-        if (this.state.idSucursal === 0)
-            notificarError("Debe seleccionar una sucursal.")
-        else {
-            this.getProductosMasVendidos(this.state.FechaInicio, this.state.FechaFin)
-                .then(() => this.fetchDataForExcel())
-        }
-    }
-
-    async fetchDataForExcel() {
-        try {
-            const prods = await this.getProdsForReporte();
-            const dataExcelReport = this.getDataProductosExportExcel(prods);
-            
-            this.setState({ 
-                dataExcelReport,
-                excelDataReady: true 
-            });
-        } catch (error) {
-            console.error('Error preparing Excel data:', error);
-            this.setState({ 
-                dataExcelReport: this.getDataProductosExportExcel([]),
-                excelDataReady: false 
-            });
-            notificarError("Error al preparar datos para Excel");
-        }
-    }
-
-
-    async getProdsForReporte() {
-        let prods = this.state.ProductosMasVendidos;
-        let newProds = [];
-        for (let i = 0; i < prods.length; i++) {
-            let ventas = await this.fetchVentasProducto(prods[i].IdProducto);
-            for (let j = 0; j < ventas.length; j++) {
-                newProds.push({
-                    costo: prods[i].Costo,
-                    codigo: prods[i].Codigo,
-                    sucursal: prods[i].NombreSucursal,
-                    nombreProducto: prods[i].Nombre,
-                    presentacion: prods[i].NombrePresentacion,
-                    descripcion: prods[i].Descripcion,
-                    fechaVenta: moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss'),
-                    cantidad: ventas[j].Cantidad,
-                    precioVenta: ventas[j].precioVenta,
-                    totalVendidoConIgv: ventas[j].Cantidad * ventas[j].precioVenta,
-                    descAfectacion: ventas[j].descAfectacion,
-                    descuento: ventas[j].descuento,
-                    utilidadUnd: (ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo),
-                    utilidadTotal: (ventas[j].precioVenta - (ventas[j].descuento || 0) - prods[i].Costo) * ventas[j].Cantidad,
-                })
+        onClickExtraerMasVendidos(e) {
+            if (this.state.idSucursal === 0 || this.state.idSucursal === "0") {
+                notificarError("Debe seleccionar una sucursal.");
+            } else {
+                this.getProductosMasVendidos(this.state.FechaInicio, this.state.FechaFin)
+                    .then(() => this.fetchDataForExcel())
+                    .catch(error => {
+                        console.error('Error en onClickExtraerMasVendidos:', error);
+                        notificarError("Error al generar el reporte");
+                    });
             }
         }
-        return newProds;
-    }
 
-    async fetchVentasProducto(idProd) {
-        let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`);
-        let data = await res.json();
-        return data.ventas;
-    }
+        async fetchDataForExcel() {
+            try {
+                const prods = await this.getProdsForReporte();
+                
+                if (prods && prods.length > 0) {
+                    const dataExcelReport = this.getDataProductosExportExcel(prods);
+                    this.setState({ 
+                        dataExcelReport,
+                        excelDataReady: true 
+                    });
+                } else {
+                    this.setState({ 
+                        dataExcelReport: this.getDataProductosExportExcel([]),
+                        excelDataReady: false 
+                    });
+                    notificarError("No hay datos para exportar a Excel");
+                }
+            } catch (error) {
+                console.error('Error preparing Excel data:', error);
+                this.setState({ 
+                    dataExcelReport: this.getDataProductosExportExcel([]),
+                    excelDataReady: false 
+                });
+                notificarError("Error al preparar datos para Excel");
+            }
+        }
 
-    render() {
-        const {ProductosMasVendidos, dataExcelReport, excelDataReady} = this.state;
+        async getProdsForReporte() {
+            let prods = this.state.ProductosMasVendidos;
+            
+            if (!prods || prods.length === 0) {
+                return [];
+            }
+            
+            let newProds = [];
+            
+            for (let i = 0; i < prods.length; i++) {
+                try {
+                    let ventas = await this.fetchVentasProducto(prods[i].IdProducto);
+                    
+                    if (!ventas || ventas.length === 0) continue;
+                    
+                    for (let j = 0; j < ventas.length; j++) {
+                        // Validar que los datos existen antes de usarlos
+                        const cantidad = ventas[j].Cantidad || 0;
+                        const precioVenta = ventas[j].precioVenta || 0;
+                        const descuento = ventas[j].descuento || 0;
+                        const costo = prods[i].Costo || 0;
+                        
+                        newProds.push({
+                            costo: costo,
+                            codigo: prods[i].Codigo || '',
+                            sucursal: prods[i].NombreSucursal || '',
+                            nombreProducto: prods[i].Nombre || '',
+                            presentacion: prods[i].NombrePresentacion || '',
+                            descripcion: prods[i].Descripcion || '',
+                            fechaVenta: ventas[j].FechaEmision ? 
+                                moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss') : '',
+                            cantidad: cantidad,
+                            precioVenta: precioVenta,
+                            totalVendidoConIgv: cantidad * precioVenta,
+                            descAfectacion: ventas[j].descAfectacion || '',
+                            descuento: descuento,
+                            utilidadUnd: precioVenta - descuento - costo,
+                            utilidadTotal: (precioVenta - descuento - costo) * cantidad
+                        });
+                    }
+                } catch (error) {
+                    console.error(`Error procesando producto ${prods[i].IdProducto}:`, error);
+                    continue; // Continuar con el siguiente producto
+                }
+            }
+            return newProds;
+        }
 
-        return (
-            <>
-                {this.state.ProductosMasVendidos ? (
+        async fetchVentasProducto(idProd) {
+            try {
+                let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}/${this.state.idSucursal}?cc=${this.state.cc ? "1" : "0"}`);
+                
+                if (!res.ok) {
+                    console.error(`Error fetching ventas for product ${idProd}:`, res.status);
+                    return [];
+                }
+                
+                let data = await res.json();
+                return data.ventas || [];
+            } catch (error) {
+                console.error(`Error in fetchVentasProducto for product ${idProd}:`, error);
+                return []; // Retornar array vacío en caso de error
+            }
+        }
+
+        render() {
+            const { ProductosMasVendidos, dataExcelReport, excelDataReady, loading, sucursales, idSucursal, cc, FechaInicio, FechaFin } = this.state;
+
+            return (
+                <>
                     <section className="ventas-fpay-section">
                         <div className="pt-5">
                             <div className="justify-content-center contenedor-fecha-fpay caja-fondo-blanco-m-2 mt-3">
@@ -287,85 +389,141 @@ class ProductosMasVendidos extends Component {
                                 <input
                                     type="date"
                                     onChange={this.handleFechaInicio}
-                                    defaultValue={this.state.FechaInicio}
+                                    defaultValue={FechaInicio}
                                     className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 />
                                 <span className="align-self-center letra-fecha-fpay">Hasta: </span>
                                 <input
                                     type="date"
                                     onChange={this.handleFechaFin}
-                                    defaultValue={this.state.FechaFin}
+                                    defaultValue={FechaFin}
                                     className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                                 />
                             </div>
                         </div>
-                        <div className="container ">
-                            <div className="d-flex align-items-center justify-content-between row mb-3">
-                                <div className="col-12 col-sm-6">
-                                <h3 className="">Productos más vendidos</h3>
+                        
+                        <div className="container">
+                            <div className="row mb-3 align-items-center">
+                                <div className="col-12 col-md-6 mb-2 mb-md-0">
+                                    <h3 className="mb-0">Productos más vendidos</h3>
                                 </div>
-                                <div className="d-flex justify-content-end col-sm-auto col-12 col-sm-6">
-                                    ¿Solo de ventas?
-                                    <input type="checkbox" checked={this.state.cc} onChange={e => {
-                                        this.setState({cc: e.target.checked})
-                                    }}/>
-                                </div>                              
+                                <div className="col-12 col-md-6">
+                                    <div className="d-flex align-items-center justify-content-md-end">
+                                            ¿Solo de ventas?
+                                        <div 
+                                            onClick={() => this.setState({cc: !cc})}
+                                            style={{
+                                                cursor: 'pointer',
+                                                position: 'relative',
+                                                display: 'inline-block',
+                                                width: '50px',
+                                                height: '24px',
+                                                backgroundColor: cc ? '#01A59C' : '#ccc',
+                                                borderRadius: '24px',
+                                                transition: 'background-color 0.3s ease',
+                                                boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.2)'
+                                            }}
+                                        >
+                                            <input 
+                                                type="checkbox" 
+                                                checked={cc} 
+                                                onChange={() => {}}
+                                                style={{display: 'none'}}
+                                            />
+                                            <div style={{
+                                                position: 'absolute',
+                                                height: '18px',
+                                                width: '18px',
+                                                left: cc ? '28px' : '3px',
+                                                top: '3px',
+                                                backgroundColor: 'white',
+                                                borderRadius: '50%',
+                                                transition: 'left 0.3s ease',
+                                                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                                            }}></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+                            
                             <div className="mb-3">
                                 <div className="caja-fondo-blanco-m-2 col-sm">
-                                    <label className="sucursal-text-color pad-15-fpay" htmlFor="idSucursal">Sucursal</label>
-                                    <select name="idSucursal" id="idSucursal" className="form-control"
-                                            onChange={e => this.setState({idSucursal: e.target.value})}>
-                                        {
-                                            [...this.state.sucursales].map(s =>
-                                                (<option key={`opt_${s.IdSucursal}`}
-                                                         value={s.IdSucursal}>{s.Nombre}</option>)
-                                            )
-                                        }
+                                    <label className="sucursal-text-color pad-15-fpay" htmlFor="idSucursal">
+                                        Sucursal
+                                    </label>
+                                    <select 
+                                        name="idSucursal" 
+                                        id="idSucursal" 
+                                        className="form-control"
+                                        value={idSucursal}
+                                        onChange={e => this.setState({idSucursal: e.target.value})}
+                                    >
+                                        <option value="0">Seleccione una sucursal</option>
+                                        {sucursales.map(s => (
+                                            <option key={`opt_${s.IdSucursal}`} value={s.IdSucursal}>
+                                                {s.Nombre}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             </div>
+                            
                             <div className="d-flex justify-content-between mb-3">
-                                    <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
-                                        {<i className="fas fa-file-pdf"/>}
-                                    </button>
-                            {excelDataReady && ProductosMasVendidos.length > 0 ? (
-                                <button style={{ border: 'none', background: 'none'}}>
-                                <ExcelFile
-                                    element={
-                                        <button className="boton__verdeOscuro">
-                                            <i className="fas fa-file-excel"/>
-                                        </button>
-                                    }
-                                    filename="ReporteProductosMasVendidos"
-                                >
-                                    <ExcelSheet
-                                        dataSet={dataExcelReport}
-                                        name="Productos"
-                                    />
-                                </ExcelFile>
-                                </button>
-                            ) : (
                                 <button 
-                                    className="boton__verdeOscuro"
-                                    style={{opacity: 0.5, cursor: 'not-allowed'}} 
-                                    disabled
-                                    title="Genere el reporte primero"
+                                    className="boton__Rojo mr-2" 
+                                    onClick={this.handleSavePDF}
+                                    disabled={!ProductosMasVendidos || ProductosMasVendidos.length === 0}
+                                    title={!ProductosMasVendidos || ProductosMasVendidos.length === 0 ? "Genere el reporte primero" : "Exportar a PDF"}
                                 >
-                                    <i className="fas fa-file-excel"/>
+                                    <i className="fas fa-file-pdf"/>
                                 </button>
-                            )}
-
-                            </div>
-                            <div className="d-flex justify-content-end col-sm-auto mb-3 no-pad">
-                                    <button onClick={this.onClickExtraerMasVendidos}
-                                            className="btn btn-outline-primary btn-verde-mfp">Generar
+                                
+                                {excelDataReady && ProductosMasVendidos && ProductosMasVendidos.length > 0 ? (
+                                    <ExcelFile
+                                        element={
+                                            <button className="boton__verdeOscuro">
+                                                <i className="fas fa-file-excel"/>
+                                            </button>
+                                        }
+                                        filename={`ReporteProductosMasVendidos_${moment().format('YYYYMMDD_HHmmss')}`}
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExcelReport}
+                                            name="Productos"
+                                        />
+                                    </ExcelFile>
+                                ) : (
+                                    <button 
+                                        className="boton__verdeOscuro"
+                                        style={{opacity: 0.5, cursor: 'not-allowed'}} 
+                                        disabled
+                                        title="Genere el reporte primero"
+                                    >
+                                        <i className="fas fa-file-excel"/>
                                     </button>
-                                </div>        
+                                )}
+                                
+                                <button 
+                                    onClick={this.onClickExtraerMasVendidos}
+                                    className="btn btn-outline-primary btn-verde-mfp"
+                                    disabled={loading}
+                                >
+                                    {loading ? (
+                                        <>
+                                            <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                            Generando...
+                                        </>
+                                    ) : (
+                                        "Generar"
+                                    )}
+                                </button>
+                            </div>
+                            
                             <ReactTable
                                 id="table-productos-to-xls"
-                                data={this.state.ProductosMasVendidos}
+                                data={ProductosMasVendidos}
                                 filterable
+                                loading={loading}
                                 defaultFilterMethod={(filter, row) =>
                                     String(row[filter.id]) === filter.value
                                 }
@@ -375,7 +533,7 @@ class ProductosMasVendidos extends Component {
                                             {
                                                 Header: "Código",
                                                 id: "Codigo",
-                                                accessor: d => d.Codigo,
+                                                accessor: d => d.Codigo || '',
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["Codigo"]}),
                                                 filterAll: true
@@ -383,7 +541,7 @@ class ProductosMasVendidos extends Component {
                                             {
                                                 Header: "Producto",
                                                 id: "Nombre",
-                                                accessor: d => d.Nombre,
+                                                accessor: d => d.Nombre || '',
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["Nombre"]
@@ -393,7 +551,7 @@ class ProductosMasVendidos extends Component {
                                             {
                                                 Header: "Presentación",
                                                 id: "NombrePresentacion",
-                                                accessor: d => d.NombrePresentacion,
+                                                accessor: d => d.NombrePresentacion || '',
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["NombrePresentacion"]
@@ -403,13 +561,13 @@ class ProductosMasVendidos extends Component {
                                             {
                                                 Header: "Cantidad",
                                                 id: "Cantidad",
-                                                accessor: d => d.Cantidad,
+                                                accessor: d => d.Cantidad || 0,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["Cantidad"]
                                                     }),
                                                 filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
+                                                getProps: () => {
                                                     return {
                                                         style: {
                                                             textAlign: "right"
@@ -419,14 +577,14 @@ class ProductosMasVendidos extends Component {
                                             },
                                             {
                                                 Header: "Precio Venta",
-                                                id: "Venta",
-                                                accessor: d => (d.Venta).toFixed(2),
+                                                id: "PrecioVenta",
+                                                accessor: d => d.PrecioVenta || "0.00",
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
-                                                        keys: ["Venta"]
+                                                        keys: ["PrecioVenta"]
                                                     }),
                                                 filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
+                                                getProps: () => {
                                                     return {
                                                         style: {
                                                             textAlign: "right"
@@ -437,13 +595,13 @@ class ProductosMasVendidos extends Component {
                                             {
                                                 Header: "Total Vendido",
                                                 id: "TotalVendidoConIgv",
-                                                accessor: d => d.TotalVendidoConIgv,
+                                                accessor: d => d.TotalVendidoConIgv || "0.00",
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["TotalVendidoConIgv"]
                                                     }),
                                                 filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
+                                                getProps: () => {
                                                     return {
                                                         style: {
                                                             textAlign: "right"
@@ -458,7 +616,7 @@ class ProductosMasVendidos extends Component {
                                 className="-striped -highlight"
                                 previousText="Anterior"
                                 nextText="Siguiente"
-                                noDataText="No se encontraron registros"
+                                noDataText={loading ? "Cargando..." : "No se encontraron registros"}
                                 loadingText="Cargando..."
                                 ofText="de"
                                 rowsText="filas"
@@ -467,9 +625,6 @@ class ProductosMasVendidos extends Component {
                             />
                         </div>
                     </section>
-                ) : (
-                    <div>Cargando Productos</div>
-                )}
             </>
         );
     }
