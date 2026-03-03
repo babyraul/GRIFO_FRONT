@@ -55,6 +55,7 @@ export const PRECIO_ESPECIAL = 6;
 export const FACTURA = 2;
 export const BOLETA = 4;
 export const VALE = 1;
+export const NOTA_DEBITO = 7;
 export const NOTA_DE_CREDITO = 8;
 export const NOTA_EGRESO = 53;
 export const NOTA_INGRESO = 52;
