@@ -4,6 +4,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import { notificarError } from '../../componentes/Almacenes/AlmacenNotify';
+import { VALE } from '../../Global.js';
 
 
 export function GuiaRemisionSelect(props) {
@@ -72,6 +73,21 @@ export function GuiaRemisionSelect(props) {
                     value={guiaRemision ? guiaRemision.SerieNumeroComprobante : ""}
                     onClick={() => onOpenModal()}
                 />
+                {props.pagado && (
+                <button
+                    onClick={() => {
+                        const params = props.TipoComprobante === VALE
+                            ? `?idVale=${props.Venta.IdVale}`
+                            : `?idVenta=${props.Venta.IdRegistroVenta}&idTipoDoc=${props.TipoComprobante}`;
+                        window.location.href = `/GuiaRemision${params}`;
+                    }}
+                    className="boton__azul--letras ml-1"
+                    tabIndex="6"
+                    style={{height: "100%", borderRadius: "15px"}}
+                    >
+                        Guía <i className="fas fa-truck"/>
+                    </button>
+                )}
             </div>
 
             <Modal isOpen={modalIsOpen} onClose={onCloseModal} title="Guías de remisión">
