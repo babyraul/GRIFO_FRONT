@@ -164,6 +164,35 @@ class GuiaRemision extends React.Component {
             this.getMotivosDeTraslado(),
             this.getEmpresasTransportistas()
         ])
+
+        const queryParams = new URLSearchParams(this.props.location.search);
+        const idVale = queryParams.get("idVale");
+        const idVenta = queryParams.get("idVenta");
+        const idTipoDoc = queryParams.get("idTipoDoc");
+
+        if (idVale) {
+            this.setState({
+                IdTipoDocumentoSunat: VALE,
+                ModoTraslado: "01",
+                IdMotivoDeTraslado: 1,
+                Peso: 1,
+                numBultos: 1
+            }, async () => {
+                await this.ObtenerVale(idVale);
+                await this.ObtenerDetalleVale(idVale);
+            });
+        } else if (idVenta && idTipoDoc) {
+            this.setState({
+                IdTipoDocumentoSunat: parseInt(idTipoDoc),
+                ModoTraslado: "01",
+                IdMotivoDeTraslado: 1,
+                Peso: 1,
+                numBultos: 1
+            }, async () => {
+                await this.ObtenerVenta(idVenta);
+                await this.ObtenerDetalleVenta(idVenta);
+            });
+        }
     }
 
     getTipoDocSunat = async () => {
@@ -302,6 +331,7 @@ class GuiaRemision extends React.Component {
                         TipoDocDestinatario: Venta.respuesta[0],
                         NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
                         RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
+                        DescripcionMotivoTraslado: Venta.respuesta[0].Sucursal,
                         isLoading: false,
                         isVale: true,
                         destinatarioDisabled: true,
@@ -415,6 +445,7 @@ class GuiaRemision extends React.Component {
                             TipoDocDestinatario: Venta.respuesta[0].CodigoDocumentoCliente,
                             NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
                             RazonSocialDestinatario: Venta.respuesta[0].RazonSocial,
+                            DescripcionMotivoTraslado: Venta.respuesta[0].Sucursal,
                             isLoading: false,
                             destinatarioDisabled: true,
                             numYCorrelativoRV: Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
@@ -1465,8 +1496,8 @@ class GuiaRemision extends React.Component {
                                     </select>
                                 </div>
                             </div>
-                            {/* <div className=" caja-fondo-blanco-m-2">
-                                <b className=" ">* Descipción del Motivo de Traslado</b>
+                            <div className=" caja-fondo-blanco-m-2">
+                                <b className=" ">* Descripción del Motivo de Traslado</b>
                                 <div className="input__Almacen">
                                     <input
                                         name="DescripcionMotivoTraslado"
@@ -1476,7 +1507,7 @@ class GuiaRemision extends React.Component {
                                         onChange={this.handleChangeUnicos}
                                     />
                                 </div>
-                            </div> */}
+                            </div>
 
                             {
                                 this.state.EnviarDocumentoSunat && this.state.IdTipoDocumentoSunat == ORDEN_COMPRA ? <>

@@ -713,7 +713,7 @@ const PagosUI = props => {
                                 />
                             </div>
                             <div className="d-none d-lg-block">
-                                <GuiaRemisionSelect onChange={props.handleGuiaRemision} />
+                                <GuiaRemisionSelect TipoComprobante={props.TipoComprobante} Venta={props.Venta} pagado={props.BotonPagado} onChange={props.handleGuiaRemision} />
                             </div>
                         </div>
                     </div>
