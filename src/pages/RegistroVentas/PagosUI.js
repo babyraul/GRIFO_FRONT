@@ -290,14 +290,47 @@ const PagosUI = props => {
         setWhatsAppNumber("");
     }, []);
 
-    const sendWhatsApp = useCallback(() => {
-        swal({
-            title: "Opción no habilitada",
-            text: "Contacte con soporte",
-            icon: "warning"
-        });
-        handleCloseModalWhatsApp();
-    }, [handleCloseModalWhatsApp]);
+    const sendWhatsApp = useCallback(async () => {
+        if (!whatsAppNumber || whatsAppNumber.length !== 9) {
+            notificarMsg("Por favor, ingrese un número de WhatsApp válido (9 dígitos).", "warning");
+            return;
+        }
+
+        try {
+            const response = await fetch("https://evolucion.mifacturaperu.com/message/sendText/admin", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "B9E4D475B476-4ED8-A83B-5A16CBA5FB3F"
+                },
+                body: JSON.stringify({
+                    number: `51${whatsAppNumber}`,
+                    text: "Mensaje de prueba MI FACTURA PERU",
+                    delay: 1200,
+                    linkPreview: true
+                })
+            });
+
+            if (response.ok) {
+                swal({
+                    title: "¡Enviado!",
+                    text: "El mensaje ha sido enviado correctamente por WhatsApp.",
+                    icon: "success"
+                });
+                handleCloseModalWhatsApp();
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || "Error al enviar el mensaje");
+            }
+        } catch (error) {
+            console.error("WhatsApp API Error:", error);
+            swal({
+                title: "Error",
+                text: "No se pudo enviar el mensaje. Verifique la configuración o intente más tarde.",
+                icon: "error"
+            });
+        }
+    }, [whatsAppNumber, handleCloseModalWhatsApp]);
 
     const handlePaymentMethodClick = useCallback((tipoPago) => {
         const methodConfig = PAYMENT_METHODS_CONFIG[tipoPago];
