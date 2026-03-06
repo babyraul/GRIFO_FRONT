@@ -1,5 +1,6 @@
 import React, {useState, useEffect, useCallback, useMemo} from "react";
 import DetallePago from "./DetallePago";
+import swal from "sweetalert";
 import printA4 from "../../helpers/A4";
 import downprintA4 from "../../helpers/DA4";
 import "./styles/Pagos.css";
@@ -122,6 +123,10 @@ const PagosUI = props => {
     const [codigosValidacionUsuario, setCodigosValidacionUsuario] = useState([]);
     const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("");
     const [confEmpresa, setConfEmpresa] = useState({ showExactChange: false });
+
+    const [showModalWhatsApp, setShowModalWhatsApp] = useState(false);
+    const [whatsAppNumber, setWhatsAppNumber] = useState("");
+    const whatsAppInputRef = React.useRef(null);
 
     // Cálculos memoizados
     const saldoRestante = useMemo(() => {
@@ -262,7 +267,38 @@ const PagosUI = props => {
         initializeData();
     }, [fetchCodigosValidacion, fetchConfEmpresa]);
 
+    useEffect(() => {
+        if (showModalWhatsApp && whatsAppInputRef.current) {
+            setTimeout(() => {
+                whatsAppInputRef.current.focus();
+            }, 100);
+        }
+    }, [showModalWhatsApp]);
+
     // Handlers
+    const openModalWhatsApp = useCallback(() => {
+        let cleanNumber = props.preventa.Celular || "";
+        if (cleanNumber.startsWith("51") && cleanNumber.length > 9) {
+            cleanNumber = cleanNumber.substring(2);
+        }
+        setWhatsAppNumber(cleanNumber);
+        setShowModalWhatsApp(true);
+    }, [props.preventa.Celular]);
+
+    const handleCloseModalWhatsApp = useCallback(() => {
+        setShowModalWhatsApp(false);
+        setWhatsAppNumber("");
+    }, []);
+
+    const sendWhatsApp = useCallback(() => {
+        swal({
+            title: "Opción no habilitada",
+            text: "Contacte con soporte",
+            icon: "warning"
+        });
+        handleCloseModalWhatsApp();
+    }, [handleCloseModalWhatsApp]);
+
     const handlePaymentMethodClick = useCallback((tipoPago) => {
         const methodConfig = PAYMENT_METHODS_CONFIG[tipoPago];
         
@@ -713,7 +749,36 @@ const PagosUI = props => {
                                 />
                             </div>
                             <div className="d-none d-lg-block">
-                                <GuiaRemisionSelect TipoComprobante={props.TipoComprobante} Venta={props.Venta} pagado={props.BotonPagado} onChange={props.handleGuiaRemision} />
+                                <div className="d-flex align-items-center">
+                                    <div className="flex-grow-1 ml-3 mr-3">
+                                        <GuiaRemisionSelect TipoComprobante={props.TipoComprobante} Venta={props.Venta} pagado={props.BotonPagado} onChange={props.handleGuiaRemision} />
+                                    </div>
+
+                                    { props.BotonPagado && <div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                            const params = props.TipoComprobante === VALE
+                                                ? `?idVale=${props.Venta.IdVale}`
+                                                : `?idVenta=${props.Venta.IdRegistroVenta}&idTipoDoc=${props.TipoComprobante}`;
+                                            window.location.href = `/GuiaRemision${params}`;
+                                        }}
+                                            className="btn btn-info ml-2"
+                                            style={{ borderRadius: "10px", height: "100%" }}
+                                        >
+                                            <i className="fas fa-truck mr-1" /> Guía
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={openModalWhatsApp}
+                                            className="btn btn-success ml-2"
+                                            tabIndex="6"
+                                            style={{ backgroundColor: "#075e54", borderRadius: "10px", height: "100%", borderRadius: "15px"}}
+                                        >
+                                                <i className="fab fa-whatsapp mr-1" /> Enviar
+                                        </button>
+                                    </div>}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -825,6 +890,43 @@ const PagosUI = props => {
                         onClick={validarCodigoUsuario}
                     >
                         Validar
+                    </button>
+                </div>
+            </Modal>
+
+            <Modal 
+                isOpen={showModalWhatsApp} 
+                onClose={handleCloseModalWhatsApp} 
+                width='400px'
+                title="Enviar por WhatsApp"
+            >
+                <div className="form-group">
+                    <label className="font-weight-bold">
+                        Número de WhatsApp
+                    </label>
+                    <div className="input-group">
+                        <div className="input-group-prepend">
+                            <span className="input-group-text">+51</span>
+                        </div>
+                        <input
+                            ref={whatsAppInputRef}
+                            type="text"
+                            className="form-control"
+                            placeholder="Ingrese 9 dígitos"
+                            maxLength="9"
+                            value={whatsAppNumber}
+                            onChange={e => setWhatsAppNumber(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <div className="d-flex justify-content-end mt-3">
+                    <button
+                        className="btn btn-verde-mfp-letra-normal"
+                        title="Enviar"
+                        onClick={sendWhatsApp}
+                    >
+                        Enviar
                     </button>
                 </div>
             </Modal>
