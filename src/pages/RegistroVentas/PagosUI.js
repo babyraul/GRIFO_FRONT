@@ -125,6 +125,7 @@ const PagosUI = props => {
     const [confEmpresa, setConfEmpresa] = useState({ showExactChange: false });
 
     const [showModalWhatsApp, setShowModalWhatsApp] = useState(false);
+    const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
     const [whatsAppNumber, setWhatsAppNumber] = useState("");
     const whatsAppInputRef = React.useRef(null);
 
@@ -290,47 +291,56 @@ const PagosUI = props => {
         setWhatsAppNumber("");
     }, []);
 
-    const sendWhatsApp = useCallback(async () => {
-        if (!whatsAppNumber || whatsAppNumber.length !== 9) {
-            notificarMsg("Por favor, ingrese un número de WhatsApp válido (9 dígitos).", "warning");
-            return;
-        }
-
-        try {
-            const response = await fetch("https://evolucion.mifacturaperu.com/message/sendText/admin", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "apikey": "B9E4D475B476-4ED8-A83B-5A16CBA5FB3F"
-                },
-                body: JSON.stringify({
-                    number: `51${whatsAppNumber}`,
-                    text: "Mensaje de prueba MI FACTURA PERU",
-                    delay: 1200,
-                    linkPreview: true
-                })
-            });
-
-            if (response.ok) {
+            const sendWhatsApp = useCallback(async () => {
+                if (!whatsAppNumber || whatsAppNumber.length !== 9) {
+                    notificarMsg("Por favor, ingrese un número de WhatsApp válido (9 dígitos).", "warning");
+                    return;
+                }
+        
+                setIsSendingWhatsApp(true);
+                try {
+                    const configReq = await fetch("/api/config/whatsapp");
+                    if (!configReq.ok) {
+                        throw new Error("No se pudo obtener la configuración de WhatsApp");
+                    }
+                    const waConfig = await configReq.json();
+                    const { Url, ApiKey, Instancia } = waConfig;
+        
+                    const response = await fetch(`${Url}/message/sendText/${Instancia}`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "apikey": ApiKey
+                        },
+                        body: JSON.stringify({
+                            number: `51${whatsAppNumber}`,
+                            text: `*_HTTPS://WWW.MIFACTURAPERU.COM_*\n\n *SU* *COMPROBANTE* *DE* *PAGO*🧾\n\n*XML*📑: https://mifacturaperu.com\n*CDR*📑: https://mifacturaperu.com\n\n*CONVIERTE* *TU* *COMPROBANTE* *EN* *PDF*: https://mifacturaperu.com/convertidor.php\n\n*WWW.MIFACTURAPERU.COM*`,
+                            delay: 1200,
+                            linkPreview: true
+                        })
+                    });
+        
+                    if (response.ok) {                    swal({
+                        title: "¡Enviado!",
+                        text: "El mensaje ha sido enviado correctamente por WhatsApp.",
+                        icon: "success"
+                    });
+                    handleCloseModalWhatsApp();
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || "Error al enviar el mensaje");
+                }
+            } catch (error) {
+                console.error("WhatsApp API Error:", error);
                 swal({
-                    title: "¡Enviado!",
-                    text: "El mensaje ha sido enviado correctamente por WhatsApp.",
-                    icon: "success"
+                    title: "Error",
+                    text: "No se pudo enviar el mensaje. Verifique la configuración o intente más tarde.",
+                    icon: "error"
                 });
-                handleCloseModalWhatsApp();
-            } else {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.message || "Error al enviar el mensaje");
+            } finally {
+                setIsSendingWhatsApp(false);
             }
-        } catch (error) {
-            console.error("WhatsApp API Error:", error);
-            swal({
-                title: "Error",
-                text: "No se pudo enviar el mensaje. Verifique la configuración o intente más tarde.",
-                icon: "error"
-            });
-        }
-    }, [whatsAppNumber, handleCloseModalWhatsApp]);
+        }, [whatsAppNumber, handleCloseModalWhatsApp]);
 
     const handlePaymentMethodClick = useCallback((tipoPago) => {
         const methodConfig = PAYMENT_METHODS_CONFIG[tipoPago];
@@ -958,8 +968,15 @@ const PagosUI = props => {
                         className="btn btn-verde-mfp-letra-normal"
                         title="Enviar"
                         onClick={sendWhatsApp}
+                        disabled={isSendingWhatsApp}
                     >
-                        Enviar
+                        {isSendingWhatsApp ? (
+                            <>
+                                <i className="fas fa-spinner fa-spin mr-2" /> Enviando...
+                            </>
+                        ) : (
+                            "Enviar"
+                        )}
                     </button>
                 </div>
             </Modal>
