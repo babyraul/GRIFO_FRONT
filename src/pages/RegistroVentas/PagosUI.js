@@ -1,5 +1,6 @@
 import React, {useState, useEffect, useCallback, useMemo} from "react";
 import DetallePago from "./DetallePago";
+import swal from "sweetalert";
 import printA4 from "../../helpers/A4";
 import downprintA4 from "../../helpers/DA4";
 import "./styles/Pagos.css";
@@ -122,6 +123,11 @@ const PagosUI = props => {
     const [codigosValidacionUsuario, setCodigosValidacionUsuario] = useState([]);
     const [typedCodigoUsuario, setTypedCodigoUsuario] = useState("");
     const [confEmpresa, setConfEmpresa] = useState({ showExactChange: false });
+
+    const [showModalWhatsApp, setShowModalWhatsApp] = useState(false);
+    const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
+    const [whatsAppNumber, setWhatsAppNumber] = useState("");
+    const whatsAppInputRef = React.useRef(null);
 
     // Cálculos memoizados
     const saldoRestante = useMemo(() => {
@@ -262,7 +268,80 @@ const PagosUI = props => {
         initializeData();
     }, [fetchCodigosValidacion, fetchConfEmpresa]);
 
+    useEffect(() => {
+        if (showModalWhatsApp && whatsAppInputRef.current) {
+            setTimeout(() => {
+                whatsAppInputRef.current.focus();
+            }, 100);
+        }
+    }, [showModalWhatsApp]);
+
     // Handlers
+    const openModalWhatsApp = useCallback(() => {
+        let cleanNumber = props.preventa.Celular || "";
+        if (cleanNumber.startsWith("51") && cleanNumber.length > 9) {
+            cleanNumber = cleanNumber.substring(2);
+        }
+        setWhatsAppNumber(cleanNumber);
+        setShowModalWhatsApp(true);
+    }, [props.preventa.Celular]);
+
+    const handleCloseModalWhatsApp = useCallback(() => {
+        setShowModalWhatsApp(false);
+        setWhatsAppNumber("");
+    }, []);
+
+            const sendWhatsApp = useCallback(async () => {
+                if (!whatsAppNumber || whatsAppNumber.length !== 9) {
+                    notificarMsg("Por favor, ingrese un número de WhatsApp válido (9 dígitos).", "warning");
+                    return;
+                }
+        
+                setIsSendingWhatsApp(true);
+                try {
+                    const configReq = await fetch("/api/config/whatsapp");
+                    if (!configReq.ok) {
+                        throw new Error("No se pudo obtener la configuración de WhatsApp");
+                    }
+                    const waConfig = await configReq.json();
+                    const { Url, ApiKey, Instancia } = waConfig;
+        
+                    const response = await fetch(`${Url}/message/sendText/${Instancia}`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "apikey": ApiKey
+                        },
+                        body: JSON.stringify({
+                            number: `51${whatsAppNumber}`,
+                            text: `*_HTTPS://WWW.MIFACTURAPERU.COM_*\n\n *SU* *COMPROBANTE* *DE* *PAGO*🧾\n\n*XML*📑: https://mifacturaperu.com\n*CDR*📑: https://mifacturaperu.com\n\n*CONVIERTE* *TU* *COMPROBANTE* *EN* *PDF*: https://mifacturaperu.com/convertidor.php\n\n*WWW.MIFACTURAPERU.COM*`,
+                            delay: 1200,
+                            linkPreview: true
+                        })
+                    });
+        
+                    if (response.ok) {                    swal({
+                        title: "¡Enviado!",
+                        text: "El mensaje ha sido enviado correctamente por WhatsApp.",
+                        icon: "success"
+                    });
+                    handleCloseModalWhatsApp();
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || "Error al enviar el mensaje");
+                }
+            } catch (error) {
+                console.error("WhatsApp API Error:", error);
+                swal({
+                    title: "Error",
+                    text: "No se pudo enviar el mensaje. Verifique la configuración o intente más tarde.",
+                    icon: "error"
+                });
+            } finally {
+                setIsSendingWhatsApp(false);
+            }
+        }, [whatsAppNumber, handleCloseModalWhatsApp]);
+
     const handlePaymentMethodClick = useCallback((tipoPago) => {
         const methodConfig = PAYMENT_METHODS_CONFIG[tipoPago];
         
@@ -713,7 +792,36 @@ const PagosUI = props => {
                                 />
                             </div>
                             <div className="d-none d-lg-block">
-                                <GuiaRemisionSelect TipoComprobante={props.TipoComprobante} Venta={props.Venta} pagado={props.BotonPagado} onChange={props.handleGuiaRemision} />
+                                <div className="d-flex align-items-center">
+                                    <div className="flex-grow-1 ml-3 mr-3">
+                                        <GuiaRemisionSelect TipoComprobante={props.TipoComprobante} Venta={props.Venta} pagado={props.BotonPagado} onChange={props.handleGuiaRemision} />
+                                    </div>
+
+                                    { props.BotonPagado && <div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                            const params = props.TipoComprobante === VALE
+                                                ? `?idVale=${props.Venta.IdVale}`
+                                                : `?idVenta=${props.Venta.IdRegistroVenta}&idTipoDoc=${props.TipoComprobante}`;
+                                            window.location.href = `/GuiaRemision${params}`;
+                                        }}
+                                            className="btn btn-info ml-2"
+                                            style={{ borderRadius: "10px", height: "100%" }}
+                                        >
+                                            <i className="fas fa-truck mr-1" /> Guía
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={openModalWhatsApp}
+                                            className="btn btn-success ml-2"
+                                            tabIndex="6"
+                                            style={{ backgroundColor: "#075e54", borderRadius: "10px", height: "100%", borderRadius: "15px"}}
+                                        >
+                                                <i className="fab fa-whatsapp mr-1" /> Enviar
+                                        </button>
+                                    </div>}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -825,6 +933,50 @@ const PagosUI = props => {
                         onClick={validarCodigoUsuario}
                     >
                         Validar
+                    </button>
+                </div>
+            </Modal>
+
+            <Modal 
+                isOpen={showModalWhatsApp} 
+                onClose={handleCloseModalWhatsApp} 
+                width='400px'
+                title="Enviar por WhatsApp"
+            >
+                <div className="form-group">
+                    <label className="font-weight-bold">
+                        Número de WhatsApp
+                    </label>
+                    <div className="input-group">
+                        <div className="input-group-prepend">
+                            <span className="input-group-text">+51</span>
+                        </div>
+                        <input
+                            ref={whatsAppInputRef}
+                            type="text"
+                            className="form-control"
+                            placeholder="Ingrese 9 dígitos"
+                            maxLength="9"
+                            value={whatsAppNumber}
+                            onChange={e => setWhatsAppNumber(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <div className="d-flex justify-content-end mt-3">
+                    <button
+                        className="btn btn-verde-mfp-letra-normal"
+                        title="Enviar"
+                        onClick={sendWhatsApp}
+                        disabled={isSendingWhatsApp}
+                    >
+                        {isSendingWhatsApp ? (
+                            <>
+                                <i className="fas fa-spinner fa-spin mr-2" /> Enviando...
+                            </>
+                        ) : (
+                            "Enviar"
+                        )}
                     </button>
                 </div>
             </Modal>
