@@ -314,7 +314,7 @@ const PagosUI = props => {
                         },
                         body: JSON.stringify({
                             number: `51${whatsAppNumber}`,
-                            text: `*_HTTPS://WWW.MIFACTURAPERU.COM_*\n\n *SU* *COMPROBANTE* *DE* *PAGO*🧾\n\n*XML*📑: https://mifacturaperu.com\n*CDR*📑: https://mifacturaperu.com\n\n*CONVIERTE* *TU* *COMPROBANTE* *EN* *PDF*: https://mifacturaperu.com/convertidor.php\n\n*WWW.MIFACTURAPERU.COM*`,
+                            text: `*${props.Venta?.Empresa || ''}*\n*RUC: ${props.Venta?.Ruc || ''}*\n*${props.Venta?.Serie || ''}-${props.Venta?.NumeroComprobante || ''}*\n\n*_HTTPS://WWW.MIFACTURAPERU.COM_*\n\n *SU* *COMPROBANTE* *DE* *PAGO*🧾\n\n*XML*📑: https://mifacturaperu.com\n*CDR*📑: https://mifacturaperu.com\n\n*CONVIERTE* *TU* *COMPROBANTE* *EN* *PDF*: https://mifacturaperu.com/convertidor.php\n\n*WWW.MIFACTURAPERU.COM*`,
                             delay: 1200,
                             linkPreview: true
                         })
