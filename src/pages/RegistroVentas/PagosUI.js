@@ -305,6 +305,15 @@ const PagosUI = props => {
                     }
                     const waConfig = await configReq.json();
                     const { Url, ApiKey, Instancia } = waConfig;
+                    const rv = props.Venta;
+                    const resEnvioSunat = convertStrToJson(rv.respuestaEnvioSunat);
+
+                    const oldXmlUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${rv.CodigoTipoComprobante}/${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`;
+                    const oldCdrUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${rv.CodigoTipoComprobante}/R-${rv.Ruc}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.zip`;
+
+                    const xmlUrl = (resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado : oldXmlUrl).replace('http', 'https');
+                    const cdrUrl = (resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : oldCdrUrl).replace('http', 'https');
+
         
                     const response = await fetch(`${Url}/message/sendText/${Instancia}`, {
                         method: "POST",
@@ -314,7 +323,7 @@ const PagosUI = props => {
                         },
                         body: JSON.stringify({
                             number: `51${whatsAppNumber}`,
-                            text: `*${props.Venta?.Empresa || 'EMPRESA'}*\n*RUC: ${props.Venta?.Ruc || ''}*\n_______________________________\n\n*📄 COMPROBANTE ELECTRÓNICO*\n*🧾 ${props.Venta?.Serie || ''}-${props.Venta?.NumeroComprobante || ''}*\n*💰 TOTAL: ${props.Venta?.Simbolo || 'S/'} ${props.Venta?.Total || '0.00'}*\n\nEstimado cliente, puede gestionar sus archivos en los siguientes enlaces:\n\n*📁 Descarga Directa:*\n🔹 *XML:* https://mifacturaperu.com\n🔹 *CDR:* https://mifacturaperu.com\n\n*📑 ¿Necesitas el PDF?*\nConviértelo aquí: https://mifacturaperu.com/convertidor.php\n\n🌐 _WWW.MIFACTURAPERU.COM_`,
+                            text: `*${rv.Empresa || ''}*\n*RUC: ${rv.Ruc || ''}*\n_______________________________\n\n*📄 COMPROBANTE ELECTRÓNICO*\n*🧾 ${rv.Serie || ''}-${rv.NumeroComprobante || ''}*\n*💰 TOTAL: ${rv.Simbolo || 'S/'} ${rv.Total || '0.00'}*\n\nEstimado cliente, puede gestionar sus archivos en los siguientes enlaces:\n\n*📁 Descarga Directa:*\n🔹 *XML:* ${xmlUrl}\n🔹 *CDR:* ${cdrUrl}\n\n*📑 ¿Necesitas el PDF?*\nConviértelo aquí: https://mifacturaperu.com/convertidor.php\n\n🌐 _WWW.MIFACTURAPERU.COM_`,
                             delay: 1200,
                             linkPreview: true
                         })
