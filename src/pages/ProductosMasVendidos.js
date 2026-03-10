@@ -71,7 +71,7 @@
 
                 const datosProcesados = ProductosMasVendidos.respuesta.map(item => ({
                     ...item,
-                    TotalVendidoConIgv: (item.Cantidad * (item.Venta || 0)).toFixed(2),
+                    totalVendidoConIgv: ((item.Cantidad * (item.Venta || 0) - (item.Descuento || 0))).toFixed(2),
                     PrecioVenta: item.Venta ? item.Venta.toFixed(2) : "0.00",
                     VentaOriginal: item.Venta || 0,
                     Cantidad: item.Cantidad || 0
@@ -145,11 +145,12 @@
                     sucursal: p.sucursal || '',
                     fechaVenta: p.fechaVenta || '',
                     codigo: p.codigo || '',
-                    nombreProducto: p.nombreProducto || '',
-                    presentacion: p.presentacion || '',
+                    productoPresentacion: (`${p.nombreProducto} - ${p.presentacion}` || ''),
                     cantidad: p.cantidad || 0,
                     precioVenta: p.precioVenta ? Number(p.precioVenta).toFixed(2) : "0.00",
-                    totalVendidoConIgv: p.totalVendidoConIgv ? Number(p.totalVendidoConIgv).toFixed(2) : "0.00"
+                    totalVendidoConIgv: p.totalVendidoConIgv ? Number(p.totalVendidoConIgv).toFixed(2) : "0.00",
+                    descuento: p.descuento ? Number(p.descuento).toFixed(2) : "0",
+                    descAfectacion: p.descAfectacion || ''
                 }));
 
                 doc.autoTable({
@@ -163,24 +164,26 @@
                         lineWidth: 0.1
                     },
                     columnStyles: {
-                        sucursal: { cellWidth: 35 },
-                        fechaVenta: { cellWidth: 40 },
-                        codigo: { cellWidth: 25 },
-                        nombreProducto: { cellWidth: 55 },
-                        presentacion: { cellWidth: 35 },
+                        codigo: { cellWidth: 20 },
+                        productoPresentacion: { cellWidth: 55 },
+                        fechaVenta: { cellWidth: 35 },
                         cantidad: { cellWidth: 20, halign: 'right' },
                         precioVenta: { cellWidth: 25, halign: 'right' },
-                        totalVendidoConIgv: { cellWidth: 30, halign: 'right' }
+                        totalVendidoConIgv: { cellWidth: 30, halign: 'right' },
+                        descuento: { cellWidth: 25, halign: 'right' },
+                        descAfectacion: { cellWidth: 30 },
+                        sucursal: { cellWidth: 25 },
                     },
                     columns: [
-                        { header: "SUCURSAL", dataKey: "sucursal" },
-                        { header: "FECHA VENTA", dataKey: "fechaVenta" },
                         { header: "CÓDIGO", dataKey: "codigo" },
-                        { header: "PRODUCTO", dataKey: "nombreProducto" },
-                        { header: "PRESENTACIÓN", dataKey: "presentacion" },
+                        { header: "PRODUCTO", dataKey: "productoPresentacion" },
+                        { header: "FECHA VENTA", dataKey: "fechaVenta" },
                         { header: "CANTIDAD", dataKey: "cantidad" },
                         { header: "PRECIO VENTA", dataKey: "precioVenta" },
-                        { header: "TOTAL VENDIDO", dataKey: "totalVendidoConIgv" }
+                        { header: "TOTAL VENDIDO", dataKey: "totalVendidoConIgv" },
+                        { header: "DESCUENTO", dataKey: "descuento" },
+                        { header: "AFECTACIÓN IGV", dataKey: "descAfectacion" },
+                        { header: "SUCURSAL", dataKey: "sucursal" },
                     ],
                     headStyles: {
                         fillColor: [41, 128, 185],
@@ -230,14 +233,15 @@
             if (!Array.isArray(dataSet) || dataSet.length === 0) {
                 return [{
                     columns: [
-                        { title: "Sucursal", width: { wpx: 120 } },
-                        { title: "Fecha Venta", width: { wpx: 150 } },
                         { title: "Código", width: { wpx: 90 } },
-                        { title: "Producto", width: { wpx: 250 } },
-                        { title: "Presentación", width: { wpx: 120 } },
+                        { title: "Producto", width: { wpx: 300 } },
+                        { title: "Fecha Venta", width: { wpx: 150 } },
                         { title: "Cantidad", width: { wpx: 80 } },
                         { title: "Precio Venta", width: { wpx: 100 } },
-                        { title: "Total Vendido", width: { wpx: 100 } }
+                        { title: "Total Vendido", width: { wpx: 100 } },
+                        { title: "Descuento", width: { wpx: 100 } },
+                        { title: "Afectación IGV", width: { wpx: 120 } },
+                        { title: "Sucursal", width: { wpx: 100 } },
                     ],
                     data: []
                 }];
@@ -245,28 +249,32 @@
 
             // Sanitizar y validar cada fila de datos
             const data = dataSet.map(row => {
+                const productoPresentacion = row.nombreProducto && row.presentacion ? `${row.nombreProducto} - ${row.presentacion}` : row.nombreProducto || row.presentacion || '';
                 return [
-                    { value: this.sanitizeValue(row.sucursal) },
-                    { value: this.sanitizeValue(row.fechaVenta) },
                     { value: this.sanitizeValue(row.codigo) },
-                    { value: this.sanitizeValue(row.nombreProducto) },
-                    { value: this.sanitizeValue(row.presentacion) },
+                    { value: this.sanitizeValue(productoPresentacion) },
+                    { value: this.sanitizeValue(row.fechaVenta) },
                     { value: this.sanitizeValue(row.cantidad), style: { alignment: { horizontal: "center" } } },
                     { value: this.sanitizeValue(row.precioVenta ? Number(row.precioVenta).toFixed(2) : "0.00"), style: { alignment: { horizontal: "center" } } },
-                    { value: this.sanitizeValue(row.totalVendidoConIgv ? Number(row.totalVendidoConIgv).toFixed(2) : "0.00"), style: { alignment: { horizontal: "center" } } }
+                    { value: this.sanitizeValue(row.totalVendidoConIgv ? Number(row.totalVendidoConIgv).toFixed(2) : "0.00"), style: { alignment: { horizontal: "center" } } },
+                    { value: this.sanitizeValue(row.descuento ? Number(row.descuento).toFixed(2) : "0"), style: { alignment: { horizontal: "center" } } },
+                    { value: this.sanitizeValue(row.descAfectacion)},
+                    { value: this.sanitizeValue(row.sucursal) },
                 ];
             });
 
             return [{
                 columns: [
-                    { title: "Sucursal", width: { wpx: 120 } },
-                    { title: "Fecha Venta", width: { wpx: 150 } },
+
                     { title: "Código", width: { wpx: 90 } },
-                    { title: "Producto", width: { wpx: 250 } },
-                    { title: "Presentación", width: { wpx: 120 } },
+                    { title: "Producto", width: { wpx: 300 } },
+                    { title: "Fecha de venta", width: { wpx: 150 } },
                     { title: "Cantidad", width: { wpx: 80 } },
                     { title: "Precio Venta", width: { wpx: 100 } },
-                    { title: "Total Vendido", width: { wpx: 100 } }
+                    { title: "Total Vendido", width: { wpx: 100 } },
+                    { title: "Descuento", width: { wpx: 100 } },
+                    { title: "Afectación IGV", width: { wpx: 100 } },
+                    { title: "Sucursal", width: { wpx: 120 } },
                 ],
                 data: data
             }];
@@ -345,7 +353,7 @@
                                 moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss') : '',
                             cantidad: cantidad,
                             precioVenta: precioVenta,
-                            totalVendidoConIgv: cantidad * precioVenta,
+                            totalVendidoConIgv: (cantidad * precioVenta) - descuento,
                             descAfectacion: ventas[j].descAfectacion || '',
                             descuento: descuento,
                             utilidadUnd: precioVenta - descuento - costo,
@@ -594,11 +602,28 @@
                                             },
                                             {
                                                 Header: "Total Vendido",
-                                                id: "TotalVendidoConIgv",
-                                                accessor: d => d.TotalVendidoConIgv || "0.00",
+                                                id: "totalVendidoConIgv",
+                                                accessor: d => d.totalVendidoConIgv || "0.00",
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
-                                                        keys: ["TotalVendidoConIgv"]
+                                                        keys: ["totalVendidoConIgv"]
+                                                    }),
+                                                filterAll: true,
+                                                getProps: () => {
+                                                    return {
+                                                        style: {
+                                                            textAlign: "right"
+                                                        }
+                                                    };
+                                                }
+                                            },
+                                            {
+                                                Header: "Descuento",
+                                                id: "Descuento",
+                                                accessor: d => d.Descuento || "0",
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {
+                                                        keys: ["Descuento"]
                                                     }),
                                                 filterAll: true,
                                                 getProps: () => {
