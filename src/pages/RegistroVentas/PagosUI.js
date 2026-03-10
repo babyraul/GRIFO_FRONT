@@ -314,7 +314,7 @@ const PagosUI = props => {
                         },
                         body: JSON.stringify({
                             number: `51${whatsAppNumber}`,
-                            text: `*${props.Venta?.Empresa || ''}*\n*RUC: ${props.Venta?.Ruc || ''}*\n*${props.Venta?.Serie || ''}-${props.Venta?.NumeroComprobante || ''}*\n*TOTAL: ${props.Venta?.Simbolo || 'S/'}. ${props.Venta?.Total || '0.00'}*\n\n*_HTTPS://WWW.MIFACTURAPERU.COM_*\n\n *SU* *COMPROBANTE* *DE* *PAGO*🧾\n\n*XML*📑: https://mifacturaperu.com\n*CDR*📑: https://mifacturaperu.com\n\n*CONVIERTE* *TU* *COMPROBANTE* *EN* *PDF*: https://mifacturaperu.com/convertidor.php\n\n*WWW.MIFACTURAPERU.COM*`,
+                            text: `*${props.Venta?.Empresa || 'EMPRESA'}*\n*RUC: ${props.Venta?.Ruc || ''}*\n_______________________________\n\n*📄 COMPROBANTE ELECTRÓNICO*\n*🧾 ${props.Venta?.Serie || ''}-${props.Venta?.NumeroComprobante || ''}*\n*💰 TOTAL: ${props.Venta?.Simbolo || 'S/'} ${props.Venta?.Total || '0.00'}*\n\nEstimado cliente, puede gestionar sus archivos en los siguientes enlaces:\n\n*📁 Descarga Directa:*\n🔹 *XML:* https://mifacturaperu.com\n🔹 *CDR:* https://mifacturaperu.com\n\n*📑 ¿Necesitas el PDF?*\nConviértelo aquí: https://mifacturaperu.com/convertidor.php\n\n🌐 _WWW.MIFACTURAPERU.COM_`
                             delay: 1200,
                             linkPreview: true
                         })
