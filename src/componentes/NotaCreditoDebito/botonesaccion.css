@@ -6,3 +6,26 @@
 .t tr:hover td.actions  {
     visibility: visible
 }
+
+.options-ventas{
+    background-image: url(../Preventas/BilleterasDigitales/Fpay/options.png);
+    width: 32px;
+    height: 32px;
+    position: relative;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
+}
+
+.drop-resp{
+    display: block;
+}
+
+.ancho-prueba{
+    overflow: inherit !important;
+}
+
+/* Para asegurar que el dropdown se vea sobre otras celdas */
+.rt-td.ancho-prueba {
+    overflow: visible !important;
+}

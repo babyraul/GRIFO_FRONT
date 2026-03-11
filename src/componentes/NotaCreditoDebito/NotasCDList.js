@@ -298,7 +298,22 @@ class NotasCDList extends React.Component {
             }
         });
         const result = await response.json();
-        console.log({result})
+        
+        if (!result.ok) {
+            let mensaje = "No se pudo anular el documento."
+            if ('error' in result && 'mensaje' in result['error']) {
+                mensaje = result['error']['mensaje']
+            }
+
+            swal({
+                title: 'Ocurrió un error',
+                text: mensaje,
+                icon: 'error'
+            })
+            return;
+        }
+
+        this.handleConsultaTicket(rowsel)
     }
 
     handleConsultaTicket = async (rowsel) => {
@@ -308,7 +323,23 @@ class NotasCDList extends React.Component {
                 'Content-Type': 'application/json'
             }
         });
+
         const result = await response.json();
+
+        if (!result.ok) {
+            swal({
+                title: 'Ocurrió un error',
+                text: `No se pudo consultar el ticket`,
+                icon: 'error'
+            })
+            return;
+        }
+        
+        swal({
+            title: 'Completado',
+            text: 'Operación exitosa:',
+            icon: 'success'
+        })
     }
 
     render() {
@@ -373,10 +404,11 @@ class NotasCDList extends React.Component {
                                     String(row[filter.id]) === filter.value}
                                 columns={[
                                     {
-                                        Header: "Acciones",
+                                        Header: "Opciones",
                                         id: "idNc",
                                         accessor: d => d.idNc,
-                                        width: 350,
+                                        width: 50,
+                                        className: "ancho-prueba",
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {
                                                 keys: ["idNc"]
