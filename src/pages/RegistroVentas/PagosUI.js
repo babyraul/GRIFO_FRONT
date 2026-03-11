@@ -20,6 +20,7 @@ import {
     PLIN,
     decimalAdjust,
     CONTADO,
+    convertStrToJson,
 } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
