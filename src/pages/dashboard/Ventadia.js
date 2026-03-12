@@ -21,9 +21,11 @@ const DashboardRecharts = ({
   dataMediosPago, 
   dataSucursales,
   idSucursal,
+  fechaInicio,
   fechaBusqueda,
   handleSucursalChange,
-  handleFechaBusquedaChange 
+  handleFechaBusquedaChange,
+  handleFechaBusquedaChangeInicio
 }) => {
   const ventasData = dataVentasDia && dataVentasDia.length > 0 ? dataVentasDia[0] : null;
   const mediosPagoData = dataMediosPago && dataMediosPago.length > 0 ? dataMediosPago : [];
@@ -82,13 +84,24 @@ const DashboardRecharts = ({
         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
       }}>
         <div className="row">
-          <div className="col-md-6 mb-2">
-            <label className="form-label"><strong>Fecha:</strong></label>
+          <div className="col-md-3 mb-2">
+            <label className="form-label"><strong>Fecha Inicio:</strong></label>
             <input
-              name="fechaBusqueda"
+              name="fechaInicio"
+              className="form-control"
+              onChange={handleFechaBusquedaChangeInicio}
+              value={fechaInicio || ''}
+              type="date"
+              max={new Date().toISOString().split('T')[0]}
+            />
+          </div>
+          <div className="col-md-3 mb-2">
+            <label className="form-label"><strong>Fecha Fin:</strong></label>
+            <input
+              name="fechaFin"
               className="form-control"
               onChange={handleFechaBusquedaChange}
-              value={fechaBusqueda}
+              value={fechaBusqueda || ''}
               type="date"
               max={new Date().toISOString().split('T')[0]}
             />

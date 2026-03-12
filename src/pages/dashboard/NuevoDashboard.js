@@ -20,6 +20,7 @@ class NuevoDashboard extends Component {
             dataSucursales: [],
             
             filtrosVentasDia: {
+                fechaInicio: moment().format("YYYY-MM-DD"),
                 fechaBusqueda: moment().format("YYYY-MM-DD"),
                 idSucursal: ""
             },
@@ -56,6 +57,7 @@ class NuevoDashboard extends Component {
         this.getSucursales = this.getSucursales.bind(this);
         
         this.handleSucursalChangeDia = this.handleSucursalChangeDia.bind(this);
+        this.handleFechaBusquedaChangeDiaInicio = this.handleFechaBusquedaChangeDiaInicio.bind(this);
         this.handleFechaBusquedaChangeDia = this.handleFechaBusquedaChangeDia.bind(this);
         this.handleFiltrarVentasDia = this.handleFiltrarVentasDia.bind(this);
         
@@ -123,10 +125,12 @@ class NuevoDashboard extends Component {
             switch (section) {
                 case 'ventasDia':
                     await this.getVentasDelDia(
+                        this.state.filtrosVentasDia.fechaInicio,
                         this.state.filtrosVentasDia.fechaBusqueda, 
                         this.state.filtrosVentasDia.idSucursal
                     );
                     await this.getMediosPago(
+                        this.state.filtrosVentasDia.fechaInicio,
                         this.state.filtrosVentasDia.fechaBusqueda, 
                         this.state.filtrosVentasDia.idSucursal
                     );
@@ -185,6 +189,20 @@ class NuevoDashboard extends Component {
         });
     }
 
+    handleFechaBusquedaChangeDiaInicio = (event) => {
+        const fechaBusquedaInicio = event.target.value;
+        this.setState(prevState => ({
+            filtrosVentasDia: {
+                ...prevState.filtrosVentasDia,
+                fechaInicio: fechaBusquedaInicio
+            }
+        }), () => {
+            if (this.state.loadedSections.ventasDia) {
+                this.handleFiltrarVentasDia();
+            }
+        });
+    }
+
     handleFechaBusquedaChangeDia = (event) => {
         const fechaBusqueda = event.target.value;
         this.setState(prevState => ({
@@ -209,8 +227,8 @@ class NuevoDashboard extends Component {
         }));
 
         try {
-            await this.getVentasDelDia(filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
-            await this.getMediosPago(filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
+            await this.getVentasDelDia(filtrosVentasDia.fechaInicio, filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
+            await this.getMediosPago(filtrosVentasDia.fechaInicio, filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
             
             this.setState(prevState => ({
                 loadingSections: {
@@ -333,9 +351,9 @@ class NuevoDashboard extends Component {
         }
     }
 
-    getVentasDelDia = async (fecha, idSucursal = "") => {
+    getVentasDelDia = async (fechaInicio,fecha, idSucursal = "") => {
         try {
-            let url = `/api/dashboard/get/ventasDia/${fecha}`;
+            let url = `/api/dashboard/get/ventasDia/${fechaInicio}/${fecha}`;
             if (idSucursal) {
                 url += `/${idSucursal}`;
             }
@@ -349,6 +367,26 @@ class NuevoDashboard extends Component {
 
             return ReporteVentasDia;
         } catch (error) {
+            this.setState({error, isLoading: false})
+        }
+    }
+
+    getMediosPago = async (fechaInicio, fechaFin, idSucursal = "") => {
+        try {
+            let url = `/api/dashboard/get/ventas-medio-pago/${fechaInicio}/${fechaFin}`;
+            if (idSucursal) {
+                url += `/${idSucursal}`;
+            }
+            
+            const response = await fetch(url);
+            const ReporteMediosPago = await response.json();
+            this.setState({
+                dataMediosPago: ReporteMediosPago.respuesta || [],
+                isLoading: false
+            });
+
+            return ReporteMediosPago;
+        }catch (error) {
             this.setState({error, isLoading: false})
         }
     }
@@ -394,25 +432,6 @@ class NuevoDashboard extends Component {
         }
     }
 
-    getMediosPago = async (fecha, idSucursal = "") => {
-        try {
-            let url = `/api/dashboard/get/ventas-medio-pago/${fecha}`;
-            if (idSucursal) {
-                url += `/${idSucursal}`;
-            }
-            
-            const response = await fetch(url);
-            const ReporteMediosPago = await response.json();
-            this.setState({
-                dataMediosPago: ReporteMediosPago.respuesta || [],
-                isLoading: false
-            });
-
-            return ReporteMediosPago;
-        }catch (error) {
-            this.setState({error, isLoading: false})
-        }
-    }
 
     handleVerProductosAgotarStock() {
         this.props.history.push("/dashboard/productosporagotarstock/")
@@ -469,7 +488,7 @@ class NuevoDashboard extends Component {
                                         style={{ width: '100%' }}
                                         onClick={() => this.handleAccordionToggle('ventasDia', true)}
                                     >
-                                        VENTAS DEL DIA
+                                        VENTAS POR FECHA
                                     </button>
                                     </h2>
                                 </div>
@@ -480,7 +499,7 @@ class NuevoDashboard extends Component {
                                                 <div className="spinner-border text-primary" role="status">
                                                     <span className="sr-only">Cargando...</span>
                                                 </div>
-                                                <p className="mt-2">Cargando ventas del día...</p>
+                                                <p className="mt-2">Cargando ventas...</p>
                                             </div>
                                         ) : loadedSections.ventasDia && dataVentasDia ? (
                                             <div className="">
@@ -489,15 +508,17 @@ class NuevoDashboard extends Component {
                                                     dataMediosPago={dataMediosPago}
                                                     dataSucursales={dataSucursales}
                                                     idSucursal={filtrosVentasDia.idSucursal}
+                                                    fechaInicio={filtrosVentasDia.fechaInicio}
                                                     fechaBusqueda={filtrosVentasDia.fechaBusqueda}
                                                     handleSucursalChange={this.handleSucursalChangeDia}
                                                     handleFechaBusquedaChange={this.handleFechaBusquedaChangeDia}
+                                                    handleFechaBusquedaChangeInicio={this.handleFechaBusquedaChangeDiaInicio}
                                                 />
                                             </div>
                                         ): (
                                             <div className="text-center py-3 text-muted">
                                                 <i className="fas fa-chart-line fa-2x mb-2"></i>
-                                                <p>Expande para cargar las ventas del día</p>
+                                                <p>Expande para cargar las ventas registradas</p>
                                             </div>
                                         )} 
                                     </div>
