@@ -31,8 +31,8 @@ class ReporteMPComprobantes extends React.Component {
             selectedUserOption: null,
             selectedSucursalOption: null,
             dataTur: { turnos: [] },
-            IdTurno: 0,
-            selectedTurnoOption: null,
+            IdTurno: '',
+            selectedTurnoOption: [],
             mostrarTurno: false,
             mostrarReporte: false,
             reporteData: null
@@ -144,12 +144,12 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                IdTurno: 0,
-                selectedTurnoOption: null,
+                IdTurno: '',
+                selectedTurnoOption: [],
                 reporteData: null
             }, () => {
                 if (this.state.IdCaja === 0) {
-                    this.setState({ IdTurno: 0 });
+                    this.setState({ IdTurno: '' });
                 }
                 this.limpiarData();
             });
@@ -157,11 +157,11 @@ class ReporteMPComprobantes extends React.Component {
             this.setState({
                 IdCaja: 0,
                 selectedCajaOption: null,
-                IdTurno: 0,
+                IdTurno: '',
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                selectedTurnoOption: null,
+                selectedTurnoOption: [],
                 reporteData: null
             });
             this.limpiarData();
@@ -176,8 +176,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                IdTurno: 0,
-                selectedTurnoOption: null,
+                IdTurno: '',
+                selectedTurnoOption: [],
                 reporteData: null
             });
         } else {
@@ -187,8 +187,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                IdTurno: 0,
-                selectedTurnoOption: null,
+                IdTurno: '',
+                selectedTurnoOption: [],
                 reporteData: null
             });
         }
@@ -207,8 +207,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                IdTurno: 0,
-                selectedTurnoOption: null,
+                IdTurno: '',
+                selectedTurnoOption: [],
                 reporteData: null
             }, () => {
                 this.obtenerCajas(selectedOption.value);
@@ -228,8 +228,8 @@ class ReporteMPComprobantes extends React.Component {
                 mostrarTurno: false,
                 mostrarReporte: false,
                 dataTur: { turnos: [] },
-                IdTurno: 0,
-                selectedTurnoOption: null,
+                IdTurno: '',
+                selectedTurnoOption: [],
                 reporteData: null
             });
             this.limpiarData();
@@ -242,11 +242,11 @@ class ReporteMPComprobantes extends React.Component {
         let updates = { 
             [name]: value, 
             PDF: true, 
-            IdTurno: 0,
+            IdTurno: '',
             mostrarTurno: false,
             mostrarReporte: false,
             dataTur: { turnos: [] },
-            selectedTurnoOption: null,
+            selectedTurnoOption: [],
             reporteData: null
         };
         
@@ -265,7 +265,7 @@ class ReporteMPComprobantes extends React.Component {
 
     limpiarData = () => {
         this.setState({ 
-            IdTurno: 0,
+            IdTurno: '',
             datosReporte: {},
             mostrarReporte: false,
             reporteData: null
@@ -293,8 +293,8 @@ class ReporteMPComprobantes extends React.Component {
             error: null,
             mostrarTurno: false,
             dataTur: { turnos: [] },
-            IdTurno: 0,
-            selectedTurnoOption: null,
+            IdTurno: '',
+            selectedTurnoOption: [],
             mostrarReporte: false,
             reporteData: null
         });
@@ -345,39 +345,26 @@ class ReporteMPComprobantes extends React.Component {
         }
     }
 
-    onCambioTurnoChange = (e) => {
-        const { name, value } = e.target;
-        const turnoId = parseInt(value, 10);
-        
-        const selectedTurno = this.state.dataTur.turnos.find(t => t.IdTurnoCaja === turnoId);
-        
+    onCambioTurnoChange = (selectedOptions) => {
+        const turnosSeleccionados = Array.isArray(selectedOptions) ? selectedOptions : [];
+        const idsTurno = turnosSeleccionados
+            .map((turno) => turno.value)
+            .filter((id) => id !== null && id !== undefined)
+            .join(',');
+
         this.setState({
-            [name]: turnoId,
-            selectedTurnoOption: selectedTurno ? {
-                value: selectedTurno.IdTurnoCaja,
-                label: selectedTurno.FechaFin 
-                    ? `Apertura: ${moment(selectedTurno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: ${moment(selectedTurno.FechaFin).format('DD/MM/YYYY HH:mm')}`
-                    : `Apertura: ${moment(selectedTurno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: Turno en curso`
-            } : null,
+            IdTurno: idsTurno,
+            selectedTurnoOption: turnosSeleccionados,
             mostrarReporte: false,
             reporteData: null
-        }, () => {
-            if (turnoId > 0) {
-                console.log('Turno seleccionado ID');
-            } else {
-                this.setState({ 
-                    mostrarReporte: false,
-                    reporteData: null 
-                });
-            }
         });
     }
 
     generarReporteMovimientos = async () => {
         const { IdTurno } = this.state;
         
-        if (!IdTurno || IdTurno === 0) {
-            return Notify("Debes seleccionar un turno", "warning", 1500);
+        if (!IdTurno) {
+            return Notify("Debes seleccionar al menos un turno", "warning", 1500);
         }
 
         this.setState({ 
@@ -388,7 +375,7 @@ class ReporteMPComprobantes extends React.Component {
         });
 
         try {
-            const response = await fetch(`/api/turnos/movimientosTurno/comprobante/${IdTurno}`);
+            const response = await fetch(`/api/turnos/movimientosTurno/comprobante?turnos=${encodeURIComponent(IdTurno)}`);
             
             if (!response.ok) {
                 throw new Error(`Error HTTP: ${response.status}`);
@@ -683,26 +670,12 @@ class ReporteMPComprobantes extends React.Component {
                                 <Select
                                     name="IdTurno"
                                     value={selectedTurnoOption}
-                                    onChange={(selectedOption) => {
-                                        if (selectedOption) {
-                                            this.onCambioTurnoChange({
-                                                target: {
-                                                    name: "IdTurno",
-                                                    value: selectedOption.value
-                                                }
-                                            });
-                                        } else {
-                                            this.onCambioTurnoChange({
-                                                target: {
-                                                    name: "IdTurno",
-                                                    value: 0
-                                                }
-                                            });
-                                        }
-                                    }}
+                                    onChange={this.onCambioTurnoChange}
                                     options={turnoOptions}
-                                    placeholder="Seleccionar Turno"
+                                    placeholder="Seleccionar Turnos"
                                     isClearable
+                                    isMulti
+                                    closeMenuOnSelect={false}
                                     isLoading={loadingTurnos}
                                     noOptionsMessage={() => "No hay turnos disponibles"}
                                     styles={{
@@ -720,7 +693,7 @@ class ReporteMPComprobantes extends React.Component {
                             </div>
                         </div>
                         
-                        {IdTurno > 0 && (
+                        {IdTurno && (
                             <div className="row mt-3">
                                 <div className="col-12">
                                     <button 
