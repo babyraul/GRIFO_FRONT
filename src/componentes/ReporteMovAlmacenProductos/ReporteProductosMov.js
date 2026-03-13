@@ -27,6 +27,7 @@ class ReporteMovAlmacenProductos extends Component {
             loadingSucursales: false,
             dataExcelReport: this.getDataEgresoExportExcel([]),
             excelDataReady: false,
+            showHelp: false,
         };
         this.handleFechaInicio = this.handleFechaInicio.bind(this);
         this.handleFechaFin = this.handleFechaFin.bind(this);
@@ -298,7 +299,8 @@ class ReporteMovAlmacenProductos extends Component {
             error,
             loadingSucursales,
             dataExcelReport,
-            excelDataReady
+            excelDataReady,
+            showHelp
         } = this.state;
 
         const tipoMovTexto = Number(IdTipoMov) === 1 ? 'Ingreso' : 'Egreso';
@@ -380,6 +382,16 @@ class ReporteMovAlmacenProductos extends Component {
                             </div>
                         </div>
                         
+                        <div className="d-flex justify-content-between mb-3">
+                            <button
+                                className="btn btn-outline-danger btn-sm mb-2"
+                                onClick={() => this.setState({ showHelp: true })}
+                                title="Ver guía de uso"
+                            >
+                                <i className="fas fa-question-circle mr-1"/> HELP
+                            </button>
+                        </div>
+
                         <div className="d-flex justify-content-between mb-3">
                             <button 
                                 className="boton__Rojo mr-2" 
@@ -598,6 +610,104 @@ class ReporteMovAlmacenProductos extends Component {
                         />
                     </div>
                 </section>
+
+                {showHelp && (
+                    <div
+                        className="modal fade show"
+                        style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}
+                        role="dialog"
+                        aria-modal="true"
+                    >
+                        <div className="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+                            <div className="modal-content">
+                                <div className="modal-header text-white" style={{ background: '#35605a' }}>
+                                    <h5 className="modal-title">
+                                        <i className="fas fa-book-open mr-2"/>
+                                        Guía: Reporte de Movimientos de Almacén
+                                    </h5>
+                                    <button
+                                        type="button"
+                                        className="close text-white"
+                                        onClick={() => this.setState({ showHelp: false })}
+                                        aria-label="Cerrar"
+                                    >
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div className="modal-body">
+
+                                    <div className="alert alert-info">
+                                        <i className="fas fa-info-circle mr-2"/>
+                                        Esta guía explica el flujo completo del reporte, desde los filtros hasta la exportación.
+                                    </div>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-sliders-h mr-2"/>1. Filtros de búsqueda</h6>
+                                    <p>Al ingresar al reporte encontrarás en la parte superior un selector de fechas con dos campos <strong>Desde</strong> y <strong>Hasta</strong> que permiten elegir el período a consultar. Ambos campos ya vienen con la fecha actual por defecto.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-exchange-alt mr-2"/>2. Tipo de Movimiento</h6>
+                                    <p>Debajo de las fechas hay un selector para elegir el <strong>Tipo de Movimiento</strong>: <em>Ingreso</em> o <em>Egreso</em>. Este valor determina si el reporte mostrará las entradas o salidas de productos del almacén.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-building mr-2"/>3. Selección de Sucursal</h6>
+                                    <p>El selector de <strong>Sucursal</strong> se carga automáticamente al montar el componente. Trae todas las sucursales disponibles desde la API y las muestra en un menú desplegable. Debes seleccionar una sucursal antes de generar el reporte.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-play-circle mr-2"/>4. Generar el reporte</h6>
+                                    <p>Una vez configurados los filtros, haz clic en el botón <strong>Generar</strong>. El sistema valida que haya una sucursal seleccionada y luego consulta los datos solicitados.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-chart-bar mr-2"/>5. Resultados: Estadísticas y Tabla</h6>
+                                    <p>Al recibir los datos se renderizan automáticamente dos elementos:</p>
+                                    <ul>
+                                        <li><strong>Panel de estadísticas:</strong> muestra gráficos de resumen y el Top 5 de productos (ver detalle en el punto 6).</li>
+                                        <li><strong>Tabla detallada:</strong> lista todas las transacciones con filtros por columna y paginación configurable.</li>
+                                    </ul>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-analytics mr-2"/>6. Panel de Análisis Visual (Estadísticas)</h6>
+                                    <p>El panel de estadísticas está organizado en tres secciones:</p>
+
+                                    <p><i className="fas fa-th-large mr-1 text-info"/><strong>Tarjetas KPI (parte superior):</strong></p>
+                                    <ul>
+                                        <li><strong>Movimientos registrados:</strong> cantidad total de líneas de movimiento y número de documentos únicos.</li>
+                                        <li><strong>Monto total:</strong> suma de los montos del período consultado, con el promedio por movimiento.</li>
+                                        <li><strong>Unidades totales:</strong> suma de todas las cantidades y promedio de unidades por movimiento.</li>
+                                        <li><strong>Tipos de transacción:</strong> cuántos tipos distintos se usaron e indica cuál tiene mayor participación.</li>
+                                    </ul>
+
+                                    <p><i className="fas fa-table mr-1 text-info"/><strong>Tabla de Tipos de Transacción (lado izquierdo):</strong></p>
+                                    <p>Desglosa cada tipo de transacción mostrando la cantidad de unidades, el monto generado, el porcentaje que representa del total y una barra de progreso para comparar visualmente el peso de cada tipo.</p>
+
+                                    <p><i className="fas fa-trophy mr-1 text-info"/><strong>Top 5 de Productos (lado derecho):</strong></p>
+                                    <p>Muestra los cinco productos más relevantes del período. Usa los botones para alternar la vista:</p>
+                                    <ul>
+                                        <li><strong>Monto:</strong> productos que generaron mayor valor económico.</li>
+                                        <li><strong>Unidades:</strong> productos con mayor cantidad de movimientos.</li>
+                                    </ul>
+                                    <p>Haz clic en el botón <i className="fas fa-eye"/> de cualquier producto para ver el detalle completo de sus movimientos individuales.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-download mr-2"/>7. Exportación</h6>
+                                    <p>Cuando quieras exportar la información tienes dos opciones:</p>
+                                    <ul>
+                                        <li><span className="badge" style={{backgroundColor:'#c0392b', color:'#fff'}}><i className="fas fa-file-pdf"/> PDF</span> — Genera un documento en formato <em> A4</em> con encabezado, período consultado, nombre de sucursal y la tabla completa.</li>
+                                        <li><span className="badge" style={{backgroundColor:'#1e8449', color:'#fff'}}><i className="fas fa-file-excel"/> Excel</span> — Crea un archivo <em>.xlsx</em> con la misma información estructurada en columnas. Ambos botones solo se habilitan cuando hay datos disponibles.</li>
+                                    </ul>
+
+                                    <div className="alert alert-secondary mb-0">
+                                        <i className="fas fa-lightbulb mr-2 text-warning"/>
+                                        <strong>Flujo recomendado:</strong> Elige filtros → Genera → Revisa estadísticas y tabla → Exporta si es necesario.
+                                    </div>
+
+                                </div>
+                                <div className="modal-footer">
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={() => this.setState({ showHelp: false })}
+                                    >
+                                        Cerrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </>
         )
     }
