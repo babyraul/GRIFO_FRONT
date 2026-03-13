@@ -325,7 +325,7 @@ class ReporteMovAlmacenProductos extends Component {
                         </div>
                     </div>
                     
-                    <div className="container">
+                    <div className="container mb-4">
                         <div className="row mb-3 align-items-center">
                             <div className="col-12 col-md-6 mb-2 mb-md-0">
                                 <h3 className="mb-0">Reporte Productos de {tipoMovTexto} de Almacén</h3>
