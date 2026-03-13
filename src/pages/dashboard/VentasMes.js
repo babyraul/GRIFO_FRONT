@@ -11,7 +11,19 @@ import {
 } from 'recharts';
 import './NuevoDashboard.css';
 
-const DashboardVentasMes = ({ dataVentasPorSemana, MesActual, dataSucursales, handleSucursalChangeMes, idSucursal }) => {
+const DashboardVentasMes = ({ 
+    dataVentasPorSemana, 
+    MesActual, 
+    dataSucursales, 
+    handleSucursalChangeMes, 
+    idSucursal,
+    fechaInicio,
+    fechaFin,
+    minFechaMes,
+    maxFechaMes,
+    handleFechaInicioChangeMes,
+    handleFechaFinChangeMes
+}) => {
     const tieneDatos = dataVentasPorSemana && 
                       dataVentasPorSemana.respuesta && 
                       Array.isArray(dataVentasPorSemana.respuesta) && 
@@ -57,6 +69,30 @@ const DashboardVentasMes = ({ dataVentasPorSemana, MesActual, dataSucursales, ha
                     boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                 }}>
                     <div className="row">
+                        <div className="col-md-3 mb-2">
+                            <label className="form-label"><strong>Fecha Inicio:</strong></label>
+                            <input
+                                className="form-control"
+                                name="fechaInicioMes"
+                                type="date"
+                                value={fechaInicio}
+                                min={minFechaMes}
+                                max={maxFechaMes}
+                                onChange={handleFechaInicioChangeMes}
+                            />
+                        </div>
+                        <div className="col-md-3 mb-2">
+                            <label className="form-label"><strong>Fecha Fin:</strong></label>
+                            <input
+                                className="form-control"
+                                name="fechaFinMes"
+                                type="date"
+                                value={fechaFin}
+                                min={minFechaMes}
+                                max={maxFechaMes}
+                                onChange={handleFechaFinChangeMes}
+                            />
+                        </div>
                         <div className="col-md-6 mb-2">
                             <label className="form-label"><strong>Sucursal:</strong></label>
                             <select

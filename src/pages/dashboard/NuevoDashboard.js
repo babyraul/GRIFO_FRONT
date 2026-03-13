@@ -9,6 +9,9 @@ import './NuevoDashboard.css';
 class NuevoDashboard extends Component {
     constructor(props){
         super(props);
+        const inicioMesActual = moment().startOf("month").format("YYYY-MM-DD");
+        const finMesActual = moment().endOf("month").format("YYYY-MM-DD");
+
         this.state = {
             TotalVentas: null,
             TotalProductosAgotarStock: null,
@@ -25,6 +28,10 @@ class NuevoDashboard extends Component {
                 idSucursal: ""
             },
             filtrosVentasMes: {
+                fechaInicio: inicioMesActual,
+                fechaFin: finMesActual,
+                minFechaMes: inicioMesActual,
+                maxFechaMes: finMesActual,
                 idSucursal: ""
             },
             filtrosVentasHistoricas: {
@@ -62,6 +69,8 @@ class NuevoDashboard extends Component {
         this.handleFiltrarVentasDia = this.handleFiltrarVentasDia.bind(this);
         
         this.handleSucursalChangeMes = this.handleSucursalChangeMes.bind(this);
+        this.handleFechaInicioChangeMes = this.handleFechaInicioChangeMes.bind(this);
+        this.handleFechaFinChangeMes = this.handleFechaFinChangeMes.bind(this);
         this.handleFiltrarVentasMes = this.handleFiltrarVentasMes.bind(this);
 
 
@@ -136,9 +145,9 @@ class NuevoDashboard extends Component {
                     );
                     break;
                 case 'ventasMes':
-                    const fechaActual = moment().format("YYYY-MM-DD");
                     await this.getVentasPorSemana(
-                        fechaActual,
+                        this.state.filtrosVentasMes.fechaInicio,
+                        this.state.filtrosVentasMes.fechaFin,
                         this.state.filtrosVentasMes.idSucursal
                     );
                     break;
@@ -261,9 +270,70 @@ class NuevoDashboard extends Component {
         });
     }
 
+    handleFechaInicioChangeMes = (event) => {
+        const nuevaFechaInicio = event.target.value;
+
+        this.setState(prevState => {
+            const { minFechaMes, maxFechaMes, fechaFin } = prevState.filtrosVentasMes;
+            let fechaInicioAjustada = nuevaFechaInicio;
+
+            if (fechaInicioAjustada < minFechaMes) {
+                fechaInicioAjustada = minFechaMes;
+            }
+
+            if (fechaInicioAjustada > maxFechaMes) {
+                fechaInicioAjustada = maxFechaMes;
+            }
+
+            const fechaFinAjustada = fechaInicioAjustada > fechaFin ? fechaInicioAjustada : fechaFin;
+
+            return {
+                filtrosVentasMes: {
+                    ...prevState.filtrosVentasMes,
+                    fechaInicio: fechaInicioAjustada,
+                    fechaFin: fechaFinAjustada
+                }
+            };
+        }, () => {
+            if (this.state.loadedSections.ventasMes) {
+                this.handleFiltrarVentasMes();
+            }
+        });
+    }
+
+    handleFechaFinChangeMes = (event) => {
+        const nuevaFechaFin = event.target.value;
+
+        this.setState(prevState => {
+            const { minFechaMes, maxFechaMes, fechaInicio } = prevState.filtrosVentasMes;
+            let fechaFinAjustada = nuevaFechaFin;
+
+            if (fechaFinAjustada < minFechaMes) {
+                fechaFinAjustada = minFechaMes;
+            }
+
+            if (fechaFinAjustada > maxFechaMes) {
+                fechaFinAjustada = maxFechaMes;
+            }
+
+            const fechaInicioAjustada = fechaFinAjustada < fechaInicio ? fechaFinAjustada : fechaInicio;
+
+            return {
+                filtrosVentasMes: {
+                    ...prevState.filtrosVentasMes,
+                    fechaInicio: fechaInicioAjustada,
+                    fechaFin: fechaFinAjustada
+                }
+            };
+        }, () => {
+            if (this.state.loadedSections.ventasMes) {
+                this.handleFiltrarVentasMes();
+            }
+        });
+    }
+
     handleFiltrarVentasMes = async () => {
         const { filtrosVentasMes } = this.state;
-        const fechaActual = moment().format("YYYY-MM-DD");
         
         this.setState(prevState => ({
             loadingSections: {
@@ -273,7 +343,7 @@ class NuevoDashboard extends Component {
         }));
 
         try {
-            await this.getVentasPorSemana(fechaActual, filtrosVentasMes.idSucursal);
+            await this.getVentasPorSemana(filtrosVentasMes.fechaInicio, filtrosVentasMes.fechaFin, filtrosVentasMes.idSucursal);
             
             this.setState(prevState => ({
                 loadingSections: {
@@ -391,9 +461,9 @@ class NuevoDashboard extends Component {
         }
     }
 
-    getVentasPorSemana = async (fecha, idSucursal = "") => {
+    getVentasPorSemana = async (inicio, fecha, idSucursal = "") => {
         try {
-            let url = `/api/dashboard/get/ventasSemanas/${fecha}`;
+            let url = `/api/dashboard/get/ventasSemanas/${inicio}/${fecha}`;
             if (idSucursal) {
                 url += `/${idSucursal}`;
             }
@@ -553,11 +623,17 @@ class NuevoDashboard extends Component {
                                         ) : loadedSections.ventasMes && dataVentasPorSemana ? (
                                             <div className="">
                                                 <DashboardVentasMes 
-                                                  dataVentasPorSemana={dataVentasPorSemana} 
-                                                  MesActual={MesActual}
-                                                  dataSucursales={dataSucursales}
-                                                  idSucursal={filtrosVentasMes.idSucursal}
-                                                  handleSucursalChangeMes={this.handleSucursalChangeMes}
+                                                    dataVentasPorSemana={dataVentasPorSemana} 
+                                                    MesActual={MesActual}
+                                                    dataSucursales={dataSucursales}
+                                                    idSucursal={filtrosVentasMes.idSucursal}
+                                                    fechaInicio={filtrosVentasMes.fechaInicio}
+                                                    fechaFin={filtrosVentasMes.fechaFin}
+                                                    minFechaMes={filtrosVentasMes.minFechaMes}
+                                                    maxFechaMes={filtrosVentasMes.maxFechaMes}
+                                                    handleSucursalChangeMes={this.handleSucursalChangeMes}
+                                                    handleFechaInicioChangeMes={this.handleFechaInicioChangeMes}
+                                                    handleFechaFinChangeMes={this.handleFechaFinChangeMes}
                                                 />
                                             </div>
                                         ): (
