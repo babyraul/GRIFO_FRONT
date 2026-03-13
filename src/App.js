@@ -177,7 +177,7 @@ import ControlCProductosSucursales from './componentes/ControlCProductos/Control
 import DashboardSire from './componentes/ReportesSire/DashboardSire';
 import MovimientosConAI from './componentes/MovimientosCAI/MovimientosConAI';
 import ReporteMPComprobantes from './componentes/ReporteMPagoComprobante/ReporteMPComprobantes';
-import ReporteMovAlmacenEgreso from './componentes/ReporteMovAlmacenEgreso/ReporteEgreso';
+import ReporteMovAlmacenProductos from './componentes/ReporteMovAlmacenProductos/ReporteProductosMov';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -417,7 +417,7 @@ function App() {
                         <RouterConLogin path="/dashboard-sire" component={DashboardSire} />
                         <RouterConLogin path="/movimientosai" component={MovimientosConAI} />
                         <RouterConLogin path="/reporte/mediospago/comprobantes" component={ReporteMPComprobantes} />
-                        <RouterConLogin path="/reporte/movimmientoAlmacen/productos/egreso" component={ReporteMovAlmacenEgreso}/>
+                        <RouterConLogin path="/reporte/movimmientoAlmacen/productos" component={ReporteMovAlmacenProductos}/>
                     </Switch>
                 </Sesion>
             </BrowserRouter>

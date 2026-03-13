@@ -6,11 +6,12 @@ import matchSorter from 'match-sorter';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import ReactExport from 'react-data-export';
+import ReporteEgresoStats from './ReporteProductosMovStats';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
-class ReporteMovAlmacenEgreso extends Component {
+class ReporteMovAlmacenProductos extends Component {
 
     constructor(props) {
         super(props);
@@ -18,6 +19,7 @@ class ReporteMovAlmacenEgreso extends Component {
             reporteEgreso: [],
             FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             FechaFin: moment(new Date()).format('YYYY-MM-DD'),
+            IdTipoMov: 2,
             idSucursal: 0,
             sucursales: [],
             loading: false,
@@ -77,11 +79,11 @@ class ReporteMovAlmacenEgreso extends Component {
         });
     }
 
-    fetchEgresoProductos = async (IdSucursal, FechaInicio, FechaFin) => {
+    fetchEgresoProductos = async (IdSucursal, FechaInicio, FechaFin, IdTipoMov) => {
         this.setState({loading: true, error: null});
 
         try {
-            const response = await fetch(`/api/movimientosalmacen/productos/egreso/?IdSucursal=${IdSucursal}&FechaInicio=${FechaInicio}&FechaFin=${FechaFin}`);
+            const response = await fetch(`/api/movimientosalmacen/productos/egreso/?IdSucursal=${IdSucursal}&FechaInicio=${FechaInicio}&FechaFin=${FechaFin}&IdTipoMov=${IdTipoMov}`);
             
             if (!response.ok) {
                 throw new Error(`Error en la solicitud: ${response.statusText}`);
@@ -108,14 +110,14 @@ class ReporteMovAlmacenEgreso extends Component {
     }
 
     onClickGenerarReporte() {
-        const { idSucursal, FechaInicio, FechaFin } = this.state;
+        const { idSucursal, FechaInicio, FechaFin, IdTipoMov } = this.state;
 
         if (!idSucursal || Number(idSucursal) === 0) {
             this.setState({ error: 'Debe seleccionar una sucursal' });
             return;
         }
 
-        this.fetchEgresoProductos(idSucursal, FechaInicio, FechaFin);
+        this.fetchEgresoProductos(idSucursal, FechaInicio, FechaFin, IdTipoMov);
     }
 
     getNombreSucursal() {
@@ -186,7 +188,8 @@ class ReporteMovAlmacenEgreso extends Component {
     }
 
     handleSavePDF() {
-        const { reporteEgreso, FechaInicio, FechaFin } = this.state;
+        const { reporteEgreso, FechaInicio, FechaFin, IdTipoMov } = this.state;
+        const tipoMovTexto = Number(IdTipoMov) === 1 ? 'INGRESO' : 'EGRESO';
 
         if (!reporteEgreso || reporteEgreso.length === 0) {
             this.setState({ error: 'No hay datos para exportar a PDF' });
@@ -204,7 +207,7 @@ class ReporteMovAlmacenEgreso extends Component {
 
             doc.setFontSize(16);
             doc.setFont('helvetica', 'bold');
-            doc.text('REPORTE DE EGRESO DE ALMACÉN', pageWidth / 2, 15, { align: 'center' });
+            doc.text(`REPORTE DE ${tipoMovTexto} DE ALMACÉN`, pageWidth / 2, 15, { align: 'center' });
 
             doc.setFontSize(10);
             doc.setFont('helvetica', 'normal');
@@ -275,7 +278,7 @@ class ReporteMovAlmacenEgreso extends Component {
             doc.text(`Generado: ${moment().format('DD/MM/YYYY HH:mm:ss')}`, 14, pageHeight - 10);
             doc.text('Contatrib ERP', pageWidth - 14, pageHeight - 10, { align: 'right' });
 
-            doc.save(`ReporteEgresoAlmacen_${moment().format('YYYYMMDD_HHmmss')}.pdf`);
+            doc.save(`Reporte${tipoMovTexto}Almacen_${moment().format('YYYYMMDD_HHmmss')}.pdf`);
         } catch (error) {
             console.error('Error generando PDF:', error);
             this.setState({ error: 'Error al generar el PDF' });
@@ -288,6 +291,7 @@ class ReporteMovAlmacenEgreso extends Component {
             reporteEgreso,
             FechaInicio,
             FechaFin,
+            IdTipoMov,
             idSucursal,
             sucursales,
             loading,
@@ -296,6 +300,8 @@ class ReporteMovAlmacenEgreso extends Component {
             dataExcelReport,
             excelDataReady
         } = this.state;
+
+        const tipoMovTexto = Number(IdTipoMov) === 1 ? 'Ingreso' : 'Egreso';
 
         return (
             <>
@@ -322,7 +328,26 @@ class ReporteMovAlmacenEgreso extends Component {
                     <div className="container">
                         <div className="row mb-3 align-items-center">
                             <div className="col-12 col-md-6 mb-2 mb-md-0">
-                                <h3 className="mb-0">Reporte Productos de Egreso de Almacén</h3>
+                                <h3 className="mb-0">Reporte Productos de {tipoMovTexto} de Almacén</h3>
+                            </div>
+                        </div>
+
+                        <div className="mb-3">
+                            <div className="caja-fondo-blanco-m-2 col-sm">
+                                <label className="sucursal-text-color pad-15-fpay" htmlFor="IdTipoMov">
+                                    Tipo de Movimiento
+                                </label>
+                                <select
+                                    name="IdTipoMov"
+                                    id="IdTipoMov"
+                                    className="form-control"
+                                    value={IdTipoMov}
+                                    onChange={e => this.setState({IdTipoMov: Number(e.target.value), reporteEgreso: [], excelDataReady: false, dataExcelReport: this.getDataEgresoExportExcel([])})}
+                                    disabled={loading}
+                                >
+                                    <option value={1}>Ingreso</option>
+                                    <option value={2}>Egreso</option>
+                                </select>
                             </div>
                         </div>
                         
@@ -372,11 +397,11 @@ class ReporteMovAlmacenEgreso extends Component {
                                             <i className="fas fa-file-excel"/>
                                         </button>
                                     }
-                                    filename={`ReporteEgresoAlmacen_${moment().format('YYYYMMDD_HHmmss')}`}
+                                    filename={`Reporte${tipoMovTexto}Almacen_${moment().format('YYYYMMDD_HHmmss')}`}
                                 >
                                     <ExcelSheet
                                         dataSet={dataExcelReport}
-                                        name="Egresos"
+                                        name={tipoMovTexto}
                                     />
                                 </ExcelFile>
                             ) : (
@@ -405,6 +430,8 @@ class ReporteMovAlmacenEgreso extends Component {
                                 )}
                             </button>
                         </div>
+
+                        <ReporteEgresoStats reporteEgreso={reporteEgreso} tipoMovTexto={tipoMovTexto} />
                         
                         <ReactTable
                             id="table-reporte-egreso-almacen"
@@ -577,4 +604,4 @@ class ReporteMovAlmacenEgreso extends Component {
 
 
 }
-export default ReporteMovAlmacenEgreso;
+export default ReporteMovAlmacenProductos;
