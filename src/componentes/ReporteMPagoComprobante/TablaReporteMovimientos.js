@@ -28,6 +28,23 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     const secondaryColor = 'rgb(1, 165, 156)';
     const lightColor = 'rgba(53, 96, 90, 0.08)';
 
+    const turnosValidos = (infoTurno || []).filter(turno => turno?.FechaInicio);
+    const fechaInicioGlobal = turnosValidos.length > 0
+        ? turnosValidos.reduce((min, turno) => {
+            const fechaInicio = moment(turno.FechaInicio);
+            return fechaInicio.isBefore(min) ? fechaInicio : min;
+        }, moment(turnosValidos[0].FechaInicio))
+        : null;
+
+    const turnosConFechaFin = turnosValidos.filter(turno => turno?.FechaFin);
+    const hayTurnoEnCurso = turnosValidos.length > 0 && turnosConFechaFin.length < turnosValidos.length;
+    const fechaFinGlobal = turnosConFechaFin.length > 0
+        ? turnosConFechaFin.reduce((max, turno) => {
+            const fechaFin = moment(turno.FechaFin);
+            return fechaFin.isAfter(max) ? fechaFin : max;
+        }, moment(turnosConFechaFin[0].FechaFin))
+        : null;
+
     const detalleVentasFormatted = detalleVentas.map((venta, index) => ({
         ...venta,
         id: index,
@@ -70,6 +87,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             
             return {
                 "N°": index + 1,
+                "TURNO": row.IdTurnoCaja || "",
                 "RUC": row.ruc || "",
                 "CLIENTE": row.Cliente || "",
                 "FECHA MOVIMIENTO": row.FechaFormateada || "",
@@ -86,6 +104,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
         {
             columns: [
                 { title: "N°", width: { wpx: 50 } },
+                { title: "TURNO", width: { wpx: 100 } },
                 { title: "RUC", width: { wpx: 100 } },
                 { title: "CLIENTE", width: { wpx: 200 } },
                 { title: "FECHA MOVIMIENTO", width: { wpx: 120 } },
@@ -97,6 +116,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             ],
             data: prepareExportData().map(item => [
                 item["N°"],
+                item["TURNO"],
                 item["RUC"],
                 item["CLIENTE"],
                 item["FECHA MOVIMIENTO"],
@@ -110,6 +130,14 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     ];
 
     const columnsDetalleVentas = [
+        {
+            Header: "TURNO",
+            accessor: "IdTurnoCaja",
+            width: 130,
+            style: { textAlign: 'center' },
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["IdTurnoCaja"] }),
+            filterAll: true
+        },
         {
             Header: "RUC",
             accessor: "ruc",
@@ -571,11 +599,11 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                                             }}></i>
                                             <div>
                                                 <div className="small font-weight-bold" style={{ color: primaryColor }}>
-                                                    Inicio: {moment(infoTurno[0]?.FechaInicio).format('DD/MM/YYYY HH:mm')}
+                                                    Inicio: {fechaInicioGlobal ? fechaInicioGlobal.format('DD/MM/YYYY HH:mm') : '-'}
                                                 </div>
                                                 <div className="small font-weight-bold" style={{ color: primaryColor }}>
-                                                    {infoTurno[0]?.FechaFin ? 
-                                                        `Fin: ${moment(infoTurno[0]?.FechaFin).format('DD/MM/YYYY HH:mm')}` : 
+                                                    {!hayTurnoEnCurso && fechaFinGlobal ? 
+                                                        `Fin: ${fechaFinGlobal.format('DD/MM/YYYY HH:mm')}` : 
                                                         <span style={{ color: secondaryColor }}>EN CURSO</span>
                                                     }
                                                 </div>
@@ -928,7 +956,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             </div>
 
             {/* SECCIÓN: RECOMENDACIONES ACCIONABLES (BETA) - DESPLEGABLE */}
-            <div className="row mt-4">
+            <div className="row mt-4 mb-4">
                 <div className="col-md-12">
                     <div className="card border-0 shadow-sm" style={{ 
                         borderTop: `4px solid ${secondaryColor}`,

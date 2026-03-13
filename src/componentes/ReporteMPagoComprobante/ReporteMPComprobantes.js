@@ -477,8 +477,8 @@ class ReporteMPComprobantes extends React.Component {
         const turnoOptions = dataTur?.turnos?.map(turno => ({
             value: turno.IdTurnoCaja,
             label: turno.FechaFin 
-                ? `Apertura: ${moment(turno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: ${moment(turno.FechaFin).format('DD/MM/YYYY HH:mm')}`
-                : `Apertura: ${moment(turno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: Turno en curso`,
+                ? `Turno: ${turno.IdTurnoCaja} - Apertura: ${moment(turno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: ${moment(turno.FechaFin).format('DD/MM/YYYY HH:mm')}`
+                : `Turno: ${turno.IdTurnoCaja} - Apertura: ${moment(turno.FechaInicio).format('DD/MM/YYYY HH:mm')} - Cierre: Turno en curso`,
             IdTurnoCaja: turno.IdTurnoCaja,
             FechaInicio: turno.FechaInicio,
             FechaFin: turno.FechaFin,
