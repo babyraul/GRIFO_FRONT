@@ -789,7 +789,7 @@ const PagosUI = props => {
                                     tabIndex="0"
                                 />
                             </div>
-                            <div className="input__container d-none d-lg-block">
+                            <div className="input__container d-none d-lg-flex justify-content-between align-items-center">
                                 <label>Orden Compra</label>
                                 <input
                                     style={{overflow: "hidden"}}
@@ -801,13 +801,13 @@ const PagosUI = props => {
                                     onChange={props.handleOrdenCompra}
                                 />
                             </div>
-                            <div className="d-none d-lg-block">
-                                <div className="d-flex align-items-center">
+                                <div className="w-100 mt-2">
+                                    <div className="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center">
                                     <div className="flex-grow-1 ml-3 mr-3">
                                         <GuiaRemisionSelect TipoComprobante={props.TipoComprobante} Venta={props.Venta} pagado={props.BotonPagado} onChange={props.handleGuiaRemision} />
                                     </div>
 
-                                    { props.BotonPagado && <div>
+                                        { props.BotonPagado && <div className="d-flex flex-column flex-sm-row mt-2 mt-lg-0">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -816,7 +816,7 @@ const PagosUI = props => {
                                                 : `?idVenta=${props.Venta.IdRegistroVenta}&idTipoDoc=${props.TipoComprobante}`;
                                             window.location.href = `/GuiaRemision${params}`;
                                         }}
-                                            className="btn btn-info ml-2"
+                                                className="btn btn-info ml-lg-2 mb-2 mb-sm-0"
                                             style={{ borderRadius: "10px", height: "100%" }}
                                         >
                                             <i className="fas fa-truck mr-1" /> Guía
@@ -824,7 +824,7 @@ const PagosUI = props => {
                                         <button
                                             type="button"
                                             onClick={openModalWhatsApp}
-                                            className="btn btn-success ml-2"
+                                                className="btn btn-success ml-sm-2 ml-lg-2"
                                             tabIndex="6"
                                             style={{ backgroundColor: "#075e54", borderRadius: "10px", height: "100%", borderRadius: "15px"}}
                                         >
