@@ -27,6 +27,8 @@ const EscogerStockInicial = (props) => {
     const [showModalCaptcha, setShowModalCaptcha] = useState(false);
     const [captchaValor, setCaptchaValor] = useState("");
     const [captchaInput, setCaptchaInput] = useState("");
+    const [showModalProceso, setShowModalProceso] = useState(false);
+    const [progresoReinicio, setProgresoReinicio] = useState(0);
     const canvasCaptchaRef = useRef(null);
 
     useEffect(() => {
@@ -84,6 +86,19 @@ const EscogerStockInicial = (props) => {
         }
     }, [showModalCaptcha, captchaValor, dibujarCaptcha]);
 
+    useEffect(() => {
+        if (!showModalProceso) return;
+
+        const interval = setInterval(() => {
+            setProgresoReinicio(prev => {
+                if (prev >= 90) return 90;
+                return prev + Math.floor(Math.random() * 8) + 3;
+            });
+        }, 250);
+
+        return () => clearInterval(interval);
+    }, [showModalProceso]);
+
     const fetchCodigoValidacion = async () => {
         try {
             const req = await fetch('/api/usuarios/codigoConfirmacion/sucursal');
@@ -119,14 +134,31 @@ const EscogerStockInicial = (props) => {
         }
 
         try {
+            setProgresoReinicio(10);
+            setShowModalProceso(true);
+
             const req = await fetch('/api/kardex/reiniciar-stock');
             if (!req.ok) {
                 throw new Error('Error en la petición');
             }
 
-            notificarMsg('Stock reiniciado exitosamente');
+            setProgresoReinicio(100);
+            await new Promise(resolve => setTimeout(resolve, 450));
+            setShowModalProceso(false);
+            setProgresoReinicio(0);
+
+            await swal({
+                title: "¡Reinicio completado con éxito!",
+                text: "El stock de todos los productos fue reiniciado correctamente.",
+                icon: "success",
+                button: "Entendido",
+                closeOnClickOutside: false
+            });
         } catch (error) {
             notificarError('Intente nuevamente! Ocurrió un error al reiniciar el stock.');
+        } finally {
+            setShowModalProceso(false);
+            setProgresoReinicio(0);
         }
     };
 
@@ -294,6 +326,24 @@ const EscogerStockInicial = (props) => {
                         onClick={validarCaptcha}
                     >Validar</button>
                 </div>
+            </Modal>
+
+            <Modal isOpen={showModalProceso} onClose={() => {}} width='500px'
+                   title="Reiniciando stock">
+                <p className="mb-2">Procesando reinicio de stock, por favor espere...</p>
+                <div className="progress mb-2" style={{height: '20px'}}>
+                    <div
+                        className="progress-bar progress-bar-striped progress-bar-animated"
+                        role="progressbar"
+                        aria-valuenow={progresoReinicio}
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        style={{width: `${progresoReinicio}%`, backgroundColor: '#01A59C'}}
+                    >
+                        {progresoReinicio}%
+                    </div>
+                </div>
+                <small className="text-muted">No cierre esta ventana hasta finalizar el proceso.</small>
             </Modal>
         </React.Fragment>
     );
