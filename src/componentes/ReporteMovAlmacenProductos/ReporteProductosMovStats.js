@@ -308,6 +308,7 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                                 <th>Fecha</th>
                                                 <th>Tipo</th>
                                                 <th className="text-right">Cantidad</th>
+                                                <th className="text-right">P. Unitario</th>
                                                 <th className="text-right">Monto</th>
                                                 <th>Usuario</th>
                                             </tr>
@@ -319,6 +320,7 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                                     <td>{mov.fechaMovimiento ? new Date(mov.fechaMovimiento).toLocaleString() : '-'}</td>
                                                     <td>{mov.tipoTransaccion}</td>
                                                     <td className="text-right">{fmtQ(mov.cantidad)}</td>
+                                                    <td className="text-right">{fmt(mov.monto / mov.cantidad)}</td>
                                                     <td className="text-right">{fmt(mov.monto)}</td>
                                                     <td>{mov.usuario}</td>
                                                 </tr>
