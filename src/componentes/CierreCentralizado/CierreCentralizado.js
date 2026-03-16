@@ -26,6 +26,7 @@ class CierreCajaCentralizado extends React.Component {
             idSucursal: "",
             sucursales: [],
             cajaSeleccionada: null, // Para mostrar detalles de una caja específica
+            showHelp: false,
         }
 
         this.formatAmount = this.formatAmount.bind(this);
@@ -443,7 +444,7 @@ class CierreCajaCentralizado extends React.Component {
     }
 
     render() {
-        const { cajas, isLoading, error, fecha, sucursales, idSucursal, cajaSeleccionada } = this.state;
+        const { cajas, isLoading, error, fecha, sucursales, idSucursal, cajaSeleccionada, showHelp } = this.state;
         const estadisticasGenerales = this.calcularEstadisticasGenerales();
         const estadisticasCajaSeleccionada = cajaSeleccionada ? this.calcularEstadisticasCaja(cajaSeleccionada) : null;
         const resumenPorCaja = this.getResumenPorCaja();
@@ -509,7 +510,17 @@ class CierreCajaCentralizado extends React.Component {
                             </div>
                         </div>
                     </div>
-
+                    <div className="container">
+                        <div className="mb-2 pt-3">
+                            <button
+                                className="btn btn-outline-danger btn-sm"
+                                onClick={() => this.setState({ showHelp: true })}
+                                title="Ver guía de uso"
+                            >
+                                <i className="fas fa-question-circle mr-1"/> HELP
+                            </button>
+                        </div>
+                    </div>
                     {/* TOTALES POR TIPO DE PAGO (TOTAL GENERAL) */}
                     {cajas && cajas.length > 0 && (
                         <div className="container mt-4">
@@ -951,6 +962,7 @@ class CierreCajaCentralizado extends React.Component {
                     )}
 
                     <div className="container">
+
                         <div align ="right" className="seccion-btn-verde-mfp pt-3 mb-2">
                             <button style={{border:'none', background:'none'}}>
 
@@ -1175,6 +1187,92 @@ class CierreCajaCentralizado extends React.Component {
                         />
                     </div>
                 </div>
+
+                {showHelp && (
+                    <div
+                        className="modal fade show"
+                        style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}
+                        role="dialog"
+                        aria-modal="true"
+                    >
+                        <div className="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+                            <div className="modal-content">
+                                <div className="modal-header text-white" style={{ background: '#35605a' }}>
+                                    <h5 className="modal-title">
+                                        <i className="fas fa-book-open mr-2"/>
+                                        Guía: Cierre de Caja Centralizado
+                                    </h5>
+                                    <button
+                                        type="button"
+                                        className="close text-white"
+                                        onClick={() => this.setState({ showHelp: false })}
+                                        aria-label="Cerrar"
+                                    >
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div className="modal-body">
+
+                                    <div className="alert alert-info">
+                                        <i className="fas fa-info-circle mr-2"/>
+                                        Esta guía explica el flujo completo del reporte, desde los filtros hasta la exportación.
+                                    </div>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-calendar-alt mr-2"/>1. Filtros de búsqueda</h6>
+                                    <p>Al ingresar verás dos campos de fecha <strong>Desde</strong> y <strong>Hasta</strong> con la fecha actual por defecto. Solo puedes consultar hasta <strong>7 días hacia atrás</strong> para optimizar el rendimiento del sistema. Las fechas se validan automáticamente: si ajustas el inicio más allá del fin, la otra fecha se actualiza en consecuencia.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-building mr-2"/>2. Selección de Sucursal</h6>
+                                    <p>El selector de <strong>Sucursal</strong> se carga automáticamente al abrir la página trayendo todas las sucursales disponibles. La primera sucursal aparece seleccionada por defecto.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-sync-alt mr-2"/>3. Actualización automática</h6>
+                                    <p>Al cambiar cualquier filtro (fecha o sucursal) el sistema lanza automáticamente una nueva consulta al servidor, <strong>sin necesidad de presionar ningún botón adicional</strong>. Un indicador de carga aparece mientras se procesan los datos.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-table mr-2"/>4. Totales por Tipo de Pago — Vista general</h6>
+                                    <p>La primera sección muestra un resumen de <strong>todas las cajas consolidadas</strong> por método de pago: Efectivo, Yape, POS, Plin y Otras Tarjetas. Para cada fila verás:</p>
+                                    <ul>
+                                        <li><strong>Sistema:</strong> monto registrado por el sistema.</li>
+                                        <li><strong>Usuario:</strong> monto reportado por el cajero.</li>
+                                        <li><strong>Diferencia:</strong> en <span className="text-success">verde</span> si es positiva o <span className="text-danger">rojo</span> si es negativa, con etiqueta <em>OK / Sobrante / Faltante</em>.</li>
+                                    </ul>
+                                    <p>La última fila <strong>TOTAL GENERAL</strong> indica con una etiqueta si el consolidado de todas las cajas está <em>CUADRADO</em>, con <em>SOBRANTE</em> o con <em>FALTANTE</em>.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-cash-register mr-2"/>5. Resumen por Caja</h6>
+                                    <p>La segunda sección lista individualmente cada caja con su nombre, usuario, estado (<em>Abierta / Cerrada</em>), efectivo de sistema vs usuario, diferencia de efectivo y totales generales. Haz clic en <strong>cualquier fila</strong> o en el botón <i className="fas fa-eye"/> para seleccionar esa caja y desplegar su detalle completo.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-info-circle mr-2"/>6. Detalle de Caja Seleccionada</h6>
+                                    <p>Al seleccionar una caja aparece esta sección organizada en <strong>tres tarjetas</strong>:</p>
+                                    <ul>
+                                        <li><strong>Información básica:</strong> sucursal, usuario, estado, fechas de inicio y cierre.</li>
+                                        <li><strong>Montos principales:</strong> monto de apertura, total sistema, total usuario y diferencia total con su color de estado.</li>
+                                        <li><strong>Estado de caja:</strong> número destacado que indica si está <em>CUADRADA</em>, con <em>SOBRANTE</em> o con <em>FALTANTE</em>.</li>
+                                    </ul>
+                                    <p>Debajo de las tarjetas hay una tabla que desglosa <strong>cada tipo de pago</strong> con sistema, usuario, diferencia y estado, permitiéndote identificar exactamente en qué método existe la discrepancia.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-file-excel mr-2"/>7. Exportación a Excel</h6>
+                                    <p>El botón verde de Excel genera un archivo <em>.xlsx</em> con todos los datos de las cajas. Las columnas incluyen: caja, sucursal, usuario, estado, fechas, monto de apertura, todos los tipos de pago (sistema y usuario), diferencias y totales. Las diferencias aparecen coloreadas en el Excel para facilitar su lectura.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-list mr-2"/>8. Tabla detallada</h6>
+                                    <p>Al final de la pantalla encontrarás una tabla completa con todos los registros de caja. Permite <strong>filtrar y ordenar</strong> por cualquier columna, ideal para búsquedas específicas o análisis de registros puntuales. La paginación es configurable entre 10, 20, 25, 50 y 100 filas.</p>
+
+                                    <div className="alert alert-secondary mb-0">
+                                        <i className="fas fa-lightbulb mr-2 text-warning"/>
+                                        <strong>Flujo recomendado:</strong> Elige fechas y sucursal → Revisa totales generales → Explora resumen por caja → Selecciona una caja para ver su detalle → Exporta a Excel si es necesario.
+                                    </div>
+
+                                </div>
+                                <div className="modal-footer">
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={() => this.setState({ showHelp: false })}
+                                    >
+                                        Cerrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </section>
         );
     }

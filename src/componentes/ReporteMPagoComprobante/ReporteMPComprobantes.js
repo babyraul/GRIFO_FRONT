@@ -35,7 +35,8 @@ class ReporteMPComprobantes extends React.Component {
             selectedTurnoOption: [],
             mostrarTurno: false,
             mostrarReporte: false,
-            reporteData: null
+            reporteData: null,
+            showHelp: false
         }
 
         this.obtenerSucursales = this.obtenerSucursales.bind(this);
@@ -450,7 +451,8 @@ class ReporteMPComprobantes extends React.Component {
             IdTurno,
             mostrarTurno,
             mostrarReporte,
-            reporteData
+            reporteData,
+            showHelp
         } = this.state;
 
         const cajaOptions = dataCaj?.cajasSucursal?.map(caja => ({
@@ -526,6 +528,16 @@ class ReporteMPComprobantes extends React.Component {
                 </div>
                 
                 <div className="container">
+                <div className="mb-2 mt-2">
+                    <button
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={() => this.setState({ showHelp: true })}
+                        title="Ver guía de uso"
+                    >
+                        <i className="fas fa-question-circle mr-1"/> HELP
+                    </button>
+                </div>
+
                 {(loadingCajas || loadingUsuarios || loadingSucursales || loadingTurnos || isLoading || loadingReporte) && (
                     <div className="alert alert-info">
                         Cargando datos...
@@ -718,6 +730,74 @@ class ReporteMPComprobantes extends React.Component {
                     <TablaReporteMovimientos reporteData={reporteData} />
                 )}
                 </div>
+
+                {showHelp && (
+                    <div
+                        className="modal fade show"
+                        style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}
+                        role="dialog"
+                        aria-modal="true"
+                    >
+                        <div className="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+                            <div className="modal-content">
+                                <div className="modal-header text-white" style={{ background: '#35605a' }}>
+                                    <h5 className="modal-title">
+                                        <i className="fas fa-book-open mr-2"/>
+                                        Guía: Reporte de Movimientos por Comprobantes
+                                    </h5>
+                                    <button
+                                        type="button"
+                                        className="close text-white"
+                                        onClick={() => this.setState({ showHelp: false })}
+                                        aria-label="Cerrar"
+                                    >
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div className="modal-body">
+
+                                    <div className="alert alert-info">
+                                        <i className="fas fa-info-circle mr-2"/>
+                                        Esta guía explica el flujo completo del reporte, desde los filtros hasta la visualización y exportación de datos.
+                                    </div>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-calendar-alt mr-2"/>1. Filtros de fecha</h6>
+                                    <p>En la parte superior encontrarás dos campos <strong>Desde</strong> y <strong>Hasta</strong>. La fecha <em>Hasta</em> no puede ser menor que la fecha <em>Desde</em> y ninguna puede superar la fecha actual. Si ajustas la fecha inicio más allá del fin, la fecha fin se actualiza automáticamente.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-building mr-2"/>2. Selección de Sucursal</h6>
+                                    <p>El selector de <strong>Sucursal</strong> se carga automáticamente al abrir la página. Al elegir una sucursal el sistema carga inmediatamente las <strong>cajas</strong> y los <strong>usuarios</strong> disponibles para esa sucursal.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-cash-register mr-2"/>3. Caja y Usuario</h6>
+                                    <p>Los selectores de <strong>Caja</strong> y <strong>Usuario</strong> se habilitan solo después de elegir una sucursal, garantizando que las opciones mostradas correspondan a ella. Cada selector indica cuántas opciones hay disponibles y permite buscar dentro de ellas.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-search mr-2"/>4. Cargar Turnos</h6>
+                                    <p>Una vez seleccionados sucursal, caja y usuario, haz clic en <strong>Cargar Turnos</strong>. El sistema consultará todos los turnos que coincidan con los filtros. Un <em>spinner</em> en el botón indica que el sistema está trabajando.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-list-ol mr-2"/>5. Selector de Turnos</h6>
+                                    <p>Si existen turnos aparecerá un <strong>selector múltiple</strong> donde puedes elegir uno o varios turnos. Cada opción muestra el número de turno, fecha y hora de apertura y, si está cerrado, la fecha de cierre. Si el turno sigue abierto aparece la leyenda <em>Turno en curso</em>.</p>
+
+                                    <h6 className="font-weight-bold text-success"><i className="fas fa-play-circle mr-2"/>6. Generar Reporte</h6>
+                                    <p>Con los turnos seleccionados, haz clic en <strong>Generar Reporte de Movimientos</strong>. El sistema consultará todos los comprobantes asociados a esos turnos. Una vez listos los datos, se despliega el panel de resultados (<em>ver guía del panel de resultados en el botón HELP de la tabla</em>).</p>
+
+                                    <div className="alert alert-secondary mb-0">
+                                        <i className="fas fa-lightbulb mr-2 text-warning"/>
+                                        <strong>Flujo recomendado:</strong> Elige fechas → Selecciona sucursal → Elige caja y usuario → Carga los turnos → Selecciona los turnos → Genera el reporte.
+                                    </div>
+
+                                </div>
+                                <div className="modal-footer">
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={() => this.setState({ showHelp: false })}
+                                    >
+                                        Cerrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         );
     }
