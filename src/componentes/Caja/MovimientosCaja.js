@@ -35,6 +35,10 @@ export default class MovimientosCaja extends React.Component {
             validarMovSalida: false,
             pendingCE: 1,
             validandoCE: true,
+            pendingIds: [],
+            isSendingBatchCE: false,
+            batchProgress: 0,
+            batchTotal: 0,
         }
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.onSubmitHandler = this.onSubmitHandler.bind(this);
@@ -49,6 +53,7 @@ export default class MovimientosCaja extends React.Component {
         this.handleCloseModalValidar = this.handleCloseModalValidar.bind(this);
         this.onValidarCodigoKeyDown = this.onValidarCodigoKeyDown.bind(this);
         this.handleChangeCodigo = this.handleChangeCodigo.bind(this);
+        this.enviarTodosCE = this.enviarTodosCE.bind(this);
     }
 
     async componentDidMount() {
@@ -66,13 +71,38 @@ export default class MovimientosCaja extends React.Component {
         try {
             const req = await fetch(`/api/cajas/validar-estado-ce`);
             const data = await req.json();
-            this.setState({ pendingCE: data.total, validandoCE: false });
+            this.setState({ pendingCE: data.total, pendingIds: data.ids || [], validandoCE: false });
             return data.total;
         } catch (error) {
             notificarError("No se pudo validar el estado de los comprobantes electrónicos.");
             this.setState({ validandoCE: false });
             return -1; // Retornar -1 en caso de error
         }
+    }
+
+    async enviarTodosCE() {
+        const { pendingIds } = this.state;
+        if (!pendingIds || pendingIds.length === 0) return;
+
+        this.setState({ isSendingBatchCE: true, batchTotal: pendingIds.length, batchProgress: 0 });
+
+        for (let i = 0; i < pendingIds.length; i++) {
+            const id = pendingIds[i];
+            try {
+                await fetch(`/api/configFactElectronica/ce/${id}`);
+                this.setState({ batchProgress: i + 1 });
+            } catch (error) {
+                console.error(`Error enviando CE ${id}:`, error);
+                notificarError(`Error al enviar comprobante ${id}`);
+            }
+        }
+
+        notificarMsg("Proceso de envío finalizado.");
+        this.setState({ isSendingBatchCE: false });
+
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        window.location.reload();
     }
 
     async comprobarEstadoComprobantes() {
@@ -341,6 +371,41 @@ export default class MovimientosCaja extends React.Component {
                             { !this.state.validandoCE && this.state.pendingCE > 0 && (
                                 <div className="alert alert-danger mt-3 my-2">
                                     <strong>No se puede cerrar la caja:</strong> Hay {this.state.pendingCE} comprobante(s) que falta enviar a SUNAT. Verifique en: <a href="/facturacionelectronica"><i class="fas fa-external-link-alt"></i> Ir a facturación electrónica</a>
+                                    
+                                    <div className="mt-3">
+                                        <div className="d-flex justify-content-center">
+                                            <button 
+                                                className="btn btn-warning btn-sm font-weight-bold"
+                                                onClick={this.enviarTodosCE}
+                                                disabled={this.state.isSendingBatchCE}
+                                            >
+                                                {this.state.isSendingBatchCE ? (
+                                                    <span>
+                                                        <i className="fas fa-spinner fa-spin mr-2"></i>
+                                                        Enviando {this.state.batchProgress} / {this.state.batchTotal}
+                                                    </span>
+                                                ) : (
+                                                    <span>
+                                                        <i className="fas fa-paper-plane mr-2"></i>
+                                                        Enviar todos los comprobantes ahora
+                                                    </span>
+                                                )}
+                                            </button>
+                                        </div>
+
+                                        {this.state.isSendingBatchCE && (
+                                            <div className="progress mt-2" style={{ height: '10px' }}>
+                                                <div 
+                                                    className="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                                                    role="progressbar" 
+                                                    style={{ width: `${(this.state.batchProgress / this.state.batchTotal) * 100}%` }}
+                                                    aria-valuenow={this.state.batchProgress} 
+                                                    aria-valuemin="0" 
+                                                    aria-valuemax={this.state.batchTotal}
+                                                ></div>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             )}
 
