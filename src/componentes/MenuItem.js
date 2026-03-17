@@ -160,6 +160,21 @@ function MenuItem({children, Ruta, Nombre}) {
                 </div>
             </>
         );
+    else if (Nombre == "Reportes")
+        return (
+            <>
+                <div className="menu__nombrePadre d-flex align-items-center">
+                    <div className="menu__nombreIcon collapsed" href="#subMenuReportes"
+                         data-toggle="collapse"
+                         aria-expanded="false">
+                        <h5 style={{cursor: "pointer"}}>Reportes</h5>
+                    </div>
+                </div>
+                <div id="subMenuReportes" className="collapse subMenus__container">
+                    {subMenuList}
+                </div>
+            </>
+        );
     else if (Nombre == "Dashboard")
         return (
             <>

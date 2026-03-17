@@ -96,9 +96,28 @@ const Navbar = ({menuList}) => {
 
 
     useEffect(() => {
-        if (menuList === null) return
-        const menuActive = menuList.find(menu => pathname.startsWith(menu.Ruta));
-        if (menuActive) setTitulo(menuActive.Nombre)
+        if (!Array.isArray(menuList)) {
+            setTitulo("");
+            return;
+        }
+
+        const normalizeRoute = ruta => {
+            if (typeof ruta !== "string") return null;
+            const route = ruta.trim();
+            if (!route || route === "#") return null;
+            return route;
+        };
+
+        const matchingMenus = menuList
+            .map(menu => ({...menu, normalizedRoute: normalizeRoute(menu.Ruta)}))
+            .filter(menu => {
+                if (!menu.normalizedRoute) return false;
+                if (menu.normalizedRoute === "/") return pathname === "/";
+                return pathname.startsWith(menu.normalizedRoute);
+            })
+            .sort((a, b) => b.normalizedRoute.length - a.normalizedRoute.length);
+
+        setTitulo(matchingMenus[0]?.Nombre || "");
     }, [menuList, pathname])
 
     return (
