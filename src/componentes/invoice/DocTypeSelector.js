@@ -65,7 +65,7 @@ export default class DocTypeSelector extends React.Component {
                      </button>
                  )}
             </div> */}
-                <div className="preventa__tipo--comprobante modo-desk">
+                <div className={`preventa__tipo--comprobante modo-desk ${this.props.className}`}>
                     {docs.map((d, index) => (
                         <button
                             key={d.key}
