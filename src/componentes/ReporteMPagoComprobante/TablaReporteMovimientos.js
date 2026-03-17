@@ -12,6 +12,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     const tableRef = useRef();
     const [analisisExpandido, setAnalisisExpandido] = useState(false);
     const [recomendacionesExpandido, setRecomendacionesExpandido] = useState(false);
+    const [showHelp, setShowHelp] = useState(false);
     
     if (!reporteData) {
         return (
@@ -27,6 +28,23 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     const primaryColor = 'rgb(53, 96, 90)';
     const secondaryColor = 'rgb(1, 165, 156)';
     const lightColor = 'rgba(53, 96, 90, 0.08)';
+
+    const turnosValidos = (infoTurno || []).filter(turno => turno?.FechaInicio);
+    const fechaInicioGlobal = turnosValidos.length > 0
+        ? turnosValidos.reduce((min, turno) => {
+            const fechaInicio = moment(turno.FechaInicio);
+            return fechaInicio.isBefore(min) ? fechaInicio : min;
+        }, moment(turnosValidos[0].FechaInicio))
+        : null;
+
+    const turnosConFechaFin = turnosValidos.filter(turno => turno?.FechaFin);
+    const hayTurnoEnCurso = turnosValidos.length > 0 && turnosConFechaFin.length < turnosValidos.length;
+    const fechaFinGlobal = turnosConFechaFin.length > 0
+        ? turnosConFechaFin.reduce((max, turno) => {
+            const fechaFin = moment(turno.FechaFin);
+            return fechaFin.isAfter(max) ? fechaFin : max;
+        }, moment(turnosConFechaFin[0].FechaFin))
+        : null;
 
     const detalleVentasFormatted = detalleVentas.map((venta, index) => ({
         ...venta,
@@ -70,6 +88,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             
             return {
                 "N°": index + 1,
+                "TURNO": row.IdTurnoCaja || "",
                 "RUC": row.ruc || "",
                 "CLIENTE": row.Cliente || "",
                 "FECHA MOVIMIENTO": row.FechaFormateada || "",
@@ -86,6 +105,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
         {
             columns: [
                 { title: "N°", width: { wpx: 50 } },
+                { title: "TURNO", width: { wpx: 100 } },
                 { title: "RUC", width: { wpx: 100 } },
                 { title: "CLIENTE", width: { wpx: 200 } },
                 { title: "FECHA MOVIMIENTO", width: { wpx: 120 } },
@@ -97,6 +117,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             ],
             data: prepareExportData().map(item => [
                 item["N°"],
+                item["TURNO"],
                 item["RUC"],
                 item["CLIENTE"],
                 item["FECHA MOVIMIENTO"],
@@ -110,6 +131,14 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     ];
 
     const columnsDetalleVentas = [
+        {
+            Header: "TURNO",
+            accessor: "IdTurnoCaja",
+            width: 130,
+            style: { textAlign: 'center' },
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["IdTurnoCaja"] }),
+            filterAll: true
+        },
         {
             Header: "RUC",
             accessor: "ruc",
@@ -444,7 +473,17 @@ const TablaReporteMovimientos = ({ reporteData }) => {
     const recomendaciones = generarRecomendaciones();
 
     return (
+        <>
         <div className="mt-4 animated fadeIn">
+            <div className="mb-2 mt-2">
+                <button
+                    className="btn btn-outline-danger btn-sm"
+                    onClick={() => setShowHelp(true)}
+                    title="Ver guía del reporte"
+                >
+                    <i className="fas fa-question-circle mr-1"/> HELP
+                </button>
+            </div>
             {/* 1. TARJETAS DE RESUMEN */}
             <div className="row mb-4">
                 <div className="col-md-3 mb-3">
@@ -571,11 +610,11 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                                             }}></i>
                                             <div>
                                                 <div className="small font-weight-bold" style={{ color: primaryColor }}>
-                                                    Inicio: {moment(infoTurno[0]?.FechaInicio).format('DD/MM/YYYY HH:mm')}
+                                                    Inicio: {fechaInicioGlobal ? fechaInicioGlobal.format('DD/MM/YYYY HH:mm') : '-'}
                                                 </div>
                                                 <div className="small font-weight-bold" style={{ color: primaryColor }}>
-                                                    {infoTurno[0]?.FechaFin ? 
-                                                        `Fin: ${moment(infoTurno[0]?.FechaFin).format('DD/MM/YYYY HH:mm')}` : 
+                                                    {!hayTurnoEnCurso && fechaFinGlobal ? 
+                                                        `Fin: ${fechaFinGlobal.format('DD/MM/YYYY HH:mm')}` : 
                                                         <span style={{ color: secondaryColor }}>EN CURSO</span>
                                                     }
                                                 </div>
@@ -623,7 +662,9 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                 </div>
             </div>
 
-            <div className="mt-4 mb-4 seccion-btn-pdf-excel" style={{ textAlign: 'right' }}>
+            <div className="mt-4 mb-4 seccion-btn-pdf-excel d-flex justify-content-between align-items-center">
+
+                <div style={{ textAlign: 'right' }}>
                 <ExcelFile
                     element={
                         <button
@@ -641,6 +682,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                         name="Ventas"
                     />
                 </ExcelFile>
+                </div>
             </div>
             
             <div className="row">
@@ -928,7 +970,7 @@ const TablaReporteMovimientos = ({ reporteData }) => {
             </div>
 
             {/* SECCIÓN: RECOMENDACIONES ACCIONABLES (BETA) - DESPLEGABLE */}
-            <div className="row mt-4">
+            <div className="row mt-4 mb-4">
                 <div className="col-md-12">
                     <div className="card border-0 shadow-sm" style={{ 
                         borderTop: `4px solid ${secondaryColor}`,
@@ -1059,6 +1101,97 @@ const TablaReporteMovimientos = ({ reporteData }) => {
                 </div>
             </div>
         </div>
+
+        {showHelp && (
+            <div
+                className="modal fade show"
+                style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}
+                role="dialog"
+                aria-modal="true"
+            >
+                <div className="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+                    <div className="modal-content">
+                        <div className="modal-header text-white" style={{ background: '#35605a' }}>
+                            <h5 className="modal-title">
+                                <i className="fas fa-book-open mr-2"/>
+                                Guía: Panel de Resultados del Reporte
+                            </h5>
+                            <button
+                                type="button"
+                                className="close text-white"
+                                onClick={() => setShowHelp(false)}
+                                aria-label="Cerrar"
+                            >
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div className="modal-body">
+
+                            <div className="alert alert-info">
+                                <i className="fas fa-info-circle mr-2"/>
+                                Esta guía explica las secciones del panel de resultados una vez generado el reporte.
+                            </div>
+
+                            <h6 className="font-weight-bold text-success"><i className="fas fa-th-large mr-2"/>1. Tarjetas de Resumen (KPIs)</h6>
+                            <p>En la parte superior se muestran cuatro tarjetas con los indicadores clave:</p>
+                            <ul>
+                                <li><strong>Monto Inicial:</strong> el dinero con el que se abrió la caja (monto de apertura).</li>
+                                <li><strong>Total Ventas:</strong> la suma de todos los comprobantes del período.</li>
+                                <li><strong>Efectivo en Caja:</strong> el efectivo disponible tras el turno <b>incluyendo Monto Inicial</b>.</li>
+                                <li><strong>Total Comprobantes:</strong> la cantidad de documentos emitidos.</li>
+                            </ul>
+
+                            <h6 className="font-weight-bold text-success"><i className="fas fa-id-card mr-2"/>2. Información del Responsable y Distribución de Pagos</h6>
+                            <p>Dos tarjetas paralelas:</p>
+                            <ul>
+                                <li><strong>Tarjeta izquierda — Responsable:</strong> nombre del usuario, caja asignada y período consultado con fechas de inicio y fin (o <em>en curso</em> si el turno sigue abierto).</li>
+                                <li><strong>Tarjeta derecha — Distribución de Pagos:</strong> desglose por cada medio de pago del monto recaudado y la cantidad de comprobantes emitidos.</li>
+                            </ul>
+
+                            <h6 className="font-weight-bold text-success"><i className="fas fa-file-excel mr-2"/>3. Exportación a Excel</h6>
+                            <p>El botón <strong>Excel</strong> exporta toda la información de la tabla a un archivo <em>.xlsx</em> con el nombre <code>ReporteVentas_FECHA_HORA</code>. Las columnas incluyen: N°, Turno, RUC, Cliente, Fecha Movimiento, Serie, Número Comprobante, Medio de Pago, Monto(s) y Total Comprobante.</p>
+
+                            <h6 className="font-weight-bold text-success"><i className="fas fa-table mr-2"/>4. Tabla Detallada de Comprobantes</h6>
+                            <p>Lista todos los comprobantes con filtros por columna y paginación configurable. Las columnas incluyen: Turno, RUC, Cliente, Fecha de Movimiento, Serie, Número de Comprobante, Medios de Pago, Montos desglosados y Total. Puedes buscar y ordenar por cualquier columna.</p>
+
+                            <h6 className="font-weight-bold text-success"><i className="fas fa-brain mr-2"/>5. Análisis Inteligente <span className="badge badge-warning ml-1">Beta</span></h6>
+                            <p>Sección desplegable que muestra <em>insights</em> automáticos basados en los datos:</p>
+                            <ul>
+                                <li><strong>Mejor Medio de Pago:</strong> el que más ingresos generó, con monto, cantidad de ventas y porcentaje del total.</li>
+                                <li><strong>Cliente Destacado:</strong> el que más ha comprado, con monto total, número de compras y ticket promedio.</li>
+                                <li><strong>Hora Pico:</strong> la hora del día con más ingresos, con monto y cantidad de ventas.</li>
+                            </ul>
+                            <p>También incluye el <strong>top 5 de clientes</strong> (ranking por monto, cantidad y ticket promedio) y el <strong>análisis por serie</strong> de comprobante.</p>
+
+                            <h6 className="font-weight-bold text-success"><i className="fas fa-lightbulb mr-2"/>6. Recomendaciones Accionables <span className="badge badge-warning ml-1">Beta</span></h6>
+                            <p>Sección desplegable donde el sistema analiza los datos y genera sugerencias prácticas agrupadas por prioridad:</p>
+                            <ul>
+                                <li><span className="badge badge-danger">Alta</span> — Acciones urgentes o de mayor impacto.</li>
+                                <li><span className="badge badge-warning">Media</span> — Mejoras recomendadas a corto plazo.</li>
+                                <li><span className="badge badge-info">Baja</span> — Optimizaciones opcionales.</li>
+                            </ul>
+                            <p>Cada recomendación incluye un título, descripción detallada, tipo e ícono. Al final hay un <strong>resumen ejecutivo</strong> con el conteo por prioridad y un plan de acción sugerido.</p>
+
+                            <div className="alert alert-secondary mb-0">
+                                <i className="fas fa-lightbulb mr-2 text-warning"/>
+                                <strong>Flujo recomendado:</strong> Lee las tarjetas KPI → Revisa la distribución de pagos → Explora la tabla con filtros → Expande el Análisis Inteligente → Revisa las Recomendaciones → Exporta a Excel si es necesario.
+                            </div>
+
+                        </div>
+                        <div className="modal-footer">
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => setShowHelp(false)}
+                            >
+                                Cerrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        )}
+    </>
     );
 };
 

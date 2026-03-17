@@ -9,6 +9,9 @@ import './NuevoDashboard.css';
 class NuevoDashboard extends Component {
     constructor(props){
         super(props);
+        const inicioMesActual = moment().startOf("month").format("YYYY-MM-DD");
+        const finMesActual = moment().endOf("month").format("YYYY-MM-DD");
+
         this.state = {
             TotalVentas: null,
             TotalProductosAgotarStock: null,
@@ -20,10 +23,15 @@ class NuevoDashboard extends Component {
             dataSucursales: [],
             
             filtrosVentasDia: {
+                fechaInicio: moment().format("YYYY-MM-DD"),
                 fechaBusqueda: moment().format("YYYY-MM-DD"),
                 idSucursal: ""
             },
             filtrosVentasMes: {
+                fechaInicio: inicioMesActual,
+                fechaFin: finMesActual,
+                minFechaMes: inicioMesActual,
+                maxFechaMes: finMesActual,
                 idSucursal: ""
             },
             filtrosVentasHistoricas: {
@@ -56,10 +64,13 @@ class NuevoDashboard extends Component {
         this.getSucursales = this.getSucursales.bind(this);
         
         this.handleSucursalChangeDia = this.handleSucursalChangeDia.bind(this);
+        this.handleFechaBusquedaChangeDiaInicio = this.handleFechaBusquedaChangeDiaInicio.bind(this);
         this.handleFechaBusquedaChangeDia = this.handleFechaBusquedaChangeDia.bind(this);
         this.handleFiltrarVentasDia = this.handleFiltrarVentasDia.bind(this);
         
         this.handleSucursalChangeMes = this.handleSucursalChangeMes.bind(this);
+        this.handleFechaInicioChangeMes = this.handleFechaInicioChangeMes.bind(this);
+        this.handleFechaFinChangeMes = this.handleFechaFinChangeMes.bind(this);
         this.handleFiltrarVentasMes = this.handleFiltrarVentasMes.bind(this);
 
 
@@ -123,18 +134,20 @@ class NuevoDashboard extends Component {
             switch (section) {
                 case 'ventasDia':
                     await this.getVentasDelDia(
+                        this.state.filtrosVentasDia.fechaInicio,
                         this.state.filtrosVentasDia.fechaBusqueda, 
                         this.state.filtrosVentasDia.idSucursal
                     );
                     await this.getMediosPago(
+                        this.state.filtrosVentasDia.fechaInicio,
                         this.state.filtrosVentasDia.fechaBusqueda, 
                         this.state.filtrosVentasDia.idSucursal
                     );
                     break;
                 case 'ventasMes':
-                    const fechaActual = moment().format("YYYY-MM-DD");
                     await this.getVentasPorSemana(
-                        fechaActual,
+                        this.state.filtrosVentasMes.fechaInicio,
+                        this.state.filtrosVentasMes.fechaFin,
                         this.state.filtrosVentasMes.idSucursal
                     );
                     break;
@@ -185,6 +198,20 @@ class NuevoDashboard extends Component {
         });
     }
 
+    handleFechaBusquedaChangeDiaInicio = (event) => {
+        const fechaBusquedaInicio = event.target.value;
+        this.setState(prevState => ({
+            filtrosVentasDia: {
+                ...prevState.filtrosVentasDia,
+                fechaInicio: fechaBusquedaInicio
+            }
+        }), () => {
+            if (this.state.loadedSections.ventasDia) {
+                this.handleFiltrarVentasDia();
+            }
+        });
+    }
+
     handleFechaBusquedaChangeDia = (event) => {
         const fechaBusqueda = event.target.value;
         this.setState(prevState => ({
@@ -209,8 +236,8 @@ class NuevoDashboard extends Component {
         }));
 
         try {
-            await this.getVentasDelDia(filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
-            await this.getMediosPago(filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
+            await this.getVentasDelDia(filtrosVentasDia.fechaInicio, filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
+            await this.getMediosPago(filtrosVentasDia.fechaInicio, filtrosVentasDia.fechaBusqueda, filtrosVentasDia.idSucursal);
             
             this.setState(prevState => ({
                 loadingSections: {
@@ -243,9 +270,70 @@ class NuevoDashboard extends Component {
         });
     }
 
+    handleFechaInicioChangeMes = (event) => {
+        const nuevaFechaInicio = event.target.value;
+
+        this.setState(prevState => {
+            const { minFechaMes, maxFechaMes, fechaFin } = prevState.filtrosVentasMes;
+            let fechaInicioAjustada = nuevaFechaInicio;
+
+            if (fechaInicioAjustada < minFechaMes) {
+                fechaInicioAjustada = minFechaMes;
+            }
+
+            if (fechaInicioAjustada > maxFechaMes) {
+                fechaInicioAjustada = maxFechaMes;
+            }
+
+            const fechaFinAjustada = fechaInicioAjustada > fechaFin ? fechaInicioAjustada : fechaFin;
+
+            return {
+                filtrosVentasMes: {
+                    ...prevState.filtrosVentasMes,
+                    fechaInicio: fechaInicioAjustada,
+                    fechaFin: fechaFinAjustada
+                }
+            };
+        }, () => {
+            if (this.state.loadedSections.ventasMes) {
+                this.handleFiltrarVentasMes();
+            }
+        });
+    }
+
+    handleFechaFinChangeMes = (event) => {
+        const nuevaFechaFin = event.target.value;
+
+        this.setState(prevState => {
+            const { minFechaMes, maxFechaMes, fechaInicio } = prevState.filtrosVentasMes;
+            let fechaFinAjustada = nuevaFechaFin;
+
+            if (fechaFinAjustada < minFechaMes) {
+                fechaFinAjustada = minFechaMes;
+            }
+
+            if (fechaFinAjustada > maxFechaMes) {
+                fechaFinAjustada = maxFechaMes;
+            }
+
+            const fechaInicioAjustada = fechaFinAjustada < fechaInicio ? fechaFinAjustada : fechaInicio;
+
+            return {
+                filtrosVentasMes: {
+                    ...prevState.filtrosVentasMes,
+                    fechaInicio: fechaInicioAjustada,
+                    fechaFin: fechaFinAjustada
+                }
+            };
+        }, () => {
+            if (this.state.loadedSections.ventasMes) {
+                this.handleFiltrarVentasMes();
+            }
+        });
+    }
+
     handleFiltrarVentasMes = async () => {
         const { filtrosVentasMes } = this.state;
-        const fechaActual = moment().format("YYYY-MM-DD");
         
         this.setState(prevState => ({
             loadingSections: {
@@ -255,7 +343,7 @@ class NuevoDashboard extends Component {
         }));
 
         try {
-            await this.getVentasPorSemana(fechaActual, filtrosVentasMes.idSucursal);
+            await this.getVentasPorSemana(filtrosVentasMes.fechaInicio, filtrosVentasMes.fechaFin, filtrosVentasMes.idSucursal);
             
             this.setState(prevState => ({
                 loadingSections: {
@@ -333,9 +421,9 @@ class NuevoDashboard extends Component {
         }
     }
 
-    getVentasDelDia = async (fecha, idSucursal = "") => {
+    getVentasDelDia = async (fechaInicio,fecha, idSucursal = "") => {
         try {
-            let url = `/api/dashboard/get/ventasDia/${fecha}`;
+            let url = `/api/dashboard/get/ventasDia/${fechaInicio}/${fecha}`;
             if (idSucursal) {
                 url += `/${idSucursal}`;
             }
@@ -353,9 +441,29 @@ class NuevoDashboard extends Component {
         }
     }
 
-    getVentasPorSemana = async (fecha, idSucursal = "") => {
+    getMediosPago = async (fechaInicio, fechaFin, idSucursal = "") => {
         try {
-            let url = `/api/dashboard/get/ventasSemanas/${fecha}`;
+            let url = `/api/dashboard/get/ventas-medio-pago/${fechaInicio}/${fechaFin}`;
+            if (idSucursal) {
+                url += `/${idSucursal}`;
+            }
+            
+            const response = await fetch(url);
+            const ReporteMediosPago = await response.json();
+            this.setState({
+                dataMediosPago: ReporteMediosPago.respuesta || [],
+                isLoading: false
+            });
+
+            return ReporteMediosPago;
+        }catch (error) {
+            this.setState({error, isLoading: false})
+        }
+    }
+
+    getVentasPorSemana = async (inicio, fecha, idSucursal = "") => {
+        try {
+            let url = `/api/dashboard/get/ventasSemanas/${inicio}/${fecha}`;
             if (idSucursal) {
                 url += `/${idSucursal}`;
             }
@@ -394,25 +502,6 @@ class NuevoDashboard extends Component {
         }
     }
 
-    getMediosPago = async (fecha, idSucursal = "") => {
-        try {
-            let url = `/api/dashboard/get/ventas-medio-pago/${fecha}`;
-            if (idSucursal) {
-                url += `/${idSucursal}`;
-            }
-            
-            const response = await fetch(url);
-            const ReporteMediosPago = await response.json();
-            this.setState({
-                dataMediosPago: ReporteMediosPago.respuesta || [],
-                isLoading: false
-            });
-
-            return ReporteMediosPago;
-        }catch (error) {
-            this.setState({error, isLoading: false})
-        }
-    }
 
     handleVerProductosAgotarStock() {
         this.props.history.push("/dashboard/productosporagotarstock/")
@@ -469,7 +558,7 @@ class NuevoDashboard extends Component {
                                         style={{ width: '100%' }}
                                         onClick={() => this.handleAccordionToggle('ventasDia', true)}
                                     >
-                                        VENTAS DEL DIA
+                                        VENTAS POR FECHA
                                     </button>
                                     </h2>
                                 </div>
@@ -480,7 +569,7 @@ class NuevoDashboard extends Component {
                                                 <div className="spinner-border text-primary" role="status">
                                                     <span className="sr-only">Cargando...</span>
                                                 </div>
-                                                <p className="mt-2">Cargando ventas del día...</p>
+                                                <p className="mt-2">Cargando ventas...</p>
                                             </div>
                                         ) : loadedSections.ventasDia && dataVentasDia ? (
                                             <div className="">
@@ -489,15 +578,17 @@ class NuevoDashboard extends Component {
                                                     dataMediosPago={dataMediosPago}
                                                     dataSucursales={dataSucursales}
                                                     idSucursal={filtrosVentasDia.idSucursal}
+                                                    fechaInicio={filtrosVentasDia.fechaInicio}
                                                     fechaBusqueda={filtrosVentasDia.fechaBusqueda}
                                                     handleSucursalChange={this.handleSucursalChangeDia}
                                                     handleFechaBusquedaChange={this.handleFechaBusquedaChangeDia}
+                                                    handleFechaBusquedaChangeInicio={this.handleFechaBusquedaChangeDiaInicio}
                                                 />
                                             </div>
                                         ): (
                                             <div className="text-center py-3 text-muted">
                                                 <i className="fas fa-chart-line fa-2x mb-2"></i>
-                                                <p>Expande para cargar las ventas del día</p>
+                                                <p>Expande para cargar las ventas registradas</p>
                                             </div>
                                         )} 
                                     </div>
@@ -532,11 +623,17 @@ class NuevoDashboard extends Component {
                                         ) : loadedSections.ventasMes && dataVentasPorSemana ? (
                                             <div className="">
                                                 <DashboardVentasMes 
-                                                  dataVentasPorSemana={dataVentasPorSemana} 
-                                                  MesActual={MesActual}
-                                                  dataSucursales={dataSucursales}
-                                                  idSucursal={filtrosVentasMes.idSucursal}
-                                                  handleSucursalChangeMes={this.handleSucursalChangeMes}
+                                                    dataVentasPorSemana={dataVentasPorSemana} 
+                                                    MesActual={MesActual}
+                                                    dataSucursales={dataSucursales}
+                                                    idSucursal={filtrosVentasMes.idSucursal}
+                                                    fechaInicio={filtrosVentasMes.fechaInicio}
+                                                    fechaFin={filtrosVentasMes.fechaFin}
+                                                    minFechaMes={filtrosVentasMes.minFechaMes}
+                                                    maxFechaMes={filtrosVentasMes.maxFechaMes}
+                                                    handleSucursalChangeMes={this.handleSucursalChangeMes}
+                                                    handleFechaInicioChangeMes={this.handleFechaInicioChangeMes}
+                                                    handleFechaFinChangeMes={this.handleFechaFinChangeMes}
                                                 />
                                             </div>
                                         ): (
