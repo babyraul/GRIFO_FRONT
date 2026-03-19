@@ -957,42 +957,51 @@ const PagosUI = props => {
                 width='400px'
                 title="Enviar por WhatsApp"
             >
-                <div className="form-group">
-                    <label className="font-weight-bold">
-                        Número de WhatsApp
-                    </label>
-                    <div className="input-group">
-                        <div className="input-group-prepend">
-                            <span className="input-group-text">+51</span>
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!isSendingWhatsApp) {
+                            sendWhatsApp();
+                        }
+                    }}
+                >
+                    <div className="form-group">
+                        <label className="font-weight-bold">
+                            Número de WhatsApp
+                        </label>
+                        <div className="input-group">
+                            <div className="input-group-prepend">
+                                <span className="input-group-text">+51</span>
+                            </div>
+                            <input
+                                ref={whatsAppInputRef}
+                                type="text"
+                                className="form-control"
+                                placeholder="Ingrese 9 dígitos"
+                                maxLength="9"
+                                value={whatsAppNumber}
+                                onChange={e => setWhatsAppNumber(e.target.value)}
+                            />
                         </div>
-                        <input
-                            ref={whatsAppInputRef}
-                            type="text"
-                            className="form-control"
-                            placeholder="Ingrese 9 dígitos"
-                            maxLength="9"
-                            value={whatsAppNumber}
-                            onChange={e => setWhatsAppNumber(e.target.value)}
-                        />
                     </div>
-                </div>
 
-                <div className="d-flex justify-content-end mt-3">
-                    <button
-                        className="btn btn-verde-mfp-letra-normal"
-                        title="Enviar"
-                        onClick={sendWhatsApp}
-                        disabled={isSendingWhatsApp}
-                    >
-                        {isSendingWhatsApp ? (
-                            <>
-                                <i className="fas fa-spinner fa-spin mr-2" /> Enviando...
-                            </>
-                        ) : (
-                            "Enviar"
-                        )}
-                    </button>
-                </div>
+                    <div className="d-flex justify-content-end mt-3">
+                        <button
+                            type="submit"
+                            className="btn btn-verde-mfp-letra-normal"
+                            title="Enviar"
+                            disabled={isSendingWhatsApp}
+                        >
+                            {isSendingWhatsApp ? (
+                                <>
+                                    <i className="fas fa-spinner fa-spin mr-2" /> Enviando...
+                                </>
+                            ) : (
+                                "Enviar"
+                            )}
+                        </button>
+                    </div>
+                </form>
             </Modal>
         </>
     );
