@@ -141,6 +141,15 @@
     font-weight: 600;
 }
 
+.summary-input {
+    width: 100px;
+    text-align: right;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-weight: 600;
+}
+
 .summary-row.total {
     font-weight: bold;
     font-size: 1.2rem;

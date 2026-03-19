@@ -10,7 +10,8 @@ const AddItemButton = ({ onAddItem, disabled, unidadOptions = [], igvOptions = [
         unidad: 'ZZ',
         igv: '10',
         pVenta: 0,
-        descuento: 0
+        descuento: 0,
+        has_icbper: false
     });
 
     const handleOpenModal = () => {
@@ -20,7 +21,8 @@ const AddItemButton = ({ onAddItem, disabled, unidadOptions = [], igvOptions = [
             unidad: unidadOptions.length > 0 ? (unidadOptions.find(u => u.id === 'ZZ') ? 'ZZ' : unidadOptions[0].id) : 'ZZ',
             igv: igvOptions.length > 0 ? (igvOptions.find(o => o.id === '10') ? '10' : igvOptions[0].id) : '10',
             pVenta: 0,
-            descuento: 0
+            descuento: 0,
+            has_icbper: false
         });
         setShowModal(true);
     };
@@ -36,7 +38,12 @@ const AddItemButton = ({ onAddItem, disabled, unidadOptions = [], igvOptions = [
             alert('Por favor ingrese una descripción');
             return;
         }
-        onAddItem(newItem);
+        onAddItem({
+            ...newItem,
+            cantidad: parseFloat(newItem.cantidad || 0),
+            pVenta: parseFloat(newItem.pVenta || 0),
+            descuento: parseFloat(newItem.descuento || 0)
+        });
         setShowModal(false);
     };
 
@@ -109,15 +116,33 @@ const AddItemButton = ({ onAddItem, disabled, unidadOptions = [], igvOptions = [
                             </div>
                         </div>
                     </div>
-                    <div className="form-group-custom">
-                        <label>IGV:</label>
-                        <CustomSelect 
-                            options={igvOptions}
-                            label="nombre"
-                            value="id"
-                            initialValue={newItem.igv}
-                            onSelect={(opt) => handleChange('igv', opt.id)}
-                        />
+                    <div className="row">
+                        <div className="col-md-6">
+                            <div className="form-group-custom">
+                                <label>IGV:</label>
+                                <CustomSelect 
+                                    options={igvOptions}
+                                    label="nombre"
+                                    value="id"
+                                    initialValue={newItem.igv}
+                                    onSelect={(opt) => handleChange('igv', opt.id)}
+                                />
+                            </div>
+                        </div>
+                        <div className="col-md-6 d-flex align-items-center">
+                            <div className="form-check">
+                                <input 
+                                    className="form-check-input" 
+                                    type="checkbox" 
+                                    id="has_icbper"
+                                    checked={newItem.has_icbper}
+                                    onChange={(e) => handleChange('has_icbper', e.target.checked)}
+                                />
+                                <label className="form-check-label" htmlFor="has_icbper">
+                                    Impuesto bolsas (ICBPER)
+                                </label>
+                            </div>
+                        </div>
                     </div>
                     <div className="d-flex justify-content-end mt-3">
                         <button className="btn btn-secondary mr-2" onClick={handleCloseModal}>Cancelar</button>

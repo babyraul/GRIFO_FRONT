@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useHistory } from 'react-router-dom';
+import moment from 'moment';
 import '../styles/EmitirComprobante.css';
 import '../../componentes/styles/PreVenta.css';
 import Notify from '../../componentes/Notify';
 import ClientSelector from '../../componentes/invoice/ClientSelector';
 import CustomSelect from '../../componentes/shared/CustomSelect';
+import Modal from '../../componentes/Modal';
 import { BOLETA, FACTURA } from '../../Global';
 import AddItemButton from './componentes/AddItemButton';
 import ItemsTable from './componentes/ItemsTable';
+import { calculateTotals } from './helpers/calculos';
 
 const formaPagoOptions = [
     { id: 'CONTADO', nombre: 'CONTADO' },
@@ -25,6 +28,7 @@ const tipoDocOptions = [
 ];
 
 const EmitirComprobante = () => {
+    const history = useHistory();
     const [cliente, setCliente] = useState(null);
     const [tipoOperacion, setTipoOperacion] = useState('0101');
     const [tipoOperacionOptions, setTipoOperacionOptions] = useState([]);
@@ -37,8 +41,12 @@ const EmitirComprobante = () => {
     const [moneda, setMoneda] = useState('DOLARES');
     const [tipoCambio, setTipoCambio] = useState('3.75');
     const [observacion, setObservacion] = useState('');
+    const [globalDiscount, setGlobalDiscount] = useState(0);
 
     const [availableTipoDocOptions, setAvailableTipoDocOptions] = useState(tipoDocOptions);
+
+    const [puedeVender, setPuedeVender] = useState(true);
+    const [modalApertura, setModalApertura] = useState(false);
 
     useEffect(() => {
         const fetchTipoOperaciones = async () => {
@@ -77,9 +85,51 @@ const EmitirComprobante = () => {
                 console.error("Error al cargar afectación IGV:", error);
             }
         };
+
+        const checkAperturarCaja = async () => {
+            let permiso = null;
+            try {
+                const response = await fetch(`/api/cajas/user/validar`);
+                const data = await response.json();
+                permiso = data.ValidarUser === true;
+            } catch (e) {
+                permiso = false;
+            }
+
+            if (!permiso) {
+                setPuedeVender(true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/cajas/verificar/Turno`);
+                const turnoInfo = await response.json();
+                
+                if (!turnoInfo.Turno || !turnoInfo.Turno[0] || !turnoInfo.Turno[0][0]) {
+                    setPuedeVender(false);
+                    Notify("Se ha detectado que la caja se encuentra cerrada", "warning");
+                    return;
+                }
+
+                const turno = turnoInfo.Turno[0][0];
+                const fechaInicio = moment(turno.FechaInicio);
+                const fechaTope = moment(`${fechaInicio.format('YYYY-MM-DD')} 03:30:00`).add({ days: 1 });
+                const now = moment();
+
+                const duration = moment.duration(now.diff(fechaTope));
+                const shouldReopen = duration.asHours() >= 0;
+                
+                setModalApertura(shouldReopen);
+                setPuedeVender(!shouldReopen);
+            } catch (e) {
+                setPuedeVender(false);
+            }
+        };
+
         fetchTipoOperaciones();
         fetchUnidades();
         fetchAfectacionIgv();
+        checkAperturarCaja();
     }, []);
 
     useEffect(() => {
@@ -117,24 +167,16 @@ const EmitirComprobante = () => {
         setItems(items.map(item => item.id === id ? { ...item, [field]: value } : item));
     };
 
-    const calculateTotals = () => {
-        return {
-            gravadas: '0.00',
-            exoneradas: '0.00',
-            inafectas: '0.00',
-            igv: '0.00',
-            total: '0.00'
-        };
-    };
-
-    const totals = calculateTotals();
+    const totals = calculateTotals(items, globalDiscount);
 
     const handleEmitir = () => {
+        if (!puedeVender) return Notify('No puede realizar la venta, debe aperturar caja', 'warning');
         if (!cliente) return Notify('Debe seleccionar un cliente', 'error');
+        if (items.length === 0) return Notify('Debe agregar al menos un item', 'error');
         Notify('Comprobante emitido correctamente (Simulado)');
     };
 
-    const isFieldDisabled = !cliente;
+    const isFieldDisabled = !cliente || !puedeVender;
 
     return (
         <div className="emitir-comprobante-container">
@@ -211,7 +253,14 @@ const EmitirComprobante = () => {
                     <div className="summary-table">
                         <div className="summary-row">
                             <span>Descuento global</span>
-                            <span>0</span>
+                            <input 
+                                type="number" 
+                                className="summary-input"
+                                value={globalDiscount}
+                                onChange={(e) => setGlobalDiscount(e.target.value)}
+                                onFocus={(e) => e.target.select()}
+                                disabled={isFieldDisabled}
+                            />
                         </div>
                         <div className="summary-row">
                             <span>Gravadas</span>
@@ -227,15 +276,15 @@ const EmitirComprobante = () => {
                         </div>
                         <div className="summary-row">
                             <span>Gratuitas</span>
-                            <span>0</span>
+                            <span>{totals.gratuitas}</span>
                         </div>
                         <div className="summary-row">
                             <span>Exportación</span>
-                            <span>0</span>
+                            <span>{totals.exportacion}</span>
                         </div>
                         <div className="summary-row">
                             <span>ICBPER</span>
-                            <span>0</span>
+                            <span>{totals.icbper}</span>
                         </div>
                         <div className="summary-row">
                             <span>IGV</span>
@@ -302,12 +351,48 @@ const EmitirComprobante = () => {
                     ></textarea>
                 </div>
 
-                <div className="emitir-btn-container">
-                    <button className="emitir-btn" onClick={handleEmitir} disabled={isFieldDisabled}>
-                        EMITIR COMPROBANTE
-                    </button>
-                </div>
+                {puedeVender && (
+                    <div className="emitir-btn-container">
+                        <button className="emitir-btn" onClick={handleEmitir} disabled={isFieldDisabled}>
+                            EMITIR COMPROBANTE
+                        </button>
+                    </div>
+                )}
+                {!puedeVender && (
+                    <div className="alert alert-danger text-center mt-4">
+                        <strong>Aviso:</strong> No puede emitir comprobantes hasta que aperture una caja.
+                    </div>
+                )}
             </div>
+
+            <Modal
+                isOpen={modalApertura}
+                onClose={() => setModalApertura(false)}
+                title={"Aviso de apertura de caja"}
+            >
+                <div className={modalApertura ? "container" : null}
+                     style={modalApertura ? {width: "600px"} : null}>
+
+                    <div className="alert alert-warning mt-3" role="alert">
+                        <h4 className="alert-heading">Aviso!</h4>
+                        <p>
+                            Queremos informarle que hemos detectado que la tarea de cierre de caja no ha sido
+                            completada.
+                        </p>
+                    </div>
+
+                    <div className="d-flex justify-content-center my-2">
+                        <button
+                            className="btn btn-verde-mfp"
+                            onClick={() => {
+                                Notify("Es necesario cerrar y abrir nuevamente. el turno de la caja y las fechas no coinciden, para garantizar una gestión financiera adecuada. Esto implica hacer un recuento de todo el efectivo, cheques y otros medios de pago, registrar los montos en un informe de cierre de caja y abrir un nuevo turno de caja con la fecha actual. Es recomendable hacerlo con regularidad para mantener una contabilidad precisa.", "warning")
+                                history.push(`/AperturarTurnosMovcaja`)
+                            }}
+                        >Ir a caja
+                        </button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };

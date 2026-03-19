@@ -13,6 +13,7 @@ const ItemsTable = ({ items, onRemoveItem, onItemChange, disabled, unidadOptions
                         <th style={{width: '180px'}}>Und.</th>
                         <th style={{width: '180px'}}>IGV</th>
                         <th style={{width: '120px'}}>P. Venta</th>
+                        <th style={{width: '100px'}}>Desc.</th>
                         <th style={{width: '50px'}}></th>
                     </tr>
                 </thead>
@@ -66,6 +67,16 @@ const ItemsTable = ({ items, onRemoveItem, onItemChange, disabled, unidadOptions
                                     className="table-input" 
                                     value={item.pVenta}
                                     onChange={(e) => onItemChange(item.id, 'pVenta', e.target.value)}
+                                    onFocus={(e) => e.target.select()}
+                                    disabled={disabled}
+                                />
+                            </td>
+                            <td>
+                                <input 
+                                    type="number" 
+                                    className="table-input" 
+                                    value={item.descuento}
+                                    onChange={(e) => onItemChange(item.id, 'descuento', e.target.value)}
                                     onFocus={(e) => e.target.select()}
                                     disabled={disabled}
                                 />
