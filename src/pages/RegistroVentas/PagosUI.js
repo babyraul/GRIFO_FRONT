@@ -128,6 +128,7 @@ const PagosUI = props => {
     const [showModalWhatsApp, setShowModalWhatsApp] = useState(false);
     const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
     const [whatsAppNumber, setWhatsAppNumber] = useState("");
+    const [whatsAppPlaceholder, setWhatsAppPlaceholder] = useState("Ingrese 9 dígitos");
     const whatsAppInputRef = React.useRef(null);
 
     // Cálculos memoizados
@@ -279,21 +280,32 @@ const PagosUI = props => {
 
     // Handlers
     const openModalWhatsApp = useCallback(() => {
-        let cleanNumber = props.preventa.Celular || "";
+        const rawPhone = (props.Venta && props.Venta.Celular) || props.preventa.Celular || "";
+        let cleanNumber = String(rawPhone).replace(/\D/g, "");
+
         if (cleanNumber.startsWith("51") && cleanNumber.length > 9) {
             cleanNumber = cleanNumber.substring(2);
         }
-        setWhatsAppNumber(cleanNumber);
+
+        if (cleanNumber.length > 9) {
+            cleanNumber = cleanNumber.slice(-9);
+        }
+
+        setWhatsAppPlaceholder(cleanNumber.length === 9 ? cleanNumber : "Ingrese 9 dígitos");
+        setWhatsAppNumber("");
         setShowModalWhatsApp(true);
-    }, [props.preventa.Celular]);
+    }, [props.Venta, props.preventa.Celular]);
 
     const handleCloseModalWhatsApp = useCallback(() => {
         setShowModalWhatsApp(false);
         setWhatsAppNumber("");
+        setWhatsAppPlaceholder("Ingrese 9 dígitos");
     }, []);
 
             const sendWhatsApp = useCallback(async () => {
-                if (!whatsAppNumber || whatsAppNumber.length !== 9) {
+                const numeroDestino = (whatsAppNumber || whatsAppPlaceholder || "").trim();
+
+                if (!numeroDestino || numeroDestino.length !== 9) {
                     notificarMsg("Por favor, ingrese un número de WhatsApp válido (9 dígitos).", "warning");
                     return;
                 }
@@ -327,7 +339,7 @@ const PagosUI = props => {
                             "apikey": ApiKey
                         },
                         body: JSON.stringify({
-                            number: `51${whatsAppNumber}`,
+                            number: `51${numeroDestino}`,
                             text: `*${rv.Empresa || ''}*\n*RUC: ${rv.Ruc || ''}*\n_______________________________\n\n*📄 COMPROBANTE ELECTRÓNICO*\n*🧾 ${rv.Serie || ''}-${((rv.NumeroComprobante || '').toString().replace(/^0+/, '') || '0')}*\n*💰 TOTAL: ${rv.Simbolo || 'S/'}. ${decimalAdjust('floor', rv.Total, -2).toFixed(2)}*\n\nEstimado cliente, puede gestionar sus archivos en los siguientes enlaces:\n\n*📁 Descarga Directa:*\n🔹 *XML:* ${xmlUrl}\n🔹 *CDR:* ${cdrUrl}\n\n*📑 ¿Necesitas el PDF?*\nConviértelo aquí: https://mifacturaperu.com/convertidor.php\n\n🌐 _WWW.MIFACTURAPERU.COM_`,
                             delay: 1200,
                             linkPreview: true
@@ -354,7 +366,7 @@ const PagosUI = props => {
             } finally {
                 setIsSendingWhatsApp(false);
             }
-        }, [whatsAppNumber, handleCloseModalWhatsApp]);
+        }, [whatsAppNumber, whatsAppPlaceholder, handleCloseModalWhatsApp]);
 
     const handlePaymentMethodClick = useCallback((tipoPago) => {
         const methodConfig = PAYMENT_METHODS_CONFIG[tipoPago];
@@ -977,10 +989,10 @@ const PagosUI = props => {
                                 ref={whatsAppInputRef}
                                 type="text"
                                 className="form-control"
-                                placeholder="Ingrese 9 dígitos"
+                                placeholder={whatsAppPlaceholder}
                                 maxLength="9"
                                 value={whatsAppNumber}
-                                onChange={e => setWhatsAppNumber(e.target.value)}
+                                onChange={e => setWhatsAppNumber(e.target.value.replace(/\D/g, ""))}
                             />
                         </div>
                     </div>
