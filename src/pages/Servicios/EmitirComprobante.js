@@ -7,19 +7,20 @@ import Notify from '../../componentes/Notify';
 import ClientSelector from '../../componentes/invoice/ClientSelector';
 import CustomSelect from '../../componentes/shared/CustomSelect';
 import Modal from '../../componentes/Modal';
-import { BOLETA, FACTURA } from '../../Global';
+import { BOLETA, CONTADO, CREDITO, FACTURA, IGV } from '../../Global';
+import dr from '../../Global';
 import AddItemButton from './componentes/AddItemButton';
 import ItemsTable from './componentes/ItemsTable';
-import { calculateTotals } from './helpers/calculos';
+import { calculateTotals, esOperacionGravada } from './helpers/calculos';
 
 const formaPagoOptions = [
-    { id: 'CONTADO', nombre: 'CONTADO' },
-    { id: 'CREDITO', nombre: 'CREDITO' }
+    { id: CONTADO, nombre: 'CONTADO' },
+    { id: CREDITO, nombre: 'CREDITO' }
 ];
 
 const monedaOptions = [
     { id: 'SOLES', nombre: 'SOLES' },
-    { id: 'DOLARES', nombre: 'DOLARES' }
+    { id: 'DOLARES', nombre: 'DOLARES AMERICANOS' }
 ];
 
 const tipoDocOptions = [
@@ -37,11 +38,15 @@ const EmitirComprobante = () => {
     const [tipoDoc, setTipoDoc] = useState(BOLETA);
     const [fechaEmision, setFechaEmision] = useState(new Date().toISOString().slice(0, 16));
     const [items, setItems] = useState([]);
-    const [formaPago, setFormaPago] = useState('CONTADO');
-    const [moneda, setMoneda] = useState('DOLARES');
-    const [tipoCambio, setTipoCambio] = useState('3.75');
+    const [formaPago, setFormaPago] = useState(CONTADO);
+    const [moneda, setMoneda] = useState('SOLES');
+    const [tipoCambio, setTipoCambio] = useState('1.000');
     const [observacion, setObservacion] = useState('');
     const [globalDiscount, setGlobalDiscount] = useState(0);
+
+    const [cantCuotas, setCantCuotas] = useState(1);
+    const [cantDias, setCantDias] = useState(30);
+    const [cuotas, setCuotas] = useState([]);
 
     const [availableTipoDocOptions, setAvailableTipoDocOptions] = useState(tipoDocOptions);
 
@@ -169,11 +174,92 @@ const EmitirComprobante = () => {
 
     const totals = calculateTotals(items, globalDiscount);
 
+    useEffect(() => {
+        if (formaPago === CREDITO) {
+            const nCuotas = Math.max(1, parseInt(cantCuotas) || 1);
+            const nDias = parseInt(cantDias) || 0;
+            const totalCentimos = Math.round(parseFloat(totals.total) * 100) || 0;
+            
+            const nuevasCuotas = [];
+            const montoCuotaCentimos = Math.floor(totalCentimos / nCuotas);
+            let acumuladoCentimos = 0;
+
+            for (let i = 1; i <= nCuotas; i++) {
+                const fecha = moment(fechaEmision).add(nDias * i, 'days').format('YYYY-MM-DD');
+                let montoCentimos = montoCuotaCentimos;
+                
+                if (i === nCuotas) {
+                    montoCentimos = totalCentimos - acumuladoCentimos;
+                } else {
+                    acumuladoCentimos += montoCentimos;
+                }
+
+                nuevasCuotas.push({
+                    id: i,
+                    fecha: fecha,
+                    monto: (montoCentimos / 100).toFixed(2)
+                });
+            }
+            setCuotas(nuevasCuotas);
+        } else {
+            setCuotas([]);
+        }
+    }, [formaPago, cantCuotas, cantDias, totals.total, fechaEmision]);
+
+    const updateCuota = (id, field, value) => {
+        setCuotas(prevCuotas => prevCuotas.map(c => c.id === id ? { ...c, [field]: value } : c));
+    };
+
     const handleEmitir = () => {
         if (!puedeVender) return Notify('No puede realizar la venta, debe aperturar caja', 'warning');
         if (!cliente) return Notify('Debe seleccionar un cliente', 'error');
         if (items.length === 0) return Notify('Debe agregar al menos un item', 'error');
-        Notify('Comprobante emitido correctamente (Simulado)');
+
+        if (formaPago === CREDITO) {
+            const nCuotasInt = parseInt(cantCuotas) || 0;
+            if (nCuotasInt < 1) return Notify('La cantidad de cuotas debe ser mayor o igual a 1', 'error');
+
+            const totalCuotasCentimos = cuotas.reduce((acc, c) => acc + Math.round(parseFloat(c.monto || 0) * 100), 0);
+            const totalDocumentoCentimos = Math.round(parseFloat(totals.total) * 100);
+
+            if (totalCuotasCentimos !== totalDocumentoCentimos) {
+                return Notify(`El monto total de las cuotas (${(totalCuotasCentimos / 100).toFixed(2)}) no coincide con el total del comprobante (${(totalDocumentoCentimos / 100).toFixed(2)})`, 'error');
+            }
+        }
+
+        const payload = {
+            tipo_operacion: tipoOperacion,
+            tipo_documento: tipoDoc,
+            fecha_emision: fechaEmision,
+            moneda: moneda,
+            tipo_cambio: tipoCambio,
+            cliente: {
+                tipo_documento: cliente.IdTipoDocumento,
+                numero: cliente.NroTipoDocumento || cliente.NumeroDocumento,
+                razon_social: cliente.RazonSocial || cliente.Nombre,
+                direccion: cliente.Direccion
+            },
+            items: items.map(item => {
+                const tasaIgv = esOperacionGravada(String(item.igv)) ? IGV : 0;
+                return {
+                    unidad: item.unidad,
+                    descripcion: item.descripcion,
+                    cantidad: String(item.cantidad),
+                    unit_price: dr(item.pVenta / (1 + tasaIgv)).toString(),
+                    price_with_igv: String(item.pVenta),
+                    igv_code: item.igv,
+                    descuento: String(item.descuento),
+                    has_icbper: item.has_icbper
+                };
+            }),
+            totales: totals,
+            forma_pago: formaPago,
+            cuotas: formaPago === CREDITO ? cuotas : [],
+            observacion: observacion
+        };
+
+        console.log(payload);
+        Notify('Comprobante emitido correctamente');
     };
 
     const isFieldDisabled = !cliente || !puedeVender;
@@ -292,7 +378,7 @@ const EmitirComprobante = () => {
                         </div>
                         <div className="summary-row total">
                             <span>Total</span>
-                            <span>{totals.total}</span>
+                            <span>{moneda === 'SOLES' ? 'S/' : '$'} {totals.total}</span>
                         </div>
                     </div>
                 </div>
@@ -320,25 +406,121 @@ const EmitirComprobante = () => {
                                 label="nombre"
                                 value="id"
                                 initialValue={moneda}
-                                onSelect={(item) => setMoneda(item.id)}
+                                onSelect={(item) => {
+                                    setMoneda(item.id);
+                                    if (item.id === 'SOLES') {
+                                        setTipoCambio('1.000');
+                                    } else if (item.id === 'DOLARES') {
+                                        setTipoCambio('3.500');
+                                    }
+                                }}
                                 disabled={isFieldDisabled}
                             />
                         </div>
                     </div>
-                    <div className="col-md-4">
-                        <div className="form-group-custom">
-                            <label>Tipo de cambio</label>
-                            <input 
-                                type="number" 
-                                step="0.001"
-                                className="form-input-custom" 
-                                value={tipoCambio}
-                                onChange={(e) => setTipoCambio(e.target.value)}
-                                disabled={isFieldDisabled}
-                            />
+                    {moneda === 'DOLARES' && (
+                        <div className="col-md-4">
+                            <div className="form-group-custom">
+                                <label>Tipo de cambio</label>
+                                <input 
+                                    type="number" 
+                                    step="0.001"
+                                    className="form-input-custom" 
+                                    value={tipoCambio}
+                                    onChange={(e) => setTipoCambio(e.target.value)}
+                                    disabled={isFieldDisabled}
+                                />
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
+
+                {formaPago === CREDITO && (
+                    <>
+                        <div className="row mt-2">
+                            <div className="col-md-4">
+                                <div className="form-group-custom">
+                                    <label>Cantidad de cuotas</label>
+                                    <input 
+                                        type="number" 
+                                        className="form-input-custom" 
+                                        value={cantCuotas}
+                                        onChange={(e) => setCantCuotas(e.target.value)}
+                                        min="1"
+                                        disabled={isFieldDisabled}
+                                    />
+                                </div>
+                            </div>
+                            <div className="col-md-4">
+                                <div className="form-group-custom">
+                                    <label>Días de intervalo</label>
+                                    <input 
+                                        type="number" 
+                                        className="form-input-custom" 
+                                        value={cantDias}
+                                        onChange={(e) => setCantDias(e.target.value)}
+                                        min="0"
+                                        disabled={isFieldDisabled}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-3">
+                            <h6 className="font-weight-bold">Cronograma de pagos</h6>
+                            <div className="table-responsive">
+                                <table className="table table-sm table-bordered">
+                                    <thead className="thead-light">
+                                        <tr>
+                                            <th style={{width: '10%'}}>#</th>
+                                            <th>Fecha de pago</th>
+                                            <th>Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {cuotas.map((cuota, index) => (
+                                            <tr key={cuota.id}>
+                                                <td className="align-middle text-center">{index + 1}</td>
+                                                <td>
+                                                    <input 
+                                                        type="date" 
+                                                        className="form-control"
+                                                        value={cuota.fecha}
+                                                        onChange={(e) => updateCuota(cuota.id, 'fecha', e.target.value)}
+                                                        disabled={isFieldDisabled}
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <div className='input-group'>
+                                                        <div className='input-group-prepend'>
+                                                            <span className="input-group-text">{moneda === 'SOLES' ? 'S/' : '$'}</span>
+                                                        </div>
+                                                        <input 
+                                                            type="number" 
+                                                            className="form-control"
+                                                            value={cuota.monto}
+                                                            onChange={(e) => updateCuota(cuota.id, 'monto', e.target.value)}
+                                                            step="0.01"
+                                                            disabled={isFieldDisabled}
+                                                        />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr className="bg-light">
+                                            <th colSpan="2" className="text-right">Total cuotas:</th>
+                                            <th className="font-weight-bold" style={{"color": "#009688"}}>
+                                                {moneda === 'SOLES' ? 'S/' : '$'} {cuotas.reduce((acc, c) => acc + parseFloat(c.monto || 0), 0).toFixed(2)}
+                                            </th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </>
+                )}
 
                 <h5 className="section-title">Observación</h5>
                 <div className="form-group-custom">

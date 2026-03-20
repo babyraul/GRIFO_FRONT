@@ -1,6 +1,5 @@
 import { IGV, ICBPER } from '../../../Global';
-
-const FACTOR_DOCE_DECIMALES = 1000000000000;
+import dr from '../../../Global';
 
 const CODIGOS_AFECTACION = {
     GRAVADO: ['10', '11', '12', '13', '14', '15', '16', '17'],
@@ -33,9 +32,9 @@ export function calculateTotals(items, descuentoGlobalConImpuestos = 0) {
         let tasaIgvAplicable = 0;
         if (esOperacionGravada(codigoIgvItem)) tasaIgvAplicable = IGV;
 
-        const precioUnitarioSinImpuesto = Math.floor((precioVentaConImpuestos * FACTOR_DOCE_DECIMALES) / (1 + tasaIgvAplicable));
+        const precioUnitarioSinImpuesto = dr(precioVentaConImpuestos / (1 + tasaIgvAplicable));
         
-        const descuentoUnitarioSinImpuesto = Math.floor((descuentoItemConImpuestos * FACTOR_DOCE_DECIMALES) / (1 + tasaIgvAplicable));
+        const descuentoUnitarioSinImpuesto = dr(descuentoItemConImpuestos / (1 + tasaIgvAplicable));
 
         const valorVentaItem = (precioUnitarioSinImpuesto * cantidadItem) - descuentoUnitarioSinImpuesto;
 
@@ -59,20 +58,18 @@ export function calculateTotals(items, descuentoGlobalConImpuestos = 0) {
     });
 
     const descuentoGlobalNumerico = parseFloat(descuentoGlobalConImpuestos || 0);
-    const montoDescuentoGlobalSinImpuesto = Math.floor((descuentoGlobalNumerico * FACTOR_DOCE_DECIMALES) / (1 + IGV));
+    const montoDescuentoGlobalSinImpuesto = dr(descuentoGlobalNumerico / (1 + IGV));
     
     const totalGravadoNeto = acumuladorGravado - montoDescuentoGlobalSinImpuesto;
     
     const montoIgv = totalGravadoNeto * IGV;
 
-    const DIVISOR_PARA_CONVERSION_A_CENTIMOS = FACTOR_DOCE_DECIMALES / 100;
-
-    const totalGravadoCentimos = Math.round(totalGravadoNeto / DIVISOR_PARA_CONVERSION_A_CENTIMOS);
-    const totalExoneradoCentimos = Math.round(acumuladorExonerado / DIVISOR_PARA_CONVERSION_A_CENTIMOS);
-    const totalInafectoCentimos = Math.round(acumuladorInafecto / DIVISOR_PARA_CONVERSION_A_CENTIMOS);
-    const totalExportacionCentimos = Math.round(acumuladorExportacion / DIVISOR_PARA_CONVERSION_A_CENTIMOS);
-    const totalGratuitoCentimos = Math.round(acumuladorGratuito / DIVISOR_PARA_CONVERSION_A_CENTIMOS);
-    const totalIgvCentimos = Math.round(montoIgv / DIVISOR_PARA_CONVERSION_A_CENTIMOS);
+    const totalGravadoCentimos = Math.round(totalGravadoNeto * 100);
+    const totalExoneradoCentimos = Math.round(acumuladorExonerado * 100);
+    const totalInafectoCentimos = Math.round(acumuladorInafecto * 100);
+    const totalExportacionCentimos = Math.round(acumuladorExportacion * 100);
+    const totalGratuitoCentimos = Math.round(acumuladorGratuito * 100);
+    const totalIgvCentimos = Math.round(montoIgv * 100);
 
     const importeTotalComprobanteCentimos = totalGravadoCentimos + totalExoneradoCentimos + totalInafectoCentimos + totalExportacionCentimos + totalIgvCentimos + acumuladorIcbperEnCentimos;
 
@@ -88,3 +85,4 @@ export function calculateTotals(items, descuentoGlobalConImpuestos = 0) {
         total: (importeTotalComprobanteCentimos / 100).toFixed(2)
     };
 }
+
