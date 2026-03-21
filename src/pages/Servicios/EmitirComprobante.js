@@ -50,6 +50,7 @@ const EmitirComprobante = () => {
 
     const [availableTipoDocOptions, setAvailableTipoDocOptions] = useState(tipoDocOptions);
 
+    const [idTurnoCaja, setIdTurnoCaja] = useState(null);
     const [puedeVender, setPuedeVender] = useState(true);
     const [modalApertura, setModalApertura] = useState(false);
 
@@ -117,6 +118,8 @@ const EmitirComprobante = () => {
                 }
 
                 const turno = turnoInfo.Turno[0][0];
+                setIdTurnoCaja(turno.IdTurnoCaja);
+
                 const fechaInicio = moment(turno.FechaInicio);
                 const fechaTope = moment(`${fechaInicio.format('YYYY-MM-DD')} 03:30:00`).add({ days: 1 });
                 const now = moment();
@@ -210,7 +213,7 @@ const EmitirComprobante = () => {
         setCuotas(prevCuotas => prevCuotas.map(c => c.id === id ? { ...c, [field]: value } : c));
     };
 
-    const handleEmitir = () => {
+    const handleEmitir = async () => {
         if (!puedeVender) return Notify('No puede realizar la venta, debe aperturar caja', 'warning');
         if (!cliente) return Notify('Debe seleccionar un cliente', 'error');
         if (items.length === 0) return Notify('Debe agregar al menos un item', 'error');
@@ -254,12 +257,39 @@ const EmitirComprobante = () => {
             }),
             totales: totals,
             forma_pago: formaPago,
+            id_turno_caja: idTurnoCaja,
             cuotas: formaPago === CREDITO ? cuotas : [],
             observacion: observacion
         };
 
-        console.log(payload);
-        Notify('Comprobante emitido correctamente');
+        try {
+            const response = await fetch('/api/servicios/emitir', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await response.json();
+            
+            const header = data && data[1] && data[1][0];
+            const estado = header ? header._estado : false;
+
+            if (estado === true || estado === 1) {
+                Notify(header._mensaje || 'Comprobante emitido correctamente', 'success');
+                setTimeout(() => {
+                    history.push('/servicios/facturacion');
+                }, 500);
+            } else {
+                Notify(header?._mensaje || 'Error al emitir el comprobante', 'error');
+            }
+        } catch (error) {
+            console.error("Error al emitir comprobante:", error);
+            Notify('Hubo un error en la comunicación con el servidor', 'error');
+        }
     };
 
     const isFieldDisabled = !cliente || !puedeVender;
