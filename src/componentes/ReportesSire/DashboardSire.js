@@ -1,7 +1,8 @@
 import React, { Component } from "react";
 import "react-moment";
 import moment from "moment";
-import ReporteVentasCompras from "./ReporteVentasCompras";
+import ReporteComprasSire from "./ReporteComprasSire";
+import ReporteVentasSire from "./ReporteVentasSire";
 
 class DashboardSire extends Component {
     constructor(props){
@@ -10,16 +11,24 @@ class DashboardSire extends Component {
             FechaInicio: moment().add(-30, 'days'),
             FechaFin: new Date(),
             loadedSections: {
-                reporteVentasCompras: false
+                reporteCompras: false,
+                reporteVentas: false
             },
             loadingSections: {
-                reporteVentasCompras: false
+                reporteCompras: false,
+                reporteVentas: false
             }
         };
 
         this.timeoutRefs = {
-            reporteVentasCompras: null
+            reporteCompras: null,
+            reporteVentas: null
         };
+    }
+
+    componentDidMount() {
+        this.handleAccordionToggle('reporteCompras', false);
+        this.handleAccordionToggle('reporteVentas', false);
     }
 
     componentWillUnmount() {
@@ -43,7 +52,7 @@ class DashboardSire extends Component {
 
             this.timeoutRefs[section] = setTimeout(() => {
                 this.loadSectionData(section);
-            }, 800);
+            }, 0);
         }
     }
 
@@ -95,35 +104,73 @@ class DashboardSire extends Component {
                                             aria-expanded="true"
                                             aria-controls="collapseOne"
                                             style={{ width: '100%' }}
-                                            onClick={() => this.handleAccordionToggle('reporteVentasCompras', true)}
+                                            onClick={() => this.handleAccordionToggle('reporteCompras', true)}
                                         >
-                                            REPORTE DE VENTAS Y COMPRAS
+                                            REPORTE SIRE DE COMPRAS
                                         </button>
                                     </h2>
                                 </div>
                                 <div className="collapse show" id="collapseOne" 
                                     aria-labelledby="headingOne" data-parent="#accordionExample">
                                     <div className="card-body">
-                                        {loadingSections.reporteVentasCompras ? (
+                                        {loadingSections.reporteCompras ? (
                                             <div className="text-center py-3">
                                                 <div className="spinner-border text-primary" role="status">
                                                     <span className="sr-only">Cargando...</span>
                                                 </div>
-                                                <p className="mt-2">Cargando reporte de ventas y compras...</p>
+                                                <p className="mt-2">Cargando reporte de compras...</p>
                                             </div>
-                                        ) : loadedSections.reporteVentasCompras ? (
+                                        ) : loadedSections.reporteCompras ? (
                                             <div className="reporte-container">
-                                                <ReporteVentasCompras 
-                                                    FechaInicio={FechaInicio}
-                                                    FechaFin={FechaFin}
-                                                />
+                                                <ReporteComprasSire />
                                             </div>
                                         ) : (
                                             <div className="text-center py-3 text-muted">
                                                 <i className="fas fa-chart-pie fa-2x mb-2"></i>
-                                                <p>Expande para cargar el reporte de ventas y compras</p>
+                                                <p>Expande para cargar el reporte de compras</p>
                                             </div>
                                         )} 
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="abed__card-dashboard mt-3">
+                                <div className="abed__card-header" id="headingTwo">
+                                    <h2 className="mb-0 text-center">
+                                        <button
+                                            className="btn"
+                                            type="button"
+                                            data-toggle="collapse"
+                                            data-target="#collapseTwo"
+                                            aria-expanded="true"
+                                            aria-controls="collapseTwo"
+                                            style={{ width: '100%' }}
+                                            onClick={() => this.handleAccordionToggle('reporteVentas', true)}
+                                        >
+                                            REPORTE SIRE DE VENTAS
+                                        </button>
+                                    </h2>
+                                </div>
+                                <div className="collapse show" id="collapseTwo"
+                                    aria-labelledby="headingTwo" data-parent="#accordionExample">
+                                    <div className="card-body">
+                                        {loadingSections.reporteVentas ? (
+                                            <div className="text-center py-3">
+                                                <div className="spinner-border text-primary" role="status">
+                                                    <span className="sr-only">Cargando...</span>
+                                                </div>
+                                                <p className="mt-2">Cargando reporte de ventas...</p>
+                                            </div>
+                                        ) : loadedSections.reporteVentas ? (
+                                            <div className="reporte-container">
+                                                <ReporteVentasSire />
+                                            </div>
+                                        ) : (
+                                            <div className="text-center py-3 text-muted">
+                                                <i className="fas fa-chart-line fa-2x mb-2"></i>
+                                                <p>Expande para cargar el reporte de ventas</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
