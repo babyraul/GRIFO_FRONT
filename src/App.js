@@ -178,6 +178,8 @@ import DashboardSire from './componentes/ReportesSire/DashboardSire';
 import MovimientosConAI from './componentes/MovimientosCAI/MovimientosConAI';
 import ReporteMPComprobantes from './componentes/ReporteMPagoComprobante/ReporteMPComprobantes';
 import ReporteMovAlmacenProductos from './componentes/ReporteMovAlmacenProductos/ReporteProductosMov';
+import EmitirComprobante from './pages/Servicios/EmitirComprobante';
+import ListadoComprobantes from './pages/Servicios/ListadoComprobantes';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
@@ -418,6 +420,8 @@ function App() {
                         <RouterConLogin path="/movimientosai" component={MovimientosConAI} />
                         <RouterConLogin path="/reporte/mediospago/comprobantes" component={ReporteMPComprobantes} />
                         <RouterConLogin path="/reporte/movimmientoAlmacen/productos" component={ReporteMovAlmacenProductos}/>
+                        <RouterConLogin path="/servicios/emitir-comprobante" component={EmitirComprobante} />
+                        <RouterConLogin path="/servicios/facturacion" component={ListadoComprobantes} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>

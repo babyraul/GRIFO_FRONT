@@ -2,7 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom";
 import "../componentes/styles/Modal.css";
 
-function Modal({ isOpen, handleKeyUp, onClose, children, title }) {
+function Modal({ isOpen, handleKeyUp, onClose, children, title, className = "" }) {
   if (!isOpen) {
     return null;
   }
@@ -20,7 +20,7 @@ function Modal({ isOpen, handleKeyUp, onClose, children, title }) {
       onMouseDown={onClose}
       tabIndex="-1"
     >
-      <div className="contenedor" onMouseDown={e => e.stopPropagation()} >
+      <div className={`contenedor ${className}`} onMouseDown={e => e.stopPropagation()} >
         <div className="header">
           <label>{title}</label>
           <button className="close" onClick={onClose}>
