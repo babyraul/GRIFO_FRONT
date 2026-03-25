@@ -14,7 +14,6 @@ class ReporteVentasSire extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            telefonoSoporte: "+51933386658",
             periodoVentas: moment().format("YYYYMM"),
             loadingVentas: false,
             errorVentas: "",
@@ -25,13 +24,6 @@ class ReporteVentasSire extends React.Component {
 
     componentDidMount() {
         this.consultarVentas();
-    }
-
-    redirigirWhatsApp = () => {
-        const { telefonoSoporte } = this.state;
-        const mensaje = encodeURIComponent("Hola, necesito informacion sobre el reporte SIRE de ventas.");
-        const url = `https://wa.me/${telefonoSoporte}?text=${mensaje}`;
-        window.open(url, "_blank");
     }
 
     monthToPeriodo = (monthValue) => {
@@ -164,12 +156,29 @@ class ReporteVentasSire extends React.Component {
             marginBottom: 0,
         };
 
+        const infoIconStyle = {
+            display: "inline-block",
+            width: "16px",
+            height: "16px",
+            borderRadius: "50%",
+            backgroundColor: secondaryColor,
+            color: "white",
+            fontSize: "0.7rem",
+            lineHeight: "16px",
+            textAlign: "center",
+            marginLeft: "5px",
+            cursor: "help",
+        };
+
         return (
             <div className="row mb-3">
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Total Registros</div>
+                            <div style={titleStyle}>
+                                Total Registros
+                                <span style={infoIconStyle} title="Cantidad de comprobantes que usted ha declarado ante SUNAT">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{resumen.totalRegistros}</p>
                         </div>
                     </div>
@@ -177,7 +186,10 @@ class ReporteVentasSire extends React.Component {
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Monto Total (PEN)</div>
+                            <div style={titleStyle}>
+                                Monto Total (PEN)
+                                <span style={infoIconStyle} title="Suma total en soles según su declaración en SUNAT - SIRE">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{this.formatMoney(resumen.totalPEN, "PEN")}</p>
                         </div>
                     </div>
@@ -185,7 +197,10 @@ class ReporteVentasSire extends React.Component {
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Monto Total (USD)</div>
+                            <div style={titleStyle}>
+                                Monto Total (USD)
+                                <span style={infoIconStyle} title="Suma total en dólares según su declaración en SUNAT - SIRE">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{this.formatMoney(resumen.totalUSD, "USD")}</p>
                         </div>
                     </div>
@@ -193,7 +208,10 @@ class ReporteVentasSire extends React.Component {
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Promedio por Comprobante</div>
+                            <div style={titleStyle}>
+                                Promedio por Comprobante
+                                <span style={infoIconStyle} title="Monto promedio de los comprobantes declarados">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{this.formatMoney(resumen.promedio, "PEN")}</p>
                         </div>
                     </div>
@@ -201,7 +219,10 @@ class ReporteVentasSire extends React.Component {
                 <div className="col-md-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Clientes Unicos</div>
+                            <div style={titleStyle}>
+                                Clientes Únicos
+                                <span style={infoIconStyle} title="Cantidad de clientes diferentes en las ventas declaradas">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{resumen.clientesUnicos}</p>
                         </div>
                     </div>
@@ -209,7 +230,10 @@ class ReporteVentasSire extends React.Component {
                 <div className="col-md-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Cliente con Mayor Monto</div>
+                            <div style={titleStyle}>
+                                Cliente con Mayor Monto
+                                <span style={infoIconStyle} title="Cliente con mayor monto acumulado en su declaración">ℹ️</span>
+                            </div>
                             <div className="font-weight-bold" style={{ color: primaryColor }}>
                                 {resumen.topCliente ? (resumen.topCliente.razon_social || "SIN NOMBRE") : "Sin datos"}
                             </div>
@@ -284,7 +308,7 @@ class ReporteVentasSire extends React.Component {
                         accessor: d => d.moneda,
                         filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["moneda"] }),
                         filterAll: true,
-                    },
+                    }
                 ]
             }
         ];
@@ -334,12 +358,62 @@ class ReporteVentasSire extends React.Component {
             totalVentas,
         } = this.state;
 
+        const disclaimerStyle = {
+            backgroundColor: "#fff3cd",
+            borderLeft: "4px solid #ffc107",
+            padding: "12px 15px",
+            borderRadius: "4px",
+            marginBottom: "20px",
+            fontSize: "0.9rem",
+            lineHeight: "1.5",
+        };
+
+        const aclaracionImportanteStyle = {
+            backgroundColor: "#ffe6e6",
+            border: "2px solid #dc3545",
+            borderRadius: "8px",
+            padding: "15px",
+            marginBottom: "20px",
+            lineHeight: "1.6",
+        };
+
+        const bannerStyle = {
+            backgroundColor: "#e7f3ff",
+            border: "2px solid #0066cc",
+            borderRadius: "8px",
+            padding: "15px",
+            marginBottom: "20px",
+            textAlign: "center",
+            fontWeight: "bold",
+            color: "#0066cc",
+        };
+
         return (
             <>
                 <div className="py-3 reporte-ventas-sire-root">
+                    {/* Banner con origen de datos */}
+                    <div style={bannerStyle}>
+                        <span style={{ fontSize: "1.2rem", marginRight: "8px" }}>☁️</span>
+                        DATOS PROVENIENTES DE SUNAT - CONSULTA DIRECTA A SIRE
+                    </div>
+
                     <div className="mb-4 text-center">
-                        <h4 className="text-muted mb-2">Reporte SIRE de Ventas</h4>
-                        <p className="text-muted mb-0">Consulta directa a SUNAT por periodo.</p>
+                        <h4 className="text-muted mb-2">Reporte de Ventas - Consulta SUNAT SISTEMA INTEGRADO DE REGISTROS ELECTRONICOS (SIRE)</h4>
+                        <p className="text-muted mb-0">Información extraída directamente de los registros electrónicos que usted ha declarado ante SUNAT. Estos datos ARE la fuente de verdad para fines fiscales.</p>
+                    </div>
+
+                    {/* Aclaración Importante */}
+                    <div style={aclaracionImportanteStyle}>
+                        <h6 style={{ color: "#dc3545", marginBottom: "10px", fontWeight: "bold" }}>⚠️ ACLARACIÓN IMPORTANTE</h6>
+                        <ul style={{ marginBottom: "0", paddingLeft: "20px" }}>
+                            <li><strong>Estos datos corresponden a sus declaraciones ante SUNAT (SIRE).</strong> Representan lo que <strong>usted ha declarado</strong>, no necesariamente lo que está registrado en el sistema.</li>
+                            <li>Posibles diferencias: ventas anuladas en SUNAT pero aún en sistema, fechas de comprobante diferentes a fechas de emisión real, ajustes por devoluciones no procesadas.</li>
+                            <li>Use este reporte como <strong>fuente oficial para fines fiscales y de auditoría</strong>. Para reconciliar con movimientos internos, compare con el módulo de Ventas del sistema.</li>
+                        </ul>
+                    </div>
+
+                    <div className="alert alert-info mb-4" role="alert">
+                        <strong>ℹ️ Información Importante:</strong> Este reporte es solamente informativo y extraído de los registros de SIRE SUNAT por lo que no se debe de comparar con los registros hechos en el sistema, esta información es de carácter especial y de manejo contable.
                     </div>
 
                     <div className="card border-0 shadow-sm mb-4">
@@ -350,7 +424,7 @@ class ReporteVentasSire extends React.Component {
                                 color: "#fff",
                             }}
                         >
-                            <h5 className="mb-0">Ventas</h5>
+                            <h5 className="mb-0">Ventas SUNAT</h5>
                             <span className="badge badge-light" style={{ color: primaryColor }}>{totalVentas} registros</span>
                         </div>
                         <div className="card-body">
@@ -366,15 +440,20 @@ class ReporteVentasSire extends React.Component {
                                 </div>
                                 <div className="col-md-2">
                                     <button className="btn btn-primary btn-block" onClick={this.consultarVentas} disabled={loadingVentas}>
-                                        {loadingVentas ? "Consultando..." : "Consultar"}
+                                        {loadingVentas ? "Consultando..." : "Consultar SUNAT"}
                                     </button>
                                 </div>
                             </div>
 
                             {errorVentas ? <div className="alert alert-danger">{errorVentas}</div> : null}
-                            {loadingVentas ? <div className="text-muted">Cargando ventas...</div> : this.renderCardsResumen()}
+                            {loadingVentas ? <div className="text-muted"><strong>⏳ Obteniendo datos de SUNAT...</strong></div> : this.renderCardsResumen()}
                             {loadingVentas ? null : this.renderVentasTable()}
                         </div>
+                    </div>
+
+                    {/* Disclaimer al pie */}
+                    <div style={disclaimerStyle}>
+                        <strong>📌 Nota:</strong> La información mostrada corresponde exclusivamente a los registros electrónicos que usted ha declarado ante SUNAT (SIRE). Para ver sus movimientos internos de ventas y realizar comparativos, diríjase al módulo de Ventas del sistema.
                     </div>
                 </div>
             </>

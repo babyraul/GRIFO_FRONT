@@ -14,7 +14,6 @@ class ReporteComprasSire extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            telefonoSoporte: "+51933386658",
             periodoCompras: moment().format("YYYYMM"),
             loadingCompras: false,
             errorCompras: "",
@@ -160,12 +159,29 @@ class ReporteComprasSire extends React.Component {
             marginBottom: 0,
         };
 
+        const infoIconStyle = {
+            display: "inline-block",
+            width: "16px",
+            height: "16px",
+            borderRadius: "50%",
+            backgroundColor: secondaryColor,
+            color: "white",
+            fontSize: "0.7rem",
+            lineHeight: "16px",
+            textAlign: "center",
+            marginLeft: "5px",
+            cursor: "help",
+        };
+
         return (
             <div className="row mb-3">
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Total Registros</div>
+                            <div style={titleStyle}>
+                                Total Registros
+                                <span style={infoIconStyle} title="Cantidad de comprobantes que los proveedores han declarado ante SUNAT">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{resumen.totalRegistros}</p>
                         </div>
                     </div>
@@ -173,7 +189,10 @@ class ReporteComprasSire extends React.Component {
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Monto Total (PEN)</div>
+                            <div style={titleStyle}>
+                                Monto Total (PEN)
+                                <span style={infoIconStyle} title="Suma total en soles según declaración de SUNAT - SIRE">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{this.formatMoney(resumen.totalPEN, "PEN")}</p>
                         </div>
                     </div>
@@ -181,7 +200,10 @@ class ReporteComprasSire extends React.Component {
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Monto Total (USD)</div>
+                            <div style={titleStyle}>
+                                Monto Total (USD)
+                                <span style={infoIconStyle} title="Suma total en dólares según declaración de SUNAT - SIRE">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{this.formatMoney(resumen.totalUSD, "USD")}</p>
                         </div>
                     </div>
@@ -189,7 +211,10 @@ class ReporteComprasSire extends React.Component {
                 <div className="col-md-3 col-sm-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Promedio por Comprobante</div>
+                            <div style={titleStyle}>
+                                Promedio por Comprobante
+                                <span style={infoIconStyle} title="Monto promedio de los comprobantes declarados en SUNAT">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{this.formatMoney(resumen.promedio, "PEN")}</p>
                         </div>
                     </div>
@@ -197,7 +222,10 @@ class ReporteComprasSire extends React.Component {
                 <div className="col-md-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Proveedores Unicos</div>
+                            <div style={titleStyle}>
+                                Proveedores Únicos
+                                <span style={infoIconStyle} title="Cantidad de proveedores diferentes en las compras declaradas">ℹ️</span>
+                            </div>
                             <p style={valueStyle}>{resumen.proveedoresUnicos}</p>
                         </div>
                     </div>
@@ -205,7 +233,10 @@ class ReporteComprasSire extends React.Component {
                 <div className="col-md-6 mb-3">
                     <div className="card h-100" style={cardStyle}>
                         <div className="card-body py-2">
-                            <div style={titleStyle}>Proveedor con Mayor Monto</div>
+                            <div style={titleStyle}>
+                                Proveedor con Mayor Monto
+                                <span style={infoIconStyle} title="Proveedor con mayor monto acumulado en la declaración SUNAT">ℹ️</span>
+                            </div>
                             <div className="font-weight-bold" style={{ color: primaryColor }}>
                                 {resumen.topProveedor ? (resumen.topProveedor.razon_social || "SIN NOMBRE") : "Sin datos"}
                             </div>
@@ -280,7 +311,7 @@ class ReporteComprasSire extends React.Component {
                         accessor: d => d.moneda,
                         filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["moneda"] }),
                         filterAll: true,
-                    },
+                    }
                 ]
             }
         ];
@@ -339,12 +370,62 @@ class ReporteComprasSire extends React.Component {
             totalCompras,
         } = this.state;
 
+        const disclaimerStyle = {
+            backgroundColor: "#fff3cd",
+            borderLeft: "4px solid #ffc107",
+            padding: "12px 15px",
+            borderRadius: "4px",
+            marginBottom: "20px",
+            fontSize: "0.9rem",
+            lineHeight: "1.5",
+        };
+
+        const aclaracionImportanteStyle = {
+            backgroundColor: "#ffe6e6",
+            border: "2px solid #dc3545",
+            borderRadius: "8px",
+            padding: "15px",
+            marginBottom: "20px",
+            lineHeight: "1.6",
+        };
+
+        const bannerStyle = {
+            backgroundColor: "#e7f3ff",
+            border: "2px solid #0066cc",
+            borderRadius: "8px",
+            padding: "15px",
+            marginBottom: "20px",
+            textAlign: "center",
+            fontWeight: "bold",
+            color: "#0066cc",
+        };
+
         return (
             <>
                 <div className="py-3 reporte-compras-sire-root">
+                    {/* Banner con origen de datos */}
+                    <div style={bannerStyle}>
+                        <span style={{ fontSize: "1.2rem", marginRight: "8px" }}>☁️</span>
+                        DATOS PROVENIENTES DE SUNAT - CONSULTA DIRECTA A SIRE
+                    </div>
+
                     <div className="mb-4 text-center">
-                        <h4 className="text-muted mb-2">Reporte SIRE de Compras</h4>
-                        <p className="text-muted mb-0">Consulta directa a SUNAT por periodo.</p>
+                        <h4 className="text-muted mb-2">Reporte de Compras - Consulta SUNAT SISTEMA INTEGRADO DE REGISTROS ELECTRONICOS (SIRE)</h4>
+                        <p className="text-muted mb-0">Información extraída directamente de los registros electrónicos de SUNAT. NO corresponde a movimientos registrados en el sistema interno.</p>
+                    </div>
+
+                    {/* Aclaración Importante */}
+                    <div style={aclaracionImportanteStyle}>
+                        <h6 style={{ color: "#dc3545", marginBottom: "10px", fontWeight: "bold" }}>⚠️ ACLARACIÓN IMPORTANTE</h6>
+                        <ul style={{ marginBottom: "0", paddingLeft: "20px" }}>
+                            <li><strong>Estos datos NO son comparables con sus registros internos.</strong> SUNAT muestra lo que los <strong>PROVEEDORES han declarado</strong>, no lo que usted ha registrado.</li>
+                            <li>Posibles diferencias: compras no registradas aún en el sistema, fechas de comprobante diferentes a fechas de ingreso, montos que no cuadran con su contabilidad.</li>
+                            <li>Use este reporte únicamente para <strong>reconciliación fiscal con SUNAT</strong>, no para validar compras internas.</li>
+                        </ul>
+                    </div>
+
+                    <div className="alert alert-info mb-4" role="alert">
+                        <strong>ℹ️ Información Importante:</strong> Este reporte es solamente informativo y extraído de los registros de SIRE SUNAT por lo que no se debe de comparar con los registros hechos en el sistema, esta información es de carácter especial y de manejo contable.
                     </div>
 
                     <div className="card border-0 shadow-sm mb-4">
@@ -355,7 +436,7 @@ class ReporteComprasSire extends React.Component {
                                 color: "#fff",
                             }}
                         >
-                            <h5 className="mb-0">Compras</h5>
+                            <h5 className="mb-0">Compras SUNAT</h5>
                             <span className="badge badge-light" style={{ color: primaryColor }}>{totalCompras} registros</span>
                         </div>
                         <div className="card-body">
@@ -371,15 +452,20 @@ class ReporteComprasSire extends React.Component {
                                 </div>
                                 <div className="col-md-2">
                                     <button className="btn btn-primary btn-block" onClick={this.consultarCompras} disabled={loadingCompras}>
-                                        {loadingCompras ? "Consultando..." : "Consultar"}
+                                        {loadingCompras ? "Consultando..." : "Consultar SUNAT"}
                                     </button>
                                 </div>
                             </div>
 
                             {errorCompras ? <div className="alert alert-danger">{errorCompras}</div> : null}
-                            {loadingCompras ? <div className="text-muted">Cargando compras...</div> : this.renderCardsResumen()}
+                            {loadingCompras ? <div className="text-muted"><strong>⏳ Obteniendo datos de SUNAT...</strong></div> : this.renderCardsResumen()}
                             {loadingCompras ? null : this.renderComprasTable()}
                         </div>
+                    </div>
+
+                    {/* Disclaimer al pie */}
+                    <div style={disclaimerStyle}>
+                        <strong>📌 Nota:</strong> La información mostrada corresponde exclusivamente a los registros electrónicos declarados por proveedores ante SUNAT. Para ver sus movimientos internos de compras, diríjase al módulo de Compras del sistema.
                     </div>
                 </div>            
             </>
