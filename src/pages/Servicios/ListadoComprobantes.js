@@ -4,7 +4,10 @@ import ReactTable from 'react-table';
 import 'react-table/react-table.css';
 import matchSorter from 'match-sorter';
 import moment from 'moment';
+import swal from 'sweetalert';
 import "../../componentes/Plantillas/Estilos.css";
+import "../../componentes/NotaCreditoDebito/botonesaccion.css";
+import { convertStrToJson } from '../../Global';
 
 const ListadoComprobantes = () => {
     const history = useHistory();
@@ -27,6 +30,8 @@ const ListadoComprobantes = () => {
             console.error("Error obteniendo comprobantes:", error);
             setComprobantes([]);
         } finally {
+            setFechaInicio(moment(fechaInicio).format('YYYY-MM-DD'));
+            setFechaFin(moment(fechaFin).format('YYYY-MM-DD'));
             setLoading(false);
         }
     };
@@ -47,6 +52,33 @@ const ListadoComprobantes = () => {
         console.log("Ver detalle", comprobante);
     };
 
+    const handleEnviarOperador = async (idServicioVenta) => {
+        setLoading(true);
+        try {
+            const response = await fetch(`/api/servicios/ce/${idServicioVenta}`);
+            const rpta = await response.json();
+            if (!rpta.ok) {
+                swal({
+                    title: 'Error de Envío ',
+                    text: rpta.msg || `El Comprobante Electrónico no fué enviado al Operador`,
+                    icon: 'warning'
+                })
+            } else {
+                swal({
+                    title: 'Envío Satisfactorio...! ',
+                    text: `El Comprobante fué enviado al Operador verifique el Código de Respuesta`,
+                    icon: 'success'
+                })
+            }
+            obtenerComprobantes();
+        } catch (error) {
+            console.error("Error enviando a operador:", error);
+            swal("Error", "Ocurrió un error al intentar enviar el comprobante", "error");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const styleCalendar = {
         border: "0.5px solid #acacac",
         borderRadius: "25px",
@@ -60,18 +92,71 @@ const ListadoComprobantes = () => {
             Header: "Opciones",
             id: "IdServicioVenta",
             width: 90,
+            className: "ancho-prueba",
             filterable: false,
             accessor: d => d.IdServicioVenta,
             Cell: f => {
+                let resEnvioSunat = convertStrToJson(f.original.RespuestaSunat);
+                const rv = f.original;
+
+                const oldXmlUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.RucEmisor}/xml/${rv.CodigoTipoComprobante}/${rv.RucEmisor}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.xml`;
+                const oldCdrUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.RucEmisor}/xml/${rv.CodigoTipoComprobante}/R-${rv.RucEmisor}-${rv.CodigoTipoComprobante}-${rv.Serie}-${rv.NumeroComprobante}.zip`;
+
+                let xml = (resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado : oldXmlUrl).replace('http', 'https');
+                let cdrZip = (resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : oldCdrUrl).replace('http', 'https');
+
                 return (
                     <div align="center">
-                        <button
-                            className="boton__outline-pequeno--c"
-                            onClick={() => verDetalle(f.original)}
-                            title="Ver detalle de Servicio"
-                        >
-                            {<i className="fas fa-money-check"></i>}
-                        </button>
+                        <div className="dropdown">
+                            <button className="btn options-ventas" type="button"
+                                    data-toggle="dropdown" aria-expanded="false">
+                            </button>
+                            <div className="dropdown-menu py-1">
+                                <div className="dropdown-item px-2">
+                                    <button
+                                        className="btn btn-primary btn-sm btn-block font-weight-bold"
+                                        onClick={() => verDetalle(f.original)}
+                                        title="Ver detalle de Servicio"
+                                    >
+                                        Ver detalle
+                                    </button>
+                                </div>
+                                <div className="dropdown-item px-2">
+                                    <button
+                                        className="btn btn-info btn-sm btn-block font-weight-bold"
+                                        disabled={f.original.EstadoSUNAT === "ACEPTADO" || f.original.Estado === "ANULADA"}
+                                        onClick={() => handleEnviarOperador(f.original.IdServicioVenta)}
+                                        title="Enviar a Operador"
+                                    >
+                                        Enviar a operador
+                                    </button>
+                                </div>
+                                {xml ? (
+                                    <div className="dropdown-item px-2">
+                                        <a
+                                            className="btn btn-success btn-sm btn-block font-weight-bold"
+                                            target="blank"
+                                            title={`Descargar XML`}
+                                            href={xml}
+                                        >
+                                            Descargar XML
+                                        </a>
+                                    </div>
+                                ) : null}
+                                {cdrZip ? (
+                                    <div className="dropdown-item px-2">
+                                        <a
+                                            className="btn btn-success btn-sm btn-block font-weight-bold"
+                                            target="blank"
+                                            href={cdrZip}
+                                            title="Descargar CDR"
+                                        >
+                                            Descargar CDR
+                                        </a>
+                                    </div>
+                                ) : null}
+                            </div>
+                        </div>
                     </div>
                 );
             },
@@ -82,11 +167,37 @@ const ListadoComprobantes = () => {
             })
         },
         {
-            Header: "Estado",
-            id: "Estado",
+            Header: "EstadoCE",
+            id: "EstadoSUNAT",
             width: 100,
-            accessor: d => d.Estado,
-            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["Estado"] }),
+            accessor: d => d.EstadoSUNAT,
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["EstadoSUNAT"] }),
+            filterAll: true,
+            getProps: (state, rowInfo) => ({
+                style: {
+                    background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
+                }
+            })
+        },
+        {
+            Header: "Serie",
+            id: "Serie",
+            width: 70,
+            accessor: d => d.Serie,
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["Serie"] }),
+            filterAll: true,
+            getProps: (state, rowInfo) => ({
+                style: {
+                    background: rowInfo && rowInfo.row.Estado === "ANULADA" ? "#ffcccc" : null
+                }
+            })
+        },
+        {
+            Header: "Nro Comprobante",
+            id: "NumeroComprobante",
+            width: 110,
+            accessor: d => d.NumeroComprobante,
+            filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
             filterAll: true,
             getProps: (state, rowInfo) => ({
                 style: {
