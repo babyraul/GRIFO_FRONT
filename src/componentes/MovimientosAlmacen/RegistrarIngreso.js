@@ -3,14 +3,14 @@ import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import { GastosSelector } from "./GastosSelector";
-import { GUIA_REMISION, NOTA_INGRESO } from "../../Global";
+import { GUIA_REMISION, NOTA_INGRESO, FACTURA, BOLETA } from "../../Global";
 import { OrdenesCompraSelector } from "./ComprasExternasSelector";
 import { NotasEgresoSelector } from "./NotasEgresoSelector";
 import ModalProveedor from "../clientes/ClienteModal";
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 
-export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
+export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel, compraDelaSunat = null }) {
     const [proveedor, setProveedor] = useState(null);
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [gastos, setGastos] = useState([]);
@@ -26,6 +26,8 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     const [confEmpresa, setConfEmpresa] = useState({
         deactivateValidationOnAmountOnMovAlmacen: false
     });
+    const [listaProveedores, setListaProveedores] = useState([]);
+    
     const formProveedorRef = useRef({
         IdProveedor: null,
         Ruc: "",
@@ -38,7 +40,95 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         fetchComprasExternas();
         fetchNotasEgreso();
         fetchConfEmpresa();
+        cargarProveedores();
     }, []);
+
+    // === AUTOCOMPLETAR CUANDO PROVEEDORES SE CARGAN ===
+    useEffect(() => {
+        if (compraDelaSunat && listaProveedores.length > 0) {
+            autocompletarConCompra(compraDelaSunat);
+        }
+    }, [listaProveedores]);
+
+    // === AUTOCOMPLETAR CON DATOS DE COMPRA SUNAT ===
+    const autocompletarConCompra = (compra) => {
+        try {
+            // Normalizar RUC para búsqueda (sin espacios)
+            const rucBuscado = String(compra.ruc_proveedor || "").trim();
+
+            // Buscar proveedor por RUC - comparación flexible
+            const proveedorEncontrado = listaProveedores.find(p => {
+                const rucsDelProveedor = [
+                    String(p.Ruc || "").trim(),
+                    String(p.ruc || "").trim(),
+                    String(p.RUC || "").trim(),
+                    String(p.NumDocumento || "").trim(),
+                    String(p.numdocumento || "").trim(),
+                ];
+                return rucsDelProveedor.includes(rucBuscado);
+            });
+
+            if (!proveedorEncontrado) {
+                notificarError(`Proveedor con RUC ${rucBuscado} no encontrado. Debe seleccionar uno manualmente.`);
+                return;
+            }
+
+            // Armar proveedor en formato esperado
+            const proveedorFormato = {
+                IdProveedor: proveedorEncontrado.IdProveedor,
+                Ruc: proveedorEncontrado.Ruc || compra.ruc_proveedor,
+                NombreComercial: proveedorEncontrado.NombreComercial || proveedorEncontrado.NomProveedor || compra.razon_social,
+                value: `${proveedorEncontrado.IdProveedor}-${proveedorEncontrado.Ruc || compra.ruc_proveedor}`,
+                label: proveedorEncontrado.NombreComercial || proveedorEncontrado.NomProveedor || compra.razon_social
+            };
+
+            // Armar documento vinculado con TODOS los campos necesarios
+            // Mapear códigos SUNAT a tipos de documento del sistema
+            const mapaTipoDoc = {
+                "01": FACTURA,      // 01 = Factura → 2
+                "03": BOLETA,       // 03 = Boleta → 4
+            };
+            const tipoDocMapeado = mapaTipoDoc[compra.tipo_doc] || FACTURA;
+            console.log("🗂️ Mapeando tipo_doc SUNAT:", { sunatTipoDoc: compra.tipo_doc, tipoDocMapeado, FACTURA, BOLETA });
+            
+            const linkedDocFormato = {
+                tipoDoc: tipoDocMapeado,
+                serie: compra.serie || "",
+                correlativo: String(compra.numero || "").trim(),
+                total: Number(compra.total || 0),
+                montoImporteVenta: Number(compra.total || 0),
+                fechaEmision: compra.fecha_emision || moment().format("YYYY-MM-DD"),
+                fechaMovimiento: compra.fecha_emision || moment().format("YYYY-MM-DD"),
+            };
+            console.log("📦 linkedDocFormato:", linkedDocFormato);
+
+            // Glosa descriptiva
+            const tipoDocDesc = compra.tipo_doc_descripcion || "Documento";
+            const glosaGenerada = `Compra según SUNAT - ${tipoDocDesc} ${compra.serie}-${compra.numero} de ${compra.razon_social}`;
+
+            // Aplicar autocompleción
+            setProveedor(proveedorFormato);
+            setLinkedDocument(linkedDocFormato);
+            setGlosa(glosaGenerada);
+            setRucProveedor(proveedorFormato.Ruc);
+
+            notificarMsg("Datos precargados desde SUNAT SIRE", "success");
+        } catch (error) {
+            console.error("Error autocompletando:", error);
+            notificarError("Error al autocompletar datos de SUNAT");
+        }
+    };
+
+    const cargarProveedores = async () => {
+        try {
+            const response = await fetch('/api/proveedores/list/');
+            const data = await response.json();
+            const proveedoresData = data[1] || [];
+            setListaProveedores(proveedoresData);
+        } catch (error) {
+            console.error("Error cargando proveedores:", error);
+        }
+    }
 
     const fetchConfEmpresa = async () => {
         const req = await fetch(`/api/config/emp`);
@@ -327,14 +417,14 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
 
     return <div className="container-fluid" style={{ width: '100%' }}>
         <nav>
-            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                <button class="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
-                <button class="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false" disabled>Items</button>
+            <div className="nav nav-tabs" id="nav-tab" role="tablist">
+                <button className="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
+                <button className="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false" disabled>Items</button>
             </div>
         </nav>
 
-        <div class="tab-content" id="nav-tabContent">
-            <div class="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
+        <div className="tab-content" id="nav-tabContent">
+            <div className="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
                 <div className="row">
                     <div className="col-12">
                         <DatosMovimientoAlmacen
@@ -343,6 +433,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                             onChangeLinkedDocument={onChangeLinkedDocument}
                             handleClickNuevoProveedor={handleClickNuevoProveedor}
                             handleClickBuscarProveedor={handleClickBuscarProveedor}
+                            linkedDocument={linkedDocument}
                         />
                     </div>
                 </div>
@@ -377,7 +468,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                     </div>
                 </div>
             </div>
-            <div class="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
+            <div className="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
             </div>
         </div>
 

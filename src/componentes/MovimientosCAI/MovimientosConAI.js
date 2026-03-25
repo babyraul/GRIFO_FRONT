@@ -1,10 +1,12 @@
 import React, { useState, useCallback, useMemo } from "react";
+import { useHistory } from "react-router-dom";
 import "react-moment";
 import moment from "moment";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
 import PropTypes from "prop-types";
 import './MovimientosConAI.css'
+import ModalConfirmacionCompra from './ModalConfirmacionCompra';
 
 // Constantes de estilo
 const PRIMARY_COLOR = "rgb(53, 96, 90)";
@@ -29,12 +31,17 @@ const obtenerTipoDocDescripcion = (codigo) => {
  * Integra datos de SUNAT con el sistema interno de compras
  */
 const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
+    const history = useHistory();
+    
     // === ESTADO GENERAL ===
     const [periodo, setPeriodo] = useState(moment().format("YYYY-MM"));
     const [compras, setCompras] = useState([]);
     const [loadingCompras, setLoadingCompras] = useState(false);
     const [errorCompras, setErrorCompras] = useState("");
-    const [registroEnCurso, setRegistroEnCurso] = useState(new Set());
+    
+    // === ESTADO PARA MODAL DE CONFIRMACIÓN ===
+    const [mostrarModalConfirmacion, setMostrarModalConfirmacion] = useState(false);
+    const [compraSeleccionada, setCompraSeleccionada] = useState(null);
 
     // === CONVERSIÓN DE PERÍODO ===
     const convertirPeriodo = useCallback((mesFormato) => {
@@ -78,43 +85,24 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         }
     }, [periodo, convertirPeriodo]);
 
-    // === REGISTRAR COMPRA EN SISTEMA INTERNO ===
-    const registrarCompra = useCallback(async (compra) => {
-        const compraKey = `${compra.tipo_doc}-${compra.serie}-${compra.numero}`;
-        setRegistroEnCurso(prev => new Set([...prev, compraKey]));
+    // === ABRIR MODAL DE CONFIRMACIÓN ===
+    const handleRegistrarClick = useCallback((compra) => {
+        setCompraSeleccionada(compra);
+        setMostrarModalConfirmacion(true);
+    }, []);
 
-        try {
-            const response = await fetch("/api/compras/registrar-desde-sire", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    sire_data: compra,
-                    usuario_id,
-                    empresa_id,
-                    fecha_registro: new Date().toISOString()
-                })
-            });
+    // === CERRAR MODAL DE CONFIRMACIÓN ===
+    const handleCerrarModalConfirmacion = useCallback(() => {
+        setMostrarModalConfirmacion(false);
+        setCompraSeleccionada(null);
+    }, []);
 
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                throw new Error(data.message || "Error al registrar compra");
-            }
-
-            console.log("✓ Compra registrada exitosamente:", compraKey);
-            // Re-consultar para actualizar
-            setTimeout(() => consultarComprasSunat(), 1000);
-        } catch (error) {
-            console.error("✗ Error registrando compra:", error);
-            alert(error.message || "Error al registrar compra");
-        } finally {
-            setRegistroEnCurso(prev => {
-                const nuevo = new Set(prev);
-                nuevo.delete(compraKey);
-                return nuevo;
-            });
-        }
-    }, [usuario_id, empresa_id, consultarComprasSunat]);
+    // === CONFIRMAR Y REDIRIGIR A ALMACÉN ===
+    const handleConfirmarCompra = useCallback((compra) => {
+        setMostrarModalConfirmacion(false);
+        // Redirigir a movimientosalmacen con los datos de la compra
+        history.push('/movimientosalmacen', { compraDelaSunat: compra });
+    }, [history]);
 
     // === FORMATEAR MONEDA ===
     const formatearMoneda = useCallback((valor, moneda) => {
@@ -292,8 +280,6 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
                         accessor: d => d,
                         Cell: props => {
                             const compra = props.original;
-                            const compraKey = `${compra.tipo_doc}-${compra.serie}-${compra.numero}`;
-                            const enCurso = registroEnCurso.has(compraKey);
                             
                             return (
                                 <button
@@ -305,21 +291,11 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
                                         borderRadius: "4px",
                                         padding: "6px 10px"
                                     }}
-                                    onClick={() => registrarCompra(compra)}
-                                    disabled={enCurso}
-                                    title="Registrar compra en sistema"
+                                    onClick={() => handleRegistrarClick(compra)}
+                                    title="Abrir formulario de ingreso de almacén con datos de esta compra"
                                 >
-                                    {enCurso ? (
-                                        <>
-                                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                            Registrando...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <i className="fas fa-plus me-1"></i>
-                                            Registrar
-                                        </>
-                                    )}
+                                    <i className="fas fa-plus me-1"></i>
+                                    Registrar
                                 </button>
                             );
                         },
@@ -382,6 +358,14 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
     // === RENDER PRINCIPAL ===
     return (
         <section className="ventas-fpay-section-vh">
+            {/* MODAL DE CONFIRMACIÓN DE COMPRA */}
+            <ModalConfirmacionCompra
+                isOpen={mostrarModalConfirmacion}
+                compra={compraSeleccionada}
+                onClose={handleCerrarModalConfirmacion}
+                onConfirmar={handleConfirmarCompra}
+            />
+            
             <div className="container-fluid px-md-5">
                 <div className="mb-2 pt-3">
                     {/* ENCABEZADO */}

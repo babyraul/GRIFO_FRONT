@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react"
+import React, { useMemo, useState, useEffect, useRef } from "react"
 import { BotonAddProveedorDos, BotonSearchProveedorDos } from '../Plantillas/Botones'
 import Select from 'react-select'
 import moment from "moment"
@@ -13,22 +13,46 @@ const DatosMovimientoAlmacenIngreso = (props) => {
     )
     const [proveedores, setProveedores] = useState([])
     const tiposDocumentoAsociado = TIPOS_DOCUMENTO_ASOCIADO_INGRESOS;
-    const [documentoAsociado, setDocumentoAsociado] = useState(UNDEFINED_DOC)
+    const [documentoAsociado, setDocumentoAsociado] = useState(String(UNDEFINED_DOC))
     const [serie, setSerie] = useState("")
     const [nroDoc, setNroDoc] = useState("")
     const [total, setTotal] = useState("")
     const [confEmpresa, setConfEmpresa] = useState({
         deactivateValidationOnAmountOnMovAlmacen: false
     })
+    const linkedDocInitializedRef = useRef(false);
 
     const isDisableSerieCorretivo = useMemo(() => {
         return DISABLE_SERIE_CORRETIVO_FOR.includes(+documentoAsociado);
     }, [documentoAsociado])
 
     useEffect(() => {
-        setSerie("");
-        setNroDoc("");
+        // Si ya fue inicializado desde props, no limpiar
+        if (!linkedDocInitializedRef.current) {
+            setSerie("");
+            setNroDoc("");
+        }
     }, [documentoAsociado])
+
+    // === AUTOCOMPLETAR CAMPOS DESDE PROPS (SOLO PRIMERA VEZ) ===
+    useEffect(() => {
+        // Ejecutar solo una vez con los valores iniciales de linkedDocument
+        if (props.linkedDocument && !linkedDocInitializedRef.current) {
+            const linkedDoc = props.linkedDocument;
+            // Solo inicializar si tiene serie y tipoDoc válido
+            if (linkedDoc.serie && linkedDoc.tipoDoc && linkedDoc.tipoDoc !== UNDEFINED_DOC) {
+                console.log("🔧 Autocompletando documentoAsociado con tipoDoc:", linkedDoc.tipoDoc);
+                linkedDocInitializedRef.current = true;
+                setDocumentoAsociado(String(linkedDoc.tipoDoc));
+                setSerie(linkedDoc.serie || "");
+                setNroDoc(linkedDoc.correlativo || "");
+                setTotal(linkedDoc.total !== undefined ? String(linkedDoc.total) : "");
+                if (linkedDoc.fechaMovimiento) {
+                    setFechaMovimiento(linkedDoc.fechaMovimiento);
+                }
+            }
+        }
+    }, [props.linkedDocument])
 
     useEffect(() => {
         if (!props.onChangeLinkedDocument) {
@@ -92,7 +116,9 @@ const DatosMovimientoAlmacenIngreso = (props) => {
     }
 
     const handleChangeDocumentoAsociado = (e) => {
-        setDocumentoAsociado(e.target.value)
+        const nuevoValor = String(e.target.value);
+        console.log("📝 handleChangeDocumentoAsociado - valor:", nuevoValor);
+        setDocumentoAsociado(nuevoValor)
         if (props.onDocumentoAsociadoChange) {
             props.onDocumentoAsociadoChange(e.target.value)
         }
@@ -197,9 +223,9 @@ const DatosMovimientoAlmacenIngreso = (props) => {
                             value={documentoAsociado}
                             onChange={handleChangeDocumentoAsociado}
                         >
-                            <option value={UNDEFINED_DOC}>Seleccione...</option>
+                            <option value={String(UNDEFINED_DOC)}>Seleccione...</option>
                             {tiposDocumentoAsociado.map(opcion => (
-                                <option key={opcion.value} value={opcion.value}>
+                                <option key={opcion.value} value={String(opcion.value)}>
                                     {opcion.label}
                                 </option>
                             ))}
