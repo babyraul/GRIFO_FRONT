@@ -327,7 +327,6 @@ const PagosUI = props => {
                     const oldXmlUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${codigoTipo}/${rv.Ruc}-${codigoTipo}-${rv.Serie}-${numeroSinCeros}.xml`;
                     const oldCdrUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${codigoTipo}/R-${rv.Ruc}-${codigoTipo}-${rv.Serie}-${numeroSinCeros}.zip`;
 
-                    // Forzar formato consistente: código de 2 dígitos y número sin ceros a la izquierda
                     const xmlUrl = oldXmlUrl.replace('http//', 'https//');
                     const cdrUrl = oldCdrUrl.replace('http//', 'https//');
 
@@ -346,7 +345,7 @@ const PagosUI = props => {
                         })
                     });
         
-                    if (response.ok) {                    swal({
+                    if (response.ok) {swal({
                         title: "¡Enviado!",
                         text: "El mensaje ha sido enviado correctamente por WhatsApp.",
                         icon: "success"
