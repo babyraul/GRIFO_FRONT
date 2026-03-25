@@ -8,8 +8,6 @@ class DashboardSire extends Component {
     constructor(props){
         super(props);
         this.state = {
-            FechaInicio: moment().add(-30, 'days'),
-            FechaFin: new Date(),
             loadedSections: {
                 reporteCompras: false,
                 reporteVentas: false
@@ -27,8 +25,7 @@ class DashboardSire extends Component {
     }
 
     componentDidMount() {
-        this.handleAccordionToggle('reporteCompras', false);
-        this.handleAccordionToggle('reporteVentas', false);
+        // Se mantiene sin carga inicial para seguir el patron del NuevoDashboard.
     }
 
     componentWillUnmount() {
@@ -37,12 +34,12 @@ class DashboardSire extends Component {
         });
     }
 
-    handleAccordionToggle(section, isExpanding) {
+    handleAccordionToggle(section, isExpandig) {
         if (this.timeoutRefs[section]){
             clearTimeout(this.timeoutRefs[section]);
         }
 
-        if (isExpanding && !this.state.loadedSections[section]){
+        if (isExpandig && !this.state.loadedSections[section]){
             this.setState(prevState => ({
                 loadingSections: {
                     ...prevState.loadingSections,
@@ -52,7 +49,7 @@ class DashboardSire extends Component {
 
             this.timeoutRefs[section] = setTimeout(() => {
                 this.loadSectionData(section);
-            }, 0);
+            }, 800);
         }
     }
 
@@ -84,7 +81,7 @@ class DashboardSire extends Component {
     }
 
     render() {
-        const { loadedSections, loadingSections, FechaInicio, FechaFin } = this.state;
+        const { loadedSections, loadingSections } = this.state;
         
         return (
             <section className="ventas-fpay-section-vh">
@@ -138,11 +135,11 @@ class DashboardSire extends Component {
                                 <div className="abed__card-header" id="headingTwo">
                                     <h2 className="mb-0 text-center">
                                         <button
-                                            className="btn"
+                                            className="btn collapsed"
                                             type="button"
                                             data-toggle="collapse"
                                             data-target="#collapseTwo"
-                                            aria-expanded="true"
+                                            aria-expanded="false"
                                             aria-controls="collapseTwo"
                                             style={{ width: '100%' }}
                                             onClick={() => this.handleAccordionToggle('reporteVentas', true)}
@@ -151,7 +148,7 @@ class DashboardSire extends Component {
                                         </button>
                                     </h2>
                                 </div>
-                                <div className="collapse show" id="collapseTwo"
+                                <div className="collapse" id="collapseTwo"
                                     aria-labelledby="headingTwo" data-parent="#accordionExample">
                                     <div className="card-body">
                                         {loadingSections.reporteVentas ? (

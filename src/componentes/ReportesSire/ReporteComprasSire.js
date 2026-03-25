@@ -1,7 +1,14 @@
 import React from "react";
 import moment from "moment";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+import "./ReporteComprasSire.css";
 
 const QUERY_DELAY_MS = 2000;
+const primaryColor = "rgb(53, 96, 90)";
+const secondaryColor = "rgb(1, 165, 156)";
+const lightColor = "rgba(53, 96, 90, 0.08)";
 
 class ReporteComprasSire extends React.Component {
     constructor(props) {
@@ -20,12 +27,6 @@ class ReporteComprasSire extends React.Component {
         this.consultarCompras();
     }
 
-    redirigirWhatsApp = () => {
-        const { telefonoSoporte } = this.state;
-        const mensaje = encodeURIComponent("Hola, necesito información sobre el reporte SIRE de ventas y compras.");
-        const url = `https://wa.me/${telefonoSoporte}?text=${mensaje}`;
-        window.open(url, '_blank');
-    }
 
     monthToPeriodo = (monthValue) => {
         if (!monthValue || monthValue.length !== 7) return "";
@@ -89,43 +90,233 @@ class ReporteComprasSire extends React.Component {
         }).format(num);
     }
 
+    getResumenCompras = () => {
+        const { compras } = this.state;
+
+        const totalRegistros = compras.length;
+        const totalPEN = compras
+            .filter(item => item.moneda === "PEN")
+            .reduce((acc, item) => acc + Number(item.total || 0), 0);
+        const totalUSD = compras
+            .filter(item => item.moneda === "USD")
+            .reduce((acc, item) => acc + Number(item.total || 0), 0);
+        const totalMonto = totalPEN + totalUSD;
+        const promedio = totalRegistros ? totalMonto / totalRegistros : 0;
+
+        const proveedoresMap = new Map();
+        compras.forEach(item => {
+            const key = item.ruc_proveedor || item.razon_social || "SIN-DATO";
+            const actual = proveedoresMap.get(key) || {
+                ruc: item.ruc_proveedor,
+                razon_social: item.razon_social,
+                cantidad: 0,
+                monto: 0,
+            };
+            actual.cantidad += 1;
+            actual.monto += Number(item.total || 0);
+            proveedoresMap.set(key, actual);
+        });
+
+        const proveedores = Array.from(proveedoresMap.values());
+        const topProveedor = proveedores.length
+            ? proveedores.sort((a, b) => b.monto - a.monto)[0]
+            : null;
+
+        return {
+            totalRegistros,
+            totalPEN,
+            totalUSD,
+            totalMonto,
+            promedio,
+            proveedoresUnicos: proveedores.length,
+            topProveedor,
+        };
+    }
+
+    renderCardsResumen = () => {
+        const resumen = this.getResumenCompras();
+
+        const cardStyle = {
+            border: `1px solid ${lightColor}`,
+            borderLeft: `5px solid ${secondaryColor}`,
+            borderRadius: "10px",
+            boxShadow: "0 3px 10px rgba(0,0,0,0.06)",
+            background: "transparent",
+        };
+
+        const titleStyle = {
+            color: primaryColor,
+            fontSize: "0.8rem",
+            fontWeight: 700,
+            textTransform: "uppercase",
+            letterSpacing: "0.3px",
+        };
+
+        const valueStyle = {
+            color: secondaryColor,
+            fontSize: "1.25rem",
+            fontWeight: 700,
+            marginBottom: 0,
+        };
+
+        return (
+            <div className="row mb-3">
+                <div className="col-md-3 col-sm-6 mb-3">
+                    <div className="card h-100" style={cardStyle}>
+                        <div className="card-body py-2">
+                            <div style={titleStyle}>Total Registros</div>
+                            <p style={valueStyle}>{resumen.totalRegistros}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-3 col-sm-6 mb-3">
+                    <div className="card h-100" style={cardStyle}>
+                        <div className="card-body py-2">
+                            <div style={titleStyle}>Monto Total (PEN)</div>
+                            <p style={valueStyle}>{this.formatMoney(resumen.totalPEN, "PEN")}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-3 col-sm-6 mb-3">
+                    <div className="card h-100" style={cardStyle}>
+                        <div className="card-body py-2">
+                            <div style={titleStyle}>Monto Total (USD)</div>
+                            <p style={valueStyle}>{this.formatMoney(resumen.totalUSD, "USD")}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-3 col-sm-6 mb-3">
+                    <div className="card h-100" style={cardStyle}>
+                        <div className="card-body py-2">
+                            <div style={titleStyle}>Promedio por Comprobante</div>
+                            <p style={valueStyle}>{this.formatMoney(resumen.promedio, "PEN")}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-6 mb-3">
+                    <div className="card h-100" style={cardStyle}>
+                        <div className="card-body py-2">
+                            <div style={titleStyle}>Proveedores Unicos</div>
+                            <p style={valueStyle}>{resumen.proveedoresUnicos}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-6 mb-3">
+                    <div className="card h-100" style={cardStyle}>
+                        <div className="card-body py-2">
+                            <div style={titleStyle}>Proveedor con Mayor Monto</div>
+                            <div className="font-weight-bold" style={{ color: primaryColor }}>
+                                {resumen.topProveedor ? (resumen.topProveedor.razon_social || "SIN NOMBRE") : "Sin datos"}
+                            </div>
+                            <div className="small" style={{ color: secondaryColor }}>
+                                {resumen.topProveedor ? `${resumen.topProveedor.ruc || "SIN RUC"} - ${this.formatMoney(resumen.topProveedor.monto, "PEN")}` : ""}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     renderComprasTable = () => {
         const { compras } = this.state;
+
+        const columns = [
+            {
+                columns: [
+                    {
+                        Header: "Fecha",
+                        id: "fecha_emision",
+                        accessor: d => d.fecha_emision,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["fecha_emision"] }),
+                        filterAll: true,
+                    },
+                    {
+                        Header: "Tipo",
+                        id: "tipo_doc",
+                        accessor: d => d.tipo_doc,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["tipo_doc"] }),
+                        filterAll: true,
+                    },
+                    {
+                        Header: "Serie",
+                        id: "serie",
+                        accessor: d => d.serie,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["serie"] }),
+                        filterAll: true,
+                    },
+                    {
+                        Header: "Numero",
+                        id: "numero",
+                        accessor: d => d.numero,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["numero"] }),
+                        filterAll: true,
+                    },
+                    {
+                        Header: "RUC Proveedor",
+                        id: "ruc_proveedor",
+                        width: 150,
+                        accessor: d => d.ruc_proveedor,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["ruc_proveedor"] }),
+                        filterAll: true,
+                    },
+                    {
+                        Header: "Razon Social",
+                        id: "razon_social",
+                        accessor: d => d.razon_social,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["razon_social"] }),
+                        filterAll: true,
+                    },
+                    {
+                        Header: "Total",
+                        id: "total",
+                        accessor: d => Number(d.total || 0),
+                        Cell: props => <div className="text-right">{this.formatMoney(props.original.total, props.original.moneda)}</div>,
+                    },
+                    {
+                        Header: "Moneda",
+                        id: "moneda",
+                        accessor: d => d.moneda,
+                        filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ["moneda"] }),
+                        filterAll: true,
+                    },
+                ]
+            }
+        ];
 
         if (!compras.length) {
             return <div className="alert alert-light mb-0">No hay compras para el periodo consultado.</div>;
         }
 
         return (
-            <div className="table-responsive">
-                <table className="table table-sm table-striped table-bordered mb-0">
-                    <thead className="thead-light">
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Tipo</th>
-                        <th>Serie</th>
-                        <th>Numero</th>
-                        <th>RUC Proveedor</th>
-                        <th>Razon Social</th>
-                        <th>Total</th>
-                        <th>Moneda</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {compras.map((item, idx) => (
-                        <tr key={`${item.serie}-${item.numero}-${idx}`}>
-                            <td>{item.fecha_emision}</td>
-                            <td>{item.tipo_doc}</td>
-                            <td>{item.serie}</td>
-                            <td>{item.numero}</td>
-                            <td>{item.ruc_proveedor}</td>
-                            <td>{item.razon_social}</td>
-                            <td className="text-right">{this.formatMoney(item.total, item.moneda)}</td>
-                            <td>{item.moneda}</td>
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
+            <div className="card border-0 shadow-sm sire-transparent-card" style={{ backgroundColor: "transparent" }}>
+                <div
+                    className="card-header d-flex justify-content-between align-items-center"
+                    style={{
+                        background: `linear-gradient(90deg, ${primaryColor} 0%, ${secondaryColor} 100%)`,
+                        color: "#fff",
+                    }}
+                >
+                    <span className="font-weight-bold">Detalle de Compras SUNAT</span>
+                </div>
+                <div className="card-body p-2" style={{ backgroundColor: "transparent" }}>
+                    <ReactTable
+                        data={compras}
+                        filterable
+                        columns={columns}
+                        defaultPageSize={10}
+                        className="-striped -highlight"
+                        previousText="Anterior"
+                        nextText="Siguiente"
+                        loadingText="Cargando..."
+                        noDataText="No se encontraron registros"
+                        pageText="Pagina"
+                        ofText="de"
+                        rowsText="filas"
+                        pageSizeOptions={[10, 20, 25, 50, 100]}
+                        minRows={1}
+                    />
+                </div>
             </div>
         );
     }
@@ -140,16 +331,22 @@ class ReporteComprasSire extends React.Component {
 
         return (
             <>
-                <div className="py-3">
+                <div className="py-3 reporte-compras-sire-root">
                     <div className="mb-4 text-center">
                         <h4 className="text-muted mb-2">Reporte SIRE de Compras</h4>
                         <p className="text-muted mb-0">Consulta directa a SUNAT por periodo.</p>
                     </div>
 
                     <div className="card border-0 shadow-sm mb-4">
-                        <div className="card-header bg-white d-flex justify-content-between align-items-center">
+                        <div
+                            className="card-header d-flex justify-content-between align-items-center"
+                            style={{
+                                background: `linear-gradient(90deg, ${primaryColor} 0%, ${secondaryColor} 100%)`,
+                                color: "#fff",
+                            }}
+                        >
                             <h5 className="mb-0">Compras</h5>
-                            <span className="badge badge-info">{totalCompras} registros</span>
+                            <span className="badge badge-light" style={{ color: primaryColor }}>{totalCompras} registros</span>
                         </div>
                         <div className="card-body">
                             <div className="form-row align-items-end mb-3">
@@ -170,32 +367,8 @@ class ReporteComprasSire extends React.Component {
                             </div>
 
                             {errorCompras ? <div className="alert alert-danger">{errorCompras}</div> : null}
-                            {loadingCompras ? <div className="text-muted">Cargando compras...</div> : this.renderComprasTable()}
-                        </div>
-                    </div>
-
-                    <div className="card border-0 shadow-sm mx-auto" style={{ maxWidth: '430px' }}>
-                        <div className="card-body text-center">
-                            <h5 className="card-title mb-3" style={{ color: '#01A59C' }}>
-                                <i className="fas fa-headset mr-2"></i>
-                                Soporte Técnico
-                            </h5>
-                            <p className="card-text mb-4">
-                                Si hay inconsistencias en SIRE o necesitas ayuda, contáctanos.
-                            </p>
-
-                            <button
-                                className="btn btn-success btn-lg w-100"
-                                onClick={this.redirigirWhatsApp}
-                                style={{
-                                    backgroundColor: '#01A59C',
-                                    borderColor: '#01A59C',
-                                    borderRadius: '25px'
-                                }}
-                            >
-                                <i className="fab fa-whatsapp mr-2"></i>
-                                Contactar por WhatsApp
-                            </button>
+                            {loadingCompras ? <div className="text-muted">Cargando compras...</div> : this.renderCardsResumen()}
+                            {loadingCompras ? null : this.renderComprasTable()}
                         </div>
                     </div>
                 </div>            
