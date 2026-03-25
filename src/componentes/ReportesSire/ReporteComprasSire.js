@@ -90,6 +90,7 @@ class ReporteComprasSire extends React.Component {
         }).format(num);
     }
 
+
     getResumenCompras = () => {
         const { compras } = this.state;
 
@@ -285,20 +286,27 @@ class ReporteComprasSire extends React.Component {
         ];
 
         if (!compras.length) {
-            return <div className="alert alert-light mb-0">No hay compras para el periodo consultado.</div>;
+            return null;
         }
 
         return (
-            <div className="card border-0 shadow-sm sire-transparent-card" style={{ backgroundColor: "transparent" }}>
-                <div
-                    className="card-header d-flex justify-content-between align-items-center"
-                    style={{
-                        background: `linear-gradient(90deg, ${primaryColor} 0%, ${secondaryColor} 100%)`,
-                        color: "#fff",
-                    }}
-                >
-                    <span className="font-weight-bold">Detalle de Compras SUNAT</span>
-                </div>
+            <>
+                <div className="py-3 reporte-compras-sire-root">
+                    <div className="mb-4 text-center">
+                        <h4 className="text-muted mb-2">Reporte SIRE de Compras</h4>
+                        <p className="text-muted mb-0">Consulta directa a SUNAT por periodo.</p>
+                    </div>
+
+                    <div className="card border-0 shadow-sm">
+                        <div
+                            className="card-header d-flex justify-content-between align-items-center"
+                            style={{
+                                background: `linear-gradient(90deg, ${primaryColor} 0%, ${secondaryColor} 100%)`,
+                                color: "#fff",
+                            }}
+                        >
+                            <span className="font-weight-bold">Detalle de Compras SUNAT</span>
+                        </div>
                 <div className="card-body p-2" style={{ backgroundColor: "transparent" }}>
                     <ReactTable
                         data={compras}
@@ -317,7 +325,9 @@ class ReporteComprasSire extends React.Component {
                         minRows={1}
                     />
                 </div>
+                </div>
             </div>
+            </>
         );
     }
 
