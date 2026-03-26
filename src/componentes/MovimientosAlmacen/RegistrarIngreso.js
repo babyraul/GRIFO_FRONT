@@ -399,19 +399,86 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
 
         const rpta = await req.json();
 
-        if (
-            Array.isArray(rpta) &&
-            rpta.length > 0 &&
-            Array.isArray(rpta[0]) &&
-            rpta[0].length > 0 &&
-            Array.isArray(rpta[0][0]) &&
-            rpta[0][0].length > 0 &&
-            rpta[0][0][0].estado
-        ) {
+        // Desglosar validaciones para obtener mensajes más específicos
+        try {
+            // Validación 0: Verificar si es una respuesta de error (objeto con propiedad respuesta)
+            if (typeof rpta === 'object' && rpta !== null && !Array.isArray(rpta) && rpta.respuesta) {
+                console.warn("⚠️ Validación del servidor: ", rpta.respuesta);
+                notificarError(rpta.respuesta);
+                return;
+            }
+
+            // Validación 1: Verificar si la respuesta es un array
+            if (!Array.isArray(rpta)) {
+                console.error("❌ Error estructura 1: La respuesta no es un array. Recibido:", typeof rpta, rpta);
+                notificarError("Error: La respuesta del servidor no tiene el formato esperado (no es array).");
+                return;
+            }
+
+            // Validación 2: Verificar si el array tiene elementos
+            if (rpta.length === 0) {
+                console.error("❌ Error estructura 2: El array está vacío.");
+                notificarError("Error: El servidor devolvió una respuesta vacía.");
+                return;
+            }
+
+            // Validación 3: Verificar si rpta[0] es un array
+            if (!Array.isArray(rpta[0])) {
+                console.error("❌ Error estructura 3: rpta[0] no es un array. Recibido:", typeof rpta[0], rpta[0]);
+                notificarError("Error: La estructura de datos no es válida en el nivel 1.");
+                return;
+            }
+
+            // Validación 4: Verificar si rpta[0] tiene elementos
+            if (rpta[0].length === 0) {
+                console.error("❌ Error estructura 4: rpta[0] está vacío.");
+                notificarError("Error: No se recibieron datos de movimiento.");
+                return;
+            }
+
+            // Validación 5: Verificar si rpta[0][0] es un array
+            if (!Array.isArray(rpta[0][0])) {
+                console.error("❌ Error estructura 5: rpta[0][0] no es un array. Recibido:", typeof rpta[0][0], rpta[0][0]);
+                notificarError("Error: La estructura de datos no es válida en el nivel 2.");
+                return;
+            }
+
+            // Validación 6: Verificar si rpta[0][0] tiene elementos
+            if (rpta[0][0].length === 0) {
+                console.error("❌ Error estructura 6: rpta[0][0] está vacío.");
+                notificarError("Error: No se encontraron resultados de validación.");
+                return;
+            }
+
+            // Validación 7: Verificar si rpta[0][0][0] existe
+            if (!rpta[0][0][0]) {
+                console.error("❌ Error estructura 7: rpta[0][0][0] no existe.");
+                notificarError("Error: No hay datos en la respuesta del servidor.");
+                return;
+            }
+
+            // Validación 8: Verificar si rpta[0][0][0].estado existe
+            if (!rpta[0][0][0].estado) {
+                console.error("❌ Error estructura 8: La propiedad 'estado' no existe en rpta[0][0][0].", rpta[0][0][0]);
+                notificarError("Error: El servidor no devolvió el ID del movimiento registrado.");
+                return;
+            }
+
+            // Validación 9: Verificar si estado es un valor válido
             const movimientoId = rpta[0][0][0].estado;
-            onRegistroCompletado(+movimientoId)
-        } else {
-            notificarError("Error al registrar el movimiento.");
+            if (!movimientoId || isNaN(+movimientoId)) {
+                console.error("❌ Error estructura 9: El 'estado' no es un número válido. Recibido:", movimientoId);
+                notificarError("Error: El ID del movimiento no es válido.");
+                return;
+            }
+
+            // Si todas las validaciones pasaron
+            console.log("✅ Movimiento registrado exitosamente con ID:", movimientoId);
+            onRegistroCompletado(+movimientoId);
+
+        } catch (error) {
+            console.error("❌ Error inesperado al procesar la respuesta:", error.message);
+            notificarError(`Error inesperado: ${error.message}`);
         }
     }
 

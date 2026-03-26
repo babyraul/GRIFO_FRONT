@@ -49,6 +49,58 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         return mesFormato.replace("-", "");
     }, []);
 
+    // === VERIFICAR COMPRAS YA REGISTRADAS EN ALMACÉN ===
+    const verificarComprasRegistradas = useCallback(async (comprasDelaSunat) => {
+        try {
+            // Utilizar el mismo endpoint que valida en POST /add/
+            const comprobantesAVerificar = comprasDelaSunat.map(c => ({
+                nroDocumentoSunat: `${c.serie}-${c.numero}`,
+                idTipoDocumentoSunat: c.tipo_doc
+            }));
+
+            const response = await fetch(`/api/movimientosalmacen/verificar-comprobantes`, {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ comprobantes: comprobantesAVerificar })
+            });
+
+            if (!response.ok) {
+                console.warn("No se pudo verificar compras registradas, asumiendo todas como pendientes");
+                return comprasDelaSunat.map(c => ({
+                    ...c,
+                    estadoProcesamiento: "Pendiente",
+                    yaRegistrado: false
+                }));
+            }
+
+            const datos = await response.json();
+            const registrados = datos.registrados || []; // Array de NroDocumentoSunat registrados
+
+            // Mapear estado a cada compra
+            return comprasDelaSunat.map(c => {
+                const nroDocSunat = `${c.serie}-${c.numero}`;
+                const estáRegistrado = registrados.includes(nroDocSunat);
+                
+                return {
+                    ...c,
+                    estadoProcesamiento: estáRegistrado ? "Procesado" : "Pendiente",
+                    yaRegistrado: estáRegistrado
+                };
+            });
+        } catch (error) {
+            console.error("Error verificando compras registradas:", error);
+            // En caso de error, asumir todas como pendientes
+            return comprasDelaSunat.map(c => ({
+                ...c,
+                estadoProcesamiento: "Pendiente",
+                yaRegistrado: false
+            }));
+        }
+    }, []);
+
     // === CONSULTAR COMPRAS SUNAT ===
     const consultarComprasSunat = useCallback(async () => {
         const periodoConvertido = convertirPeriodo(periodo);
@@ -70,10 +122,13 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
             }
 
             // Extraer compras (data.data o data.compras) y mapear tipo_doc
-            const comprasData = (data.data || data.compras || []).map(compra => ({
+            let comprasData = (data.data || data.compras || []).map(compra => ({
                 ...compra,
                 tipo_doc_descripcion: obtenerTipoDocDescripcion(compra.tipo_doc)
             }));
+
+            // Verificar cuáles ya están registradas
+            comprasData = await verificarComprasRegistradas(comprasData);
 
             setCompras(comprasData);
         } catch (error) {
@@ -83,7 +138,7 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         } finally {
             setLoadingCompras(false);
         }
-    }, [periodo, convertirPeriodo]);
+    }, [periodo, convertirPeriodo, verificarComprasRegistradas]);
 
     // === ABRIR MODAL DE CONFIRMACIÓN ===
     const handleRegistrarClick = useCallback((compra) => {
@@ -275,27 +330,57 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
                         width: 100
                     },
                     {
+                        Header: "Estado",
+                        id: "estadoProcesamiento",
+                        accessor: d => d.estadoProcesamiento || "Pendiente",
+                        Cell: props => {
+                            const estado = props.original.estadoProcesamiento || "Pendiente";
+                            const esProcessado = estado === "Procesado";
+                            const badgeColor = esProcessado ? "#28a745" : "#ffc107";
+                            const textColor = esProcessado ? "#fff" : "#000";
+                            
+                            return (
+                                <span 
+                                    style={{
+                                        backgroundColor: badgeColor,
+                                        color: textColor,
+                                        padding: "4px 8px",
+                                        borderRadius: "4px",
+                                        fontWeight: "bold",
+                                        fontSize: "0.85rem"
+                                    }}
+                                >
+                                    {estado}
+                                </span>
+                            );
+                        },
+                        width: 120
+                    },
+                    {
                         Header: "Acción",
                         id: "accion",
                         accessor: d => d,
                         Cell: props => {
                             const compra = props.original;
+                            const esProcessado = compra.yaRegistrado === true;
                             
                             return (
                                 <button
                                     className="btn btn-sm"
                                     style={{
-                                        backgroundColor: SECONDARY_COLOR,
-                                        color: "white",
+                                        backgroundColor: esProcessado ? "#ccc" : SECONDARY_COLOR,
+                                        color: esProcessado ? "#666" : "white",
                                         border: "none",
                                         borderRadius: "4px",
-                                        padding: "6px 10px"
+                                        padding: "6px 10px",
+                                        cursor: esProcessado ? "not-allowed" : "pointer"
                                     }}
                                     onClick={() => handleRegistrarClick(compra)}
-                                    title="Abrir formulario de ingreso de almacén con datos de esta compra"
+                                    disabled={esProcessado}
+                                    title={esProcessado ? "Esta compra ya ha sido registrada" : "Abrir formulario de ingreso de almacén con datos de esta compra"}
                                 >
-                                    <i className="fas fa-plus me-1"></i>
-                                    Registrar
+                                    <i className={`fas ${esProcessado ? "fa-check" : "fa-plus"} me-1`}></i>
+                                    {esProcessado ? "Registrado" : "Registrar"}
                                 </button>
                             );
                         },
