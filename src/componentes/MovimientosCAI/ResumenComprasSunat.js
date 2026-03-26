@@ -1,7 +1,6 @@
 import React, { useMemo, useCallback, useState } from "react";
 import PropTypes from "prop-types";
 
-// Constantes de estilo
 const PRIMARY_COLOR = "rgb(53, 96, 90)";
 const SECONDARY_COLOR = "rgb(1, 165, 156)";
 const LIGHT_COLOR = "rgba(53, 96, 90, 0.08)";
@@ -24,16 +23,13 @@ const ResumenComprasSunat = ({ compras = [] }) => {
         }).format(num);
     }, []);
 
-    // === CALCULAR RESUMEN ===
     const resumen = useMemo(() => {
         const totalRegistros = compras.length;
         
-        // Estadísticas de procesamiento
         const procesadas = compras.filter(c => c.yaRegistrado === true).length;
         const pendientes = totalRegistros - procesadas;
         const porcentajeProcesado = totalRegistros > 0 ? Math.round((procesadas / totalRegistros) * 100) : 0;
 
-        // Totales por moneda
         const totalPEN = compras
             .filter(item => item.moneda === "PEN")
             .reduce((acc, item) => acc + Number(item.total || 0), 0);
@@ -42,19 +38,16 @@ const ResumenComprasSunat = ({ compras = [] }) => {
             .filter(item => item.moneda === "USD")
             .reduce((acc, item) => acc + Number(item.total || 0), 0);
 
-        // Desglose por tipo de documento
         const tipoDocMap = {};
         compras.forEach(c => {
             const tipo = c.tipo_doc_descripcion || "Desconocido";
             tipoDocMap[tipo] = (tipoDocMap[tipo] || 0) + 1;
         });
 
-        // Documento más frecuente
         const docMasFrecuente = Object.entries(tipoDocMap).length > 0 
             ? Object.entries(tipoDocMap).sort((a, b) => b[1] - a[1])[0]
             : null;
 
-        // Top 5 Proveedores
         const proveedorMap = {};
         compras.forEach(c => {
             const proveedor = c.razon_social || "Desconocido";
@@ -91,7 +84,6 @@ const ResumenComprasSunat = ({ compras = [] }) => {
         };
     }, [compras]);
 
-    // === RENDER: Card Métrica Principal ===
     const renderCardMetrica = (titulo, icono, valor, subtitulo, color) => {
         return (
             <div className="col-md-3 mb-3">
@@ -119,7 +111,6 @@ const ResumenComprasSunat = ({ compras = [] }) => {
         );
     };
 
-    // === RENDER: Card de Procesamiento con Barra ===
     const renderCardProcesamiento = () => {
         return (
             <div className="col-lg-6 mb-3">
@@ -195,7 +186,6 @@ const ResumenComprasSunat = ({ compras = [] }) => {
         );
     };
 
-    // === RENDER: Card Desglose de Monedas ===
     const renderCardMonedas = () => {
         return (
             <div className="col-lg-6 mb-3">
@@ -255,7 +245,6 @@ const ResumenComprasSunat = ({ compras = [] }) => {
         );
     };
 
-    // === RENDER: Desglose por Tipo de Documento ===
     const renderDesgloseTipoDoc = () => {
         if (Object.keys(resumen.tipoDocMap).length === 0) {
             return null;
@@ -315,7 +304,6 @@ const ResumenComprasSunat = ({ compras = [] }) => {
         );
     };
 
-    // === RENDER: Top 5 Proveedores ===
     const renderTop5Proveedores = () => {
         if (resumen.top5Proveedores.length === 0) {
             return null;
@@ -418,7 +406,6 @@ const ResumenComprasSunat = ({ compras = [] }) => {
 
     return (
         <div className="animated fadeIn">
-            {/* FILA 1: Métricas principales */}
             <div className="row mb-4">
                 {renderCardMetrica("Total de Compras", "fa-receipt", resumen.totalRegistros, "Registros SUNAT", SECONDARY_COLOR)}
                 {renderCardMetrica("Promedio por Compra", "fa-calculator", formatearMoneda(resumen.promedio, "PEN"), "Monto promedio", WARNING_COLOR)}
@@ -426,16 +413,13 @@ const ResumenComprasSunat = ({ compras = [] }) => {
                 {renderCardMetrica("Total General", "fa-coins", formatearMoneda(resumen.totalMoneda, "PEN"), "Suma total", SECONDARY_COLOR)}
             </div>
 
-            {/* FILA 2: Procesamiento y Monedas */}
             <div className="row mb-4">
                 {renderCardProcesamiento()}
                 {renderCardMonedas()}
             </div>
 
-            {/* DESGLOSE: Tipo de Documento */}
             {renderDesgloseTipoDoc()}
-
-            {/* TOP 5: Proveedores */}
+            
             {renderTop5Proveedores()}
         </div>
     );

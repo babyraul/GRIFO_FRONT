@@ -9,12 +9,10 @@ import './MovimientosConAI.css'
 import ModalConfirmacionCompra from './ModalConfirmacionCompra';
 import ResumenComprasSunat from './ResumenComprasSunat';
 
-// Constantes de estilo
 const PRIMARY_COLOR = "rgb(53, 96, 90)";
 const SECONDARY_COLOR = "rgb(1, 165, 156)";
 const LIGHT_COLOR = "rgba(53, 96, 90, 0.08)";
 
-// Mapeo de códigos de tipo de documento SUNAT a descripciones
 const TIPO_DOC_MAP = {
     "01": "FACTURA",
     "03": "BOLETA",
@@ -27,33 +25,24 @@ const obtenerTipoDocDescripcion = (codigo) => {
     return TIPO_DOC_MAP[codigo] || codigo;
 };
 
-/**
- * MovimientosConAI - Sistema de reconciliación de compras SIRE SUNAT
- * Integra datos de SUNAT con el sistema interno de compras
- */
 const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
     const history = useHistory();
     
-    // === ESTADO GENERAL ===
     const [periodo, setPeriodo] = useState(moment().format("YYYY-MM"));
     const [compras, setCompras] = useState([]);
     const [loadingCompras, setLoadingCompras] = useState(false);
     const [errorCompras, setErrorCompras] = useState("");
     
-    // === ESTADO PARA MODAL DE CONFIRMACIÓN ===
     const [mostrarModalConfirmacion, setMostrarModalConfirmacion] = useState(false);
     const [compraSeleccionada, setCompraSeleccionada] = useState(null);
 
-    // === CONVERSIÓN DE PERÍODO ===
     const convertirPeriodo = useCallback((mesFormato) => {
         if (!mesFormato || mesFormato.length !== 7) return null;
         return mesFormato.replace("-", "");
     }, []);
 
-    // === VERIFICAR COMPRAS YA REGISTRADAS EN ALMACÉN ===
     const verificarComprasRegistradas = useCallback(async (comprasDelaSunat) => {
         try {
-            // Utilizar el mismo endpoint que valida en POST /add/
             const comprobantesAVerificar = comprasDelaSunat.map(c => ({
                 nroDocumentoSunat: `${c.serie}-${c.numero}`,
                 idTipoDocumentoSunat: c.tipo_doc
@@ -78,9 +67,8 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
             }
 
             const datos = await response.json();
-            const registrados = datos.registrados || []; // Array de NroDocumentoSunat registrados
+            const registrados = datos.registrados || [];
 
-            // Mapear estado a cada compra
             return comprasDelaSunat.map(c => {
                 const nroDocSunat = `${c.serie}-${c.numero}`;
                 const estáRegistrado = registrados.includes(nroDocSunat);
@@ -93,7 +81,6 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
             });
         } catch (error) {
             console.error("Error verificando compras registradas:", error);
-            // En caso de error, asumir todas como pendientes
             return comprasDelaSunat.map(c => ({
                 ...c,
                 estadoProcesamiento: "Pendiente",
@@ -102,7 +89,6 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         }
     }, []);
 
-    // === CONSULTAR COMPRAS SUNAT ===
     const consultarComprasSunat = useCallback(async () => {
         const periodoConvertido = convertirPeriodo(periodo);
         
@@ -122,13 +108,11 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
                 throw new Error(data.message || "Error al consultar SUNAT");
             }
 
-            // Extraer compras (data.data o data.compras) y mapear tipo_doc
             let comprasData = (data.data || data.compras || []).map(compra => ({
                 ...compra,
                 tipo_doc_descripcion: obtenerTipoDocDescripcion(compra.tipo_doc)
             }));
 
-            // Verificar cuáles ya están registradas
             comprasData = await verificarComprasRegistradas(comprasData);
 
             setCompras(comprasData);
@@ -141,26 +125,21 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         }
     }, [periodo, convertirPeriodo, verificarComprasRegistradas]);
 
-    // === ABRIR MODAL DE CONFIRMACIÓN ===
     const handleRegistrarClick = useCallback((compra) => {
         setCompraSeleccionada(compra);
         setMostrarModalConfirmacion(true);
     }, []);
 
-    // === CERRAR MODAL DE CONFIRMACIÓN ===
     const handleCerrarModalConfirmacion = useCallback(() => {
         setMostrarModalConfirmacion(false);
         setCompraSeleccionada(null);
     }, []);
 
-    // === CONFIRMAR Y REDIRIGIR A ALMACÉN ===
     const handleConfirmarCompra = useCallback((compra) => {
         setMostrarModalConfirmacion(false);
-        // Redirigir a movimientosalmacen con los datos de la compra
-        history.push('/movimientosalmacen', { compraDelaSunat: compra });
+        history.push('/movimientosalmacen', { compraDelaSunat: compra, skipSunatValidation: true });
     }, [history]);
 
-    // === FORMATEAR MONEDA (para tabla) ===
     const formatearMoneda = useCallback((valor, moneda) => {
         const safeCurrency = moneda === "USD" ? "USD" : "PEN";
         const num = Number(valor || 0);
@@ -172,7 +151,6 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         }).format(num);
     }, []);
 
-    // === RENDER: Tabla de Compras ===
     const renderTablaCompras = () => {
         const columns = [
             {
@@ -350,10 +328,8 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
         );
     };
 
-    // === RENDER PRINCIPAL ===
     return (
         <section className="ventas-fpay-section-vh">
-            {/* MODAL DE CONFIRMACIÓN DE COMPRA */}
             <ModalConfirmacionCompra
                 isOpen={mostrarModalConfirmacion}
                 compra={compraSeleccionada}
@@ -363,20 +339,17 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
             
             <div className="container-fluid px-md-5">
                 <div className="mb-2 pt-3">
-                    {/* ENCABEZADO */}
                     <h4 className="mt-2 text-center mb-4">
                         <i className="fas fa-sync-alt me-2" style={{ color: SECONDARY_COLOR }}></i>
                         Movimientos de Compras - Reconciliación SUNAT
                     </h4>
 
-                    {/* DISCLAIMER */}
                     <div className="alert alert-info" role="alert">
                         <i className="fas fa-info-circle me-2"></i>
                         <strong>Información:</strong> Los datos que se muestran provienen directamente de SUNAT SIRE. 
                         Puedes registrar automáticamente en tu sistema interno aquellas compras que desees.
                     </div>
 
-                    {/* SELECTOR DE PERÍODO Y BOTÓN CONSULTAR */}
                     <div className="card mb-4">
                         <div className="card-body">
                             <div className="row align-items-end">
@@ -417,15 +390,13 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
                         </div>
                     </div>
 
-                    {/* MOSTRAR ERRORES */}
                     {errorCompras && (
                         <div className="alert alert-danger" role="alert">
                             <i className="fas fa-exclamation-circle me-2"></i>
                             {errorCompras}
                         </div>
                     )}
-                    
-                    {/* TABLA DE COMPRAS O MENSAJE INICIAL */}
+
                     {compras.length === 0 && !loadingCompras && !errorCompras ? (
                         <div className="text-center py-5">
                             <i className="fas fa-search fa-3x text-muted mb-3"></i>
@@ -437,10 +408,8 @@ const MovimientosConAI = ({ usuario_id = 1, empresa_id = 1 }) => {
                         renderTablaCompras()
                     )}
 
-                    {/* RESUMEN */}
                     <ResumenComprasSunat compras={compras} />
 
-                    {/* INFORMACIÓN ADICIONAL */}
                     <div className="mt-4 text-center text-muted small">
                         <i className="fas fa-clock me-1"></i>
                         Última actualización: {moment().format("DD/MM/YYYY HH:mm")}

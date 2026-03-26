@@ -83,6 +83,7 @@ class MovimientoAlmacenLista extends React.Component {
             showModalAuditoria: false,
             isProcessingMA: false,
             compraDelaSunat: null,
+            skipSunatValidation: false,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -100,15 +101,17 @@ class MovimientoAlmacenLista extends React.Component {
         // Detectar si viene una compra de SUNAT vía redirección desde MovimientosConAI
         if (this.props.location && this.props.location.state && this.props.location.state.compraDelaSunat) {
             const compraDelaSunat = this.props.location.state.compraDelaSunat;
+            const skipSunatValidation = this.props.location.state.skipSunatValidation || false;
+
             this.setState({
                 compraDelaSunat: compraDelaSunat,
+                skipSunatValidation: skipSunatValidation,
                 modalIsOpen: true,
                 accion: 'Nuevo',
                 tipoMovimiendo: 'Ingreso'
             });
         }
     }
-
 
     async fetchConfEmpresa() {
         const req = await fetch(`/api/config/emp`);
@@ -699,7 +702,8 @@ class MovimientoAlmacenLista extends React.Component {
             modalIsOpen: false,
             showModalProcesar: false,
             showModalAuditoria: false,
-            compraDelaSunat: null
+            compraDelaSunat: null,
+            skipSunatValidation: false
         })
 
         this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
@@ -1487,7 +1491,7 @@ class MovimientoAlmacenLista extends React.Component {
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
                                        title={`Registrar ${this.state.tipoMovimiendo}`}>
                                     {
-                                        this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} compraDelaSunat={this.state.compraDelaSunat} />
+                                        this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} compraDelaSunat={this.state.compraDelaSunat} skipSunatValidation={this.state.skipSunatValidation} />
                                     }
                                     {
                                             this.state.tipoMovimiendo === 'Salida' && <RegistrarSalida idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroSalidaCompletado} onCancel={this.handleCloseModal} />

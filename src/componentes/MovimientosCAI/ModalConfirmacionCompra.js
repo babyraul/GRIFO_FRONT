@@ -1,9 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-/**
- * ModalConfirmacionCompra - Componente simple que confirma si continuar con el ingreso
- */
 const ModalConfirmacionCompra = ({ isOpen, compra, onClose, onConfirmar }) => {
     if (!isOpen || !compra) return null;
 
@@ -46,7 +43,6 @@ const ModalConfirmacionCompra = ({ isOpen, compra, onClose, onConfirmar }) => {
                 }}
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* HEADER */}
                 <div
                     style={{
                         background: `linear-gradient(90deg, ${PRIMARY_COLOR} 0%, ${SECONDARY_COLOR} 100%)`,
@@ -77,7 +73,6 @@ const ModalConfirmacionCompra = ({ isOpen, compra, onClose, onConfirmar }) => {
                     </button>
                 </div>
 
-                {/* BODY */}
                 <div style={{ padding: "20px" }}>
                     <p style={{ marginBottom: "15px", fontSize: "0.95rem" }}>
                         <strong>{compra.tipo_doc_descripcion || "Documento"}</strong> {compra.serie}-{compra.numero}
@@ -104,7 +99,6 @@ const ModalConfirmacionCompra = ({ isOpen, compra, onClose, onConfirmar }) => {
                     </div>
                 </div>
 
-                {/* FOOTER */}
                 <div
                     style={{
                         display: "flex",

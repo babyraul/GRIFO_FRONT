@@ -10,7 +10,7 @@ import ModalProveedor from "../clientes/ClienteModal";
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 
-export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel, compraDelaSunat = null }) {
+export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel, compraDelaSunat = null, skipSunatValidation = false }) {
     const [proveedor, setProveedor] = useState(null);
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [gastos, setGastos] = useState([]);
@@ -43,20 +43,15 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         cargarProveedores();
     }, []);
 
-    // === AUTOCOMPLETAR CUANDO PROVEEDORES SE CARGAN ===
     useEffect(() => {
         if (compraDelaSunat && listaProveedores.length > 0) {
             autocompletarConCompra(compraDelaSunat);
         }
     }, [listaProveedores]);
-
-    // === AUTOCOMPLETAR CON DATOS DE COMPRA SUNAT ===
     const autocompletarConCompra = (compra) => {
         try {
-            // Normalizar RUC para búsqueda (sin espacios)
             const rucBuscado = String(compra.ruc_proveedor || "").trim();
 
-            // Buscar proveedor por RUC - comparación flexible
             const proveedorEncontrado = listaProveedores.find(p => {
                 const rucsDelProveedor = [
                     String(p.Ruc || "").trim(),
@@ -73,7 +68,6 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 return;
             }
 
-            // Armar proveedor en formato esperado
             const proveedorFormato = {
                 IdProveedor: proveedorEncontrado.IdProveedor,
                 Ruc: proveedorEncontrado.Ruc || compra.ruc_proveedor,
@@ -82,14 +76,11 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 label: proveedorEncontrado.NombreComercial || proveedorEncontrado.NomProveedor || compra.razon_social
             };
 
-            // Armar documento vinculado con TODOS los campos necesarios
-            // Mapear códigos SUNAT a tipos de documento del sistema
             const mapaTipoDoc = {
-                "01": FACTURA,      // 01 = Factura → 2
-                "03": BOLETA,       // 03 = Boleta → 4
+                "01": FACTURA,
+                "03": BOLETA,
             };
             const tipoDocMapeado = mapaTipoDoc[compra.tipo_doc] || FACTURA;
-            console.log("🗂️ Mapeando tipo_doc SUNAT:", { sunatTipoDoc: compra.tipo_doc, tipoDocMapeado, FACTURA, BOLETA });
             
             const linkedDocFormato = {
                 tipoDoc: tipoDocMapeado,
@@ -100,13 +91,10 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 fechaEmision: compra.fecha_emision || moment().format("YYYY-MM-DD"),
                 fechaMovimiento: compra.fecha_emision || moment().format("YYYY-MM-DD"),
             };
-            console.log("📦 linkedDocFormato:", linkedDocFormato);
 
-            // Glosa descriptiva
             const tipoDocDesc = compra.tipo_doc_descripcion || "Documento";
             const glosaGenerada = `Compra según SUNAT - ${tipoDocDesc} ${compra.serie}-${compra.numero} de ${compra.razon_social}`;
 
-            // Aplicar autocompleción
             setProveedor(proveedorFormato);
             setLinkedDocument(linkedDocFormato);
             setGlosa(glosaGenerada);
@@ -342,6 +330,13 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         
         const { tipoDoc } = linkedDocument;
 
+
+        if (skipSunatValidation) {
+            notificarMsg("Comprobante válido (validado desde SUNAT SIRE).");
+            guardarMovimiento();
+            return;
+        }
+
         if (+tipoDoc === NOTA_INGRESO) {
             await validateNotaIngreso();
         } else if (+tipoDoc === GUIA_REMISION) {
@@ -472,8 +467,6 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                 return;
             }
 
-            // Si todas las validaciones pasaron
-            console.log("✅ Movimiento registrado exitosamente con ID:", movimientoId);
             onRegistroCompletado(+movimientoId);
 
         } catch (error) {

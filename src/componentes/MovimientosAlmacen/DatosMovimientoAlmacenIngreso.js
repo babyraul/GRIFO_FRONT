@@ -41,7 +41,6 @@ const DatosMovimientoAlmacenIngreso = (props) => {
             const linkedDoc = props.linkedDocument;
             // Solo inicializar si tiene serie y tipoDoc válido
             if (linkedDoc.serie && linkedDoc.tipoDoc && linkedDoc.tipoDoc !== UNDEFINED_DOC) {
-                console.log("🔧 Autocompletando documentoAsociado con tipoDoc:", linkedDoc.tipoDoc);
                 linkedDocInitializedRef.current = true;
                 setDocumentoAsociado(String(linkedDoc.tipoDoc));
                 setSerie(linkedDoc.serie || "");
