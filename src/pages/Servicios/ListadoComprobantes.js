@@ -8,6 +8,7 @@ import swal from 'sweetalert';
 import "../../componentes/Plantillas/Estilos.css";
 import "../../componentes/NotaCreditoDebito/botonesaccion.css";
 import { convertStrToJson } from '../../Global';
+import { printA4Servicios } from '../../helpers/A4Servicios';
 
 const ListadoComprobantes = () => {
     const history = useHistory();
@@ -79,6 +80,23 @@ const ListadoComprobantes = () => {
         }
     };
 
+    const handleImprimir = async (idServicioVenta) => {
+        setLoading(true);
+        try {
+            const response = await fetch(`/api/servicios/detalle/${idServicioVenta}`);
+            if (!response.ok) {
+                throw new Error('Error al obtener detalles del comprobante');
+            }
+            const data = await response.json();
+            await printA4Servicios(data);
+        } catch (error) {
+            console.error("Error imprimiendo comprobante:", error);
+            swal("Error", "Ocurrió un error al intentar imprimir el comprobante", "error");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const styleCalendar = {
         border: "0.5px solid #acacac",
         borderRadius: "25px",
@@ -119,6 +137,15 @@ const ListadoComprobantes = () => {
                                         title="Ver detalle de Servicio"
                                     >
                                         Ver detalle
+                                    </button>
+                                </div>
+                                <div className="dropdown-item px-2">
+                                    <button
+                                        className="btn btn-secondary btn-sm btn-block font-weight-bold"
+                                        onClick={() => handleImprimir(f.original.IdServicioVenta)}
+                                        title="Imprimir Comprobante"
+                                    >
+                                        Imprimir
                                     </button>
                                 </div>
                                 <div className="dropdown-item px-2">
