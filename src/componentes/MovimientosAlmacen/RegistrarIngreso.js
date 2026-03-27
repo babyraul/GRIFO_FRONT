@@ -3,14 +3,14 @@ import DatosMovimientoAlmacen from "./DatosMovimientoAlmacenIngreso";
 import { notificarError, notificarMsg } from "../Almacenes/AlmacenNotify";
 import moment from "moment";
 import { GastosSelector } from "./GastosSelector";
-import { GUIA_REMISION, NOTA_INGRESO } from "../../Global";
+import { GUIA_REMISION, NOTA_INGRESO, FACTURA, BOLETA } from "../../Global";
 import { OrdenesCompraSelector } from "./ComprasExternasSelector";
 import { NotasEgresoSelector } from "./NotasEgresoSelector";
 import ModalProveedor from "../clientes/ClienteModal";
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 
-export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel }) {
+export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroCompletado, onCancel, compraDelaSunat = null, skipSunatValidation = false }) {
     const [proveedor, setProveedor] = useState(null);
     const [linkedDocument, setLinkedDocument] = useState(null);
     const [gastos, setGastos] = useState([]);
@@ -26,6 +26,8 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
     const [confEmpresa, setConfEmpresa] = useState({
         deactivateValidationOnAmountOnMovAlmacen: false
     });
+    const [listaProveedores, setListaProveedores] = useState([]);
+    
     const formProveedorRef = useRef({
         IdProveedor: null,
         Ruc: "",
@@ -38,7 +40,83 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         fetchComprasExternas();
         fetchNotasEgreso();
         fetchConfEmpresa();
+        cargarProveedores();
     }, []);
+
+    useEffect(() => {
+        if (compraDelaSunat && listaProveedores.length > 0) {
+            autocompletarConCompra(compraDelaSunat);
+        }
+    }, [listaProveedores]);
+    const autocompletarConCompra = (compra) => {
+        try {
+            const rucBuscado = String(compra.ruc_proveedor || "").trim();
+
+            const proveedorEncontrado = listaProveedores.find(p => {
+                const rucsDelProveedor = [
+                    String(p.Ruc || "").trim(),
+                    String(p.ruc || "").trim(),
+                    String(p.RUC || "").trim(),
+                    String(p.NumDocumento || "").trim(),
+                    String(p.numdocumento || "").trim(),
+                ];
+                return rucsDelProveedor.includes(rucBuscado);
+            });
+
+            if (!proveedorEncontrado) {
+                notificarError(`Proveedor con RUC ${rucBuscado} no encontrado. Debe seleccionar uno manualmente.`);
+                return;
+            }
+
+            const proveedorFormato = {
+                IdProveedor: proveedorEncontrado.IdProveedor,
+                Ruc: proveedorEncontrado.Ruc || compra.ruc_proveedor,
+                NombreComercial: proveedorEncontrado.NombreComercial || proveedorEncontrado.NomProveedor || compra.razon_social,
+                value: `${proveedorEncontrado.IdProveedor}-${proveedorEncontrado.Ruc || compra.ruc_proveedor}`,
+                label: proveedorEncontrado.NombreComercial || proveedorEncontrado.NomProveedor || compra.razon_social
+            };
+
+            const mapaTipoDoc = {
+                "01": FACTURA,
+                "03": BOLETA,
+            };
+            const tipoDocMapeado = mapaTipoDoc[compra.tipo_doc] || FACTURA;
+            
+            const linkedDocFormato = {
+                tipoDoc: tipoDocMapeado,
+                serie: compra.serie || "",
+                correlativo: String(compra.numero || "").trim(),
+                total: Number(compra.total || 0),
+                montoImporteVenta: Number(compra.total || 0),
+                fechaEmision: compra.fecha_emision || moment().format("YYYY-MM-DD"),
+                fechaMovimiento: compra.fecha_emision || moment().format("YYYY-MM-DD"),
+            };
+
+            const tipoDocDesc = compra.tipo_doc_descripcion || "Documento";
+            const glosaGenerada = `Compra según SUNAT - ${tipoDocDesc} ${compra.serie}-${compra.numero} de ${compra.razon_social}`;
+
+            setProveedor(proveedorFormato);
+            setLinkedDocument(linkedDocFormato);
+            setGlosa(glosaGenerada);
+            setRucProveedor(proveedorFormato.Ruc);
+
+            notificarMsg("Datos precargados desde SUNAT SIRE", "success");
+        } catch (error) {
+            console.error("Error autocompletando:", error);
+            notificarError("Error al autocompletar datos de SUNAT");
+        }
+    };
+
+    const cargarProveedores = async () => {
+        try {
+            const response = await fetch('/api/proveedores/list/');
+            const data = await response.json();
+            const proveedoresData = data[1] || [];
+            setListaProveedores(proveedoresData);
+        } catch (error) {
+            console.error("Error cargando proveedores:", error);
+        }
+    }
 
     const fetchConfEmpresa = async () => {
         const req = await fetch(`/api/config/emp`);
@@ -252,6 +330,13 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
         
         const { tipoDoc } = linkedDocument;
 
+
+        if (skipSunatValidation) {
+            notificarMsg("Comprobante válido (validado desde SUNAT SIRE).");
+            guardarMovimiento();
+            return;
+        }
+
         if (+tipoDoc === NOTA_INGRESO) {
             await validateNotaIngreso();
         } else if (+tipoDoc === GUIA_REMISION) {
@@ -309,32 +394,97 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
 
         const rpta = await req.json();
 
-        if (
-            Array.isArray(rpta) &&
-            rpta.length > 0 &&
-            Array.isArray(rpta[0]) &&
-            rpta[0].length > 0 &&
-            Array.isArray(rpta[0][0]) &&
-            rpta[0][0].length > 0 &&
-            rpta[0][0][0].estado
-        ) {
+        // Desglosar validaciones para obtener mensajes más específicos
+        try {
+            // Validación 0: Verificar si es una respuesta de error (objeto con propiedad respuesta)
+            if (typeof rpta === 'object' && rpta !== null && !Array.isArray(rpta) && rpta.respuesta) {
+                console.warn("⚠️ Validación del servidor: ", rpta.respuesta);
+                notificarError(rpta.respuesta);
+                return;
+            }
+
+            // Validación 1: Verificar si la respuesta es un array
+            if (!Array.isArray(rpta)) {
+                console.error("❌ Error estructura 1: La respuesta no es un array. Recibido:", typeof rpta, rpta);
+                notificarError("Error: La respuesta del servidor no tiene el formato esperado (no es array).");
+                return;
+            }
+
+            // Validación 2: Verificar si el array tiene elementos
+            if (rpta.length === 0) {
+                console.error("❌ Error estructura 2: El array está vacío.");
+                notificarError("Error: El servidor devolvió una respuesta vacía.");
+                return;
+            }
+
+            // Validación 3: Verificar si rpta[0] es un array
+            if (!Array.isArray(rpta[0])) {
+                console.error("❌ Error estructura 3: rpta[0] no es un array. Recibido:", typeof rpta[0], rpta[0]);
+                notificarError("Error: La estructura de datos no es válida en el nivel 1.");
+                return;
+            }
+
+            // Validación 4: Verificar si rpta[0] tiene elementos
+            if (rpta[0].length === 0) {
+                console.error("❌ Error estructura 4: rpta[0] está vacío.");
+                notificarError("Error: No se recibieron datos de movimiento.");
+                return;
+            }
+
+            // Validación 5: Verificar si rpta[0][0] es un array
+            if (!Array.isArray(rpta[0][0])) {
+                console.error("❌ Error estructura 5: rpta[0][0] no es un array. Recibido:", typeof rpta[0][0], rpta[0][0]);
+                notificarError("Error: La estructura de datos no es válida en el nivel 2.");
+                return;
+            }
+
+            // Validación 6: Verificar si rpta[0][0] tiene elementos
+            if (rpta[0][0].length === 0) {
+                console.error("❌ Error estructura 6: rpta[0][0] está vacío.");
+                notificarError("Error: No se encontraron resultados de validación.");
+                return;
+            }
+
+            // Validación 7: Verificar si rpta[0][0][0] existe
+            if (!rpta[0][0][0]) {
+                console.error("❌ Error estructura 7: rpta[0][0][0] no existe.");
+                notificarError("Error: No hay datos en la respuesta del servidor.");
+                return;
+            }
+
+            // Validación 8: Verificar si rpta[0][0][0].estado existe
+            if (!rpta[0][0][0].estado) {
+                console.error("❌ Error estructura 8: La propiedad 'estado' no existe en rpta[0][0][0].", rpta[0][0][0]);
+                notificarError("Error: El servidor no devolvió el ID del movimiento registrado.");
+                return;
+            }
+
+            // Validación 9: Verificar si estado es un valor válido
             const movimientoId = rpta[0][0][0].estado;
-            onRegistroCompletado(+movimientoId)
-        } else {
-            notificarError("Error al registrar el movimiento.");
+            if (!movimientoId || isNaN(+movimientoId)) {
+                console.error("❌ Error estructura 9: El 'estado' no es un número válido. Recibido:", movimientoId);
+                notificarError("Error: El ID del movimiento no es válido.");
+                return;
+            }
+
+            onRegistroCompletado(+movimientoId);
+
+        } catch (error) {
+            console.error("❌ Error inesperado al procesar la respuesta:", error.message);
+            notificarError(`Error inesperado: ${error.message}`);
         }
     }
 
     return <div className="container-fluid" style={{ width: '100%' }}>
         <nav>
-            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                <button class="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
-                <button class="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false" disabled>Items</button>
+            <div className="nav nav-tabs" id="nav-tab" role="tablist">
+                <button className="nav-link active" id="nav-info-tab" data-toggle="tab" data-target="#nav-info" type="button" role="tab" aria-controls="nav-info" aria-selected="true">Datos de movimiento</button>
+                <button className="nav-link text-muted" id="nav-items-tab" data-toggle="tab" data-target="#nav-items" type="button" role="tab" aria-controls="nav-items" aria-selected="false" disabled>Items</button>
             </div>
         </nav>
 
-        <div class="tab-content" id="nav-tabContent">
-            <div class="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
+        <div className="tab-content" id="nav-tabContent">
+            <div className="tab-pane fade show active" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
                 <div className="row">
                     <div className="col-12">
                         <DatosMovimientoAlmacen
@@ -343,6 +493,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                             onChangeLinkedDocument={onChangeLinkedDocument}
                             handleClickNuevoProveedor={handleClickNuevoProveedor}
                             handleClickBuscarProveedor={handleClickBuscarProveedor}
+                            linkedDocument={linkedDocument}
                         />
                     </div>
                 </div>
@@ -377,7 +528,7 @@ export default function RegistrarMovimientoAlmacen({ idAlmacen, onRegistroComple
                     </div>
                 </div>
             </div>
-            <div class="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
+            <div className="tab-pane fade" id="nav-items" role="tabpanel" aria-labelledby="nav-items-tab">
             </div>
         </div>
 

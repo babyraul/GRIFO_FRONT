@@ -82,6 +82,8 @@ class MovimientoAlmacenLista extends React.Component {
             },
             showModalAuditoria: false,
             isProcessingMA: false,
+            compraDelaSunat: null,
+            skipSunatValidation: false,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -95,8 +97,21 @@ class MovimientoAlmacenLista extends React.Component {
     componentDidMount() {
         this.fetchPermissions();
         this.inicio();
-    }
+        
+        // Detectar si viene una compra de SUNAT vía redirección desde MovimientosConAI
+        if (this.props.location && this.props.location.state && this.props.location.state.compraDelaSunat) {
+            const compraDelaSunat = this.props.location.state.compraDelaSunat;
+            const skipSunatValidation = this.props.location.state.skipSunatValidation || false;
 
+            this.setState({
+                compraDelaSunat: compraDelaSunat,
+                skipSunatValidation: skipSunatValidation,
+                modalIsOpen: true,
+                accion: 'Nuevo',
+                tipoMovimiendo: 'Ingreso'
+            });
+        }
+    }
 
     async fetchConfEmpresa() {
         const req = await fetch(`/api/config/emp`);
@@ -686,7 +701,9 @@ class MovimientoAlmacenLista extends React.Component {
         this.setState({
             modalIsOpen: false,
             showModalProcesar: false,
-            showModalAuditoria: false
+            showModalAuditoria: false,
+            compraDelaSunat: null,
+            skipSunatValidation: false
         })
 
         this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
@@ -1038,7 +1055,6 @@ class MovimientoAlmacenLista extends React.Component {
                         <input
                             type="date"
                             onChange={this.onFechaInicioChange}
-                            defaultValue={this.state.fechaInicio}
                             value={this.state.fechaInicio}
                             className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
@@ -1047,7 +1063,7 @@ class MovimientoAlmacenLista extends React.Component {
                         <input
                             type="date"
                             onChange={this.onFechaFinChange}
-                            defaultValue={this.state.fechaFin}
+                            value={this.state.fechaFin}
                             className="input__linea mr-1 pl-2 mt-3 mb-3 linea-fecha-fpay"
                             style={styleCalendar}
                         />
@@ -1475,7 +1491,7 @@ class MovimientoAlmacenLista extends React.Component {
                                 <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='1080px'
                                        title={`Registrar ${this.state.tipoMovimiendo}`}>
                                     {
-                                        this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} />
+                                        this.state.tipoMovimiendo === 'Ingreso' && <RegistrarIngreso idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroIngresoCompletado} onCancel={this.handleCloseModal} compraDelaSunat={this.state.compraDelaSunat} skipSunatValidation={this.state.skipSunatValidation} />
                                     }
                                     {
                                             this.state.tipoMovimiendo === 'Salida' && <RegistrarSalida idAlmacen={this.state.IdAlmacen} onRegistroCompletado={this.handleRegistroSalidaCompletado} onCancel={this.handleCloseModal} />
