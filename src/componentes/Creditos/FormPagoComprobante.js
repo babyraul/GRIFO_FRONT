@@ -10,7 +10,7 @@ export default class FormPagoComprobante extends React.Component {
         this.state = {
             isLoading: false,
             payload: {},
-            tiposPago: ['efectivo', 'tarjeta'],
+            tiposPago: [],
             pagos: [...props.deuda.pagos],
             restante: props.deuda.saldo,
         }
@@ -21,10 +21,43 @@ export default class FormPagoComprobante extends React.Component {
         this.procesarPago = this.procesarPago.bind(this);
     }
 
+    async componentDidMount() {
+        await this.fetchTiposPago();
+    }
+
+    async fetchTiposPago() {
+        try {
+            const res = await fetch('/api/pagos/tipopagos');
+            const data = await res.json();
+            if (data && data.respuesta) {
+                // Filtramos el ID 6 (Crédito) según lo solicitado
+                const filtrados = data.respuesta.filter(t => t.IdTipoPago !== 6);
+                this.setState({ tiposPago: filtrados });
+                
+                // Inicializar IdTipoPago para pagos pendientes si no lo tienen
+                let pagos = [...this.state.pagos];
+                let modified = false;
+                pagos.forEach(p => {
+                    if (p.Estado === "PENDIENTE" && !p.IdTipoPago && filtrados.length > 0) {
+                        p.IdTipoPago = filtrados[0].IdTipoPago;
+                        modified = true;
+                    }
+                });
+                if (modified) this.setState({ pagos });
+            }
+        } catch (error) {
+            console.error("Error fetching tipos pago:", error);
+        }
+    }
+
     onChangeFields(e, pagoItem) {
         let pagos = [...this.state.pagos];
         let pago = pagos.find(p => p.IdPago === pagoItem.IdPago);
         pago[e.target.getAttribute('name')] = e.target.value;
+        if (e.target.getAttribute('name') === "IdTipoPago") {
+            const tipo = this.state.tiposPago.find(t => t.IdTipoPago === Number(e.target.value));
+            if (tipo) pago.TipoPago = tipo.Nombre;
+        }
         pago.capital = pago.Monto - pago.TotalPagado
         this.setState({pagos: pagos})
     }
@@ -53,7 +86,7 @@ export default class FormPagoComprobante extends React.Component {
             },
             body: JSON.stringify({
                 totalPagado: p.TotalPagado,
-                metodoPago: p.TipoPago,
+                idTipoPago: p.IdTipoPago,
                 numMovimiento: p.NumeroMovimiento,
                 pagosTable: this.props.deuda.pagosTable,
                 pagosPk: this.props.deuda.pagosPk,

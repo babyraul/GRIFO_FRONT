@@ -59,13 +59,13 @@ export default class TablaPagosComponent extends React.Component {
                                             {isPending ? (
                                                 <select
                                                     className="custom-select"
-                                                    name="TipoPago"
+                                                    name="IdTipoPago"
                                                     onChange={(e) => onChangeFields(e, p)}
-                                                    value={p.TipoPago}
+                                                    value={p.IdTipoPago}
                                                 >
-                                                    {tiposPago.map((t, i) => (
-                                                        <option key={`opt-pago-${i}`} value={t}>
-                                                            {t}
+                                                    {tiposPago.map((t) => (
+                                                        <option key={`opt-pago-${t.IdTipoPago}`} value={t.IdTipoPago}>
+                                                            {t.Nombre}
                                                         </option>
                                                     ))}
                                                 </select>
