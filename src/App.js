@@ -181,6 +181,9 @@ import ReporteMovAlmacenProductos from './componentes/ReporteMovAlmacenProductos
 import EmitirComprobante from './pages/Servicios/EmitirComprobante';
 import ListadoComprobantes from './pages/Servicios/ListadoComprobantes';
 
+// Módulo Despacho
+import { DespachoInicio, ListaDespachos, DespachoDetalle } from './componentes/Despacho';
+
 
 Array.prototype.indexOfObject = function (searchElement, key) {
     let a = this;
@@ -422,6 +425,9 @@ function App() {
                         <RouterConLogin path="/reporte/movimmientoAlmacen/productos" component={ReporteMovAlmacenProductos}/>
                         <RouterConLogin path="/servicios/emitir-comprobante" component={EmitirComprobante} />
                         <RouterConLogin path="/servicios/facturacion" component={ListadoComprobantes} />
+                        <RouterConLogin path="/despacho" component={DespachoInicio} />
+                        <RouterConLogin path="/despacho/despachos/:idTurnoDespacho" component={ListaDespachos} />
+                        <RouterConLogin path="/despacho/detalle/:idDespacho" component={DespachoDetalle} />
                     </Switch>
                 </Sesion>
             </BrowserRouter>
