@@ -1,34 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import '../styles/Despacho.css';
 
 /**
- * Componente principal del módulo Despacho
- * Gestiona apertura/cierre de turnos y acceso a despachos
+ * DespachoTurno
+ * Componente para gestionar apertura/cierre de turnos y acceso a despachos
+ * Patrón: Componente funcional con Hooks
  */
-class DespachoTurno extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      turnoActivo: null,
-      despachos: [],
-      cargando: false,
-      error: null,
-      exito: null,
-      modalAbrirTurno: false,
-      observacionTurno: '',
-      filtroEstado: null
-    };
-  }
+const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, onTurnoCerrado, onError }) => {
+  const [turnoActivo, setTurnoActivo] = useState(turnoActivoProp || null);
+  const [despachos, setDespachos] = useState([]);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState(null);
+  const [exito, setExito] = useState(null);
+  const [modalAbrirTurno, setModalAbrirTurno] = useState(false);
+  const [observacionTurno, setObservacionTurno] = useState('');
+  const [filtroEstado, setFiltroEstado] = useState(null);
 
-  componentDidMount() {
-    this.cargarTurnoActivo();
-  }
+  useEffect(() => {
+    if (!turnoActivoProp) {
+      cargarTurnoActivo();
+    } else {
+      setTurnoActivo(turnoActivoProp);
+      cargarDespachos(turnoActivoProp.IdTurnoDespacho);
+    }
+  }, [turnoActivoProp]);
 
-  /**
-   * Carga el turno activo del usuario
-   */
-  cargarTurnoActivo = async () => {
-    this.setState({ cargando: true });
+  const cargarTurnoActivo = async () => {
+    setCargando(true);
     try {
       const response = await fetch('/api/despacho/turno/activo', {
         method: 'GET',
@@ -38,32 +36,21 @@ class DespachoTurno extends React.Component {
       const data = await response.json();
 
       if (data.success === true && data.turno) {
-        this.setState({ 
-          turnoActivo: data.turno,
-          cargando: false
-        });
-        // Cargar despachos si hay turno activo
-        this.cargarDespachos(data.turno.IdTurnoDespacho);
+        setTurnoActivo(data.turno);
+        cargarDespachos(data.turno.IdTurnoDespacho);
       } else {
-        this.setState({ 
-          turnoActivo: null,
-          cargando: false
-        });
+        setTurnoActivo(null);
       }
     } catch (err) {
       console.error('Error al cargar turno activo:', err);
-      this.setState({ 
-        turnoActivo: null,
-        cargando: false
-      });
+      setTurnoActivo(null);
+    } finally {
+      setCargando(false);
     }
-  }
+  };
 
-  /**
-   * Carga los despachos del turno
-   */
-  cargarDespachos = async (idTurno, estado = null) => {
-    this.setState({ cargando: true });
+  const cargarDespachos = async (idTurno, estado = null) => {
+    setCargando(true);
     try {
       let url = `/api/despacho/listar/${idTurno}`;
       if (estado) {
@@ -73,27 +60,22 @@ class DespachoTurno extends React.Component {
       const response = await fetch(url);
       const data = await response.json();
       
-      this.setState({ 
-        despachos: Array.isArray(data) ? data : [],
-        error: null 
-      });
+      if (data.success && Array.isArray(data.despachos)) {
+        setDespachos(data.despachos);
+        setError(null);
+      } else {
+        setDespachos([]);
+      }
     } catch (err) {
-      this.setState({ 
-        error: err.message,
-        despachos: [] 
-      });
+      setError(err.message);
+      setDespachos([]);
     } finally {
-      this.setState({ cargando: false });
+      setCargando(false);
     }
-  }
+  };
 
-  /**
-   * Abre un nuevo turno
-   */
-  handleAbrirTurno = async () => {
-    const { observacionTurno } = this.state;
-
-    this.setState({ cargando: true });
+  const handleAbrirTurno = async () => {
+    setCargando(true);
     try {
       const response = await fetch('/api/despacho/turno/abrir', {
         method: 'POST',
@@ -106,39 +88,28 @@ class DespachoTurno extends React.Component {
       const data = await response.json();
       
       if (data.success === true && data.turno) {
-        this.setState({
-          turnoActivo: data.turno,
-          modalAbrirTurno: false,
-          observacionTurno: '',
-          exito: 'Turno abierto exitosamente',
-          error: null
-        });
-        // Auto-limpiar mensaje de éxito después de 3 segundos
-        setTimeout(() => this.setState({ exito: null }), 3000);
-        // Notificar al componente padre
-        if (this.props.onTurnoAbierto) {
-          this.props.onTurnoAbierto(data.turno);
+        setTurnoActivo(data.turno);
+        setModalAbrirTurno(false);
+        setObservacionTurno('');
+        setExito('Turno abierto exitosamente');
+        setError(null);
+        setTimeout(() => setExito(null), 3000);
+        if (onTurnoAbierto) {
+          onTurnoAbierto(data.turno);
         }
       } else {
-        this.setState({ 
-          error: data.message || 'Error al abrir turno' 
-        });
+        setError(data.message || 'Error al abrir turno');
       }
     } catch (err) {
-      this.setState({ error: err.message });
+      setError(err.message);
     } finally {
-      this.setState({ cargando: false });
+      setCargando(false);
     }
-  }
+  };
 
-  /**
-   * Cierra el turno activo
-   */
-  handleCerrarTurno = async () => {
-    const { turnoActivo } = this.state;
-
+  const handleCerrarTurno = async () => {
     if (!turnoActivo || !turnoActivo.IdTurnoDespacho) {
-      this.setState({ error: 'Turno no válido' });
+      setError('Turno no válido');
       return;
     }
 
@@ -146,7 +117,7 @@ class DespachoTurno extends React.Component {
       return;
     }
 
-    this.setState({ cargando: true });
+    setCargando(true);
     try {
       const response = await fetch(`/api/despacho/turno/cerrar/${turnoActivo.IdTurnoDespacho}`, {
         method: 'POST',
@@ -155,100 +126,58 @@ class DespachoTurno extends React.Component {
 
       const data = await response.json();
       
-      if (data.success === true && data.turno) {
-        this.setState({
-          turnoActivo: null,
-          despachos: [],
-          exito: 'Turno cerrado exitosamente',
-          error: null
-        });
-        setTimeout(() => this.setState({ exito: null }), 3000);
-        // Notificar al componente padre
-        if (this.props.onTurnoCerrado) {
-          this.props.onTurnoCerrado();
+      if (data.success === true) {
+        setTurnoActivo(null);
+        setDespachos([]);
+        setExito('Turno cerrado exitosamente');
+        setError(null);
+        setTimeout(() => setExito(null), 3000);
+        if (onTurnoCerrado) {
+          onTurnoCerrado();
         }
       } else {
-        this.setState({ 
-          error: data.message || 'Error al cerrar turno' 
-        });
+        setError(data.message || 'Error al cerrar turno');
       }
     } catch (err) {
-      this.setState({ error: err.message });
+      setError(err.message);
     } finally {
-      this.setState({ cargando: false });
+      setCargando(false);
     }
-  }
+  };
 
-  /**
-   * Cambia el filtro de estado
-   */
-  handleFiltroEstado = (estado) => {
-    const { turnoActivo, filtroEstado } = this.state;
+  const handleFiltroEstado = (estado) => {
     const nuevoFiltro = filtroEstado === estado ? null : estado;
-    
-    this.setState({ filtroEstado: nuevoFiltro });
+    setFiltroEstado(nuevoFiltro);
     
     if (turnoActivo) {
-      this.cargarDespachos(turnoActivo.IdTurnoDespacho, nuevoFiltro);
+      cargarDespachos(turnoActivo.IdTurnoDespacho, nuevoFiltro);
     }
-  }
+  };
 
-  /**
-   * Limpia mensajes de error
-   */
-  limpiarError = () => {
-    this.setState({ error: null });
-  }
-
-  render() {
-    const { 
-      turnoActivo, 
-      despachos, 
-      cargando, 
-      error, 
-      exito,
-      modalAbrirTurno, 
-      observacionTurno,
-      filtroEstado 
-    } = this.state;
+  const getEstadoBadgeClass = (estado) => {
+    const clases = {
+      'PENDIENTE': 'badge-warning',
+      'EN_PROCESO': 'badge-info',
+      'DESPACHADO': 'badge-success',
+      'ANULADO': 'badge-danger'
+    };
+    return clases[estado] || 'badge-secondary';
+  };
 
     return (
       <div className="container-fluid despacho-inicio mt-4">
-        {/* Mensajes */}
-        {error && (
-          <div className="alert alert-danger alert-dismissible fade show" role="alert">
-            {error}
-            <button 
-              type="button" 
-              className="close" 
-              onClick={this.limpiarError}
-            >
-              <span>&times;</span>
-            </button>
-          </div>
-        )}
-
-        {exito && (
-          <div className="alert alert-success alert-dismissible fade show" role="alert">
-            {exito}
-            <button 
-              type="button" 
-              className="close" 
-              onClick={() => this.setState({ exito: null })}
-            >
-              <span>&times;</span>
-            </button>
-          </div>
-        )}
-
-        {/* Encabezado */}
-        <div className="row mb-4">
-          <div className="col-md-12">
-            <h1 className="page-title">
-              <i className="fas fa-truck"></i> Gestión de Despacho
-            </h1>
-          </div>
+      {/* Mensajes */}
+      {error && (
+        <div className="despacho-alert alert-error">
+          <strong>Error:</strong> {error}
         </div>
+      )}
+
+      {exito && (
+        <div className="despacho-alert alert-success">
+          {exito}
+        </div>
+      )}
 
         {/* Sección principal */}
         <div className="row mb-4">
@@ -272,7 +201,7 @@ class DespachoTurno extends React.Component {
                     <div className="col-md-4 text-right">
                       <button 
                         className="btn btn-danger btn-sm"
-                        onClick={this.handleCerrarTurno}
+                        onClick={handleCerrarTurno}
                         disabled={cargando}
                       >
                         Cerrar Turno
@@ -287,7 +216,7 @@ class DespachoTurno extends React.Component {
                   <p className="text-muted mb-3">No hay turno activo. Abre uno para comenzar a despachar.</p>
                   <button 
                     className="btn btn-success btn-lg"
-                    onClick={() => this.setState({ modalAbrirTurno: true })}
+                    onClick={() => setModalAbrirTurno(true)}
                     disabled={cargando}
                   >
                     + Abrir Turno
@@ -312,28 +241,28 @@ class DespachoTurno extends React.Component {
                     <button 
                       type="button"
                       className={`btn btn-sm ${filtroEstado === null ? 'btn-primary' : 'btn-outline-primary'}`}
-                      onClick={() => this.handleFiltroEstado(null)}
+                      onClick={() => handleFiltroEstado(null)}
                     >
                       Todos ({despachos.length})
                     </button>
                     <button 
                       type="button"
                       className={`btn btn-sm ${filtroEstado === 'PENDIENTE' ? 'btn-warning' : 'btn-outline-warning'}`}
-                      onClick={() => this.handleFiltroEstado('PENDIENTE')}
+                      onClick={() => handleFiltroEstado('PENDIENTE')}
                     >
                       Pendientes
                     </button>
                     <button 
                       type="button"
                       className={`btn btn-sm ${filtroEstado === 'EN_PROCESO' ? 'btn-info' : 'btn-outline-info'}`}
-                      onClick={() => this.handleFiltroEstado('EN_PROCESO')}
+                      onClick={() => handleFiltroEstado('EN_PROCESO')}
                     >
                       En Proceso
                     </button>
                     <button 
                       type="button"
                       className={`btn btn-sm ${filtroEstado === 'DESPACHADO' ? 'btn-success' : 'btn-outline-success'}`}
-                      onClick={() => this.handleFiltroEstado('DESPACHADO')}
+                      onClick={() => handleFiltroEstado('DESPACHADO')}
                     >
                       Despachados
                     </button>
@@ -372,10 +301,10 @@ class DespachoTurno extends React.Component {
                               <td className="text-monospace">{despacho.NumComprobante}</td>
                               <td className="text-right font-weight-bold">S/. {parseFloat(despacho.Total).toFixed(2)}</td>
                               <td className="text-center">
-                                <span className="badge badge-light">{despacho.CantidadProductos}</span>
+                                <span className="badge badge-light">{despacho.TotalProductosDespachados}</span>
                               </td>
                               <td>
-                                <span className={`badge ${this.getEstadoBadgeClass(despacho.Estado)}`}>
+                                <span className={`badge ${getEstadoBadgeClass(despacho.Estado)}`}>
                                   {despacho.Estado}
                                 </span>
                               </td>
@@ -399,75 +328,61 @@ class DespachoTurno extends React.Component {
           </div>
         )}
 
-        {/* Modal para abrir turno */}
-        {modalAbrirTurno && (
-          <div className="modal fade show" style={{ display: 'block' }} tabIndex="-1">
-            <div className="modal-dialog modal-dialog-centered">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title">Abrir Turno de Despacho</h5>
-                  <button 
-                    type="button"
-                    className="close"
-                    onClick={() => this.setState({ modalAbrirTurno: false })}
-                  >
-                    <span>&times;</span>
-                  </button>
+      {/* Modal para abrir turno */}
+      {modalAbrirTurno && (
+        <div className="modal fade show" style={{ display: 'block' }} tabIndex="-1">
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Abrir Turno de Despacho</h5>
+                <button 
+                  type="button"
+                  className="close"
+                  onClick={() => setModalAbrirTurno(false)}
+                >
+                  <span>&times;</span>
+                </button>
+              </div>
+              <div className="modal-body">
+                <div className="form-group">
+                  <label htmlFor="observacionTurno">Observación (Opcional)</label>
+                  <textarea
+                    id="observacionTurno"
+                    className="form-control"
+                    rows="3"
+                    value={observacionTurno}
+                    onChange={(e) => setObservacionTurno(e.target.value)}
+                    placeholder="Ingrese observaciones sobre el turno"
+                    maxLength="500"
+                  />
                 </div>
-                <div className="modal-body">
-                  <div className="form-group">
-                    <label htmlFor="observacionTurno">Observación (Opcional)</label>
-                    <textarea
-                      id="observacionTurno"
-                      className="form-control"
-                      rows="3"
-                      value={observacionTurno}
-                      onChange={(e) => this.setState({ observacionTurno: e.target.value })}
-                      placeholder="Ingrese observaciones sobre el turno"
-                      maxLength="500"
-                    />
-                  </div>
-                </div>
-                <div className="modal-footer">
-                  <button 
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => this.setState({ modalAbrirTurno: false })}
-                  >
-                    Cancelar
-                  </button>
-                  <button 
-                    type="button"
-                    className="btn btn-success"
-                    onClick={this.handleAbrirTurno}
-                    disabled={cargando}
-                  >
-                    {cargando ? 'Abriendo...' : 'Abrir Turno'}
-                  </button>
-                </div>
+              </div>
+              <div className="modal-footer">
+                <button 
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setModalAbrirTurno(false)}
+                >
+                  Cancelar
+                </button>
+                <button 
+                  type="button"
+                  className="btn btn-success"
+                  onClick={handleAbrirTurno}
+                  disabled={cargando}
+                >
+                  {cargando ? 'Abriendo...' : 'Abrir Turno'}
+                </button>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Backdrop para modal */}
-        {modalAbrirTurno && <div className="modal-backdrop fade show"></div>}
-      </div>
-    );
-  }
-
-  /**
-   * Retorna la clase CSS para el badge de estado
-   */
-  getEstadoBadgeClass = (estado) => {
-    const clases = {
-      'PENDIENTE': 'badge-warning',
-      'EN_PROCESO': 'badge-info',
-      'DESPACHADO': 'badge-success',
-      'ANULADO': 'badge-danger'
-    };
-    return clases[estado] || 'badge-secondary';
-  }
-}
+      {/* Backdrop para modal */}
+      {modalAbrirTurno && <div className="modal-backdrop fade show"></div>}
+    </div>
+  );
+};
 
 export default DespachoTurno;

@@ -299,6 +299,371 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+/* ========================================
+   REACTTABLE ESTILOS ESTANDAR DEL PROYECTO
+   ======================================== */
+
+/* Contenedor de la tabla */
+.despacho-tabla-wrapper {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+/* Tabla ReactTable */
+.despacho-tabla-wrapper .ReactTable {
+  border: none;
+}
+
+.abed__table {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  background-color: #fff;
+}
+
+.abed__table .ReactTable {
+  border: none;
+  background-color: #fff;
+}
+
+.abed__table thead {
+  background-color: #01a59c;
+}
+
+.abed__table thead th {
+  background-color: #01a59c !important;
+  color: white;
+  border: none;
+  padding: 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.abed__table thead th:hover {
+  background-color: #008b7e !important;
+}
+
+.abed__table thead th button {
+  color: white;
+}
+
+.abed__table tbody {
+  background-color: #fff;
+}
+
+.abed__table tbody td {
+  padding: 0.875rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f3f4;
+  font-size: 0.9rem;
+}
+
+.abed__table tbody tr:hover {
+  background-color: #f8f9fa;
+  transform: translateY(-1px);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.abed__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Paginación */
+.ReactTable .pagination {
+  border-top: 1px solid #f1f3f4;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.ReactTable .pagination button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dee2e6;
+  background-color: #fff;
+  color: #495057;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+}
+
+.ReactTable .pagination button:hover:not(:disabled) {
+  background-color: #01a59c;
+  color: white;
+  border-color: #01a59c;
+}
+
+.ReactTable .pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ReactTable .pagination button.active {
+  background-color: #01a59c;
+  color: white;
+  border-color: #01a59c;
+}
+
+/* Input de búsqueda en filtros */
+.ReactTable .form-group input[type="text"] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+}
+
+.ReactTable .form-group input[type="text"]:focus {
+  outline: none;
+  border-color: #01a59c;
+  box-shadow: 0 0 0 0.2rem rgba(1, 165, 156, 0.25);
+}
+
+/* ========================================
+   LISTA DE DESPACHOS
+   ======================================== */
+
+.despacho-lista-container {
+  padding: 1.5rem;
+}
+
+.despacho-lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.despacho-lista-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.despacho-lista-header h2 i {
+  color: #01a59c;
+}
+
+.despacho-lista-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.despacho-contador {
+  background-color: #f8f9fa;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  font-weight: 500;
+  color: #495057;
+  font-size: 0.875rem;
+}
+
+.btn-despacho-recargar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: #01a59c;
+  color: white;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+}
+
+.btn-despacho-recargar:hover:not(:disabled) {
+  background-color: #008b7e;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-despacho-recargar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-despacho-recargar.loading {
+  opacity: 0.7;
+}
+
+.btn-despacho-recargar.loading i {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.despacho-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background-color: #f8f9fa;
+  border-radius: 0.5rem;
+  color: #6c757d;
+}
+
+.despacho-empty-state i {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #dee2e6;
+  display: block;
+}
+
+.despacho-empty-state p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Botones de acciones en tabla */
+.btn-despacho-ver {
+  background-color: #17a2b8;
+  color: white;
+  border: none;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-despacho-ver:hover {
+  background-color: #138496;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-despacho-ver:active {
+  transform: translateY(0);
+}
+
+/* Estados con colores */
+.despacho-estado-badge {
+  display: inline-block;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.despacho-estado-badge.estado-pendiente {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.despacho-estado-badge.estado-en_proceso {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+.despacho-estado-badge.estado-completado {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.despacho-estado-badge.estado-cancelado {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.despacho-estado-badge.estado-despachado {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* Alertas */
+.despacho-alert {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  border-radius: 0.25rem;
+  border-left: 4px solid;
+}
+
+.despacho-alert.alert-error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border-left-color: #dc3545;
+}
+
+.despacho-alert.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border-left-color: #28a745;
+}
+
+.despacho-alert.alert-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+  border-left-color: #17a2b8;
+}
+
+.despacho-error-container {
+  padding: 1.5rem;
+}
+
+.btn-despacho-reintentar {
+  padding: 0.5rem 1rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.btn-despacho-reintentar:hover {
+  background-color: #0056b3;
+}
+
+.despacho-loading {
+  text-align: center;
+  padding: 2rem;
+  color: #6c757d;
+  font-size: 0.95rem;
+}
+
+.despacho-loading::after {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 0.5rem;
+  background: radial-gradient(circle, #01a59c 20%, transparent 20%);
+  background-size: 3px 3px;
+  background-position: 0 0, 0 0;
+  animation: pulse 0.6s linear infinite;
+}
+
 .card-header {
   background-color: #f8f9fa !important;
   border-bottom: 2px solid #dee2e6;

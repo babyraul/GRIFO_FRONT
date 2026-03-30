@@ -182,7 +182,9 @@ import EmitirComprobante from './pages/Servicios/EmitirComprobante';
 import ListadoComprobantes from './pages/Servicios/ListadoComprobantes';
 
 // Módulo Despacho
-import { DespachoInicio, ListaDespachos, DespachoDetalle } from './componentes/Despacho';
+import DespachoInicio from './componentes/Despacho/DespachoInicio';
+import ListaDespachos from './componentes/Despacho/ListaDespachos';
+import DespachoDetalle from './componentes/Despacho/DespachoDetalle';
 
 
 Array.prototype.indexOfObject = function (searchElement, key) {
