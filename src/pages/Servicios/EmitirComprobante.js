@@ -36,7 +36,8 @@ const EmitirComprobante = () => {
     const [unidadOptions, setUnidadOptions] = useState([]);
     const [igvOptions, setIgvOptions] = useState([]);
     const [tipoDoc, setTipoDoc] = useState(BOLETA);
-    const [fechaEmision, setFechaEmision] = useState(new Date().toISOString().slice(0, 16));
+    const [loading, setLoading] = useState(false);
+    const [fechaEmision, setFechaEmision] = useState(moment().format('YYYY-MM-DDTHH:mm'));
     const [items, setItems] = useState([]);
     const [formaPago, setFormaPago] = useState(CONTADO);
     const [moneda, setMoneda] = useState('SOLES');
@@ -153,6 +154,7 @@ const EmitirComprobante = () => {
             setTipoDoc(BOLETA);
         } else if (docNum.length === 11) {
             setAvailableTipoDocOptions(tipoDocOptions);
+            setTipoDoc(FACTURA);
         } else {
             setAvailableTipoDocOptions(tipoDocOptions.filter(opt => opt.id === BOLETA));
             setTipoDoc(BOLETA);
@@ -230,6 +232,8 @@ const EmitirComprobante = () => {
             }
         }
 
+        setLoading(true);
+
         const payload = {
             tipo_operacion: tipoOperacion,
             tipo_documento: tipoDoc,
@@ -289,6 +293,8 @@ const EmitirComprobante = () => {
         } catch (error) {
             console.error("Error al emitir comprobante:", error);
             Notify('Hubo un error en la comunicación con el servidor', 'error');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -565,8 +571,17 @@ const EmitirComprobante = () => {
 
                 {puedeVender && (
                     <div className="emitir-btn-container">
-                        <button className="emitir-btn" onClick={handleEmitir} disabled={isFieldDisabled}>
-                            EMITIR COMPROBANTE
+                        <button 
+                            className="emitir-btn" 
+                            onClick={handleEmitir} 
+                            disabled={isFieldDisabled || loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <span className="spinner-border spinner-border-sm mr-2 text-light" role="status" aria-hidden="true"></span>
+                                    PROCESANDO...
+                                </>
+                            ) : 'EMITIR COMPROBANTE'}
                         </button>
                     </div>
                 )}
