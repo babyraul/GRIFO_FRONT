@@ -20,6 +20,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const [modalAbrirTurno, setModalAbrirTurno] = useState(false);
   const [modalDetalleOpen, setModalDetalleOpen] = useState(false);
   const [idDespachoSeleccionado, setIdDespachoSeleccionado] = useState(null);
+  const [selectedDespachoEstado, setSelectedDespachoEstado] = useState(null);
   const [observacionTurno, setObservacionTurno] = useState('');
   const [filtroEstado, setFiltroEstado] = useState(null);
 
@@ -177,6 +178,8 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   };
 
   const handleVerDetalle = (idDespacho) => {
+    const despacho = despachos.find(d => String(d.IdDespacho) === String(idDespacho));
+    setSelectedDespachoEstado(despacho ? despacho.Estado : null);
     setIdDespachoSeleccionado(idDespacho);
     setModalDetalleOpen(true);
   };
@@ -184,9 +187,79 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const handleCerrarDetalle = () => {
     setModalDetalleOpen(false);
     setIdDespachoSeleccionado(null);
+    setSelectedDespachoEstado(null);
+  };
+
+  const cambiarEstadoDespacho = async (idDespacho, nuevoEstado, observacion = '') => {
+    setCargando(true);
+    console.log('[DespachoTurno] cambiarEstadoDespacho', { idDespacho, nuevoEstado, observacion });
+    try {
+      const response = await fetch(`/api/despacho/${idDespacho}/estado`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nuevoEstado, observacion })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        console.log('[DespachoTurno] cambiarEstadoDespacho OK', data);
+        setExito(data.message || 'Estado actualizado');
+        setError(null);
+        setTimeout(() => setExito(null), 3000);
+        if (turnoActivo && turnoActivo.IdTurnoDespacho) {
+          cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado);
+        }
+        return true;
+      } else {
+        console.warn('[DespachoTurno] cambiarEstadoDespacho ERROR', data);
+        setError(data.message || 'Error al actualizar estado');
+        return false;
+      }
+    } catch (err) {
+      console.error('[DespachoTurno] cambiarEstadoDespacho CATCH', err);
+      setError(err.message);
+      return false;
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const handleProcesar = async (idDespacho) => {
+    // Cambiar a EN_PROCESO y luego abrir modal
+    const ok = await cambiarEstadoDespacho(idDespacho, 'EN_PROCESO');
+    if (ok) {
+      setSelectedDespachoEstado('EN_PROCESO');
+      setIdDespachoSeleccionado(idDespacho);
+      setModalDetalleOpen(true);
+    }
+  };
+
+  const handleAnular = async (idDespacho) => {
+    if (!window.confirm('¿Confirma anular este despacho?')) return;
+    await cambiarEstadoDespacho(idDespacho, 'ANULADO');
+  };
+
+  const handleTerminar = async (idDespacho) => {
+    console.log('[DespachoTurno] handleTerminar clicked', idDespacho);
+    const ok = await cambiarEstadoDespacho(idDespacho, 'DESPACHADO');
+    if (ok) {
+      setModalDetalleOpen(false);
+      setIdDespachoSeleccionado(null);
+      setSelectedDespachoEstado(null);
+    }
   };
 
   const columns = [
+    {
+      Header: 'N°',
+      accessor: 'IdDespacho',
+      filterMethod: (filter, rows) =>
+        matchSorter(rows, filter.value, { keys: ['IdDespacho'] }),
+      filterAll: true,
+      Cell: props => <span>{props.value || 0}</span>,
+      style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'center' }
+    },
     {
       Header: 'Tipo',
       accessor: 'TipoOrigen',
@@ -212,7 +285,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       accessor: 'NumeroComprobante',
       filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['NumeroComprobante', 'NumComprobante'] }),
       filterAll: true,
-      Cell: props => <span className="text-monospace">{props.original.NumeroComprobante || props.original.NumComprobante || '-'}</span>,
+      Cell: props => <span>{props.original.NumeroComprobante || props.original.NumComprobante || '-'}</span>,
       style: { alignSelf: 'center', paddingInline: '20px' }
     },
     {
@@ -220,7 +293,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       accessor: 'Total',
       filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['Total'] }),
       filterAll: true,
-      Cell: props => <span className="font-weight-bold">S/. {parseFloat(props.value || 0).toFixed(2)}</span>,
+      Cell: props => <span>S/. {parseFloat(props.value || 0).toFixed(2)}</span>,
       style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'right' }
     },
     {
@@ -229,7 +302,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       filterMethod: (filter, rows) =>
         matchSorter(rows, filter.value, { keys: ['CantidadItems'] }),
       filterAll: true,
-      Cell: props => <span className="badge badge-light">{props.value || 0}</span>,
+      Cell: props => <span>{props.value || 0}</span>,
       style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'center' }
     },
     {
@@ -257,15 +330,32 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       accessor: 'IdDespacho',
       filterable: false,
       sortable: false,
-      Cell: props => (
-        <button
-          type="button"
-          onClick={() => handleVerDetalle(props.value)}
-          className="btn btn-sm btn-info"
-        >
-          <i className="fas fa-eye"></i> Ver
-        </button>
-      ),
+      Cell: props => {
+        const estado = props.original && props.original.Estado;
+        if (estado === 'PENDIENTE') {
+          return (
+            <div className="btn-group" role="group">
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleProcesar(props.value)}>
+                <i className="fas fa-play"></i> Procesar
+              </button>
+              <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAnular(props.value)}>
+                <i className="fas fa-ban"></i> Anular
+              </button>
+            </div>
+          );
+        }
+
+        // Para EN_PROCESO y otros estados mostramos Ver
+        return (
+          <button
+            type="button"
+            onClick={() => handleVerDetalle(props.value)}
+            className="btn btn-sm btn-info"
+          >
+            <i className="fas fa-eye"></i> Ver
+          </button>
+        );
+      },
       style: { alignSelf: 'center', paddingInline: '20px' }
     }
   ];
@@ -318,7 +408,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                 <div className="card-body text-center turno-vacio-body">
                   <p className="text-muted mb-3">No hay turno activo. Abre uno para comenzar a despachar.</p>
                   <button 
-                    className="btn btn-success btn-lg"
+                    className="btn btn-verde-mfp btn-lg"
                     onClick={() => setModalAbrirTurno(true)}
                     disabled={cargando}
                   >
@@ -334,7 +424,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         {turnoActivo && (
           <div className="row mb-4">
             <div className="col-md-12">
-              <div className="card">
+              <div className="card" style={{ backgroundColor: 'transparent' }}>
                 <div className="card-header">
                   <h5 className="mb-0">Despachos del Turno</h5>
                 </div>
@@ -402,64 +492,56 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
           </div>
         )}
 
-      {/* Modal para abrir turno */}
-      {modalAbrirTurno && (
-        <div className="modal fade show" style={{ display: 'block' }} tabIndex="-1">
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Abrir Turno de Despacho</h5>
-                <button 
-                  type="button"
-                  className="close"
-                  onClick={() => setModalAbrirTurno(false)}
-                >
-                  <span>&times;</span>
-                </button>
-              </div>
-              <div className="modal-body">
-                <div className="form-group">
-                  <label htmlFor="observacionTurno">Observación (Opcional)</label>
-                  <textarea
-                    id="observacionTurno"
-                    className="form-control"
-                    rows="3"
-                    value={observacionTurno}
-                    onChange={(e) => setObservacionTurno(e.target.value)}
-                    placeholder="Ingrese observaciones sobre el turno"
-                    maxLength="500"
-                  />
-                </div>
-              </div>
-              <div className="modal-footer">
-                <button 
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setModalAbrirTurno(false)}
-                >
-                  Cancelar
-                </button>
-                <button 
-                  type="button"
-                  className="btn btn-success"
-                  onClick={handleAbrirTurno}
-                  disabled={cargando}
-                >
-                  {cargando ? 'Abriendo...' : 'Abrir Turno'}
-                </button>
-              </div>
-            </div>
-          </div>
+      {/* Modal para abrir turno (usando DespachoModal) */}
+      <DespachoModal
+        isOpen={modalAbrirTurno}
+        title="Abrir Turno de Despacho"
+        onClose={() => setModalAbrirTurno(false)}
+        footerButtons={(() => {
+          const btns = [];
+          btns.push(
+            <button key="cancel" className="btn btn-danger" onClick={() => setModalAbrirTurno(false)}>Cancelar</button>
+          );
+          btns.push(
+            <button key="abrir" className="btn btn-success" onClick={handleAbrirTurno} disabled={cargando}>
+              {cargando ? 'Abriendo...' : 'Abrir Turno'}
+            </button>
+          );
+          return btns;
+        })()}
+      >
+        <div className="form-group mb-0">
+          <label htmlFor="observacionTurno">Observación (Opcional)</label>
+          <textarea
+            id="observacionTurno"
+            className="form-control"
+            rows="3"
+            value={observacionTurno}
+            onChange={(e) => setObservacionTurno(e.target.value)}
+            placeholder="Ingrese observaciones sobre el turno"
+            maxLength="500"
+          />
         </div>
-      )}
-
-      {/* Backdrop para modal */}
-      {modalAbrirTurno && <div className="modal-backdrop fade show"></div>}
+      </DespachoModal>
 
       <DespachoModal
         isOpen={modalDetalleOpen}
         title={idDespachoSeleccionado ? `Detalle de Productos - Despacho #${idDespachoSeleccionado}` : 'Detalle de Productos'}
         onClose={handleCerrarDetalle}
+        footerButtons={(() => {
+          const buttons = [];
+          buttons.push(
+            <button key="close" className="btn btn-secondary" onClick={handleCerrarDetalle}>Cerrar</button>
+          );
+          if (selectedDespachoEstado === 'EN_PROCESO' && idDespachoSeleccionado) {
+            buttons.push(
+              <button key="terminar" className="btn btn-success" onClick={() => handleTerminar(idDespachoSeleccionado)} disabled={cargando}>
+                {cargando ? 'Procesando...' : 'Terminar'}
+              </button>
+            );
+          }
+          return buttons;
+        })()}
       >
         <DespachoDetalle idDespacho={idDespachoSeleccionado} />
       </DespachoModal>

@@ -2,11 +2,6 @@ import React, { useState, useEffect } from 'react';
 import DespachoTurno from './DespachoTurno';
 import './Despacho.css';
 
-/**
- * DespachoInicio
- * Componente principal del módulo Despacho
- * Patrón: Componente funcional con Hooks
- */
 const DespachoInicio = ({ usuario }) => {
   const [turnoActivo, setTurnoActivo] = useState(null);
   const [cargando, setCargando] = useState(false);

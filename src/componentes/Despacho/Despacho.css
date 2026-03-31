@@ -42,13 +42,7 @@
 /* Loader simple */
 .despacho-loading { text-align: center; padding: 1rem; color: #6c757d; }
 
-/* Tabla de productos: solo ajustes menores, el resto con clases Bootstrap */
-.tabla-productos thead { background-color: #f8f9fa; }
-.tabla-productos td, .tabla-productos th { padding: 0.5rem; vertical-align: middle; }
-
-/* Filas de productos: hover sutil */
-.producto-despacho-row { transition: background-color 0.18s ease; }
-.producto-despacho-row:hover { background-color: #f8f9fa; }
+/* Nota: la tabla de productos ahora usa ReactTable; reglas específicas antiguas eliminadas */
 
 /* Modal: ponemos el contenedor mínimo para el portal */
 .Modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1050; }

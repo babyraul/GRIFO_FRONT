@@ -18,8 +18,12 @@ function DespachoModal (props) {
                         {props.children}
                     </div>
                     <div className="modal-footer bg-color-footer">
-                        {/* <button className="btn btn-secondary" onClick={props.onClose}>Cancelar</button>
-                        <button className="btn btn-primary" onClick={props.onSubmit} >Aceptar</button> */}
+                        {props.footerButtons ? props.footerButtons.map((btn, idx) => (
+                            <React.Fragment key={idx}>
+                                {idx > 0 && <span style={{ width: 8, display: 'inline-block' }} />}
+                                {React.cloneElement(btn, { type: btn.props.type || 'button' })}
+                            </React.Fragment>
+                        )) : null}
                     </div>
                 </div>
         </div>
