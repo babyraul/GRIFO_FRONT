@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import '../styles/Despacho.css';
+import ReactTable from 'react-table';
+import 'react-table/react-table.css';
+import matchSorter from 'match-sorter';
+import DespachoModal from './DespachoModal';
+import DespachoDetalle from './DespachoDetalle';
+import './Despacho.css';
 
 /**
  * DespachoTurno
@@ -13,15 +18,22 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const [error, setError] = useState(null);
   const [exito, setExito] = useState(null);
   const [modalAbrirTurno, setModalAbrirTurno] = useState(false);
+  const [modalDetalleOpen, setModalDetalleOpen] = useState(false);
+  const [idDespachoSeleccionado, setIdDespachoSeleccionado] = useState(null);
   const [observacionTurno, setObservacionTurno] = useState('');
   const [filtroEstado, setFiltroEstado] = useState(null);
 
   useEffect(() => {
-    if (!turnoActivoProp) {
-      cargarTurnoActivo();
+    // Si el padre controla el turno, evitar una segunda carga de turno en este componente.
+    if (typeof turnoActivoProp !== 'undefined') {
+      setTurnoActivo(turnoActivoProp || null);
+      if (turnoActivoProp && turnoActivoProp.IdTurnoDespacho) {
+        cargarDespachos(turnoActivoProp.IdTurnoDespacho);
+      } else {
+        setDespachos([]);
+      }
     } else {
-      setTurnoActivo(turnoActivoProp);
-      cargarDespachos(turnoActivoProp.IdTurnoDespacho);
+      cargarTurnoActivo();
     }
   }, [turnoActivoProp]);
 
@@ -164,6 +176,100 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     return clases[estado] || 'badge-secondary';
   };
 
+  const handleVerDetalle = (idDespacho) => {
+    setIdDespachoSeleccionado(idDespacho);
+    setModalDetalleOpen(true);
+  };
+
+  const handleCerrarDetalle = () => {
+    setModalDetalleOpen(false);
+    setIdDespachoSeleccionado(null);
+  };
+
+  const columns = [
+    {
+      Header: 'Tipo',
+      accessor: 'TipoOrigen',
+      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['TipoOrigen'] }),
+      filterAll: true,
+      Cell: props => (
+        <span className={`badge ${props.value === 'REGISTRO_VENTA' ? 'badge-primary' : 'badge-secondary'}`}>
+          {props.value === 'REGISTRO_VENTA' ? 'Factura' : 'Vale'}
+        </span>
+      ),
+      style: { alignSelf: 'center', paddingInline: '20px' }
+    },
+    {
+      Header: 'Cliente',
+      accessor: 'NombreCliente',
+      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['NombreCliente', 'Cliente'] }),
+      filterAll: true,
+      Cell: props => props.original.NombreCliente || props.original.Cliente || '-',
+      style: { alignSelf: 'center', paddingInline: '20px' }
+    },
+    {
+      Header: 'Comprobante',
+      accessor: 'NumeroComprobante',
+      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['NumeroComprobante', 'NumComprobante'] }),
+      filterAll: true,
+      Cell: props => <span className="text-monospace">{props.original.NumeroComprobante || props.original.NumComprobante || '-'}</span>,
+      style: { alignSelf: 'center', paddingInline: '20px' }
+    },
+    {
+      Header: 'Total',
+      accessor: 'Total',
+      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['Total'] }),
+      filterAll: true,
+      Cell: props => <span className="font-weight-bold">S/. {parseFloat(props.value || 0).toFixed(2)}</span>,
+      style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'right' }
+    },
+    {
+      Header: 'Productos',
+      accessor: 'CantidadItems',
+      filterMethod: (filter, rows) =>
+        matchSorter(rows, filter.value, { keys: ['CantidadItems'] }),
+      filterAll: true,
+      Cell: props => <span className="badge badge-light">{props.value || 0}</span>,
+      style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'center' }
+    },
+    {
+      Header: 'Fecha',
+      accessor: 'FechaRegistro',
+      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['FechaRegistro'] }),
+      filterAll: true,
+      Cell: props => (props.value ? new Date(props.value).toLocaleDateString('es-PE') : '-'),
+      style: { alignSelf: 'center', paddingInline: '20px' }
+    },
+    {
+      Header: 'Estado',
+      accessor: 'Estado',
+      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['Estado'] }),
+      filterAll: true,
+      Cell: props => (
+        <span className={`badge ${getEstadoBadgeClass(props.value)}`}>
+          {props.value}
+        </span>
+      ),
+      style: { alignSelf: 'center', paddingInline: '20px' }
+    },
+    {
+      Header: 'Acciones',
+      accessor: 'IdDespacho',
+      filterable: false,
+      sortable: false,
+      Cell: props => (
+        <button
+          type="button"
+          onClick={() => handleVerDetalle(props.value)}
+          className="btn btn-sm btn-info"
+        >
+          <i className="fas fa-eye"></i> Ver
+        </button>
+      ),
+      style: { alignSelf: 'center', paddingInline: '20px' }
+    }
+  ];
+
     return (
       <div className="container-fluid despacho-inicio mt-4">
       {/* Mensajes */}
@@ -180,14 +286,12 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       )}
 
         {/* Sección principal */}
-        <div className="row mb-4">
-          {/* Panel izquierdo: Información del turno */}
-          <div className="col-md-8">
+        <div className="row mb-4 turno-seccion">
+          <div className="col-12">
             {turnoActivo ? (
-              <div className="card card-turno-activo">
-                <div className="card-body">
-                  <div className="row align-items-center">
-                    <div className="col-md-8">
+              <div className="card card-turno-activo card-turno-resumen">
+                <div className="card-body turno-resumen-body">
+                  <div className="turno-resumen-info">
                       <h5 className="card-title">Turno Activo</h5>
                       <p className="mb-1">
                         <strong>Apertura:</strong> {new Date(turnoActivo.FechaApertura).toLocaleString()}
@@ -197,22 +301,21 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                           <small>{turnoActivo.Observacion}</small>
                         </p>
                       )}
-                    </div>
-                    <div className="col-md-4 text-right">
-                      <button 
-                        className="btn btn-danger btn-sm"
-                        onClick={handleCerrarTurno}
-                        disabled={cargando}
-                      >
-                        Cerrar Turno
-                      </button>
-                    </div>
+                  </div>
+                  <div className="turno-resumen-actions">
+                    <button 
+                      className="btn btn-danger"
+                      onClick={handleCerrarTurno}
+                      disabled={cargando}
+                    >
+                      Cerrar Turno
+                    </button>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="card">
-                <div className="card-body text-center">
+              <div className="card card-turno-vacio card-turno-resumen">
+                <div className="card-body text-center turno-vacio-body">
                   <p className="text-muted mb-3">No hay turno activo. Abre uno para comenzar a despachar.</p>
                   <button 
                     className="btn btn-success btn-lg"
@@ -269,57 +372,28 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                   </div>
 
                   {/* Tabla de despachos */}
-                  {cargando ? (
+                  {cargando && despachos.length === 0 ? (
                     <div className="alert alert-info">Cargando despachos...</div>
                   ) : despachos.length === 0 ? (
                     <div className="alert alert-info">No hay despachos para mostrar</div>
                   ) : (
-                    <div className="table-responsive">
-                      <table className="table table-hover tabla-despachos">
-                        <thead className="thead-dark">
-                          <tr>
-                            <th>#</th>
-                            <th>Tipo</th>
-                            <th>Cliente</th>
-                            <th>Comprobante</th>
-                            <th className="text-right">Total</th>
-                            <th className="text-center">Productos</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {despachos.map((despacho) => (
-                            <tr key={despacho.IdDespacho}>
-                              <td className="font-weight-bold">{despacho.IdDespacho}</td>
-                              <td>
-                                <span className={`badge ${despacho.TipoOrigen === 'REGISTRO_VENTA' ? 'badge-primary' : 'badge-secondary'}`}>
-                                  {despacho.TipoOrigen === 'REGISTRO_VENTA' ? 'Factura' : 'Vale'}
-                                </span>
-                              </td>
-                              <td>{despacho.Cliente}</td>
-                              <td className="text-monospace">{despacho.NumComprobante}</td>
-                              <td className="text-right font-weight-bold">S/. {parseFloat(despacho.Total).toFixed(2)}</td>
-                              <td className="text-center">
-                                <span className="badge badge-light">{despacho.TotalProductosDespachados}</span>
-                              </td>
-                              <td>
-                                <span className={`badge ${getEstadoBadgeClass(despacho.Estado)}`}>
-                                  {despacho.Estado}
-                                </span>
-                              </td>
-                              <td>
-                                <a 
-                                  href={`/despacho/detalle/${despacho.IdDespacho}`}
-                                  className="btn btn-sm btn-info"
-                                >
-                                  <i className="fas fa-eye"></i> Ver
-                                </a>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <div className="despacho-tabla-wrapper">
+                      <ReactTable
+                        data={despachos}
+                        columns={columns}
+                        filterable
+                        className="abed__table"
+                        defaultPageSize={10}
+                        pageSizeOptions={[5, 10, 20, 50]}
+                        previousText="Anterior"
+                        nextText="Siguiente"
+                        loadingText="Cargando..."
+                        noDataText="Sin datos"
+                        pageText="Página"
+                        rowsText="filas"
+                        ofText="de"
+                        loading={cargando}
+                      />
                     </div>
                   )}
                 </div>
@@ -381,6 +455,14 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
 
       {/* Backdrop para modal */}
       {modalAbrirTurno && <div className="modal-backdrop fade show"></div>}
+
+      <DespachoModal
+        isOpen={modalDetalleOpen}
+        title={idDespachoSeleccionado ? `Detalle de Productos - Despacho #${idDespachoSeleccionado}` : 'Detalle de Productos'}
+        onClose={handleCerrarDetalle}
+      >
+        <DespachoDetalle idDespacho={idDespachoSeleccionado} />
+      </DespachoModal>
     </div>
   );
 };

@@ -1,0 +1,63 @@
+/* ========================================
+   MÓDULO DESPACHO - ESTILOS CSS
+   ======================================== */
+
+/* Minimal stylesheet for Despacho module
+   Intención: usar utilidades de Bootstrap para la mayor parte del diseño.
+   Conservamos sólo estilos específicos no cubiertos por Bootstrap. */
+
+/* Turno resumen: ligera flex para mantener estructura cuando se use con clases Bootstrap */
+.turno-resumen-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.turno-resumen-info {
+  flex: 1 1 280px;
+}
+
+.turno-resumen-actions {
+  flex: 0 0 auto;
+}
+
+/* Card destacado para turno activo (pequeño indicador) */
+.card-turno-activo {
+  border-left: 4px solid #28a745;
+}
+
+/* Alerts mínimas para mensajes específicos del módulo (pueden coexistir con .alert de Bootstrap) */
+.despacho-alert {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.25rem;
+}
+
+.despacho-alert.alert-error { background-color: #f8d7da; color: #721c24; }
+.despacho-alert.alert-success { background-color: #d4edda; color: #155724; }
+.despacho-alert.alert-info { background-color: #d1ecf1; color: #0c5460; }
+
+/* Loader simple */
+.despacho-loading { text-align: center; padding: 1rem; color: #6c757d; }
+
+/* Tabla de productos: solo ajustes menores, el resto con clases Bootstrap */
+.tabla-productos thead { background-color: #f8f9fa; }
+.tabla-productos td, .tabla-productos th { padding: 0.5rem; vertical-align: middle; }
+
+/* Filas de productos: hover sutil */
+.producto-despacho-row { transition: background-color 0.18s ease; }
+.producto-despacho-row:hover { background-color: #f8f9fa; }
+
+/* Modal: ponemos el contenedor mínimo para el portal */
+.Modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1050; }
+.Modal__container { width: 100%; max-width: 820px; margin: 1rem; background: #fff; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,0.15); overflow: hidden; }
+.modal-header, .modal-body, .modal-footer { padding: 1rem; }
+.modal-header { border-bottom: 1px solid #e9ecef; }
+.modal-footer { border-top: 1px solid #e9ecef; display:flex; justify-content:flex-end; gap:0.5rem; }
+
+/* Monospace small helper */
+.text-monospace { font-family: 'Monaco', 'Courier New', monospace; font-weight:600; }
+
+/* Fin de archivo minimalista */

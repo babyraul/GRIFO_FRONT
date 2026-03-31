@@ -1,404 +1,116 @@
 import React, { useState, useEffect } from 'react';
-import '../styles/Despacho.css';
+import ReactTable from 'react-table';
+import 'react-table/react-table.css';
+import './Despacho.css';
 
 /**
  * DespachoDetalle
- * Componente para mostrar el detalle de un despacho
+ * Componente para mostrar productos pendientes de un despacho
  * Patrón: Componente funcional con Hooks
  */
-const DespachoDetalle = ({ match }) => {
-  const [despacho, setDespacho] = useState(null);
+const DespachoDetalle = ({ idDespacho }) => {
+  const [productosPendientes, setProductosPendientes] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
-  const [exito, setExito] = useState(null);
-  const [modalCambiarEstado, setModalCambiarEstado] = useState(false);
-  const [nuevoEstado, setNuevoEstado] = useState('');
-  const [observacionCambio, setObservacionCambio] = useState('');
-  const { idDespacho } = match.params;
 
   useEffect(() => {
-    cargarDetalle(idDespacho);
+    if (idDespacho) {
+      cargarProductosPendientes(idDespacho);
+    }
   }, [idDespacho]);
 
-  const cargarDetalle = async (idDespacho) => {
+  const cargarProductosPendientes = async (id) => {
     setCargando(true);
+    setError(null);
     try {
-      const response = await fetch(`/api/despacho/detalle/${idDespacho}`);
+      const response = await fetch(`/api/despacho/${id}/productos-pendientes`);
       const data = await response.json();
-      
-      if (data.success === true && data.despacho) {
-        setDespacho(data.despacho);
-        setError(null);
+
+      if (data.success === true && Array.isArray(data.productosPendientes)) {
+        setProductosPendientes(data.productosPendientes);
       } else {
-        setError(data.message || 'No se encontró el despacho');
-        setDespacho(null);
+        setProductosPendientes([]);
+        setError(data.message || 'No se encontraron productos pendientes');
       }
     } catch (err) {
       setError(err.message);
-      setDespacho(null);
+      setProductosPendientes([]);
     } finally {
       setCargando(false);
     }
   };
 
-  const handleCambiarEstado = async () => {
-    if (!nuevoEstado) {
-      alert('Seleccione un nuevo estado');
-      return;
-    }
-
-    setCargando(true);
-    try {
-      const response = await fetch(`/api/despacho/${idDespacho}/estado`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nuevoEstado: nuevoEstado,
-          observacion: observacionCambio
-        })
-      });
-
-      const data = await response.json();
-      
-      if (data.success === true) {
-        cargarDetalle(idDespacho);
-        setModalCambiarEstado(false);
-        setNuevoEstado('');
-        setObservacionCambio('');
-        setExito('Estado actualizado exitosamente');
-        setTimeout(() => setExito(null), 3000);
-      } else {
-        setError(data.message || 'Error al cambiar estado');
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  const getEstadoBadgeClass = (estado) => {
-    const clases = {
-      'PENDIENTE': 'badge-warning',
-      'EN_PROCESO': 'badge-info',
-      'DESPACHADO': 'badge-success',
-      'ANULADO': 'badge-danger'
-    };
-    return clases[estado] || 'badge-secondary';
-  };
-
-  if (cargando && !despacho) {
+  if (!idDespacho) {
     return (
-      <div className="container-fluid mt-4">
-        <div className="despacho-loading">Cargando despacho...</div>
+      <div className="despacho-alert alert-error">
+        ID de despacho no valido.
       </div>
     );
   }
 
-  if (!despacho || !despacho.despachoInfo) {
+  if (cargando) {
     return (
-      <div className="container-fluid mt-4">
-        <div className="despacho-alert alert-error">
-          {error || 'No se encontró el despacho'}
-        </div>
-        <a href="/despacho" className="btn btn-secondary">Volver</a>
-      </div>
+      <div className="despacho-loading">Cargando productos...</div>
     );
   }
-
-  const { despachoInfo, productosDespachados = [], productosPendientes = [], auditoria = [] } = despacho;
-  const puedeEditar = despachoInfo.Estado !== 'ANULADO';
+  const columns = [
+    {
+      Header: 'Codigo',
+      accessor: 'CodigoProducto',
+      Cell: props => <span className="text-monospace">{props.value || '-'}</span>,
+      sortable: false,
+      filterable: false,
+      width: 110
+    },
+    {
+      Header: 'Producto',
+      accessor: 'NombreProducto',
+      Cell: props => `${props.value || '-'}${props.original && props.original.Presentacion ? ` (${props.original.Presentacion})` : ''}`,
+    },
+    { Header: 'Unidad', accessor: 'UnidadMedida', width: 100 },
+    { Header: 'Lote', accessor: 'Lote', width: 120 },
+    {
+      Header: 'Cantidad',
+      accessor: 'CantidadDespachada',
+      Cell: props => <div className="text-right">{parseFloat(props.value || 0).toFixed(2)}</div>,
+      width: 120
+    }
+  ];
 
   return (
-    <div className="container-fluid detalle-despacho mt-4">
+    <div className="detalle-despacho">
       {error && (
         <div className="despacho-alert alert-error" style={{ marginBottom: '1rem' }}>
           <strong>Error:</strong> {error}
         </div>
       )}
 
-      {exito && (
-        <div className="despacho-alert alert-success" style={{ marginBottom: '1rem' }}>
-          {exito}
+      <div className="card">
+        <div className="card-header bg-light d-flex justify-content-between align-items-center">
+          <h5 className="mb-0">
+            <i className="fas fa-box-open"></i> Productos del Despacho #{idDespacho}
+          </h5>
+          <span className="badge badge-info">{productosPendientes.length} item(s)</span>
         </div>
-      )}
-
-      {/* Encabezado */}
-      <div className="row mb-4">
-        <div className="col-md-8">
-          <h2>
-            <i className="fas fa-box-open"></i> Detalle del Despacho #{idDespacho}
-          </h2>
-        </div>
-        <div className="col-md-4 text-right">
-          <span className={`badge ${getEstadoBadgeClass(despachoInfo.Estado)} badge-lg`}>
-            {despachoInfo.Estado}
-          </span>
-        </div>
-      </div>
-
-      {/* Sección 1: Información del Despacho */}
-      <div className="row mb-4">
-        <div className="col-md-12">
-          <div className="card">
-            <div className="card-header bg-light">
-              <h5 className="mb-0">
-                <i className="fas fa-info-circle"></i> Información del Despacho
-              </h5>
+        <div className="card-body p-0">
+          {productosPendientes.length === 0 ? (
+            <div className="despacho-loading" style={{ padding: '1.5rem' }}>
+              No hay productos para mostrar.
             </div>
-            <div className="card-body">
-              <div className="row">
-                <div className="col-md-3">
-                  <p className="mb-1"><strong>Tipo:</strong></p>
-                  <p className="text-muted">
-                    {despachoInfo.TipoOrigen === 'REGISTRO_VENTA' ? 'Factura/Boleta' : 'Vale'}
-                  </p>
-                </div>
-                <div className="col-md-3">
-                  <p className="mb-1"><strong>Comprobante:</strong></p>
-                  <p className="text-monospace font-weight-bold">{despachoInfo.NumeroComprobante}</p>
-                </div>
-                <div className="col-md-3">
-                  <p className="mb-1"><strong>Cliente:</strong></p>
-                  <p className="text-muted">{despachoInfo.NombreCliente || '-'}</p>
-                </div>
-                <div className="col-md-3">
-                  <p className="mb-1"><strong>Fecha:</strong></p>
-                  <p className="text-muted">{new Date(despachoInfo.FechaRegistro).toLocaleString()}</p>
-                </div>
-              </div>
-              <hr />
-              <div className="row">
-                <div className="col-md-3">
-                  <p className="mb-1"><strong>Total:</strong></p>
-                  <p className="h5 text-primary">S/. {parseFloat(despachoInfo.Total).toFixed(2)}</p>
-                </div>
-                <div className="col-md-9">
-                  <p className="mb-1"><strong>Observaciones:</strong></p>
-                  <p className="text-muted">{despachoInfo.Observacion || 'Sin observaciones'}</p>
-                </div>
-              </div>
+          ) : (
+            <div className="table-responsive">
+              <ReactTable
+                data={productosPendientes}
+                columns={columns}
+                defaultPageSize={Math.min(10, productosPendientes.length)}
+                className="-striped -highlight"
+                showPageSizeOptions={false}
+                minRows={1}
+              />
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Sección 2: Productos Despachados */}
-      {productosDespachados.length > 0 && (
-        <div className="row mb-4">
-          <div className="col-md-12">
-            <div className="card">
-              <div className="card-header bg-light">
-                <h5 className="mb-0">
-                  <i className="fas fa-check-circle"></i> Productos Despachados ({productosDespachados.length})
-                </h5>
-              </div>
-              <div className="table-responsive">
-                <table className="table table-sm mb-0 tabla-productos">
-                  <thead className="thead-light">
-                    <tr>
-                      <th>Producto</th>
-                      <th className="text-right">Solicitada</th>
-                      <th className="text-right">Despachada</th>
-                      <th className="text-right">Precio</th>
-                      <th className="text-right">Total</th>
-                      <th>Observación</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {productosDespachados.map((prod, idx) => (
-                      <tr key={idx}>
-                        <td>{prod.ProductoDescripcion}</td>
-                        <td className="text-right">{prod.CantidadSolicitada}</td>
-                        <td className="text-right">{prod.CantidadDespachada}</td>
-                        <td className="text-right">S/. {parseFloat(prod.PrecioVenta).toFixed(2)}</td>
-                        <td className="text-right">S/. {(prod.CantidadDespachada * prod.PrecioVenta).toFixed(2)}</td>
-                        <td><small>{prod.Observacion || '-'}</small></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sección 3: Productos Pendientes */}
-      {productosPendientes.length > 0 && (
-        <div className="row mb-4">
-          <div className="col-md-12">
-            <div className="card">
-              <div className="card-header bg-light">
-                <h5 className="mb-0">
-                  <i className="fas fa-hourglass-half"></i> Productos Pendientes ({productosPendientes.length})
-                </h5>
-              </div>
-              <div className="table-responsive">
-                <table className="table table-sm mb-0 tabla-productos">
-                  <thead className="thead-light">
-                    <tr>
-                      <th>Producto</th>
-                      <th className="text-right">Solicitada</th>
-                      <th className="text-right">Pendiente</th>
-                      <th className="text-right">Precio</th>
-                      <th>Observación</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {productosPendientes.map((prod, idx) => (
-                      <tr key={idx}>
-                        <td>{prod.ProductoDescripcion}</td>
-                        <td className="text-right">{prod.CantidadSolicitada}</td>
-                        <td className="text-right">{prod.CantidadPendiente}</td>
-                        <td className="text-right">S/. {parseFloat(prod.PrecioVenta).toFixed(2)}</td>
-                        <td><small>{prod.Observacion || '-'}</small></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sección 4: Auditoría */}
-      {auditoria.length > 0 && (
-        <div className="row mb-4">
-          <div className="col-md-12">
-            <div className="card">
-              <div className="card-header bg-light">
-                <h5 className="mb-0">
-                  <i className="fas fa-history"></i> Historial de Cambios
-                </h5>
-              </div>
-              <div className="card-body">
-                <div className="timeline">
-                  {auditoria.map((evento, idx) => (
-                    <div key={idx} className="timeline-item">
-                      <div className="timeline-marker">
-                        <div className="timeline-dot"></div>
-                      </div>
-                      <div className="timeline-content">
-                        <div className="timeline-header">
-                          <span className="timeline-date">
-                            {new Date(evento.FechaCambio).toLocaleString()}
-                          </span>
-                          <span className="timeline-user">
-                            <strong>{evento.Usuario}</strong>
-                          </span>
-                        </div>
-                        <p className="timeline-description">
-                          <span className="badge badge-light">{evento.EstadoAnterior}</span>
-                          <span className="mx-2">→</span>
-                          <span className="badge badge-dark">{evento.EstadoNuevo}</span>
-                        </p>
-                        {evento.Observacion && (
-                          <p className="timeline-observation">
-                            <small><em>"{evento.Observacion}"</em></small>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Botones de acción */}
-      <div className="row mb-4">
-        <div className="col-md-12">
-          <a href="/despacho" className="btn btn-secondary">
-            <i className="fas fa-arrow-left"></i> Volver
-          </a>
-          {puedeEditar && (
-            <button 
-              className="btn btn-primary ml-2"
-              onClick={() => setModalCambiarEstado(true)}
-            >
-              <i className="fas fa-arrow-right"></i> Cambiar Estado
-            </button>
           )}
         </div>
       </div>
-
-      {/* Modal para cambiar estado */}
-      {modalCambiarEstado && (
-        <div className="modal fade show" style={{ display: 'block' }} tabIndex="-1">
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Cambiar Estado del Despacho</h5>
-                <button 
-                  type="button"
-                  className="close"
-                  onClick={() => setModalCambiarEstado(false)}
-                >
-                  <span>&times;</span>
-                </button>
-              </div>
-              <div className="modal-body">
-                <div className="form-group">
-                  <label htmlFor="nuevoEstado">Nuevo Estado</label>
-                  <select
-                    id="nuevoEstado"
-                    className="form-control"
-                    value={nuevoEstado}
-                    onChange={(e) => setNuevoEstado(e.target.value)}
-                  >
-                    <option value="">-- Seleccione un estado --</option>
-                    {despachoInfo.Estado === 'PENDIENTE' && (
-                      <option value="EN_PROCESO">En Proceso</option>
-                    )}
-                    {despachoInfo.Estado === 'EN_PROCESO' && (
-                      <>
-                        <option value="COMPLETADO">Completado</option>
-                        <option value="PENDIENTE">Volver a Pendiente</option>
-                      </>
-                    )}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="observacionCambio">Observación (Opcional)</label>
-                  <textarea
-                    id="observacionCambio"
-                    className="form-control"
-                    rows="3"
-                    value={observacionCambio}
-                    onChange={(e) => setObservacionCambio(e.target.value)}
-                    placeholder="Ingrese observaciones sobre el cambio"
-                    maxLength="500"
-                  />
-                </div>
-              </div>
-              <div className="modal-footer">
-                <button 
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setModalCambiarEstado(false)}
-                >
-                  Cancelar
-                </button>
-                <button 
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleCambiarEstado}
-                  disabled={cargando || !nuevoEstado}
-                >
-                  {cargando ? 'Cambiando...' : 'Cambiar Estado'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Backdrop para modal */}
-      {modalCambiarEstado && <div className="modal-backdrop fade show"></div>}
     </div>
   );
 };
