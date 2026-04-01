@@ -59,7 +59,7 @@ const DespachoDetalle = ({ idDespacho }) => {
       <div className="card">
         <div className="card-header bg-light d-flex justify-content-between align-items-center">
           <h5 className="mb-0">
-            <i className="fas fa-box-open"></i> Productos del Despacho #{idDespacho}
+            <i className="fas fa-box-open"></i> Productos del Despacho
           </h5>
         </div>
 
@@ -75,19 +75,19 @@ const DespachoDetalle = ({ idDespacho }) => {
                   <tr>
                     <th style={{ width: '60px' }}>#</th>
                     <th style={{ width: '120px' }}>Código</th>
+                    <th style={{ width: '140px', textAlign: 'center' }}>Cantidad</th>
                     <th>Producto</th>
                     <th style={{ width: '120px' }}>Unidad</th>
-                    <th style={{ width: '140px', textAlign: 'right' }}>Cantidad</th>
                   </tr>
                 </thead>
                 <tbody>
                   {productosPendientes.map((p, idx) => (
                     <tr key={(p.CodigoProducto || idx) + '_' + idx}>
                       <td>{idx + 1}</td>
-                      <td><span className="text-monospace">{p.CodigoProducto || '-'}</span></td>
-                      <td>{(p.NombreProducto || '-') + (p.Presentacion ? ` (${p.Presentacion})` : '')}</td>
+                      <td>{p.CodigoProducto || '-'}</td>
+                      <td style={{ textAlign: 'center' }}><span className="text-monospace">{parseFloat(p.CantidadDespachada || 0).toFixed(2)}</span></td>
+                      <td><span className="text-monospace">{(p.NombreProducto || '-') + (p.Presentacion ? ` (${p.Presentacion})` : '')}</span></td>
                       <td>{p.UnidadMedida || '-'}</td>
-                      <td style={{ textAlign: 'right' }}>{parseFloat(p.CantidadDespachada || 0).toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>

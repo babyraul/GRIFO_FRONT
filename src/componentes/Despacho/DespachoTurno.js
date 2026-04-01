@@ -23,6 +23,13 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const [selectedDespachoEstado, setSelectedDespachoEstado] = useState(null);
   const [observacionTurno, setObservacionTurno] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('PENDIENTE');
+  const [fechaInicio, setFechaInicio] = useState(() => {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  });
   const [turnoCollapsed, setTurnoCollapsed] = useState(true);
 
   useEffect(() => {
@@ -30,14 +37,14 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     if (typeof turnoActivoProp !== 'undefined') {
       setTurnoActivo(turnoActivoProp || null);
       if (turnoActivoProp && turnoActivoProp.IdTurnoDespacho) {
-        cargarDespachos(turnoActivoProp.IdTurnoDespacho, filtroEstado);
+        cargarDespachos(turnoActivoProp.IdTurnoDespacho, filtroEstado, fechaInicio);
       } else {
         setDespachos([]);
       }
     } else {
       cargarTurnoActivo();
     }
-  }, [turnoActivoProp]);
+  }, [turnoActivoProp, fechaInicio]);
 
   useEffect(() => {
     if (turnoActivo) {
@@ -50,11 +57,11 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     if (!turnoActivo || !turnoActivo.IdTurnoDespacho) return;
 
     const intervalId = setInterval(() => {
-      cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado);
+      cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado, fechaInicio);
     }, 60000); // 60s
 
     return () => clearInterval(intervalId);
-  }, [turnoActivo, filtroEstado]);
+  }, [turnoActivo, filtroEstado, fechaInicio]);
 
   const cargarTurnoActivo = async () => {
     setCargando(true);
@@ -66,9 +73,9 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
 
       const data = await response.json();
 
-        if (data.success === true && data.turno) {
+      if (data.success === true && data.turno) {
         setTurnoActivo(data.turno);
-        cargarDespachos(data.turno.IdTurnoDespacho, filtroEstado);
+        cargarDespachos(data.turno.IdTurnoDespacho, filtroEstado, fechaInicio);
       } else {
         setTurnoActivo(null);
       }
@@ -80,17 +87,18 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     }
   };
 
-  const cargarDespachos = async (idTurno, estado = null) => {
+  const cargarDespachos = async (idTurno, estado = null, fechaInicioParam = null) => {
     setCargando(true);
     try {
       let url = `/api/despacho/listar/${idTurno}`;
-      if (estado) {
-        url += `?estado=${estado}`;
-      }
-      
+      const params = [];
+      if (estado) params.push(`estado=${estado}`);
+      if (fechaInicioParam) params.push(`fechaInicio=${encodeURIComponent(fechaInicioParam)}`);
+      if (params.length) url += `?${params.join('&')}`;
+
       const response = await fetch(url);
       const data = await response.json();
-      
+
       if (data.success && Array.isArray(data.despachos)) {
         setDespachos(data.despachos);
         setError(null);
@@ -181,7 +189,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     setFiltroEstado(nuevoFiltro);
     
     if (turnoActivo) {
-      cargarDespachos(turnoActivo.IdTurnoDespacho, nuevoFiltro);
+      cargarDespachos(turnoActivo.IdTurnoDespacho, nuevoFiltro, fechaInicio);
     }
   };
 
@@ -226,7 +234,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         setError(null);
         setTimeout(() => setExito(null), 3000);
         if (turnoActivo && turnoActivo.IdTurnoDespacho) {
-          cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado);
+          cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado, fechaInicio);
         }
         return true;
       } else {
@@ -278,18 +286,6 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       Cell: props => <span>{props.value || 0}</span>,
       style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'center' }
     },
-    // {
-    //   Header: 'Tipo',
-    //   accessor: 'TipoOrigen',
-    //   filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['TipoOrigen'] }),
-    //   filterAll: true,
-    //   Cell: props => (
-    //     <span className={`badge ${props.value === 'REGISTRO_VENTA' ? 'badge-primary' : 'badge-secondary'}`}>
-    //       {props.value === 'REGISTRO_VENTA' ? 'Factura' : 'Vale'}
-    //     </span>
-    //   ),
-    //   style: { alignSelf: 'center', paddingInline: '20px' }
-    // },
     {
       Header: 'Cliente',
       accessor: 'NombreCliente',
@@ -306,7 +302,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       Cell: props => {
         const serie = props.original && (props.original.SerieComprobante || '');
         const numero = props.original && (props.original.NumeroComprobante || props.original.NumComprobante || '');
-        const comprobante = serie ? `${serie}-${numero}` : (numero || '-');
+        const comprobante = serie ? `${serie} - ${numero}` : (numero || ' - ');
         return <span>{comprobante}</span>;
       },
       style: { alignSelf: 'center', paddingInline: '20px' }
@@ -358,8 +354,9 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         const estado = props.original && props.original.Estado;
         if (estado === 'PENDIENTE') {
           return (
-            <div className="btn-group" role="group" style={{ gap : '0.5rem' }}>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleProcesar(props.value)}>Despachar
+            <div className="btn-group" role="group" style={{ gap: '0.5rem' }}>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleProcesar(props.value)}>
+                Despachar
               </button>
               <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAnular(props.value)}>
                 Anular
@@ -383,8 +380,28 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     }
   ];
 
-    return (
-      <div className="container-fluid despacho-inicio mt-4">
+  // Botones de footer para los modales
+  const abrirFooterButtons = [
+    <button key="cancel" className="btn btn-danger" onClick={() => setModalAbrirTurno(false)}>Cancelar</button>,
+    <button key="abrir" className="btn btn-success" onClick={handleAbrirTurno} disabled={cargando}>
+      {cargando ? 'Abriendo...' : 'Abrir Turno'}
+    </button>
+  ];
+
+  const detalleFooterButtons = [
+    <button key="close" className="btn btn-secondary" onClick={handleCerrarDetalle}>Cerrar</button>
+  ];
+  
+  if (selectedDespachoEstado === 'EN_PROCESO' && idDespachoSeleccionado) {
+    detalleFooterButtons.push(
+      <button key="terminar" className="btn btn-success" onClick={() => handleTerminar(idDespachoSeleccionado)} disabled={cargando}>
+        {cargando ? 'Procesando...' : 'Terminar'}
+      </button>
+    );
+  }
+
+  return (
+    <div className="container-fluid despacho-inicio mt-4">
       {/* Mensajes */}
       {error && (
         <div className="despacho-alert alert-error">
@@ -398,98 +415,117 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         </div>
       )}
 
-        {/* Sección principal (colapsable cuando hay turno activo) */}
-        <div className="row mb-4 turno-seccion">
-          <div className="col-12">
-            {turnoActivo ? (
-              <div className="card card-turno-activo card-turno-resumen">
-                {turnoCollapsed ? (
-                  <div className="card-body p-2 d-flex align-items-center justify-content-between">
-                    <div className="small text-muted">Turno activo • Apertura: {new Date(turnoActivo.FechaApertura).toLocaleString()}</div>
-                    <div>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-light"
-                        onClick={() => setTurnoCollapsed(false)}
-                        title="Mostrar detalles"
-                      >
-                        <i className="fas fa-chevron-down"></i>
-                      </button>
-                    </div>
+      {/* Sección principal (colapsable cuando hay turno activo) */}
+      <div className="row mb-4 turno-seccion">
+        <div className="col-12">
+          {turnoActivo ? (
+            <div className="card card-turno-activo card-turno-resumen">
+              {turnoCollapsed ? (
+                <div className="card-body p-2 d-flex align-items-center justify-content-between">
+                  <div className="small text-muted">
+                    Turno activo • Apertura: {new Date(turnoActivo.FechaApertura).toLocaleString()}
                   </div>
-                ) : (
-                  <>
-                    <div className="card-header d-flex align-items-center justify-content-between">
-                      <div>
-                        <strong>Turno Activo</strong>
-                        <div className="text-muted small">Apertura: {new Date(turnoActivo.FechaApertura).toLocaleString()}</div>
-                      </div>
-                      <div className="d-flex align-items-center">
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light mr-2"
-                          onClick={() => setTurnoCollapsed(true)}
-                          title="Ocultar detalles"
-                        >
-                          <i className="fas fa-chevron-up"></i>
-                        </button>
-                        <button 
-                          className="btn btn-danger"
-                          onClick={handleCerrarTurno}
-                          disabled={cargando}
-                        >
-                          Cerrar Turno
-                        </button>
-                      </div>
-                    </div>
-
-                   
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="card card-turno-vacio card-turno-resumen">
-                <div className="card-body text-center turno-vacio-body">
-                  <p className="text-muted mb-3">No hay turno activo. Abre uno para comenzar a despachar.</p>
-                  <button 
-                    className="btn btn-verde-mfp btn-lg"
-                    onClick={() => setModalAbrirTurno(true)}
-                    disabled={cargando}
-                  >
-                    + Abrir Turno
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Opciones si hay turno activo */}
-        {turnoActivo && (
-          <div className="row mb-4">
-            <div className="col-md-12">
-              <div className="card" style={{ backgroundColor: 'transparent' }}>
-                <div className="card-header d-flex align-items-center justify-content-between">
-                  <h5 className="mb-0">Despachos del Turno</h5>
                   <div>
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-primary"
-                      onClick={() => {
-                        if (turnoActivo && turnoActivo.IdTurnoDespacho) {
-                          cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado);
-                        }
-                      }}
-                      disabled={cargando}
+                      className="btn btn-sm btn-light"
+                      onClick={() => setTurnoCollapsed(false)}
+                      title="Mostrar detalles"
                     >
-                      <i className="fas fa-sync-alt"></i>
-                      <span className="ml-2">{cargando ? 'Actualizando...' : 'Actualizar'}</span>
+                      <i className="fas fa-chevron-down"></i>
                     </button>
                   </div>
                 </div>
-                <div className="card-body">
-                  {/* Filtros */}
-                  <div className="btn-group mb-3" role="group">
+              ) : (
+                <>
+                  <div className="card-header d-flex align-items-center justify-content-between">
+                    <div>
+                      <strong>Turno Activo</strong>
+                      <div className="text-muted small">
+                        Apertura: {new Date(turnoActivo.FechaApertura).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-light mr-2"
+                        onClick={() => setTurnoCollapsed(true)}
+                        title="Ocultar detalles"
+                      >
+                        <i className="fas fa-chevron-up"></i>
+                      </button>
+                      <button 
+                        className="btn btn-danger"
+                        onClick={handleCerrarTurno}
+                        disabled={cargando}
+                      >
+                        Cerrar Turno
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="card card-turno-vacio card-turno-resumen">
+              <div className="card-body text-center turno-vacio-body">
+                <p className="text-muted mb-3">No hay turno activo. Abre uno para comenzar a despachar.</p>
+                <button 
+                  className="btn btn-verde-mfp btn-lg"
+                  onClick={() => setModalAbrirTurno(true)}
+                  disabled={cargando}
+                >
+                  + Abrir Turno
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Opciones si hay turno activo */}
+      {turnoActivo && (
+        <div className="row mb-4">
+          <div className="col-md-12">
+            <div className="card" style={{ backgroundColor: 'transparent' }}>
+              <div className="card-header d-flex align-items-center justify-content-between">
+                <h5 className="mb-0">Despachos del Turno</h5>
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-primary"
+                    onClick={() => {
+                      if (turnoActivo && turnoActivo.IdTurnoDespacho) {
+                        cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado, fechaInicio);
+                      }
+                    }}
+                    disabled={cargando}
+                  >
+                    <i className="fas fa-sync-alt"></i>
+                    <span className="ml-2">{cargando ? 'Actualizando...' : 'Actualizar'}</span>
+                  </button>
+                </div>
+              </div>
+              <div className="card-body">
+                {/* Filtros */}
+                <div className="d-flex align-items-center mb-3">
+                  <div className="d-flex align-items-center mr-2">
+                    <label className="small mb-0 mr-2">Desde</label>
+                    <input
+                      type="date"
+                      className="form-control form-control-sm"
+                      style={{ width: '150px' }}
+                      value={fechaInicio}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFechaInicio(val);
+                        if (turnoActivo && turnoActivo.IdTurnoDespacho) {
+                          cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado, val);
+                        }
+                      }}
+                    />
+                  </div>
+                  <div className="btn-group" role="group">
                     <button 
                       type="button"
                       className={`btn btn-sm ${filtroEstado === 'PENDIENTE' ? 'btn-warning' : 'btn-outline-warning'}`}
@@ -519,55 +555,37 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                       Todos ({despachos.length})
                     </button>
                   </div>
-
-                  {/* Tabla de despachos */}
-                  {cargando && despachos.length === 0 ? (
-                    <div className="alert alert-info">Cargando despachos...</div>
-                  ) : despachos.length === 0 ? (
-                    <div className="alert alert-info">No hay despachos para mostrar</div>
-                  ) : (
-                    <div className="despacho-tabla-wrapper">
-                      <ReactTable
-                        data={despachos}
-                        columns={columns}
-                        filterable
-                        className="abed__table"
-                        defaultPageSize={10}
-                        pageSizeOptions={[5, 10, 20, 50]}
-                        previousText="Anterior"
-                        nextText="Siguiente"
-                        loadingText="Cargando..."
-                        noDataText="Sin datos"
-                        pageText="Página"
-                        rowsText="filas"
-                        ofText="de"
-                        loading={cargando}
-                      />
-                    </div>
-                  )}
                 </div>
+
+                {/* Tabla de despachos */}
+                <ReactTable
+                  data={despachos}
+                  columns={columns}
+                  filterable
+                  className="abed__table"
+                  defaultPageSize={10}
+                  pageSizeOptions={[5, 10, 20, 50]}
+                  previousText="Anterior"
+                  nextText="Siguiente"
+                  loadingText="Cargando..."
+                  noDataText="Sin datos"
+                  pageText="Página"
+                  rowsText="filas"
+                  ofText="de"
+                  loading={cargando}
+                />
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-      {/* Modal para abrir turno (usando DespachoModal) */}
+      {/* Modal para abrir turno */}
       <DespachoModal
         isOpen={modalAbrirTurno}
         title="Abrir Turno de Despacho"
         onClose={() => setModalAbrirTurno(false)}
-        footerButtons={(() => {
-          const btns = [];
-          btns.push(
-            <button key="cancel" className="btn btn-danger" onClick={() => setModalAbrirTurno(false)}>Cancelar</button>
-          );
-          btns.push(
-            <button key="abrir" className="btn btn-success" onClick={handleAbrirTurno} disabled={cargando}>
-              {cargando ? 'Abriendo...' : 'Abrir Turno'}
-            </button>
-          );
-          return btns;
-        })()}
+        footerButtons={abrirFooterButtons}
       >
         <div className="form-group mb-0">
           <label htmlFor="observacionTurno">Observación (Opcional)</label>
@@ -583,24 +601,12 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         </div>
       </DespachoModal>
 
+      {/* Modal para detalle de despacho */}
       <DespachoModal
         isOpen={modalDetalleOpen}
         title={idDespachoSeleccionado ? `Detalle de Productos - Despacho #${idDespachoSeleccionado}` : 'Detalle de Productos'}
         onClose={handleCerrarDetalle}
-        footerButtons={(() => {
-          const buttons = [];
-          buttons.push(
-            <button key="close" className="btn btn-secondary" onClick={handleCerrarDetalle}>Cerrar</button>
-          );
-          if (selectedDespachoEstado === 'EN_PROCESO' && idDespachoSeleccionado) {
-            buttons.push(
-              <button key="terminar" className="btn btn-success" onClick={() => handleTerminar(idDespachoSeleccionado)} disabled={cargando}>
-                {cargando ? 'Procesando...' : 'Terminar'}
-              </button>
-            );
-          }
-          return buttons;
-        })()}
+        footerButtons={detalleFooterButtons}
       >
         <DespachoDetalle idDespacho={idDespachoSeleccionado} />
       </DespachoModal>
