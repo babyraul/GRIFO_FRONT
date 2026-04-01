@@ -22,14 +22,15 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const [idDespachoSeleccionado, setIdDespachoSeleccionado] = useState(null);
   const [selectedDespachoEstado, setSelectedDespachoEstado] = useState(null);
   const [observacionTurno, setObservacionTurno] = useState('');
-  const [filtroEstado, setFiltroEstado] = useState(null);
+  const [filtroEstado, setFiltroEstado] = useState('PENDIENTE');
+  const [turnoCollapsed, setTurnoCollapsed] = useState(true);
 
   useEffect(() => {
     // Si el padre controla el turno, evitar una segunda carga de turno en este componente.
     if (typeof turnoActivoProp !== 'undefined') {
       setTurnoActivo(turnoActivoProp || null);
       if (turnoActivoProp && turnoActivoProp.IdTurnoDespacho) {
-        cargarDespachos(turnoActivoProp.IdTurnoDespacho);
+        cargarDespachos(turnoActivoProp.IdTurnoDespacho, filtroEstado);
       } else {
         setDespachos([]);
       }
@@ -37,6 +38,23 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       cargarTurnoActivo();
     }
   }, [turnoActivoProp]);
+
+  useEffect(() => {
+    if (turnoActivo) {
+      setTurnoCollapsed(true);
+    }
+  }, [turnoActivo]);
+
+  // Auto-refresh de despachos cada 60 segundos cuando hay turno activo
+  useEffect(() => {
+    if (!turnoActivo || !turnoActivo.IdTurnoDespacho) return;
+
+    const intervalId = setInterval(() => {
+      cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado);
+    }, 60000); // 60s
+
+    return () => clearInterval(intervalId);
+  }, [turnoActivo, filtroEstado]);
 
   const cargarTurnoActivo = async () => {
     setCargando(true);
@@ -48,9 +66,9 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
 
       const data = await response.json();
 
-      if (data.success === true && data.turno) {
+        if (data.success === true && data.turno) {
         setTurnoActivo(data.turno);
-        cargarDespachos(data.turno.IdTurnoDespacho);
+        cargarDespachos(data.turno.IdTurnoDespacho, filtroEstado);
       } else {
         setTurnoActivo(null);
       }
@@ -260,18 +278,18 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       Cell: props => <span>{props.value || 0}</span>,
       style: { alignSelf: 'center', paddingInline: '20px', textAlign: 'center' }
     },
-    {
-      Header: 'Tipo',
-      accessor: 'TipoOrigen',
-      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['TipoOrigen'] }),
-      filterAll: true,
-      Cell: props => (
-        <span className={`badge ${props.value === 'REGISTRO_VENTA' ? 'badge-primary' : 'badge-secondary'}`}>
-          {props.value === 'REGISTRO_VENTA' ? 'Factura' : 'Vale'}
-        </span>
-      ),
-      style: { alignSelf: 'center', paddingInline: '20px' }
-    },
+    // {
+    //   Header: 'Tipo',
+    //   accessor: 'TipoOrigen',
+    //   filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['TipoOrigen'] }),
+    //   filterAll: true,
+    //   Cell: props => (
+    //     <span className={`badge ${props.value === 'REGISTRO_VENTA' ? 'badge-primary' : 'badge-secondary'}`}>
+    //       {props.value === 'REGISTRO_VENTA' ? 'Factura' : 'Vale'}
+    //     </span>
+    //   ),
+    //   style: { alignSelf: 'center', paddingInline: '20px' }
+    // },
     {
       Header: 'Cliente',
       accessor: 'NombreCliente',
@@ -285,7 +303,12 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       accessor: 'NumeroComprobante',
       filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['NumeroComprobante', 'NumComprobante'] }),
       filterAll: true,
-      Cell: props => <span>{props.original.NumeroComprobante || props.original.NumComprobante || '-'}</span>,
+      Cell: props => {
+        const serie = props.original && (props.original.SerieComprobante || '');
+        const numero = props.original && (props.original.NumeroComprobante || props.original.NumComprobante || '');
+        const comprobante = serie ? `${serie}-${numero}` : (numero || '-');
+        return <span>{comprobante}</span>;
+      },
       style: { alignSelf: 'center', paddingInline: '20px' }
     },
     {
@@ -310,12 +333,13 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       accessor: 'FechaRegistro',
       filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['FechaRegistro'] }),
       filterAll: true,
-      Cell: props => (props.value ? new Date(props.value).toLocaleDateString('es-PE') : '-'),
+      Cell: props => (props.value ? new Date(props.value).toLocaleString('es-PE') : '-'),
       style: { alignSelf: 'center', paddingInline: '20px' }
     },
     {
       Header: 'Estado',
       accessor: 'Estado',
+      width: 120,
       filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['Estado'] }),
       filterAll: true,
       Cell: props => (
@@ -334,12 +358,11 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         const estado = props.original && props.original.Estado;
         if (estado === 'PENDIENTE') {
           return (
-            <div className="btn-group" role="group">
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleProcesar(props.value)}>
-                <i className="fas fa-play"></i> Procesar
+            <div className="btn-group" role="group" style={{ gap : '0.5rem' }}>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleProcesar(props.value)}>Despachar
               </button>
               <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAnular(props.value)}>
-                <i className="fas fa-ban"></i> Anular
+                Anular
               </button>
             </div>
           );
@@ -352,7 +375,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
             onClick={() => handleVerDetalle(props.value)}
             className="btn btn-sm btn-info"
           >
-            <i className="fas fa-eye"></i> Ver
+            Ver
           </button>
         );
       },
@@ -375,33 +398,54 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         </div>
       )}
 
-        {/* Sección principal */}
+        {/* Sección principal (colapsable cuando hay turno activo) */}
         <div className="row mb-4 turno-seccion">
           <div className="col-12">
             {turnoActivo ? (
               <div className="card card-turno-activo card-turno-resumen">
-                <div className="card-body turno-resumen-body">
-                  <div className="turno-resumen-info">
-                      <h5 className="card-title">Turno Activo</h5>
-                      <p className="mb-1">
-                        <strong>Apertura:</strong> {new Date(turnoActivo.FechaApertura).toLocaleString()}
-                      </p>
-                      {turnoActivo.Observacion && (
-                        <p className="mb-0 text-muted">
-                          <small>{turnoActivo.Observacion}</small>
-                        </p>
-                      )}
+                {turnoCollapsed ? (
+                  <div className="card-body p-2 d-flex align-items-center justify-content-between">
+                    <div className="small text-muted">Turno activo • Apertura: {new Date(turnoActivo.FechaApertura).toLocaleString()}</div>
+                    <div>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-light"
+                        onClick={() => setTurnoCollapsed(false)}
+                        title="Mostrar detalles"
+                      >
+                        <i className="fas fa-chevron-down"></i>
+                      </button>
+                    </div>
                   </div>
-                  <div className="turno-resumen-actions">
-                    <button 
-                      className="btn btn-danger"
-                      onClick={handleCerrarTurno}
-                      disabled={cargando}
-                    >
-                      Cerrar Turno
-                    </button>
-                  </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="card-header d-flex align-items-center justify-content-between">
+                      <div>
+                        <strong>Turno Activo</strong>
+                        <div className="text-muted small">Apertura: {new Date(turnoActivo.FechaApertura).toLocaleString()}</div>
+                      </div>
+                      <div className="d-flex align-items-center">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-light mr-2"
+                          onClick={() => setTurnoCollapsed(true)}
+                          title="Ocultar detalles"
+                        >
+                          <i className="fas fa-chevron-up"></i>
+                        </button>
+                        <button 
+                          className="btn btn-danger"
+                          onClick={handleCerrarTurno}
+                          disabled={cargando}
+                        >
+                          Cerrar Turno
+                        </button>
+                      </div>
+                    </div>
+
+                   
+                  </>
+                )}
               </div>
             ) : (
               <div className="card card-turno-vacio card-turno-resumen">
@@ -425,19 +469,27 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
           <div className="row mb-4">
             <div className="col-md-12">
               <div className="card" style={{ backgroundColor: 'transparent' }}>
-                <div className="card-header">
+                <div className="card-header d-flex align-items-center justify-content-between">
                   <h5 className="mb-0">Despachos del Turno</h5>
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-primary"
+                      onClick={() => {
+                        if (turnoActivo && turnoActivo.IdTurnoDespacho) {
+                          cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado);
+                        }
+                      }}
+                      disabled={cargando}
+                    >
+                      <i className="fas fa-sync-alt"></i>
+                      <span className="ml-2">{cargando ? 'Actualizando...' : 'Actualizar'}</span>
+                    </button>
+                  </div>
                 </div>
                 <div className="card-body">
                   {/* Filtros */}
                   <div className="btn-group mb-3" role="group">
-                    <button 
-                      type="button"
-                      className={`btn btn-sm ${filtroEstado === null ? 'btn-primary' : 'btn-outline-primary'}`}
-                      onClick={() => handleFiltroEstado(null)}
-                    >
-                      Todos ({despachos.length})
-                    </button>
                     <button 
                       type="button"
                       className={`btn btn-sm ${filtroEstado === 'PENDIENTE' ? 'btn-warning' : 'btn-outline-warning'}`}
@@ -458,6 +510,13 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                       onClick={() => handleFiltroEstado('DESPACHADO')}
                     >
                       Despachados
+                    </button>
+                    <button 
+                      type="button"
+                      className={`btn btn-sm ${filtroEstado === null ? 'btn-primary' : 'btn-outline-primary'}`}
+                      onClick={() => handleFiltroEstado(null)}
+                    >
+                      Todos ({despachos.length})
                     </button>
                   </div>
 

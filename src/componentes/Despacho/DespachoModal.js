@@ -8,8 +8,8 @@ function DespachoModal (props) {
         return null
     }
     return ReactDOM.createPortal(
-        <div className="Modal" tabIndex='-1'>
-                <div className="Modal__container">
+        <div className="Modal despacho-modal" tabIndex='-1'>
+                <div className="Modal__container modal-dialog modal-content">
                     <div className="modal-header">
                         <h5 className="modal-header-title">{props.title}</h5>
                         <button className="close" onClick={props.onClose}>X</button>

@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import ReactTable from 'react-table';
-import 'react-table/react-table.css';
 import './Despacho.css';
 
 /**
  * DespachoDetalle
  * Componente para mostrar productos pendientes de un despacho
- * Patrón: Componente funcional con Hooks
  */
 const DespachoDetalle = ({ idDespacho }) => {
   const [productosPendientes, setProductosPendientes] = useState([]);
@@ -16,6 +13,8 @@ const DespachoDetalle = ({ idDespacho }) => {
   useEffect(() => {
     if (idDespacho) {
       cargarProductosPendientes(idDespacho);
+    } else {
+      setProductosPendientes([]);
     }
   }, [idDespacho]);
 
@@ -25,7 +24,6 @@ const DespachoDetalle = ({ idDespacho }) => {
     try {
       const response = await fetch(`/api/despacho/${id}/productos-pendientes`);
       const data = await response.json();
-
       if (data.success === true && Array.isArray(data.productosPendientes)) {
         setProductosPendientes(data.productosPendientes);
       } else {
@@ -33,7 +31,7 @@ const DespachoDetalle = ({ idDespacho }) => {
         setError(data.message || 'No se encontraron productos pendientes');
       }
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Error al cargar productos');
       setProductosPendientes([]);
     } finally {
       setCargando(false);
@@ -42,40 +40,13 @@ const DespachoDetalle = ({ idDespacho }) => {
 
   if (!idDespacho) {
     return (
-      <div className="despacho-alert alert-error">
-        ID de despacho no valido.
-      </div>
+      <div className="despacho-alert alert-error">ID de despacho no válido.</div>
     );
   }
 
   if (cargando) {
-    return (
-      <div className="despacho-loading">Cargando productos...</div>
-    );
+    return <div className="despacho-loading">Cargando productos...</div>;
   }
-  const columns = [
-    {
-      Header: 'Codigo',
-      accessor: 'CodigoProducto',
-      Cell: props => <span className="text-monospace">{props.value || '-'}</span>,
-      sortable: false,
-      filterable: false,
-      width: 110
-    },
-    {
-      Header: 'Producto',
-      accessor: 'NombreProducto',
-      Cell: props => `${props.value || '-'}${props.original && props.original.Presentacion ? ` (${props.original.Presentacion})` : ''}`,
-    },
-    { Header: 'Unidad', accessor: 'UnidadMedida', width: 100 },
-    { Header: 'Lote', accessor: 'Lote', width: 120 },
-    {
-      Header: 'Cantidad',
-      accessor: 'CantidadDespachada',
-      Cell: props => <div className="text-right">{parseFloat(props.value || 0).toFixed(2)}</div>,
-      width: 120
-    }
-  ];
 
   return (
     <div className="detalle-despacho">
@@ -90,8 +61,8 @@ const DespachoDetalle = ({ idDespacho }) => {
           <h5 className="mb-0">
             <i className="fas fa-box-open"></i> Productos del Despacho #{idDespacho}
           </h5>
-          <span className="badge badge-info">{productosPendientes.length} item(s)</span>
         </div>
+
         <div className="card-body p-0">
           {productosPendientes.length === 0 ? (
             <div className="despacho-loading" style={{ padding: '1.5rem' }}>
@@ -99,14 +70,28 @@ const DespachoDetalle = ({ idDespacho }) => {
             </div>
           ) : (
             <div className="table-responsive">
-              <ReactTable
-                data={productosPendientes}
-                columns={columns}
-                defaultPageSize={Math.min(10, productosPendientes.length)}
-                className="-striped -highlight"
-                showPageSizeOptions={false}
-                minRows={1}
-              />
+              <table className="table table-striped table-hover mb-0">
+                <thead className="thead-light">
+                  <tr>
+                    <th style={{ width: '60px' }}>#</th>
+                    <th style={{ width: '120px' }}>Código</th>
+                    <th>Producto</th>
+                    <th style={{ width: '120px' }}>Unidad</th>
+                    <th style={{ width: '140px', textAlign: 'right' }}>Cantidad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productosPendientes.map((p, idx) => (
+                    <tr key={(p.CodigoProducto || idx) + '_' + idx}>
+                      <td>{idx + 1}</td>
+                      <td><span className="text-monospace">{p.CodigoProducto || '-'}</span></td>
+                      <td>{(p.NombreProducto || '-') + (p.Presentacion ? ` (${p.Presentacion})` : '')}</td>
+                      <td>{p.UnidadMedida || '-'}</td>
+                      <td style={{ textAlign: 'right' }}>{parseFloat(p.CantidadDespachada || 0).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
