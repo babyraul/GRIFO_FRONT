@@ -488,27 +488,9 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         <div className="row mb-4">
           <div className="col-md-12">
             <div className="card" style={{ backgroundColor: 'transparent' }}>
-              <div className="card-header d-flex align-items-center justify-content-between">
-                <h5 className="mb-0">Despachos del Turno</h5>
-                <div>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-primary"
-                    onClick={() => {
-                      if (turnoActivo && turnoActivo.IdTurnoDespacho) {
-                        cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado, fechaInicio);
-                      }
-                    }}
-                    disabled={cargando}
-                  >
-                    <i className="fas fa-sync-alt"></i>
-                    <span className="ml-2">{cargando ? 'Actualizando...' : 'Actualizar'}</span>
-                  </button>
-                </div>
-              </div>
               <div className="card-body">
                 {/* Filtros */}
-                <div className="d-flex align-items-center mb-3">
+                <div className="d-flex align-items-center  mb-3">
                   <div className="d-flex align-items-center mr-2">
                     <label className="small mb-0 mr-2">Desde</label>
                     <input
@@ -555,6 +537,22 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                       Todos ({despachos.length})
                     </button>
                   </div>
+
+                    <div className="ml-auto">
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => {
+                            if (turnoActivo && turnoActivo.IdTurnoDespacho) {
+                                cargarDespachos(turnoActivo.IdTurnoDespacho, filtroEstado, fechaInicio);
+                            }
+                            }}
+                            disabled={cargando}
+                        >
+                            <i className="fas fa-sync-alt"></i>
+                            <span className="ml-2">{cargando ? 'Actualizando...' : 'Actualizar'}</span>
+                        </button>
+                    </div>
                 </div>
 
                 {/* Tabla de despachos */}
