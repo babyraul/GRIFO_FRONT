@@ -4,6 +4,7 @@ import 'react-table/react-table.css';
 import matchSorter from 'match-sorter';
 import DespachoModal from './DespachoModal';
 import DespachoDetalle from './DespachoDetalle';
+import MisReportes from './MisReportes';
 import './Despacho.css';
 
 /**
@@ -19,6 +20,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const [exito, setExito] = useState(null);
   const [modalAbrirTurno, setModalAbrirTurno] = useState(false);
   const [modalDetalleOpen, setModalDetalleOpen] = useState(false);
+  const [modalMisReportesOpen, setModalMisReportesOpen] = useState(false);
   const [idDespachoSeleccionado, setIdDespachoSeleccionado] = useState(null);
   const [selectedDespachoEstado, setSelectedDespachoEstado] = useState(null);
   const [observacionTurno, setObservacionTurno] = useState('');
@@ -536,6 +538,13 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                     >
                       Todos ({despachos.length})
                     </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-info"
+                      onClick={() => setModalMisReportesOpen(true)}
+                    >
+                      Mis reportes
+                    </button>
                   </div>
 
                     <div className="ml-auto">
@@ -607,6 +616,19 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
         footerButtons={detalleFooterButtons}
       >
         <DespachoDetalle idDespacho={idDespachoSeleccionado} />
+      </DespachoModal>
+
+      <DespachoModal
+        isOpen={modalMisReportesOpen}
+        title="Mis reportes"
+        onClose={() => setModalMisReportesOpen(false)}
+        footerButtons={[
+          <button key="close-reports" className="btn btn-secondary" onClick={() => setModalMisReportesOpen(false)}>
+            Cerrar
+          </button>
+        ]}
+      >
+        <MisReportes />
       </DespachoModal>
     </div>
   );
