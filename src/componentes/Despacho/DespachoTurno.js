@@ -25,6 +25,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   const [selectedDespachoEstado, setSelectedDespachoEstado] = useState(null);
   const [observacionTurno, setObservacionTurno] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('PENDIENTE');
+  const [despachosProcesando, setDespachosProcesando] = useState({});
   const [fechaInicio, setFechaInicio] = useState(() => {
     const d = new Date();
     const yyyy = d.getFullYear();
@@ -218,14 +219,14 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     setSelectedDespachoEstado(null);
   };
 
-  const cambiarEstadoDespacho = async (idDespacho, nuevoEstado, observacion = '') => {
+  const cambiarEstadoDespacho = async (idDespacho, nuevoEstado, observacion = '', estadoEsperado = null) => {
     setCargando(true);
-    console.log('[DespachoTurno] cambiarEstadoDespacho', { idDespacho, nuevoEstado, observacion });
+    console.log('[DespachoTurno] cambiarEstadoDespacho', { idDespacho, nuevoEstado, observacion, estadoEsperado });
     try {
       const response = await fetch(`/api/despacho/${idDespacho}/estado`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nuevoEstado, observacion })
+        body: JSON.stringify({ nuevoEstado, observacion, estadoEsperado })
       });
 
       const data = await response.json();
@@ -254,12 +255,33 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
   };
 
   const handleProcesar = async (idDespacho) => {
-    // Cambiar a EN_PROCESO y luego abrir modal
-    const ok = await cambiarEstadoDespacho(idDespacho, 'EN_PROCESO');
-    if (ok) {
-      setSelectedDespachoEstado('EN_PROCESO');
-      setIdDespachoSeleccionado(idDespacho);
-      setModalDetalleOpen(true);
+    const key = String(idDespacho);
+    if (despachosProcesando[key]) return;
+
+    setDespachosProcesando(prev => ({
+      ...prev,
+      [key]: true
+    }));
+
+    try {
+      // Cambiar a EN_PROCESO y luego abrir modal
+      const ok = await cambiarEstadoDespacho(idDespacho, 'EN_PROCESO', '', 'PENDIENTE');
+      if (ok) {
+        setDespachos(prev => prev.map(d => (
+          String(d.IdDespacho) === key
+            ? { ...d, Estado: 'EN_PROCESO' }
+            : d
+        )));
+        setSelectedDespachoEstado('EN_PROCESO');
+        setIdDespachoSeleccionado(idDespacho);
+        setModalDetalleOpen(true);
+      }
+    } finally {
+      setDespachosProcesando(prev => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
     }
   };
 
@@ -299,7 +321,17 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     {
       Header: 'Comprobante',
       accessor: 'NumeroComprobante',
-      filterMethod: (filter, rows) => matchSorter(rows, filter.value, { keys: ['NumeroComprobante', 'NumComprobante'] }),
+      filterMethod: (filter, rows) =>
+        matchSorter(rows, filter.value, {
+          keys: [
+            row => {
+              const original = row && (row._original || row.original || row);
+              const serie = (original && original.SerieComprobante) || '';
+              const numero = (original && (original.NumeroComprobante || original.NumComprobante)) || '';
+              return `${serie} ${numero} ${serie}-${numero}`.trim();
+            }
+          ]
+        }),
       filterAll: true,
       Cell: props => {
         const serie = props.original && (props.original.SerieComprobante || '');
@@ -354,13 +386,24 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
       sortable: false,
       Cell: props => {
         const estado = props.original && props.original.Estado;
+        const filaEnProceso = !!despachosProcesando[String(props.value)];
         if (estado === 'PENDIENTE') {
           return (
             <div className="btn-group" role="group" style={{ gap: '0.5rem' }}>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleProcesar(props.value)}>
-                Despachar
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => handleProcesar(props.value)}
+                disabled={cargando || filaEnProceso}
+              >
+                {filaEnProceso ? 'Procesando...' : 'Despachar'}
               </button>
-              <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAnular(props.value)}>
+              <button
+                type="button"
+                className="btn btn-sm btn-danger"
+                onClick={() => handleAnular(props.value)}
+                disabled={cargando || filaEnProceso}
+              >
                 Anular
               </button>
             </div>
@@ -373,6 +416,7 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
             type="button"
             onClick={() => handleVerDetalle(props.value)}
             className="btn btn-sm btn-info"
+            disabled={cargando}
           >
             Ver
           </button>
