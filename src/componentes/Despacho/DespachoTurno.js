@@ -628,7 +628,9 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
           </button>
         ]}
       >
-        <MisReportes />
+        <div style={{ minWidth: '88vw', maxWidth: '92vw', padding: '0.5rem' }}>
+          <MisReportes />
+        </div>
       </DespachoModal>
     </div>
   );

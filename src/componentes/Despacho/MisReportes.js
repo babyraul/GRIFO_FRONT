@@ -67,7 +67,7 @@ const MisReportes = () => {
   const totalRegistros = useMemo(() => filas.length, [filas]);
 
   return (
-    <div>
+    <div style={{ padding: '0.5rem' }}>
       <div className="d-flex align-items-center mb-3" style={{ gap: '0.75rem', flexWrap: 'wrap' }}>
         <div className="d-flex align-items-center" style={{ gap: '0.5rem' }}>
           <label className="small mb-0">Fecha</label>
@@ -91,7 +91,7 @@ const MisReportes = () => {
         </div>
       )}
 
-      <div style={{ maxHeight: '60vh', overflow: 'auto' }}>
+      <div style={{ maxHeight: '60vh', overflow: 'auto', padding: '0.25rem', borderRadius: '8px' }}>
         <table className="table table-sm table-striped table-bordered mb-0">
           <thead className="thead-light">
             <tr>
