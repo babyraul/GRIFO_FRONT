@@ -180,6 +180,7 @@ import ReporteMPComprobantes from './componentes/ReporteMPagoComprobante/Reporte
 import ReporteMovAlmacenProductos from './componentes/ReporteMovAlmacenProductos/ReporteProductosMov';
 import EmitirComprobante from './pages/Servicios/EmitirComprobante';
 import ListadoComprobantes from './pages/Servicios/ListadoComprobantes';
+import CreditosServicios from './pages/Servicios/CreditosServicios';
 
 // Módulo Despacho
 import DespachoInicio from './componentes/Despacho/DespachoInicio';
@@ -425,6 +426,7 @@ function App() {
                         <RouterConLogin path="/reporte/movimmientoAlmacen/productos" component={ReporteMovAlmacenProductos}/>
                         <RouterConLogin path="/servicios/emitir-comprobante" component={EmitirComprobante} />
                         <RouterConLogin path="/servicios/facturacion" component={ListadoComprobantes} />
+                        <RouterConLogin path="/servicios/creditos" component={CreditosServicios} />
                         <RouterConLogin path="/despacho" component={DespachoInicio} />
                     </Switch>
                 </Sesion>
