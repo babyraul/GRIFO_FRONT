@@ -264,7 +264,19 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
     }));
 
     try {
-      // Cambiar a EN_PROCESO y luego abrir modal
+      const consultarResponse = await fetch(`/api/despacho/consultar/${idDespacho}`);
+      const consultarData = await consultarResponse.json();
+
+      if (!consultarResponse.ok || !consultarData.success) {
+        setError('Error al validar despacho');
+        return;
+      }
+
+      if (consultarData.existe) {
+        setError('Este despacho ya está siendo procesado por otro usuario. No es posible continuar.');
+        return;
+      }
+
       const ok = await cambiarEstadoDespacho(idDespacho, 'EN_PROCESO', '', 'PENDIENTE');
       if (ok) {
         setDespachos(prev => prev.map(d => (
@@ -608,23 +620,25 @@ const DespachoTurno = ({ usuario, turnoActivo: turnoActivoProp, onTurnoAbierto, 
                     </div>
                 </div>
 
-                {/* Tabla de despachos */}
-                <ReactTable
-                  data={despachos}
-                  columns={columns}
-                  filterable
-                  className="abed__table"
-                  defaultPageSize={10}
-                  pageSizeOptions={[5, 10, 20, 50]}
-                  previousText="Anterior"
-                  nextText="Siguiente"
-                  loadingText="Cargando..."
-                  noDataText="Sin datos"
-                  pageText="Página"
-                  rowsText="filas"
-                  ofText="de"
-                  loading={cargando}
-                />
+                {/* Tabla de despachos con scroll horizontal para pantallas pequeñas */}
+                <div className="despacho-table-wrapper">
+                  <ReactTable
+                    data={despachos}
+                    columns={columns}
+                    filterable
+                    className="abed__table"
+                    defaultPageSize={10}
+                    pageSizeOptions={[5, 10, 20, 50]}
+                    previousText="Anterior"
+                    nextText="Siguiente"
+                    loadingText="Cargando..."
+                    noDataText="Sin datos"
+                    pageText="Página"
+                    rowsText="filas"
+                    ofText="de"
+                    loading={cargando}
+                  />
+                </div>
               </div>
             </div>
           </div>

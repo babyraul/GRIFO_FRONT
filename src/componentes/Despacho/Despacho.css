@@ -67,6 +67,22 @@
 /* Monospace small helper */
 .text-monospace { font-family: 'Monaco', 'Courier New', monospace; font-weight:600; }
 
+/* Wrapper para ReactTable con scroll horizontal en pantallas pequeñas */
+.despacho-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scroll en iOS */
+  margin-bottom: 1rem;
+}
+
+.despacho-table-wrapper .ReactTable {
+  min-width: 100%;
+}
+
+/* Asegurar que la tabla tenga ancho mínimo para scroll */
+.ReactTable {
+  width: 100%;
+}
+
 /* Fin de archivo minimalista */
 
 /* ==========================
