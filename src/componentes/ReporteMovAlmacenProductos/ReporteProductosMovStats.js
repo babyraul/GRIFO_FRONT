@@ -1,28 +1,44 @@
 import React, { useState } from 'react';
 
-const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => {
-    const [modoTop, setModoTop] = useState('monto');
+const ReporteEgresoStats = ({ reporteEgreso = [], estadisticasCosto = [], estadisticasVenta = [], tipoMovTexto = 'Egreso' }) => {
+    const [modoTop, setModoTop] = useState('venta');
     const [productoSeleccionadoKey, setProductoSeleccionadoKey] = useState(null);
     if (!Array.isArray(reporteEgreso) || reporteEgreso.length === 0) return null;
 
-    // KPIs principales
-    const totalMovimientos = reporteEgreso.length;
-    const totalMonto = reporteEgreso.reduce((acc, x) => acc + parseFloat(x.Total || 0), 0);
-    const totalUnidades = reporteEgreso.reduce((acc, x) => acc + parseFloat(x.Cantidad || 0), 0);
-    const promedio = totalMovimientos > 0 ? totalMonto / totalMovimientos : 0;
-    const documentosUnicos = new Set(reporteEgreso.map(x => x.Numero)).size;
+    // Usar datos del backend si están disponibles
+    const statsBackend = Array.isArray(estadisticasCosto) && estadisticasCosto.length > 0 ? estadisticasCosto[0] : null;
+    const ventasBackend = Array.isArray(estadisticasVenta) ? estadisticasVenta : [];
 
-    // Resumen por tipo de transacción
-    const porTipo = Object.values(
-        reporteEgreso.reduce((acc, x) => {
-            const k = x.TipoTransaccion || 'SIN TIPO';
-            if (!acc[k]) acc[k] = { tipo: k, movimientos: 0, cantidad: 0, monto: 0 };
-            acc[k].movimientos += 1;
-            acc[k].cantidad += parseFloat(x.Cantidad || 0);
-            acc[k].monto += parseFloat(x.Total || 0);
-            return acc;
-        }, {})
-    ).sort((a, b) => b.monto - a.monto);
+    // KPIs principales - Usar backend si está disponible, sino calcular localmente
+    const totalMovimientos = statsBackend?.TotalMovimientos || reporteEgreso.length;
+    const totalCosto = statsBackend?.TotalCostoGeneral || reporteEgreso.reduce((acc, x) => acc + parseFloat(x.Total || 0), 0);
+    const totalVenta = statsBackend?.TotalVentaGeneral || reporteEgreso.reduce((acc, x) => acc + parseFloat(x.TotalVenta || 0), 0);
+    const totalMargen = statsBackend?.UtilidadBrutaGeneral || (totalVenta - totalCosto);
+    const totalUnidades = statsBackend?.TotalUnidades || reporteEgreso.reduce((acc, x) => acc + parseFloat(x.Cantidad || 0), 0);
+    const promedioCosto = totalMovimientos > 0 ? totalCosto / totalMovimientos : 0;
+
+    // Resumen por tipo de transacción - Usar backend (ya viene calculado y ordenado)
+    const porTipo = ventasBackend.length > 0 
+        ? ventasBackend.map(v => ({
+            tipo: v.TipoTransaccion || 'SIN TIPO',
+            movimientos: v.CantidadMovimientos || 0,
+            cantidad: v.TotalUnidades || 0,
+            costo: parseFloat(v.TotalCosto || 0),
+            venta: parseFloat(v.TotalVenta || 0),
+            margen: parseFloat(v.UtilidadBruta || 0),
+            margenPorcentaje: parseFloat(v.MargenPorcentaje || 0)
+          })).sort((a, b) => b.venta - a.venta)
+        : Object.values(
+            reporteEgreso.reduce((acc, x) => {
+                const k = x.TipoTransaccion || 'SIN TIPO';
+                if (!acc[k]) acc[k] = { tipo: k, movimientos: 0, cantidad: 0, costo: 0, venta: 0 };
+                acc[k].movimientos += 1;
+                acc[k].cantidad += parseFloat(x.Cantidad || 0);
+                acc[k].costo += parseFloat(x.Total || 0);
+                acc[k].venta += parseFloat(x.TotalVenta || 0);
+                return acc;
+            }, {})
+          ).sort((a, b) => b.venta - a.venta);
 
     // Resumen de productos
     const resumenProductos = Object.values(
@@ -34,14 +50,16 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                     producto: x.Producto || 'SIN PRODUCTO',
                     presentacion: x.Presentacion || 'SIN PRESENTACIÓN',
                     cantidad: 0,
-                    monto: 0,
+                    costo: 0,
+                    venta: 0,
                     movimientos: 0,
                     tiposTransaccion: new Set(),
                     movimientosDetalle: []
                 };
             }
             acc[k].cantidad += parseFloat(x.Cantidad || 0);
-            acc[k].monto += parseFloat(x.Total || 0);
+            acc[k].costo += parseFloat(x.Total || 0);
+            acc[k].venta += parseFloat(x.TotalVenta || 0);
             acc[k].movimientos += 1;
             acc[k].tiposTransaccion.add(x.TipoTransaccion || 'SIN TIPO');
             acc[k].movimientosDetalle.push({
@@ -49,7 +67,8 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                 fechaMovimiento: x.FechaMovimiento || null,
                 tipoTransaccion: x.TipoTransaccion || 'SIN TIPO',
                 cantidad: parseFloat(x.Cantidad || 0),
-                monto: parseFloat(x.Total || 0),
+                costo: parseFloat(x.Total || 0),
+                venta: parseFloat(x.TotalVenta || 0),
                 usuario: x.Usuario || '-'
             });
             return acc;
@@ -71,26 +90,38 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
     }, {});
 
     const topProductos = [...resumenProductos]
-        .sort((a, b) => b.monto - a.monto)
+        .sort((a, b) => b.venta - a.venta)
+        .slice(0, 5);
+
+    const topProductosCosto = [...resumenProductos]
+        .sort((a, b) => b.costo - a.costo)
         .slice(0, 5);
 
     const topProductosUnidades = [...resumenProductos]
         .sort((a, b) => b.cantidad - a.cantidad)
         .slice(0, 5);
 
-    const maxMontoTipo = Math.max(...porTipo.map(t => t.monto), 1);
-    const maxMontoProd = Math.max(...topProductos.map(p => p.monto), 1);
+    const maxVentaTipo = Math.max(...porTipo.map(t => t.venta), 1);
+    const maxVentaProd = Math.max(...topProductos.map(p => p.venta), 1);
+    const maxCostoProd = Math.max(...topProductosCosto.map(p => p.costo), 1);
     const maxCantidadProd = Math.max(...topProductosUnidades.map(p => p.cantidad), 1);
     const fmt = n => `S/ ${parseFloat(n).toFixed(2)}`;
     const fmtQ = n => Number.isInteger(n) ? n : parseFloat(n).toFixed(2);
 
     const topConfig = {
-        monto: {
-            title: `Top 5 productos por Monto ${tipoMovTexto}`,
+        venta: {
+            title: `Top 5 productos por Venta ${tipoMovTexto}`,
             data: topProductos,
-            progressValue: (item) => item.monto,
-            progressMax: maxMontoProd,
-            valueLabel: (item) => fmt(item.monto)
+            progressValue: (item) => item.venta,
+            progressMax: maxVentaProd,
+            valueLabel: (item) => fmt(item.venta)
+        },
+        costo: {
+            title: `Top 5 productos por Costo ${tipoMovTexto}`,
+            data: topProductosCosto,
+            progressValue: (item) => item.costo,
+            progressMax: maxCostoProd,
+            valueLabel: (item) => fmt(item.costo)
         },
         unidades: {
             title: `Top 5 productos por Unidades ${tipoMovTexto}`,
@@ -108,14 +139,20 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
         {
             label: 'Movimientos registrados',
             value: totalMovimientos,
-            sub: `${documentosUnicos} documento${documentosUnicos !== 1 ? 's' : ''} únicos`,
+            sub: `Total de transacciones`,
             accent: '#1D9E75',
         },
         {
-            label: 'Monto total',
-            value: fmt(totalMonto),
-            sub: `Prom. ${fmt(promedio)} / mov.`,
+            label: 'Costo total',
+            value: fmt(totalCosto),
+            sub: `Prom. ${fmt(promedioCosto)} / mov.`,
             accent: '#185FA5',
+        },
+        {
+            label: 'Venta total',
+            value: fmt(totalVenta),
+            sub: totalCosto > 0 ? `Margen: ${fmt(totalMargen)}` : 'N/A',
+            accent: '#1D9E75',
         },
         {
             label: 'Unidades totales',
@@ -162,13 +199,13 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                         <tr>
                                             <th>Tipo</th>
                                             <th className="text-right">Cant.</th>
-                                            <th className="text-right">Monto</th>
+                                            <th className="text-right">Monto Venta</th>
                                             <th className="text-center">%</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {porTipo.map((t, i) => {
-                                            const porcentaje = totalMonto > 0 ? (t.monto / totalMonto) * 100 : 0;
+                                            const porcentaje = totalVenta > 0 ? (t.venta / totalVenta) * 100 : 0;
                                             return (
                                                 <tr key={i}>
                                                     <td>
@@ -177,14 +214,14 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                                             <div
                                                                 className="progress-bar"
                                                                 style={{
-                                                                    width: `${(t.monto / maxMontoTipo * 100).toFixed(0)}%`,
+                                                                    width: `${(t.venta / maxVentaTipo * 100).toFixed(0)}%`,
                                                                     backgroundColor: '#01a59c'
                                                                 }}
                                                             />
                                                         </div>
                                                     </td>
                                                     <td className="text-right">{fmtQ(t.cantidad)}</td>
-                                                    <td className="text-right">{fmt(t.monto)}</td>
+                                                    <td className="text-right">{fmt(t.venta)}</td>
                                                     <td className="text-center">
                                                         <span className="badge text-white" style={{backgroundColor:'#01a59c'}}>{porcentaje.toFixed(1)}%</span>
                                                     </td>
@@ -205,10 +242,17 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                             <div className="btn-group btn-group-sm">
                                 <button
                                     type="button"
-                                    className={`btn ${modoTop === 'monto' ? 'btn-light' : 'btn-outline-light'}`}
-                                    onClick={() => setModoTop('monto')}
+                                    className={`btn ${modoTop === 'venta' ? 'btn-light' : 'btn-outline-light'}`}
+                                    onClick={() => setModoTop('venta')}
                                 >
-                                    Monto
+                                    Venta
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`btn ${modoTop === 'costo' ? 'btn-light' : 'btn-outline-light'}`}
+                                    onClick={() => setModoTop('costo')}
+                                >
+                                    Costo
                                 </button>
                                 <button
                                     type="button"
@@ -227,7 +271,7 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                             <th>#</th>
                                             <th>Producto</th>
                                             <th className="text-right">Und.</th>
-                                            <th className="text-right">Monto</th>
+                                            <th className="text-right">{modoTop === 'unidades' ? 'Und.' : (modoTop === 'costo' ? 'Costo' : 'Venta')}</th>
                                             <th className="text-center">Detalle</th>
                                         </tr>
                                     </thead>
@@ -240,7 +284,7 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                                     <div className="text-muted" style={{ fontSize: '12px' }}>{p.presentacion}</div>
                                                 </td>
                                                 <td className="text-right">{fmtQ(p.cantidad)}</td>
-                                                <td className="text-right">{fmt(p.monto)}</td>
+                                                <td className="text-right">{fmt(p.venta)}</td>
                                                 <td className="text-center">
                                                     <button
                                                         className="btn btn-sm btn-outline-info"
@@ -281,13 +325,16 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                     <div className="col-12 col-md-6 mb-2">
                                         <strong>Presentación:</strong> {productoDetalle.presentacion}
                                     </div>
-                                    <div className="col-12 col-md-4 mb-2">
+                                    <div className="col-12 col-md-3 mb-2">
                                         <strong>Unidades:</strong> {fmtQ(productoDetalle.cantidad)}
                                     </div>
-                                    <div className="col-12 col-md-4 mb-2">
-                                        <strong>Monto total:</strong> {fmt(productoDetalle.monto)}
+                                    <div className="col-12 col-md-3 mb-2">
+                                        <strong>Costo total:</strong> {fmt(productoDetalle.costo)}
                                     </div>
-                                    <div className="col-12 col-md-4 mb-2">
+                                    <div className="col-12 col-md-3 mb-2">
+                                        <strong>Venta total:</strong> {fmt(productoDetalle.venta)}
+                                    </div>
+                                    <div className="col-12 col-md-3 mb-2">
                                         <strong>Movimientos:</strong> {productoDetalle.movimientos}
                                     </div>
                                     <div className="col-12">
@@ -308,8 +355,10 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                                 <th>Fecha</th>
                                                 <th>Tipo</th>
                                                 <th className="text-right">Cantidad</th>
-                                                <th className="text-right">P. Unitario</th>
-                                                <th className="text-right">Monto</th>
+                                                <th className="text-right">P. Costo</th>
+                                                <th className="text-right">P. Venta</th>
+                                                <th className="text-right">Costo Total</th>
+                                                <th className="text-right">Venta Total</th>
                                                 <th>Usuario</th>
                                             </tr>
                                         </thead>
@@ -320,8 +369,10 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                                     <td>{mov.fechaMovimiento ? new Date(mov.fechaMovimiento).toLocaleString() : '-'}</td>
                                                     <td>{mov.tipoTransaccion}</td>
                                                     <td className="text-right">{fmtQ(mov.cantidad)}</td>
-                                                    <td className="text-right">{fmt(mov.monto / mov.cantidad)}</td>
-                                                    <td className="text-right">{fmt(mov.monto)}</td>
+                                                    <td className="text-right">{fmt(mov.costo / mov.cantidad)}</td>
+                                                    <td className="text-right">{fmt(mov.venta / mov.cantidad)}</td>
+                                                    <td className="text-right">{fmt(mov.costo)}</td>
+                                                    <td className="text-right">{fmt(mov.venta)}</td>
                                                     <td>{mov.usuario}</td>
                                                 </tr>
                                             ))}
@@ -336,8 +387,8 @@ const ReporteEgresoStats = ({ reporteEgreso = [], tipoMovTexto = 'Egreso' }) => 
                                             className="progress-bar"
                                             style={{
                                                 width: `${(
-                                                    (modoTop === 'monto' ? productoDetalle.monto : productoDetalle.cantidad) /
-                                                    (modoTop === 'monto' ? maxMontoProd : maxCantidadProd)
+                                                    (modoTop === 'venta' ? productoDetalle.venta : productoDetalle.cantidad) /
+                                                    (modoTop === 'venta' ? maxVentaProd : maxCantidadProd)
                                                 ) * 100}%`,
                                                 backgroundColor: '#01a59c'
                                             }}
