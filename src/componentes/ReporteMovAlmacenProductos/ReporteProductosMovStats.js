@@ -284,7 +284,9 @@ const ReporteEgresoStats = ({ reporteEgreso = [], estadisticasCosto = [], estadi
                                                     <div className="text-muted" style={{ fontSize: '12px' }}>{p.presentacion}</div>
                                                 </td>
                                                 <td className="text-right">{fmtQ(p.cantidad)}</td>
-                                                <td className="text-right">{fmt(p.venta)}</td>
+                                                <td className="text-right">
+                                                    {modoTop === 'unidades' ? fmtQ(p.cantidad) : (modoTop === 'costo' ? fmt(p.costo) : fmt(p.venta))}
+                                                </td>
                                                 <td className="text-center">
                                                     <button
                                                         className="btn btn-sm btn-outline-info"
