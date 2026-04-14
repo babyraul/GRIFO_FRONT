@@ -15,6 +15,8 @@ import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
 import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
 import printTicket from './RegistroVentas/Ticket';
+import printA4 from '../helpers/A4';
+import downprintA4 from '../helpers/DA4';
 import Modal from '../componentes/Modal';
 import { CuotasCreditoModal } from '../componentes/Preventas/CuotasCreditoModal';
 import moment from 'moment';
@@ -32,6 +34,10 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const [detalles, setDetalles] = useState([]);
     const [preventa, setPreventa] = useState(null);
     const [paymentDone, setPaymentDone] = useState(false);
+    const [venta, setVenta] = useState(null);
+    const [detallesVenta, setDetallesVenta] = useState([]);
+    const [cuentasBancarias, setCuentasBancarias] = useState([]);
+    const [extImg] = useState('png');
     
     // Estados para pagos a crédito
     const [showModalCuotasCredito, setShowModalCuotasCredito] = useState(false);
@@ -47,10 +53,11 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         return decimalAdjust('round', vueltoCalculado, -2);
     }, [totalPagado, totales.totalMonto]);
 
-    // Efecto 1: Cargar preventa y detalles cuando se recibe IdPreventa
+    // Efecto 1: Cargar preventa, detalles y cuentas bancarias cuando se recibe IdPreventa
     useEffect(() => {
         if (IdPreventa) {
             getPreventa(IdPreventa);
+            fetchCuentasBancarias();
         }
     }, [IdPreventa]);
 
@@ -99,6 +106,19 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         } catch (e) {
             console.error(e);
             notificarError("No se pudo cargar el detalle de la preventa");
+        }
+    };
+
+    const fetchCuentasBancarias = async () => {
+        try {
+            const response = await fetch('/api/cuentas/numeroscuenta');
+            if (!response.ok) {
+                throw new Error();
+            }
+            const cuentas = await response.json();
+            setCuentasBancarias(cuentas);
+        } catch (e) {
+            console.error(e);
         }
     };
 
@@ -313,8 +333,13 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
             const {IdRegistroVenta} = await registrarVenta(ventaCalculada);
 
             const venta = await getVenta(IdRegistroVenta);
-            const detallesVenta = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
-            await printTicket(detallesVenta, venta, 'png');
+            const detallesVentaList = await getDetalleVenta(IdRegistroVenta, ventaCalculada);
+            
+            // Guardar venta y detalles para reimpresión
+            setVenta(venta);
+            setDetallesVenta(detallesVentaList);
+            
+            await printTicket(detallesVentaList, venta, 'png');
         } catch (e) {
             console.error(e);
             notificarError("No se pudo registrar la venta");
@@ -778,24 +803,50 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
                                 </div> 
 
                                 <div className="abed__action-pago-container">
-                                    <button
-                                        className="pagos__boton"
-                                        onClick={handlePagar}
-                                        disabled={isLoading || paymentDone}
-                                    >
-                                        {isLoading ? (
-                                            <span className="p-0 m-0">
-                                                Procesando
-                                                <span className="dots-animation p-0 m-0 ml-2">
-                                                    <span className="p-0 m-0">.</span>
-                                                    <span className="p-0 m-0">.</span>
-                                                    <span className="p-0 m-0">.</span>
+                                    {!paymentDone ? (
+                                        <button
+                                            className="pagos__boton"
+                                            onClick={handlePagar}
+                                            disabled={isLoading || paymentDone}
+                                        >
+                                            {isLoading ? (
+                                                <span className="p-0 m-0">
+                                                    Procesando
+                                                    <span className="dots-animation p-0 m-0 ml-2">
+                                                        <span className="p-0 m-0">.</span>
+                                                        <span className="p-0 m-0">.</span>
+                                                        <span className="p-0 m-0">.</span>
+                                                    </span>
                                                 </span>
-                                            </span>
-                                        ) : (
-                                            <span className="p-0 m-0">PAGAR</span>
-                                        )}
-                                    </button>
+                                            ) : (
+                                                <span className="p-0 m-0">PAGAR</span>
+                                            )}
+                                        </button>
+                                    ) : (
+                                        <div className="d-flex flex-column flex-sm-row gap-2">
+                                            <button
+                                                className="boton__verdeClaro--letras ml-1"
+                                                onClick={() => printTicket(detallesVenta, venta, extImg)}
+                                                style={{height: "100%", borderRadius: "15px"}}
+                                            >
+                                                Ticket <i className="fas fa-print"/>
+                                            </button>
+                                            <button
+                                                onClick={() => printA4(detallesVenta, venta, extImg, cuentasBancarias)}
+                                                className="boton__verdeOscuro--letras ml-1"
+                                                style={{height: "100%", borderRadius: "15px"}}
+                                            >
+                                                A4 <i className="fas fa-print"/>
+                                            </button>
+                                            <button
+                                                onClick={() => downprintA4(detallesVenta, venta, extImg)}
+                                                className="boton__verdeOscuro--letras ml-1"
+                                                style={{height: "100%", borderRadius: "15px", display: window.innerWidth < 768 ? 'flex' : 'none'}}
+                                            >
+                                                A4 Móvil <i className="fas fa-print"/>
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
