@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE } from '../Global';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { calcularTotales } from '../Global';
@@ -22,7 +22,6 @@ import moment from 'moment';
 const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const [pagos, setPagos] = useState([]);
     const [totalPagado, setTotalPagado] = useState(0);
-    const [vuelto, setVuelto] = useState(0);
     const [showModalValidacion, setShowModalValidacion] = useState(false);
     const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
     const [disableCredit, setDisableCredit] = useState(false);
@@ -38,6 +37,15 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const [showModalCuotasCredito, setShowModalCuotasCredito] = useState(false);
     const [creditoSelected, setCreditoSelected] = useState(false);
     const [infoCuotasCredito, setInfoCuotasCredito] = useState({});
+
+    // Calcular vuelto de forma memoizada (como en PagosUI.js)
+    const vuelto = useMemo(() => {
+        if (!totales.totalMonto || typeof totales.totalMonto !== 'number') return 0;
+        if (totalPagado <= totales.totalMonto) return 0;
+        
+        const vueltoCalculado = totalPagado - totales.totalMonto;
+        return decimalAdjust('round', vueltoCalculado, -2);
+    }, [totalPagado, totales.totalMonto]);
 
     // Efecto 1: Cargar preventa y detalles cuando se recibe IdPreventa
     useEffect(() => {
@@ -159,15 +167,6 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         setShouldRemovePayments(fromLeft || fromRight);
     }, [totalPagado, totales.totalMonto]);
 
-    // Función para calcular vuelto consistente con Pagos.js
-    const calcularVuelto = (totalPagado, total) => {
-        if (totalPagado > total) {
-            return totalPagado - total;
-        } else {
-            return 0.0;
-        }
-    };
-
     const checkPerm = async (perm, tipoPago) => {
         try {
             const req = await fetch(`/api/usuarios/${perm}/validar`);
@@ -207,7 +206,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
 
         const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(newTotalPagado);
-        setVuelto(calcularVuelto(newTotalPagado, totales.totalMonto));
+        // El vuelto se calcula automáticamente vía useMemo
     };
 
     const updateMontoPago = async (index, monto) => {
@@ -217,7 +216,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
 
         const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(totalPagado);
-        setVuelto(calcularVuelto(totalPagado, totales.totalMonto));
+        // El vuelto se calcula automáticamente vía useMemo
     };
 
     const updateReferenciaPago = (index, referencia) => {
@@ -240,7 +239,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
 
         const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(totalPagado);
-        setVuelto(calcularVuelto(totalPagado, totales.totalMonto));
+        // El vuelto se calcula automáticamente vía useMemo
         
         // Actualizar creditoSelected
         const hasCreditPayment = newPagos.some(p => p.IdTipoPago === PAGO_CREDITO);
@@ -251,7 +250,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const onAceptarCuotasCredito = (data) => {
         const IdTipoPago = PAGO_CREDITO;
         const total = totales.totalMonto;
-        const montoPagar = total / data.cantCuotas;
+        const montoPagar = decimalAdjust('round', total / data.cantCuotas, -2);
         const pagos = [];
         let initialDate = moment(new Date()).add(data.cantDias, 'days');
 
@@ -274,7 +273,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         
         const newTotalPagado = pagos.reduce((total, pago) => total + pago.Monto, 0);
         setTotalPagado(newTotalPagado);
-        setVuelto(calcularVuelto(newTotalPagado, totales.totalMonto));
+        // El vuelto se calcula automáticamente vía useMemo
     };
 
     const handlePagar = async () => {
@@ -758,7 +757,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
                                     <label>Vuelto</label>
                                     <input
                                         className="input"
-                                        value={vuelto.toFixed(2)}
+                                        value={typeof vuelto === 'number' ? vuelto.toFixed(2) : (0).toFixed(2)}
                                         readOnly
                                     />
                                 </div>
@@ -782,11 +781,21 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
                                     <button
                                         className="pagos__boton"
                                         onClick={handlePagar}
-                                        disabled={isLoading}
+                                        disabled={isLoading || paymentDone}
                                     >
-                                        PAGAR
+                                        {isLoading ? (
+                                            <span className="p-0 m-0">
+                                                Procesando
+                                                <span className="dots-animation p-0 m-0 ml-2">
+                                                    <span className="p-0 m-0">.</span>
+                                                    <span className="p-0 m-0">.</span>
+                                                    <span className="p-0 m-0">.</span>
+                                                </span>
+                                            </span>
+                                        ) : (
+                                            <span className="p-0 m-0">PAGAR</span>
+                                        )}
                                     </button>
-
                                 </div>
                             </div>
                         </div>

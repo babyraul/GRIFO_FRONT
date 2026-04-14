@@ -432,6 +432,67 @@
     gap: 1rem;
 }
 
+/* Botón PAGAR - Estilos y animación */
+.pagos__boton {
+    background-color: #034b2f;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 180px;
+    width: 100%;
+    transition: background-color 0.2s ease;
+}
+
+.pagos__boton:hover:not(:disabled) {
+    background-color: #01a59c;
+}
+
+.pagos__boton:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* Animación de puntos para estado de carga */
+.dots-animation span {
+    animation: blink 1.4s infinite;
+    animation-fill-mode: both;
+    margin: 0;
+    padding: 0;
+}
+
+.dots-animation span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.dots-animation span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.dots-animation span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes blink {
+    0%, 20% {
+        opacity: 0;
+    }
+    40% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
 /* ===== ISLA SELECTOR - SURTIDORES (moved from left.css) ===== */
 
 .abed__content__islas {
