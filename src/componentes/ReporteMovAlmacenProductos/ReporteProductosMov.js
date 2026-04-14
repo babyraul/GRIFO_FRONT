@@ -17,6 +17,8 @@ class ReporteMovAlmacenProductos extends Component {
         super(props);
         this.state = {
             reporteEgreso: [],
+            estadisticasCosto: [],
+            estadisticasVenta: [],
             FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             FechaFin: moment(new Date()).format('YYYY-MM-DD'),
             IdTipoMov: 2,
@@ -91,10 +93,26 @@ class ReporteMovAlmacenProductos extends Component {
             }
 
             const data = await response.json();
-            const reporteEgreso = Array.isArray(data) ? data : (Array.isArray(data?.respuesta) ? data.respuesta : []);
+            
+            // Manejar estructura nueva con datos, estadisticasCosto y estadisticasVenta
+            let reporteEgreso = [];
+            let estadisticasCosto = [];
+            let estadisticasVenta = [];
+            
+            if (data.success && Array.isArray(data.datos)) {
+                reporteEgreso = data.datos;
+                estadisticasCosto = Array.isArray(data.estadisticasCosto) ? data.estadisticasCosto : [];
+                estadisticasVenta = Array.isArray(data.estadisticasVenta) ? data.estadisticasVenta : [];
+            } else if (Array.isArray(data)) {
+                reporteEgreso = data;
+            } else if (Array.isArray(data?.respuesta)) {
+                reporteEgreso = data.respuesta;
+            }
 
             this.setState({
                 reporteEgreso,
+                estadisticasCosto,
+                estadisticasVenta,
                 loading: false,
                 dataExcelReport: this.getDataEgresoExportExcel(reporteEgreso),
                 excelDataReady: reporteEgreso.length > 0
@@ -105,7 +123,10 @@ class ReporteMovAlmacenProductos extends Component {
                 error: error.message,
                 loading: false,
                 dataExcelReport: this.getDataEgresoExportExcel([]),
-                excelDataReady: false
+                excelDataReady: false,
+                reporteEgreso: [],
+                estadisticasCosto: [],
+                estadisticasVenta: []
             });
         }
     }
@@ -167,7 +188,9 @@ class ReporteMovAlmacenProductos extends Component {
             { value: this.sanitizeValue(row.Presentacion) },
             { value: this.sanitizeValue(parseFloat(row.Cantidad || 0).toFixed(2)), style: { alignment: { horizontal: 'right' } } },
             { value: this.sanitizeValue(parseFloat(row.Precio || 0).toFixed(2)), style: { alignment: { horizontal: 'right' } } },
+            { value: this.sanitizeValue(parseFloat(row.PrecioVenta || 0).toFixed(2)), style: { alignment: { horizontal: 'right' } } },
             { value: this.sanitizeValue(parseFloat(row.Total || 0).toFixed(2)), style: { alignment: { horizontal: 'right' } } },
+            { value: this.sanitizeValue(parseFloat(row.TotalVenta || 0).toFixed(2)), style: { alignment: { horizontal: 'right' } } },
             { value: this.sanitizeValue(row.Usuario) }
         ]));
 
@@ -180,8 +203,10 @@ class ReporteMovAlmacenProductos extends Component {
                 { title: 'Producto', width: { wpx: 240 } },
                 { title: 'Presentación', width: { wpx: 140 } },
                 { title: 'Cantidad', width: { wpx: 90 } },
-                { title: 'Precio', width: { wpx: 90 } },
-                { title: 'Total', width: { wpx: 90 } },
+                { title: 'P. Costo', width: { wpx: 90 } },
+                { title: 'P. Venta', width: { wpx: 90 } },
+                { title: 'Total Costo', width: { wpx: 90 } },
+                { title: 'Total Venta', width: { wpx: 90 } },
                 { title: 'Usuario', width: { wpx: 120 } }
             ],
             data
@@ -223,8 +248,10 @@ class ReporteMovAlmacenProductos extends Component {
                 producto: item.Producto || '',
                 presentacion: item.Presentacion || '',
                 cantidad: parseFloat(item.Cantidad || 0).toFixed(2),
-                precio: parseFloat(item.Precio || 0).toFixed(2),
-                total: parseFloat(item.Total || 0).toFixed(2),
+                precioCosto: parseFloat(item.Precio || 0).toFixed(2),
+                precioVenta: parseFloat(item.PrecioVenta || 0).toFixed(2),
+                totalCosto: parseFloat(item.Total || 0).toFixed(2),
+                totalVenta: parseFloat(item.TotalVenta || 0).toFixed(2),
                 usuario: item.Usuario || ''
             }));
 
@@ -233,40 +260,44 @@ class ReporteMovAlmacenProductos extends Component {
                 theme: 'grid',
                 startY: 40,
                 styles: {
-                    fontSize: 8,
+                    fontSize: 7,
                     cellPadding: 2,
                     lineColor: [0, 0, 0],
                     lineWidth: 0.1
                 },
                 columnStyles: {
-                    numero: { cellWidth: 28 },
-                    fechaMovimiento: { cellWidth: 30 },
-                    tipoTransaccion: { cellWidth: 35 },
-                    glosa: { cellWidth: 42 },
-                    producto: { cellWidth: 42 },
-                    presentacion: { cellWidth: 25 },
-                    cantidad: { cellWidth: 18, halign: 'right' },
-                    precio: { cellWidth: 18, halign: 'right' },
-                    total: { cellWidth: 18, halign: 'right' },
-                    usuario: { cellWidth: 22 }
+                    numero: { cellWidth: 22 },
+                    fechaMovimiento: { cellWidth: 26 },
+                    tipoTransaccion: { cellWidth: 28 },
+                    glosa: { cellWidth: 32 },
+                    producto: { cellWidth: 36 },
+                    presentacion: { cellWidth: 22 },
+                    cantidad: { cellWidth: 16, halign: 'right' },
+                    precioCosto: { cellWidth: 16, halign: 'right' },
+                    precioVenta: { cellWidth: 16, halign: 'right' },
+                    totalCosto: { cellWidth: 16, halign: 'right' },
+                    totalVenta: { cellWidth: 16, halign: 'right' },
+                    usuario: { cellWidth: 18 }
                 },
                 columns: [
                     { header: 'NRO MOV.', dataKey: 'numero' },
                     { header: 'FECHA', dataKey: 'fechaMovimiento' },
-                    { header: 'TIPO TRANS.', dataKey: 'tipoTransaccion' },
-                    { header: 'DESCRIPCIÓN', dataKey: 'glosa' },
+                    { header: 'TIPO', dataKey: 'tipoTransaccion' },
+                    { header: 'DESC.', dataKey: 'glosa' },
                     { header: 'PRODUCTO', dataKey: 'producto' },
-                    { header: 'PRESENT.', dataKey: 'presentacion' },
+                    { header: 'PRES.', dataKey: 'presentacion' },
                     { header: 'CANT.', dataKey: 'cantidad' },
-                    { header: 'PRECIO', dataKey: 'precio' },
-                    { header: 'TOTAL', dataKey: 'total' },
+                    { header: 'P.COSTO', dataKey: 'precioCosto' },
+                    { header: 'P.VENTA', dataKey: 'precioVenta' },
+                    { header: 'T.COSTO', dataKey: 'totalCosto' },
+                    { header: 'T.VENTA', dataKey: 'totalVenta' },
                     { header: 'USUARIO', dataKey: 'usuario' }
                 ],
                 headStyles: {
                     fillColor: [41, 128, 185],
                     textColor: 255,
                     fontStyle: 'bold',
-                    fontSize: 9,
+                    fontSize: 8,
                     halign: 'center'
                 },
                 alternateRowStyles: {
@@ -443,7 +474,12 @@ class ReporteMovAlmacenProductos extends Component {
                             </button>
                         </div>
 
-                        <ReporteEgresoStats reporteEgreso={reporteEgreso} tipoMovTexto={tipoMovTexto} />
+                        <ReporteEgresoStats 
+                            reporteEgreso={reporteEgreso} 
+                            estadisticasCosto={this.state.estadisticasCosto}
+                            estadisticasVenta={this.state.estadisticasVenta}
+                            tipoMovTexto={tipoMovTexto} 
+                        />
                         
                         <ReactTable
                             id="table-reporte-egreso-almacen"
@@ -541,7 +577,7 @@ class ReporteMovAlmacenProductos extends Component {
                                             }
                                         },
                                         {
-                                            Header: "Precio",
+                                            Header: "P. Costo",
                                             id: "Precio",
                                             accessor: d => parseFloat(d.Precio || 0).toFixed(2),
                                             filterMethod: (filter, rows) =>
@@ -558,12 +594,46 @@ class ReporteMovAlmacenProductos extends Component {
                                             }
                                         },
                                         {
-                                            Header: "Total",
+                                            Header: "P. Venta",
+                                            id: "PrecioVenta",
+                                            accessor: d => parseFloat(d.PrecioVenta || 0).toFixed(2),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["PrecioVenta"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: () => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right"
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Total Costo",
                                             id: "Total",
                                             accessor: d => parseFloat(d.Total || 0).toFixed(2),
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, {
                                                     keys: ["Total"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: () => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right"
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Total Venta",
+                                            id: "TotalVenta",
+                                            accessor: d => parseFloat(d.TotalVenta || 0).toFixed(2),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["TotalVenta"]
                                                 }),
                                             filterAll: true,
                                             getProps: () => {
@@ -657,7 +727,7 @@ class ReporteMovAlmacenProductos extends Component {
                                     <p>Al recibir los datos se renderizan automáticamente dos elementos:</p>
                                     <ul>
                                         <li><strong>Panel de estadísticas:</strong> muestra gráficos de resumen y el Top 5 de productos (ver detalle en el punto 6).</li>
-                                        <li><strong>Tabla detallada:</strong> lista todas las transacciones con filtros por columna y paginación configurable.</li>
+                                        <li><strong>Tabla detallada:</strong> lista todas las transacciones con columnas de precios duales (<strong>P. Costo</strong>, <strong>P. Venta</strong>, <strong>Total Costo</strong>, <strong>Total Venta</strong>), usuarios responsables, filtros por columna y paginación configurable.</li>
                                     </ul>
 
                                     <h6 className="font-weight-bold text-success"><i className="fas fa-analytics mr-2"/>6. Panel de Análisis Visual (Estadísticas)</h6>
@@ -666,7 +736,7 @@ class ReporteMovAlmacenProductos extends Component {
                                     <p><i className="fas fa-th-large mr-1 text-info"/><strong>Tarjetas KPI (parte superior):</strong></p>
                                     <ul>
                                         <li><strong>Movimientos registrados:</strong> cantidad total de líneas de movimiento y número de documentos únicos.</li>
-                                        <li><strong>Monto total:</strong> suma de los montos del período consultado, con el promedio por movimiento.</li>
+                                        <li><strong>Monto total:</strong> suma de los montos del período consultado con dos perspectivas: <strong>Total Costo</strong> (según precio de costo) y <strong>Total Venta</strong> (según precio de venta), con el promedio por movimiento para cada una.</li>
                                         <li><strong>Unidades totales:</strong> suma de todas las cantidades y promedio de unidades por movimiento.</li>
                                         <li><strong>Tipos de transacción:</strong> cuántos tipos distintos se usaron e indica cuál tiene mayor participación.</li>
                                     </ul>
@@ -677,7 +747,8 @@ class ReporteMovAlmacenProductos extends Component {
                                     <p><i className="fas fa-trophy mr-1 text-info"/><strong>Top 5 de Productos (lado derecho):</strong></p>
                                     <p>Muestra los cinco productos más relevantes del período. Usa los botones para alternar la vista:</p>
                                     <ul>
-                                        <li><strong>Monto:</strong> productos que generaron mayor valor económico.</li>
+                                        <li><strong>Venta:</strong> productos que generaron mayor valor económico (por precio de venta).</li>
+                                        <li><strong>Costo:</strong> productos con mayor costo de adquisición (por precio de costo).</li>
                                         <li><strong>Unidades:</strong> productos con mayor cantidad de movimientos.</li>
                                     </ul>
                                     <p>Haz clic en el botón <i className="fas fa-eye"/> de cualquier producto para ver el detalle completo de sus movimientos individuales.</p>
