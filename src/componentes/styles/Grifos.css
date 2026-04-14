@@ -1,0 +1,728 @@
+/* ============================================
+   ESTILOS PARA MÓDULO DE GRIFOS (Surtidores)
+   ============================================ */
+
+/* Contenedor principal de Grifos */
+.abed__content-grifos {
+    background-color: transparent;
+    border: 2px solid #6b7280;
+    margin: 0.5rem;
+    margin-right: 0.125rem;
+    border-radius: 1rem;
+    padding: 1rem; 
+}
+
+/* Panel cliente - Muestra nombre del cliente */
+.abed__muestra_cliente {
+    margin-top: 25px;
+    margin-left: 5%;
+    margin-bottom: 20px;
+    font-size: 16px;
+    position: absolute;
+    left: 30%;
+    top: 20%;
+}
+
+.preventa__cliente {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.preventa__cliente2 {
+    margin-top: 25px;
+    margin-left: 5%;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+/* Selector de tipo de comprobante */
+.preventa__tipo--comprobante {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.preventa__tipo--comprobante--item {
+    background-color: #034b2f;
+    flex-grow: 1;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+    color: white;
+    transition: flex 0.5s;
+}
+
+.preventa__tipo--comprobante--item:hover {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    transition: flex 0.5s;
+    color: white;
+    cursor: pointer;
+}
+
+.preventa__tipo--comprobante--item--active {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+}
+
+.preventa__tipo--comprobante--item2 {
+    background-color: #034b2f;
+    flex-grow: 1;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+    color: white;
+    transition: flex 0.5s;
+}
+
+.preventa__tipo--comprobante--item2:hover {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    transition: flex 0.5s;
+    color: white;
+    cursor: pointer;
+}
+
+.preventa__tipo--comprobante--item--active2 {
+    background-color: #01a59c;
+    flex-grow: 1.2;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    height: 60px;
+    margin-top: 5px;
+}
+
+/* ============================================
+   TABLA DE DETALLES DE PRODUCTOS - GRIFOS
+   ============================================ */
+
+.grifos__carrito {
+    margin-top: 0.5rem;
+    height: 100%;
+    overflow: auto;
+    border-radius: 5px;
+}
+
+.grifos__tabla-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: auto;
+}
+
+.grifos__tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.grifos__cabecera {
+    background-color: #034b2f;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.grifos__th-producto {
+    text-align: left;
+    padding: 0.75rem;
+    font-weight: 600;
+    min-width: 200px;
+}
+
+.grifos__th-cantidad {
+    text-align: center;
+    padding: 0.75rem;
+    font-weight: 600;
+    min-width: 80px;
+}
+
+.grifos__th-precio {
+    text-align: center;
+    padding: 0.75rem;
+    font-weight: 600;
+    min-width: 100px;
+}
+
+.grifos__th-total {
+    text-align: center;
+    padding: 0.75rem;
+    font-weight: 600;
+    min-width: 100px;
+}
+
+.grifos__th-acciones {
+    text-align: center;
+    padding: 0.75rem;
+    font-weight: 600;
+    min-width: 120px;
+}
+
+/* Fila de producto */
+.grifos__fila {
+    border-bottom: 1px solid #e5e7eb;
+    transition: background-color 0.2s;
+}
+
+.grifos__fila:hover {
+    background-color: #f3f4f6;
+}
+
+.grifos__fila--sin-comprobante {
+    background-color: #fef3c7;
+}
+
+.grifos__fila--sin-comprobante:hover {
+    background-color: #fde68a;
+}
+
+/* Celda de producto */
+.grifos__td-producto {
+    padding: 0.75rem;
+    text-align: left;
+}
+
+.grifos__producto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.grifos__producto-nombre {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.grifos__nombre-normal {
+    font-weight: 500;
+    color: #1f2937;
+}
+
+.grifos__nombre-especial {
+    font-weight: 600;
+    color: #dc2626;
+    font-style: italic;
+}
+
+/* Celdas de cantidad, precio, total */
+.grifos__td-cantidad {
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.grifos__td-precio {
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.grifos__td-total {
+    padding: 0.5rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.grifos__td-acciones {
+    padding: 0.5rem;
+    text-align: center;
+}
+
+/* Inputs en tabla */
+.abed__grifos__input {
+    border: none;
+    border-bottom: 1px solid #d1d5db;
+    padding: 0.375rem 0.5rem;
+    text-align: center;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.abed__grifos__input:focus {
+    outline: none;
+    border-bottom: 2px solid #01a59c;
+    background-color: #f0fdf4;
+}
+
+.grifos__input--cantidad {
+    min-width: 60px;
+}
+
+.grifos__input--precio {
+    min-width: 80px;
+}
+
+.grifos__input--total {
+    min-width: 80px;
+    font-weight: 600;
+}
+
+.grifos__input--readonly {
+    background-color: #f9fafb;
+    cursor: not-allowed;
+}
+
+.grifos__input--readonly:focus {
+    border-bottom: 1px solid #d1d5db;
+    background-color: #f9fafb;
+}
+
+/* Contenedor de acciones en tabla */
+.grifos__acciones-container {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Botones de acciones */
+.grifos__boton {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #d1d5db;
+    background-color: white;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+}
+
+.grifos__boton:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+.grifos__boton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.grifos__boton--pesar {
+    background-color: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.grifos__boton--pesar:hover {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+.grifos__botones-cantidad {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.grifos__boton--menos {
+    background-color: #ef4444;
+    color: white;
+    border-color: #ef4444;
+}
+
+.grifos__boton--menos:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+}
+
+.grifos__boton--mas {
+    background-color: #10b981;
+    color: white;
+    border-color: #10b981;
+}
+
+.grifos__boton--mas:hover {
+    background-color: #059669;
+    border-color: #059669;
+}
+
+/* Mensaje cuando no hay productos */
+.grifos__mensaje-vacio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    background-color: #f9fafb;
+    border-radius: 5px;
+    border: 2px dashed #d1d5db;
+}
+
+.grifos__mensaje-contenido {
+    text-align: center;
+    color: #6b7280;
+}
+
+.grifos__icono-vacio {
+    font-size: 48px;
+    color: #9ca3af;
+    margin-bottom: 1rem;
+}
+
+.grifos__mensaje-contenido h3 {
+    margin: 0;
+    color: #6b7280;
+    font-size: 16px;
+}
+
+/* ============================================
+   COMPONENTES DE PAGOS - GRIFOS
+   ============================================ */
+
+.abed__delete-payment-button {
+    background-color: transparent;
+    border-color: #dc2626;
+    color: #dc2626;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    transition: background-color 0.2s;
+}
+
+.abed__delete-payment-button:hover {
+    background-color: #dc2626;
+    color: white;
+}
+
+.abed__print-options-container {
+    display: flex;
+    flex-wrap: wrap;
+    border: none;
+    border-radius: 1rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.25rem 1rem;
+    margin: 10px;
+}
+
+.abed__new-sale-button {
+    background-color: #10b981;
+    padding: 0.5rem;
+    border: none;
+    color: white;
+    font-weight: bold;
+    font-size: 1.25rem;
+    border-radius: 0.5rem;
+    width: 7.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.abed__new-sale-button:hover {
+    background-color: #059669;
+}
+
+.abed__action-pago-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+/* ===== ISLA SELECTOR - SURTIDORES (moved from left.css) ===== */
+
+.abed__content__islas {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 8px;
+    border-radius: 10px;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.islas-container {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 8px;
+    border-radius: 10px;
+    justify-content: center;
+    gap: 10px;
+}
+
+.isla-item {
+    display: flex;
+    text-align: center;
+    justify-content: center;
+}
+
+/* Encabezado de isla */
+.isla-header {
+    display: flex;
+    border: 2px solid #6b7280;
+    background-color: #115e59;
+    align-items: center;
+    border-radius: 1rem;
+    padding: 0 2rem;
+}
+
+/* Contenedor de caras */
+.caras-container {
+    display: flex;
+    justify-content: space-between;
+    width: 580px;
+}
+
+/* Número de isla */
+.isla-number {
+    font-weight: bold;
+    font-size: 1.125rem;
+}
+
+.isla-label {
+    font-size: 0.75rem;
+}
+
+/* Item de cara */
+.cara-item {
+    flex: 1;
+    position: relative;
+    margin: 0.125rem;
+    border: 2px solid #6b7280;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    padding: 0.25rem 0;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.abed__cara_content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.cara-numero {
+    font-size: 32px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.5);
+    position: absolute;
+    z-index: 1;
+    line-height: 1;
+}
+
+.abed__cara-info-line {
+    display: flex;
+    gap: 20px;
+}
+
+.cara-info-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.cara-label {
+    font-size: 11px;
+    font-weight: bold;
+    padding: 0px 28px;
+}
+
+.cara-value {
+    font-size: 26px;
+    padding: 0px 26px;
+}
+
+/* Cara activa */
+.cara-active {
+    background-color: #0d9488;
+}
+
+.cara-pending {
+    background-color: #b38b0b;
+    animation: blinker .8s linear infinite;
+    color: white;
+}
+
+.cara-selected {
+    background-color: #0d9488;
+    color: white;
+}
+
+/* Bloqueo de botón */
+.abed__cara-bloqued {
+    opacity: 0.6;
+    cursor: not-allowed;
+    position: relative;
+}
+
+.abed__cara-bloqued::after {
+    position: absolute;
+    bottom: -25px;
+    left: 0;
+    right: 0;
+    font-size: 10px;
+    text-align: center;
+}
+
+@keyframes blinker {
+    50% {
+        background-color: #115e59;
+    }
+}
+
+/* Cara inactiva */
+.cara-inactive {
+    background-color: #115e59;
+}
+
+.abed__preventa__container_data {
+    margin: auto;
+    margin-top: 0;
+    margin-left: 3%;
+    flex-basis: 47%;
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    height: 100%;
+    flex-wrap: nowrap;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN PARA GRIFOS
+   ============================================ */
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+    .grifos__tabla {
+        font-size: 14px;
+    }
+
+    .grifos__th-producto {
+        min-width: 200px;
+    }
+
+    .grifos__boton {
+        padding: 0.375rem 0.5rem;
+        font-size: 12px;
+    }
+
+    .grifos__acciones-container {
+        gap: 0.5rem;
+    }
+}
+
+/* Small screens and phones - Extra responsive */
+@media (max-width: 767px) {
+    .abed__content-grifos {
+        margin: 0.25rem;
+        padding: 0.5rem;
+    }
+
+    .abed__content__islas {
+        margin: 4px;
+        gap: 0.5rem;
+    }
+
+    .islas-container {
+        margin: 4px;
+        gap: 4px;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .isla-item {
+        width: 100%;
+        max-width: 95%;
+    }
+
+    .isla-header {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .isla-number {
+        font-size: 1rem;
+    }
+
+    .caras-container {
+        gap: 4px;
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .cara-item {
+        flex: 0 1 calc(50% - 2px);
+        min-height: 50px;
+        min-width: 50px;
+    }
+
+    .cara-numero {
+        font-size: 24px;
+    }
+
+    .cara-label {
+        font-size: 9px;
+        padding: 0px 12px;
+    }
+
+    .cara-value {
+        font-size: 18px;
+        padding: 0px 12px;
+    }
+
+    .abed__muestra_cliente {
+        position: relative;
+        margin-top: 0;
+        margin-left: 0;
+        left: auto;
+        top: auto;
+        font-size: 14px;
+    }
+
+    .preventa__tipo--comprobante--item,
+    .preventa__tipo--comprobante--item2 {
+        height: 50px;
+        font-size: 12px;
+    }
+
+    .grifos__tabla {
+        font-size: 11px;
+    }
+
+    .grifos__th-producto {
+        min-width: 100px;
+        padding: 0.5rem;
+    }
+
+    .grifos__mensaje-vacio {
+        height: 200px;
+    }
+
+    .grifos__icono-vacio {
+        font-size: 36px;
+    }
+
+    .grifos__boton {
+        padding: 0.25rem 0.375rem;
+        font-size: 10px;
+    }
+
+    .grifos__acciones-container {
+        gap: 0.25rem;
+    }
+}

@@ -1,77 +1,81 @@
-import React from "react";
-import $ from "jquery";
+import React, { useState, useEffect, useRef } from "react";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño, BotonPesar} from "../Plantillas/Botones";
 import { decimalAdjust, TIPO_STOCK } from "../../Global";
 import _ from "lodash";
 import MagellanListener, { KILOGRAMO_UNIT_DESCRIPTION } from "../../helpers/MagellanListener";
 import '../styles/DetalleProductoGrifo.css';
 
-export default class DetallesProductoGrifos extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            cantidadInput: 1,
-            verPrecios: true,
-            magellanListenerIsAvailable: false,
-            isEditing: false,
-        }
-        this.verificarPrecioCosto = this.verificarPrecioCosto.bind(this);
-        this.queryParams = new URLSearchParams(window.location.search)
-    }
-    componentDidUpdate(prevProps, prevState, snapshot) {
-        let divCarrito = $("#tableDetProdGrifos");
-        let rows = $("#IdDetProductoCarritoGrifos").find('tr');
+function DetallesProductoGrifos(props) {
+    const [verPrecios, setVerPrecios] = useState(true);
+    const [magellanListenerIsAvailable, setMagellanListenerIsAvailable] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    
+    const tableRef = useRef(null);
+    const queryParams = useRef(new URLSearchParams(window.location.search));
 
-        if (rows.length >= 6)
-            divCarrito.scrollTop(divCarrito.prop('scrollHeight'))
-    }
-
-    async verificarPrecioCosto() {
+    // Verificar si se puede ver precio de costo
+    const verificarPrecioCosto = async () => {
         try {
-            const responseVal =await fetch(`/api/prices/precioCosto/validar`);
+            const responseVal = await fetch(`/api/prices/precioCosto/validar`);
             const data = await responseVal.json();
-            this.setState({verPrecios: true})
+            setVerPrecios(true);
         } catch (e) {
-            this.setState({verPrecios: false})
+            setVerPrecios(false);
         }
-    }
-    async componentDidMount() {
-        this.setState({
-            isEditing: window.location.href.includes("/edit/")
-        })
+    };
 
-        MagellanListener.addSubscriber(this);
-        this.setState({ magellanListenerIsAvailable: MagellanListener.sourceIsRunning() });
-        await this.verificarPrecioCosto()
-    }
-    requestWeight(detalle) {
-        const add = this.props.detalles.some(p => p.IdProducto === detalle.IdProducto);
-        MagellanListener.requestWeight(detalle.IdProducto, add);
-    }
-    onRecieveWeight(weight, owner, addWeight) {
-        const detalle = this.props.detalles.find(p => p.IdProducto === owner);
+    // Recibir peso de balanza Magellan
+    const onRecieveWeight = (weight, owner, addWeight) => {
+        const detalle = props.detalles.find(p => p.IdProducto === owner);
+        if (!detalle) return;
 
-        if (!detalle) {
-            return;
-        }
-
-        this.props.InputCantidadDetalleChange({
+        props.InputCantidadDetalleChange({
             target: {
                 value: addWeight ? (detalle.Cantidad + weight) - 1 : weight
             }
         }, detalle);
-    }
-    onMagellanChangeAvailability(availability) {
-        this.setState({ magellanListenerIsAvailable: availability });
-    }
+    };
 
+    // Cambios en disponibilidad Magellan
+    const onMagellanChangeAvailability = (availability) => {
+        setMagellanListenerIsAvailable(availability);
+    };
 
-    render() {
-        let canUpdatePrice = !_.isUndefined(this.props.canUpdatePrice) ? this.props.canUpdatePrice : true;
-        let canIncrementProductPrice = !!this.props.incrementarPrecioProd ? this.props.incrementarPrecioProd : false;
+    // Solicitar peso
+    const requestWeight = (detalle) => {
+        const add = props.detalles.some(p => p.IdProducto === detalle.IdProducto);
+        MagellanListener.requestWeight(detalle.IdProducto, add);
+    };
+
+    // Inicializar component
+    useEffect(() => {
+        setIsEditing(window.location.href.includes("/edit/"));
         
-        return (
-            <div id="tableDetProdGrifos" className="grifos__carrito mt-2">
+        // Registrar como subscriber de Magellan
+        MagellanListener.addSubscriber({
+            onRecieveWeight,
+            onMagellanChangeAvailability
+        });
+        setMagellanListenerIsAvailable(MagellanListener.sourceIsRunning());
+        
+        verificarPrecioCosto();
+    }, []);
+
+    // Auto-scroll cuando se agregan productos
+    useEffect(() => {
+        if (tableRef.current && props.detalles.length >= 6) {
+            const table = tableRef.current.querySelector('.grifos__tabla-container');
+            if (table) {
+                table.scrollTop = table.scrollHeight;
+            }
+        }
+    }, [props.detalles.length]);
+
+    let canUpdatePrice = !_.isUndefined(props.canUpdatePrice) ? props.canUpdatePrice : true;
+    let canIncrementProductPrice = !!props.incrementarPrecioProd ? props.incrementarPrecioProd : false;
+    
+    return (
+        <div id="tableDetProdGrifos" className="grifos__carrito mt-2" ref={tableRef}>
                 <div className="grifos__tabla-container">
                     <table className="table table-sm table-hover grifos__tabla">
                         <thead className="grifos__cabecera">
@@ -85,13 +89,13 @@ export default class DetallesProductoGrifos extends React.Component {
                         </thead>
                         <tbody id="IdDetProductoCarritoGrifos">
                         {
-                            this.props.detalles.map((det, i) => {
+                            props.detalles.map((det, i) => {
                                 return (
                                     <tr
                                         id={`producto-grifo-${det.IdPresentacion}`}
                                         key={`det-grifo-${det.IdPresentacion}`}
                                         className={`grifos__fila ${det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "grifos__fila--sin-comprobante"}`}
-                                        onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
+                                        onKeyUp={(e) => props.onSecretKeyPress(e, det)}
                                     >
                                         {/* Columna Producto */}
                                         <td className="grifos__td-producto">
@@ -155,8 +159,8 @@ export default class DetallesProductoGrifos extends React.Component {
                                                     name="Cantidad"
                                                     disabled={true}
                                                     value={det.Cantidad}
-                                                    onChange={e => this.props.InputCantidadDetalleChange(e, det)}
-                                                    onBlur={e => this.props.onBlurInputCantidad(e, det)}
+                                                    onChange={e => props.InputCantidadDetalleChange(e, det)}
+                                                    onBlur={e => props.onBlurInputCantidad(e, det)}
                                                 />
                                         </td>
 
@@ -181,43 +185,43 @@ export default class DetallesProductoGrifos extends React.Component {
                                                 type="number"
                                                 readOnly={true}
                                                 disabled={true}
-                                                onChange={e => this.props.onChangeTotal(e, det)}
-                                                onBlur={e => this.props.onBlurTotal(e, det)}
+                                                onChange={e => props.onChangeTotal(e, det)}
+                                                onBlur={e => props.onBlurTotal(e, det)}
                                                 onClick={e => e.target.select()}
                                                 className="abed__grifos__input grifos__input--total grifos__input--readonly"
-                                                value={decimalAdjust('round', det.Total - (det.Total * this.props.descuentoPorCliente/100), -2)}
+                                                value={decimalAdjust('round', det.Total - (det.Total * props.descuentoPorCliente/100), -2)}
                                             />
                                         </td>
 
                                         {/* Columna Acciones */}
                                         <td className="grifos__td-acciones text-center">
-                                            {this.queryParams.get('disabled') !== 'true' && (
+                                            {queryParams.current.get('disabled') !== 'true' && (
                                                 <div className="grifos__acciones-container">
-                                                    {/* {(this.state.magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) ? (
+                                                    {/* {(magellanListenerIsAvailable && 'unidadMedida' in det && det.unidadMedida === KILOGRAMO_UNIT_DESCRIPTION) ? (
                                                         <BotonPesar 
-                                                            disabled={this.props.load}
+                                                            disabled={props.load}
                                                             className="grifos__boton grifos__boton--pesar"
                                                             type="button"
                                                             title="Pesar"
-                                                            onClick={() => this.requestWeight(det)}
+                                                            onClick={() => requestWeight(det)}
                                                         />
                                                     ) : (
                                                         <div className="grifos__botones-cantidad">
                                                             <BotonMenosPequeño
-                                                                disabled={this.props.load}
+                                                                disabled={props.load}
                                                                 className="grifos__boton grifos__boton--menos"
                                                                 type="button"
                                                                 title="Disminuir en 1"
-                                                                onClick={() => this.props.RestarCantidadDet(det)}
+                                                                onClick={() => props.RestarCantidadDet(det)}
                                                             />
                                                             <BotonAddPequeño
-                                                                disabled={this.props.load}
+                                                                disabled={props.load}
                                                                 className="grifos__boton grifos__boton--mas"
                                                                 type="button"
                                                                 title="Aumentar en 1"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation()
-                                                                    this.props.AgregarCantidadDet(det)
+                                                                    props.AgregarCantidadDet(det)
                                                                 }}
                                                             />
                                                         </div>
@@ -225,16 +229,16 @@ export default class DetallesProductoGrifos extends React.Component {
                                                     
                                                     {/* <div className="grifos__botones-acciones">
                                                         <BotonRemovePequeño
-                                                            disabled={this.props.load}
+                                                            disabled={props.load}
                                                             className="grifos__boton grifos__boton--eliminar"
                                                             type="button"
                                                             title="Quitar item"
-                                                            onClick={() => this.props.RemoveProductoInList(det)}
+                                                            onClick={() => props.RemoveProductoInList(det)}
                                                         />
                                                         <BotonDown
-                                                            disabled={this.props.load}
+                                                            disabled={props.load}
                                                             className="grifos__boton grifos__boton--descuento"
-                                                            onClick={() => this.props.handleOpenModalDescuento(det)}
+                                                            onClick={() => props.handleOpenModalDescuento(det)}
                                                             title="Descuento"
                                                         />
                                                     </div> */}
@@ -250,7 +254,7 @@ export default class DetallesProductoGrifos extends React.Component {
                 </div>
 
                 {/* Mostrar mensaje cuando no hay productos */}
-                {this.props.detalles.length === 0 && (
+                {props.detalles.length === 0 && (
                     <div className="grifos__mensaje-vacio">
                         <div className="grifos__mensaje-contenido">
                             <h3><i className="fas fa-gas-pump grifos__icono-vacio"></i> No hay productos seleccionados</h3>
@@ -258,9 +262,7 @@ export default class DetallesProductoGrifos extends React.Component {
                     </div>
                 )}
             </div>
-        );   
-    
-    }
-
-
+        );
 }
+
+export default DetallesProductoGrifos;

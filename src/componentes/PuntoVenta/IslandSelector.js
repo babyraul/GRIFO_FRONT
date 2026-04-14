@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import './left.css';
+import '../styles/Grifos.css';
 import { TIPO_STOCK } from '../../Global';
 
 

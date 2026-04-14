@@ -39,6 +39,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const [creditoSelected, setCreditoSelected] = useState(false);
     const [infoCuotasCredito, setInfoCuotasCredito] = useState({});
 
+    // Efecto 1: Cargar preventa y detalles cuando se recibe IdPreventa
     useEffect(() => {
         if (IdPreventa) {
             getPreventa(IdPreventa);
@@ -93,6 +94,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         }
     };
 
+    // Efecto 2: Validar habilitación de método crédito y deshabilitación total de pagos
     useEffect(() => {
         const clienteVarios = detalles?.[0]?._client?.NroTipoDocumento === "99999999";
         const hasCreditPayment = pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
@@ -109,6 +111,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         setDisableAll(lastPaymentIsContado);
     }, [pagos.length]);
 
+    // Efecto 3: Validar deshabilitación basada en monto pagado
     useEffect(() => {
         const lastPaymentIsContado = pagos.length > 0 && pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
         if (lastPaymentIsContado) {
@@ -120,6 +123,7 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
         setDisableAll(isCompleted);
     }, [totalPagado, totales.totalMonto]);
 
+    // Efecto 4: Validar que el orden de pagos sea correcto
     useEffect(() => {
         if (!Array.isArray(pagos) || pagos.length === 0) {
             setShouldRemovePayments(false);

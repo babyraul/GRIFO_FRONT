@@ -1,163 +1,28 @@
 
-.abed__content__left{
-    width: 50%;
-    background-color: transparent;
-    border: 2px solid #6b7280;
-    margin: 0.5rem;
-    margin-right: 0.125rem;
-    border-radius: 1rem;
-    padding: 1rem; 
-  }
-  
-  .abed__content__islas{
-    display: flex;
-    flex-wrap: wrap;
-    margin: 8px;
-    border-radius: 10px;
-    justify-content: center;
-    gap: 1rem; 
-  }
-  
-  .islas-container {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 8px;
-    border-radius: 10px;
-    justify-content: center;
-    gap: 10px;}
-  
-  
-  .isla-item {
-    display: flex;
-    text-align: center;
-    justify-content: center;
-  }
-  
-  /* Encabezado de isla */
-  .isla-header {
-    display: flex;
-    border: 2px solid #6b7280;
-    background-color: #115e59;
-    align-items: center;
-    border-radius: 1rem;
-    padding: 0 2rem;
-  }
-    /* Contenedor de caras */
-  .caras-container {
-    display: flex;
-    justify-content: space-between;
-    width: 580px;
-  }
-  
-  /* Número de isla */
-  .isla-number {
-      font-weight: bold; /* font-bold */
-      font-size: 1.125rem; /* text-lg */
-  }
-  
-  .isla-label {
-    font-size: 0.75rem;
-  }
-  
+/* ===== CLASES MOVIDAS A Grifos.css =====
+   .abed__content__islas
+   .abed__content__islas__isla
+   .islas-container
+   .isla-item
+   .isla-header
+   .isla-number
+   .isla-label
+   .caras-container
+   .cara-item
+   .abed__cara_content
+   .cara-numero
+   .abed__cara-info-line
+   .cara-info-group
+   .cara-label
+   .cara-value
+   .cara-active
+   .cara-inactive
+   .cara-pending
+   .cara-selected
+   .abed__cara-bloqued
+   @keyframes blinker
+   ======================================== */
 
-  /* Item de cara */
-.cara-item {
-    flex: 1;
-    position: relative; /* Para posicionamiento absoluto de hijos */
-    margin: 0.125rem;
-    border: 2px solid #6b7280;
-    border-radius: 0.25rem; 
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    padding: 0.25rem 0;
-    min-height: 60px; /* Altura mínima para contener todo */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.abed__cara_content {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.cara-numero {
-    font-size: 32px;
-    font-weight: bold;
-    color: rgba(0, 0, 0, 0.5);
-    position: absolute;
-    z-index: 1;
-    line-height: 1;
-}
-
-.abed__cara-info-line {
-  display: flex;
-  gap: 20px;  /* Espacio entre las columnas (ajustable) */
-}
-
-.cara-info-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start; /* Alinea a la izquierda (opcional) */
-}
-
-.cara-label {
-  font-size: 11px;
-  font-weight: bold;
-  padding: 0px 28px;
-}
-
-.cara-value {
-  font-size: 26px;
-  padding: 0px 26px;
-}
-  
-  /* Cara activa */
-  .cara-active {
-    background-color: #0d9488;
-  }
-  .cara-pending {
-    background-color: #b38b0b;
-    animation: blinker .8s linear infinite;
-    color: white
-  }
-
-  .cara-selected {
-    background-color: #0d9488;
-    color: white;
-  }
-  /*Bloqueo de boton*/
-.abed__cara-bloqued {
-    opacity: 0.6;
-    cursor: not-allowed;
-    position: relative;
-}
-
-.abed__cara-bloqued::after {
-    position: absolute;
-    bottom: -25px;
-    left: 0;
-    right: 0;
-    font-size: 10px;
-    text-align: center;
-}
-
-  @keyframes blinker {
-    50% {
-      background-color: #115e59;
-    }
-  }
-  
-  /* Cara inactiva */
-  .cara-inactive {
-      background-color: #115e59; /* bg-teal-800 */
-  }
     
     
     .bg-inactive {

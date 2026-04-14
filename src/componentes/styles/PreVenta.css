@@ -22,19 +22,7 @@
     flex-grow: 1;
 }
 
-.abed__preventa__container_data{
-    margin: auto;
-    margin-top: 0;
-    margin-left: 3%;
-    flex-basis: 47%;
-    display: flex;
-    width: 100%;
-    flex-direction: row; /* Esto ya está correcto */
-    justify-content: flex-start;
-    align-items: center; /* Añade esto para alinear verticalmente los elementos */
-    height: 100%;
-    flex-wrap: nowrap; /* Evita que los elementos se envuelvan a una nueva línea */
-}
+/* Clase removida - moved to Grifos.css: .abed__preventa__container_data */
 
 .preventa__container .preventa__container_data {
     flex-basis: 47%;
@@ -63,82 +51,15 @@
     align-items: center;
 }
 
-/* SECCION AGREGADA PARA GRIFOS   */
-
-.abed__muestra_cliente{
-    margin-top: 25px;
-    margin-left: 5%;
-    margin-bottom: 20px;
-    font-size: 16px;
-    position: absolute;
-    left: 30%;
-    top: 20%;
-}
-/* Botón eliminar */
-.abed__delete-payment-button {
-    background-color: transparent;
-    border-color: #dc2626;
-    color: #dc2626;
-    padding: 0.5rem;
-    border-radius: 0.5rem;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    width: 40px;
-    height: 40px;
-    transition: background-color 0.2s;
-}
-.abed__delete-payment-button:hover {
-    background-color: #dc2626;
-    color: white;
-}
-.abed__print-options-container{
-    display: flex;
-    flex-wrap: wrap;
-    border: none;
-    border-radius: 1rem;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 0.25rem 1rem;
-    margin: 10px;
-}
-.abed__new-sale-button{
-    background-color: #10b981;
-    padding: 0.5rem;
-    border:none;
-    color: white;
-    font-weight: bold;
-    font-size: 1.25rem;
-    border-radius: 0.5rem;
-    width: 7.5rem;
-    cursor: pointer;
-}
-.abed__new-sale-button:hover {
-    background-color: #059669;
-}
-.abed__action-pago-container{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-}
-.abed__content-grifos{
-    background-color: transparent;
-    border: 2px solid #6b7280;
-    margin: 0.5rem;
-    margin-right: 0.125rem;
-    border-radius: 1rem;
-    padding: 1rem; 
-}
-/**************/
-.preventa__container .preventa__cliente2 {
-    margin-top: 25px;
-    margin-left: 5%;
-    margin-bottom: 20px;
-    font-size: 16px;
-}
+/* Clases removidas - moved to Grifos.css:
+   - .abed__muestra_cliente
+   - .abed__delete-payment-button
+   - .abed__print-options-container
+   - .abed__new-sale-button
+   - .abed__action-pago-container
+   - .abed__content-grifos
+*/
+/* .preventa__container .preventa__cliente2 removido - moved to Grifos.css */
 
 .preventa__container .preventa__cliente--contenido {
     display: flex;

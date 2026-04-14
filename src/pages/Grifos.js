@@ -22,7 +22,7 @@ import calcularVenta from '../helpers/calcularVenta';
 import GrifosPagos from './GrifosPagos';
 import DetallesProductoGrifos from '../componentes/Preventas/DetallesProductoGrifos';
 import PagosUI from './RegistroVentas/PagosUI';
-
+import '../componentes/styles/Grifos.css';
 const Grifos = () => {
     const [isMobile, setIsMobile] = useState(false);
     const [payload, setPayload] = useState({ detalles: [] });
@@ -32,49 +32,111 @@ const Grifos = () => {
     const [pagos, setPagos] = useState([]);
     const [totalPagado, setTotalPagado] = useState(0);
     const [vuelto, setVuelto] = useState(0);
-    const [showModalValidacion, setShowModalValidacion] = useState(false);
-    const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
-    const [disableCredit, setDisableCredit] = useState(false);
-    const [disableAll, setDisableAll] = useState(false);
+    // TODO: Estados para modal de validación de pagos (futura implementación)
+    // const [showModalValidacion, setShowModalValidacion] = useState(false);
+    // const [modalValidacionTipoPago, setModalValidacionTipoPago] = useState(null);
+    
+    // TODO: Estados para deshabilitar botones de pago (futura implementación)
+    // const [disableCredit, setDisableCredit] = useState(false);
+    // const [disableAll, setDisableAll] = useState(false);
+    
     const [shouldRemovePayments, setShouldRemovePayments] = useState(false);
-    const [confEmpresa, setConfEmpresa] = useState(false);
+    // TODO: Estado confEmpresa sin usar (revisar si es necesario)
+    // const [confEmpresa, setConfEmpresa] = useState(false);
     /*bloqueo de panel cliente en funcion al producto */
     const [panelBloqueado, setPanelBloqueado] = useState(false);
     const [panelPagosBloqueado, setPanelPagosBloqueado] = useState(true);
     const queryParams = new URLSearchParams(window.location.search);
 
+    // Cargar configuración del servidor al montar el componente
+    useEffect(() => {
+        const fetchConfig = async () => {
+            try {
+                const response = await fetch("/api/pre-invoice/config");
+                if (!response.ok) {
+                    throw new Error();
+                }
+                const config = await response.json();
+                setPayload(prev => ({
+                    ...prev,
+                    conf: config
+                }));
+            } catch (e) {
+                console.error("Error al cargar configuración:", e);
+                notificarError("No se pudo cargar la configuración");
+            }
+        };
+        fetchConfig();
+    }, []);
+
+    /**
+     * Valida si el cliente seleccionado es válido
+     */
+    const isClientValid = () => {
+        if (payload.IdTipoDocumentoSunat === VALE) {
+            return true;
+        }
+        if (!payload._client || payload._client.RazonSocial?.trim() === "VARIOS") {
+            return false;
+        }
+        
+        return payload._client.NroTipoDocumento && 
+            (payload._client.NroTipoDocumento.length === 8 || 
+                payload._client.NroTipoDocumento.length === 11) && 
+            payload._client.NroTipoDocumento !== "99999999";
+    };
+
+    /**
+     * Valida que los pagos sean correctos y suficientes
+     */
+    const isPaymentValid = () => {
+        if (shouldRemovePayments) {
+            notificarError("El orden de los medios de pago seleccionados no son válidos. Verifique si todos son necesarios e inténtelo otra vez.");
+            return false;
+        }
+
+        if (totalPagado < decimalAdjust('floor', totales.totalMonto, -2)) {
+            notificarError("El monto pagado es menor al total");
+            return false;
+        }
+
+        return true;
+    };
+
+    // ===== FIN FUNCIONES DE VALIDACIÓN =====
+
+    // Efecto 1: Crear preventa cuando se agrega el primer producto
     useEffect(() => {
         if (addedFirstItem) {
             onAddPreInvoice();
         }
     }, [addedFirstItem]);
 
-    useEffect(() => {
-        const clienteVarios = payload._client?.NroTipoDocumento === "99999999";
-        const hasCreditPayment = pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
+    // TODO: Efecto 2 - Validar habilitación de método crédito (futura implementación)
+    // useEffect(() => {
+    //     const clienteVarios = payload._client?.NroTipoDocumento === "99999999";
+    //     const hasCreditPayment = pagos.some(p => p.IdTipoPago === PAGO_CREDITO);
+    //     setDisableCredit(clienteVarios || hasCreditPayment);
+    //     if (pagos.length === 0) {
+    //         setDisableAll(false);
+    //         return;
+    //     }
+    //     const lastPaymentIsContado = pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
+    //     setDisableAll(lastPaymentIsContado);
+    // }, [pagos.length]);
 
-        setDisableCredit(clienteVarios || hasCreditPayment);
+    // TODO: Efecto 3 - Validar deshabilitación basada en monto pagado (futura implementación)
+    // useEffect(() => {
+    //     const lastPaymentIsContado = pagos.length > 0 && pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
+    //     if (lastPaymentIsContado) {
+    //         setDisableAll(true);
+    //         return;
+    //     }
+    //     const isCompleted = totales.totalMonto - totalPagado <= 0;
+    //     setDisableAll(isCompleted);
+    // }, [totalPagado]);
 
-        if (pagos.length === 0) {
-            setDisableAll(false);
-            return;
-        }
-
-        const lastPaymentIsContado = pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
-        setDisableAll(lastPaymentIsContado);
-    }, [pagos.length]);
-
-    useEffect(() => {
-        const lastPaymentIsContado = pagos.length > 0 && pagos[pagos.length - 1].IdTipoPago === EFECTIVO;
-        if (lastPaymentIsContado) {
-            setDisableAll(true);
-            return;
-        }
-
-        const isCompleted = totales.totalMonto - totalPagado <= 0;
-        setDisableAll(isCompleted);
-    }, [totalPagado]);
-
+    // Efecto 4: Validar que el orden de pagos sea correcto
     useEffect(() => {
         if (!Array.isArray(pagos) || pagos.length === 0) {
             setShouldRemovePayments(false);
@@ -111,118 +173,121 @@ const Grifos = () => {
         setShouldRemovePayments(fromLeft || fromRight);
     }, [totalPagado]);
 
-    const checkPerm = async (perm, tipoPago) => {
-        try {
-            const req = await fetch(`/api/usuarios/${perm}/validar`);
+    // Efecto 5: Inicializar documento por defecto desde config del servidor
+    useEffect(() => {
+        if (payload.conf && 'defaultSellDocument' in payload.conf) {
+            const defaultSellDocument = payload.conf.defaultSellDocument;
 
-            if (!req.ok) {
-                throw new Error();
-            }
+            const _docs = {
+                [FACTURA]: { key: FACTURA, name: "Factura" },
+                [BOLETA]: { key: BOLETA, name: "Boleta" },
+                [VALE]: { key: VALE, name: "Vale" }
+            };
 
-            const data = await req.json();
-            setModalValidacionTipoPago(tipoPago);
-            setShowModalValidacion(data.codigoConfirmacion);
-        } catch (e) {
-            handleTipoPago(tipoPago)();
-            setShowModalValidacion(false);
+            setPayload(prev => ({
+                ...prev,
+                _docType: _docs[defaultSellDocument],
+                IdTipoDocumentoSunat: defaultSellDocument
+            }));
         }
-    };
+    }, [payload.conf?.defaultSellDocument]);
 
-    const handleTipoPago = (IdTipoPago) => {
-        if (IdTipoPago === PAGO_CREDITO) {
-            return () => checkPerm('vender-a-credito', PAGO_CREDITO);
-        }
-        return () => addDetallePago(IdTipoPago);
-    };
+    // TODO: Funciones de gestión de pagos (futura implementación de modal de validación)
+    // Nota: La lógica de pagos está actualmente en el componente hijo GrifosPagos
+    // Estas funciones se mantienen para referencia en caso de que se necesite validación adicional en el padre
+    
+    // const checkPerm = async (perm, tipoPago) => {
+    //     try {
+    //         const req = await fetch(`/api/usuarios/${perm}/validar`);
+    //         if (!req.ok) throw new Error();
+    //         const data = await req.json();
+    //         setModalValidacionTipoPago(tipoPago);
+    //         setShowModalValidacion(data.codigoConfirmacion);
+    //     } catch (e) {
+    //         handleTipoPago(tipoPago)();
+    //         setShowModalValidacion(false);
+    //     }
+    // };
 
-    const addDetallePago = (IdTipoPago) => {
-        const remaining = totales.totalMonto - totalPagado;
+    // const handleTipoPago = (IdTipoPago) => {
+    //     if (IdTipoPago === PAGO_CREDITO) {
+    //         return () => checkPerm('vender-a-credito', PAGO_CREDITO);
+    //     }
+    //     return () => addDetallePago(IdTipoPago);
+    // };
 
-        const newPago = {
-            IdTipoPago,
-            Monto: decimalAdjust('floor', remaining, -2),
-            Referencia: '',
-            FechaPago: new Date().toISOString().split('T')[0]
-        };
+    // const addDetallePago = (IdTipoPago) => {
+    //     const remaining = totales.totalMonto - totalPagado;
+    //     const newPago = {
+    //         IdTipoPago,
+    //         Monto: decimalAdjust('floor', remaining, -2),
+    //         Referencia: '',
+    //         FechaPago: new Date().toISOString().split('T')[0]
+    //     };
+    //     const newPagos = [...pagos, newPago];
+    //     setPagos(newPagos);
+    //     const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+    //     setTotalPagado(newTotalPagado);
+    //     setVuelto(newTotalPagado - totales.totalMonto);
+    // };
 
-        const newPagos = [...pagos, newPago];
+    // const updateMontoPago = async (index, monto) => {
+    //     const newPagos = [...pagos];
+    //     newPagos[index].Monto = parseFloat(monto) || 0;
+    //     setPagos(newPagos);
+    //     const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+    //     setTotalPagado(totalPagado);
+    //     setVuelto(totalPagado - totales.totalMonto);
+    // };
 
-        setPagos(newPagos);
+    // const updateReferenciaPago = (index, referencia) => {
+    //     const newPagos = [...pagos];
+    //     newPagos[index].Referencia = referencia;
+    //     setPagos(newPagos);
+    // };
 
-        const newTotalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
-        setTotalPagado(newTotalPagado);
-        setVuelto(newTotalPagado - totales.totalMonto);
-    };
+    // const removePago = (index) => {
+    //     const newPagos = [...pagos];
+    //     newPagos.splice(index, 1);
+    //     setPagos(newPagos);
+    //     const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
+    //     setTotalPagado(totalPagado);
+    //     setVuelto(totalPagado - totales.totalMonto);
+    // };
 
-    const updateMontoPago = async (index, monto) => {
-        const newPagos = [...pagos];
-        newPagos[index].Monto = parseFloat(monto) || 0;
-        setPagos(newPagos);
-
-        const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
-        setTotalPagado(totalPagado);
-        setVuelto(totalPagado - totales.totalMonto);
-    };
-
-    const updateReferenciaPago = (index, referencia) => {
-        const newPagos = [...pagos];
-        newPagos[index].Referencia = referencia;
-        setPagos(newPagos);
-    };
-
-    const removePago = (index) => {
-        const newPagos = [...pagos];
-        newPagos.splice(index, 1);
-        setPagos(newPagos);
-
-        const totalPagado = newPagos.reduce((total, pago) => total + pago.Monto, 0);
-        setTotalPagado(totalPagado);
-        setVuelto(totalPagado - totales.totalMonto);
-    };
-
-    const handlePagar = async () => {
-        if (shouldRemovePayments) {
-            alert("El orden de los medios de pago seleccionados no son válidos. Verifique si todos son necesarios e inténtelo otra vez.");
-            return;
-        }
-
-        if (totalPagado < decimalAdjust('floor', totales.totalMonto, -2)) {
-            notificarError("El monto pagado es menor al total");
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            const ventaCalculada = await calcularVenta({
-                Descuento: 0,
-                TasaIGV: IGV,
-                TasaICBPER: 0.3,
-                TasaIVAP: IVAP,
-                Items: payload.detalles.map(detalle => ({
-                    ValorUnitario: detalle.ValorUnitario,
-                    Cantidad: detalle.Cantidad,
-                    Descuento: detalle.Descuento,
-                    Tributos: JSON.parse(detalle.Tributos),
-                    TasaISC: detalle.TasaIsc,
-                    IdStock: detalle.IdStock,
-                    PrecioReferencial: detalle.PrecioReferencial,
-                    IdAfectacionIgv: detalle.IdAfectacionIgv,
-                    IdPresentacion: detalle.IdPresentacion,
-                    TipoCambio: detalle.TipoCambio,
-                    Gratuito: detalle.Gratuito,
-                    PrecioVenta: detalle.PrecioVenta,
-                }))
-            });
-
-            await registrarVenta(ventaCalculada);
-            notificarMsg("Venta registrada correctamente");
-        } catch (e) {
-            console.error(e);
-            notificarError("No se pudo registrar la venta");
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    // const handlePagar = async () => {
+    //     if (!isPaymentValid()) return;
+    //     setIsLoading(true);
+    //     try {
+    //         const ventaCalculada = await calcularVenta({
+    //             Descuento: 0,
+    //             TasaIGV: IGV,
+    //             TasaICBPER: 0.3,
+    //             TasaIVAP: IVAP,
+    //             Items: payload.detalles.map(detalle => ({
+    //                 ValorUnitario: detalle.ValorUnitario,
+    //                 Cantidad: detalle.Cantidad,
+    //                 Descuento: detalle.Descuento,
+    //                 Tributos: JSON.parse(detalle.Tributos),
+    //                 TasaISC: detalle.TasaIsc,
+    //                 IdStock: detalle.IdStock,
+    //                 PrecioReferencial: detalle.PrecioReferencial,
+    //                 IdAfectacionIgv: detalle.IdAfectacionIgv,
+    //                 IdPresentacion: detalle.IdPresentacion,
+    //                 TipoCambio: detalle.TipoCambio,
+    //                 Gratuito: detalle.Gratuito,
+    //                 PrecioVenta: detalle.PrecioVenta,
+    //             }))
+    //         });
+    //         await registrarVenta(ventaCalculada);
+    //         notificarMsg("Venta registrada correctamente");
+    //     } catch (e) {
+    //         console.error(e);
+    //         notificarError("No se pudo registrar la venta");
+    //     } finally {
+    //         setIsLoading(false);
+    //     }
+    // };
 
     const registrarVenta = async (ventaCalculada) => {
         const totales = calcularTotales(payload.detalles);
@@ -622,20 +687,6 @@ const Grifos = () => {
         );
     }
     /*bloqueo de cara en funcion al monto */
-    const isClientValid = () => {
-        if (payload.IdTipoDocumentoSunat === VALE) {
-            return true;
-        }
-        if(!payload._client || payload._client.RazonSocial?.trim() === "VARIOS") {
-            return false;
-        }
-        
-        return payload._client.NroTipoDocumento && 
-            (payload._client.NroTipoDocumento.length === 8 || 
-                payload._client.NroTipoDocumento.length === 11 && 
-            payload._client.NroTipoDocumento !== "99999999");
-    };
-
 
     return (
         <div className="container-fluid">
@@ -674,10 +725,10 @@ const Grifos = () => {
                                             }}
                                         />
                                     </div>
-                                    <div className="abed__muestra_cliente botones-desk ">
+                                    <div className="abed__muestra_cliente d-none d-md-block">
                                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                                     </div>
-                                    <div className="preventa__cliente2 botones-resp">
+                                    <div className="preventa__cliente2 d-md-none">
                                         {payload._client ? `${payload._client.RazonSocial}` : "CLIENTE NO REGISTRADO"}
                                     </div>
                                     <div className="col-12 col-md-3" style={{ zIndex: "99" }}>
@@ -713,7 +764,7 @@ const Grifos = () => {
                                 )}
                                 
                                     <DocTypeSelector
-                                        hideDocKeys={payload.conf?.disableSellBtn ? [BOLETA, FACTURA] : null}
+                                        hideDocKeys={payload.conf?.hideDocKeys}
                                         value={payload.IdTipoDocumentoSunat ? payload.IdTipoDocumentoSunat : BOLETA}
                                         onChange={d => {
                                         if (!panelBloqueado) {
