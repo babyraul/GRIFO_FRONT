@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE } from '../Global';
+import swal from 'sweetalert';
+import { BOLETA, FACTURA, IGV, IVAP, decimalAdjust, EFECTIVO, YAPE, POS, MASTER, AMERICAN, OTROS, PAGO_CREDITO, PLIN, RAPPI, TUNKI, CREDITO, CONTADO, VALE, convertStrToJson } from '../Global';
 import { defaultPostHeaders } from '../helpers/wrappers';
 import { calcularTotales } from '../Global';
 import calcularVenta from '../helpers/calcularVenta';
@@ -13,11 +14,11 @@ import Yape from './RegistroVentas/images/yape.png';
 import Plin from './RegistroVentas/images/plin logo.png';
 import Rappi from './RegistroVentas/images/rappi logo.png';
 import Tunki from './RegistroVentas/images/tunki logo.png';
-import { notificarError } from '../componentes/Almacenes/AlmacenNotify';
+import { notificarError, notificarMsg } from '../componentes/Almacenes/AlmacenNotify';
 import printTicket from './RegistroVentas/Ticket';
 import printA4 from '../helpers/A4';
 import downprintA4 from '../helpers/DA4';
-import Modal from '../componentes/Modal';
+import Modal from '../componentes/clientes/ClienteModal';
 import { CuotasCreditoModal } from '../componentes/Preventas/CuotasCreditoModal';
 import moment from 'moment';
 
@@ -44,6 +45,13 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
     const [creditoSelected, setCreditoSelected] = useState(false);
     const [infoCuotasCredito, setInfoCuotasCredito] = useState({});
 
+    // Estados para WhatsApp
+    const [showModalWhatsApp, setShowModalWhatsApp] = useState(false);
+    const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
+    const [whatsAppNumber, setWhatsAppNumber] = useState("");
+    const [whatsAppPlaceholder, setWhatsAppPlaceholder] = useState("Ingrese 9 dígitos");
+    const whatsAppInputRef = React.useRef(null);
+
     // Calcular vuelto de forma memoizada (como en PagosUI.js)
     const vuelto = useMemo(() => {
         if (!totales.totalMonto || typeof totales.totalMonto !== 'number') return 0;
@@ -60,6 +68,15 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
             fetchCuentasBancarias();
         }
     }, [IdPreventa]);
+
+    // Efecto para hacer focus en el input de WhatsApp
+    useEffect(() => {
+        if (showModalWhatsApp && whatsAppInputRef.current) {
+            setTimeout(() => {
+                whatsAppInputRef.current.focus();
+            }, 100);
+        }
+    }, [showModalWhatsApp]);
 
     const getPreventa = async (IdPreventa) => {
         try {
@@ -119,6 +136,94 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
             setCuentasBancarias(cuentas);
         } catch (e) {
             console.error(e);
+        }
+    };
+
+    const openModalWhatsApp = () => {
+        const rawPhone = (venta && venta.Celular) || preventa?.Celular || "";
+        let cleanNumber = String(rawPhone).replace(/\D/g, "");
+
+        if (cleanNumber.startsWith("51") && cleanNumber.length > 9) {
+            cleanNumber = cleanNumber.substring(2);
+        }
+
+        if (cleanNumber.length > 9) {
+            cleanNumber = cleanNumber.slice(-9);
+        }
+
+        setWhatsAppPlaceholder(cleanNumber.length === 9 ? cleanNumber : "Ingrese 9 dígitos");
+        setWhatsAppNumber("");
+        setShowModalWhatsApp(true);
+    };
+
+    const handleCloseModalWhatsApp = () => {
+        setShowModalWhatsApp(false);
+        setWhatsAppNumber("");
+        setWhatsAppPlaceholder("Ingrese 9 dígitos");
+    };
+
+    const sendWhatsApp = async () => {
+        const numeroDestino = (whatsAppNumber || whatsAppPlaceholder || "").trim();
+
+        if (!numeroDestino || numeroDestino.length !== 9) {
+            notificarMsg("Por favor, ingrese un número de WhatsApp válido (9 dígitos).", "warning");
+            return;
+        }
+
+        setIsSendingWhatsApp(true);
+        try {
+            const configReq = await fetch("/api/config/whatsapp");
+            if (!configReq.ok) {
+                throw new Error("No se pudo obtener la configuración de WhatsApp");
+            }
+            const waConfig = await configReq.json();
+            const { Url, ApiKey, Instancia } = waConfig;
+            const rv = venta;
+            const resEnvioSunat = convertStrToJson(rv.respuestaEnvioSunat);
+
+            const codigoTipo = String(rv.CodigoTipoComprobante || '').padStart(2, '0');
+            const numeroSinCeros = ((rv.NumeroComprobante || '').toString().replace(/^0+/, '') || '0');
+
+            const oldXmlUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${codigoTipo}/${rv.Ruc}-${codigoTipo}-${rv.Serie}-${numeroSinCeros}.xml`;
+            const oldCdrUrl = `${process.env.REACT_APP_FACT_BASE_URL}/datos/${rv.Ruc}/xml/${codigoTipo}/R-${rv.Ruc}-${codigoTipo}-${rv.Serie}-${numeroSinCeros}.zip`;
+
+            const xmlUrl = oldXmlUrl.replace('http//', 'https//');
+            const cdrUrl = oldCdrUrl.replace('http//', 'https//');
+
+            const response = await fetch(`${Url}/message/sendText/${Instancia}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": ApiKey
+                },
+                body: JSON.stringify({
+                    number: `51${numeroDestino}`,
+                    text: `*${rv.Empresa || ''}*\n*RUC: ${rv.Ruc || ''}*\n_______________________________\n\n*📄 COMPROBANTE ELECTRÓNICO*\n*🧾 ${rv.Serie || ''}-${((rv.NumeroComprobante || '').toString().replace(/^0+/, '') || '0')}*\n*💰 TOTAL: ${rv.Simbolo || 'S/'}. ${decimalAdjust('floor', rv.Total, -2).toFixed(2)}*\n\nEstimado cliente, puede gestionar sus archivos en los siguientes enlaces:\n\n*📁 Descarga Directa:*\n🔹 *XML:* ${xmlUrl}\n🔹 *CDR:* ${cdrUrl}\n\n*📑 ¿Necesitas el PDF?*\nConviértelo aquí: https://mifacturaperu.com/convertidor.php\n\n🌐 _WWW.MIFACTURAPERU.COM_`,
+                    delay: 1200,
+                    linkPreview: true
+                })
+            });
+
+            if (response.ok) {
+                swal({
+                    title: "¡Enviado!",
+                    text: "El mensaje ha sido enviado correctamente por WhatsApp.",
+                    icon: "success"
+                });
+                handleCloseModalWhatsApp();
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || "Error al enviar el mensaje");
+            }
+        } catch (error) {
+            console.error("WhatsApp API Error:", error);
+            swal({
+                title: "Error",
+                text: "No se pudo enviar el mensaje. Verifique la configuración o intente más tarde.",
+                icon: "error"
+            });
+        } finally {
+            setIsSendingWhatsApp(false);
         }
     };
 
@@ -823,27 +928,31 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
                                             )}
                                         </button>
                                     ) : (
-                                        <div className="d-flex flex-column flex-sm-row gap-2">
+                                        <div className="abed__reimpresion-botones-container">
                                             <button
-                                                className="boton__verdeClaro--letras ml-1"
+                                                className="abed__reimpresion-boton ticket"
                                                 onClick={() => printTicket(detallesVenta, venta, extImg)}
-                                                style={{height: "100%", borderRadius: "15px"}}
                                             >
-                                                Ticket <i className="fas fa-print"/>
+                                                <i className="fas fa-print"/> Ticket
                                             </button>
                                             <button
                                                 onClick={() => printA4(detallesVenta, venta, extImg, cuentasBancarias)}
-                                                className="boton__verdeOscuro--letras ml-1"
-                                                style={{height: "100%", borderRadius: "15px"}}
+                                                className="abed__reimpresion-boton a4"
                                             >
-                                                A4 <i className="fas fa-print"/>
+                                                <i className="fas fa-print"/> A4
                                             </button>
                                             <button
                                                 onClick={() => downprintA4(detallesVenta, venta, extImg)}
-                                                className="boton__verdeOscuro--letras ml-1"
-                                                style={{height: "100%", borderRadius: "15px", display: window.innerWidth < 768 ? 'flex' : 'none'}}
+                                                className="abed__reimpresion-boton a4-mobile"
                                             >
-                                                A4 Móvil <i className="fas fa-print"/>
+                                                <i className="fas fa-print"/> A4 Móvil
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={openModalWhatsApp}
+                                                className="abed__reimpresion-boton whatsapp"
+                                            >
+                                                <i className="fab fa-whatsapp"/> Enviar
                                             </button>
                                         </div>
                                     )}
@@ -866,6 +975,60 @@ const GrifosPagos = ({ IdPreventa, onCompleted, isBlocked }) => {
                         onAceptarCuotasCredito={onAceptarCuotasCredito}
                     />
                 </div>
+            </Modal>
+
+            {/* Modal de envío por WhatsApp */}
+            <Modal 
+                isOpen={showModalWhatsApp} 
+                onClose={handleCloseModalWhatsApp}
+                width="400px"
+                title="Enviar por WhatsApp"
+            >
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!isSendingWhatsApp) {
+                            sendWhatsApp();
+                        }
+                    }}
+                >
+                    <div className="form-group">
+                        <label className="font-weight-bold">
+                            Número de WhatsApp
+                        </label>
+                        <div className="input-group">
+                            <div className="input-group-prepend">
+                                <span className="input-group-text">+51</span>
+                            </div>
+                            <input
+                                ref={whatsAppInputRef}
+                                type="text"
+                                className="form-control"
+                                placeholder={whatsAppPlaceholder}
+                                maxLength="9"
+                                value={whatsAppNumber}
+                                onChange={e => setWhatsAppNumber(e.target.value.replace(/\D/g, ""))}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="d-flex justify-content-end mt-3">
+                        <button
+                            type="submit"
+                            className="btn btn-verde-mfp-letra-normal"
+                            title="Enviar"
+                            disabled={isSendingWhatsApp}
+                        >
+                            {isSendingWhatsApp ? (
+                                <>
+                                    <i className="fas fa-spinner fa-spin mr-2" /> Enviando...
+                                </>
+                            ) : (
+                                "Enviar"
+                            )}
+                        </button>
+                    </div>
+                </form>
             </Modal>
         </div>
     );

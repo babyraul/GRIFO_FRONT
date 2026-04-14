@@ -493,6 +493,79 @@
     }
 }
 
+/* Contenedor de botones de reimpresión (Ticket, A4, WhatsApp) */
+.abed__reimpresion-botones-container {
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Botón individual de reimpresión */
+.abed__reimpresion-boton {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 45px;
+    min-width: 120px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+/* Botón Ticket - Verde claro */
+.abed__reimpresion-boton.ticket {
+    background-color: #01a59c;
+    color: white;
+}
+
+.abed__reimpresion-boton.ticket:hover:not(:disabled) {
+    background-color: #059669;
+    transform: translateY(-2px);
+}
+
+/* Botón A4 - Verde oscuro */
+.abed__reimpresion-boton.a4 {
+    background-color: #047857;
+    color: white;
+}
+
+.abed__reimpresion-boton.a4:hover:not(:disabled) {
+    background-color: #065f46;
+    transform: translateY(-2px);
+}
+
+/* Botón WhatsApp - Verde WhatsApp */
+.abed__reimpresion-boton.whatsapp {
+    background-color: #075e54;
+    color: white;
+}
+
+.abed__reimpresion-boton.whatsapp:hover:not(:disabled) {
+    background-color: #054a42;
+    transform: translateY(-2px);
+}
+
+/* Botón A4 Móvil - Verde oscuro (no visible en desktop) */
+.abed__reimpresion-boton.a4-mobile {
+    background-color: #047857;
+    color: white;
+    display: none;
+}
+
+.abed__reimpresion-boton.a4-mobile:hover:not(:disabled) {
+    background-color: #065f46;
+    transform: translateY(-2px);
+}
+
 /* ===== ISLA SELECTOR - SURTIDORES (moved from left.css) ===== */
 
 .abed__content__islas {
