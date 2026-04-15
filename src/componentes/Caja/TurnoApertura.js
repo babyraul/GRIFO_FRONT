@@ -196,36 +196,29 @@ export default class TurnoApertura extends React.Component {
 
                         {this.state.grifosApiIsRunning && this.state.islas.length > 0 && <div className="mt-3 ">
                             <b className="ml-2 mt-4 mr-2">Islas disponibles: </b>
-                            <div className="input__Almacen mr-2 ml-2">
-                                <div className="row">
-                                    {this.state.islas.filter(isla => !isla.busy).map((isla, index) => (
-                                        <div key={index} className="col-4 mb-2">
-                                            <div className="form-check">
-                                                <input
-                                                    className="form-check-input"
-                                                    type="checkbox"
-                                                    id={`isla-${isla.id}`}
-                                                    name="islas"
-                                                    value={isla.id}
-                                                    onChange={(e) => {
-                                                        const selectedIslas = new Set([...this.state.selectedIslas]);
-
-                                                        if (e.target.checked && !selectedIslas.has(e.target.value)) {
-                                                            selectedIslas.add(e.target.value);
-                                                        } else {
-                                                            selectedIslas.delete(e.target.value);
-                                                        }
-
-                                                        this.setState({ selectedIslas: Array.from(selectedIslas) });
-                                                    }}
-                                                />
-                                                <label className="form-check-label" htmlFor={`isla-${isla.id}`}>
-                                                    Isla {isla.id}
-                                                </label>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
+                            <div className="islas-buttons-container">
+                                {this.state.islas.filter(isla => !isla.busy).map((isla, index) => (
+                                    <button
+                                        key={index}
+                                        type="button"
+                                        className={`isla-btn ${this.state.selectedIslas.includes(isla.id) ? 'active' : ''}`}
+                                        onClick={() => {
+                                            const isSelected = this.state.selectedIslas.includes(isla.id);
+                                            let newSelectedIslas;
+                                            
+                                            if (!isSelected) {
+                                                newSelectedIslas = [...this.state.selectedIslas, isla.id];
+                                            } else {
+                                                newSelectedIslas = this.state.selectedIslas.filter(id => id !== isla.id);
+                                            }
+                                            
+                                            this.setState({ selectedIslas: newSelectedIslas });
+                                        }}
+                                    >
+                                        <span className="isla-btn-icon">⛽</span>
+                                        <span className="isla-btn-text">Isla {isla.id}</span>
+                                    </button>
+                                ))}
                             </div>
                         </div>}
 
@@ -278,6 +271,76 @@ export default class TurnoApertura extends React.Component {
                                 </span>}
                             </button>
                             <style>{`
+                                .islas-buttons-container {
+                                    display: flex;
+                                    flex-wrap: wrap;
+                                    gap: 0.5rem;
+                                    margin: 0.75rem;
+                                    padding: 0.75rem;
+                                    background-color: #f8f9fa;
+                                    border-radius: 8px;
+                                }
+
+                                .isla-btn {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 0.4rem;
+                                    padding: 0.5rem 0.9rem;
+                                    border: 2px solid #ddd;
+                                    border-radius: 6px;
+                                    background-color: white;
+                                    cursor: pointer;
+                                    font-size: 0.85rem;
+                                    font-weight: 500;
+                                    color: #333;
+                                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                                    user-select: none;
+                                    outline: none;
+                                    white-space: nowrap;
+                                }
+
+                                .isla-btn:hover {
+                                    border-color: #01a59c;
+                                    background-color: #f0fffe;
+                                    transform: translateY(-1px);
+                                    box-shadow: 0 3px 8px rgba(1, 165, 156, 0.1);
+                                }
+
+                                .isla-btn.active {
+                                    border-color: #01a59c;
+                                    background: linear-gradient(135deg, #01a59c 0%, #019c8f 100%);
+                                    color: white;
+                                    font-weight: 600;
+                                    box-shadow: 0 4px 12px rgba(1, 165, 156, 0.25);
+                                    transform: translateY(-1px);
+                                }
+
+                                .isla-btn.active:hover {
+                                    box-shadow: 0 6px 14px rgba(1, 165, 156, 0.35);
+                                    transform: translateY(-2px);
+                                }
+
+                                .isla-btn:active {
+                                    transform: translateY(0);
+                                }
+
+                                .isla-btn-icon {
+                                    font-size: 1rem;
+                                    opacity: 0.7;
+                                    transition: all 0.3s ease;
+                                    flex-shrink: 0;
+                                }
+
+                                .isla-btn.active .isla-btn-icon {
+                                    opacity: 1;
+                                    transform: scale(1.1);
+                                }
+
+                                .isla-btn-text {
+                                    font-weight: inherit;
+                                    letter-spacing: 0.2px;
+                                }
+
                                 .dots-animation span {
                                     animation: blink 1.4s infinite;
                                     animation-fill-mode: both;
