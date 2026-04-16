@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Modal from "../../componentes/Modal";
+import ModalVales from "../../componentes/Vales/ModalVales";
 import moment from "moment";
 import { calcularTotales, CONTADO, decimalAdjust, IGV } from '../../Global';
 import { notificarError, notificarMsg } from '../../componentes/Almacenes/AlmacenNotify';
@@ -196,7 +197,7 @@ const DividirVale = (props) => {
     }
 
     const sendOnce = async (monto) => {
-        let timeForDelay = 150;
+        let timeForDelay = 2000;
         
         const cantidad = decimalAdjust('floor', monto * props.detalle.Cantidad / props.detalle.Total, -3);
 
@@ -207,7 +208,7 @@ const DividirVale = (props) => {
             await enviarSunat(idRegistroVenta)
         } catch (e) {
             notificarError(e.message);
-            timeForDelay = 1_500;
+            timeForDelay = 2000;
         }
         
         await delay(timeForDelay);
@@ -226,16 +227,29 @@ const DividirVale = (props) => {
     return <>
         <button className="btn btn-correo-mfp" onClick={start}>Dividir</button>
 
-        <Modal isOpen={inProgress} onClose={() => null} title={"En progreso"}>
+        <ModalVales isOpen={inProgress} onClose={() => null} title={"En progreso"}>
             <div className="container my-3">
                 <div className="col-12">
+                    <div className="alert alert-warning" role="alert">
+                        <strong>⚠️ Advertencia:</strong> No cierres esta pestaña ni recargues la página mientras se dividen los vales.
+                    </div>
                     <span>Proceso en progreso, espere un momento...</span>
-                    <div className="progress mt-3">
-                        <div className="progress-bar progress-bar-striped" role="progressbar" style={{ width: `${parseInt((counter + 1) * 100 / amounts.length)}%` }} aria-valuemin="0" aria-valuemax="100"></div>
+                    <div className="progress mt-3" style={{ height: '30px', position: 'relative' }}>
+                        <div 
+                            className="progress-bar progress-bar-striped progress-bar-animated" 
+                            role="progressbar" 
+                            style={{ width: `${parseInt((counter + 1) * 100 / amounts.length)}%` }} 
+                            aria-valuemin="0" 
+                            aria-valuemax="100"
+                        >
+                            <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: 'white', fontWeight: 'bold', zIndex: 1, textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
+                                {parseInt((counter + 1) * 100 / amounts.length)}%
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </Modal>
+        </ModalVales>
     </>
 }
 

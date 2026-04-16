@@ -14,6 +14,7 @@ import ModalCliente from "../../componentes/clientes/ClienteModal";
 import ClienteNuevo from "../../componentes/clientes/ClientesNuevo";
 import BuscarClientePorDocVale from "../../componentes/Preventas/BuscarClientePorDocVale";
 import Modal from "../../componentes/Modal";
+import ModalVales from "../../componentes/Vales/ModalVales";
 import DescuentoVales from "../../componentes/Vales/DescuentoVales";
 import swal from "sweetalert";
 import DividirVale from "./DividirVale";
@@ -900,14 +901,28 @@ export default class ProcessVale extends React.Component {
                     </div>
                 </div>
 
-                <Modal isOpen={this.state.processingProgressPercent > 0} title="Procesando vales">
+                <ModalVales isOpen={this.state.processingProgressPercent > 0} title="Procesando vales">
                     <div className="my-4 mx-3">
+                        <div className="alert alert-warning" role="alert">
+                            <strong>⚠️ Advertencia:</strong> No cierres esta pestaña ni recargues la página mientras se procesan los vales.
+                        </div>
                         <span className="">Se están procesando los vales. Espere un momento...</span>
-                        <div class="progress mt-3">
-                            <div className="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow={this.state.processingProgressPercent} aria-valuemin="0" aria-valuemax="100" style={{ width: `${this.state.processingProgressPercent}%` }}></div>
+                        <div className="progress mt-3" style={{ height: '30px', position: 'relative' }}>
+                            <div 
+                                className="progress-bar progress-bar-striped progress-bar-animated" 
+                                role="progressbar" 
+                                aria-valuenow={this.state.processingProgressPercent} 
+                                aria-valuemin="0" 
+                                aria-valuemax="100" 
+                                style={{ width: `${this.state.processingProgressPercent}%` }}
+                            >
+                                <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: 'white', fontWeight: 'bold', zIndex: 1, textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
+                                    {this.state.processingProgressPercent}%
+                                </span>
+                            </div>
                         </div>
                     </div>
-                </Modal>
+                </ModalVales>
 
                 <ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModalCliente}
                               title="NUEVO CLIENTE">
